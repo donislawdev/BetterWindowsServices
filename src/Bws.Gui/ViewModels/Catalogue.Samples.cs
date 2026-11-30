@@ -138,6 +138,10 @@ public static partial class Catalogue
             nameof(Path) => new Path(),
             nameof(Thumb) => new Thumb(),
             nameof(ScrollBar) => new ScrollBar(),
+
+            // The account form's password, 2026-11-30 - the guard asked again. Empty: a password box is the one
+            // control whose text this window never sets or reads as a string, and the sample keeps to that.
+            nameof(PasswordBox) => new PasswordBox(),
             _ => null
         };
 

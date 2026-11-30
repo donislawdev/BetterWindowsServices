@@ -357,7 +357,8 @@ public partial class PlanView : UserControl
         (DataContext as Planned)?.HasResult == true ? Footer.Done
         : ConfirmShown ? Footer.Confirm
 
-        // A recovery sheet opens on its form, and the form is what there is to do first (backlog 555 a2).
+        // A sheet with a form opens on it, and the form is what there is to do first (backlog 555 a2 and c).
+        : (DataContext as Planned)?.Question is { Account: not null } ? AccountPart.WayIn
         : (DataContext as Planned)?.Question is not null ? FormPart.WayIn
         : PlanCloseButton;
 

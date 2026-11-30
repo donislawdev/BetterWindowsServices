@@ -114,7 +114,7 @@ public sealed partial class RecoveryForm
         : string.Empty;
 
     /// <summary>Whether anything typed does not read - then there is no plan, and the sheet says so.</summary>
-    public bool HasProblem => ListProblem.Length > 0 || PeriodProblem.Length > 0;
+    public override bool HasProblem => ListProblem.Length > 0 || PeriodProblem.Length > 0;
 
     private string Note(bool ticked, bool known) =>
         ticked || known ? string.Empty

@@ -128,7 +128,7 @@ public sealed partial class Planned : Checked
     /// and after the plan because a plan with nothing to run has no box on it.
     public bool CanCarryOut =>
         Showing && Elevated && !Busy && _run is null && _plan is { IsRunnable: true }
-        && !HasWaitingProblem && Confirmed && _question is not { Outdated: true };
+        && !HasWaitingProblem && Confirmed && _question is not { Outdated: true } && _question?.Form.Withholds(_plan) is null;
 
     /// <summary>
     /// Whether this session can change anything at all.
@@ -185,7 +185,7 @@ public sealed partial class Planned : Checked
     public string CarryOutTip =>
         !Showing ? Texts.Of("gui.plan.carryOut.hint")
 
-        // A recovery form that has not asked anything yet has no plan - the form is what to use.
+        // A form that has not asked anything yet has no plan - the form is what to use.
         : _plan is null && _question is { Form.HasProblem: true } ? Texts.Of("gui.plan.blocked.formFix")
         : _plan is null && _question is not null ? Texts.Of("gui.plan.blocked.form")
         : _plan is not { IsRunnable: true } ? Texts.Of("gui.plan.blocked.nothingToRun")
@@ -195,6 +195,9 @@ public sealed partial class Planned : Checked
 
         // The form moved and the plan on screen is about what it said before - Planned.Recovery.cs.
         : _question is { Outdated: true } ? Texts.Of("gui.plan.blocked.outdated")
+
+        // Something the plan cannot say because it is never in a plan - an account's password (AccountForm).
+        : _question?.Form.Withholds(_plan) is { } withheld ? withheld
 
         // THE SIXTH WAY, SINCE 2026-09-15, AND THE SECOND SOMEBODY CAN CLEAR FROM WHERE THEY
         // STAND: the box of seconds says something that is not seconds. The sentence under the
@@ -452,7 +455,7 @@ public sealed partial class Planned : Checked
         Showing = true;
 
         // The plan catches up with the form that asked for it, and any other plan takes the form away.
-        if (plan.Action.Kind != ActionKind.SetRecovery)
+        if (plan.Action.Kind != _question?.Asking.Kind)
         {
             _question = null;
         }

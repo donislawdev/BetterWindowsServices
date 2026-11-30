@@ -67,12 +67,17 @@ internal static class Carrying
     /// back.</b> Said here because the failure is silent: touching a bound property from here works
     /// often enough to pass a test and throws on a collection.
     /// </param>
+    /// <param name="password">
+    /// The password an account change writes, from the account form - handed to the run beside the plan, never
+    /// inside it, and nothing for every other plan. The caller owns it and wipes it once the run is over.
+    /// </param>
     internal static Task<BulkRun> Out(
         BulkPlan plan,
         TimeSpan ceiling,
         CancellationToken stopping,
         CancellationToken abandoning,
-        Action<PlanStep, int> announce) =>
+        Action<PlanStep, int> announce,
+        AccountPassword? password) =>
         Task.Run(
             () =>
             {
@@ -83,7 +88,7 @@ internal static class Carrying
                 // one.
                 var runner = new BulkRunner(new PlanRunner(new WindowsScmControl(), new SystemClock(), new WindowsEndingFactsReader()));
 
-                return runner.Run(plan, ceiling, stopping, abandoning, starting: announce);
+                return runner.Run(plan, ceiling, stopping, abandoning, starting: announce, password: password);
             },
             CancellationToken.None);
 }

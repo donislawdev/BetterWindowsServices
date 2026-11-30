@@ -2,17 +2,18 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!--
-        WHAT THE RECOVERY FORM ON THE PLAN SHEET IS BUILT FROM - backlog 555 part a2, 2026-11-24. Styles
-        only, and every value a name the window already has, except the two widths of a line of the list
-        (Values.xaml).
+        WHAT THE FORMS ON THE PLAN SHEET ARE BUILT FROM - the recovery form (backlog 555 part a2, 2026-11-24)
+        and the account form (part c, 2026-11-30). The Form* styles are shared by both, the Recovery* ones are
+        the recovery list's own. Styles only, and every value a name the window already has, except the two
+        widths of a line of the list (Values.xaml).
 
         STACKED, NOT TWO COLUMNS, for the argument Settings.xaml makes: the sheet is 560 wide, and a column
         of labels would take its width from the longest translated label in every language. Each part is a
-        tick naming it, with its control under it.
+        tick or an option naming it, with its control under it.
     -->
 
     <!-- One part of the form: the tick that says it will be written, and its name, with air above it. -->
-    <Style x:Key="RecoveryPart" TargetType="CheckBox" BasedOn="{StaticResource SettingCheck}">
+    <Style x:Key="FormPart" TargetType="CheckBox" BasedOn="{StaticResource SettingCheck}">
         <Setter Property="Margin" Value="{StaticResource MarginAboveStatus}" />
     </Style>
 
@@ -31,7 +32,7 @@
         EMPTY, which is almost always: an empty TextBlock still measures one line, and the form would carry a
         blank line under every part.
     -->
-    <Style x:Key="RecoveryNote" TargetType="TextBlock" BasedOn="{StaticResource SubduedText}">
+    <Style x:Key="FormNote" TargetType="TextBlock" BasedOn="{StaticResource SubduedText}">
         <Setter Property="TextWrapping" Value="Wrap" />
         <Setter Property="Margin" Value="{StaticResource MarginUnderSearchField}" />
         <Style.Triggers>
@@ -45,7 +46,7 @@
         What is wrong with what was typed, under the boxes it is about - in the colour their edge wears. Gone
         when empty, for the reason above.
     -->
-    <Style x:Key="RecoveryProblem" TargetType="TextBlock" BasedOn="{StaticResource ProblemText}">
+    <Style x:Key="FormProblem" TargetType="TextBlock" BasedOn="{StaticResource ProblemText}">
         <Setter Property="TextWrapping" Value="Wrap" />
         <Setter Property="Margin" Value="{StaticResource MarginUnderSearchField}" />
         <Style.Triggers>
@@ -55,8 +56,24 @@
         </Style.Triggers>
     </Style>
 
-    <!-- One of the two answers for stops with an error - the settings page's option, owner's decision P4. -->
-    <Style x:Key="RecoveryOption" TargetType="RadioButton" BasedOn="{StaticResource LanguageOption}" />
+    <!--
+        One answer of a part that has a few - stops with an error on the recovery form (the owner's decision P4),
+        the account on the account form. The settings page's option.
+    -->
+    <Style x:Key="FormOption" TargetType="RadioButton" BasedOn="{StaticResource LanguageOption}" />
+
+    <!--
+        The password of the account form, under the account box and as wide. A box that never shows what it
+        holds, and whose text never reaches a binding - the view hands it to the form as it is typed.
+    -->
+    <Style x:Key="FormPassword" TargetType="PasswordBox" BasedOn="{StaticResource {x:Type PasswordBox}}">
+        <Setter Property="Margin" Value="{StaticResource MarginUnderSearchField}" />
+    </Style>
+
+    <!-- The name over a box that has no tick or option of its own to carry it - the account form's password. -->
+    <Style x:Key="FormLabel" TargetType="TextBlock" BasedOn="{StaticResource SubduedText}">
+        <Setter Property="Margin" Value="{StaticResource MarginAboveStatus}" />
+    </Style>
 
     <!--
         The delay of one failure, in the command line's words. A box that can say it is wrong.
@@ -87,7 +104,7 @@
     </Style>
 
     <!-- A box as wide as the form, under the tick of its part. -->
-    <Style x:Key="RecoveryText" TargetType="TextBox" BasedOn="{StaticResource ReportingBox}">
+    <Style x:Key="FormText" TargetType="TextBox" BasedOn="{StaticResource ReportingBox}">
         <Setter Property="Margin" Value="{StaticResource MarginUnderSearchField}" />
     </Style>
 

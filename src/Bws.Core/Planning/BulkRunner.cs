@@ -36,12 +36,17 @@ public sealed class BulkRunner(PlanRunner runner)
     /// the numbered list the panel showed them, and that list is numbered across the whole
     /// selection too. Restarting at one for every plan would show "1 of 32" four times.
     /// </param>
+    /// <param name="password">
+    /// The password an account change writes, handed to each plan's run beside it and never inside it - nothing for
+    /// any other ask. The window's form asks one entry at a time, so there is one plan to hand it to.
+    /// </param>
     public BulkRun Run(
         BulkPlan plan,
         TimeSpan timeout,
         CancellationToken cancellation = default,
         CancellationToken abandonment = default,
-        Action<PlanStep, int>? starting = null)
+        Action<PlanStep, int>? starting = null,
+        AccountPassword? password = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
 
@@ -83,7 +88,7 @@ public sealed class BulkRunner(PlanRunner runner)
             // action carries ONE kind for the whole selection and DependentsFirst puts the dependants
             // before the entries they depend on - so the plan that could restore something always
             // ran earlier. The restores of a cancelled plan find their work done and cost a read.
-            runs.Add(runner.Run(one, timeout, cancellation, abandonment, announce));
+            runs.Add(runner.Run(one, timeout, cancellation, abandonment, announce, password));
 
             before += one.Steps.Count;
         }

@@ -26,10 +26,10 @@ public sealed class RecoveryWindowGuards
         var window = await Ready();
         var panel = WpfHost.On(() => (Planned)window.PlanPanel.DataContext);
 
-        WpfHost.On(() => window.Actions.Recovery.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)));
+        WpfHost.On(() => window.Actions.Recovery.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent)));
         WpfHost.Until(() => panel.Question is not null, "the sheet opened on the form");
 
-        var form = WpfHost.On(() => panel.Question!.Form);
+        var form = WpfHost.On(() => panel.Question!.Recovery!);
 
         // Two entries picked, and nothing to carry out until the form says something.
         Assert.Equal(2, form.Entries);
@@ -75,10 +75,10 @@ public sealed class RecoveryWindowGuards
         var window = await Ready();
         var panel = WpfHost.On(() => (Planned)window.PlanPanel.DataContext);
 
-        WpfHost.On(() => window.Actions.Recovery.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)));
+        WpfHost.On(() => window.Actions.Recovery.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent)));
         WpfHost.Until(() => panel.Question is not null, "the sheet opened on the form");
 
-        var form = WpfHost.On(() => panel.Question!.Form);
+        var form = WpfHost.On(() => panel.Question!.Recovery!);
         var lines = WpfHost.On(() => form.Items.Count);
 
         Press(window, "recoveryAdd");

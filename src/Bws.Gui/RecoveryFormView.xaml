@@ -12,7 +12,7 @@
 
         A UserControl of its own from the start, GUI rule 9: a section with its own state and its own
         controls. In the steps' block, so the form and the plan it asks for read as one sheet. Stacked, each
-        part a tick with its control under it - Themes/RecoveryForm.xaml says why not two columns.
+        part a tick with its control under it - Themes/SheetForm.xaml says why not two columns.
 
         Focusable and IsTabStop are off because a UserControl is both by default - `docs/10` trap 8.
     -->
@@ -39,18 +39,18 @@
             <!-- What a tick means, once, before the first one - it is why a filled box can be unticked. -->
             <TextBlock AutomationProperties.AutomationId="recoveryIntro"
                        Text="{Binding Intro}"
-                       Style="{StaticResource RecoveryNote}" />
+                       Style="{StaticResource FormNote}" />
 
             <CheckBox x:Name="ListTick"
                       AutomationProperties.AutomationId="recoveryChangesList"
                       Content="{DynamicResource gui.recovery.form.list}"
                       IsChecked="{Binding ChangesList}"
-                      Style="{StaticResource RecoveryPart}" />
+                      Style="{StaticResource FormPart}" />
 
-            <TextBlock Text="{Binding ListNote}" Style="{StaticResource RecoveryNote}" />
+            <TextBlock Text="{Binding ListNote}" Style="{StaticResource FormNote}" />
 
             <!--
-                ONE LINE PER FAILURE, drawn by RecoveryLineTemplate in Themes/RecoveryForm.xaml. The press of
+                ONE LINE PER FAILURE, drawn by RecoveryLineTemplate in Themes/SheetForm.xaml. The press of
                 either button on a line is caught here, because a template in a theme has no class behind it -
                 the same arrangement as the plan's own lists.
             -->
@@ -67,12 +67,12 @@
 
             <TextBlock AutomationProperties.AutomationId="recoveryListProblem"
                        Text="{Binding ListProblem}"
-                       Style="{StaticResource RecoveryProblem}" />
+                       Style="{StaticResource FormProblem}" />
 
             <CheckBox AutomationProperties.AutomationId="recoveryChangesPeriod"
                       Content="{DynamicResource gui.recovery.form.period}"
                       IsChecked="{Binding ChangesPeriod}"
-                      Style="{StaticResource RecoveryPart}" />
+                      Style="{StaticResource FormPart}" />
 
             <TextBox AutomationProperties.AutomationId="recoveryPeriod"
                      AutomationProperties.Name="{DynamicResource gui.recovery.form.period}"
@@ -80,43 +80,43 @@
                      ToolTip="{DynamicResource gui.recovery.form.period.hint}"
                      HorizontalAlignment="Left"
                      Width="{StaticResource WidthRecoveryPeriod}"
-                     Style="{StaticResource RecoveryText}" />
+                     Style="{StaticResource FormText}" />
 
-            <TextBlock Text="{Binding PeriodNote}" Style="{StaticResource RecoveryNote}" />
+            <TextBlock Text="{Binding PeriodNote}" Style="{StaticResource FormNote}" />
 
             <TextBlock AutomationProperties.AutomationId="recoveryPeriodProblem"
                        Text="{Binding PeriodProblem}"
-                       Style="{StaticResource RecoveryProblem}" />
+                       Style="{StaticResource FormProblem}" />
 
             <CheckBox AutomationProperties.AutomationId="recoveryChangesProgram"
                       Content="{DynamicResource gui.recovery.form.program}"
                       IsChecked="{Binding ChangesProgram}"
-                      Style="{StaticResource RecoveryPart}" />
+                      Style="{StaticResource FormPart}" />
 
             <TextBox AutomationProperties.AutomationId="recoveryProgram"
                      AutomationProperties.Name="{DynamicResource gui.recovery.form.program}"
                      Text="{Binding ProgramText, UpdateSourceTrigger=PropertyChanged}"
                      ToolTip="{DynamicResource gui.recovery.form.program.hint}"
-                     Style="{StaticResource RecoveryText}" />
+                     Style="{StaticResource FormText}" />
 
-            <TextBlock Text="{Binding ProgramNote}" Style="{StaticResource RecoveryNote}" />
+            <TextBlock Text="{Binding ProgramNote}" Style="{StaticResource FormNote}" />
 
             <CheckBox AutomationProperties.AutomationId="recoveryChangesMessage"
                       Content="{DynamicResource gui.recovery.form.message}"
                       IsChecked="{Binding ChangesMessage}"
-                      Style="{StaticResource RecoveryPart}" />
+                      Style="{StaticResource FormPart}" />
 
             <TextBox AutomationProperties.AutomationId="recoveryMessage"
                      AutomationProperties.Name="{DynamicResource gui.recovery.form.message}"
                      Text="{Binding MessageText, UpdateSourceTrigger=PropertyChanged}"
-                     Style="{StaticResource RecoveryText}" />
+                     Style="{StaticResource FormText}" />
 
-            <TextBlock Text="{Binding MessageNote}" Style="{StaticResource RecoveryNote}" />
+            <TextBlock Text="{Binding MessageNote}" Style="{StaticResource FormNote}" />
 
             <CheckBox AutomationProperties.AutomationId="recoveryChangesFlag"
                       Content="{DynamicResource gui.recovery.form.flag}"
                       IsChecked="{Binding ChangesFlag}"
-                      Style="{StaticResource RecoveryPart}" />
+                      Style="{StaticResource FormPart}" />
 
             <!--
                 TWO OPTIONS, NOT A SECOND TICK - the owner's decision P4 of 2026-11-25, after a picture where the
@@ -126,15 +126,15 @@
                 <RadioButton AutomationProperties.AutomationId="recoveryCrashesOnly"
                              Content="{DynamicResource gui.recovery.form.flag.off}"
                              IsChecked="{Binding CrashesOnly}"
-                             Style="{StaticResource RecoveryOption}" />
+                             Style="{StaticResource FormOption}" />
 
                 <RadioButton AutomationProperties.AutomationId="recoveryFlag"
                              Content="{DynamicResource gui.recovery.form.flag.on}"
                              IsChecked="{Binding Flag}"
-                             Style="{StaticResource RecoveryOption}" />
+                             Style="{StaticResource FormOption}" />
             </StackPanel>
 
-            <TextBlock Text="{Binding FlagNote}" Style="{StaticResource RecoveryNote}" />
+            <TextBlock Text="{Binding FlagNote}" Style="{StaticResource FormNote}" />
         </StackPanel>
     </Border>
 </UserControl>

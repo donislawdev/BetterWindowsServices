@@ -3,12 +3,13 @@ using Bws.Core.Planning;
 namespace Bws.Gui.ViewModels;
 
 /// <summary>
-/// A recovery question on the plan sheet: the form, the entries it writes to, and what the sheet says while the
-/// form has asked nothing yet or the plan under it is catching up (backlog 555 part a2, 2026-11-24).
+/// A question on the plan sheet asked through a form: the form, the entries it writes to, and what the sheet says
+/// while the form has asked nothing yet or the plan under it is catching up (backlog 555 part a2, 2026-11-24 - a
+/// recovery, and part c, 2026-11-30 - an account).
 ///
-/// <b>Every other sheet opens on a plan already worked out</b> - a menu item names the whole question. A
-/// recovery is asked by filling a form ON the sheet, so the sheet opens with no plan, and the window puts a plan
-/// under the form each time the form settles. Until then the title and the button come from here.
+/// <b>Every other sheet opens on a plan already worked out</b> - a menu item names the whole question. These are
+/// asked by filling a form ON the sheet, so the sheet opens with no plan, and the window puts a plan under the form
+/// each time the form settles. Until then the title and the button come from here.
 ///
 /// <b>Its own type rather than more of <see cref="Planned"/></b>, which stands at the ceiling of members a
 /// shipped type may have (CodeShapeGuards) - and this is a different thing: the question, where Planned is the
@@ -19,7 +20,7 @@ public sealed class SheetQuestion : Observable
     private bool _outdated;
     private readonly string _shownAs;
 
-    internal SheetQuestion(RecoveryForm form, BulkAction asking, string? shownAs)
+    internal SheetQuestion(SheetForm form, BulkAction asking, string? shownAs)
     {
         Form = form;
         Asking = asking;
@@ -27,9 +28,15 @@ public sealed class SheetQuestion : Observable
     }
 
     /// <summary>What the person fills in.</summary>
-    public RecoveryForm Form { get; }
+    public SheetForm Form { get; }
 
-    /// <summary>The entries the form writes to, as a recovery ask with no change yet.</summary>
+    /// <summary>The form when it is a recovery's - what the recovery part of the sheet binds, nothing otherwise.</summary>
+    public RecoveryForm? Recovery => Form as RecoveryForm;
+
+    /// <summary>The form when it is an account's - what the account part of the sheet binds, nothing otherwise.</summary>
+    public AccountForm? Account => Form as AccountForm;
+
+    /// <summary>The entries the form writes to, as an ask of its kind with nothing in it yet.</summary>
     internal BulkAction Asking { get; }
 
     /// <summary>
@@ -54,14 +61,14 @@ public sealed class SheetQuestion : Observable
         : Asking.ServiceNames[0];
 
     /// <summary>What the button says it would do, grey until there is a plan.</summary>
-    internal string CarryOutLabel => Asked == 1
-        ? Texts.Of("gui.plan.carryOut.recovery.one", Named)
-        : Texts.Of("gui.plan.carryOut.recovery.many", Asked);
+    internal string CarryOutLabel => Asking.Kind == ActionKind.SetAccount
+        ? Asked == 1 ? Texts.Of("gui.plan.carryOut.account.one", Named) : Texts.Of("gui.plan.carryOut.account.many", Asked)
+        : Asked == 1 ? Texts.Of("gui.plan.carryOut.recovery.one", Named) : Texts.Of("gui.plan.carryOut.recovery.many", Asked);
 
     /// <summary>What the notice says while the form has not asked anything.</summary>
     internal string Notice =>
         Form.HasProblem ? Texts.Of("gui.plan.notice.form.fix")
-        : Form.Change is null ? Texts.Of("gui.plan.notice.form.ask")
+        : Form.Asks(Asking) is null ? Texts.Of("gui.plan.notice.form.ask")
         : Texts.Of("gui.plan.notice.form.working");
 
     private int Asked => Asking.ServiceNames.Distinct(StringComparer.OrdinalIgnoreCase).Count();

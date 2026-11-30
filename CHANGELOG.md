@@ -37,8 +37,8 @@ is not part of this repository.
   allowed and the plan says so. The plan also warns when the list it writes would never get past its
   first action - two or more actions with a reset period of 0 - and when a program or a message would
   be kept that no failure uses.
-- *Set recovery...* in the window opens the same change as a form over the plan, for one service or
-  for many at once. Each part has a tick: what you edit is ticked and written, and everything without
+- *Set recovery...* in the window - under *Recovery and account...* above the list, and in the menu of a
+  row - opens the same change as a form over the plan, for one service or for many at once. Each part has a tick: what you edit is ticked and written, and everything without
   a tick stays as it is on each service. The plan under the form follows what you type, and the line
   at the top of the sheet says how many warnings are under the form before you carry it out.
 - `bws account NAME ACCOUNT` sets the account a service runs as - the *Log On* tab of services.msc.
@@ -53,6 +53,12 @@ is not part of this repository.
   when a domain policy can take the right away again. After it runs, the line that puts the service back
   is printed, with `--remove-logon-right` when this change gave the right - that takes it away again once
   no service is set to run as that account.
+- *Change account...* in the window, beside *Set recovery...* under the same button and in the menu of a
+  row, opens the same change as a form over the plan, for one service at a time: *Local System*, *Local Service*, *Network Service*, the service's own
+  virtual account, or *This account* with its password. The form opens on the account the service runs
+  as now and changes nothing until you pick another one, and *Also restart it* restarts a running service
+  in the same plan. When the account has a password, the button stays off until you type it. The password
+  is never shown and never kept after the window lets the form go.
 - `bws pause NAME` and `bws resume NAME` pause a running service and resume a paused one - the
   *Pause* and *Resume* of services.msc. A service that does not accept a pause, or one that is not
   running, is refused before anything is sent - resume does not start a stopped service, and says how

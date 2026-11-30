@@ -162,16 +162,22 @@
         </Button>
 
         <!--
-            WHAT WINDOWS DOES WHEN THE ENTRY FAILS - the Recovery tab of services.msc, `C7`, owner's
-            decision of 2026-11-24. Beside the startup type because both write a setting and move no
-            service. A button rather than a menu, because what is asked is a form, and the form is on the
-            sheet this opens - three dots for that sheet, as on every button here.
+            THE TWO FORMS ON THE SHEET, UNDER ONE BUTTON - what Windows does when the entry fails (the Recovery
+            tab of services.msc, `C7`, 2026-11-24) and what it runs as (the Log On tab, `C6`, 2026-11-30). Beside
+            the startup type because all three write a setting and move no service. One button with a menu
+            rather than two, the owner's decision of 2026-11-30, after a picture of the bar breaking onto a
+            third row in Polish - the shape "Audit..." has. The items are filled in by the code behind, each a
+            real MenuItem with the automation id the two buttons had.
         -->
-        <Button x:Name="RecoveryButton"
-                AutomationProperties.AutomationId="actionRecovery"
-                Content="{DynamicResource gui.action.recovery}"
+        <Button x:Name="FormsButton"
+                AutomationProperties.AutomationId="actionForms"
+                Content="{DynamicResource gui.action.forms}"
                 Style="{StaticResource WriteAction}"
-                Click="RecoveryAsked" />
+                Click="FormsAsked">
+            <Button.ContextMenu>
+                <ContextMenu x:Name="FormsMenu" />
+            </Button.ContextMenu>
+        </Button>
     </WrapPanel>
 
     <WrapPanel Margin="{StaticResource MarginActionGroup}">

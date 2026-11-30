@@ -1638,14 +1638,17 @@ $mutations = @(
         From = @'
         action.Kind is ActionKind.Start or ActionKind.SetRecovery or ActionKind.Pause or ActionKind.Resume
             || (action.Kind == ActionKind.SetStartType && !action.AlsoStop)
+            || (action.Kind == ActionKind.SetAccount && action.Account is not { Restart: true })
             ? asked
             : DependentsFirst.Order(asking, asked);
 '@
         # RE-ANCHORED 2026-11-24, when a recovery write joined the unordered side (backlog 555 part a2),
-        # and 2026-11-25, when a pause and a resume did (part b). The swap it makes is unchanged.
+        # 2026-11-25, when a pause and a resume did (part b), and 2026-11-30, when an account change without
+        # a restart did (part c). The swap it makes is unchanged.
         To = @'
         action.Kind is ActionKind.Start or ActionKind.SetRecovery or ActionKind.Pause or ActionKind.Resume
             || (action.Kind == ActionKind.SetStartType && !action.AlsoStop)
+            || (action.Kind == ActionKind.SetAccount && action.Account is not { Restart: true })
             ? DependentsFirst.Order(asking, asked)
             : asked;
 '@
@@ -1673,9 +1676,10 @@ $mutations = @(
     @{
         Name = 'bulk: the plans share the answers the ordering already got'
         File = 'src\Bws.Core\Planning\BulkPlanBuilder.cs'
-        # RE-ANCHORED 2026-11-24 - the builder takes the recovery reader as well (backlog 555 part a2).
-        From = 'var builder = new PlanBuilder(entries, asking, processes, recovery);'
-        To = 'var builder = new PlanBuilder(entries, catalog, processes, recovery);'
+        # RE-ANCHORED 2026-11-24 - the builder takes the recovery reader as well (backlog 555 part a2), and
+        # 2026-11-30 the account reader (part c).
+        From = 'var builder = new PlanBuilder(entries, asking, processes, recovery, accounts);'
+        To = 'var builder = new PlanBuilder(entries, catalog, processes, recovery, accounts);'
         Test = 'BulkPlanTests.A_bulk_plan_asks_who_depends_on_each_name_once'
     },
     @{
@@ -1847,8 +1851,9 @@ $mutations = @(
         # one, so nothing is orphaned and the tree still compiles.
         Name = 'bulk run: a plan that fails does not stop the plans after it'
         File = 'src\Bws.Core\Planning\BulkRunner.cs'
-        From = 'runs.Add(runner.Run(one, timeout, cancellation, abandonment, announce));'
-        To = 'runs.Add(runner.Run(one, timeout, cancellation, abandonment, announce)); if (!runs[^1].Completed) { break; }'
+        # RE-ANCHORED 2026-11-30 - each run is handed the account password as well (backlog 555 part c).
+        From = 'runs.Add(runner.Run(one, timeout, cancellation, abandonment, announce, password));'
+        To = 'runs.Add(runner.Run(one, timeout, cancellation, abandonment, announce, password)); if (!runs[^1].Completed) { break; }'
         Test = 'BulkRunTests.A_plan_that_fails_does_not_stop_the_plans_after_it'
     },
     @{
@@ -1866,11 +1871,12 @@ $mutations = @(
         # RE-ANCHORED 2026-09-07, when a fifth clause arrived: the name typed back, for a plan
         # that ends more than the entry somebody named. AND AGAIN 2026-09-15, when the sixth did:
         # the box of seconds saying something that is not seconds. AND 2026-11-24, when the seventh did:
-        # a recovery form that moved since the plan under it was worked out.
+        # a recovery form that moved since the plan under it was worked out. AND 2026-11-30, the eighth: a
+        # form holding back something the plan cannot say, an account's password.
         From = '        Showing && Elevated && !Busy && _run is null && _plan is { IsRunnable: true }
-        && !HasWaitingProblem && Confirmed && _question is not { Outdated: true };'
+        && !HasWaitingProblem && Confirmed && _question is not { Outdated: true } && _question?.Form.Withholds(_plan) is null;'
         To = '        Showing && Elevated && _run is null && _plan is { IsRunnable: true }
-        && !HasWaitingProblem && Confirmed && _question is not { Outdated: true };'
+        && !HasWaitingProblem && Confirmed && _question is not { Outdated: true } && _question?.Form.Withholds(_plan) is null;'
         Test = 'CarryingGuards.The_button_is_live_only_while_there_is_a_plan_nobody_has_carried_out'
     },
     @{
@@ -1944,11 +1950,11 @@ $mutations = @(
         # from the manager and somebody working out why, which is what this clause exists against.
         Name = 'plan panel: a session that cannot change anything cannot press the button'
         File = 'src\Bws.Gui\ViewModels\Planned.cs'
-        # RE-ANCHORED 2026-09-07 with the clause above, for the same reason, and again 2026-09-15 and 2026-11-24.
+        # RE-ANCHORED 2026-09-07 with the clause above, for the same reason, and again 2026-09-15, 2026-11-24 and 2026-11-30.
         From = '        Showing && Elevated && !Busy && _run is null && _plan is { IsRunnable: true }
-        && !HasWaitingProblem && Confirmed && _question is not { Outdated: true };'
+        && !HasWaitingProblem && Confirmed && _question is not { Outdated: true } && _question?.Form.Withholds(_plan) is null;'
         To = '        Showing && !Busy && _run is null && _plan is { IsRunnable: true }
-        && !HasWaitingProblem && Confirmed && _question is not { Outdated: true };'
+        && !HasWaitingProblem && Confirmed && _question is not { Outdated: true } && _question?.Form.Withholds(_plan) is null;'
         Test = 'CarryingGuards.A_session_that_cannot_change_anything_says_so_before_anybody_presses'
     },
     @{
@@ -2187,8 +2193,9 @@ $mutations = @(
         File = 'src\Bws.Gui\ViewModels\MainViewModel.Planning.cs'
         # The third argument arrived on 2026-09-08 and stale-check found this anchor the same
         # minute, which is the whole reason that script runs before this one.
-        From = '        return Task.Run(() => new BulkPlanBuilder(entries, _catalog, processes, recovery).Build(action));'
-        To = '        return Task.FromResult(new BulkPlanBuilder(entries, _catalog, processes, recovery).Build(action));'
+        # RE-ANCHORED 2026-11-30 - the account reader is the fifth (backlog 555 part c). The swap is unchanged.
+        From = '        return Task.Run(() => new BulkPlanBuilder(entries, _catalog, processes, recovery, accounts).Build(action));'
+        To = '        return Task.FromResult(new BulkPlanBuilder(entries, _catalog, processes, recovery, accounts).Build(action));'
         Test = 'PlanBuildingGuards.The_manager_is_not_asked_about_a_cascade_on_the_thread_that_draws'
     },
     @{
@@ -7563,8 +7570,9 @@ $mutations = @(
         # number the box does not hold - the screen and the machine disagreeing.
         Name = 'waiting: a wrong box greys the button'
         File = 'src\Bws.Gui\ViewModels\Planned.cs'
-        From = '        && !HasWaitingProblem && Confirmed && _question is not { Outdated: true };'
-        To = '        && Confirmed && _question is not { Outdated: true };'
+        # RE-ANCHORED 2026-11-30 - the line ends with the form's own hold now (backlog 555 part c).
+        From = '        && !HasWaitingProblem && Confirmed && _question is not { Outdated: true } && _question?.Form.Withholds(_plan) is null;'
+        To = '        && Confirmed && _question is not { Outdated: true } && _question?.Form.Withholds(_plan) is null;'
         Test = 'Bws.Gui.Tests.WaitingGuards.A_wrong_box_stops_the_press_before_any_run_is_given_a_number'
     }
     @{
@@ -9229,9 +9237,10 @@ $mutations = @(
     @{
         Name = 'also stop: the stop reaches every entry of a selection'
         File = 'src\Bws.Core\Planning\BulkPlanBuilder.cs'
-        # RE-ANCHORED 2026-11-24 - the ask carries the recovery change as well (backlog 555 part a2).
-        From = 'action.Kind, name, action.IncludeDependents, action.To, AlsoStop: action.AlsoStop, Recovery: action.Recovery));'
-        To = 'action.Kind, name, action.IncludeDependents, action.To, AlsoStop: false, Recovery: action.Recovery));'
+        # RE-ANCHORED 2026-11-24 - the ask carries the recovery change as well (backlog 555 part a2), and
+        # 2026-11-30 the line breaks before the account change (part c).
+        From = 'action.Kind, name, action.IncludeDependents, action.To, AlsoStop: action.AlsoStop, Recovery: action.Recovery,'
+        To = 'action.Kind, name, action.IncludeDependents, action.To, AlsoStop: false, Recovery: action.Recovery,'
         Test = 'AlsoStopGuards.Taking_the_offer_rebuilds_the_sheet_with_the_stop_after_the_setting'
     },
     @{

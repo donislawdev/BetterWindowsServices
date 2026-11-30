@@ -1,0 +1,109 @@
+<UserControl x:Class="Bws.Gui.AccountFormView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False"
+             IsTabStop="False"
+             DataContextChanged="FormChanged">
+
+    <!--
+        WHAT THE ENTRY RUNS AS, AS A FORM ON THE PLAN SHEET - backlog 555 part c, the owner's decisions of
+        2026-11-25 (`docs/PROJEKT-LUKI-SERVICES-MSC-20261123.md` section 10). Bound to a ViewModels.AccountForm,
+        which says why the form asks nothing until something changes and where the password goes.
+
+        The Log On tab of services.msc, with the two accounts it leaves to typing - Local Service and Network
+        Service - and the entry's own virtual account as options of their own. One password box, not two:
+        the plan checks the password with Windows before anything is written, so a typo is caught there.
+
+        A UserControl of its own, GUI rule 9. Focusable and IsTabStop are off - `docs/10` trap 8.
+    -->
+
+    <!-- GONE WITH NO FORM TO SHOW - nothing on every other sheet and once a run begins (Planned.Question). -->
+    <UserControl.Style>
+        <Style TargetType="UserControl">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding}" Value="{x:Null}">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Style>
+
+    <Border Style="{StaticResource PlanStepsBlock}">
+        <StackPanel>
+            <TextBlock Text="{DynamicResource gui.account.form.title}"
+                       Style="{StaticResource SectionHeadingText}" />
+
+            <!-- What it runs as now, once, above the options - the option the form opens on says the same. -->
+            <TextBlock AutomationProperties.AutomationId="accountNow"
+                       Text="{Binding Now}"
+                       Style="{StaticResource FormNote}" />
+
+            <!-- FIVE OPTIONS IN ONE PANEL, which is what makes them one group. Each binds its own property. -->
+            <StackPanel>
+                <RadioButton x:Name="FirstOption"
+                             AutomationProperties.AutomationId="accountLocalSystem"
+                             Content="{DynamicResource gui.cell.account.localSystem}"
+                             IsChecked="{Binding IsLocalSystem}"
+                             Style="{StaticResource FormOption}" />
+
+                <RadioButton AutomationProperties.AutomationId="accountLocalService"
+                             Content="{DynamicResource gui.cell.account.localService}"
+                             IsChecked="{Binding IsLocalService}"
+                             Style="{StaticResource FormOption}" />
+
+                <RadioButton AutomationProperties.AutomationId="accountNetworkService"
+                             Content="{DynamicResource gui.cell.account.networkService}"
+                             IsChecked="{Binding IsNetworkService}"
+                             Style="{StaticResource FormOption}" />
+
+                <RadioButton AutomationProperties.AutomationId="accountVirtual"
+                             Content="{Binding VirtualLabel}"
+                             IsChecked="{Binding IsVirtual}"
+                             Style="{StaticResource FormOption}" />
+
+                <RadioButton AutomationProperties.AutomationId="accountNamed"
+                             Content="{DynamicResource gui.account.form.named}"
+                             IsChecked="{Binding IsNamed}"
+                             Style="{StaticResource FormOption}" />
+            </StackPanel>
+
+            <!--
+                WHAT BELONGS TO "THIS ACCOUNT", SET IN UNDER IT, so the boxes read as part of that option and not of
+                the form - the first picture of 2026-11-30 had them flush with the options. The boxes are off unless
+                it is picked, as on the Log On tab of services.msc: with another option picked, a name still
+                standing in a live box reads as part of the answer.
+            -->
+            <StackPanel Margin="{StaticResource MarginUnderOption}">
+                <TextBox AutomationProperties.AutomationId="accountName"
+                         AutomationProperties.Name="{DynamicResource gui.account.form.named}"
+                         Text="{Binding AccountText, UpdateSourceTrigger=PropertyChanged}"
+                         IsEnabled="{Binding IsNamed}"
+                         ToolTip="{DynamicResource gui.account.form.name.hint}"
+                         Style="{StaticResource FormText}" />
+
+                <TextBlock AutomationProperties.AutomationId="accountNameProblem"
+                           Text="{Binding AccountProblem}"
+                           Style="{StaticResource FormProblem}" />
+
+                <TextBlock Text="{DynamicResource gui.account.form.password}"
+                           Style="{StaticResource FormLabel}" />
+
+                <!-- Its text never reaches a binding: PasswordTyped hands the form a protected copy on each key. -->
+                <PasswordBox x:Name="Password"
+                             AutomationProperties.AutomationId="accountPassword"
+                             AutomationProperties.Name="{DynamicResource gui.account.form.password}"
+                             IsEnabled="{Binding IsNamed}"
+                             PasswordChanged="PasswordTyped"
+                             Style="{StaticResource FormPassword}" />
+
+                <TextBlock Text="{DynamicResource gui.account.form.password.note}"
+                           Style="{StaticResource FormNote}" />
+            </StackPanel>
+
+            <CheckBox AutomationProperties.AutomationId="accountRestart"
+                      Content="{DynamicResource gui.account.form.restart}"
+                      IsChecked="{Binding Restart}"
+                      Style="{StaticResource FormPart}" />
+        </StackPanel>
+    </Border>
+</UserControl>

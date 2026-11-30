@@ -74,13 +74,13 @@ public sealed class DriverPickGuards
 
         Pick(window, model, "disk");
 
-        Assert.False(WpfHost.On(window.AskRecovery));
+        Assert.False(WpfHost.On(() => window.AskForm(ActionKind.SetRecovery)));
         Assert.Null(WpfHost.On(() => model.Planned.Question));
         Assert.Contains(Texts.Of("gui.action.onlyDrivers"), WpfHost.On(() => model.Says.Problem), StringComparison.Ordinal);
 
         WpfHost.On(() => window.Entries.UnselectAll());
 
-        Assert.False(WpfHost.On(window.AskRecovery));
+        Assert.False(WpfHost.On(() => window.AskForm(ActionKind.SetRecovery)));
         Assert.Null(WpfHost.On(() => model.Planned.Question));
 
         WpfHost.On(window.Close);
