@@ -30,9 +30,7 @@ public sealed partial class PlanRunner
             StepOperation.CheckPassword => (null, Tried(account.Account, password)),
             StepOperation.GrantLogonRight => Granting(account.Account, halt, step.Reason),
             StepOperation.RemoveLogonRight => Removing(account.Account, halt, step.Reason),
-            StepOperation.SetAccount => (null, account.Account.NeedsPassword && password is null
-                ? ControlAnswer.Refused(0, NoPassword)
-                : control.ConfigureAccount(step.ServiceName, account, account.Account.NeedsPassword ? password : null)),
+            StepOperation.SetAccount => Writing(step, halt, password),
             _ => throw new ArgumentOutOfRangeException(nameof(step), step.Operation, EquivalentCommand.Unhandled)
         };
 
@@ -66,12 +64,22 @@ public sealed partial class PlanRunner
 
     /// <summary>
     /// The right granted - or, when the account already holds it directly, nothing done and the step "already there",
-    /// which is what tells a run that granted it from one that did not. An unreadable right is granted all the same:
-    /// granting one already held changes nothing (measured), and the local security authority says no on its own.
+    /// which is what tells a run that granted it from one that did not.
+    ///
+    /// <b>A right that cannot be read is not granted</b>: Windows answers success for a right already held (measured),
+    /// so a grant made blind would look like a right this run gave, and the way back would take away a right somebody
+    /// else had granted. Refused in our own words, before anything is written.
     /// </summary>
     private (SkipReason? Skip, ControlAnswer? Answer) Granting(ServiceAccount account, Halt halt, StepReason reason)
     {
-        if (control.ReadLogonRight(account.Sid) is { IsPresent: true, Value: true })
+        var held = control.ReadLogonRight(account.Sid);
+
+        if (!held.IsPresent)
+        {
+            return (null, ControlAnswer.Refused(held.ErrorCode, RightNotReadAgain));
+        }
+
+        if (held.Value)
         {
             return (SkipReason.AlreadyThere, null);
         }
@@ -79,6 +87,53 @@ public sealed partial class PlanRunner
         // The last look at Stop, after the reading - the rule RunStep keeps before a request (logic report R09).
         return halt.Unasked(reason) ? (SkipReason.Cancelled, null) : (null, control.GrantLogonRight(account.Sid));
     }
+
+    /// <summary>
+    /// The account written - after one more look at what the entry runs as, so an account somebody changed after the
+    /// preview is refused rather than written over, the rule recovery keeps (logic report R05): written over, their
+    /// change would be gone unseen, and the way back would put back what the preview found rather than what was there.
+    ///
+    /// <b>Nothing to compare when the step carries nothing read for the preview</b>, and then the write goes ahead the
+    /// way a recovery write with nothing read does. A plan built here always carries it.
+    /// </summary>
+    private (SkipReason? Skip, ControlAnswer? Answer) Writing(PlanStep step, Halt halt, AccountPassword? password)
+    {
+        var account = step.Account!;
+
+        if (account.Account.NeedsPassword && password is null)
+        {
+            return (null, ControlAnswer.Refused(0, NoPassword));
+        }
+
+        if (account.From is not null)
+        {
+            var now = control.ReadLogon(step.ServiceName);
+
+            if (!now.IsPresent || Changed(account, now.Value!))
+            {
+                return (null, now.IsPresent
+                    ? ControlAnswer.Refused(0, AccountChangedSince)
+                    : ControlAnswer.Refused(now.ErrorCode, AccountNotReadAgain));
+            }
+
+            // The last look at Stop, after the reading - the rule RunStep keeps before a request (logic report R09).
+            if (halt.Unasked(step.Reason))
+            {
+                return (SkipReason.Cancelled, null);
+            }
+        }
+
+        return (null, control.ConfigureAccount(step.ServiceName, account, account.Account.NeedsPassword ? password : null));
+    }
+
+    /// <summary>
+    /// Whether the entry is no longer what the plan was built on: another account, or the interactive flag changed where
+    /// the new account cannot keep it. The account by its spelling - the manager keeps the spelling it is given
+    /// (measured 2026-11-25), so any write by somebody else shows.
+    /// </summary>
+    private static bool Changed(AccountStep step, EntryLogon now) =>
+        !string.Equals(now.Account, step.From, StringComparison.OrdinalIgnoreCase)
+        || (step.Account.Kind != AccountKind.LocalSystem && now.Interactive != step.DropsInteractive);
 
     /// <summary>
     /// The right taken back, when no service is set to run as the account now - asked again here, of the machine as it
@@ -117,4 +172,15 @@ public sealed partial class PlanRunner
 
     private const string StillSetToIt =
         " - set to run as this account now, so it keeps the right to log on as a service.";
+
+    private const string RightNotReadAgain =
+        "Whether this account already has the right to log on as a service could not be read just before granting it, "
+        + "so it was not granted and the account was not written. Ask again.";
+
+    private const string AccountChangedSince =
+        "The account this entry runs as changed after the plan was built, so nothing was written over it. "
+        + "Ask again to build a plan against the machine as it is now.";
+
+    private const string AccountNotReadAgain =
+        "The account this entry runs as could not be read just before writing it, so nothing was written. Ask again.";
 }

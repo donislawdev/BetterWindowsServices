@@ -87,6 +87,13 @@ internal sealed partial class FakeScmControl : IAccountReader
         return this;
     }
 
+    /// <summary>An entry whose account cannot be read now, with the number the manager refused it with.</summary>
+    internal FakeScmControl LogonUnreadable(string serviceName, int errorCode)
+    {
+        _logons[serviceName] = Reading<EntryLogon>.Denied(errorCode, "Access is denied.");
+        return this;
+    }
+
     /// <summary>Whether a SID holds a right directly now.</summary>
     internal bool Holds(string sid, string right) => Rights(sid).Contains(right);
 

@@ -97,6 +97,8 @@ internal sealed class Interrupting(
 
     public Reading<IReadOnlyList<string>> ReadSetToRunAs(string sid) => inner.ReadSetToRunAs(sid);
 
+    public Reading<EntryLogon> ReadLogon(string serviceName) => inner.ReadLogon(serviceName);
+
     public ControlAnswer ConfigureAccount(string serviceName, AccountStep step, AccountPassword? password) =>
         inner.ConfigureAccount(serviceName, step, password);
 }

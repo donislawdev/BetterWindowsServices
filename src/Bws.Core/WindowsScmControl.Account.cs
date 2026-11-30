@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Security.Principal;
 using Microsoft.Win32.SafeHandles;
 using Windows.Win32;
 using Windows.Win32.Foundation;
@@ -22,9 +23,9 @@ namespace Bws.Core;
 public sealed partial class WindowsScmControl
 {
     /// <summary>
-    /// One network logon with the password, and the token let go at once - nothing is done as the account. A network
-    /// logon because it asks the least of the account: it needs no right to log on locally or as a service, and an
-    /// account of a domain is answered by its domain.
+    /// One network logon with the password, and the token let go at once once it is seen to be the account's own -
+    /// nothing is done as the account. A network logon because it asks the least of the account: it needs no right to
+    /// log on locally or as a service, and an account of a domain is answered by its domain.
     /// </summary>
     public unsafe ControlAnswer CheckPassword(ServiceAccount account, AccountPassword password)
     {
@@ -47,7 +48,19 @@ public sealed partial class WindowsScmControl
 
         using var owned = new SafeFileHandle((nint)token.Value, ownsHandle: true);
 
-        return ControlAnswer.Done();
+        return IsUser(owned.DangerousGetHandle(), account.Sid) ? ControlAnswer.Done() : ControlAnswer.Refused(0, LoggedOnAsAnother);
+    }
+
+    /// <summary>
+    /// Whether a logon token is the account's own. <b>A logon that worked is not yet a password that works</b>: a
+    /// computer that lets every network logon in as Guest (the "Guest only" sharing model, with Guest on) answers any
+    /// password with success, and the token then names Guest. Internal so a test can hand it the token of this process.
+    /// </summary>
+    internal static bool IsUser(nint token, string sid)
+    {
+        using var identity = new WindowsIdentity(token);
+
+        return string.Equals(identity.User?.Value, sid, StringComparison.OrdinalIgnoreCase);
     }
 
     public Reading<bool> ReadLogonRight(string sid)
@@ -60,6 +73,8 @@ public sealed partial class WindowsScmControl
     }
 
     public Reading<IReadOnlyList<string>> ReadSetToRunAs(string sid) => new WindowsAccountReader().SetToRunAs(sid);
+
+    public Reading<EntryLogon> ReadLogon(string serviceName) => new WindowsAccountReader().ReadLogon(serviceName);
 
     /// <summary>
     /// Grants the right. The policy is opened to look accounts up and to create one, because a SID that never held a
@@ -203,4 +218,8 @@ public sealed partial class WindowsScmControl
 
     private const string NoPasswordToWrite =
         "No password was given for this account, so nothing was written.";
+
+    private const string LoggedOnAsAnother =
+        "Windows let the logon in as an account other than this one - a computer that lets every network logon in as "
+        + "Guest does that - so the password was not proven, and nothing was written.";
 }

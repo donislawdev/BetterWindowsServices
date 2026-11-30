@@ -75,9 +75,15 @@ public sealed class CommandLinePropertyTests
         read.NothingWrong
         && read.Kind != CommandKind.None
         && (!read.IsWrite || read.ServiceName.Length > 0)
-        && (!WriteCommands.NeedsAStartType(read.Kind) || WriteCommands.Named(read.Setting.Word) is not null)
-        && (read.Kind != CommandKind.SetRecovery || RecoveryAsks.Change(read.Recovery) is not null)
-        && (read.Kind != CommandKind.SetAccount || read.Account.Word.Length > 0);
+        && ItsOwnWordsAreWhole(read);
+
+    /// <summary>The words a verb takes after the name, where it takes any - a start type, the actions, an account.</summary>
+    private static bool ItsOwnWordsAreWhole(CommandLine read) => read.Kind switch
+    {
+        CommandKind.SetRecovery => RecoveryAsks.Change(read.Recovery) is not null,
+        CommandKind.SetAccount => read.Account.Word.Length > 0,
+        _ => !WriteCommands.NeedsAStartType(read.Kind) || WriteCommands.Named(read.Setting.Word) is not null
+    };
 
     private static bool WithTheConsoleCaught(Func<StringWriter, StringWriter, bool> check)
     {

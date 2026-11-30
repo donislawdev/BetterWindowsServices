@@ -120,10 +120,17 @@ public sealed class AccountPlanTests
         Assert.True(Run(machine, plan, password: null).Completed);
 
         // THE CANARY: the same write without the drop meets the manager's 87, so the fake holds the rule this test is about.
+        // Carrying nothing read for the preview, because a step that read the flag and kept it is refused before the
+        // write, as a flag that changed since - which the second run shows.
         var again = Machine().RunningAs(Lab, "LocalSystem", interactive: true);
-        var kept = plan with { Steps = [plan.Steps[0] with { Account = plan.Steps[0].Account! with { DropsInteractive = false } }] };
+        var kept = plan with { Steps = [plan.Steps[0] with { Account = plan.Steps[0].Account! with { DropsInteractive = false, From = null } }] };
 
         Assert.Equal(87, Assert.Single(Run(again, kept, password: null).Results).ErrorCode);
+
+        var read = plan with { Steps = [plan.Steps[0] with { Account = plan.Steps[0].Account! with { DropsInteractive = false } }] };
+
+        Assert.Equal(0, Assert.Single(Run(again, read, password: null).Results).ErrorCode);
+        Assert.Single(again.AccountWrites);
     }
 
     [Fact]
@@ -182,6 +189,37 @@ public sealed class AccountPlanTests
         var problem = Assert.Single(Plan(Machine(), new AccountChange("LocalSystem", RemoveLogonRightFrom: "LocalService")).Problems);
 
         Assert.Equal(PlanProblemKind.LogonRightNotRemovable, problem.Kind);
+    }
+
+    /// <summary>
+    /// A right taken from the account the entry leaves comes back with the entry. Taken from any other account nothing
+    /// gives it back, and the plan says so before it runs.
+    /// </summary>
+    [Fact]
+    public void A_right_taken_from_an_account_the_entry_does_not_leave_is_said_to_have_no_way_back()
+    {
+        var leaving = Plan(Machine().RunningAs(Lab, User).Holding(UserSid, LogonRights.Service), new AccountChange("LocalSystem", RemoveLogonRightFrom: User));
+        var other = Plan(Machine().Holding(OtherSid, LogonRights.Service), new AccountChange("LocalService", RemoveLogonRightFrom: Other));
+
+        Assert.Equal([StepOperation.SetAccount, StepOperation.RemoveLogonRight], Operations(leaving));
+        Assert.DoesNotContain(leaving.Warnings, warning => warning.Kind == PlanWarningKind.LogonRightNoWayBack);
+        Assert.Equal([StepOperation.SetAccount, StepOperation.RemoveLogonRight], Operations(other));
+        Assert.Equal([Other], Assert.Single(other.Warnings, warning => warning.Kind == PlanWarningKind.LogonRightNoWayBack).Related);
+    }
+
+    /// <summary>
+    /// What the entry runs as now unread is a refusal with the system's number - there would be no way back to name, and
+    /// no account for the run to compare before it writes. The listing's account is not taken instead: the interactive
+    /// flag is not in it.
+    /// </summary>
+    [Fact]
+    public void An_entry_whose_account_cannot_be_read_now_is_refused()
+    {
+        var plan = Plan(Machine().LogonUnreadable(Lab, 5), new AccountChange("LocalService"));
+        var problem = Assert.Single(plan.Problems);
+
+        Assert.Empty(plan.Steps);
+        Assert.Equal((PlanProblemKind.AccountUnread, 5), (problem.Kind, problem.ErrorCode));
     }
 
     [Fact]

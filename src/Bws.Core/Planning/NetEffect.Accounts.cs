@@ -11,8 +11,9 @@ public static partial class NetEffect
     /// For each entry whose account a run wrote or for which it granted a right, the change that puts it back, and the
     /// position it sorts by.
     ///
-    /// <b>The account goes back to what the plan found</b>, spelled as the manager held it - when the write landed and
-    /// the spelling changed. A write of the same spelling changed only the password, which no line can put back.
+    /// <b>The account goes back to what the plan found</b>, spelled as the manager held it - when the write landed on
+    /// another account. The same account is told by its SID where the plan could read one (rule 3), and by the spelling
+    /// where it could not. A write of the same account changed only the password, which no line can put back.
     ///
     /// <b>The right goes back only when THIS run granted it</b> - a grant step that succeeded, not one that found the
     /// right already there. Taking back a right somebody else granted could stop their service starting, which is why
@@ -21,7 +22,10 @@ public static partial class NetEffect
     ///
     /// <b>A right granted and an account NOT written still has a line</b>: the account the entry has now, written over
     /// itself, and the right taken back - the state (T) of the analysis, a run interrupted between the two steps.
-    /// Nothing at all when what the entry ran as could not be read: there is no account to name.
+    ///
+    /// <b>A right this run took away has no line of its own</b>: when the entry leaves that account, the account line
+    /// grants it again, and taken from any other account the plan said beforehand that nothing gives it back
+    /// (<see cref="PlanWarningKind.LogonRightNoWayBack"/>).
     /// </summary>
     private static List<(string Name, AccountChange Back, int When)> Accounts(IEnumerable<StepResult> results)
     {
@@ -39,12 +43,10 @@ public static partial class NetEffect
                 continue;
             }
 
-            var landed = write.result.Outcome == StepOutcome.Succeeded
-                && !string.Equals(from, wrote.Account.Name, StringComparison.OrdinalIgnoreCase);
+            var landed = write.result.Outcome == StepOutcome.Succeeded && !Same(wrote, wrote.Account);
             // A right granted to the account the entry already ran as is a right that entry needs - a password changed on
             // an account that lacked it. Taking it back would stop the entry starting, so the line leaves it.
-            var granted = grant.result is not null
-                && !string.Equals(from, grant.result.Step.Account!.Account.Name, StringComparison.OrdinalIgnoreCase);
+            var granted = grant.result is not null && !Same(wrote, grant.result.Step.Account!.Account);
 
             if (!landed && !granted)
             {
@@ -59,4 +61,9 @@ public static partial class NetEffect
 
         return lines;
     }
+
+    /// <summary>Whether an account is the one the entry ran as - by SID when the plan read one, by spelling when not.</summary>
+    private static bool Same(AccountStep wrote, ServiceAccount account) => wrote.FromSid is { } sid
+        ? sid == account.Sid
+        : string.Equals(wrote.From, account.Name, StringComparison.OrdinalIgnoreCase);
 }

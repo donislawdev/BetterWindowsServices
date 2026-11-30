@@ -77,8 +77,8 @@ public sealed record ServiceAccount(string Name, string Sid, AccountKind Kind)
 /// </param>
 /// <param name="From">
 /// What the entry ran as when the plan was built, exactly as the manager spelled it - the way back writes this
-/// spelling. Null where it could not be read, and then there is no way back to name. Carried by the step that writes
-/// the account and nothing else.
+/// spelling, and the run compares it with what the entry runs as just before the write. Carried by the step that
+/// writes the account and nothing else - a plan whose entry could not be read is refused rather than built.
 /// </param>
 /// <param name="DropsInteractive">
 /// Whether the write takes away the flag letting the entry interact with the desktop. Windows refuses any account but
@@ -86,4 +86,8 @@ public sealed record ServiceAccount(string Name, string Sid, AccountKind Kind)
 /// machine since Windows Vista - Microsoft's page on interactive services - so the write takes it off in the same call
 /// and the plan says so.
 /// </param>
-public sealed record AccountStep(ServiceAccount Account, string? From = null, bool DropsInteractive = false);
+/// <param name="FromSid">
+/// The SID of <paramref name="From"/>, or nothing when that spelling could not be turned into one. The identity the way
+/// back compares (rule 3): <c>.\NAME</c> and <c>COMPUTER\NAME</c> are one account spelled twice.
+/// </param>
+public sealed record AccountStep(ServiceAccount Account, string? From = null, bool DropsInteractive = false, string? FromSid = null);

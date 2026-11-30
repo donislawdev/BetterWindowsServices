@@ -20,12 +20,22 @@ internal static partial class PlanWords
         PlanWarningKind.NeighboursKeepOldAccount => warning.Related.Count == 1
             ? Texts.Of("gui.plan.warning.neighboursKeepOldAccount.one", warning.ServiceName, Listed(warning.Related))
             : Texts.Of("gui.plan.warning.neighboursKeepOldAccount.many", warning.ServiceName, Listed(warning.Related)),
-        PlanWarningKind.LogonRightDenied => Texts.Of("gui.plan.warning.logonRightDenied", warning.ServiceName, warning.Related[0]),
-        PlanWarningKind.LogonRightHeld => Texts.Of("gui.plan.warning.logonRightHeld", warning.ServiceName, warning.Related[0]),
-        PlanWarningKind.LogonRightUnreadable => Texts.Of("gui.plan.warning.logonRightUnreadable", warning.ServiceName, warning.Related[0]),
         PlanWarningKind.DomainPolicyMayReplace => Texts.Of("gui.plan.warning.domainPolicyMayReplace", warning.ServiceName, warning.Related[0]),
         PlanWarningKind.WayBackAsksPassword => Texts.Of("gui.plan.warning.wayBackAsksPassword", warning.ServiceName, warning.Related[0]),
         PlanWarningKind.PasswordOnly => Texts.Of("gui.plan.warning.passwordOnly", warning.ServiceName),
+        PlanWarningKind.CriticalAccount => Texts.Of("gui.plan.warning.criticalAccount", warning.ServiceName),
+        _ => Righting(warning)
+    };
+
+    /// <summary>
+    /// The sentences about the right to log on as a service - the last link of the chain, so what this one does not
+    /// know throws.
+    /// </summary>
+    private static string Righting(PlanWarning warning) => warning.Kind switch
+    {
+        PlanWarningKind.LogonRightDenied => Texts.Of("gui.plan.warning.logonRightDenied", warning.ServiceName, warning.Related[0]),
+        PlanWarningKind.LogonRightHeld => Texts.Of("gui.plan.warning.logonRightHeld", warning.ServiceName, warning.Related[0]),
+        PlanWarningKind.LogonRightUnreadable => Texts.Of("gui.plan.warning.logonRightUnreadable", warning.ServiceName, warning.Related[0]),
 
         // The account first in Related, and the services set to run as it after.
         PlanWarningKind.LogonRightKept => warning.Related.Count == 2
@@ -33,7 +43,7 @@ internal static partial class PlanWords
             : Texts.Of("gui.plan.warning.logonRightKept.many", warning.ServiceName, warning.Related[0], Listed([.. warning.Related.Skip(1)])),
 
         PlanWarningKind.LogonRightUseUnreadable => Texts.Of("gui.plan.warning.logonRightUseUnreadable", warning.ServiceName, warning.Related[0]),
-        PlanWarningKind.CriticalAccount => Texts.Of("gui.plan.warning.criticalAccount", warning.ServiceName),
+        PlanWarningKind.LogonRightNoWayBack => Texts.Of("gui.plan.warning.logonRightNoWayBack", warning.ServiceName, warning.Related[0]),
 
         _ => throw new ArgumentOutOfRangeException(nameof(warning), warning.Kind, EquivalentCommand.Unhandled)
     };
@@ -46,9 +56,11 @@ internal static partial class PlanWords
         PlanProblemKind.VirtualAccountOfAnother => Texts.Of("gui.plan.problem.virtualAccountOfAnother", problem.ServiceName, problem.Related[0]),
         PlanProblemKind.AccountNotFound => Texts.Of("gui.plan.problem.accountNotFound", problem.ServiceName, problem.Related[0]),
 
-        // Windows' own words and number, for the one refusal that is not ours.
+        // Windows' own words and number, for the two refusals that are not ours.
         PlanProblemKind.AccountUnresolvable => Texts.Of(
             "gui.plan.problem.accountUnresolvable", problem.ServiceName, problem.Related[0], problem.Error ?? string.Empty, problem.ErrorCode),
+        PlanProblemKind.AccountUnread => Texts.Of(
+            "gui.plan.problem.accountUnread", problem.ServiceName, problem.Error ?? string.Empty, problem.ErrorCode),
 
         PlanProblemKind.NotAnAccount => Texts.Of("gui.plan.problem.notAnAccount", problem.ServiceName, problem.Related[0]),
         PlanProblemKind.LogonRightNotRemovable => Texts.Of("gui.plan.problem.logonRightNotRemovable", problem.ServiceName, problem.Related[0]),

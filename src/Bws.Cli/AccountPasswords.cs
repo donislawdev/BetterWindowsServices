@@ -70,14 +70,14 @@ internal static class AccountPasswords
 
         try
         {
-            var typed = Typed(() => Console.ReadKey(intercept: true));
+            var typed = Typed(() => Console.ReadKey(intercept: true), out var tooLong);
 
             Console.Error.WriteLine();
 
             if (typed is null)
             {
-                Console.Error.WriteLine(Texts.Of("cli.password.cancelled"));
-                ended = ExitCode.Interrupted;
+                Console.Error.WriteLine(tooLong ? Texts.Of("cli.password.tooLong", account) : Texts.Of("cli.password.cancelled"));
+                ended = tooLong ? ExitCode.Usage : ExitCode.Interrupted;
             }
 
             return typed;
@@ -128,25 +128,36 @@ internal static class AccountPasswords
     /// What is typed until Enter, with nothing shown - Backspace takes the last character back, and Ctrl+C or Escape
     /// gives up, which is nothing returned. The keys come from <paramref name="next"/>, the terminal in use and a
     /// scripted list in a test.
+    ///
+    /// <b>More than any password is nothing returned too, never a password cut short</b>: a paste that long tried as
+    /// its first 1024 characters is a wrong password, and a wrong one counts towards the account's lockout.
     /// </summary>
-    internal static AccountPassword? Typed(Func<ConsoleKeyInfo> next)
+    /// <param name="tooLong">Whether nothing came back because what was typed was longer than any password.</param>
+    internal static AccountPassword? Typed(Func<ConsoleKeyInfo> next, out bool tooLong)
     {
-        using var scratch = new Scratch(Longest);
+        using var scratch = new Scratch(Longest + 1);
 
         var length = 0;
         ConsoleKeyInfo key;
+        tooLong = false;
 
         while ((key = next()).Key != ConsoleKey.Enter)
         {
             if (key.Key == ConsoleKey.Escape || (key.Key == ConsoleKey.C && key.Modifiers.HasFlag(ConsoleModifiers.Control)))
             {
+                tooLong = false;
+
                 return null;
             }
 
             length = Pressed(key, scratch.Buffer, length);
+
+            // For good once it happens: the characters past the buffer were never kept, so Backspace after them would
+            // take back characters from the middle of what was typed.
+            tooLong |= length > Longest;
         }
 
-        return AccountPassword.From(scratch.Buffer.AsSpan(0, length));
+        return tooLong ? null : AccountPassword.From(scratch.Buffer.AsSpan(0, length));
     }
 
     /// <summary>One key on the way to Enter: Backspace takes the last character back, a printable one is kept.</summary>

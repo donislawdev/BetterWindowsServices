@@ -347,7 +347,14 @@ public enum PlanWarningKind
     /// computer (<see cref="CriticalEntries"/>). An account it cannot start as is then a machine that restarts, and the
     /// sentence says so the way <see cref="CriticalRecovery"/> does for its list.
     /// </summary>
-    CriticalAccount
+    CriticalAccount,
+
+    /// <summary>
+    /// The plan takes the right to log on as a service away from an account the entry does not run as now, so the way
+    /// back cannot give it back: putting the entry back grants the right only to the account it goes back to, and this
+    /// tool has no line that grants a right on its own.
+    /// </summary>
+    LogonRightNoWayBack
 }
 
 /// <summary>

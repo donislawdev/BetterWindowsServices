@@ -13,6 +13,9 @@ namespace Bws.Core.Planning;
 /// </summary>
 internal static partial class AccountPlan
 {
+    /// <summary>ERROR_INVALID_DATA - the number an entry holding no account at all is refused with.</summary>
+    private const int InvalidData = 13;
+
     /// <summary>The plan of an account change, or the refusal that stands in for one.</summary>
     /// <param name="restart">
     /// Builds the restart plan of the entry, when one is asked for - <see cref="PlanBuilder.Build"/> itself, so the
@@ -45,7 +48,14 @@ internal static partial class AccountPlan
             return Refused(action, refusal);
         }
 
-        var relog = new Relog(action, target, account!, found, Now(target, reader, computer), computer);
+        var (unread, now) = Now(target, reader, computer);
+
+        if (unread is not null)
+        {
+            return Refused(action, unread);
+        }
+
+        var relog = new Relog(action, target, account!, found, now!, computer);
         var warnings = new List<PlanWarning>();
         var (removal, steps) = Steps(relog, reader, warnings);
 
@@ -79,7 +89,7 @@ internal static partial class AccountPlan
             AddRightWarnings(warnings, target, account, reader);
         }
 
-        steps.Add(Step(target, StepOperation.SetAccount, new AccountStep(account, relog.Now.From, relog.Drops)));
+        steps.Add(Step(target, StepOperation.SetAccount, new AccountStep(account, relog.Now.From, relog.Drops, relog.Now.Before?.Sid)));
 
         if (relog.Action.Account!.RemoveLogonRightFrom is not { } removing)
         {
@@ -156,30 +166,34 @@ internal static partial class AccountPlan
         }
 
         var users = reader.SetToRunAs(named.Sid);
-        var step = Step(target, StepOperation.RemoveLogonRight, new AccountStep(named));
 
         if (!users.IsPresent)
         {
             warnings.Add(new PlanWarning(PlanWarningKind.LogonRightUseUnreadable, target.ServiceName, [named.Name]));
-
-            return (null, step);
         }
-
-        List<string> after =
-        [
-            .. users.Value!.Where(name => !string.Equals(name, target.ServiceName, StringComparison.OrdinalIgnoreCase)),
-            .. named.Sid == relog.Account.Sid ? [target.ServiceName] : Array.Empty<string>()
-        ];
-
-        if (after.Count == 0)
+        else if (After(users.Value!, named, relog) is { Count: > 0 } after)
         {
-            return (null, step);
+            warnings.Add(new PlanWarning(PlanWarningKind.LogonRightKept, target.ServiceName, [named.Name, .. after]));
+
+            return (null, null);
         }
 
-        warnings.Add(new PlanWarning(PlanWarningKind.LogonRightKept, target.ServiceName, [named.Name, .. after]));
+        // A right taken from the account the entry leaves comes back with the entry: putting it back grants the right
+        // to the account it returns to. Taken from any other account, nothing this tool prints gives it back.
+        if (named.Sid != relog.Now.Before?.Sid)
+        {
+            warnings.Add(new PlanWarning(PlanWarningKind.LogonRightNoWayBack, target.ServiceName, [named.Name]));
+        }
 
-        return (null, null);
+        return (null, Step(target, StepOperation.RemoveLogonRight, new AccountStep(named)));
     }
+
+    /// <summary>The services set to run as the account once the plan has run - the entry left out, or counted when the account is its new one.</summary>
+    private static List<string> After(IReadOnlyList<string> users, ServiceAccount named, Relog relog) =>
+    [
+        .. users.Where(name => !string.Equals(name, relog.Target.ServiceName, StringComparison.OrdinalIgnoreCase)),
+        .. named.Sid == relog.Account.Sid ? [relog.Target.ServiceName] : Array.Empty<string>()
+    ];
 
     private static PlanStep Step(ScmEntry target, StepOperation operation, AccountStep account) =>
         PlanSteps.Made(target, operation, StepReason.Requested) with { Account = account };
@@ -224,15 +238,28 @@ internal static partial class AccountPlan
     }
 
     /// <summary>
-    /// What the entry runs as now - read fresh, falling back to the listing's reading - and whether it carries the
-    /// interactive flag.
+    /// What the entry runs as now and whether it carries the interactive flag, read fresh - or the refusal saying it
+    /// could not be, with the system's words.
+    ///
+    /// <b>No falling back to the listing's account</b>: the flag is not in the listing, and an unread flag read as
+    /// "not set" is a write Windows refuses (87) after the password was tried and the right granted. An empty account
+    /// is refused the same way, as data no service holds - there is no spelling to name on the way back.
     /// </summary>
-    private static EntryNow Now(ScmEntry target, IAccountReader reader, string computer)
+    private static (PlanProblem? Unread, EntryNow? Now) Now(ScmEntry target, IAccountReader reader, string computer)
     {
         var logon = reader.ReadLogon(target.ServiceName);
-        var from = logon.IsPresent ? logon.Value!.Account : target.Account.ValueOr(null);
 
-        return new EntryNow(from, from is null ? null : Existing(from, reader, computer), logon.IsPresent && logon.Value!.Interactive);
+        if (logon.IsPresent)
+        {
+            var from = logon.Value!.Account;
+
+            return (null, new EntryNow(from, Existing(from, reader, computer), logon.Value.Interactive));
+        }
+
+        var code = logon.Outcome == ReadOutcome.Absent ? InvalidData : logon.ErrorCode;
+
+        return (new PlanProblem(PlanProblemKind.AccountUnread, target.ServiceName, [],
+            ErrorCode: code, Error: logon.Reason ?? ManagerTerms.Describe(code)), null);
     }
 
     /// <summary>
@@ -254,7 +281,7 @@ internal static partial class AccountPlan
     }
 
     /// <summary>What the entry runs as when the plan is built: the spelling the manager holds, that account if it could be told, and the interactive flag.</summary>
-    private sealed record EntryNow(string? From, ServiceAccount? Before, bool Interactive);
+    private sealed record EntryNow(string From, ServiceAccount? Before, bool Interactive);
 
     /// <summary>One account change, read once - the ask, the entry, the account it is to run as, and the entry now.</summary>
     /// <param name="Found">What Windows answered for the account, or nothing for a built-in one named without asking.</param>

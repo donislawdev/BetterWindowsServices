@@ -28,7 +28,7 @@ internal static partial class PlanText
 
         PlanWarningKind.LogonRightDenied or PlanWarningKind.LogonRightHeld or PlanWarningKind.LogonRightUnreadable
             or PlanWarningKind.DomainPolicyMayReplace or PlanWarningKind.WayBackAsksPassword
-            or PlanWarningKind.LogonRightUseUnreadable => Texts.Of(
+            or PlanWarningKind.LogonRightUseUnreadable or PlanWarningKind.LogonRightNoWayBack => Texts.Of(
                 $"cli.plan.warning.{Camel(warning.Kind)}", warning.ServiceName, warning.Related[0]),
 
         _ => throw new ArgumentOutOfRangeException(nameof(warning), warning.Kind, EquivalentCommand.Unhandled)
@@ -38,9 +38,11 @@ internal static partial class PlanText
     {
         PlanProblemKind.PerUserAccount => Texts.Of("cli.plan.problem.perUserAccount", problem.ServiceName),
 
-        // Windows' own words and number, for the one refusal that is not ours.
+        // Windows' own words and number, for the two refusals that are not ours.
         PlanProblemKind.AccountUnresolvable => Texts.Of(
             "cli.plan.problem.accountUnresolvable", problem.ServiceName, problem.Related[0], problem.Error ?? string.Empty, problem.ErrorCode),
+        PlanProblemKind.AccountUnread => Texts.Of(
+            "cli.plan.problem.accountUnread", problem.ServiceName, problem.Error ?? string.Empty, problem.ErrorCode),
 
         PlanProblemKind.AccountWithoutDomain or PlanProblemKind.AccountAsUpn or PlanProblemKind.VirtualAccountOfAnother
             or PlanProblemKind.AccountNotFound or PlanProblemKind.NotAnAccount

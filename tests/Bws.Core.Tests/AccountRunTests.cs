@@ -88,17 +88,75 @@ public sealed class AccountRunTests
         Assert.Equal($"bws account {Lab} LocalSystem --remove-logon-right \"{User}\"", EquivalentCommand.For(Assert.Single(run.Reversal)));
     }
 
+    /// <summary>
+    /// Rights that cannot be read are said in the plan, and the run does not grant blind: Windows answers success for a
+    /// right already held, so a blind grant would read as one this run gave, and the way back would take away a right
+    /// somebody else granted. The run looks again and grants once it can read them.
+    /// </summary>
     [Fact]
-    public void Rights_that_cannot_be_read_are_said_and_the_run_grants_all_the_same()
+    public void Rights_that_cannot_be_read_are_said_and_the_run_neither_grants_nor_writes_until_it_can_read_them()
     {
         var machine = Machine();
         machine.RightsUnreadableWith = 5;
 
         var plan = Plan(machine, new AccountChange(User));
+        var run = Run(machine, plan, Secret);
 
         Assert.Contains(plan.Warnings, warning => warning.Kind == PlanWarningKind.LogonRightUnreadable);
+        Assert.Equal((StepOutcome.Failed, 5), (run.Results[1].Outcome, run.Results[1].ErrorCode));
+        Assert.Empty(machine.RightWrites);
+        Assert.Empty(machine.AccountWrites);
+        Assert.Empty(run.Reversal);
+
+        machine.RightsUnreadableWith = null;
+
         Assert.True(Run(machine, plan, Secret).Completed);
         Assert.Equal([(UserSid, true)], machine.RightWrites);
+    }
+
+    /// <summary>
+    /// The account is read once more just before the write, the way recovery is: changed by somebody after the preview,
+    /// it is refused rather than written over, and the way back - which would name what the preview found - is not
+    /// printed for a write that did not happen. Unreadable at that moment, it is refused too.
+    /// </summary>
+    [Fact]
+    public void An_account_changed_or_unreadable_after_the_preview_is_not_written_over()
+    {
+        var machine = Machine();
+        var plan = Plan(machine, new AccountChange("LocalService"));
+
+        machine.RunningAs(Lab, Other);
+
+        var changed = Run(machine, plan, password: null);
+
+        Assert.Equal(StepOutcome.Failed, Assert.Single(changed.Results).Outcome);
+        Assert.Contains("changed after the plan was built", changed.Results[0].Error, StringComparison.Ordinal);
+        Assert.Empty(machine.AccountWrites);
+        Assert.Equal(Other, machine.AccountOf(Lab));
+
+        machine.LogonUnreadable(Lab, 5);
+
+        var unread = Run(machine, plan, password: null);
+
+        Assert.Equal((StepOutcome.Failed, 5), (unread.Results[0].Outcome, unread.Results[0].ErrorCode));
+        Assert.Empty(machine.AccountWrites);
+    }
+
+    /// <summary>
+    /// The way back tells the account by SID, not by spelling (rule 3): the same account spelled another way is a
+    /// password changed, which no line puts back, and a right granted to it is the right the entry needs.
+    /// </summary>
+    [Fact]
+    public void The_same_account_spelled_another_way_has_no_way_back_and_keeps_its_right()
+    {
+        var spelledAgain = $@"{Environment.MachineName}\BwsLabAcct";
+        var machine = Machine().WithAccount(spelledAgain, UserSid).WithPassword(spelledAgain, Secret).RunningAs(Lab, User);
+
+        var run = Run(machine, Plan(machine, new AccountChange(spelledAgain)), Secret);
+
+        Assert.True(run.Completed);
+        Assert.Equal([(UserSid, true)], machine.RightWrites);
+        Assert.Empty(run.Reversal);
     }
 
     [Fact]

@@ -1,11 +1,9 @@
-using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Security.Principal;
 using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.Security;
 using Windows.Win32.Security.Authentication.Identity;
-using Bws.Core.Planning;
 
 namespace Bws.Core;
 
@@ -15,7 +13,7 @@ namespace Bws.Core;
 /// (<c>tools/vm-service/account-probe.ps1</c>) and on the owner's machine under both tokens
 /// (<c>tools/scm-probe/logon-right-read.ps1</c>).
 /// </summary>
-public sealed class WindowsAccountReader : IAccountReader
+public sealed partial class WindowsAccountReader : IAccountReader
 {
     /// <summary>ERROR_NONE_MAPPED - no account by that name.</summary>
     private const int NoneMapped = 1332;
@@ -25,6 +23,9 @@ public sealed class WindowsAccountReader : IAccountReader
 
     /// <summary>ERROR_FILE_NOT_FOUND - what an account holding no right at all answers, rather than an empty list.</summary>
     private const int NoRights = 2;
+
+    /// <summary>ERROR_ACCESS_DENIED - what an entry the manager does not show this account is refused with.</summary>
+    private const int AccessDenied = 5;
 
     /// <summary>The flag letting a service interact with the desktop. Not offered by the generator's enumeration of types.</summary>
     internal const uint Interactive = 0x100;
@@ -135,11 +136,12 @@ public sealed class WindowsAccountReader : IAccountReader
     {
         using var manager = PInvoke.OpenSCManager(null!, null!, PInvoke.SC_MANAGER_CONNECT);
 
-        if (manager.IsInvalid)
-        {
-            return Denied<EntryLogon>(Marshal.GetLastWin32Error());
-        }
+        return manager.IsInvalid ? Denied<EntryLogon>(Marshal.GetLastWin32Error()) : Logon(manager, serviceName);
+    }
 
+    /// <summary>One entry's account and flag on a manager handle somebody else opened - one handle for a whole pass.</summary>
+    private static Reading<EntryLogon> Logon(SafeHandle manager, string serviceName)
+    {
         using var service = PInvoke.OpenService(manager, serviceName, PInvoke.SERVICE_QUERY_CONFIG);
 
         if (service.IsInvalid)
@@ -156,62 +158,6 @@ public sealed class WindowsAccountReader : IAccountReader
             ReadOutcome.Absent => Reading<EntryLogon>.Absent(),
             _ => Reading<EntryLogon>.Denied(configuration.Account.ErrorCode, configuration.Account.Reason ?? string.Empty)
         };
-    }
-
-    /// <summary>
-    /// Every entry set to run as this SID. Each spelling is turned into a SID once, and a spelling that names no account
-    /// cannot be this one, which did. Any entry whose account cannot be read makes the whole answer a refusal: the
-    /// step this feeds takes a right away, and a list known to be short would read as "nobody".
-    /// </summary>
-    public Reading<IReadOnlyList<string>> SetToRunAs(string sid)
-    {
-        IReadOnlyList<ScmStatus> statuses;
-
-        try
-        {
-            statuses = new WindowsScmCatalog(NetworkPaths.Skip).ReadStatuses();
-        }
-        catch (Win32Exception refused)
-        {
-            return Denied<IReadOnlyList<string>>(refused.NativeErrorCode);
-        }
-
-        var computer = Environment.MachineName;
-        var known = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
-        var users = new List<string>();
-
-        foreach (var status in statuses)
-        {
-            var logon = ReadLogon(status.ServiceName);
-
-            if (logon.Outcome == ReadOutcome.Denied)
-            {
-                return Reading<IReadOnlyList<string>>.Denied(logon.ErrorCode, logon.Reason ?? string.Empty);
-            }
-
-            if (logon.IsPresent && SidOf(logon.Value!.Account, known, computer) == sid)
-            {
-                users.Add(status.ServiceName);
-            }
-        }
-
-        return Reading<IReadOnlyList<string>>.Present(users);
-    }
-
-    /// <summary>The SID a spelling names, asked once per spelling, or nothing when it names no account.</summary>
-    private string? SidOf(string spelled, Dictionary<string, string?> known, string computer)
-    {
-        if (known.TryGetValue(spelled, out var sid))
-        {
-            return sid;
-        }
-
-        sid = AccountSpelling.Known(spelled)?.Sid
-            ?? (spelled.Length == 0 ? null : Find(AccountSpelling.ForLookup(spelled, computer)).ValueOr(null)?.Sid);
-
-        known[spelled] = sid;
-
-        return sid;
     }
 
     /// <summary>

@@ -244,6 +244,13 @@ public interface IScmControl
     Reading<IReadOnlyList<string>> ReadSetToRunAs(string sid);
 
     /// <summary>
+    /// The account and the interactive flag of one entry now - the plan's own reading
+    /// (<see cref="IAccountReader.ReadLogon"/>) asked once more by the step that writes the account, so an account
+    /// somebody changed after the preview is refused rather than written over, the way <see cref="ReadRecovery"/> is.
+    /// </summary>
+    Reading<EntryLogon> ReadLogon(string serviceName);
+
+    /// <summary>
     /// Write the account an entry runs as, with the password its kind is written with, and take away the flag letting it
     /// interact with the desktop when the step says to. Done when it returns, like <see cref="Configure"/>.
     /// </summary>

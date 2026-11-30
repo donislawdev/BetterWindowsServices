@@ -121,4 +121,65 @@ public sealed class AccountReaderTests
         Assert.Contains(answer.ErrorCode, new[] { 2, AccessDenied.Code });
         Assert.True(control.ReadLogonRight("S-1-5-21-1-2-3-4242") is { IsPresent: true, Value: false } or { Outcome: ReadOutcome.Denied });
     }
+
+    /// <summary>
+    /// Who runs as an account is a list that feeds taking a right away, so it is whole or refused: an entry with no
+    /// account and a spelling naming nobody leave it whole, while an account unread or a spelling that could not be
+    /// looked up - a domain controller that does not answer - refuse it. Each spelling is asked once.
+    /// </summary>
+    [Fact]
+    public void Who_runs_as_an_account_is_whole_or_refused_and_never_cut_short()
+    {
+        string[] names = ["Uses", "Nobody", "NoAccount", "UsesToo"];
+        var logons = new Dictionary<string, Reading<EntryLogon>>
+        {
+            ["Uses"] = Reading<EntryLogon>.Present(new EntryLogon(@".\A", false)),
+            ["Nobody"] = Reading<EntryLogon>.Present(new EntryLogon(@".\Gone", false)),
+            ["NoAccount"] = Reading<EntryLogon>.Absent(),
+            ["UsesToo"] = Reading<EntryLogon>.Present(new EntryLogon(@".\A", false))
+        };
+        var sids = new Dictionary<string, Reading<string>> { [@".\A"] = Reading<string>.Present("S-1-5-21-9"), [@".\Gone"] = Reading<string>.Absent() };
+        var asked = new List<string>();
+
+        Reading<IReadOnlyList<string>> Users() => WindowsAccountReader.Matching(
+            "S-1-5-21-9", names, name => logons[name], spelled => { asked.Add(spelled); return sids[spelled]; });
+
+        Assert.Equal(["Uses", "UsesToo"], Users().Value);
+        Assert.Equal([@".\A", @".\Gone"], asked);
+
+        sids[@".\Gone"] = Reading<string>.Denied(1789, "The trust relationship failed.");
+
+        Assert.Equal((ReadOutcome.Denied, 1789), (Users().Outcome, Users().ErrorCode));
+
+        sids[@".\Gone"] = Reading<string>.Absent();
+        logons["NoAccount"] = Reading<EntryLogon>.Denied(5, "Access is denied.");
+
+        Assert.Equal((ReadOutcome.Denied, 5), (Users().Outcome, Users().ErrorCode));
+    }
+
+    /// <summary>The entries asked about beyond the listing: anything that runs as an account, never a driver or a key with no type.</summary>
+    [Theory]
+    [InlineData(null, false)]
+    [InlineData(0x1, false)]
+    [InlineData(0x2, false)]
+    [InlineData(0x10, true)]
+    [InlineData(0x20, true)]
+    [InlineData(0x50, true)]
+    [InlineData(0x60, true)]
+    [InlineData("not a number", true)]
+    public void An_entry_the_listing_left_out_is_asked_about_when_it_runs_as_an_account(object? type, bool asked) =>
+        Assert.Equal(asked, WindowsAccountReader.RunsAsAnAccount(type));
+
+    /// <summary>
+    /// A logon that worked is the account's own only when its token says so - the token of this process is this
+    /// account's, and not LocalSystem's.
+    /// </summary>
+    [Fact]
+    public void A_logon_token_is_the_accounts_own_only_when_it_names_its_SID()
+    {
+        using var me = WindowsIdentity.GetCurrent();
+
+        Assert.True(WindowsScmControl.IsUser(me.Token, me.User!.Value));
+        Assert.False(WindowsScmControl.IsUser(me.Token, AccountSpelling.SystemSid));
+    }
 }

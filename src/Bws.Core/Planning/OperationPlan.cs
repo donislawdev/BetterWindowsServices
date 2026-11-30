@@ -658,7 +658,16 @@ public enum PlanProblemKind
     /// Windows set them up, and a service running as one needs it - so the plan takes it back only from an ordinary
     /// account or a managed one, which is where a run of this tool grants it.
     /// </summary>
-    LogonRightNotRemovable
+    LogonRightNotRemovable,
+
+    /// <summary>
+    /// What the entry runs as now could not be read - ErrorCode and Error carry the system's own words.
+    ///
+    /// <b>Refused rather than written</b>: the way back names the account the entry ran as, and without it the change
+    /// could not be put back. Nor could the run tell, just before writing, that somebody changed the account after the
+    /// preview. A token that cannot read an entry's configuration cannot change it either, so nothing is lost.
+    /// </summary>
+    AccountUnread
 }
 
 /// <summary>A reason there is no plan. Facts only, wording belongs above.</summary>

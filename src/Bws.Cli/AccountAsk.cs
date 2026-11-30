@@ -28,21 +28,23 @@ internal sealed class AccountSwitches
     internal const string RemoveLogonRight = "--remove-logon-right";
 
     private string _word = string.Empty;
+    private bool _took;
     private bool _stdin;
     private string? _remove;
 
     /// <summary>
     /// Takes the bare word after the name as the account, on the one verb that has one. False for any other word, and
-    /// for a second one, which the reader then counts as a word too many.
+    /// for a second one, which the reader then counts as a word too many - an empty first one included, which stays
+    /// empty so the refusal says the account is missing.
     /// </summary>
     internal bool TakeWord(CommandKind kind, string argument)
     {
-        if (kind != CommandKind.SetAccount || _word.Length > 0)
+        if (kind != CommandKind.SetAccount || _took)
         {
             return false;
         }
 
-        _word = argument;
+        (_word, _took) = (argument, true);
 
         return true;
     }

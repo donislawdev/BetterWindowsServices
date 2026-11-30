@@ -30,6 +30,7 @@ public sealed class AccountCommandTests
         Assert.Equal(ExitCode.Usage, Refusals.Answer(CommandLine.Read(["account", "Spooler", "LocalService", "--remove-logon-right", ""])));
         Assert.Equal(ExitCode.Usage, Refusals.Answer(CommandLine.Read(["account", "Spooler", "LocalService", "--force"])));
         Assert.Equal(ExitCode.Usage, Refusals.Answer(CommandLine.Read(["account", "Spooler", "LocalService", "NetworkService"])));
+        Assert.Equal(ExitCode.Usage, Refusals.Answer(CommandLine.Read(["account", "Spooler", "", "LocalService"])));
     }
 
     /// <summary>
@@ -50,10 +51,11 @@ public sealed class AccountCommandTests
 
         foreach (var change in changes)
         {
-            foreach (var line in new[]
+            // The ask restarts with what depends on the entry when it says to, and a way back never restarts anything.
+            foreach (var (line, restarts) in new[]
             {
-                EquivalentCommand.For(new ServiceAction(ActionKind.SetAccount, name, IncludeDependents: change.Restart, Account: change)),
-                EquivalentCommand.For(new ReversalStep(name, StepOperation.SetAccount, Account: change with { Restart = false }))
+                (EquivalentCommand.For(new ServiceAction(ActionKind.SetAccount, name, IncludeDependents: change.Restart, Account: change)), change.Restart),
+                (EquivalentCommand.For(new ReversalStep(name, StepOperation.SetAccount, Account: change with { Restart = false })), false)
             })
             {
                 var read = CommandLine.Read([.. new PowerShellWords().Of(line).Skip(1)]);
@@ -62,6 +64,7 @@ public sealed class AccountCommandTests
                 Assert.True(read.NothingWrong && Refusals.Answer(read) is null, $"'{line}' left something this tool refuses.");
                 Assert.Equal(change.Account, read.Account.Word);
                 Assert.Equal(change.RemoveLogonRightFrom, read.Account.RemoveFrom);
+                Assert.Equal((restarts, restarts), (read.Restart, read.Dependents));
             }
         }
     }
@@ -88,11 +91,32 @@ public sealed class AccountCommandTests
     [Fact]
     public void Keys_give_what_was_typed_with_backspace_taken_back_and_escape_giving_up()
     {
-        using var typed = AccountPasswords.Typed(Keys("ab", Key(ConsoleKey.Backspace), "c", Key(ConsoleKey.Enter)));
+        using var typed = AccountPasswords.Typed(Keys("ab", Key(ConsoleKey.Backspace), "c", Key(ConsoleKey.Enter)), out var tooLong);
 
-        Assert.True(typed!.Holds("ac"));
-        Assert.Null(AccountPasswords.Typed(Keys("ab", Key(ConsoleKey.Escape))));
-        Assert.Null(AccountPasswords.Typed(Keys("ab", new ConsoleKeyInfo('\u0003', ConsoleKey.C, false, false, true))));
+        Assert.True(typed!.Holds("ac") && !tooLong);
+        Assert.Null(AccountPasswords.Typed(Keys("ab", Key(ConsoleKey.Escape)), out tooLong));
+        Assert.False(tooLong);
+        Assert.Null(AccountPasswords.Typed(Keys("ab", new ConsoleKeyInfo('\u0003', ConsoleKey.C, false, false, true)), out tooLong));
+        Assert.False(tooLong);
+    }
+
+    /// <summary>
+    /// A paste longer than any password is refused, never tried cut short - a wrong password counts towards the
+    /// account's lockout. Backspace after the overflow does not make it whole again: the characters past the buffer were
+    /// never kept. Exactly the longest is still a password, the canary that the ceiling is where it says.
+    /// </summary>
+    [Fact]
+    public void A_typed_password_longer_than_any_is_refused_rather_than_cut_short()
+    {
+        var longest = new string('x', AccountPasswords.Longest);
+
+        using var fits = AccountPasswords.Typed(Keys(longest, Key(ConsoleKey.Enter)), out var tooLong);
+
+        Assert.True(fits!.Holds(longest) && !tooLong);
+        Assert.Null(AccountPasswords.Typed(Keys(longest + "yz", Key(ConsoleKey.Enter)), out tooLong));
+        Assert.True(tooLong);
+        Assert.Null(AccountPasswords.Typed(Keys(longest + "y", Key(ConsoleKey.Backspace), Key(ConsoleKey.Backspace), Key(ConsoleKey.Enter)), out tooLong));
+        Assert.True(tooLong);
     }
 
     [Fact]

@@ -40,7 +40,14 @@ public sealed partial class WindowsEndingFactsReader
     /// rather than a call to the manager. A key whose type cannot be read refuses the whole answer - not
     /// knowing whether it shares is no reason to leave it out of a casualty list.
     /// </summary>
-    public Reading<IReadOnlyList<string>> ReadUnlisted(IEnumerable<string> listed)
+    public Reading<IReadOnlyList<string>> ReadUnlisted(IEnumerable<string> listed) => Unlisted(listed, CouldShare);
+
+    /// <summary>
+    /// The same question with the type that matters said by the caller - since 2026-11-30 also for the account change,
+    /// whose question is every entry that can run as an account rather than every entry that can share a process.
+    /// </summary>
+    /// <param name="matters">Whether a key's <c>Type</c> value, or nothing when it has none, is an entry worth asking about.</param>
+    internal static Reading<IReadOnlyList<string>> Unlisted(IEnumerable<string> listed, Func<object?, bool> matters)
     {
         ArgumentNullException.ThrowIfNull(listed);
 
@@ -68,7 +75,7 @@ public sealed partial class WindowsEndingFactsReader
             List<string> unlisted =
             [
                 .. services.GetSubKeyNames()
-                    .Where(name => !known.Contains(name) && MayShare(services, name) && Withheld(manager, name))
+                    .Where(name => !known.Contains(name) && Matters(services, name, matters) && Withheld(manager, name))
             ];
 
             return Reading<IReadOnlyList<string>>.Present(unlisted);
@@ -80,22 +87,23 @@ public sealed partial class WindowsEndingFactsReader
     }
 
     /// <summary>
-    /// Whether this key can be an entry living beside another. A key with no type is not an entry - 62 of 867
-    /// keys on the owner's machine on 2026-10-27 - a type without the shared bit lives alone, a key that went
-    /// since the names were read is nobody, and a type of another shape is asked about all the same.
+    /// Whether this key is an entry of the type the caller asks about - its <c>Type</c> value put to
+    /// <paramref name="matters"/>, and nothing for a key that went since the names were read.
     ///
     /// <b>A key that cannot be read is not caught here</b>: it refuses the whole answer in the caller, with
     /// the system's number, so a key this account may not read never shortens the list in silence.
     /// </summary>
-    private static bool MayShare(RegistryKey services, string name)
+    private static bool Matters(RegistryKey services, string name, Func<object?, bool> matters)
     {
         using var key = services.OpenSubKey(name);
 
-        return CouldShare(key?.GetValue("Type"));
+        return matters(key?.GetValue("Type"));
     }
 
     /// <summary>
-    /// The decision <see cref="MayShare"/> makes, on the value alone - out on its own since the review of #94,
+    /// Whether a key can be an entry living beside another, on its <c>Type</c> value alone. A key with no type is
+    /// not an entry - 62 of 867 keys on the owner's machine on 2026-10-27 - a type without the shared bit lives
+    /// alone, and a type of another shape is asked about all the same. Out on its own since the review of #94,
     /// because a machine shows a test no key of the shape it needs, and a decision only reachable through the
     /// registry is a decision no test can turn red.
     /// </summary>
