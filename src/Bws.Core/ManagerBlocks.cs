@@ -292,7 +292,11 @@ internal static partial class ManagerBlocks
                 LoadOrderGroup: Field(loadOrderGroup, blank: string.IsNullOrEmpty(loadOrderGroup)),
 
                 // Two more levels of the same call, filled in by their own calls like the triggers.
-                Recovery: Reading<RecoverySettings>.NotRead());
+                Recovery: Reading<RecoverySettings>.NotRead(),
+
+                // The type bits as the manager holds them, for the one question the listing does not ask - whether
+                // the entry may interact with the desktop, which an account change has to know (since 2026-11-30).
+                ServiceType: (uint)configuration.dwServiceType);
         }
     }
 

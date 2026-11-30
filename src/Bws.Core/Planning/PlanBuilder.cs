@@ -31,11 +31,17 @@ namespace Bws.Core.Planning;
 /// Optional on the same terms as <paramref name="processes"/>: without it such a write is planned as one whose
 /// entry could not be read - no way back, and a write of half the list refused.
 /// </param>
-public sealed class PlanBuilder(
+/// <param name="accounts">
+/// Something to ask about accounts, for the one ask that changes the account an entry runs as, since 2026-11-30.
+/// Optional on the same terms: without it only the built-in accounts this tool names itself can be planned, and any
+/// other is refused as one that could not be found out.
+/// </param>
+public sealed partial class PlanBuilder(
     IReadOnlyList<ScmEntry> entries,
     IScmCatalog catalog,
     IEndingFactsReader? processes = null,
-    IRecoveryReader? recovery = null)
+    IRecoveryReader? recovery = null,
+    IAccountReader? accounts = null)
 {
     public OperationPlan Build(ServiceAction action)
     {
@@ -145,49 +151,6 @@ public sealed class PlanBuilder(
 
 
     /// <summary>
-    /// The two asks no person can make, refused loudly before anything is looked at. Out of Build on
-    /// 2026-09-24, when the second arrived and Build went past the length ceiling - both are about the
-    /// SHAPE of the ask rather than about the machine, which is the seam.
-    /// </summary>
-    private static void ThrowIfNobodyCouldAsk(ServiceAction action)
-    {
-        if (action.Kind == ActionKind.SetStartType && action.To is null)
-        {
-            // NOT A REFUSAL A PERSON CAN MEET, and that is why it is loud here rather than a
-            // problem in the plan. Neither interface can produce it - the command line turns it
-            // back in Refusals.AboutTheAsk and the window only ever offers the four settings - so
-            // a sentence for it would be user-facing text nobody could ever read, which this
-            // project treats as a lie of its own.
-            //
-            // What it is instead is a shape the types allow: PlanStep.To is optional because a
-            // stop and a start have no start type to carry, and nothing tied the one operation
-            // that needs it to having one. Three places dereference it with a bang, and the worst
-            // of them is PlanRunner.Configure - which would throw HALFWAY THROUGH A RUN, after
-            // earlier steps had already changed the machine. Same argument as PlanRunner.Run
-            // makes about a plan with problems: caught before anything happens rather than
-            // discovered while it is happening.
-            throw new ArgumentException(
-                "Setting a start type needs a start type. A SetStartType action without one cannot "
-                + "be planned - the step would have nothing to write.",
-                nameof(action));
-        }
-
-        if (action.AlsoStop && action is not { Kind: ActionKind.SetStartType, To: StartSetting.Disabled })
-        {
-            // THE SAME KIND OF LOUD AS THE ONE ABOVE, AND FOR THE SAME REASON. The stop is offered
-            // under the one sentence that says a disabled entry keeps running - the window shows the
-            // offer nowhere else and the command line refuses --stop beside any other word - so a
-            // stop riding on anything else is a shape no person can reach. Planning it quietly would
-            // be this builder inventing an ask: "make it automatic and stop it" means nothing anybody
-            // was shown.
-            throw new ArgumentException(
-                "A stop rides only on a startup setting of Disabled - that is the one setting that "
-                + "leaves a running entry running and says so.",
-                nameof(action));
-        }
-    }
-
-    /// <summary>
     /// The plans the entry itself decides before anything is worked out - a refusal for a driver, and for
     /// a late start where Windows is known to refuse one - and, since 2026-11-24, the whole of a recovery
     /// write. Out of Build with the method above, and for the same ceiling: these are about WHAT the entry
@@ -216,10 +179,14 @@ public sealed class PlanBuilder(
             return Refuse(action, PlanProblemKind.CannotStartLate, [target.LoadOrderGroup.Value!]);
         }
 
-        // A pause and a resume have nothing in their way either, since 2026-11-25 - PausePlan says why.
-        return action.Kind == ActionKind.SetRecovery
-            ? RecoveryPlan.Planned(action, target, recovery ?? NoRecoveryReader.Instance)
-            : PausePlan.Asks(action.Kind) ? PausePlan.Planned(action, target, entries, catalog) : null;
+        // A pause and a resume have nothing in their way either, since 2026-11-25 - PausePlan says why. Nor has an
+        // account change, since 2026-11-30, whose restart - when one rides on it - is this builder's own plan.
+        return action.Kind switch
+        {
+            ActionKind.SetRecovery => RecoveryPlan.Planned(action, target, recovery ?? NoRecoveryReader.Instance),
+            ActionKind.SetAccount => AccountPlan.Planned(action, target, entries, accounts ?? NoAccountReader.Instance, Build),
+            _ => PausePlan.Asks(action.Kind) ? PausePlan.Planned(action, target, entries, catalog) : null
+        };
     }
 
     /// <summary>
@@ -310,7 +277,6 @@ public sealed class PlanBuilder(
                     nameof(action), action.Kind, EquivalentCommand.Unhandled);
         }
     }
-
 
     /// <summary>
     /// Everything a restart would take down and could not put back, and nothing at all for an

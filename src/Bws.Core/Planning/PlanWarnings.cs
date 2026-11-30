@@ -277,7 +277,77 @@ public enum PlanWarningKind
     /// keeps running. Nothing is missing from the plan itself, since a pause does nothing to a dependant, but
     /// without this a plan that names no dependants reads as one with none (rule 8).
     /// </summary>
-    DependentsUnreadable
+    DependentsUnreadable,
+
+    /// <summary>
+    /// The entry is running and the plan does not restart it, so it goes on running as the account it has until it
+    /// next starts - measured on the throwaway machine 2026-11-25: the same process, the old account. The sentence
+    /// offers the restart, the owner's decision of that day.
+    /// </summary>
+    RunsAsOldUntilRestart,
+
+    /// <summary>A restart was asked for, and the entry is not running - it starts as the new account next time, and nothing is restarted.</summary>
+    NothingToRestart,
+
+    /// <summary>
+    /// The write takes away the flag letting the entry interact with the desktop, which Windows will not keep beside
+    /// any account but LocalSystem (87, measured). The way back does not put the flag back.
+    /// </summary>
+    InteractiveDropped,
+
+    /// <summary>
+    /// The entry shares its process with running entries, which run as the account it has now - and Windows will not
+    /// start it in that process as another account (1079, measured on a pair of services sharing one process). Related
+    /// names them.
+    /// </summary>
+    NeighboursKeepOldAccount,
+
+    /// <summary>
+    /// The new account is denied the right to log on as a service directly, and the denial wins over the right (1069,
+    /// measured). The plan grants the right and leaves the denial, which is somebody else's security decision.
+    /// </summary>
+    LogonRightDenied,
+
+    /// <summary>The new account already holds the right to log on as a service directly, so the step granting it will find nothing to do.</summary>
+    LogonRightHeld,
+
+    /// <summary>
+    /// Whether the new account holds the right to log on as a service could not be read - every such reading is refused
+    /// without administrator rights (5, measured 2026-11-25). The run reads it again, and grants it if it is missing.
+    /// </summary>
+    LogonRightUnreadable,
+
+    /// <summary>
+    /// The new account belongs to a domain, whose policy can replace who holds the right to log on as a service on this
+    /// computer the next time the policy is applied - and then the service stops starting. NOT MEASURED: the
+    /// throwaway machine is in no domain.
+    /// </summary>
+    DomainPolicyMayReplace,
+
+    /// <summary>The entry runs as an account with a password now, so the line that puts it back will ask for that password.</summary>
+    WayBackAsksPassword,
+
+    /// <summary>The entry already runs as this account, so the plan changes only the password it starts with.</summary>
+    PasswordOnly,
+
+    /// <summary>
+    /// The plan was asked to take the right to log on as a service back from an account that services on this computer
+    /// are set to run as, so it leaves the right where it is. Related names them.
+    /// </summary>
+    LogonRightKept,
+
+    /// <summary>
+    /// The plan was asked to take the right back, and which services are set to run as that account could not be read
+    /// in full. The run asks again just before, and leaves the right where it is if it still cannot tell.
+    /// </summary>
+    LogonRightUseUnreadable,
+
+    /// <summary>
+    /// The plan changes the account of an entry the machine cannot run without - one whose recovery restarts the
+    /// computer (<see cref="CriticalEntries"/>). An account it cannot start as is then a machine that restarts, and the
+    /// sentence says so the way <see cref="CriticalRecovery"/> does for its list.
+    /// </summary>
+    CriticalAccount
 }
 
 /// <summary>

@@ -250,6 +250,10 @@ public sealed partial class Planned : Checked
                     NamedSentence.Slot,
                     RecoveryWords.Written(write.Change),
                     PlanWords.Reason(step.Reason))
+
+                // An account step says which account, as a start type says which type (since 2026-11-30).
+                : step.Account is { } account
+                ? PlanWords.AccountStep(step.Operation, number, NamedSentence.Slot, account.Account.Name, PlanWords.Reason(step.Reason))
                 : Texts.Of(
                     "gui.plan.step",
                     number,

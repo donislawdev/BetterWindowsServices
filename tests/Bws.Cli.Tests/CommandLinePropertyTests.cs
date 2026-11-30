@@ -76,7 +76,8 @@ public sealed class CommandLinePropertyTests
         && read.Kind != CommandKind.None
         && (!read.IsWrite || read.ServiceName.Length > 0)
         && (!WriteCommands.NeedsAStartType(read.Kind) || WriteCommands.Named(read.Setting.Word) is not null)
-        && (read.Kind != CommandKind.SetRecovery || RecoveryAsks.Change(read.Recovery) is not null);
+        && (read.Kind != CommandKind.SetRecovery || RecoveryAsks.Change(read.Recovery) is not null)
+        && (read.Kind != CommandKind.SetAccount || read.Account.Word.Length > 0);
 
     private static bool WithTheConsoleCaught(Func<StringWriter, StringWriter, bool> check)
     {
@@ -99,7 +100,7 @@ public sealed class CommandLinePropertyTests
     }
 
     private static readonly string[] Verbs =
-        ["list", "show", "stop", "start", "restart", "pause", "resume", "start-type", "recovery", "kill", "history", "license", "snapshot", "tool"];
+        ["list", "show", "stop", "start", "restart", "pause", "resume", "start-type", "recovery", "account", "kill", "history", "license", "snapshot", "tool"];
 
     private static readonly Gen<string> Cased = Gen.OneOf(Verbs).SelectMany(verb =>
         Gen.OneOf(verb, verb.ToUpperInvariant(), char.ToUpperInvariant(verb[0]) + verb[1..]));
@@ -109,12 +110,13 @@ public sealed class CommandLinePropertyTests
         (3, Gen.OneOf("5", "0", "-1", "600", "601", "99999999999", "1.5", "abc", "", " ", "\t")),
         (2, Gen.OneOf("status:running", "!!!", "name:\"x", "\"\"", "name:spool*", "pid:>4")),
         (2, Gen.OneOf("Spooler", "AMD Crash Defender Service", "MSSQL$SQLEXPRESS", "-leading", "a.json", "create", "diff", "restore", "fix", "printer", "prnter")),
-        (2, Gen.OneOf("restart:1m", "restart", "nothing", "nothing:5s", "none", "reboot:0", "program:99999999999d", "never", "1d", "yes", "maybe")));
+        (2, Gen.OneOf("restart:1m", "restart", "nothing", "nothing:5s", "none", "reboot:0", "program:99999999999d", "never", "1d", "yes", "maybe")),
+        (2, Gen.OneOf(@".\BwsLabAcct", "LocalService", @"NT AUTHORITY\Local Service", "user@host", @"CONTOSO\gmsa$")));
 
     private static readonly Gen<string> Switch = Gen.Frequency(
         (8, Gen.OneOf([.. OptionSurface.Surface.Select(entry => entry.Option)])),
         (2, Gen.OneOf("--help", "-h", "--version", "--", "-", "--=", "-json", (char)0x2014 + "json", "--JSON")),
-        (2, Gen.OneOf("--query=", "--note=", "--timeout=", "--reset=", "--program=", "--on-error-stops=")
+        (2, Gen.OneOf("--query=", "--note=", "--timeout=", "--reset=", "--program=", "--on-error-stops=", "--remove-logon-right=")
             .SelectMany(option => Value.Select(value => option + value))),
         (1, Gen.OneOf([.. OptionSurface.Surface.Select(entry => entry.Option)]).Select(option => option[..^1])));
 

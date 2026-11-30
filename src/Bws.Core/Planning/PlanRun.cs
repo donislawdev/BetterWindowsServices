@@ -363,5 +363,14 @@ public sealed record PlanRun
 /// The recovery change that would put this entry back, for a way back that writes recovery - the same parts
 /// the run wrote, set to what the entry had before it (since 2026-11-24). Null for every other operation.
 /// </param>
+/// <param name="Account">
+/// The account change that would put this entry back, for a way back that writes an account - the account the entry
+/// ran as, and the account to take the right to log on as a service back from when this run granted it (since
+/// 2026-11-30). Null for every other operation.
+/// </param>
 public sealed record ReversalStep(
-    string ServiceName, StepOperation Operation, StartSetting? To = null, RecoveryChange? Recovery = null);
+    string ServiceName,
+    StepOperation Operation,
+    StartSetting? To = null,
+    RecoveryChange? Recovery = null,
+    AccountChange? Account = null);

@@ -1,5 +1,5 @@
 {
-  "_translated_from": "64bfabbe6559",
+  "_translated_from": "d405698985f3",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Vai al contenuto",
@@ -47,6 +47,8 @@
   "switch.program": "Il programma che un'azione <code>program:DELAY</code> esegue, parola per parola, virgolette e <code>%1%</code> compresi - <code>%1%</code> indica il numero dell'errore. Viene eseguito con l'account con cui gira il servizio. Un valore vuoto lo rimuove.",
   "switch.message": "Il messaggio inviato alle persone connesse prima che un'azione <code>reboot:DELAY</code> riavvii il computer. Un valore vuoto lo rimuove.",
   "switch.on-error-stops": "<code>yes</code> fa sì che le azioni rispondano anche a un servizio che si ferma segnalando un errore, non solo a uno che si arresta in modo anomalo. <code>no</code> risponde solo agli arresti anomali.",
+  "switch.password-stdin": "Con <code>account</code>, legge la password dell'account dalla prima riga dello standard input invece di chiederla. La password non compare mai nella riga di comando, dove la cronologia della shell e l'elenco dei processi la conservano.",
+  "switch.remove-logon-right": "Con <code>account</code>, toglie all'account indicato il diritto di accesso come servizio, quando nessun servizio è più impostato per essere eseguito con esso. La riga che annulla un cambio di account lo contiene quando quel cambio ha concesso il diritto.",
   "switch.full": "Su <code>show</code>, stampare anche i campi davvero vuoti. Un campo che nessuno ha potuto leggere viene stampato comunque.",
   "switch.components": "Su <code>license</code>, trasformare l'avviso in ogni componente di questo eseguibile con la sua versione, la sua licenza e la sua provenienza. Lo stesso insieme che porta la distinta dei materiali pubblicata accanto al download, perché entrambe sono prodotte da un unico registro.",
   "switch.json": "Lo stesso documento, leggibile da una macchina, sullo standard output.",

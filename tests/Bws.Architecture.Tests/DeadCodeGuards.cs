@@ -61,6 +61,9 @@ public sealed class DeadCodeGuards
         ["Bws.Gui.PlanView.StepsShown"] = ScreenSeam,
         ["Bws.Gui.PlanView.CommandsShown"] = ScreenSeam,
         ["Bws.Gui.MainWindow.TakeThisAsARun"] = TimeSeam,
+        ["Bws.Core.AccountPassword.IsWiped"] =
+            "The one promise the password holder makes - its characters are zeroed when it is let go - and the only way " +
+            "a test can see it kept without reading memory it does not own.",
         ["Bws.Core.Querying.QueryParser.SyntaxVersion"] =
             "The version of the query syntax, raised from 1 to 2 when a bare word in the window changed meaning. " +
             "The query language document records it as a frozen contract with no reader today, which is a debt " +

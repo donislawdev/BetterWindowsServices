@@ -317,3 +317,33 @@ LsaClose
 POLICY_INFORMATION_CLASS
 POLICY_ACCOUNT_DOMAIN_INFO
 POLICY_VIEW_LOCAL_INFORMATION
+
+// Changing the account a service runs as - spec C6, backlog 555 part (c), the owner's decisions of 2026-11-25.
+// The account itself goes through ChangeServiceConfig above, with only the account and the password named (and the
+// type, when the flag letting a service interact with the desktop has to go). What is new is the local security
+// authority, and every call below was measured on the throwaway machine that day (tools/vm-service/account-probe.ps1).
+//
+// Finding an account by name - its SID and what sort of SID it is. For an account of a domain this asks a domain
+// controller, which the owner allowed the same day under ADR-19: a connection to the person's own infrastructure as
+// part of the work they asked for.
+LookupAccountName
+SID_NAME_USE
+
+// Reading and changing who may log on as a service. ChangeServiceConfig does NOT grant that right (1069 at the next
+// start, measured), so a service set to an ordinary account would not start without these. One right at a time:
+// the form taking every right at once answered 1313 and took nothing. Reading the rights needs the policy opened to
+// look accounts up, and changing them the right to create an account in the policy - which only an administrator has.
+LsaEnumerateAccountRights
+LsaAddAccountRights
+LsaRemoveAccountRights
+LsaNtStatusToWinError
+LSA_UNICODE_STRING
+POLICY_LOOKUP_NAMES
+POLICY_CREATE_ACCOUNT
+
+// Trying a password with one network logon before it is written - the manager takes a wrong one without a word, and
+// every start after counts towards the account's lockout. The logon counts once too, which is why the call sits with
+// the writes in WindowsScmControl rather than with the readings.
+LogonUser
+LOGON32_LOGON
+LOGON32_PROVIDER

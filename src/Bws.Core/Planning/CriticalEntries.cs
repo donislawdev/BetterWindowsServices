@@ -124,5 +124,12 @@ internal static class CriticalEntries
         {
             warnings.Add(new PlanWarning(PlanWarningKind.CriticalRecovery, target.ServiceName, changing));
         }
+
+        // AND ANY ACCOUNT CHANGE ON ONE, since 2026-11-30 (backlog 555 part c), for the same reason: an account such an
+        // entry cannot start as is a failure, and its failure restarts the computer.
+        if (action.Kind == ActionKind.SetAccount && Named([target]) is { Count: > 0 } relogging)
+        {
+            warnings.Add(new PlanWarning(PlanWarningKind.CriticalAccount, target.ServiceName, relogging));
+        }
     }
 }

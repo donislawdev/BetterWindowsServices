@@ -34,6 +34,9 @@ internal sealed partial record CommandLine
     /// <summary>What the recovery verb was asked for, as typed. <see cref="RecoveryAsk.None"/> for every other verb.</summary>
     internal RecoveryAsk Recovery => Values.Recovery;
 
+    /// <summary>What the account verb was asked for, as typed. <see cref="AccountAsk.None"/> for every other verb.</summary>
+    internal AccountAsk Account => Values.Account;
+
     internal bool Json { get; private init; }
 
     internal bool Timing { get; private init; }

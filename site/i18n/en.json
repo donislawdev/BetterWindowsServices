@@ -46,6 +46,8 @@
   "switch.program": "The program a <code>program:DELAY</code> action runs, word for word, quotes and <code>%1%</code> included - <code>%1%</code> stands for the number of the failure. It runs on the account the service runs as. An empty value removes it.",
   "switch.message": "The message sent to the people signed in before a <code>reboot:DELAY</code> action restarts the computer. An empty value removes it.",
   "switch.on-error-stops": "<code>yes</code> makes the actions answer a service that stops with an error too, not only one that crashes. <code>no</code> answers crashes only.",
+  "switch.password-stdin": "On <code>account</code>, read the password of the account from the first line of standard input instead of asking for it. The password is never on the command line, where shell histories and process lists keep it.",
+  "switch.remove-logon-right": "On <code>account</code>, take the right to log on as a service away from the account named, once no service is set to run as it. The line that puts an account change back carries it when that change gave the right.",
   "switch.full": "On <code>show</code>, print the fields that are genuinely empty as well. A field nobody could read is printed either way.",
   "switch.components": "On <code>license</code>, turn the notice into every component inside this executable with its version, its licence and where it came from. The same set the bill of materials published beside the download carries, because both are rendered from one register.",
   "switch.json": "The same document, machine readable, on standard output.",

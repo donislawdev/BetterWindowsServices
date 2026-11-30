@@ -32,8 +32,8 @@ next administrator finds out it exists.
 
 - **Ask, instead of scroll** - `start:auto !status:running` is *what should be up and is not*. One
   language, in the search box and in `bws list --query`, with the fields offered as you type.
-- **Show the plan before anything happens** - every stop, start, restart, pause, resume and start type
-  change is previewed first, with the services a stop takes down along with it and the ones a pause
+- **Show the plan before anything happens** - every stop, start, restart, pause, resume, start type
+  and account change is previewed first, with the services a stop takes down along with it and the ones a pause
   leaves running. The preview is what runs.
 - **Tell you what drifted, and who changed it** - `bws snapshot create` freezes the machine into a
   file, and `bws snapshot diff` says what changed since, configuration apart from what merely started
@@ -601,6 +601,7 @@ bws pause|resume NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 bws kill NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 bws start-type NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]
 bws recovery NAME [ACTION ...] [--reset PERIOD] [--program TEXT] [--message TEXT] [--on-error-stops yes|no] [--dry-run] [--json] [--timing]
+bws account NAME ACCOUNT [--password-stdin] [--restart [--dependents]] [--remove-logon-right ACCOUNT] [--dry-run] [--timeout SECONDS] [--json] [--timing]
 bws snapshot create [FILE] [--note TEXT] [--follow-network] [--force] [--json] [--timing]
 bws snapshot diff EARLIER LATER [--exit-code] [--json] [--timing]
 bws snapshot diff EARLIER --live [--exit-code] [--json] [--timing]
@@ -626,7 +627,9 @@ bws --version
 | `--json` | the same document, machine readable, on standard output |
 | `--timing` | how long each part of the read took, on standard error |
 | `--force` | on `kill`, end the process straight away without asking politely. On `snapshot create`, replace a snapshot that is already there - a file that is not a snapshot is never replaced |
-| `--restart` | on `kill`, bring the entry back once the process is gone, with everything that shared it |
+| `--restart` | on `kill`, bring the entry back once the process is gone, with everything that shared it. On `account`, restart a running entry in the same plan so it runs as the new account now - `--dependents` beside it takes along what depends on it |
+| `--password-stdin` | on `account`, read the password of the account from the first line of standard input instead of asking for it. The password is never on the command line, where shell histories and process lists keep it |
+| `--remove-logon-right ACCOUNT` | on `account`, take the right to log on as a service away from ACCOUNT once no service is set to run as it. The line that puts an account change back carries it when that change gave the right |
 | `--stop` | on `start-type`, and only beside `disabled`, stop the entry in the same plan once the setting is written. A startup type changes the next boot and nothing now, so without it a running entry set to disabled keeps running |
 | `--reset PERIOD` | on `recovery`, after how long without a failure Windows counts from the first failure again: a whole number with s, m, h or d, 0, or `never`, which waits for the computer to restart. Without it the entry keeps the period it has |
 | `--program TEXT` | on `recovery`, the program a `program:DELAY` action runs, word for word. `%1%` in it stands for the number of the failure, and it runs on the account the service runs as. `""` removes it |
@@ -740,10 +743,12 @@ test suite runs both and compares them entry by entry.
 
 ### Does it need the internet?
 
-Never. No telemetry, no update check, no crash reporting, no account, no client of anything. The
-one time it can touch a network at all is when you pass `--follow-network`: then it may look at a
+Never. No telemetry, no update check, no crash reporting, no account, no client of anything. It
+touches a network in two cases, both started by you. One is when you pass `--follow-network`: then it may look at a
 launch path on another machine's share, and let Windows fetch a certificate this machine does not
-already hold - off by default, and the help says why. The *GitHub* and *Donate* buttons in the
+already hold - off by default, and the help says why. And `bws account` with an account of a domain
+asks that domain's controller about the account and its password, because only the domain knows
+them - your own server, for a change you asked for. The *GitHub* and *Donate* buttons in the
 window and the page in its *Help* menu each hand one fixed address to your browser when you press
 them, and your browser is what connects.
 

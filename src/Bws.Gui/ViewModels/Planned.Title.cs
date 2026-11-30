@@ -127,6 +127,7 @@ public sealed partial class Planned
         ActionKind.SetRecovery => Texts.Of("gui.plan.carryOut.recovery.one", Named(plan)),
         ActionKind.Pause => Texts.Of("gui.plan.carryOut.pause.one", Named(plan)),
         ActionKind.Resume => Texts.Of("gui.plan.carryOut.resume.one", Named(plan)),
+        ActionKind.SetAccount => Texts.Of("gui.plan.carryOut.account.one", Named(plan)),
         _ => throw new ArgumentOutOfRangeException(nameof(plan), plan.Action.Kind, EquivalentCommand.Unhandled)
     };
 
@@ -144,6 +145,7 @@ public sealed partial class Planned
         ActionKind.SetRecovery => Texts.Of("gui.plan.carryOut.recovery.many", Asked(plan)),
         ActionKind.Pause => Texts.Of("gui.plan.carryOut.pause.many", Asked(plan)),
         ActionKind.Resume => Texts.Of("gui.plan.carryOut.resume.many", Asked(plan)),
+        ActionKind.SetAccount => Texts.Of("gui.plan.carryOut.account.many", Asked(plan)),
         _ => throw new ArgumentOutOfRangeException(nameof(plan), plan.Action.Kind, EquivalentCommand.Unhandled)
     };
 

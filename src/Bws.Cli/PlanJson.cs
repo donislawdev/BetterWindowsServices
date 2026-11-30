@@ -49,9 +49,25 @@ namespace Bws.Cli;
 /// What a recovery step writes, and null for every other step - added 2026-11-24 beside the two above, the same
 /// way they were added (backlog 555 part a2, `docs/02`).
 /// </param>
+/// <param name="Account">
+/// The account a step of the four account kinds is about, and null for every other step - added 2026-11-30 beside
+/// recovery, the same way (backlog 555 part c, `docs/02`). Never a password.
+/// </param>
 internal sealed record PlanStepJson(
     string ServiceName, string DisplayName, string Operation, string Reason, string? StartType, bool? DelayedAuto,
-    RecoveryWriteJson? Recovery);
+    RecoveryWriteJson? Recovery, AccountStepJson? Account);
+
+/// <summary>
+/// The account of one step: the spelling written or named, its SID - the identity, rule 3 - and its kind, the entry's
+/// account before the plan (on the step that writes one, null on the others or when it could not be read), and
+/// whether the write takes away the flag letting the entry interact with the desktop.
+/// </summary>
+internal sealed record AccountStepJson(string Name, string Sid, string Kind, string? From, bool DropsInteractive)
+{
+    internal static AccountStepJson? Of(PlanStep step) => step.Account is { } account
+        ? new(account.Account.Name, account.Account.Sid, account.Account.Kind.ToString(), account.From, account.DropsInteractive)
+        : null;
+}
 
 /// <summary>
 /// The parts a recovery step writes and the value of each - and null in the field of every part it leaves alone.
@@ -150,7 +166,8 @@ internal sealed record StepResultJson(
     long Milliseconds,
     string? StartType,
     bool? DelayedAuto,
-    RecoveryWriteJson? Recovery);
+    RecoveryWriteJson? Recovery,
+    AccountStepJson? Account);
 
 internal sealed record PlanJsonShape
 {
@@ -224,7 +241,8 @@ internal static class PlanJson
                     step.Reason.ToString(),
                     Written(step),
                     Delayed(step),
-                    RecoveryWriteJson.Of(step)))
+                    RecoveryWriteJson.Of(step),
+                    AccountStepJson.Of(step)))
             ],
 
             Warnings =
@@ -254,7 +272,8 @@ internal static class PlanJson
                     result.Milliseconds,
                     Written(result.Step),
                     Delayed(result.Step),
-                    RecoveryWriteJson.Of(result.Step)))],
+                    RecoveryWriteJson.Of(result.Step),
+                    AccountStepJson.Of(result.Step)))],
 
             Completed = run?.Completed,
             Cancelled = run?.Cancelled

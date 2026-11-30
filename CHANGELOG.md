@@ -41,6 +41,18 @@ is not part of this repository.
   for many at once. Each part has a tick: what you edit is ticked and written, and everything without
   a tick stays as it is on each service. The plan under the form follows what you type, and the line
   at the top of the sheet says how many warnings are under the form before you carry it out.
+- `bws account NAME ACCOUNT` sets the account a service runs as - the *Log On* tab of services.msc.
+  ACCOUNT is `LocalSystem`, `LocalService`, `NetworkService`, `NT SERVICE\NAME` for the service's own
+  virtual account, `.\NAME` for an account of this computer or `DOMAIN\NAME` for one of a domain. For an
+  account with a password, the plan is shown first and then the password is asked for without showing it,
+  or read from standard input with `--password-stdin` - it is never on the command line. The password is
+  tried once before anything is written, so a wrong one changes nothing. An account that needs the right
+  to log on as a service is given it, which Windows does not do by itself. A running service keeps its old
+  account until it restarts, and `--restart` restarts it in the same plan. The plan says when the service
+  shares its process with others that will stop it starting, when the account is denied that right, and
+  when a domain policy can take the right away again. After it runs, the line that puts the service back
+  is printed, with `--remove-logon-right` when this change gave the right - that takes it away again once
+  no service is set to run as that account.
 - `bws pause NAME` and `bws resume NAME` pause a running service and resume a paused one - the
   *Pause* and *Resume* of services.msc. A service that does not accept a pause, or one that is not
   running, is refused before anything is sent - resume does not start a stopped service, and says how

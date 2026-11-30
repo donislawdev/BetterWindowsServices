@@ -69,12 +69,18 @@ public sealed partial class PlanRunner(IScmControl control, IClock clock, IEndin
     /// that misnumbers itself is worse than no progress: somebody reading it is trying to
     /// work out where the plan has got to.
     /// </param>
+    /// <param name="password">
+    /// The password of the account an account change writes, for the step that tries it and the step that writes
+    /// it - and nothing for every other plan. Beside the plan rather than in it, so no plan, document or way back
+    /// can carry one. The caller owns it and wipes it.
+    /// </param>
     public PlanRun Run(
         OperationPlan plan,
         TimeSpan timeout,
         CancellationToken cancellation = default,
         CancellationToken abandonment = default,
-        Action<PlanStep, int>? starting = null)
+        Action<PlanStep, int>? starting = null,
+        AccountPassword? password = null)
     {
         if (!plan.IsRunnable)
         {
@@ -125,7 +131,7 @@ public sealed partial class PlanRunner(IScmControl control, IClock clock, IEndin
             var wholePlan = cannotComeBack is not null;
             var result = cannotComeBack is { } refusal
                 ? Refused(step, refusal, EntryStatus.Unknown, Reading<int>.NotRead(), clock.Elapsed)
-                : RunStep(step, timeout, new Halt(cancellation, abandonment));
+                : RunStep(step, timeout, new Halt(cancellation, abandonment), password);
 
             cannotComeBack = null;
 
@@ -249,7 +255,7 @@ public sealed partial class PlanRunner(IScmControl control, IClock clock, IEndin
         return !(holding.IsPresent && holding.Value == ending.ProcessId);
     }
 
-    private StepResult RunStep(PlanStep step, TimeSpan timeout, Halt halt)
+    private StepResult RunStep(PlanStep step, TimeSpan timeout, Halt halt, AccountPassword? password)
     {
         // THE RULER RATHER THAN THE WALL CLOCK, SINCE 2026-09-03 - backlog 299. Everything below
         // asks how long, never what time, and two readings of a wall clock across a machine
@@ -266,7 +272,7 @@ public sealed partial class PlanRunner(IScmControl control, IClock clock, IEndin
             // straight after the progress call the loop made.
             return halt.Unasked(step.Reason)
                 ? Skipped(step, SkipReason.Cancelled, EntryStatus.Unknown, Reading<int>.NotRead(), Elapsed(started))
-                : Configure(step, started, halt);
+                : Configure(step, started, halt, password);
         }
 
         var target = Target(step.Operation);
@@ -349,11 +355,16 @@ public sealed partial class PlanRunner(IScmControl control, IClock clock, IEndin
     /// <b>An unreadable status is not a failed step.</b> The setting was written or it was not, and
     /// that answer comes from the write rather than from a reading beside it.
     /// </summary>
-    private StepResult Configure(PlanStep step, TimeSpan started, Halt halt)
+    private StepResult Configure(PlanStep step, TimeSpan started, Halt halt, AccountPassword? password)
     {
         if (step.Operation == StepOperation.SetRecovery)
         {
             return ConfigureRecovery(step, started, halt);
+        }
+
+        if (Relogs(step.Operation))
+        {
+            return Relog(step, started, halt, password);
         }
 
         var answer = control.Configure(step.ServiceName, step.To!.Value);

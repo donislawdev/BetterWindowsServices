@@ -213,4 +213,40 @@ public interface IScmControl
     /// run goes on exactly as the builder would have.
     /// </summary>
     Reading<StartType> ReadStartType(string serviceName);
+
+    /// <summary>
+    /// Try an account's password with one network logon, and say what Windows answered - since 2026-11-30, backlog 555
+    /// part (c). <b>On this side of the seam although it writes nothing</b>: a wrong password counts towards the
+    /// account's lockout, so the read-only mode of section F must not be able to send one. What counts as a password
+    /// that works is decided above this line, where a test can drive it.
+    /// </summary>
+    ControlAnswer CheckPassword(ServiceAccount account, AccountPassword password);
+
+    /// <summary>
+    /// Whether a SID holds the right to log on as a service directly, read just before the step that grants it or
+    /// takes it back. A reading rather than an exception, for the reason <see cref="ReadStatuses"/> gives.
+    /// </summary>
+    Reading<bool> ReadLogonRight(string sid);
+
+    /// <summary>Grant a SID the right to log on as a service. Windows answers success for a right already held (measured).</summary>
+    ControlAnswer GrantLogonRight(string sid);
+
+    /// <summary>
+    /// Take the right to log on as a service back from a SID - that one right, by name. The form taking every right at
+    /// once answered 1313 and took none on the throwaway machine (2026-11-25), so it is never used.
+    /// </summary>
+    ControlAnswer RemoveLogonRight(string sid);
+
+    /// <summary>
+    /// The services set to run as a SID now - the plan's own question (<see cref="IAccountReader.SetToRunAs"/>) asked
+    /// once more by the step that takes the right back, of the machine as it is then.
+    /// </summary>
+    Reading<IReadOnlyList<string>> ReadSetToRunAs(string sid);
+
+    /// <summary>
+    /// Write the account an entry runs as, with the password its kind is written with, and take away the flag letting it
+    /// interact with the desktop when the step says to. Done when it returns, like <see cref="Configure"/>.
+    /// </summary>
+    /// <param name="password">The password of an ordinary account, and nothing for every other kind.</param>
+    ControlAnswer ConfigureAccount(string serviceName, AccountStep step, AccountPassword? password);
 }

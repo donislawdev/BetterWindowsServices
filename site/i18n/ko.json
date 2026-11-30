@@ -1,5 +1,5 @@
 {
-  "_translated_from": "64bfabbe6559",
+  "_translated_from": "d405698985f3",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "본문으로 건너뛰기",
@@ -47,6 +47,8 @@
   "switch.program": "<code>program:DELAY</code> 작업이 실행하는 프로그램으로, 따옴표와 <code>%1%</code>를 포함해 입력한 그대로 사용됩니다. <code>%1%</code>는 실패 횟수를 뜻합니다. 서비스가 실행되는 계정으로 실행됩니다. 빈 값을 주면 제거됩니다.",
   "switch.message": "<code>reboot:DELAY</code> 작업이 컴퓨터를 다시 시작하기 전에 로그인한 사용자에게 보내는 메시지. 빈 값을 주면 제거됩니다.",
   "switch.on-error-stops": "<code>yes</code>로 하면 충돌한 서비스뿐 아니라 오류로 중지된 서비스에도 작업이 응답합니다. <code>no</code>는 충돌에만 응답합니다.",
+  "switch.password-stdin": "<code>account</code>에서 계정 암호를 묻는 대신 표준 입력의 첫 줄에서 읽습니다. 암호는 셸 기록과 프로세스 목록에 남는 명령줄에 절대 나타나지 않습니다.",
+  "switch.remove-logon-right": "<code>account</code>에서 해당 계정으로 실행되도록 설정된 서비스가 더 이상 없으면 그 계정의 서비스로 로그온 권한을 회수합니다. 계정 변경을 되돌리는 줄은 그 변경이 권한을 부여했을 때 이 옵션을 포함합니다.",
   "switch.full": "<code>show</code>에서는 정말로 비어 있는 필드도 출력합니다. 아무도 읽지 못한 필드는 어느 쪽이든 출력됩니다.",
   "switch.components": "<code>license</code>에서는 알림을 이 실행 파일 안에 있는 모든 구성 요소의 버전, 라이선스, 출처로 바꿉니다. 다운로드 옆에 게시된 자재 명세서가 담은 것과 같은 집합이며, 둘 다 하나의 목록에서 만들어지기 때문입니다.",
   "switch.json": "같은 문서를 기계가 읽을 수 있는 형태로 표준 출력에 냅니다.",

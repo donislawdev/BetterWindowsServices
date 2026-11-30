@@ -1,5 +1,5 @@
 {
-  "_translated_from": "64bfabbe6559",
+  "_translated_from": "d405698985f3",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "ข้ามไปที่เนื้อหา",
@@ -47,6 +47,8 @@
   "switch.program": "โปรแกรมที่การดำเนินการ <code>program:DELAY</code> เรียกใช้ ตามที่เขียนทุกตัวอักษร รวมเครื่องหมายคำพูดและ <code>%1%</code> - <code>%1%</code> แทนลำดับของความล้มเหลว โปรแกรมทำงานด้วยบัญชีเดียวกับที่บริการใช้ ค่าว่างจะลบโปรแกรมนั้น",
   "switch.message": "ข้อความที่ส่งถึงผู้ที่ลงชื่อเข้าใช้อยู่ก่อนที่การดำเนินการ <code>reboot:DELAY</code> จะรีสตาร์ตคอมพิวเตอร์ ค่าว่างจะลบข้อความนั้น",
   "switch.on-error-stops": "<code>yes</code> ทำให้การดำเนินการตอบสนองต่อบริการที่หยุดพร้อมข้อผิดพลาดด้วย ไม่ใช่เฉพาะบริการที่ล่ม <code>no</code> ตอบสนองเฉพาะเมื่อล่ม",
+  "switch.password-stdin": "สำหรับ <code>account</code> อ่านรหัสผ่านของบัญชีจากบรรทัดแรกของอินพุตมาตรฐานแทนการถาม รหัสผ่านจะไม่อยู่บนบรรทัดคำสั่ง ซึ่งประวัติเชลล์และรายการโปรเซสเก็บไว้",
+  "switch.remove-logon-right": "สำหรับ <code>account</code> เพิกถอนสิทธิ์การเข้าสู่ระบบในฐานะบริการจากบัญชีที่ระบุ เมื่อไม่มีบริการใดตั้งให้ทำงานด้วยบัญชีนั้นแล้ว บรรทัดที่ย้อนการเปลี่ยนบัญชีจะมีตัวเลือกนี้เมื่อการเปลี่ยนนั้นได้ให้สิทธิ์ไว้",
   "switch.full": "บน <code>show</code> คือพิมพ์ฟิลด์ที่ว่างจริงๆ ด้วย ฟิลด์ที่ไม่มีใครอ่านได้จะถูกพิมพ์เสมอ",
   "switch.components": "บน <code>license</code> คือเปลี่ยนประกาศให้เป็นทุกคอมโพเนนต์ในไฟล์ปฏิบัติการนี้พร้อมเวอร์ชัน สัญญาอนุญาต และแหล่งที่มา ชุดเดียวกับที่รายการส่วนประกอบซึ่งเผยแพร่ข้างการดาวน์โหลดมี เพราะทั้งสองสร้างจากทะเบียนเดียวกัน",
   "switch.json": "เอกสารเดียวกัน ในรูปแบบที่เครื่องอ่านได้ ที่ standard output",

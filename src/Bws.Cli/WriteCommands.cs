@@ -28,7 +28,7 @@ internal static class WriteCommands
     internal static bool Writes(CommandKind kind) =>
         kind is CommandKind.Stop or CommandKind.Start or CommandKind.Restart
             or CommandKind.SetStartType or CommandKind.SetRecovery or CommandKind.Kill or CommandKind.Fix
-            or CommandKind.Pause or CommandKind.Resume;
+            or CommandKind.Pause or CommandKind.Resume or CommandKind.SetAccount;
 
     /// <summary>
     /// Which ask a write command is. Read only where <see cref="Writes"/> is already true.
@@ -62,6 +62,7 @@ internal static class WriteCommands
         CommandKind.SetRecovery => ActionKind.SetRecovery,
         CommandKind.Pause => ActionKind.Pause,
         CommandKind.Resume => ActionKind.Resume,
+        CommandKind.SetAccount => ActionKind.SetAccount,
         _ => throw new InvalidOperationException(
             "This command does not change anything, so it has no action. Writes says which do.")
     };

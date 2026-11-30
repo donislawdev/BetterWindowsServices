@@ -35,7 +35,7 @@ namespace Bws.Core.Planning;
 /// Everything else about the arithmetic is described at <see cref="Of"/>, which is where it was
 /// before this file existed.
 /// </summary>
-public static class NetEffect
+public static partial class NetEffect
 {
     /// <summary>
     /// What it would take to put every entry back where these results found it.
@@ -117,6 +117,12 @@ public static class NetEffect
             // writing it never depends on where the entry is.
             .Concat(recoveries.Select(written => (
                 Step: new ReversalStep(written.Name, StepOperation.SetRecovery, Recovery: written.Back),
+                written.When,
+                Setting: true)))
+
+            // AN ACCOUNT GOES BACK THE SAME WAY, since 2026-11-30 - NetEffect.Accounts says what counts.
+            .Concat(Accounts(results).Select(written => (
+                Step: new ReversalStep(written.Name, StepOperation.SetAccount, Account: written.Back),
                 written.When,
                 Setting: true)));
 
@@ -234,7 +240,8 @@ public static class NetEffect
                     && result.Outcome != StepOutcome.TimedOut
                     && !result.LostSight
                     && !(endingCounts && result.StartedAgain))
-                || result.Step.Operation == StepOperation.SetRecovery)
+                || result.Step.Operation == StepOperation.SetRecovery
+                || result.Step.Account is not null)
             {
                 continue;
             }

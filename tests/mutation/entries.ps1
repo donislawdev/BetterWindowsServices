@@ -6178,7 +6178,7 @@ $mutations = @(
         # refuse gets through. Not "&& false", which would make the throw unreachable and turn a
         # warnings-are-errors build into BROKEN.
         Name = 'plan: setting a start type without one is refused where the plan is built'
-        File = 'src\Bws.Core\Planning\PlanBuilder.cs'
+        File = 'src\Bws.Core\Planning\PlanBuilder.Shape.cs'
         From = 'if (action.Kind == ActionKind.SetStartType && action.To is null)'
         To = 'if (action.Kind == ActionKind.Restart && action.To is null)'
         Test = 'StartTypeTests.A_start_type_change_with_no_type_is_refused_before_anything_is_planned'
@@ -9198,7 +9198,7 @@ $mutations = @(
     },
     @{
         Name = 'also stop: a stop rides only on disabled'
-        File = 'src\Bws.Core\Planning\PlanBuilder.cs'
+        File = 'src\Bws.Core\Planning\PlanBuilder.Shape.cs'
         From = '        if (action.AlsoStop && action is not { Kind: ActionKind.SetStartType, To: StartSetting.Disabled })'
         To = '        if (action.AlsoStop && action is not { Kind: ActionKind.SetStartType })'
         Test = 'StartSettingTests.A_stop_rides_only_on_disabled'
@@ -15447,6 +15447,31 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
         From = ': from!.List.ResetPeriod;'
         To = ': asked.To.List.ResetPeriod;'
         Test = 'RecoveryPlanTests.A_list_alone_keeps_the_period_the_entry_has_and_puts_both_back_afterwards'
+    }
+    @{
+        # 2026-11-30, backlog 555 part (c), the account change. Rule 28 (b): who may log on as a service on the
+        # person's machine, and their password. Three entries, the limit for one piece of work - the plan's own
+        # check of who uses an account, the wrong password holding every step and the restart riding on the write
+        # each had a one-off mutation caught by these tests and are not registered.
+        Name = 'account change: the right is kept when a service was set to the account since the preview'
+        File = 'src\Bws.Core\Planning\PlanRunner.Account.cs'
+        From = 'if (users.Value!.Count > 0)'
+        To = 'if (users.Value!.Count > 1000)'
+        Test = 'AccountRunTests.The_run_asks_again_and_keeps_the_right_when_a_service_was_set_to_the_account_since'
+    }
+    @{
+        Name = 'account change: the way back takes the right back only when this run granted it'
+        File = 'src\Bws.Core\Planning\NetEffect.Accounts.cs'
+        From = 'one.result.Step.Operation == StepOperation.GrantLogonRight && one.result.Outcome == StepOutcome.Succeeded'
+        To = 'one.result.Step.Operation == StepOperation.GrantLogonRight'
+        Test = 'AccountRunTests.A_right_already_held_is_said_found_and_left_out_of_the_way_back'
+    }
+    @{
+        Name = 'account change: a password is wiped when it is let go'
+        File = 'src\Bws.Core\AccountPassword.cs'
+        From = '        Array.Clear(_characters);'
+        To = ''
+        Test = 'AccountRunTests.A_password_is_wiped_when_it_is_let_go'
     }
 )
 

@@ -29,7 +29,7 @@ namespace Bws.Core.Planning;
 /// ten minutes later. A person can also select five rows no query describes. Names are what a
 /// selection is, so names are what this writes.
 /// </summary>
-public static class EquivalentCommand
+public static partial class EquivalentCommand
 {
     /// <summary>
     /// The name the tool is invoked by.
@@ -122,12 +122,10 @@ public static class EquivalentCommand
             return Line(Verb(action.Kind), action.ServiceName, [word], action.AlsoStop ? [AlsoStop] : []);
         }
 
-        if (action.Kind == ActionKind.SetRecovery)
+        // The recovery and account lines are written whole elsewhere - Written says how.
+        if (Written(action) is { } written)
         {
-            // Unreachable without words through For(BulkPlan), which filters on Renders, for the reason the
-            // start type above gives.
-            return Recovery(action.ServiceName, action.Recovery
-                ?? throw new ArgumentOutOfRangeException(nameof(action), action.Kind, NoWordsForThatRecovery));
+            return written;
         }
 
         // ONLY WHERE THE TOOL TAKES IT, AND LEAVING THAT OUT WAS A REAL FAULT CAUGHT BY WRITING THE
@@ -314,7 +312,8 @@ public static class EquivalentCommand
         return HasAVerb(action.Kind)
             && (action.Kind != ActionKind.SetStartType || StartTypeWords.Of(action.To) is not null)
             && (action.Kind != ActionKind.SetRecovery
-                || (action.Recovery is { } recovery && RecoveryCommandWords.Words(recovery) is not null));
+                || (action.Recovery is { } recovery && RecoveryCommandWords.Words(recovery) is not null))
+            && (action.Kind != ActionKind.SetAccount || action.Account is not null);
     }
 
     /// <summary>
@@ -347,7 +346,7 @@ public static class EquivalentCommand
     public static bool HasAVerb(ActionKind kind) =>
         kind is ActionKind.Stop or ActionKind.Start or ActionKind.Restart or ActionKind.SetStartType
             or ActionKind.ForceStop or ActionKind.ForceRestart or ActionKind.SetRecovery
-            or ActionKind.Pause or ActionKind.Resume;
+            or ActionKind.Pause or ActionKind.Resume or ActionKind.SetAccount;
 
     /// <summary>
     /// What somebody would type to put one entry back where a run found it.
@@ -373,6 +372,14 @@ public static class EquivalentCommand
         {
             return Recovery(step.ServiceName, step.Recovery
                 ?? throw new ArgumentOutOfRangeException(nameof(step), step.Operation, NoWordsForThatRecovery));
+        }
+
+        // And an account way back is the same line as an account ask - never with a restart, which the run's own
+        // stop and start already cancel out.
+        if (step.Operation == StepOperation.SetAccount)
+        {
+            return Account(step.ServiceName, step.Account
+                ?? throw new ArgumentOutOfRangeException(nameof(step), step.Operation, NoAccount), dependents: false);
         }
 
         // Asked as "is there a word" rather than "is this that operation", so that the two answers
@@ -422,6 +429,9 @@ public static class EquivalentCommand
         // The words services.msc and PowerShell use - the owner's decision of 2026-11-25, frozen in `docs/02`.
         ActionKind.Pause => "pause",
         ActionKind.Resume => "resume",
+
+        // The field's own name, as the listing and the query language spell it - frozen in `docs/02`, 2026-11-25.
+        ActionKind.SetAccount => "account",
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "No command verb for this action.")
     };
 
@@ -446,6 +456,12 @@ public static class EquivalentCommand
         // fourth step by itself. The ask renders, the step does not.
         StepOperation.Terminate => throw new ArgumentOutOfRangeException(
             nameof(operation), operation, NoLineForATerminate),
+
+        // Nor do the four steps of an account change - the line is the ask, and the way back is rendered by
+        // For(ReversalStep) before it reaches here.
+        StepOperation.CheckPassword or StepOperation.GrantLogonRight or StepOperation.SetAccount
+            or StepOperation.RemoveLogonRight => throw new ArgumentOutOfRangeException(
+                nameof(operation), operation, NoAccount),
 
         _ => throw new ArgumentOutOfRangeException(
             nameof(operation), operation, Unhandled)

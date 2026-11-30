@@ -114,8 +114,18 @@ internal static class Graphs
             To: kind == ActionKind.SetStartType ? to : null,
             Immediate: immediate,
             AlsoStop: alsoStop,
-            Recovery: kind == ActionKind.SetRecovery ? Recovering(dice.Flags) : null);
+            Recovery: kind == ActionKind.SetRecovery ? Recovering(dice.Flags) : null,
+
+            Account: Accounting(kind, dice.Flags));
     }
+
+    /// <summary>
+    /// A built-in account, which these machines name without being asked - with the restart on some draws, so the plan
+    /// with the most steps an account change makes reaches the runner too.
+    /// </summary>
+    private static AccountChange? Accounting(ActionKind kind, int flags) => kind == ActionKind.SetAccount
+        ? new AccountChange((flags & 1) == 0 ? "LocalService" : "NetworkService", Restart: (flags & 4) != 0)
+        : null;
 
     /// <summary>
     /// A recovery change the dice pick - one part, two, or the whole list - so every shape of the ask a person can

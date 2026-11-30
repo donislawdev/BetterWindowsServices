@@ -26,7 +26,10 @@ internal sealed class Interrupting(
         WhileReadingStatuses,
 
         /// <summary>When an entry's recovery is read again - just before it is written, since 2026-11-25.</summary>
-        WhileReadingRecovery
+        WhileReadingRecovery,
+
+        /// <summary>When an account's right is read - just before it is granted or taken back, since 2026-11-30.</summary>
+        WhileReadingLogonRight
     }
 
     private int _requests;
@@ -75,4 +78,25 @@ internal sealed class Interrupting(
     public Reading<IReadOnlyList<string>> ReadDependents(string serviceName) => inner.ReadDependents(serviceName);
 
     public Reading<StartType> ReadStartType(string serviceName) => inner.ReadStartType(serviceName);
+
+    public ControlAnswer CheckPassword(ServiceAccount account, AccountPassword password) => inner.CheckPassword(account, password);
+
+    public Reading<bool> ReadLogonRight(string sid)
+    {
+        if (when == Moment.WhileReadingLogonRight)
+        {
+            lever.Cancel();
+        }
+
+        return inner.ReadLogonRight(sid);
+    }
+
+    public ControlAnswer GrantLogonRight(string sid) => inner.GrantLogonRight(sid);
+
+    public ControlAnswer RemoveLogonRight(string sid) => inner.RemoveLogonRight(sid);
+
+    public Reading<IReadOnlyList<string>> ReadSetToRunAs(string sid) => inner.ReadSetToRunAs(sid);
+
+    public ControlAnswer ConfigureAccount(string serviceName, AccountStep step, AccountPassword? password) =>
+        inner.ConfigureAccount(serviceName, step, password);
 }
