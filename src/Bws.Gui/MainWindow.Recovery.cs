@@ -4,11 +4,12 @@ using Bws.Gui.ViewModels;
 namespace Bws.Gui;
 
 /// <summary>
-/// The recovery form: the sheet opened on a question still being written, and a plan put under it each time
-/// the form settles (backlog 555 part a2, owner's decision of 2026-11-24).
+/// The forms on the plan sheet: the sheet opened on a question still being written, and a plan put under it each
+/// time the form settles - the recovery form (backlog 555 part a2, owner's decision of 2026-11-24) and the account
+/// form (part c, 2026-11-30).
 ///
-/// <b>Its own file because it is the one sheet the window keeps asking about after it opened.</b> Every other
-/// plan is asked once, from a menu, through <see cref="Preview"/>. This one is asked again on every edit of the
+/// <b>Its own file because these are the sheets the window keeps asking about after they opened.</b> Every other
+/// plan is asked once, from a menu, through <see cref="Preview"/>. These are asked again on every edit of the
 /// form, and the waiting, the ticket and the dropping of late answers belong together.
 /// </summary>
 public partial class MainWindow
@@ -21,14 +22,16 @@ public partial class MainWindow
     private static readonly TimeSpan Settle = TimeSpan.FromMilliseconds(300);
 
     /// <summary>
-    /// Opens the sheet on the form, over the picked rows - the same doors <see cref="Preview"/> keeps: not
-    /// during a run, not over nothing, not over drivers alone.
+    /// Opens the sheet on a form, over the picked rows - the same doors <see cref="Preview"/> keeps: not
+    /// during a run, not over nothing, not over drivers alone. And an account form over one entry only, the
+    /// owner's decision of 2026-11-25 - a password belongs to one account, and services.msc asks one at a time.
     ///
     /// <b>The form starts from what the listing read</b>, which is on the rows already, so opening it asks
-    /// the manager nothing. The plan it leads to reads each entry's whole recovery again before it is
-    /// built, and that is what it compares and writes against - the form only shows a starting point.
+    /// the manager nothing. The plan it leads to reads the entry again before it is built, and that is what
+    /// it compares and writes against - the form only shows a starting point.
     /// </summary>
-    internal bool AskRecovery()
+    /// <param name="kind">Which form: <see cref="ActionKind.SetRecovery"/> or <see cref="ActionKind.SetAccount"/>.</param>
+    internal bool AskForm(ActionKind kind)
     {
         if (_model.Planned.Busy)
         {
@@ -52,10 +55,19 @@ public partial class MainWindow
             return false;
         }
 
+        if (kind == ActionKind.SetAccount && names.Count != 1)
+        {
+            _model.Says.CouldNotDo(Texts.Of("gui.action.account.onlyOne"));
+
+            return false;
+        }
+
         _model.Chosen.Hide();
 
-        var form = RecoveryForm.Of([.. picked.SelectMany(row => row.Instances.Prepend(row)).Select(row => row.Entry.Recovery)]);
-        var asking = new BulkAction(ActionKind.SetRecovery, names);
+        SheetForm form = kind == ActionKind.SetAccount
+            ? AccountForm.Of(names[0], picked[0].Entry.Account)
+            : RecoveryForm.Of([.. picked.SelectMany(row => row.Instances.Prepend(row)).Select(row => row.Entry.Recovery)]);
+        var asking = new BulkAction(kind, names);
         var label = picked.Count == 1 ? picked[0].DisplayName : null;
 
         if (!_model.Planned.Ask(form, asking, label))
@@ -82,11 +94,11 @@ public partial class MainWindow
     /// rather than shown - a plan for "1" under a field reading "1d" is the preview and the run parting.
     /// And the button is grey from the edit to the plan that matches it (<see cref="SheetQuestion.Outdated"/>).
     /// </summary>
-    private async Task Replan(RecoveryForm form, BulkAction asking, string? label)
+    private async Task Replan(SheetForm form, BulkAction asking, string? label)
     {
         var ticket = ++_previews;
 
-        if (form.Change is not { } change)
+        if (form.Asks(asking) is not { } asked)
         {
             _model.Planned.Ask(form, asking, label);
 
@@ -105,7 +117,7 @@ public partial class MainWindow
             return;
         }
 
-        var plan = await _model.PlanAsync(asking with { Recovery = change }).ConfigureAwait(true);
+        var plan = await _model.PlanAsync(asked).ConfigureAwait(true);
 
         if (ticket != _previews || _model.Planned.Question?.Form != form)
         {

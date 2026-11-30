@@ -72,8 +72,8 @@ public sealed partial class MainViewModel
     {
         var entries = _index.Everything;
 
-        var (processes, recovery) = _planAsks;
+        var (processes, recovery, accounts) = _planAsks;
 
-        return Task.Run(() => new BulkPlanBuilder(entries, _catalog, processes, recovery).Build(action));
+        return Task.Run(() => new BulkPlanBuilder(entries, _catalog, processes, recovery, accounts).Build(action));
     }
 }

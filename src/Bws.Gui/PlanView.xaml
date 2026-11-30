@@ -231,10 +231,12 @@
                         label pointing at a box. The block carries MarginSection now.
                     -->
                     <!--
-                        THE RECOVERY FORM, ABOVE THE STEPS IT ASKS FOR - backlog 555 part a2. Question is
-                        nothing on every other sheet and once a run begins, and the form goes with it.
+                        THE FORM, ABOVE THE STEPS IT ASKS FOR - the recovery's (backlog 555 part a2) or the
+                        account's (part c). Question is nothing on every other sheet and once a run begins, and
+                        the form goes with it. Each part is gone while the question is the other kind.
                     -->
-                    <local:RecoveryFormView x:Name="FormPart" DataContext="{Binding Question.Form}" />
+                    <local:RecoveryFormView x:Name="FormPart" DataContext="{Binding Question.Recovery}" />
+                    <local:AccountFormView x:Name="AccountPart" DataContext="{Binding Question.Account}" />
 
                     <Border Style="{StaticResource PlanStepsBlock}">
                         <StackPanel>

@@ -1,4 +1,5 @@
 using Bws.Core;
+using Bws.Core.Planning;
 
 namespace Bws.Gui.ViewModels;
 
@@ -69,25 +70,23 @@ internal static class SystemAccounts
     /// table would be one it could not see. Compared without case, because the registry holds
     /// both cases of each - see the measurement at the head of this file.
     /// </summary>
-    internal static string? LabelOf(string account)
+    internal static string? LabelOf(string account) => KindOf(account) switch
     {
-        if (Spelled(account, "LocalSystem"))
-        {
-            return Texts.Of("gui.cell.account.localSystem");
-        }
+        AccountKind.LocalSystem => Texts.Of("gui.cell.account.localSystem"),
+        AccountKind.LocalService => Texts.Of("gui.cell.account.localService"),
+        AccountKind.NetworkService => Texts.Of("gui.cell.account.networkService"),
+        _ => null
+    };
 
-        if (Spelled(account, @"NT AUTHORITY\LocalService"))
-        {
-            return Texts.Of("gui.cell.account.localService");
-        }
-
-        if (Spelled(account, @"NT AUTHORITY\NetworkService"))
-        {
-            return Texts.Of("gui.cell.account.networkService");
-        }
-
-        return null;
-    }
+    /// <summary>
+    /// Which of the three a spelling is, or nothing for any other account - the table this file is about, asked by
+    /// the cell above and by the account form, which opens on the choice the entry holds (backlog 555 part c).
+    /// </summary>
+    internal static AccountKind? KindOf(string account) =>
+        Spelled(account, "LocalSystem") ? AccountKind.LocalSystem
+        : Spelled(account, @"NT AUTHORITY\LocalService") ? AccountKind.LocalService
+        : Spelled(account, @"NT AUTHORITY\NetworkService") ? AccountKind.NetworkService
+        : null;
 
     private static bool Spelled(string account, string documented) =>
         string.Equals(account, documented, StringComparison.OrdinalIgnoreCase);

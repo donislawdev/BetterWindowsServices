@@ -175,7 +175,8 @@ internal static class WpfHost
     /// How this window carries a plan out. Nothing means the real one, which no test may reach -
     /// the argument is at <see cref="MainWindow.CarriedOutBy"/>, and the short of it is that the
     /// only run this window can start on its own would stop services on whoever's machine ran the
-    /// suite.
+    /// suite. Without the password the window hands the run since 2026-11-30 (the account form) - no test here
+    /// reaches a plan that checks one, so every one keeps its five arguments.
     /// </param>
     internal static MainWindow Window(
         MainViewModel model,
@@ -186,7 +187,10 @@ internal static class WpfHost
 
         return Attached(On(() => carriedOutBy is null
             ? new MainWindow(Nowhere(seenTheOverview), model)
-            : new MainWindow(Nowhere(seenTheOverview), model) { CarriedOutBy = carriedOutBy }));
+            : new MainWindow(Nowhere(seenTheOverview), model)
+            {
+                CarriedOutBy = (plan, ceiling, stopping, abandoning, announce, _) => carriedOutBy(plan, ceiling, stopping, abandoning, announce)
+            }));
     }
 
     /// <summary>
@@ -334,7 +338,7 @@ internal static class WpfHost
                      "Scroll.xaml", "PlanLines.xaml", "PlanOffers.xaml", "Plan.xaml", "PlanRun.xaml",
 
                      // After Plan.xaml, whose close mark the form's remove mark extends (2026-11-24).
-                     "RecoveryForm.xaml",
+                     "SheetForm.xaml",
 
                      "List.xaml", "Marks.xaml", "Cells.xaml",
 

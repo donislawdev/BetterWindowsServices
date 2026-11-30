@@ -1,4 +1,5 @@
 using System.Windows.Threading;
+using Bws.Core;
 using Bws.Core.Planning;
 
 namespace Bws.Gui;
@@ -78,7 +79,7 @@ public partial class MainWindow
     /// <b>Init rather than settable</b>, so a run cannot be swapped out from under a window that
     /// is already using one.
     /// </summary>
-    internal Func<BulkPlan, TimeSpan, CancellationToken, CancellationToken, Action<PlanStep, int>, Task<BulkRun>> CarriedOutBy
+    internal Func<BulkPlan, TimeSpan, CancellationToken, CancellationToken, Action<PlanStep, int>, AccountPassword?, Task<BulkRun>> CarriedOutBy
     {
         get;
         init;
@@ -113,6 +114,10 @@ public partial class MainWindow
 
         using var stopping = new CancellationTokenSource();
         using var abandoning = new CancellationTokenSource();
+
+        // THE PASSWORD OF AN ACCOUNT FORM, TAKEN BEFORE THE SHEET BECOMES A RECORD - the form leaves the sheet the
+        // moment the run starts. Wiped when this method ends, whatever the run did (AccountPassword).
+        using var password = _model.Planned.Question?.Account?.Password();
 
         _stopping = stopping;
         _abandoning = abandoning;
@@ -158,7 +163,8 @@ public partial class MainWindow
                 TimeSpan.FromSeconds(_model.Planned.Waiting),
                 stopping.Token,
                 abandoning.Token,
-                (step, number) => ((IProgress<(PlanStep, int)>)announce).Report((step, number)));
+                (step, number) => ((IProgress<(PlanStep, int)>)announce).Report((step, number)),
+                password);
 
             _running = running;
 

@@ -21,7 +21,7 @@ namespace Bws.Gui.ViewModels;
 /// which says it under the form. A form that refused things itself would be a second rule beside the
 /// plan's, and the two would part.
 /// </summary>
-public sealed partial class RecoveryForm : Checked
+public sealed partial class RecoveryForm : SheetForm
 {
     private readonly RecoveryInCommon _kept;
     private bool _changesList;
@@ -64,9 +64,6 @@ public sealed partial class RecoveryForm : Checked
         return new RecoveryForm(RecoveryInCommon.Over(known), readings.Count);
     }
 
-    /// <summary>Said whenever a part changes - the window works out the plan again from <see cref="Change"/>.</summary>
-    internal event EventHandler? Edited;
-
     /// <summary>How many entries the form writes to.</summary>
     public int Entries { get; }
 
@@ -99,6 +96,9 @@ public sealed partial class RecoveryForm : Checked
             return new RecoveryChange(parts, new RecoverySettings(list, ChangesFlag && _flag));
         }
     }
+
+    /// <inheritdoc/>
+    internal override BulkAction? Asks(BulkAction asking) => Change is { } change ? asking with { Recovery = change } : null;
 
     /// <summary>Adds a failure under the last, a restart after a minute - what services.msc offers first.</summary>
     internal void Add()
@@ -234,7 +234,7 @@ public sealed partial class RecoveryForm : Checked
         Raise(nameof(FlagNote));
         RaiseErrors(nameof(PeriodText));
         Raise(nameof(Change));
-        Edited?.Invoke(this, EventArgs.Empty);
+        Tell();
     }
 
     private static string Name(RecoveryParts part) => part switch

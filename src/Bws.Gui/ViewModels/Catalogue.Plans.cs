@@ -43,6 +43,12 @@ public static partial class Catalogue
         // builds: two parts edited, nothing set, two boxes that do not read, three entries that differ.
         View(() => new RecoveryFormView(),
             data: RecoveryFormSpecimens.Edited(), empty: RecoveryFormSpecimens.Empty(),
-            wrong: RecoveryFormSpecimens.Mistyped(), extreme: RecoveryFormSpecimens.Differing(LongDescription))
+            wrong: RecoveryFormSpecimens.Mistyped(), extreme: RecoveryFormSpecimens.Differing(LongDescription)),
+
+        // The account form at the top of an account sheet (backlog 555 c), in the states AccountFormSpecimens
+        // builds: another account and a restart, the account unread, "This account" empty, the longest account.
+        View(() => new AccountFormView(),
+            data: AccountFormSpecimens.Edited(), empty: AccountFormSpecimens.Unread(),
+            wrong: AccountFormSpecimens.Empty(), extreme: AccountFormSpecimens.Longest(LongDescription))
     ];
 }

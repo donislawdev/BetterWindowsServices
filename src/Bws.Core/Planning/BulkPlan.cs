@@ -22,13 +22,18 @@ namespace Bws.Core.Planning;
 /// whole selection, like the tick box above, and each entry's own plan decides whether it applies -
 /// an entry already stopped gets no stop step.
 /// </param>
+/// <param name="Account">
+/// The account to set, for <see cref="ActionKind.SetAccount"/> - the window's form asks it of one entry at a time,
+/// backlog 555 part (c). Handed to each entry's plan exactly as <see cref="ServiceAction.Account"/>.
+/// </param>
 public sealed record BulkAction(
     ActionKind Kind,
     IReadOnlyList<string> ServiceNames,
     bool IncludeDependents = false,
     StartSetting? To = null,
     bool AlsoStop = false,
-    RecoveryChange? Recovery = null);
+    RecoveryChange? Recovery = null,
+    AccountChange? Account = null);
 
 /// <summary>
 /// Everything that would happen to a selection, worked out and frozen. `C2` in one type.

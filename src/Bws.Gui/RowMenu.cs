@@ -153,7 +153,13 @@ internal static class RowMenu
             // put there by the same method, each one asking Preview the way the bar's does - so a
             // driver or a load order group is refused here exactly as it is there.
             new RowMenuEntry("gui.menu.startType", setting =>
-                window.Preview(ActionKind.SetStartType, setting))
+                window.Preview(ActionKind.SetStartType, setting)),
+
+            // THE TWO FORMS, 2026-11-30 - the ones under the bar's "Recovery and account...", the owner's decision
+            // to have both here. The account form stays live over any selection for the reason the two forcing
+            // verbs are: more than one entry is refused by the form's own door and said on the status line.
+            new RowMenuEntry("gui.action.recovery", null, () => Task.FromResult(window.AskForm(ActionKind.SetRecovery))),
+            new RowMenuEntry("gui.action.account", null, () => Task.FromResult(window.AskForm(ActionKind.SetAccount)))
         ]
     ];
 

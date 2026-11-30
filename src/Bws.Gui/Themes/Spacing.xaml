@@ -105,6 +105,15 @@
     <Thickness x:Key="MarginUnderSearchField">0,4,0,0</Thickness>
 
     <!--
+        What belongs to one option of a group, set in under it so it starts where the option's words start - the
+        account form's box and password under "This account" (backlog 555 part c). Read from the library's
+        template, not from a picture: DefaultRadioButtonStyle draws its circle in a column 20 wide and its words
+        with a margin of 8 (tools/wpfui-probe, `probe template DefaultRadioButtonStyle`, 2026-11-30), and the
+        option carries no padding of its own (Settings.xaml, the note over the settings switch).
+    -->
+    <Thickness x:Key="MarginUnderOption">28,0,0,0</Thickness>
+
+    <!--
         THE HELP THE SEARCH BOX GIVES, 2026-11-17 - QueryHelp.xaml. The clock keeps eight from the
         search beside it, as the magnifier keeps six from the text. The ? keeps four from the frame and
         five round its mark, so its lit square stays inside the field. The field pills are narrower than

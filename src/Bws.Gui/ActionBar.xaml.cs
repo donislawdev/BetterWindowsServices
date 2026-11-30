@@ -28,6 +28,9 @@ public partial class ActionBar : UserControl
     {
         InitializeComponent();
 
+        // The form items first: Picked below turns them off with the buttons.
+        (Recovery, Account) = OfferTheForms();
+
         // NOTHING IS PICKED WHEN A WINDOW OPENS, so the bar starts in the state it will be in for
         // as long as somebody is reading the list rather than acting on it. Without this line the
         // three buttons are live over an empty selection until the first click anywhere.
@@ -35,6 +38,32 @@ public partial class ActionBar : UserControl
 
         OfferTheSettings();
         OfferTheAudit();
+    }
+
+    /// <summary>
+    /// The two forms under "Recovery and account...", one item each, the shape of <see cref="OfferTheAudit"/>. The
+    /// items keep the automation ids the two buttons had, and they are turned on and off one by one in
+    /// <see cref="Picked"/> - the account form takes one entry, the recovery form any number.
+    /// </summary>
+    private (MenuItem Recovery, MenuItem Account) OfferTheForms()
+    {
+        var style = (Style)FindResource("RowMenuItem");
+
+        MenuItem Item(string words, string id, ActionKind kind)
+        {
+            var item = new MenuItem { Header = words, Style = style };
+
+            AutomationProperties.SetAutomationId(item, id);
+            ToolTipService.SetShowOnDisabled(item, true);
+            item.Click += (_, _) => FormRequest?.Invoke(this, new PreviewAsked(kind));
+            FormsMenu.Items.Add(item);
+
+            return item;
+        }
+
+        return (
+            Item(Texts.Of("gui.action.recovery"), "actionRecovery", ActionKind.SetRecovery),
+            Item(Texts.Of("gui.action.account"), "actionAccount", ActionKind.SetAccount));
     }
 
     /// <summary>
@@ -153,8 +182,11 @@ public partial class ActionBar : UserControl
     /// <summary>Somebody asked to see what setting a start type would do.</summary>
     internal event EventHandler<StartTypeAsked>? StartTypeRequest;
 
-    /// <summary>Somebody asked for the form that sets what Windows does when the picked entries fail.</summary>
-    internal event EventHandler? RecoveryRequest;
+    /// <summary>
+    /// Somebody asked for a form on the sheet - what Windows does when the picked entries fail, or the account the
+    /// picked entry runs as. One event with the kind in it, as <see cref="PreviewRequest"/> carries its verb.
+    /// </summary>
+    internal event EventHandler<PreviewAsked>? FormRequest;
 
     /// <summary>Somebody asked for the machine overview back - `G`.</summary>
     internal event EventHandler? OverviewRequest;
@@ -162,7 +194,8 @@ public partial class ActionBar : UserControl
     /// <summary>
     /// How many ENTRIES the picked rows stand for, which decides which buttons mean anything.
     ///
-    /// <b>Entries rather than rows since 2026-09-16, because two of the buttons take exactly one.</b>
+    /// <b>Entries rather than rows since 2026-09-16, because two of the buttons take exactly one</b> - three
+    /// since 2026-11-30, with "Change account...".
     /// A folded per-user family is one row standing for a template and every session's copy, and
     /// the window is the one thing that knows how many that is - it hands the count over from the
     /// same place its plans are built, so the bar and the plan can never disagree about what a row
@@ -202,7 +235,8 @@ public partial class ActionBar : UserControl
         Set(PauseButton, anything, anything ? Texts.Of("gui.action.pause.hint") : off);
         Set(ResumeButton, anything, anything ? Texts.Of("gui.action.resume.hint") : off);
         Set(StartTypeButton, anything, anything ? Texts.Of("gui.action.startType.hint") : off);
-        Set(RecoveryButton, anything, anything ? Texts.Of("gui.action.recovery.hint") : off);
+        Set(FormsButton, anything, anything ? Texts.Of("gui.action.forms.hint") : off);
+        Set(Recovery, anything, anything ? Texts.Of("gui.action.recovery.hint") : off);
 
         // ONE ENTRY AND NOT "ANYTHING" - `docs/ANALIZA-FORCE` 15.6, and the paragraph over these
         // two buttons in the markup. Three answers rather than two, because "pick one" over an
@@ -213,9 +247,18 @@ public partial class ActionBar : UserControl
         var one = entries == 1 && !onlyDrivers;
         var many = entries > 1 && !onlyDrivers;
 
-        Set(ForceStopButton, one, one ? Texts.Of("gui.action.forceStop.hint") : many ? Texts.Of("gui.action.force.onlyOne") : off);
-        Set(ForceRestartButton, one, one ? Texts.Of("gui.action.forceRestart.hint") : many ? Texts.Of("gui.action.force.onlyOne") : off);
+        Set(ForceStopButton, one, OneOnly(one, many, Texts.Of("gui.action.forceStop.hint"), Texts.Of("gui.action.force.onlyOne"), off));
+        Set(ForceRestartButton, one, OneOnly(one, many, Texts.Of("gui.action.forceRestart.hint"), Texts.Of("gui.action.force.onlyOne"), off));
+        Set(Account, one, OneOnly(one, many, Texts.Of("gui.action.account.hint"), Texts.Of("gui.action.account.onlyOne"), off));
     }
+
+    /// <summary>
+    /// The sentence of a button that takes one entry: what it does over one, "pick one" over more, and the bar's
+    /// own reason otherwise. Out of <see cref="Picked"/> since its third such button (2026-11-30), when the choice,
+    /// written out three times, was most of the method's complexity.
+    /// </summary>
+    private static string OneOnly(bool one, bool many, string hint, string onlyOne, string off) =>
+        one ? hint : many ? onlyOne : off;
 
     /// <summary>Whether the buttons are live, for a test that would otherwise have to guess.</summary>
     internal bool Offering => StopButton.IsEnabled;
@@ -253,8 +296,11 @@ public partial class ActionBar : UserControl
     /// <inheritdoc cref="Stop"/>
     internal Button StartType => StartTypeButton;
 
-    /// <inheritdoc cref="Stop"/>
-    internal Button Recovery => RecoveryButton;
+    /// <summary>The recovery form's item under "Recovery and account..." - pressed by a guard the way a button is.</summary>
+    internal MenuItem Recovery { get; }
+
+    /// <summary>The account form's item under "Recovery and account...".</summary>
+    internal MenuItem Account { get; }
 
     /// <inheritdoc cref="Stop"/>
     internal Button OverviewBack => OverviewButton;
@@ -268,13 +314,14 @@ public partial class ActionBar : UserControl
     /// and an empty selection still shares its sentence across the bar so the bar never disagrees
     /// with itself.
     /// </summary>
-    private void Set(Button button, bool on, string saying)
+    private void Set(Control button, bool on, string saying)
     {
         button.IsEnabled = on;
 
         // The shield in words, on a button that would open a plan this session cannot carry out -
         // a screen reader gets no node for the shield, and the plan can still be shown. Never on
-        // an off button: its sentence is why it is off, and rights are not that reason.
+        // an off button: its sentence is why it is off, and rights are not that reason. A control
+        // rather than a button since 2026-11-30, for the two form items under one button.
         button.ToolTip = on && NeedsRights ? saying + " " + Texts.Of("gui.action.needsRights") : saying;
     }
 
@@ -317,7 +364,8 @@ public partial class ActionBar : UserControl
     /// </summary>
     private void StartTypeAsked(object sender, RoutedEventArgs e) => ButtonMenu.OpenUnder(StartTypeButton);
 
-    private void RecoveryAsked(object sender, RoutedEventArgs e) => RecoveryRequest?.Invoke(this, EventArgs.Empty);
+    /// <summary>Opens the two forms under the button, as "Audit..." opens its four.</summary>
+    private void FormsAsked(object sender, RoutedEventArgs e) => ButtonMenu.OpenUnder(FormsButton);
 }
 
 /// <summary>Which of the five somebody asked to see the effects of.</summary>

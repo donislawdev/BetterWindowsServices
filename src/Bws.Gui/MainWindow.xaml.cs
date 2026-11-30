@@ -228,7 +228,7 @@ public partial class MainWindow : Window
 
         Actions.StartTypeRequest += async (_, asked) =>
             await Preview(ActionKind.SetStartType, asked.Setting).ConfigureAwait(true);
-        Actions.RecoveryRequest += (_, _) => AskRecovery();
+        Actions.FormRequest += (_, asked) => AskForm(asked.Kind);
 
         // TOLD WHEN A PERSON CHANGES THE SELECTION, rather than binding to it. A binding into a
         // list that reconciles itself once a second is another party in the middle of `A10`, and

@@ -25,11 +25,13 @@ namespace Bws.Core.Planning;
 /// have already been dealt with by then.
 /// </param>
 /// <param name="recovery">Handed straight to <see cref="PlanBuilder"/> as well, for a recovery write.</param>
+/// <param name="accounts">Handed straight to <see cref="PlanBuilder"/> as well, for an account change.</param>
 public sealed class BulkPlanBuilder(
     IReadOnlyList<ScmEntry> entries,
     IScmCatalog catalog,
     IEndingFactsReader? processes = null,
-    IRecoveryReader? recovery = null)
+    IRecoveryReader? recovery = null,
+    IAccountReader? accounts = null)
 {
     public BulkPlan Build(BulkAction action)
     {
@@ -42,14 +44,15 @@ public sealed class BulkPlanBuilder(
         // One answer per name for the whole of this build - the ordering and every plan below ask
         // about the same names, and DependentsAskedOnce says what that cost before it was shared.
         var asking = new DependentsAskedOnce(catalog);
-        var builder = new PlanBuilder(entries, asking, processes, recovery);
+        var builder = new PlanBuilder(entries, asking, processes, recovery, accounts);
         var plans = new List<OperationPlan>();
         var problems = new List<PlanProblem>();
 
         foreach (var name in InTheOrderTheyMustHappen(action, asked, asking))
         {
             var plan = builder.Build(new ServiceAction(
-                action.Kind, name, action.IncludeDependents, action.To, AlsoStop: action.AlsoStop, Recovery: action.Recovery));
+                action.Kind, name, action.IncludeDependents, action.To, AlsoStop: action.AlsoStop, Recovery: action.Recovery,
+                Account: action.Account));
 
             if (plan.Problems.Count > 0)
             {
@@ -108,10 +111,13 @@ public sealed class BulkPlanBuilder(
     /// <b>A recovery write is on the unordered side from its first day (2026-11-24)</b>, for the reason a
     /// start type without a stop is: it takes nothing down. <b>So are a pause and a resume (2026-11-25)</b> -
     /// a paused entry keeps its dependants running, measured, so no order of two of them can be refused.
+    /// <b>An account change without a restart joins them (2026-11-30)</b> - it writes a setting and takes nothing
+    /// down. With a restart it takes its entry down, so it is ordered like the restart it carries.
     /// </summary>
     private static List<string> InTheOrderTheyMustHappen(BulkAction action, List<string> asked, IScmCatalog asking) =>
         action.Kind is ActionKind.Start or ActionKind.SetRecovery or ActionKind.Pause or ActionKind.Resume
             || (action.Kind == ActionKind.SetStartType && !action.AlsoStop)
+            || (action.Kind == ActionKind.SetAccount && action.Account is not { Restart: true })
             ? asked
             : DependentsFirst.Order(asking, asked);
 }
