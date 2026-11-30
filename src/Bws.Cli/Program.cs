@@ -354,10 +354,10 @@ try
     {
         // Never null here: the only command that leaves it unbuilt is the file comparison,
         // which is not a write and never reaches this branch.
-        var plan = new PlanBuilder(entries, catalog!, new WindowsEndingFactsReader(), new WindowsRecoveryReader())
+        var plan = new PlanBuilder(entries, catalog!, new WindowsEndingFactsReader(), new WindowsRecoveryReader(), new WindowsAccountReader())
             .Build(new ServiceAction(
                 options.Action, options.ServiceName, options.Dependents, wanted, options.Force, options.Setting.AlsoStop,
-                recovering));
+                recovering, AccountAsks.Change(options)));
 
         // The admissions follow the refusal here too, since 2026-10-05 (stability report C-3): a
         // plan refused because a process cannot be ended is very often a session without the rights
@@ -383,7 +383,16 @@ try
         }
         else
         {
-            var run = Execution.Carry(plan, options.Timeout);
+            // Asked here and nowhere earlier: which account needs a password is known once the plan is built, and the
+            // question comes after the preview. Nothing has changed if it ends here.
+            using var password = AccountPasswords.For(plan, options.Account, out var unasked);
+
+            if (unasked is { } ended)
+            {
+                return ended;
+            }
+
+            var run = Execution.Carry(plan, options.Timeout, password);
             stopwatch.Stop();
 
             data = options.Json ? PlanJson.Render(run) : PlanText.Render(run);

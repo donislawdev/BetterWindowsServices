@@ -121,6 +121,7 @@ internal static class FinishedRun
         ActionKind.SetRecovery => Texts.Of("gui.plan.notice.done.recovery.one", named),
         ActionKind.Pause => Texts.Of("gui.plan.notice.done.paused.one", named),
         ActionKind.Resume => Texts.Of("gui.plan.notice.done.running.one", named),
+        ActionKind.SetAccount => Texts.Of("gui.plan.notice.done.account.one", named),
         _ => throw new ArgumentOutOfRangeException(nameof(plan), plan.Action.Kind, EquivalentCommand.Unhandled)
     };
 
@@ -135,6 +136,7 @@ internal static class FinishedRun
         ActionKind.SetRecovery => Texts.Of("gui.plan.notice.done.recovery.many", entries),
         ActionKind.Pause => Texts.Of("gui.plan.notice.done.paused.many", entries),
         ActionKind.Resume => Texts.Of("gui.plan.notice.done.running.many", entries),
+        ActionKind.SetAccount => Texts.Of("gui.plan.notice.done.account.many", entries),
         _ => throw new ArgumentOutOfRangeException(nameof(plan), plan.Action.Kind, EquivalentCommand.Unhandled)
     };
 }

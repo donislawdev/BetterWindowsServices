@@ -79,6 +79,9 @@ internal static class Arguments
             "pause" => CommandKind.Pause,
             "resume" => CommandKind.Resume,
 
+            // The Log On tab - see CommandKind.SetAccount.
+            "account" => CommandKind.SetAccount,
+
             // The word taskkill says it replaces, and the word PowerShell aliases Stop-Process
             // to. Somebody reaching for this has typed it before somewhere else.
             "kill" => CommandKind.Kill,

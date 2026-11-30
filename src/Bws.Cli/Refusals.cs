@@ -23,7 +23,7 @@ namespace Bws.Cli;
 /// entries have been read is a whole cold reading spent to say "you made a typo" - 136-144 ms here
 /// and 215-234 ms on an eight-processor machine, measured 2026-09-28.
 /// </summary>
-internal static class Refusals
+internal static partial class Refusals
 {
     /// <summary>
     /// Answers if there is something wrong to answer, and says nothing otherwise.
@@ -297,8 +297,10 @@ internal static class Refusals
     {
         CommandKind.SetStartType => "cli.missingServiceName.startType",
         CommandKind.SetRecovery => "cli.missingServiceName.recovery",
+        CommandKind.SetAccount => "cli.missingServiceName.account",
         _ => "cli.missingServiceName"
     };
+
 
     /// <summary>
     /// What is wrong with the values a configuration verb carries, or nothing - the start type word, or the
@@ -309,6 +311,11 @@ internal static class Refusals
         if (WriteCommands.NeedsAStartType(options.Kind))
         {
             return AboutTheSetting(options.ServiceName, options.Setting);
+        }
+
+        if (options.Kind == CommandKind.SetAccount)
+        {
+            return AboutTheAccount(options);
         }
 
         if (options.Kind != CommandKind.SetRecovery

@@ -7,10 +7,11 @@ public sealed partial class PlanRunner
 {
     /// <summary>
     /// Whether a step changes configuration rather than moving an entry - done when the call returns, with no
-    /// state to wait for. The start type since 2026-08-25, recovery since 2026-11-24.
+    /// state to wait for. The start type since 2026-08-25, recovery since 2026-11-24, the four account steps since
+    /// 2026-11-30.
     /// </summary>
     private static bool Configures(StepOperation operation) =>
-        operation is StepOperation.SetStartType or StepOperation.SetRecovery;
+        operation is StepOperation.SetStartType or StepOperation.SetRecovery || Relogs(operation);
 
     /// <summary>
     /// Writes the step's recovery, and says where the entry is while it is at it - <see cref="Configure"/> for

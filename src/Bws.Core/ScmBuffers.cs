@@ -68,7 +68,8 @@ internal readonly record struct ScmConfiguration(
     Reading<ErrorControl> ErrorControl,
     Reading<string> LoadOrderGroup,
     Reading<string> Description,
-    Reading<RecoverySettings> Recovery)
+    Reading<RecoverySettings> Recovery,
+    uint ServiceType = 0)
 {
     /// <summary>
     /// A refusal, carrying both halves: the system's number for a script and the system's

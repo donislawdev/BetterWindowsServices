@@ -1,5 +1,5 @@
 {
-  "_translated_from": "64bfabbe6559",
+  "_translated_from": "d405698985f3",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "انتقل إلى المحتوى",
@@ -47,6 +47,8 @@
   "switch.program": "البرنامج الذي يشغّله إجراء <code>program:DELAY</code>، حرفيًا، بما في ذلك علامات الاقتباس و<code>%1%</code> - يمثّل <code>%1%</code> رقم الفشل. يعمل بالحساب الذي تعمل به الخدمة. والقيمة الفارغة تزيله.",
   "switch.message": "الرسالة المرسلة إلى الأشخاص المسجّلين دخولهم قبل أن يعيد إجراء <code>reboot:DELAY</code> تشغيل الكمبيوتر. والقيمة الفارغة تزيلها.",
   "switch.on-error-stops": "<code>yes</code> يجعل الإجراءات تستجيب أيضًا لخدمة تتوقف بخطأ، لا فقط لخدمة تتعطل. <code>no</code> يستجيب للأعطال فقط.",
+  "switch.password-stdin": "مع <code>account</code>، يقرأ كلمة مرور الحساب من السطر الأول من الإدخال القياسي بدلًا من طلبها. لا تظهر كلمة المرور أبدًا في سطر الأوامر، حيث يحتفظ بها سجل الصدفة وقوائم العمليات.",
+  "switch.remove-logon-right": "مع <code>account</code>، يسحب من الحساب المذكور حق تسجيل الدخول كخدمة، عندما لا تعود أي خدمة مضبوطة للعمل به. السطر الذي يتراجع عن تغيير الحساب يتضمنه عندما يكون ذلك التغيير قد منح الحق.",
   "switch.full": "في <code>show</code>، اطبع أيضًا الحقول الفارغة فعلًا. والحقل الذي لم يستطع أحد قراءته يُطبع في الحالتين.",
   "switch.components": "في <code>license</code>، حوّل الإشعار إلى كل مكوّن داخل هذا الملف التنفيذي مع إصداره وترخيصه ومصدره. وهي المجموعة نفسها التي تحملها قائمة المواد المنشورة بجانب التنزيل، لأن الاثنتين تُولَّدان من سجل واحد.",
   "switch.json": "المستند نفسه، مقروءًا للآلة، على الإخراج القياسي.",

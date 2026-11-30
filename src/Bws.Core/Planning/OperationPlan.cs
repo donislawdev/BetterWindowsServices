@@ -72,7 +72,19 @@ public enum ActionKind
     /// Resume. A stopped entry is refused rather than started, the owner's decision of 2026-11-25: starting
     /// runs the service's own start-up, which nobody who asked to resume asked for.
     /// </summary>
-    Resume
+    Resume,
+
+    /// <summary>
+    /// Set the account an entry runs as - the Log On tab of services.msc, spec `C6`, backlog 555 part (c), the
+    /// owner's decisions of 2026-11-25.
+    ///
+    /// <b>A configuration change like <see cref="SetRecovery"/>, and the first that touches something other than
+    /// the entry</b>: an account other than a service account cannot run a service without the right to log on as
+    /// one, and writing the account does not grant it (measured on the throwaway machine that day). So the plan
+    /// can hold a step that changes the machine's security policy, and a step that tries a password - which counts
+    /// towards the account's lockout when it is wrong.
+    /// </summary>
+    SetAccount
 }
 
 /// <summary>What one step actually does to one entry.</summary>
@@ -123,7 +135,31 @@ public enum StepOperation
     Pause,
 
     /// <summary>Ask the manager to resume a paused entry, and watch it to Running.</summary>
-    Resume
+    Resume,
+
+    /// <summary>
+    /// Try the password of the account a later step writes, with one network logon, before anything is changed.
+    ///
+    /// <b>Here because the manager does not check it</b> - measured on the throwaway machine 2026-11-25: a wrong
+    /// password is written without a word, and every start that follows fails and counts towards the account's
+    /// lockout. One attempt here counts the same, once, and a wrong answer holds every step behind it.
+    /// </summary>
+    CheckPassword,
+
+    /// <summary>
+    /// Grant the account the right to log on as a service, read first - a step that finds it already granted
+    /// directly is skipped as already there, which is what tells a run that granted it from one that did not.
+    /// </summary>
+    GrantLogonRight,
+
+    /// <summary>Write the account the entry runs as. What travels on the step - <see cref="PlanStep.Account"/>.</summary>
+    SetAccount,
+
+    /// <summary>
+    /// Take back the right to log on as a service from an account no service is set to run as - the way back from a
+    /// run that granted it, the owner's decision of 2026-11-25.
+    /// </summary>
+    RemoveLogonRight
 }
 
 /// <summary>Why a step is in the plan, which is the part a person reads first.</summary>
@@ -245,6 +281,11 @@ public enum StepReason
 /// values - and nothing at all for every other kind. The parts nobody named stay as each entry has them,
 /// the owner's decision of 2026-11-24, which is what lets one ask go to fifteen entries with fifteen lists.
 /// </param>
+/// <param name="Account">
+/// What an ask of kind <see cref="ActionKind.SetAccount"/> sets - the account as somebody typed it, and the two
+/// things that may ride on it - and nothing at all for every other kind. Never a password: that is handed to the
+/// run beside the plan, so no plan, document or line can carry one.
+/// </param>
 public sealed record ServiceAction(
     ActionKind Kind,
     string ServiceName,
@@ -252,7 +293,8 @@ public sealed record ServiceAction(
     StartSetting? To = null,
     bool Immediate = false,
     bool AlsoStop = false,
-    RecoveryChange? Recovery = null);
+    RecoveryChange? Recovery = null,
+    AccountChange? Account = null);
 
 /// <summary>One thing that will happen, to one entry.</summary>
 /// <param name="To">
@@ -333,6 +375,11 @@ public sealed record ServiceAction(
 /// when the plan was built. Nothing at all for every other kind - and NOT the same thing as
 /// <see cref="Recovery"/> beside it, which is what an ending sets off rather than what a write puts down.
 /// </param>
+/// <param name="Account">
+/// The account a step of the four account kinds is about - the one written, the one whose password is tried, or the
+/// one whose right is granted or taken back - with what the entry ran as when the plan was built. Nothing at all for
+/// every other kind.
+/// </param>
 public sealed record PlanStep(
     string ServiceName,
     string DisplayName,
@@ -344,7 +391,8 @@ public sealed record PlanStep(
     long? ProcessCreatedAt = null,
     IReadOnlyList<string>? TakesWithIt = null,
     IReadOnlyList<RecoveryReading>? Recovery = null,
-    RecoveryWrite? Recovering = null);
+    RecoveryWrite? Recovering = null,
+    AccountStep? Account = null);
 
 /// <summary>Why a plan could not be made at all.</summary>
 public enum PlanProblemKind
@@ -560,7 +608,66 @@ public enum PlanProblemKind
     /// A pause of a running entry that does not take pauses - the manager answers 1052 (measured 2026-11-25),
     /// and no stronger way to pause exists the way ending a process stands behind a stop.
     /// </summary>
-    PauseNotAccepted
+    PauseNotAccepted,
+
+    /// <summary>
+    /// An account change on a per-user entry - the template is copied for each session that signs in, and the copy
+    /// runs as that session's user, so the account the template names is not the one anything runs as.
+    /// </summary>
+    PerUserAccount,
+
+    /// <summary>
+    /// The account was typed without a domain or a dot in front - the manager answers 1057 to a bare name (measured
+    /// on the throwaway machine 2026-11-25), and the sentence says to write <c>.\NAME</c> for an account of this
+    /// computer.
+    /// </summary>
+    AccountWithoutDomain,
+
+    /// <summary>
+    /// The account was typed as <c>name@domain</c> - the manager answers 1355 (measured the same day), and the
+    /// sentence says to write <c>DOMAIN\NAME</c>.
+    /// </summary>
+    AccountAsUpn,
+
+    /// <summary>
+    /// The account is the virtual account of another service. The manager takes <c>NT SERVICE\</c> only with the
+    /// entry's own name and answers 1057 to any other, an existing service's included (measured the same day).
+    /// </summary>
+    VirtualAccountOfAnother,
+
+    /// <summary>No account by that name - Windows answered 1332 when asked for its SID.</summary>
+    AccountNotFound,
+
+    /// <summary>
+    /// The name could not be turned into a SID for a reason other than "there is none" - a domain controller that
+    /// does not answer, say. ErrorCode and Error carry the system's own words.
+    ///
+    /// <b>Refused rather than written</b>: without the SID the right cannot be granted, and the account cannot be told
+    /// apart from the one the entry runs as now - rule 3 of the untouchable rules.
+    /// </summary>
+    AccountUnresolvable,
+
+    /// <summary>
+    /// The name is a group, or something else that is not an account a service can run as - the manager takes a group
+    /// without a word and the start then fails with 1068 (measured the same day), so the plan says it first.
+    /// </summary>
+    NotAnAccount,
+
+    /// <summary>
+    /// The right to log on as a service was to be taken back from a built-in or virtual account. Those hold it as
+    /// Windows set them up, and a service running as one needs it - so the plan takes it back only from an ordinary
+    /// account or a managed one, which is where a run of this tool grants it.
+    /// </summary>
+    LogonRightNotRemovable,
+
+    /// <summary>
+    /// What the entry runs as now could not be read - ErrorCode and Error carry the system's own words.
+    ///
+    /// <b>Refused rather than written</b>: the way back names the account the entry ran as, and without it the change
+    /// could not be put back. Nor could the run tell, just before writing, that somebody changed the account after the
+    /// preview. A token that cannot read an entry's configuration cannot change it either, so nothing is lost.
+    /// </summary>
+    AccountUnread
 }
 
 /// <summary>A reason there is no plan. Facts only, wording belongs above.</summary>

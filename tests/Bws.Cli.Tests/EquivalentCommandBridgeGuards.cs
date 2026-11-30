@@ -28,7 +28,7 @@ public sealed class EquivalentCommandBridgeGuards
 {
     private static readonly CommandKind[] WriteVerbs =
         [CommandKind.Stop, CommandKind.Start, CommandKind.Restart, CommandKind.SetStartType,
-            CommandKind.SetRecovery, CommandKind.Pause, CommandKind.Resume, CommandKind.Kill];
+            CommandKind.SetRecovery, CommandKind.Pause, CommandKind.Resume, CommandKind.SetAccount, CommandKind.Kill];
 
     /// <summary>
     /// A recovery change naming every part, with the values that are hardest to carry through a shell: a
@@ -61,7 +61,12 @@ public sealed class EquivalentCommandBridgeGuards
     /// </summary>
     private static ServiceAction Asking(ActionKind kind, bool withDependents = false) =>
         new(kind, "Spooler", withDependents, kind == ActionKind.SetStartType ? StartSetting.Manual : null,
-            Recovery: kind == ActionKind.SetRecovery ? EveryPart : null);
+            Recovery: kind == ActionKind.SetRecovery ? EveryPart : null,
+
+            // Every switch the account line can carry, and accounts that have to be quoted - a backslash, a space.
+            Account: kind == ActionKind.SetAccount
+                ? new AccountChange(@"NT AUTHORITY\Local Service", Restart: true, RemoveLogonRightFrom: @".\Bws Lab")
+                : null);
 
     private static ActionKind[] Rendered =>
         [.. Enum.GetValues<ActionKind>().Where(EquivalentCommand.HasAVerb)];

@@ -48,6 +48,7 @@ internal static partial class PlanWords
         ActionKind.SetRecovery => Texts.Of("gui.plan.doing.setRecovery"),
         ActionKind.Pause => Texts.Of("gui.plan.doing.pause"),
         ActionKind.Resume => Texts.Of("gui.plan.doing.resume"),
+        ActionKind.SetAccount => Texts.Of("gui.plan.doing.setAccount"),
         _ => throw new ArgumentOutOfRangeException(
             nameof(kind), kind, Bws.Core.Planning.EquivalentCommand.Unhandled)
     };
@@ -323,7 +324,7 @@ internal static partial class PlanWords
             // The error names the half that did not land when one did - the writer words it.
             : result.Step.Operation == StepOperation.SetRecovery
                 ? Texts.Of("gui.plan.failure.refusedRecovery", result.Step.ServiceName, result.Error ?? string.Empty)
-                : Ordinary(result);
+                : Relogs(result.Step.Operation) ? Relogged(result) : Ordinary(result);
 
     private static string Ordinary(StepResult result) => result switch
     {
@@ -402,6 +403,10 @@ internal static partial class PlanWords
         StepOperation.SetRecovery => Texts.Of("gui.plan.operation.setRecovery"),
         StepOperation.Pause => Texts.Of("gui.plan.operation.pause"),
         StepOperation.Resume => Texts.Of("gui.plan.operation.resume"),
+        StepOperation.CheckPassword => Texts.Of("gui.plan.operation.checkPassword"),
+        StepOperation.GrantLogonRight => Texts.Of("gui.plan.operation.grantLogonRight"),
+        StepOperation.SetAccount => Texts.Of("gui.plan.operation.setAccount"),
+        StepOperation.RemoveLogonRight => Texts.Of("gui.plan.operation.removeLogonRight"),
         _ => throw new ArgumentOutOfRangeException(
             nameof(operation), operation, Bws.Core.Planning.EquivalentCommand.Unhandled)
     };

@@ -26,7 +26,8 @@ internal static class Execution
     /// document and nothing else. That split is the contract in 02-DECYZJE-TECHNICZNE, not a
     /// preference: progress belongs with warnings, not with the JSON somebody is piping.
     /// </summary>
-    internal static PlanRun Carry(OperationPlan plan, TimeSpan timeout)
+    /// <param name="password">The password an account change writes, handed to the run beside the plan - nothing for any other plan.</param>
+    internal static PlanRun Carry(OperationPlan plan, TimeSpan timeout, AccountPassword? password = null)
     {
         using var interruption = new CancellationTokenSource();
         using var abandonment = new CancellationTokenSource();
@@ -83,7 +84,8 @@ internal static class Execution
                     {
                         Console.Error.WriteLine(PlanText.Progress(step, number, plan.Steps.Count));
                     }
-                });
+                },
+                password);
         }
         finally
         {

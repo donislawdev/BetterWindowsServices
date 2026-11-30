@@ -83,6 +83,14 @@ internal enum CommandKind
     Resume,
 
     /// <summary>
+    /// Set the account an entry runs as - <c>bws account NAME ACCOUNT</c>. Spec C6, backlog 555 part (c): the field's
+    /// own name as the verb, the word the JSON and the query language already use, the owner's decision of
+    /// 2026-11-25, frozen in `docs/02`. The password is never on the line - it is asked for without echo, or read
+    /// from standard input with <c>--password-stdin</c>.
+    /// </summary>
+    SetAccount,
+
+    /// <summary>
     /// Stop it, and end the process behind it if that does not work.
     ///
     /// <b>Spelled the way `E1` of the specification wrote it from the start - <c>bws kill NAME</c> -
@@ -244,7 +252,13 @@ internal static class OptionSurface
 
         // Only on the verb that takes something down without asking. Every other write verb here
         // either brings a service back already - restart - or was never going to take one down.
-        ("--restart", [CommandKind.Kill]),
+        ("--restart", [CommandKind.Kill, CommandKind.SetAccount]),
+
+        // The two switches only an account change has, frozen in docs/02 on 2026-11-30 (backlog 555 part c). The
+        // password never travels on the line, where shell histories and process lists keep it - a script hands it
+        // over on standard input. The right is taken back only from an account the line names outright.
+        ("--password-stdin", [CommandKind.SetAccount]),
+        ("--remove-logon-right", [CommandKind.SetAccount]),
 
         // Only on the verb that sets a start type, and the refusals narrow it further to the one
         // word it means anything beside - "disabled", the setting the plan says leaves a running
@@ -276,7 +290,7 @@ internal static class OptionSurface
         // taken for an oversight. They are read by people, and a JSON shape of the catalogue would be a
         // second public contract nobody has asked for yet. Adding it later is additive - taking it back
         // would not be.
-        ("--json", [CommandKind.List, CommandKind.Show, CommandKind.Stop, CommandKind.Start, CommandKind.Restart, CommandKind.SetStartType, CommandKind.SetRecovery, CommandKind.Pause, CommandKind.Resume, CommandKind.SnapshotCreate, CommandKind.SnapshotDiff, CommandKind.Kill, CommandKind.History, CommandKind.Fix]),
+        ("--json", [CommandKind.List, CommandKind.Show, CommandKind.Stop, CommandKind.Start, CommandKind.Restart, CommandKind.SetStartType, CommandKind.SetRecovery, CommandKind.Pause, CommandKind.Resume, CommandKind.SetAccount, CommandKind.SnapshotCreate, CommandKind.SnapshotDiff, CommandKind.Kill, CommandKind.History, CommandKind.Fix]),
 
         // Only where there is a snapshot to annotate. A note is the thing that makes a file
         // from three weeks ago mean something, so it belongs to the verb that writes one.
@@ -294,10 +308,10 @@ internal static class OptionSurface
         // applies to every command. It used to be accepted everywhere and only honoured for
         // the listing, which is the same silence from the other side. history reads the System log
         // instead of the manager, and says how long that took.
-        ("--timing", [CommandKind.List, CommandKind.Show, CommandKind.Stop, CommandKind.Start, CommandKind.Restart, CommandKind.SetStartType, CommandKind.SetRecovery, CommandKind.Pause, CommandKind.Resume, CommandKind.SnapshotCreate, CommandKind.SnapshotDiff, CommandKind.Kill, CommandKind.History, CommandKind.Fix]),
+        ("--timing", [CommandKind.List, CommandKind.Show, CommandKind.Stop, CommandKind.Start, CommandKind.Restart, CommandKind.SetStartType, CommandKind.SetRecovery, CommandKind.Pause, CommandKind.Resume, CommandKind.SetAccount, CommandKind.SnapshotCreate, CommandKind.SnapshotDiff, CommandKind.Kill, CommandKind.History, CommandKind.Fix]),
 
         ("--dry-run", [CommandKind.Stop, CommandKind.Start, CommandKind.Restart, CommandKind.SetStartType,
-            CommandKind.SetRecovery, CommandKind.Pause, CommandKind.Resume, CommandKind.Kill, CommandKind.Fix]),
+            CommandKind.SetRecovery, CommandKind.Pause, CommandKind.Resume, CommandKind.SetAccount, CommandKind.Kill, CommandKind.Fix]),
 
         // Not on start, and this one was missed the first time round. Starting is not the
         // mirror of stopping: the manager brings up whatever the entry needs by itself, and
@@ -305,7 +319,9 @@ internal static class OptionSurface
         // word - so accepting it here would be the same silence one level further down,
         // where somebody writing "start it and everything under it" gets one step and no
         // hint that the rest of their sentence was dropped.
-        ("--dependents", [CommandKind.Stop, CommandKind.Restart, CommandKind.Kill]),
+        // And on an account change, where it is refused unless --restart is there too - the restart is the only
+        // part of that verb that moves anything (Refusals.AboutTheAccount).
+        ("--dependents", [CommandKind.Stop, CommandKind.Restart, CommandKind.Kill, CommandKind.SetAccount]),
 
         // NOT ON start-type, AND THAT IS THE SAME SENTENCE AS --dependents ARRIVING AT IT FROM THE
         // OTHER SIDE. Both of these are about a service MOVING: one asks what may be taken down
@@ -318,7 +334,10 @@ internal static class OptionSurface
         // a fix always takes its dependants along, and accepting the word would make it a switch that
         // does nothing - the silence this table was built to end.
         // A pause and a resume are watched to where they go the way a stop is, so they wait the same way.
-        ("--timeout", [CommandKind.Stop, CommandKind.Start, CommandKind.Restart, CommandKind.Pause, CommandKind.Resume, CommandKind.Kill, CommandKind.Fix]),
+        // An account change waits only for the restart it may carry, and the default minute when it carries none
+        // is a minute nothing waits for - accepted all the same, since 2026-11-30, because a script that sets an
+        // account and restarts it is the one place the number matters.
+        ("--timeout", [CommandKind.Stop, CommandKind.Start, CommandKind.Restart, CommandKind.Pause, CommandKind.Resume, CommandKind.SetAccount, CommandKind.Kill, CommandKind.Fix]),
 
         // The only verb with anything to say about components, and NOT accepted anywhere else
         // even though a listing could be imagined to carry one. It turns the notice into the
@@ -390,6 +409,7 @@ internal static class OptionSurface
         // would be a word that does not exist.
         CommandKind.SetStartType => "start-type",
         CommandKind.SetRecovery => "recovery",
+        CommandKind.SetAccount => "account",
 
         // Two kinds with one spelling would make "--dry-run does not apply to tool fix. It works with:
         // ..., tool fix" - a sentence refusing a command and then naming it. So the one that runs a fix
@@ -433,7 +453,7 @@ internal static class OptionSurface
     /// right under the three that move an entry, which is what they do too.
     /// </remarks>
     internal static IReadOnlyList<string> Verbs =>
-        ["list", "show", "stop", "start", "restart", "pause", "resume", "start-type", "recovery", "kill", "snapshot", "history", "tool", "license"];
+        ["list", "show", "stop", "start", "restart", "pause", "resume", "start-type", "recovery", "account", "kill", "snapshot", "history", "tool", "license"];
 
     /// <summary>
     /// Whether the command is about ONE entry somebody named, rather than about whatever a query
@@ -480,6 +500,7 @@ internal static class OptionSurface
         CommandKind.List => "cli.takes.query",
         CommandKind.SetStartType => "cli.takes.nameAndStartType",
         CommandKind.SetRecovery => "cli.takes.nameAndRecovery",
+        CommandKind.SetAccount => "cli.takes.nameAndAccount",
         CommandKind.SnapshotCreate => "cli.takes.oneFile",
         CommandKind.SnapshotDiff => "cli.takes.twoFiles",
 

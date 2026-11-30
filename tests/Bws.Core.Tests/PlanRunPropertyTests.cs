@@ -352,56 +352,6 @@ internal sealed record Trouble(int[] Dice, int StopAt, int AbandonAt)
         $"dice [{string.Join(" ", Dice)}], Stop at {StopAt}, Abandon at {AbandonAt}";
 }
 
-/// <summary>One write the runner sent, and the step being run when it did.</summary>
-internal readonly record struct Write(int Position, StepOperation Operation, string What);
-
-/// <summary>
-/// The double, with every write recorded against the step being run. Reads pass through unrecorded:
-/// rule 5 is about what changes the machine, and the runner reads on purpose before and after acting.
-/// </summary>
-internal sealed class Watched(IScmControl inner) : IScmControl
-{
-    internal int Position { get; set; }
-
-    internal HashSet<int> Attempted { get; } = [];
-
-    internal List<Write> Writes { get; } = [];
-
-    public ControlAnswer Request(string serviceName, StepOperation operation)
-    {
-        Writes.Add(new Write(Position, operation, serviceName));
-        return inner.Request(serviceName, operation);
-    }
-
-    public ControlAnswer Configure(string serviceName, StartSetting wanted)
-    {
-        Writes.Add(new Write(Position, StepOperation.SetStartType, serviceName));
-        return inner.Configure(serviceName, wanted);
-    }
-
-    public ControlAnswer ConfigureRecovery(string serviceName, RecoveryChange change)
-    {
-        Writes.Add(new Write(Position, StepOperation.SetRecovery, serviceName));
-        return inner.ConfigureRecovery(serviceName, change);
-    }
-
-    public Reading<RecoverySettings> ReadRecovery(string serviceName) => inner.ReadRecovery(serviceName);
-
-    public ControlAnswer Terminate(int processId, long? createdAt)
-    {
-        Writes.Add(new Write(Position, StepOperation.Terminate, processId.ToString(CultureInfo.InvariantCulture)));
-        return inner.Terminate(processId, createdAt);
-    }
-
-    public ControlAnswer Read(string serviceName) => inner.Read(serviceName);
-
-    public Reading<IReadOnlyList<ScmStatus>> ReadStatuses() => inner.ReadStatuses();
-
-    public Reading<IReadOnlyList<string>> ReadDependents(string serviceName) => inner.ReadDependents(serviceName);
-
-    public Reading<StartType> ReadStartType(string serviceName) => inner.ReadStartType(serviceName);
-}
-
 /// <summary>A plan, its run, and what the machine was sent - with positions counted from one, as the runner counts them.</summary>
 internal sealed record Ran(OperationPlan Plan, PlanRun Run, Watched Machine, int? StoppedAt, int? AbandonedAt)
 {

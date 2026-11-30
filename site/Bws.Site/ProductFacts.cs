@@ -120,6 +120,7 @@ internal sealed class ProductFacts
         "SnapshotDiff" => "snapshot diff",
         "SetStartType" => "start-type",
         "SetRecovery" => "recovery",
+        "SetAccount" => "account",
         "Fixes" => "tool fix",
         "Fix" => "tool fix NAME",
         _ => kind.ToLowerInvariant(),

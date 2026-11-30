@@ -7,8 +7,8 @@ namespace Bws.Cli;
 /// that takes no pauses, and the sentence naming what keeps running or saying that it could not be read. Since
 /// 2026-11-25 (backlog 555 part b).
 ///
-/// <b>The last link of the chain of switches</b>, reached from the recovery ones: what this one does not know
-/// throws, so a kind with no sentence never borrows one.
+/// <b>Reached from the recovery switches</b>, and what this one does not know goes on to the account ones
+/// (PlanText.Account), the last link.
 /// </summary>
 internal static partial class PlanText
 {
@@ -19,7 +19,7 @@ internal static partial class PlanText
 
         PlanWarningKind.DependentsUnreadable => Texts.Of("cli.plan.warning.dependentsUnreadable", warning.ServiceName),
 
-        _ => throw new ArgumentOutOfRangeException(nameof(warning), warning.Kind, EquivalentCommand.Unhandled)
+        _ => Relogging(warning)
     };
 
     private static string Pausing(PlanProblem problem) => problem.Kind switch
@@ -34,6 +34,6 @@ internal static partial class PlanText
 
         PlanProblemKind.PauseNotAccepted => Texts.Of("cli.plan.problem.pauseNotAccepted", problem.ServiceName),
 
-        _ => throw new ArgumentOutOfRangeException(nameof(problem), problem.Kind, EquivalentCommand.Unhandled)
+        _ => Relogging(problem)
     };
 }

@@ -1,5 +1,5 @@
 {
-  "_translated_from": "64bfabbe6559",
+  "_translated_from": "d405698985f3",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Ir para o conteúdo",
@@ -47,6 +47,8 @@
   "switch.program": "O programa que uma ação <code>program:DELAY</code> executa, palavra por palavra, com aspas e <code>%1%</code> - <code>%1%</code> representa o número da falha. Ele roda na conta em que o serviço roda. Um valor vazio o remove.",
   "switch.message": "A mensagem enviada às pessoas conectadas antes que uma ação <code>reboot:DELAY</code> reinicie o computador. Um valor vazio a remove.",
   "switch.on-error-stops": "<code>yes</code> faz as ações responderem também a um serviço que para com um erro, não só a um que trava. <code>no</code> responde só a travamentos.",
+  "switch.password-stdin": "Com <code>account</code>, lê a senha da conta na primeira linha da entrada padrão em vez de pedi-la. A senha nunca fica na linha de comando, onde o histórico do shell e a lista de processos a guardam.",
+  "switch.remove-logon-right": "Com <code>account</code>, retira da conta indicada o direito de fazer logon como serviço quando nenhum serviço estiver configurado para ser executado com ela. A linha que desfaz uma troca de conta o inclui quando essa troca concedeu o direito.",
   "switch.full": "No <code>show</code>, imprimir também os campos realmente vazios. Um campo que ninguém conseguiu ler é impresso de qualquer jeito.",
   "switch.components": "No <code>license</code>, transformar o aviso em cada componente dentro deste executável com sua versão, sua licença e sua origem. O mesmo conjunto que a lista de materiais publicada ao lado do download traz, porque as duas são geradas de um único registro.",
   "switch.json": "O mesmo documento, legível por máquina, na saída padrão.",

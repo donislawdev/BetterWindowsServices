@@ -32,7 +32,12 @@ internal static class OutboundRegisters
                 "src/Bws.Core/NativeMethods.txt lives here. Since 2026-10-15 also LsaOpenPolicy and " +
                 "LsaQueryInformationPolicy, which ask lsass on this machine for its own account " +
                 "domain so the change history names only accounts this machine can name without a " +
-                "domain controller (owner's decision J1-c).",
+                "domain controller (owner's decision J1-c). Since 2026-11-30 also the account change: " +
+                "LookupAccountName, LsaEnumerateAccountRights, LsaAddAccountRights, LsaRemoveAccountRights " +
+                "and LogonUser. For an account of a domain, LookupAccountName and LogonUser ask that " +
+                "domain's controller - the one connection off this machine these make, allowed by the " +
+                "owner on 2026-11-25 under ADR-19 as work the person asked for on their own " +
+                "infrastructure. An account of this computer and a built-in one are answered here.",
 
             ["KERNEL32.dll"] =
                 "Process handles and what can be asked of them without opening a process for " +
