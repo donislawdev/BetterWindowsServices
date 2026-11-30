@@ -100,9 +100,34 @@ public sealed class AccountFormTests
     public void Also_restart_it_goes_into_the_change()
     {
         var form = AccountForm.Of("Spooler", Reading<string>.Present("LocalSystem"));
+        var told = 0;
+        form.Edited += (_, _) => told++;
 
         form.IsNetworkService = true;
         form.Restart = true;
+
+        Assert.Equal(new AccountChange("NetworkService", Restart: true), form.Change);
+        Assert.Equal(2, told);
+    }
+
+    /// <summary>
+    /// The tick alone asks nothing - a tick that asked would write the account the entry already runs as, and on a
+    /// named account hold the button for a password nobody meant to change - and a pick after it carries it.
+    /// </summary>
+    [Fact]
+    public void Also_restart_it_alone_asks_nothing_and_goes_with_the_account_picked_after_it()
+    {
+        var form = AccountForm.Of("Spooler", Reading<string>.Present(@".\svc"));
+        var told = 0;
+        form.Edited += (_, _) => told++;
+
+        form.Restart = true;
+
+        Assert.Equal(0, told);
+        Assert.Null(form.Change);
+        Assert.Null(form.Asks(Asking));
+
+        form.IsNetworkService = true;
 
         Assert.Equal(new AccountChange("NetworkService", Restart: true), form.Change);
     }

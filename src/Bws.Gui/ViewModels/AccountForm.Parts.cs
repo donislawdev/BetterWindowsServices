@@ -66,15 +66,21 @@ public sealed partial class AccountForm
         }
     }
 
-    /// <summary>Whether a running entry is restarted after the write, so it runs as the new account now.</summary>
+    /// <summary>
+    /// Whether a running entry is restarted after the write, so it runs as the new account now. The tick alone asks
+    /// nothing: it rides on a write, and until an account is picked or a password typed there is none - asking would
+    /// write the account the entry already runs as. Once there is a change, the tick goes into it and the plan is
+    /// worked out again.
+    /// </summary>
     public bool Restart
     {
         get => _restart;
         set
         {
-            if (Set(ref _restart, value))
+            if (Set(ref _restart, value) && _changed)
             {
-                Edit();
+                Raise(nameof(Change));
+                Tell();
             }
         }
     }

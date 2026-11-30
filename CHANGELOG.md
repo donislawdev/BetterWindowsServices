@@ -56,9 +56,10 @@ is not part of this repository.
 - *Change account...* in the window, beside *Set recovery...* under the same button and in the menu of a
   row, opens the same change as a form over the plan, for one service at a time: *Local System*, *Local Service*, *Network Service*, the service's own
   virtual account, or *This account* with its password. The form opens on the account the service runs
-  as now and changes nothing until you pick another one, and *Also restart it* restarts a running service
-  in the same plan. When the account has a password, the button stays off until you type it. The password
-  is never shown and never kept after the window lets the form go.
+  as now, or with no option picked when that account could not be read, and changes nothing until you
+  pick an account. *Also restart it* restarts a running service in the same plan. When the account has a
+  password, the button stays off until you type it. The password is never shown and never kept after the
+  window lets the form go.
 - `bws pause NAME` and `bws resume NAME` pause a running service and resume a paused one - the
   *Pause* and *Resume* of services.msc. A service that does not accept a pause, or one that is not
   running, is refused before anything is sent - resume does not start a stopped service, and says how

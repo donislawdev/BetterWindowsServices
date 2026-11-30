@@ -39,6 +39,26 @@ public sealed class AccountRunTests
         Assert.Empty(run.Reversal);
     }
 
+    /// <summary>
+    /// The try stands before the restart's stop, and a wrong password holds the stop too: a running service is never
+    /// taken down for a change that is not going to happen.
+    /// </summary>
+    [Fact]
+    public void A_wrong_password_with_a_restart_asked_stops_nothing()
+    {
+        var machine = Machine();
+        var plan = Plan(machine, new AccountChange(User, Restart: true));
+        var run = Run(machine, plan, "wrong");
+
+        Assert.Equal(
+            [StepOperation.CheckPassword, StepOperation.GrantLogonRight, StepOperation.SetAccount, StepOperation.Stop, StepOperation.Start],
+            Operations(plan));
+        Assert.Equal(1326, run.Results[0].ErrorCode);
+        Assert.All(run.Results.Skip(1), result => Assert.NotNull(result.SkippedBecause));
+        Assert.Empty(machine.Requested);
+        Assert.Empty(machine.AccountWrites);
+    }
+
     [Fact]
     public void An_account_that_may_not_log_on_over_the_network_has_a_password_that_works()
     {
