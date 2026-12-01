@@ -2,6 +2,7 @@ using System.Diagnostics;
 using Bws.Cli;
 using Bws.Core;
 using Bws.Core.History;
+using Bws.Core.Notes;
 using Bws.Core.Planning;
 using Bws.Core.Querying;
 using Bws.Core.Snapshots;
@@ -111,7 +112,9 @@ try
     var networkPaths = options.FollowNetwork ? NetworkPaths.Follow : NetworkPaths.Skip;
 
     var catalog = offline ? null : new WindowsScmCatalog(networkPaths);
-    IReadOnlyList<ScmEntry> entries = offline ? [] : catalog!.ReadAll();
+    // The tags and notes of this machine go into every entry as it is listed - one small file - so a
+    // query about tags means the same on every verb (NotesPass, backlog 556 a).
+    IReadOnlyList<ScmEntry> entries = offline ? [] : NotesPass.Fill(catalog!.ReadAll(), NotesFile.Read(AdministratorsFolder.Home));
     var read = offline ? 0 : stopwatch.ElapsedMilliseconds;
 
     // Its own number, and not folded into the time spent filtering. The second pass is by
@@ -150,6 +153,17 @@ try
 
         data = history;
         exit = ended;
+    }
+    else if (options.Kind is CommandKind.Tag or CommandKind.Note)
+    {
+        (var said, exit) = NotesCommand.Run(options, entries, AdministratorsFolder.Home, Session.IsElevated());
+
+        if (said is null)
+        {
+            return exit;
+        }
+
+        data = said;
     }
     else if (options.Kind == CommandKind.SnapshotDiff)
     {

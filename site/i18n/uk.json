@@ -1,5 +1,5 @@
 {
-  "_translated_from": "b52657439dad",
+  "_translated_from": "30cd3843622d",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Перейти до вмісту",
@@ -51,6 +51,7 @@
   "switch.on-error-stops": "<code>yes</code> змушує дії реагувати й на службу, яка зупиняється з помилкою, а не лише на аварійно завершену. <code>no</code> - лише на аварійні завершення.",
   "switch.password-stdin": "Для <code>account</code> читає пароль облікового запису з першого рядка стандартного введення замість того, щоб його запитувати. Пароль ніколи не потрапляє в командний рядок, де його зберігають історія оболонки та список процесів.",
   "switch.remove-logon-right": "Для <code>account</code> відкликає у вказаного облікового запису право входу як служба, коли жодна служба більше не налаштована працювати під ним. Рядок, що скасовує зміну облікового запису, містить цей ключ, якщо ця зміна надала право.",
+  "switch.remove": "З <code>tag</code> знімає названі після нього теги замість того, щоб їх додавати. З <code>note</code> видаляє всю нотатку.",
   "switch.full": "У <code>show</code> друкує й поля, які справді порожні. Поле, яке ніхто не зміг прочитати, друкується в будь-якому разі.",
   "switch.components": "У <code>license</code> перетворює повідомлення на кожен компонент усередині цього виконуваного файлу з його версією, ліцензією та походженням. Той самий набір, що несе відомість матеріалів, опублікована поруч із завантаженням, бо обидва будуються з одного реєстру.",
   "switch.json": "Той самий документ, машиночитаний, у стандартному виводі.",
@@ -84,6 +85,8 @@
   "field.sddl": "дескриптор безпеки у вигляді тексту",
   "field.memory": "що використовує її процес",
   "field.mismatch": "конфігурація і стан, що розходяться",
+  "field.tag": "тег, який йому дав адміністратор цього комп'ютера",
+  "field.note": "нотатка про нього, яку написав адміністратор цього комп'ютера",
 
   "field.open.name": "текст",
   "field.open.display": "текст",
@@ -97,6 +100,8 @@
   "field.open.requiredby": "ім'я служби",
   "field.open.sddl": "текст",
   "field.open.memory": "розмір з одиницею виміру: <code>500MB</code>, <code>&gt;1GB</code>, <code>100MB-1GB</code>",
+  "field.open.tag": "текст, напр. <code>prod</code>",
+  "field.open.note": "текст",
 
   "reserved.any": "значення є, яким би воно не було",
   "reserved.none": "значення справді немає - у запису його немає",

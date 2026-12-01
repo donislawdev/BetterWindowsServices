@@ -157,6 +157,20 @@ internal enum CommandKind
     History,
 
     /// <summary>
+    /// Pin tags to an entry, or take them off - <c>bws tag NAME TAG...</c> and <c>bws tag NAME --remove TAG...</c>.
+    /// Spec A9, backlog 556 part (a), owner's decision D4 of 2026-12-01. The words go into the tags and notes
+    /// file of the machine (<c>Bws.Core.Notes.NotesFile</c>), not into the service, so there is no plan and no
+    /// <c>--dry-run</c>: nothing on the system changes, and the file is written atomically or not at all.
+    /// </summary>
+    Tag,
+
+    /// <summary>
+    /// Pin a note to an entry, or take it off - <c>bws note NAME TEXT</c> and <c>bws note NAME --remove</c>.
+    /// The partner of <see cref="Tag"/>, for the same file and on the same terms.
+    /// </summary>
+    Note,
+
+    /// <summary>
     /// The tools this build carries, listed - <c>bws tool</c>, the same list the window's Tools tab shows.
     ///
     /// <b>A noun with its own answer, unlike snapshot</b>, which needs a word after it. Somebody typing the
@@ -278,6 +292,11 @@ internal static class OptionSurface
         // over on standard input. The right is taken back only from an account the line names outright.
         ("--password-stdin", [CommandKind.SetAccount]),
         ("--remove-logon-right", [CommandKind.SetAccount]),
+
+        // Takes away instead of adding, on the two verbs that pin words to an entry (backlog 556 part a) - the
+        // tags named after it, or the note. One switch for both rather than an untag verb: the same meaning on
+        // both, and one more word to learn rather than two.
+        ("--remove", [CommandKind.Tag, CommandKind.Note]),
 
         // Only on the verb that sets a start type, and the refusals narrow it further to the one
         // word it means anything beside - "disabled", the setting the plan says leaves a running
@@ -475,7 +494,7 @@ internal static class OptionSurface
     /// writes.
     /// </remarks>
     internal static IReadOnlyList<string> Verbs =>
-        ["list", "show", "check", "stop", "start", "restart", "pause", "resume", "start-type", "recovery", "account", "kill", "snapshot", "history", "tool", "license"];
+        ["list", "show", "check", "stop", "start", "restart", "pause", "resume", "start-type", "recovery", "account", "kill", "snapshot", "history", "tag", "note", "tool", "license"];
 
     /// <summary>
     /// Whether the command is about ONE entry somebody named, rather than about whatever a query
@@ -500,7 +519,8 @@ internal static class OptionSurface
     /// one verb here where a name nobody can find is not code 2 (<see cref="CommandKind.Check"/>).
     /// </remarks>
     internal static bool TakesAName(CommandKind kind) =>
-        kind is CommandKind.Show or CommandKind.History or CommandKind.Check || WriteCommands.Writes(kind);
+        kind is CommandKind.Show or CommandKind.History or CommandKind.Check or CommandKind.Tag or CommandKind.Note
+        || WriteCommands.Writes(kind);
 
     /// <summary>
     /// How many bare words a command has room for, as the key of a sentence saying so.
@@ -541,6 +561,10 @@ internal static class OptionSurface
 
         // One name or a query in its place, and the phrase says both - "one name" would read as required.
         CommandKind.Check => "cli.takes.nameOrQuery",
+
+        // Every word after the name is a tag, so tag never has a word too many. A note is one text.
+        CommandKind.Tag => "cli.takes.nameAndTags",
+        CommandKind.Note => "cli.takes.nameAndNote",
 
         // The words after tool and tool fix are names of tools and fixes, not of services - and the
         // sentence says so, because "one name" there would send somebody to type Spooler.

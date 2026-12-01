@@ -1,5 +1,5 @@
 {
-  "_translated_from": "b52657439dad",
+  "_translated_from": "30cd3843622d",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Lompat ke konten",
@@ -51,6 +51,7 @@
   "switch.on-error-stops": "<code>yes</code> membuat tindakan juga merespons layanan yang berhenti dengan galat, bukan hanya layanan yang crash. <code>no</code> hanya merespons crash.",
   "switch.password-stdin": "Pada <code>account</code>, membaca kata sandi akun dari baris pertama input standar alih-alih memintanya. Kata sandi tidak pernah ada di baris perintah, tempat riwayat shell dan daftar proses menyimpannya.",
   "switch.remove-logon-right": "Pada <code>account</code>, mencabut hak masuk sebagai layanan dari akun yang disebut, setelah tidak ada layanan yang disetel untuk berjalan dengan akun itu. Baris yang membatalkan perubahan akun menyertakannya bila perubahan itu memberikan hak tersebut.",
+  "switch.remove": "Pada <code>tag</code>, melepas tag yang disebut sesudahnya alih-alih menambahkannya. Pada <code>note</code>, melepas seluruh catatan.",
   "switch.full": "Pada <code>show</code>, mencetak juga bidang yang benar-benar kosong. Bidang yang tidak bisa dibaca siapa pun dicetak dalam kedua kasus.",
   "switch.components": "Pada <code>license</code>, mengubah pemberitahuan menjadi setiap komponen di dalam berkas eksekusi ini beserta versi, lisensi, dan asalnya. Set yang sama dengan yang dibawa daftar bahan yang dipublikasikan di samping unduhan, karena keduanya dihasilkan dari satu register.",
   "switch.json": "Dokumen yang sama, dapat dibaca mesin, pada keluaran standar.",
@@ -84,6 +85,8 @@
   "field.sddl": "deskriptor keamanan, sebagai teks",
   "field.memory": "apa yang dipakai prosesnya",
   "field.mismatch": "konfigurasi dan status yang tidak sesuai",
+  "field.tag": "tag yang diberikan administrator komputer ini",
+  "field.note": "catatan yang ditulis administrator komputer ini tentangnya",
 
   "field.open.name": "teks",
   "field.open.display": "teks",
@@ -97,6 +100,8 @@
   "field.open.requiredby": "nama layanan",
   "field.open.sddl": "teks",
   "field.open.memory": "ukuran dengan satuan: <code>500MB</code>, <code>&gt;1GB</code>, <code>100MB-1GB</code>",
+  "field.open.tag": "teks, mis. <code>prod</code>",
+  "field.open.note": "teks",
 
   "reserved.any": "ada nilai, apa pun itu",
   "reserved.none": "benar-benar tidak ada nilai - entri tidak memilikinya",

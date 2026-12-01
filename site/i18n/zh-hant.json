@@ -1,5 +1,5 @@
 {
-  "_translated_from": "b52657439dad",
+  "_translated_from": "30cd3843622d",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "跳到內容",
@@ -51,6 +51,7 @@
   "switch.on-error-stops": "<code>yes</code> 讓動作不僅回應當機的服務，也回應因錯誤而停止的服務。<code>no</code> 只回應當機。",
   "switch.password-stdin": "用於 <code>account</code>，從標準輸入的第一行讀取帳戶密碼，而不是詢問。密碼從不出現在命令列上，因為 shell 歷程記錄和處理程序清單會保留它。",
   "switch.remove-logon-right": "用於 <code>account</code>，當不再有服務設定為以該帳戶執行時，收回指定帳戶「以服務方式登入」的權限。復原帳戶變更的命令列會在該變更授予了此權限時帶上它。",
+  "switch.remove": "用於 <code>tag</code> 時，移除其後列出的標籤，而不是新增。用於 <code>note</code> 時，移除整則備註。",
   "switch.full": "對 <code>show</code> 而言，是同時列印真正為空的欄位。無人能讀取的欄位無論如何都會被列印。",
   "switch.components": "對 <code>license</code> 而言，是把通知變成這個可執行檔內部的每個元件及其版本、授權和來源。這與隨下載一同發行的物料清單所含的集合相同，因為兩者都由同一份登記表產生。",
   "switch.json": "同一份文件，以機器可讀的形式輸出到標準輸出。",
@@ -84,6 +85,8 @@
   "field.sddl": "安全性描述元，以文字形式表示",
   "field.memory": "它的處理程序正在使用什麼",
   "field.mismatch": "相互矛盾的組態與狀態",
+  "field.tag": "此電腦的管理員為它加上的標籤",
+  "field.note": "此電腦的管理員為它寫的備註",
 
   "field.open.name": "文字",
   "field.open.display": "文字",
@@ -97,6 +100,8 @@
   "field.open.requiredby": "服務名稱",
   "field.open.sddl": "文字",
   "field.open.memory": "帶單位的大小：<code>500MB</code>、<code>&gt;1GB</code>、<code>100MB-1GB</code>",
+  "field.open.tag": "文字，例如 <code>prod</code>",
+  "field.open.note": "文字",
 
   "reserved.any": "有值，無論是什麼",
   "reserved.none": "確實沒有值，該項目沒有值",

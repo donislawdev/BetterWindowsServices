@@ -1,5 +1,5 @@
 {
-  "_translated_from": "b52657439dad",
+  "_translated_from": "30cd3843622d",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Naar de inhoud",
@@ -51,6 +51,7 @@
   "switch.on-error-stops": "<code>yes</code> laat de acties ook reageren op een service die met een fout stopt, niet alleen op een die crasht. <code>no</code> reageert alleen op crashes.",
   "switch.password-stdin": "Bij <code>account</code> het wachtwoord van het account van de eerste regel van standaardinvoer lezen in plaats van ernaar te vragen. Het wachtwoord staat nooit op de opdrachtregel, waar shellgeschiedenis en proceslijsten het bewaren.",
   "switch.remove-logon-right": "Bij <code>account</code> het genoemde account het recht ontnemen om zich als service aan te melden, zodra geen service meer is ingesteld om onder dat account te draaien. De regel die een accountwijziging terugdraait, bevat deze optie als die wijziging het recht heeft gegeven.",
+  "switch.remove": "Bij <code>tag</code> haalt het de erna genoemde tags weg in plaats van ze toe te voegen. Bij <code>note</code> haalt het de hele notitie weg.",
   "switch.full": "Bij <code>show</code>: druk ook de velden af die echt leeg zijn. Een veld dat niemand kon lezen wordt hoe dan ook afgedrukt.",
   "switch.components": "Bij <code>license</code>: verander de mededeling in elk onderdeel in dit uitvoerbare bestand met zijn versie, zijn licentie en waar het vandaan kwam. Dezelfde set die de materiaallijst naast de download bevat, omdat beide uit één register worden gemaakt.",
   "switch.json": "Hetzelfde document, machineleesbaar, op de standaarduitvoer.",
@@ -84,6 +85,8 @@
   "field.sddl": "de beveiligingsdescriptor, als tekst",
   "field.memory": "wat het proces gebruikt",
   "field.mismatch": "configuratie en toestand die het oneens zijn",
+  "field.tag": "een tag die een beheerder van deze computer eraan gaf",
+  "field.note": "de notitie die een beheerder van deze computer erover schreef",
 
   "field.open.name": "tekst",
   "field.open.display": "tekst",
@@ -97,6 +100,8 @@
   "field.open.requiredby": "een servicenaam",
   "field.open.sddl": "tekst",
   "field.open.memory": "een grootte met een eenheid: <code>500MB</code>, <code>&gt;1GB</code>, <code>100MB-1GB</code>",
+  "field.open.tag": "tekst, bijv. <code>prod</code>",
+  "field.open.note": "tekst",
 
   "reserved.any": "er is een waarde, welke het ook is",
   "reserved.none": "er is echt geen waarde - het item heeft er geen",

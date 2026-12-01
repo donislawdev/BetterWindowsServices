@@ -394,6 +394,21 @@ public sealed record ScmEntry
     public required Reading<ProcessMemory> Memory { get; init; }
 
     /// <summary>
+    /// The tags an administrator of this machine pinned to the entry (<see cref="Notes.NotesFile"/>),
+    /// put in by <see cref="Notes.NotesPass"/> right after the listing.
+    ///
+    /// <b>Not required and not read until that pass, unlike everything above</b>, because this is not
+    /// something the service manager says: an entry built from the manager alone has no answer here,
+    /// and saying so (not read) is the truth about it. <b>Not in a snapshot</b> - a snapshot is the state
+    /// of the system, and a tag is a person's word about it, so a comparison would report a new tag as
+    /// drift of the service.
+    /// </summary>
+    public Reading<IReadOnlyList<string>> Tags { get; init; } = Reading<IReadOnlyList<string>>.NotRead();
+
+    /// <summary>The note an administrator of this machine pinned to the entry - as <see cref="Tags"/>.</summary>
+    public Reading<string> Note { get; init; } = Reading<string>.NotRead();
+
+    /// <summary>
     /// A driver <see cref="EntryType"/> has no kind for, so it reads Unknown there - see
     /// <see cref="ManagerTerms.IsRecognizerDriver"/> for why that is the owner's decision rather
     /// than a gap. Internal because it travels nowhere: not to the JSON, not to the snapshot, not

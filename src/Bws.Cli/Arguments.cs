@@ -98,11 +98,22 @@ internal static class Arguments
             // field. This repository writes the noun the British way in its own prose, and the
             // command follows the tools rather than the prose - see CommandKind.License.
             "license" => CommandKind.License,
-            _ => CommandKind.None
+            _ => Pinning(argument)
         };
 
         return kind != CommandKind.None;
     }
+
+    /// <summary>
+    /// The two verbs that pin words to an entry - see <see cref="CommandKind.Tag"/> - or nothing. Apart from the
+    /// switch above only because that switch stands close to the ceiling for forks, and they are a pair of their own.
+    /// </summary>
+    private static CommandKind Pinning(string word) => word.ToLowerInvariant() switch
+    {
+        "tag" => CommandKind.Tag,
+        "note" => CommandKind.Note,
+        _ => CommandKind.None
+    };
 
     /// <summary>
     /// Which command the word after <c>tool</c> stands for, or nothing when no tool is called that.

@@ -65,8 +65,31 @@ public static class AdministratorsFolder
     /// <summary>
     /// Whether nobody but SYSTEM, the Administrators group and TrustedInstaller can change what this
     /// descriptor protects. A pure question, so a test can hand it any descriptor written in SDDL.
+    ///
+    /// <b>For what is INSIDE the administrators' folder.</b> The folder itself is held to
+    /// <see cref="OnlyAdministratorsOwnAndCanChange"/>.
     /// </summary>
-    public static bool OnlyAdministratorsCanChange(RawSecurityDescriptor descriptor)
+    public static bool OnlyAdministratorsCanChange(RawSecurityDescriptor descriptor) =>
+        Judge(descriptor, ownerMayBeHeldBack: true);
+
+    /// <summary>
+    /// The same question for the administrators' folder itself, where the owner must be one of the three
+    /// and an OWNER RIGHTS entry does not stand in for that.
+    ///
+    /// <b>Because anybody may make a folder in ProgramData, and a folder made by somebody else can be
+    /// locked so that it reads like ours.</b> Measured 2026-12-01 on the throwaway machine with
+    /// <c>tools/vm-service/notes-read-probe.ps1</c>: a standard user made the folder, put a file in it, and
+    /// gave it exactly the list <see cref="Closed"/> makes - owner still that user, held back by OWNER
+    /// RIGHTS, so the rule for what is inside passed it. Whatever was put there before the lock stays, and
+    /// an elevated window would load it. Below this level only an administrator can create anything, so
+    /// an owner held back there is one an administrator made - which is the case OWNER RIGHTS is for.
+    /// <see cref="Prepare"/> makes the folder with the Administrators group as owner, so a folder this
+    /// program made passes. Owner's decision D5 of 2026-12-01.
+    /// </summary>
+    public static bool OnlyAdministratorsOwnAndCanChange(RawSecurityDescriptor descriptor) =>
+        Judge(descriptor, ownerMayBeHeldBack: false);
+
+    private static bool Judge(RawSecurityDescriptor descriptor, bool ownerMayBeHeldBack)
     {
         ArgumentNullException.ThrowIfNull(descriptor);
 
@@ -77,7 +100,7 @@ public static class AdministratorsFolder
         }
 
         var ownerTrusted = descriptor.Owner is { } owner && Trusted.Contains(owner);
-        var ownerHeldBack = list.OfType<CommonAce>().Any(entry =>
+        var ownerHeldBack = ownerMayBeHeldBack && list.OfType<CommonAce>().Any(entry =>
             entry.SecurityIdentifier == OwnerRights && !entry.AceFlags.HasFlag(AceFlags.InheritOnly));
 
         return (ownerTrusted || ownerHeldBack) && list.Cast<GenericAce>().All(entry => Harmless(entry, ownerTrusted));
@@ -104,8 +127,11 @@ public static class AdministratorsFolder
     /// the list would belong to the same account running without elevation. Which one Windows picks was
     /// not measured - with this entry the rule above passes either way.
     ///
-    /// <b>Nothing for the users of the machine, not even reading</b> - a window without rights unpacks
-    /// into its own temporary folder and never comes here.
+    /// <b>Nothing for the users of the machine but reading who may do what with the folder itself</b> - a
+    /// window without rights unpacks into its own temporary folder and never comes here. That one entry
+    /// (<see cref="UsersReadTheList"/>) is there for the tags and notes file, which an account without
+    /// elevation reads too, and can trust only after reading who may change this folder. It shows who has
+    /// access, not what is inside, and is not handed down. Owner's decision D6 of 2026-12-01.
     /// </summary>
     public static DirectorySecurity Closed()
     {
@@ -129,7 +155,38 @@ public static class AdministratorsFolder
                 AccessControlType.Allow));
         }
 
+        security.AddAccessRule(UsersReadTheList());
+
         return security;
+    }
+
+    private static readonly SecurityIdentifier Users = new(WellKnownSidType.BuiltinUsersSid, null);
+
+    /// <summary>The users of the machine may read the folder's own list, and nothing else, and nothing below.</summary>
+    private static FileSystemAccessRule UsersReadTheList() =>
+        new(Users, FileSystemRights.ReadPermissions, InheritanceFlags.None, PropagationFlags.None, AccessControlType.Allow);
+
+    /// <summary>
+    /// Gives a folder made before <see cref="Closed"/> carried <see cref="UsersReadTheList"/> that entry,
+    /// when it does not have it - called by whatever writes the tags and notes file, which runs elevated.
+    /// The folder must have passed <see cref="Prepare"/> first. Reading is all the entry gives, so it
+    /// cannot make the folder fail the rule.
+    /// </summary>
+    public static void LetUsersReadTheList(string home)
+    {
+        var folder = new DirectoryInfo(home);
+        var security = folder.GetAccessControl(AccessControlSections.Access);
+        var already = security.GetAccessRules(includeExplicit: true, includeInherited: false, typeof(SecurityIdentifier))
+            .OfType<FileSystemAccessRule>()
+            .Any(rule => rule.AccessControlType == AccessControlType.Allow
+                && Users.Equals(rule.IdentityReference)
+                && rule.FileSystemRights.HasFlag(FileSystemRights.ReadPermissions));
+
+        if (!already)
+        {
+            security.AddAccessRule(UsersReadTheList());
+            folder.SetAccessControl(security);
+        }
     }
 
     /// <summary>
@@ -165,7 +222,7 @@ public static class AdministratorsFolder
             return FolderCheck.Failed(home, UnpackingFault.NotMade, failed.Message);
         }
 
-        return Inspect(home);
+        return Inspect(home, top: true);
     }
 
     /// <summary>
@@ -178,12 +235,16 @@ public static class AdministratorsFolder
     /// </summary>
     public static FolderCheck Examine(string home, string folder)
     {
+        var top = true;
+
         foreach (var level in Levels(home, folder))
         {
-            if (Inspect(level) is { Fault: not null } failed)
+            if (Inspect(level, top) is { Fault: not null } failed)
             {
                 return failed;
             }
+
+            top = false;
         }
 
         return Contents(folder);
@@ -225,7 +286,7 @@ public static class AdministratorsFolder
                 return FolderCheck.Failed(current, UnpackingFault.Unreadable, failed.Message);
             }
 
-            var verdicts = entries.Select(Inspect).ToArray();
+            var verdicts = entries.Select(entry => Inspect(entry)).ToArray();
 
             if (verdicts.FirstOrDefault(verdict => verdict.Fault is not null) is { } failure)
             {
@@ -244,8 +305,10 @@ public static class AdministratorsFolder
     /// <summary>
     /// One folder or file: not a link, and only administrators can change it. The attributes are read
     /// without following anything, so a link answers as the link and not as what it points to.
+    /// <paramref name="top"/> says it is the administrators' folder itself, whose owner must be one of
+    /// the three (<see cref="OnlyAdministratorsOwnAndCanChange"/>).
     /// </summary>
-    internal static FolderCheck Inspect(string path)
+    internal static FolderCheck Inspect(string path, bool top = false)
     {
         try
         {
@@ -260,7 +323,9 @@ public static class AdministratorsFolder
                 ? new DirectoryInfo(path).GetAccessControl(AccessControlSections.Owner | AccessControlSections.Access)
                 : new FileInfo(path).GetAccessControl(AccessControlSections.Owner | AccessControlSections.Access);
 
-            return OnlyAdministratorsCanChange(new RawSecurityDescriptor(security.GetSecurityDescriptorBinaryForm(), 0))
+            var descriptor = new RawSecurityDescriptor(security.GetSecurityDescriptorBinaryForm(), 0);
+
+            return (top ? OnlyAdministratorsOwnAndCanChange(descriptor) : OnlyAdministratorsCanChange(descriptor))
                 ? FolderCheck.Passed(path)
                 : FolderCheck.Failed(path, UnpackingFault.OthersCanChange);
         }

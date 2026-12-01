@@ -1,0 +1,251 @@
+using System.Security.AccessControl;
+using System.Security.Principal;
+using System.Text;
+using Bws.Core.Snapshots;
+
+namespace Bws.Core.Notes;
+
+/// <summary>Why the tags and notes file was not read or not written.</summary>
+public enum NotesFault
+{
+    /// <summary>Windows refused to open it, or it went while being read.</summary>
+    Unreadable,
+
+    /// <summary>
+    /// The folder or the file is not one only administrators can change - or, without elevation, who
+    /// can change it could not be read. Tags steer what a write command picks, so a file somebody else
+    /// could have written is not used.
+    /// </summary>
+    NotTrusted,
+
+    /// <summary>Larger than <see cref="NotesFile.Biggest"/>.</summary>
+    TooBig,
+
+    /// <summary>Not UTF-8.</summary>
+    NotUtf8,
+
+    /// <summary>Not a tags and notes file this build reads.</summary>
+    NotNotes,
+
+    /// <summary>Written by a build with a newer schema.</summary>
+    Newer,
+
+    /// <summary>The folder could not be made or the file could not be written - usually no elevation.</summary>
+    Unwritable
+}
+
+/// <summary>
+/// What reading the tags and notes file found: the book, nothing (no file - nobody has tagged anything
+/// on this machine), or a fault with the Windows code behind it and a detail for the record.
+/// </summary>
+public sealed record NotesReading(NotesBook? Book, NotesFault? Fault, int ErrorCode, string Detail)
+{
+    public static NotesReading Nothing { get; } = new(null, null, 0, string.Empty);
+}
+
+/// <summary>What a change of one entry's notes did: the notes before and after, or why nothing was written.</summary>
+public sealed record NotesWriting(ServiceNotes? Before, ServiceNotes? After, NotesFault? Fault, string Detail);
+
+/// <summary>
+/// The tags and notes file of this machine, <c>&lt;drive of Windows&gt;\ProgramData\BetterWindowsServices\bws-notes.json</c>
+/// - one file for every administrator of the server, read with or without elevation and changed only
+/// with it. Owner's decisions D2 and D6 of 2026-12-01, measured that day on the throwaway machine with
+/// <c>tools/vm-service/notes-read-probe.ps1</c> (<c>docs/PROJEKT-WYGODA-556-20261201.md</c>, 10).
+///
+/// <para>
+/// <b>Read without elevation through a folder the account may not list.</b> The file carries an entry
+/// letting the users of the machine read it, and opening it by its full path passes the folder because
+/// every account holds "bypass traverse checking" - measured: with that privilege taken away nothing
+/// inside is reached. The folder lets them read its list and nothing more (D6), which is what lets a
+/// reader without elevation judge it.
+/// </para>
+/// <para>
+/// <b>The order of the read is the argument.</b> The file is opened first, and "not found" is no tags -
+/// a missing file points at nothing, so nobody gains anything by removing it. When it is there, the
+/// folder is judged as the administrators' folder (<see cref="AdministratorsFolder.OnlyAdministratorsOwnAndCanChange"/>),
+/// then the file, and only then is the text read, from the handle opened at the start. Once the folder
+/// passes, only an administrator can have put anything in it.
+/// </para>
+/// </summary>
+public static class NotesFile
+{
+    public const string Name = "bws-notes.json";
+
+    /// <summary>The ceiling of the file in bytes, the one the window's preferences file has.</summary>
+    public const long Biggest = 1024 * 1024;
+
+    private const int TooLargeCode = 223;
+
+    private const int InvalidDataCode = 13;
+
+    private const char ByteOrderMark = (char)0xFEFF;
+
+    private static readonly UTF8Encoding Strict = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
+
+    private static readonly SecurityIdentifier Users = new(WellKnownSidType.BuiltinUsersSid, null);
+
+    public static string PathIn(string home) => Path.Combine(home, Name);
+
+    public static NotesReading Read(string home)
+    {
+        ArgumentNullException.ThrowIfNull(home);
+
+        var path = PathIn(home);
+        using var stream = Open(path, out var unopened);
+
+        if (stream is null)
+        {
+            return unopened;
+        }
+
+        if (Trust(home, path) is { } distrusted)
+        {
+            return distrusted;
+        }
+
+        if (stream.Length > Biggest)
+        {
+            return new NotesReading(null, NotesFault.TooBig, TooLargeCode, path);
+        }
+
+        try
+        {
+            var bytes = new byte[stream.Length];
+            stream.ReadExactly(bytes);
+
+            return new NotesReading(NotesJson.Read(Text(bytes)), null, 0, string.Empty);
+        }
+        catch (DecoderFallbackException broken)
+        {
+            return new NotesReading(null, NotesFault.NotUtf8, InvalidDataCode, broken.Message);
+        }
+        catch (NotesContentException wrong)
+        {
+            return new NotesReading(null, wrong.Fault, InvalidDataCode, wrong.Message);
+        }
+        catch (Exception refused) when (refused is IOException or UnauthorizedAccessException)
+        {
+            return Failed(NotesFault.Unreadable, refused);
+        }
+    }
+
+    /// <summary>
+    /// Changes one entry's notes. Elevated only in practice - the folder and the file refuse everybody
+    /// else - and every refusal comes back as a fault rather than an exception.
+    ///
+    /// <b>A file that cannot be read is never written over</b>: the change would replace everybody
+    /// else's notes with this one entry's. The file is read again here, just before the write, so two
+    /// people changing different entries a minute apart both keep theirs.
+    /// </summary>
+    public static NotesWriting Change(string home, string serviceName, Func<ServiceNotes, ServiceNotes> change)
+    {
+        ArgumentNullException.ThrowIfNull(home);
+        ArgumentNullException.ThrowIfNull(serviceName);
+        ArgumentNullException.ThrowIfNull(change);
+
+        if (AdministratorsFolder.Prepare(home) is { Fault: { } fault } check)
+        {
+            return new NotesWriting(null, null, fault == UnpackingFault.NotMade ? NotesFault.Unwritable : NotesFault.NotTrusted, check.Path + " " + (check.Cause ?? fault.ToString()));
+        }
+
+        try
+        {
+            AdministratorsFolder.LetUsersReadTheList(home);
+        }
+        catch (Exception refused) when (refused is IOException or UnauthorizedAccessException)
+        {
+            return new NotesWriting(null, null, NotesFault.Unwritable, refused.Message);
+        }
+
+        var current = Read(home);
+
+        if (current.Fault is { } unread)
+        {
+            return new NotesWriting(null, null, unread, current.Detail);
+        }
+
+        var book = current.Book ?? NotesBook.Empty;
+        var before = book.For(serviceName);
+        var after = change(before);
+        var text = NotesJson.Write(book.With(serviceName, after));
+
+        if (Encoding.UTF8.GetByteCount(text) > Biggest)
+        {
+            return new NotesWriting(before, null, NotesFault.TooBig, PathIn(home));
+        }
+
+        try
+        {
+            AtomicFile.Write(PathIn(home), text, UsersMayRead);
+        }
+        catch (Exception refused) when (refused is IOException or UnauthorizedAccessException)
+        {
+            return new NotesWriting(before, null, NotesFault.Unwritable, refused.Message);
+        }
+
+        return new NotesWriting(before, after, null, string.Empty);
+    }
+
+    /// <summary>The file opened for reading, or null with what that means: nothing there, or a refusal.</summary>
+    private static FileStream? Open(string path, out NotesReading unopened)
+    {
+        unopened = NotesReading.Nothing;
+
+        try
+        {
+            return new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        }
+        catch (Exception missing) when (missing is FileNotFoundException or DirectoryNotFoundException)
+        {
+            return null;
+        }
+        catch (Exception refused) when (refused is IOException or UnauthorizedAccessException)
+        {
+            unopened = Failed(NotesFault.Unreadable, refused);
+
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Null when the folder and the file are ones only administrators can change, and the refusal
+    /// otherwise. A folder whose list cannot be read - a reader without elevation and a folder made
+    /// before D6 - is not trusted: who could change it is exactly what was not seen.
+    /// </summary>
+    private static NotesReading? Trust(string home, string path)
+    {
+        var folder = AdministratorsFolder.Inspect(home, top: true);
+        var file = folder.Fault is null ? AdministratorsFolder.Inspect(path) : folder;
+
+        return file.Fault is { } fault
+            ? new NotesReading(null, NotesFault.NotTrusted, AccessDenied.Code, file.Path + " " + (file.Cause ?? fault.ToString()))
+            : null;
+    }
+
+    /// <summary>A mark at the start is allowed, because a text editor may write one.</summary>
+    private static string Text(byte[] bytes)
+    {
+        var text = Strict.GetString(bytes);
+
+        return text.Length > 0 && text[0] == ByteOrderMark ? text[1..] : text;
+    }
+
+    /// <summary>
+    /// The users of the machine may read the file. Given to the temporary file before it is moved over
+    /// the old one, because the move keeps the moved file's own list - measured 2026-12-01: a file made
+    /// plain and given the entry afterwards comes out with it and the three inherited entries, while a
+    /// file MADE with a list holding only this entry comes out with only this entry, SYSTEM and
+    /// Administrators gone.
+    /// </summary>
+    private static void UsersMayRead(string file)
+    {
+        var info = new FileInfo(file);
+        var security = info.GetAccessControl(AccessControlSections.Access);
+
+        security.AddAccessRule(new FileSystemAccessRule(Users, FileSystemRights.Read, AccessControlType.Allow));
+        info.SetAccessControl(security);
+    }
+
+    private static NotesReading Failed(NotesFault fault, Exception refused) =>
+        new(null, fault, refused.HResult & 0xFFFF, refused.Message);
+}

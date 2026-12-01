@@ -1,7 +1,7 @@
 <meta name="title" content="Referenz der Befehlszeile - jeder Schalter und Exit-Code von bws">
 <meta name="description" content="Jeder Befehl, Schalter und Exit-Code von bws, von list und show bis recovery und account, mit Angabe, wo jeder Schalter wirkt und was jeder Code bedeutet.">
 <meta name="nav" content="CLI-Referenz">
-<meta name="translated-from" content="f801ec07e131">
+<meta name="translated-from" content="1794f29eb8c5">
 
 <!--
   Die Tabellen auf dieser Seite werden GEBAUT, nicht geschrieben. Die Schalter stammen aus der
@@ -22,7 +22,7 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>Die Befehle</h2>
-    <p>Sechzehn Befehle. <code>snapshot</code> ist ein Substantiv und nimmt ein Wort danach. <code>tool</code> ist ebenfalls ein Substantiv und listet für sich allein die Tools auf.</p>
+    <p>Achtzehn Befehle. <code>snapshot</code> ist ein Substantiv und nimmt ein Wort danach. <code>tool</code> ist ebenfalls ein Substantiv und listet für sich allein die Tools auf.</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
 <span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
@@ -37,6 +37,9 @@
 <span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]
 <span class="k">bws history</span> [NAME] [--json] [--timing]
+<span class="k">bws tag</span> NAME TAG ... [--remove]
+<span class="k">bws note</span> NAME TEXT
+<span class="k">bws note</span> NAME --remove
 <span class="k">bws tool</span>
 <span class="k">bws tool fix</span>
 <span class="k">bws tool fix</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]

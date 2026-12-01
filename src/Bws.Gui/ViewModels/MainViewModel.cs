@@ -103,7 +103,9 @@ public sealed partial class MainViewModel : Checked
 
     public MainViewModel()
         : this(
-            new WindowsScmCatalog(),
+            // With the tags and notes of this machine in every entry as it is listed (backlog 556 a) - the
+            // column, the details and the form are the next part.
+            new Bws.Core.Notes.NotedCatalog(new WindowsScmCatalog(), () => Bws.Core.Notes.NotesFile.Read(AdministratorsFolder.Home)),
             new SystemClock(),
             // Skip, exactly as the command line defaults, because a launch path on a share can
             // hang on a machine that cannot reach it - and this one runs on every full reading.

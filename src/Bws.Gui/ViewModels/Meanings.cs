@@ -48,7 +48,9 @@ internal static class Meanings
         new Meaning("sidtype", "gui.suggest.field.sidtype"),
         new Meaning("sddl", "gui.suggest.field.sddl"),
         new Meaning("memory", "gui.suggest.field.memory"),
-        new Meaning("mismatch", "gui.suggest.field.mismatch")
+        new Meaning("mismatch", "gui.suggest.field.mismatch"),
+        new Meaning("tag", "gui.suggest.field.tag"),
+        new Meaning("note", "gui.suggest.field.note")
     ];
 
     internal static readonly IReadOnlyList<Meaning> Words =

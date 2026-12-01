@@ -1,7 +1,7 @@
 <meta name="title" content="コマンドライン リファレンス - bws のすべてのオプションと終了コード">
 <meta name="description" content="bws のすべてのコマンド、オプション、終了コード。list と show から recovery と account まで、各オプションが使える場所と各コードの意味。">
 <meta name="nav" content="CLI リファレンス">
-<meta name="translated-from" content="f801ec07e131">
+<meta name="translated-from" content="1794f29eb8c5">
 
 <!--
   このページの表は、書かれたものではなく生成されたものです。オプションはパーサー自身の表である
@@ -22,7 +22,7 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>コマンド</h2>
-    <p>16 個のコマンドがあります。<code>snapshot</code> は名詞で、後ろに語が続きます。<code>tool</code> も名詞で、単独で実行するとツールの一覧を表示します。</p>
+    <p>18 個のコマンドがあります。<code>snapshot</code> は名詞で、後ろに語が続きます。<code>tool</code> も名詞で、単独で実行するとツールの一覧を表示します。</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
 <span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
@@ -37,6 +37,9 @@
 <span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]
 <span class="k">bws history</span> [NAME] [--json] [--timing]
+<span class="k">bws tag</span> NAME TAG ... [--remove]
+<span class="k">bws note</span> NAME TEXT
+<span class="k">bws note</span> NAME --remove
 <span class="k">bws tool</span>
 <span class="k">bws tool fix</span>
 <span class="k">bws tool fix</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]

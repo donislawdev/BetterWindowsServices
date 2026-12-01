@@ -135,7 +135,10 @@ internal static class CountedWords
         "fails", "holds", "keeps",
         // One more on 2026-11-30, from the account change: "will not start as {1} until somebody removes the
         // denial". The placeholder is an account, never a count.
-        "removes"
+        "removes",
+        // One more on 2026-12-01, from the tag and note verbs: "Write the note for {0} in quotes". The
+        // placeholder is a service name, and "quotes" is the marks around the text, never a count.
+        "quotes"
     ];
 
     /// <summary>

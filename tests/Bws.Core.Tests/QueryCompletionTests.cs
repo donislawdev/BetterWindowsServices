@@ -40,8 +40,9 @@ public sealed class QueryCompletionTests
 
         // Twenty-one, and the number is asserted so that a field added to the language without a
         // sentence for it is noticed here as well as by the window's guard.
-        // Twenty two since 2026-11-23, when recovery joined (backlog 555).
-        Assert.Equal(22, QueryFields.Names.Count);
+        // Twenty two since 2026-11-23, when recovery joined (backlog 555), twenty four since 2026-12-01,
+        // when tag and note joined (backlog 556 a).
+        Assert.Equal(24, QueryFields.Names.Count);
     }
 
     [Fact]

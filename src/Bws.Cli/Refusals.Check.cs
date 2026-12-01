@@ -35,4 +35,25 @@ internal static partial class Refusals
 
         return ExitCode.Usage;
     }
+
+    /// <summary>
+    /// What is wrong with a tag or note ask, or nothing - since 2026-12-01, backlog 556 part (a): no name, no tags,
+    /// a note in more than one piece, text beside <c>--remove</c>, or a tag or note the file would not keep.
+    /// Beside the check's answer because both are the asks that arrived that day.
+    /// </summary>
+    private static int? AboutTheNotes(CommandLine options)
+    {
+        var key = options.ServiceName.Length == 0
+            ? "cli.notes.nameMissing." + OptionSurface.Spelling(options.Kind)
+            : options.Notes.Mistake(options.Kind);
+
+        if (key is null)
+        {
+            return null;
+        }
+
+        Console.Error.WriteLine(Texts.Of(key, options.ServiceName));
+
+        return ExitCode.Usage;
+    }
 }

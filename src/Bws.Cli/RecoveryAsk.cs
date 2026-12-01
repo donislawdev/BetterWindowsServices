@@ -27,10 +27,10 @@ internal sealed record RecoveryAsk(
 /// The values the configuration verbs carry beside the name, as typed - held together on <see cref="CommandLine"/>
 /// since 2026-11-24, when the second of them arrived and that record stood at its ceiling for state.
 /// </summary>
-internal sealed record WriteValues(StartTypeAsk Setting, RecoveryAsk Recovery, AccountAsk Account)
+internal sealed record WriteValues(StartTypeAsk Setting, RecoveryAsk Recovery, AccountAsk Account, NotesAsk Notes)
 {
     /// <summary>Nothing asked.</summary>
-    internal static WriteValues None { get; } = new(StartTypeAsk.None, RecoveryAsk.None, AccountAsk.None);
+    internal static WriteValues None { get; } = new(StartTypeAsk.None, RecoveryAsk.None, AccountAsk.None, NotesAsk.None);
 }
 
 /// <summary>

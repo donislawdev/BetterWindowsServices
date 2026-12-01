@@ -1,7 +1,7 @@
 <meta name="title" content="Referencia de la línea de comandos - opciones y códigos de bws">
 <meta name="description" content="Cada comando, opción y código de salida de bws, de list y show a recovery y account, con dónde actúa cada opción y qué significa cada código.">
 <meta name="nav" content="Referencia CLI">
-<meta name="translated-from" content="f801ec07e131">
+<meta name="translated-from" content="1794f29eb8c5">
 
 <!--
   Las tablas de esta página se CONSTRUYEN, no se escriben. Las opciones salen de la propia tabla
@@ -22,7 +22,7 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>Los comandos</h2>
-    <p>Dieciséis comandos. <code>snapshot</code> es un sustantivo y admite una palabra después. <code>tool</code> también lo es y, por sí solo, lista las herramientas.</p>
+    <p>Dieciocho comandos. <code>snapshot</code> es un sustantivo y admite una palabra después. <code>tool</code> también lo es y, por sí solo, lista las herramientas.</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
 <span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
@@ -37,6 +37,9 @@
 <span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]
 <span class="k">bws history</span> [NAME] [--json] [--timing]
+<span class="k">bws tag</span> NAME TAG ... [--remove]
+<span class="k">bws note</span> NAME TEXT
+<span class="k">bws note</span> NAME --remove
 <span class="k">bws tool</span>
 <span class="k">bws tool fix</span>
 <span class="k">bws tool fix</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]

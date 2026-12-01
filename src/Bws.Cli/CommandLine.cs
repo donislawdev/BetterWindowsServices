@@ -40,6 +40,9 @@ internal sealed partial record CommandLine
     /// <summary>What the account verb was asked for, as typed. <see cref="AccountAsk.None"/> for every other verb.</summary>
     internal AccountAsk Account => Values.Account;
 
+    /// <summary>What the tag or note verb was asked for, as typed. <see cref="NotesAsk.None"/> for every other verb.</summary>
+    internal NotesAsk Notes => Values.Notes;
+
     internal bool Json { get; private init; }
 
     internal bool Timing { get; private init; }

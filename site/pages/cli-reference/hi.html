@@ -1,7 +1,7 @@
 <meta name="title" content="कमांड लाइन संदर्भ - bws का हर विकल्प और एग्ज़िट कोड">
 <meta name="description" content="bws का हर कमांड, विकल्प और एग्ज़िट कोड, list और show से लेकर recovery और account तक, और हर विकल्प कहाँ काम करता है और हर कोड का क्या मतलब है।">
 <meta name="nav" content="CLI संदर्भ">
-<meta name="translated-from" content="f801ec07e131">
+<meta name="translated-from" content="1794f29eb8c5">
 
 <!--
   इस पृष्ठ की तालिकाएँ लिखी नहीं जातीं, बनाई जाती हैं। विकल्प src/Bws.Cli/OptionSurface.cs में पार्सर की अपनी
@@ -21,7 +21,7 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>कमांड</h2>
-    <p>सोलह कमांड। <code>snapshot</code> एक संज्ञा है और उसके बाद एक शब्द लेता है। <code>tool</code> भी संज्ञा है, और अकेला होने पर वह टूल की सूची देता है।</p>
+    <p>अठारह कमांड। <code>snapshot</code> एक संज्ञा है और उसके बाद एक शब्द लेता है। <code>tool</code> भी संज्ञा है, और अकेला होने पर वह टूल की सूची देता है।</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
 <span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
@@ -36,6 +36,9 @@
 <span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]
 <span class="k">bws history</span> [NAME] [--json] [--timing]
+<span class="k">bws tag</span> NAME TAG ... [--remove]
+<span class="k">bws note</span> NAME TEXT
+<span class="k">bws note</span> NAME --remove
 <span class="k">bws tool</span>
 <span class="k">bws tool fix</span>
 <span class="k">bws tool fix</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]

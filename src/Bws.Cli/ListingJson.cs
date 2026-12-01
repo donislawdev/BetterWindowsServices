@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Bws.Core;
 using Bws.Core.Snapshots;
 
@@ -33,7 +34,7 @@ internal static class ListingJson
     };
 
     internal static string Render(IReadOnlyList<ScmEntry> entries) =>
-        AsciiJson.Serialize(entries.Select(EntryDocument.From).ToList(), Options);
+        AsciiJson.Serialize(entries.Select(Listed).ToList(), Options);
 
     /// <summary>
     /// One entry on its own, for the verb that is about one entry.
@@ -46,5 +47,58 @@ internal static class ListingJson
     /// the same facts, which is the thing this file exists to avoid.
     /// </summary>
     internal static string One(ScmEntry entry) =>
-        AsciiJson.Serialize(EntryDocument.From(entry), Options);
+        AsciiJson.Serialize(Listed(entry), Options);
+
+    /// <summary>
+    /// The entry's document with the tags and the note of this machine beside it - backlog 556 part (a).
+    ///
+    /// <b>Added here rather than to <see cref="EntryDocument"/></b>, because that document is also the
+    /// snapshot's, and a snapshot is the state of the system: a tag is a person's word about it, and a
+    /// comparison would report a new tag as drift of the service. Present only when there is something,
+    /// the way every field of the document is, and a file that could not be read or trusted goes into
+    /// <c>unreadable</c> beside the others, never into silence.
+    /// </summary>
+    private static JsonObject Listed(ScmEntry entry)
+    {
+        var document = JsonSerializer.SerializeToNode(EntryDocument.From(entry), Options)!.AsObject();
+        var at = Before(document, "unreadable");
+
+        if (entry.Note.IsPresent)
+        {
+            document.Insert(at, "note", entry.Note.Value);
+        }
+
+        if (entry.Tags.IsPresent)
+        {
+            document.Insert(at, "tags", new JsonArray([.. entry.Tags.Value!.Select(tag => JsonValue.Create(tag))]));
+        }
+
+        Unread(document, "tags", entry.Tags.Outcome, entry.Tags.ErrorCode, entry.Tags.Reason);
+        Unread(document, "note", entry.Note.Outcome, entry.Note.ErrorCode, entry.Note.Reason);
+
+        return document;
+    }
+
+    /// <summary>Where a member goes so that it stands before <paramref name="name"/>, or before notRead, or last.</summary>
+    private static int Before(JsonObject document, string name) =>
+        document.ContainsKey(name) ? document.IndexOf(name)
+        : document.ContainsKey("notRead") ? document.IndexOf("notRead")
+        : document.Count;
+
+    /// <summary>A field the file could not answer for, in the shape every unreadable field has.</summary>
+    private static void Unread(JsonObject document, string name, ReadOutcome outcome, int errorCode, string? reason)
+    {
+        if (outcome != ReadOutcome.Denied)
+        {
+            return;
+        }
+
+        if (document["unreadable"] is not JsonObject unreadable)
+        {
+            unreadable = [];
+            document.Insert(Before(document, "notRead"), "unreadable", unreadable);
+        }
+
+        unreadable[name] = new JsonObject { ["errorCode"] = errorCode, ["message"] = reason };
+    }
 }

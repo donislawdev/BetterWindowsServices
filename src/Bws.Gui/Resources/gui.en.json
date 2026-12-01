@@ -306,6 +306,8 @@
   "gui.suggest.field.sddl": "its security descriptor, as text",
   "gui.suggest.field.memory": "how much memory its process holds - asks each process",
   "gui.suggest.field.mismatch": "whether it disagrees with its own startup type",
+  "gui.suggest.field.tag": "a tag an administrator of this computer gave it",
+  "gui.suggest.field.note": "the note an administrator of this computer wrote about it",
   "gui.suggest.word.any": "has a value at all",
   "gui.suggest.word.none": "has no value",
   "gui.suggest.word.unreadable": "could not be read, or was never read",

@@ -1,7 +1,7 @@
 <meta name="title" content="مرجع سطر الأوامر - كل خيار ورمز خروج في bws">
 <meta name="description" content="كل أمر وخيار ورمز خروج في bws، من list وshow إلى recovery وaccount، مع بيان مكان عمل كل خيار ومعنى كل رمز.">
 <meta name="nav" content="مرجع CLI">
-<meta name="translated-from" content="f801ec07e131">
+<meta name="translated-from" content="1794f29eb8c5">
 
 <!--
   جداول هذه الصفحة تُبنى ولا تُكتب. فالخيارات تأتي من جدول المحلل نفسه في src/Bws.Cli/OptionSurface.cs
@@ -20,7 +20,7 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>الأوامر</h2>
-    <p>ستة عشر أمرًا. <code>snapshot</code> اسم ويأخذ بعده كلمة. و<code>tool</code> اسم أيضًا، وحده يسرد الأدوات.</p>
+    <p>ثمانية عشر أمرًا. <code>snapshot</code> اسم ويأخذ بعده كلمة. و<code>tool</code> اسم أيضًا، وحده يسرد الأدوات.</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
 <span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
@@ -35,6 +35,9 @@
 <span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]
 <span class="k">bws history</span> [NAME] [--json] [--timing]
+<span class="k">bws tag</span> NAME TAG ... [--remove]
+<span class="k">bws note</span> NAME TEXT
+<span class="k">bws note</span> NAME --remove
 <span class="k">bws tool</span>
 <span class="k">bws tool fix</span>
 <span class="k">bws tool fix</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]

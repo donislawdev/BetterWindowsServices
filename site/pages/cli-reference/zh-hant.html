@@ -1,7 +1,7 @@
 <meta name="title" content="命令列參考 - bws 的所有選項和結束代碼">
 <meta name="description" content="bws 的所有命令、選項和結束代碼，從 list 和 show 到 recovery 和 account，以及每個選項在哪裡可用、每個代碼是什麼意思。">
 <meta name="nav" content="CLI 參考">
-<meta name="translated-from" content="f801ec07e131">
+<meta name="translated-from" content="1794f29eb8c5">
 
 <!--
   本頁的表格是產生的，而不是手寫的。選項來自剖析器自己的表 src/Bws.Cli/OptionSurface.cs，
@@ -20,7 +20,7 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>命令</h2>
-    <p>共十六個命令。<code>snapshot</code> 是名詞，後面要跟一個詞。<code>tool</code> 也是名詞，單獨使用時會列出各個工具。</p>
+    <p>共十八個命令。<code>snapshot</code> 是名詞，後面要跟一個詞。<code>tool</code> 也是名詞，單獨使用時會列出各個工具。</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
 <span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
@@ -35,6 +35,9 @@
 <span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]
 <span class="k">bws history</span> [NAME] [--json] [--timing]
+<span class="k">bws tag</span> NAME TAG ... [--remove]
+<span class="k">bws note</span> NAME TEXT
+<span class="k">bws note</span> NAME --remove
 <span class="k">bws tool</span>
 <span class="k">bws tool fix</span>
 <span class="k">bws tool fix</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
