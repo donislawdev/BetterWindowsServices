@@ -77,7 +77,7 @@
     <h2>When to keep using what you have</h2>
     <ul class="points">
       <li><strong>You are on a machine you will touch once.</strong> Both are already there and nothing has to get past a policy.</li>
-      <li><strong>You need to change the account, the launch path, or recovery actions.</strong> <code>sc.exe</code> does all three. This tool shows the account and the launch path and changes neither, and reads recovery actions only to warn before it ends a process.</li>
+      <li><strong>You need to change the launch path.</strong> <code>sc config</code> does it. This tool shows the launch path and does not change it. The account and the recovery actions it does change, each through a plan you see first: <code>bws account</code> and <code>bws recovery</code>.</li>
       <li><strong>You need to create or delete a service.</strong> <code>sc create</code> and <code>sc delete</code>. Not here, on purpose.</li>
       <li><strong>You are already deep in a PowerShell pipeline.</strong> <code>bws list --json</code> comes back as objects through <code>ConvertFrom-Json</code>, so it joins the pipeline rather than replacing it.</li>
     </ul>

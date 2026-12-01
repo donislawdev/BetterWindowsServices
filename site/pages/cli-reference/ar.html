@@ -1,7 +1,7 @@
 <meta name="title" content="مرجع سطر الأوامر - كل خيار ورمز خروج في bws">
-<meta name="description" content="كل أمر وخيار ورمز خروج في bws: list وshow وstop وstart وrestart وkill وstart-type وsnapshot وhistory وtool، مع بيان مكان عمل كل خيار.">
+<meta name="description" content="كل أمر وخيار ورمز خروج في bws، من list وshow إلى recovery وaccount، مع بيان مكان عمل كل خيار ومعنى كل رمز.">
 <meta name="nav" content="مرجع CLI">
-<meta name="translated-from" content="886d17a48761">
+<meta name="translated-from" content="835a36829b20">
 
 <!--
   جداول هذه الصفحة تُبنى ولا تُكتب. فالخيارات تأتي من جدول المحلل نفسه في src/Bws.Cli/OptionSurface.cs
@@ -20,12 +20,15 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>الأوامر</h2>
-    <p>أحد عشر أمرًا. <code>snapshot</code> اسم ويأخذ بعده كلمة. و<code>tool</code> اسم أيضًا، وحده يسرد الأدوات.</p>
+    <p>خمسة عشر أمرًا. <code>snapshot</code> اسم ويأخذ بعده كلمة. و<code>tool</code> اسم أيضًا، وحده يسرد الأدوات.</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
 <span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
+<span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]
+<span class="k">bws recovery</span> NAME [ACTION ...] [--reset PERIOD] [--program TEXT] [--message TEXT] [--on-error-stops yes|no] [--dry-run] [--json] [--timing]
+<span class="k">bws account</span> NAME ACCOUNT [--password-stdin] [--restart [--dependents]] [--remove-logon-right ACCOUNT] [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws snapshot create</span> [FILE] [--note TEXT] [--follow-network] [--force] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]
@@ -55,6 +58,10 @@ There is no command lst. Did you mean list?</code></pre>
         <p>كل منها يبني خطة وينفّذها. و<code>--dry-run</code> يطبع الخطة ولا يغيّر شيئًا، و<code>--dependents</code> يضع فيها الخدمات التي ستتعطل خطوات قائمة بذاتها، و<code>--timeout</code> يحدد كم تستطيع خطوة أن تمضي دون تقدم. وتُرفض برامج التشغيل ولا تُجرَّب، لأن إيقاف برنامج تشغيل في النواة كثيرًا ما لا يمكن التراجع عنه دون إعادة تشغيل.</p>
       </div>
       <div>
+        <h3><code>pause</code> و<code>resume</code></h3>
+        <p>يطلب <code>pause</code> من عنصر قيد التشغيل أن يتوقف مؤقتًا، ويطلب <code>resume</code> من عنصر متوقف مؤقتًا أن يتابع، وهما الإيقاف المؤقت والاستئناف في <code>services.msc</code>. ليست كل خدمة تقبل الإيقاف المؤقت، ومع الخدمة التي لا تقبله ترفض الأداة قبل أن ترسل أي شيء. والخدمة المتوقفة مؤقتًا تحتفظ بعمليتها، وما يعتمد عليها يبقى قيد التشغيل، وتسمّي الخطة تلك الخدمات. ولا يبدأ <code>resume</code> خدمة متوقفة.</p>
+      </div>
+      <div>
         <h3><code>kill</code>: لخدمة لا تتوقف</h3>
         <p>يطلب من الخدمة أن تتوقف وينهي العملية الواقفة خلفها <em>فقط إذا لم ينجح ذلك</em>، فالعنصر الذي يتوقف من تلقاء نفسه لا يُنهى أبدًا. وإنهاء عملية يأخذ معه كل خدمة أخرى تعيش فيها، سواء توقفت قبل ذلك أم لا، وتسمّيها المعاينة وتسمّي العملية برقمها. و<code>--force</code> يتخطى الخطوة المهذبة وحينها تعرض المعاينة خطوة واحدة بدل اثنتين. و<code>--restart</code> يعيد كل شيء بعد ذلك.</p>
         <p class="note"><strong>يكتب Windows هذه الفكرة بشكل مختلف.</strong> الخيار <code>--force</code> في <code>Stop-Service</code> يعني «حتى لو كان شيء يعتمد عليها»، وهذا ما يفعله <code>--dependents</code> هنا. ولهذا فهو أمر قائم بذاته وليس خيارًا في <code>stop</code>.</p>
@@ -62,6 +69,17 @@ There is no command lst. Did you mean list?</code></pre>
       <div>
         <h3><code>start-type</code>: إعداد وليس حركة</h3>
         <p>يحدد ما سيفعله المدير بعنصر عند الإقلاع التالي، ومن دون <code>--stop</code> لا يحرّك شيئًا: العنصر الذي يعمل يظل يعمل، والذي توقف يبقى متوقفًا، وتقول الخطة ذلك. و<code>disabled</code> هو الذي يستحق التوقف عنده، لأنه يمنع المدير من بدء العنصر أصلًا، بما في ذلك عند الطلب لصالح شيء آخر يحتاج إليه. و<code>delayed</code> تلقائي يبدأ بعد العناصر التلقائية الأخرى بقليل، وهو الكلمة التي يسأل عنها <code>start:delayed</code> في الاستعلام، ويرفضه Windows لعنصر في مجموعة ترتيب تحميل، وهذا تقوله الخطة قبل أن يحدث أي شيء. وكل من الأربعة يكتب هل يبدأ العنصر متأخرًا، كما يفعل <code>sc.exe</code>. و<code>--stop</code>، بجانب <code>disabled</code> وحده، يوقف العنصر في الخطة نفسها بعد كتابة الإعداد.</p>
+      </div>
+      <div>
+        <h3><code>recovery</code>: ما يفعله Windows حين تفشل خدمة</h3>
+        <p>علامة تبويب الاسترداد في <code>services.msc</code>. الكلمات بعد الاسم هي الإجراءات، واحد لكل فشل: الكلمة الأولى للفشل الأول، والأخيرة لكل فشل بعده. يعيد <code>restart:DELAY</code> تشغيل الخدمة، ويشغّل <code>program:DELAY</code> البرنامج الذي يسمّيه <code>--program</code>، ويعيد <code>reboot:DELAY</code> تشغيل الحاسوب، ولا يفعل <code>nothing</code> شيئًا. والتأخير عدد صحيح مع <code>ms</code> أو <code>s</code> أو <code>m</code> أو <code>h</code> أو <code>d</code>، ويزيل <code>none</code> كل الإجراءات. ويحدد <code>--reset</code> بعد كم من الوقت دون فشل يبدأ العدّ من الأول من جديد. وما تتركه يبقى كما هو، والخطة تقرأ العنصر أولًا، لتستطيع أن تقول ماذا تغيّر وكيف يُعاد.</p>
+        <p class="note"><strong>لا يسجّل Windows أي حدث حين يتغير الاسترداد.</strong> لا يستطيع <code>bws history</code> أن يقول من غيّره، لذا فاللقطة المأخوذة قبل ذلك هي السجل الوحيد لما كان عليه.</p>
+      </div>
+      <div>
+        <h3><code>account</code>: الحساب الذي تعمل به خدمة</h3>
+        <p>علامة تبويب تسجيل الدخول في <code>services.msc</code>. قيمة <code>ACCOUNT</code> هي <code>LocalSystem</code> أو <code>LocalService</code> أو <code>NetworkService</code>، أو <code>NT SERVICE\NAME</code> للحساب الظاهري الخاص بالعنصر، أو <code>.\NAME</code> لحساب على هذا الحاسوب، أو <code>DOMAIN\NAME</code> لحساب في مجال. ومع حساب له كلمة مرور تُطبع الخطة أولًا، ثم تُطلب كلمة المرور دون إظهارها، أو تُقرأ من الإدخال القياسي مع <code>--password-stdin</code>، فلا تظهر أبدًا في سطر الأوامر. وتُجرَّب مرة واحدة قبل كتابة أي شيء: الخاطئة لا تغيّر شيئًا، وتُحسب ضمن قفل الحساب ككل كلمة مرور خاطئة.</p>
+        <p>الحساب الذي يحتاج حق تسجيل الدخول كخدمة يُمنح هذا الحق. والعنصر قيد التشغيل يبقى على حسابه القديم حتى يُعاد تشغيله: يعيد <code>--restart</code> تشغيله في الخطة نفسها، و<code>--dependents</code> بجانبه يأخذ معه ما يعتمد عليه. وطريق العودة يسمّي الحساب الذي كان العنصر يعمل به، وإن كان هذا التشغيل قد منح الحق، يسمّي أيضًا <code>--remove-logon-right</code> الذي يسحب الحق من جديد حين لا تبقى خدمة مضبوطة على العمل بذلك الحساب.</p>
+        <p class="note"><strong>حساب المجال يُبحث عنه على وحدة تحكم بالمجال تابعة لذلك المجال.</strong> المجال وحده يعرف حساباته وكلمات مرورها، لذا يسأله هذا الأمر، وهو خادمك أنت، من أجل التغيير الذي طلبته.</p>
       </div>
       <div>
         <h3><code>snapshot create</code> و<code>snapshot diff</code></h3>
@@ -104,6 +122,12 @@ There is no command lst. Did you mean list?</code></pre>
 <pre><code><span class="k">bws kill Spooler --dry-run</span>          <span class="c">العملية، وكل خدمة تعيش فيها</span>
 <span class="k">bws kill Spooler --restart</span>          <span class="c">أنهِ العملية فقط إذا فشل الإيقاف، ثم أعد كل شيء</span>
 <span class="k">bws kill Spooler --force --dry-run</span>  <span class="c">خطوة واحدة بدل اثنتين: تُنهى العملية فورًا</span></code></pre>
+    <h3>الإيقاف المؤقت والاسترداد والحساب</h3>
+<pre><code><span class="k">bws pause Winmgmt --dry-run</span>                           <span class="c">هل يقبل الإيقاف المؤقت، وما الذي يبقى قيد التشغيل</span>
+<span class="k">bws recovery Spooler restart:1m restart:5m --dry-run</span>  <span class="c">إعادة تشغيل بعد دقيقة من الفشل الأول، وبعد خمس دقائق من كل فشل لاحق</span>
+<span class="k">bws recovery Spooler none --dry-run</span>                   <span class="c">ما الذي ستغيّره إزالة كل الإجراءات</span>
+<span class="k">bws account Spooler LocalService --restart --dry-run</span>  <span class="c">حساب جديد، مع إعادة تشغيل في الخطة نفسها ليعمل به فورًا</span>
+<span class="k">bws account Spooler "NT SERVICE\Spooler" --dry-run</span>    <span class="c">حسابه الظاهري الخاص، من التشغيل التالي</span></code></pre>
     <h3>اللقطات والانحراف</h3>
 <pre><code><span class="k">bws snapshot create before.json --note "before the patch"</span>  <span class="c">جمّد الجهاز، مع ملاحظة تُحفظ بداخله</span>
 <span class="k">bws snapshot diff before.json after.json</span>                   <span class="c">ملفان: يومان، أو جهازان</span>

@@ -1,7 +1,7 @@
 <meta name="title" content="Perguntas sobre o Better Windows Services e seus limites honestos">
 <meta name="description" content="Precisa de internet? De direitos de administrador? Vai quebrar o meu servidor? O que ele faz, e o que se recusa a fazer por projeto.">
 <meta name="nav" content="Perguntas">
-<meta name="translated-from" content="0d15601bd2f2">
+<meta name="translated-from" content="051397fcfb24">
 
 <section class="band page-title">
   <div class="wrap">
@@ -20,7 +20,7 @@
       </div>
       <div>
         <h3>Precisa de internet?</h3>
-        <p>Nunca. Sem telemetria, sem verificação de atualização, sem relatório de falhas, sem conta, sem cliente de nada. A única vez em que pode tocar uma rede é quando você passa <code>--follow-network</code>: aí ele pode olhar um caminho de lançamento no compartilhamento de outra máquina e deixar o Windows buscar um certificado que esta máquina ainda não tem - desativado por padrão, e a ajuda diz por quê. Os botões <em>GitHub</em> e <em>Donate</em> da janela e a página do menu <em>Help</em> entregam cada um um endereço fixo ao seu navegador quando você os pressiona, e é o seu navegador que se conecta.</p>
+        <p>Nunca. Sem telemetria, sem verificação de atualização, sem relatório de falhas, sem conta, sem cliente de nada. Ele toca uma rede em dois casos, ambos iniciados por você. Um é quando você passa <code>--follow-network</code>: aí ele pode olhar um caminho de lançamento no compartilhamento de outra máquina e deixar o Windows buscar um certificado que esta máquina ainda não tem - desativado por padrão, e a ajuda diz por quê. O outro é configurar um serviço para rodar com uma conta de um domínio, na janela ou com <code>bws account</code>: aí o controlador desse domínio é consultado sobre a conta e a senha dela, porque só o domínio as conhece - o seu próprio servidor, para uma mudança que você pediu. Os botões <em>GitHub</em> e <em>Donate</em> da janela e a página do menu <em>Help</em> entregam cada um um endereço fixo ao seu navegador quando você os pressiona, e é o seu navegador que se conecta.</p>
       </div>
       <div>
         <h3>Precisa de direitos de administrador?</h3>

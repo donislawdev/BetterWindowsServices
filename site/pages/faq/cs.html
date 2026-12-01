@@ -1,7 +1,7 @@
 <meta name="title" content="Otázky k Better Windows Services a jeho čestné hranice">
 <meta name="description" content="Potřebuje internet? Práva správce? Rozbije mi server? Co dělá a co z návrhu odmítá dělat.">
 <meta name="nav" content="Časté dotazy">
-<meta name="translated-from" content="0d15601bd2f2">
+<meta name="translated-from" content="051397fcfb24">
 
 <section class="band page-title">
   <div class="wrap">
@@ -20,7 +20,7 @@
       </div>
       <div>
         <h3>Potřebuje internet?</h3>
-        <p>Nikdy. Žádná telemetrie, žádná kontrola aktualizací, žádné hlášení pádů, žádný účet, žádný klient čehokoli. Jediný okamžik, kdy se vůbec může dotknout sítě, je když zadáte <code>--follow-network</code>: pak se smí podívat na cestu ke spuštění na sdílené složce jiného stroje a nechat Windows stáhnout certifikát, který tento stroj ještě nemá - ve výchozím stavu vypnuto a nápověda říká proč. Tlačítka <em>GitHub</em> a <em>Donate</em> v okně a stránka v nabídce <em>Help</em> předají vašemu prohlížeči vždy jednu pevnou adresu, když na ně kliknete, a připojuje se váš prohlížeč.</p>
+        <p>Nikdy. Žádná telemetrie, žádná kontrola aktualizací, žádné hlášení pádů, žádný účet, žádný klient čehokoli. Sítě se dotkne ve dvou případech a oba spouštíte vy. První je, když zadáte <code>--follow-network</code>: pak se smí podívat na cestu ke spuštění na sdílené složce jiného stroje a nechat Windows stáhnout certifikát, který tento stroj ještě nemá - ve výchozím stavu vypnuto a nápověda říká proč. Druhý je nastavení služby na účet domény, v okně nebo přes <code>bws account</code>: pak se zeptá řadiče té domény na účet a jeho heslo, protože je zná jen doména - váš vlastní server, kvůli změně, o kterou jste požádali. Tlačítka <em>GitHub</em> a <em>Donate</em> v okně a stránka v nabídce <em>Help</em> předají vašemu prohlížeči vždy jednu pevnou adresu, když na ně kliknete, a připojuje se váš prohlížeč.</p>
       </div>
       <div>
         <h3>Potřebuje práva správce?</h3>

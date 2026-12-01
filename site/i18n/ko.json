@@ -1,5 +1,5 @@
 {
-  "_translated_from": "d405698985f3",
+  "_translated_from": "a744db5c141d",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "본문으로 건너뛰기",
@@ -41,9 +41,9 @@
   "switch.required-by": "하나를 중지하면 망가지는 항목을 읽습니다. 모두가 선언한 내용에서 추론하지 않고 Windows에 직접 물어봅니다. 항목마다 호출이 한 번씩 필요하므로 요청하지 않으면 꺼져 있습니다. <code>show</code>와 <code>snapshot create</code>는 매번 이를 읽습니다.",
   "switch.follow-network": "도구가 이 컴퓨터 밖으로 나가는 것을 허용합니다. 다른 사람의 공유에 있는 시작 경로와, 이 컴퓨터에 아직 없는 인증서입니다. 안전을 위해 기본값은 꺼짐입니다. 도달할 수 없는 공유 하나가 21초를 쓰고 실행한 사람으로 인증하며, 인증서를 가져오는 것은 일반적인 목록 한가운데에서 제3자에 연결하는 일이기 때문입니다. 이것이 없으면 서명은 여기에 있는 것을 기준으로 확인되고, 살펴보지 않아서 생겼을 수 있는 결과는 판정이 아니라 읽지 못한 것으로 보고됩니다.",
   "switch.force": "<code>kill</code>에서는 정중하게 묻지 않고 프로세스를 바로 종료하며, 그러면 미리 보기가 두 단계 대신 한 단계를 보여 줍니다. <code>snapshot create</code>에서는 이미 있는 스냅샷을 바꿉니다. 스냅샷이 아닌 파일은 절대 바꾸지 않습니다.",
-  "switch.restart": "<code>kill</code>에서는 프로세스가 사라진 뒤, 그 프로세스를 공유하던 모든 것과 함께 항목을 되돌려 놓습니다.",
+  "switch.restart": "<code>kill</code>에서는 프로세스가 사라진 뒤, 그 프로세스를 공유하던 모든 것과 함께 항목을 되돌려 놓습니다. <code>account</code>에서는 실행 중인 항목을 같은 계획 안에서 다시 시작해 바로 새 계정으로 실행되게 합니다. 옆에 붙인 <code>--dependents</code>는 그 항목에 의존하는 것도 함께 다룹니다.",
   "switch.stop": "<code>start-type</code>에서, 그리고 <code>disabled</code> 옆에서만, 설정을 쓴 뒤 같은 계획 안에서 항목을 중지합니다. 시작 유형은 다음 부팅을 바꿀 뿐 지금은 아무것도 바꾸지 않으므로, 이것이 없으면 disabled로 설정된 실행 중인 항목은 계속 실행됩니다.",
-  "switch.reset": "실패 없이 얼마나 지나면 Windows가 첫 번째 실패부터 다시 세는지 - s, m, h, d를 붙인 정수, 0, 또는 컴퓨터가 다시 시작될 때까지 기다리는 <code>never</code>. 지정하지 않으면 항목은 지금의 기간을 유지합니다.",
+  "switch.reset": "실패 없이 얼마나 지나면 Windows가 첫 번째 실패부터 다시 세는지 정합니다. 값은 s, m, h, d를 붙인 정수, 0, 또는 컴퓨터가 다시 시작될 때까지 기다리는 <code>never</code>입니다. 지정하지 않으면 항목은 지금의 기간을 유지합니다.",
   "switch.program": "<code>program:DELAY</code> 작업이 실행하는 프로그램으로, 따옴표와 <code>%1%</code>를 포함해 입력한 그대로 사용됩니다. <code>%1%</code>는 실패 횟수를 뜻합니다. 서비스가 실행되는 계정으로 실행됩니다. 빈 값을 주면 제거됩니다.",
   "switch.message": "<code>reboot:DELAY</code> 작업이 컴퓨터를 다시 시작하기 전에 로그인한 사용자에게 보내는 메시지. 빈 값을 주면 제거됩니다.",
   "switch.on-error-stops": "<code>yes</code>로 하면 충돌한 서비스뿐 아니라 오류로 중지된 서비스에도 작업이 응답합니다. <code>no</code>는 충돌에만 응답합니다.",

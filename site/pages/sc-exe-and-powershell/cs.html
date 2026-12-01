@@ -1,7 +1,7 @@
 <meta name="title" content="sc.exe a Get-Service ve srovnání s nástrojem pro audit">
 <meta name="description" content="sc.exe umí všechno a nic vám neřekne. Get-Service jde skriptovat a je povrchní. Kde je co pořád nejlepší a kde to dotazovací jazyk a plán zvládne lépe.">
 <meta name="nav" content="sc.exe a PowerShell">
-<meta name="translated-from" content="e4344969b3c3">
+<meta name="translated-from" content="2aa8df9d4fb6">
 
 <section class="band page-title">
   <div class="wrap">
@@ -78,7 +78,7 @@
     <h2>Kdy používat dál to, co máte</h2>
     <ul class="points">
       <li><strong>Jste na stroji, kterého se dotknete jednou.</strong> Obojí tam už je a nic se nemusí protlačovat přes politiku.</li>
-      <li><strong>Potřebujete změnit účet, cestu ke spuštění nebo akce obnovení.</strong> <code>sc.exe</code> zvládne všechny tři. Tento nástroj účet a cestu ke spuštění ukazuje a ani jedno nemění a akce obnovení čte jen proto, aby varoval, než ukončí proces.</li>
+      <li><strong>Potřebujete změnit cestu ke spuštění.</strong> To udělá <code>sc config</code>. Tento nástroj cestu ke spuštění ukazuje a nemění ji. Účet a akce obnovení mění, každé přes plán, který vidíte jako první: <code>bws account</code> a <code>bws recovery</code>.</li>
       <li><strong>Potřebujete službu vytvořit nebo smazat.</strong> <code>sc create</code> a <code>sc delete</code>. Zde ne, záměrně.</li>
       <li><strong>Už jste hluboko v pipeline PowerShellu.</strong> <code>bws list --json</code> se vrací jako objekty přes <code>ConvertFrom-Json</code>, takže se do pipeline zapojí, místo aby ji nahradil.</li>
     </ul>

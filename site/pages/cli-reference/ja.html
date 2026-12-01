@@ -1,7 +1,7 @@
 <meta name="title" content="コマンドライン リファレンス - bws のすべてのオプションと終了コード">
-<meta name="description" content="bws のすべてのコマンド、オプション、終了コード。list、show、stop、start、restart、kill、start-type、snapshot、history、tool と、各フラグが使える場所。">
+<meta name="description" content="bws のすべてのコマンド、オプション、終了コード。list と show から recovery と account まで、各オプションが使える場所と各コードの意味。">
 <meta name="nav" content="CLI リファレンス">
-<meta name="translated-from" content="886d17a48761">
+<meta name="translated-from" content="835a36829b20">
 
 <!--
   このページの表は、書かれたものではなく生成されたものです。オプションはパーサー自身の表である
@@ -22,12 +22,15 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>コマンド</h2>
-    <p>11 個のコマンドがあります。<code>snapshot</code> は名詞で、後ろに語が続きます。<code>tool</code> も名詞で、単独で実行するとツールの一覧を表示します。</p>
+    <p>15 個のコマンドがあります。<code>snapshot</code> は名詞で、後ろに語が続きます。<code>tool</code> も名詞で、単独で実行するとツールの一覧を表示します。</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
 <span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
+<span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]
+<span class="k">bws recovery</span> NAME [ACTION ...] [--reset PERIOD] [--program TEXT] [--message TEXT] [--on-error-stops yes|no] [--dry-run] [--json] [--timing]
+<span class="k">bws account</span> NAME ACCOUNT [--password-stdin] [--restart [--dependents]] [--remove-logon-right ACCOUNT] [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws snapshot create</span> [FILE] [--note TEXT] [--follow-network] [--force] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]
@@ -57,6 +60,10 @@ There is no command lst. Did you mean list?</code></pre>
         <p>それぞれ、プランを作成して実行します。<code>--dry-run</code> はプランを表示するだけで何も変更しません。<code>--dependents</code> は、壊れるサービスを独立したステップとしてプランに含めます。<code>--timeout</code> は、1 つのステップが進捗なしで続けられる時間を指定します。ドライバーは、試行されずに拒否されます。カーネルドライバーの停止は、再起動なしには元に戻せないことが多いためです。</p>
       </div>
       <div>
+        <h3><code>pause</code> と <code>resume</code></h3>
+        <p><code>pause</code> は実行中のエントリに一時停止を求め、<code>resume</code> は一時停止中のエントリに再開を求めます。<code>services.msc</code> の一時停止と再開にあたります。すべてのサービスが一時停止を受け付けるわけではなく、受け付けないサービスについては、何かを送る前にツールが拒否します。一時停止したサービスはプロセスを保ち、それに依存するものは動き続けます。プランはそれらのサービスの名前を示します。<code>resume</code> は、停止しているサービスを開始しません。</p>
+      </div>
+      <div>
         <h3><code>kill</code>：止まらないサービスのために</h3>
         <p>サービスに停止を要求し、<em>それがうまくいかない場合にのみ</em>その背後のプロセスを終了します。そのため、自力で停止するエントリが強制終了されることはありません。プロセスを終了すると、そのプロセスに存在するほかのすべてのサービスも、先に停止していたかどうかにかかわらず巻き込まれます。プレビューはそれらの名前を示し、プロセスを番号で示します。<code>--force</code> は丁寧なステップを省略し、プレビューには 2 つではなく 1 つのステップが表示されます。<code>--restart</code> は、あとですべてを元に戻します。</p>
         <p class="note"><strong>Windows は、この考え方を異なる形で表します。</strong><code>Stop-Service</code> の <code>--force</code> は「何かが依存していても」を意味し、ここでは <code>--dependents</code> がそれにあたります。これが、<code>stop</code> のオプションではなく独立したコマンドになっている理由です。</p>
@@ -64,6 +71,17 @@ There is no command lst. Did you mean list?</code></pre>
       <div>
         <h3><code>start-type</code>：動かすのではなく、設定</h3>
         <p>次回の起動時にマネージャーがエントリをどう扱うかを設定します。<code>--stop</code> がなければ何も動かしません。実行中のエントリは実行されたまま、停止中のものは停止したままで、プランもそう伝えます。<code>disabled</code> は立ち止まって考える価値があります。ほかの何かが必要としたときのオンデマンド開始を含めて、マネージャーがエントリを開始すること自体を止めるからです。<code>delayed</code> は自動で、ほかの自動のエントリより少しあとに開始されます。クエリで <code>start:delayed</code> が尋ねる語がこれです。Windows はロード順グループに属するエントリに対してこれを拒否し、プランは何かが起きる前にそのことを伝えます。4 つのいずれも、<code>sc.exe</code> と同様に、エントリが遅れて開始されるかどうかを書き込みます。<code>--stop</code> は <code>disabled</code> と組み合わせたときのみ使え、設定を書き込んだあと、同じプランの中でエントリを停止します。</p>
+      </div>
+      <div>
+        <h3><code>recovery</code>：サービスが失敗したときに Windows が行うこと</h3>
+        <p><code>services.msc</code> の回復タブにあたります。名前のあとの語がアクションで、失敗 1 回につき 1 つです。最初の語は最初の失敗に、最後の語はそれ以降のすべての失敗に使われます。<code>restart:DELAY</code> はサービスを再起動し、<code>program:DELAY</code> は <code>--program</code> で指定したプログラムを実行し、<code>reboot:DELAY</code> はコンピューターを再起動し、<code>nothing</code> は何もしません。遅延は <code>ms</code>、<code>s</code>、<code>m</code>、<code>h</code>、<code>d</code> のいずれかを付けた整数で、<code>none</code> はすべてのアクションを削除します。<code>--reset</code> は、失敗のない状態がどれだけ続いたら最初の失敗から数え直すかを指定します。指定しなかったものはそのまま残ります。プランは先にエントリを読み取るので、何を変更するか、どう元に戻すかを示せます。</p>
+        <p class="note"><strong>回復の設定が変わっても、Windows はイベントを記録しません。</strong><code>bws history</code> では誰が変更したかわからないため、変更前に取ったスナップショットが、元の状態を示す唯一の記録になります。</p>
+      </div>
+      <div>
+        <h3><code>account</code>：サービスを実行するアカウント</h3>
+        <p><code>services.msc</code> のログオンタブにあたります。<code>ACCOUNT</code> は <code>LocalSystem</code>、<code>LocalService</code>、<code>NetworkService</code>、エントリ専用の仮想アカウントなら <code>NT SERVICE\NAME</code>、このコンピューターのアカウントなら <code>.\NAME</code>、ドメインのアカウントなら <code>DOMAIN\NAME</code> です。パスワードのあるアカウントでは、まずプランが表示され、そのあとパスワードを表示せずに尋ねます。<code>--password-stdin</code> を付けると標準入力から読み取るので、パスワードがコマンドラインに出ることはありません。パスワードは何かを書き込む前に 1 回だけ試されます。間違っていれば何も変更されず、ほかの誤ったパスワードと同じく、アカウントのロックアウトの回数に数えられます。</p>
+        <p>サービスとしてログオンする権利が必要なアカウントには、その権利が与えられます。実行中のエントリは、再起動するまで古いアカウントのまま動きます。<code>--restart</code> は同じプランの中で再起動し、横に付けた <code>--dependents</code> はそれに依存するものも一緒に扱います。元に戻す手順には、エントリが使っていたアカウントが示され、この実行で権利を与えた場合は <code>--remove-logon-right</code> も示されます。これは、そのアカウントで動くよう設定されたサービスがなくなった時点で、権利を再び取り消します。</p>
+        <p class="note"><strong>ドメインのアカウントは、そのドメインのドメイン コントローラーで調べられます。</strong>アカウントとパスワードを知っているのはドメインだけなので、このコマンドはそこに問い合わせます。問い合わせ先はあなた自身のサーバーで、あなたが求めた変更のためです。</p>
       </div>
       <div>
         <h3><code>snapshot create</code> と <code>snapshot diff</code></h3>
@@ -106,6 +124,12 @@ There is no command lst. Did you mean list?</code></pre>
 <pre><code><span class="k">bws kill Spooler --dry-run</span>          <span class="c">プロセスと、そこで動いているすべてのサービス</span>
 <span class="k">bws kill Spooler --restart</span>          <span class="c">停止に失敗した場合のみプロセスを終了し、そのあとすべてを元に戻す</span>
 <span class="k">bws kill Spooler --force --dry-run</span>  <span class="c">2 ステップではなく 1 ステップ。プロセスはすぐに終了される</span></code></pre>
+    <h3>一時停止、回復、アカウント</h3>
+<pre><code><span class="k">bws pause Winmgmt --dry-run</span>                           <span class="c">一時停止を受け付けるか、何が動き続けるか</span>
+<span class="k">bws recovery Spooler restart:1m restart:5m --dry-run</span>  <span class="c">最初の失敗から 1 分後、以降の失敗ごとに 5 分後に再起動</span>
+<span class="k">bws recovery Spooler none --dry-run</span>                   <span class="c">すべてのアクションを削除すると何が変わるか</span>
+<span class="k">bws account Spooler LocalService --restart --dry-run</span>  <span class="c">新しいアカウントに変え、同じプランで再起動してすぐにそのアカウントで動かす</span>
+<span class="k">bws account Spooler "NT SERVICE\Spooler" --dry-run</span>    <span class="c">そのサービス専用の仮想アカウント、次回の開始から</span></code></pre>
     <h3>スナップショットとドリフト</h3>
 <pre><code><span class="k">bws snapshot create before.json --note "before the patch"</span>  <span class="c">メモを中に入れて、マシンを固定する</span>
 <span class="k">bws snapshot diff before.json after.json</span>                   <span class="c">2 つのファイル。2 日間、または 2 台のマシン</span>

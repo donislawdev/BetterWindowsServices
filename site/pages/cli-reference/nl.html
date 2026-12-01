@@ -1,7 +1,7 @@
 <meta name="title" content="Naslag van de opdrachtregel - elke optie en afsluitcode van bws">
-<meta name="description" content="Elke opdracht, optie en afsluitcode van bws: list, show, stop, start, restart, kill, start-type, snapshot, history en tool, met waar elke vlag werkt.">
+<meta name="description" content="Elke opdracht, optie en afsluitcode van bws, van list en show tot recovery en account, met waar elke optie werkt en wat elke code betekent.">
 <meta name="nav" content="CLI-naslag">
-<meta name="translated-from" content="886d17a48761">
+<meta name="translated-from" content="835a36829b20">
 
 <!--
   De tabellen op deze pagina worden GEBOUWD, niet geschreven. De opties komen uit de eigen tabel van
@@ -22,12 +22,15 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>De opdrachten</h2>
-    <p>Elf opdrachten. <code>snapshot</code> is een zelfstandig naamwoord en neemt een woord erna. <code>tool</code> is ook een zelfstandig naamwoord, en op zichzelf toont het de tools.</p>
+    <p>Vijftien opdrachten. <code>snapshot</code> is een zelfstandig naamwoord en neemt een woord erna. <code>tool</code> is ook een zelfstandig naamwoord, en op zichzelf toont het de tools.</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
 <span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
+<span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]
+<span class="k">bws recovery</span> NAME [ACTION ...] [--reset PERIOD] [--program TEXT] [--message TEXT] [--on-error-stops yes|no] [--dry-run] [--json] [--timing]
+<span class="k">bws account</span> NAME ACCOUNT [--password-stdin] [--restart [--dependents]] [--remove-logon-right ACCOUNT] [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws snapshot create</span> [FILE] [--note TEXT] [--follow-network] [--force] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]
@@ -57,6 +60,10 @@ There is no command lst. Did you mean list?</code></pre>
         <p>Elk bouwt een plan en voert het uit. <code>--dry-run</code> drukt het plan af en wijzigt niets, <code>--dependents</code> zet de services die zouden kapotgaan als aparte stappen erin, en <code>--timeout</code> zegt hoe lang één stap zonder voortgang mag gaan. Stuurprogramma's worden geweigerd in plaats van geprobeerd, omdat het stoppen van een kernelstuurprogramma vaak niet ongedaan te maken is zonder herstart.</p>
       </div>
       <div>
+        <h3><code>pause</code> en <code>resume</code></h3>
+        <p><code>pause</code> vraagt een draaiend item te pauzeren, en <code>resume</code> vraagt een gepauzeerd item verder te gaan - het onderbreken en hervatten van <code>services.msc</code>. Niet elke service accepteert een pauze, en bij een service die dat niet doet weigert het hulpmiddel voordat er iets wordt verzonden. Een gepauzeerde service houdt haar proces, en wat ervan afhangt blijft draaien - het plan noemt die services. <code>resume</code> start geen service die gestopt is.</p>
+      </div>
+      <div>
         <h3><code>kill</code> - voor een service die niet wil stoppen</h3>
         <p>Het vraagt de service te stoppen en beëindigt het proces erachter <em>alleen als dat niet werkt</em>, dus een item dat uit zichzelf stopt wordt nooit beëindigd. Het beëindigen van een proces neemt elke andere service die in dat proces leeft mee, of ze nu eerst waren gestopt of niet, en de voorvertoning noemt ze en noemt het proces bij nummer. <code>--force</code> slaat de beleefde stap over en de voorvertoning toont dan één stap in plaats van twee. <code>--restart</code> brengt achteraf alles terug.</p>
         <p class="note"><strong>Windows spelt dit idee anders.</strong> <code>--force</code> bij <code>Stop-Service</code> betekent "ook als er iets van afhangt", wat <code>--dependents</code> hier doet. Daarom is dit een opdracht op zich en geen optie van <code>stop</code>.</p>
@@ -64,6 +71,17 @@ There is no command lst. Did you mean list?</code></pre>
       <div>
         <h3><code>start-type</code> - een instelling, geen beweging</h3>
         <p>Het zegt wat de beheerder bij de volgende opstart met een item doet, en zonder <code>--stop</code> verplaatst het niets: een item dat draait blijft draaien, een gestopt item blijft gestopt, en het plan zegt dat. <code>disabled</code> is degene om even bij stil te staan, omdat het voorkomt dat de beheerder het item überhaupt start, ook op verzoek voor iets anders dat het nodig heeft. <code>delayed</code> is automatisch, een beetje na de andere automatische items gestart - het woord waarnaar <code>start:delayed</code> in een query vraagt - en Windows weigert het voor een item in een laadvolgordegroep, wat het plan zegt voordat er iets gebeurt. Elk van de vier schrijft of het item laat start, zoals <code>sc.exe</code> doet. <code>--stop</code>, alleen naast <code>disabled</code>, stopt het item in hetzelfde plan zodra de instelling is geschreven.</p>
+      </div>
+      <div>
+        <h3><code>recovery</code> - wat Windows doet als een service faalt</h3>
+        <p>Het tabblad voor herstel in <code>services.msc</code>. De woorden na de naam zijn de acties, één per fout: het eerste woord voor de eerste fout, het laatste voor elke volgende fout. <code>restart:DELAY</code> start de service opnieuw, <code>program:DELAY</code> voert het programma uit dat <code>--program</code> noemt, <code>reboot:DELAY</code> start de computer opnieuw op, en <code>nothing</code> doet niets. Een vertraging is een geheel getal met <code>ms</code>, <code>s</code>, <code>m</code>, <code>h</code> of <code>d</code>, en <code>none</code> verwijdert alle acties. <code>--reset</code> zegt na hoe lang zonder fout de telling weer bij de eerste begint. Wat u weglaat, blijft zoals het is, en het plan leest het item eerst, zodat het kan zeggen wat het wijzigt en hoe u het terugzet.</p>
+        <p class="note"><strong>Windows legt geen gebeurtenis vast wanneer het herstel verandert.</strong> <code>bws history</code> kan niet zeggen wie het heeft gewijzigd, dus een momentopname die u vooraf maakte is de enige vastlegging van hoe het was.</p>
+      </div>
+      <div>
+        <h3><code>account</code> - het account waaronder een service draait</h3>
+        <p>Het tabblad voor aanmelden in <code>services.msc</code>. <code>ACCOUNT</code> is <code>LocalSystem</code>, <code>LocalService</code> of <code>NetworkService</code>, <code>NT SERVICE\NAME</code> voor het eigen virtuele account van het item, <code>.\NAME</code> voor een account van deze computer, of <code>DOMAIN\NAME</code> voor een account van een domein. Bij een account met een wachtwoord wordt eerst het plan afgedrukt, en daarna wordt om het wachtwoord gevraagd zonder het te tonen - of het wordt met <code>--password-stdin</code> van standaardinvoer gelezen, zodat het nooit op de opdrachtregel staat. Het wordt één keer geprobeerd voordat er iets wordt geschreven: een fout wachtwoord wijzigt niets en telt mee voor het vergrendelen van het account, zoals elk fout wachtwoord.</p>
+        <p>Een account dat het recht nodig heeft om zich als service aan te melden, krijgt dat recht. Een draaiend item houdt zijn oude account tot het opnieuw start: <code>--restart</code> start het opnieuw in hetzelfde plan, en <code>--dependents</code> ernaast neemt mee wat ervan afhangt. De weg terug noemt het account waaronder het item draaide en, als deze run het recht gaf, <code>--remove-logon-right</code>, dat het recht weer intrekt zodra geen service meer op dat account is ingesteld.</p>
+        <p class="note"><strong>Een account van een domein wordt opgezocht op een domeincontroller van dat domein.</strong> Alleen het domein kent zijn accounts en hun wachtwoorden, dus deze opdracht vraagt het daar - uw eigen server, voor de wijziging waar u om vroeg.</p>
       </div>
       <div>
         <h3><code>snapshot create</code> en <code>snapshot diff</code></h3>
@@ -106,6 +124,12 @@ There is no command lst. Did you mean list?</code></pre>
 <pre><code><span class="k">bws kill Spooler --dry-run</span>          <span class="c">het proces, en elke service die erin leeft</span>
 <span class="k">bws kill Spooler --restart</span>          <span class="c">beëindig het proces alleen als een stop mislukt, breng dan alles terug</span>
 <span class="k">bws kill Spooler --force --dry-run</span>  <span class="c">één stap in plaats van twee: het proces meteen beëindigd</span></code></pre>
+    <h3>Pauze, herstel en het account</h3>
+<pre><code><span class="k">bws pause Winmgmt --dry-run</span>                           <span class="c">of het een pauze accepteert, en wat blijft draaien</span>
+<span class="k">bws recovery Spooler restart:1m restart:5m --dry-run</span>  <span class="c">een herstart een minuut na de eerste fout, vijf minuten na elke volgende</span>
+<span class="k">bws recovery Spooler none --dry-run</span>                   <span class="c">wat het weghalen van alle acties zou wijzigen</span>
+<span class="k">bws account Spooler LocalService --restart --dry-run</span>  <span class="c">een nieuw account, opnieuw gestart in hetzelfde plan zodat het er meteen onder draait</span>
+<span class="k">bws account Spooler "NT SERVICE\Spooler" --dry-run</span>    <span class="c">zijn eigen virtuele account, vanaf de volgende start</span></code></pre>
     <h3>Momentopnamen en drift</h3>
 <pre><code><span class="k">bws snapshot create before.json --note "before the patch"</span>  <span class="c">leg de machine vast, met een notitie erin bewaard</span>
 <span class="k">bws snapshot diff before.json after.json</span>                   <span class="c">twee bestanden - twee dagen, of twee machines</span>

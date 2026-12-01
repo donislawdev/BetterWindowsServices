@@ -32,9 +32,9 @@ next administrator finds out it exists.
 
 - **Ask, instead of scroll** - `start:auto !status:running` is *what should be up and is not*. One
   language, in the search box and in `bws list --query`, with the fields offered as you type.
-- **Show the plan before anything happens** - every stop, start, restart, pause, resume, start type
-  and account change is previewed first, with the services a stop takes down along with it and the ones a pause
-  leaves running. The preview is what runs.
+- **Show the plan before anything happens** - every stop, start, restart, pause, resume, start type,
+  recovery and account change is previewed first, with the services a stop takes down along with it
+  and the ones a pause leaves running. The preview is what runs.
 - **Tell you what drifted, and who changed it** - `bws snapshot create` freezes the machine into a
   file, and `bws snapshot diff` says what changed since, configuration apart from what merely started
   or stopped. `bws history` says who changed a start type and who installed a service, out of the
@@ -466,9 +466,6 @@ A tool that quietly fails to cover something is worse than one that says what it
   by script from the commands the diff shows you.
 - **No creating, deleting or repointing a service.** The launch path is read and reported, and it
   is not edited.
-- **Recovery actions are shown, not changed.** What the *Recovery* tab of services.msc holds is in
-  `bws show`, in `--json`, in a snapshot and under *When it fails* in the window, and `recovery:`
-  finds it in a query. Nothing here edits it.
 
 **By design:**
 

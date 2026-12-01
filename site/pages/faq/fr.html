@@ -1,7 +1,7 @@
 <meta name="title" content="Questions sur Better Windows Services et ses limites honnêtes">
 <meta name="description" content="Faut-il Internet ? Des droits d'administrateur ? Va-t-il casser mon serveur ? Ce qu'il fait, et ce qu'il refuse de faire par conception.">
 <meta name="nav" content="FAQ">
-<meta name="translated-from" content="0d15601bd2f2">
+<meta name="translated-from" content="051397fcfb24">
 
 <section class="band page-title">
   <div class="wrap">
@@ -20,7 +20,7 @@
       </div>
       <div>
         <h3>A-t-il besoin d'Internet&nbsp;?</h3>
-        <p>Jamais. Pas de télémétrie, pas de vérification de mise à jour, pas de rapport de plantage, pas de compte, pas de client de quoi que ce soit. La seule fois où il peut toucher un réseau, c'est quand vous passez <code>--follow-network</code>&nbsp;: il peut alors regarder un chemin de lancement sur le partage d'une autre machine et laisser Windows récupérer un certificat que cette machine n'a pas déjà - désactivé par défaut, et l'aide dit pourquoi. Les boutons <em>GitHub</em> et <em>Donate</em> de la fenêtre et la page de son menu <em>Help</em> transmettent chacun une adresse fixe à votre navigateur quand vous les pressez, et c'est votre navigateur qui se connecte.</p>
+        <p>Jamais. Pas de télémétrie, pas de vérification de mise à jour, pas de rapport de plantage, pas de compte, pas de client de quoi que ce soit. Il touche un réseau dans deux cas, tous deux lancés par vous. Le premier, c'est quand vous passez <code>--follow-network</code>&nbsp;: il peut alors regarder un chemin de lancement sur le partage d'une autre machine et laisser Windows récupérer un certificat que cette machine n'a pas déjà - désactivé par défaut, et l'aide dit pourquoi. Le second, c'est régler un service pour qu'il s'exécute sous un compte d'un domaine, dans la fenêtre ou avec <code>bws account</code>&nbsp;: le contrôleur de ce domaine est alors interrogé sur le compte et son mot de passe, car seul le domaine les connaît - votre propre serveur, pour un changement que vous avez demandé. Les boutons <em>GitHub</em> et <em>Donate</em> de la fenêtre et la page de son menu <em>Help</em> transmettent chacun une adresse fixe à votre navigateur quand vous les pressez, et c'est votre navigateur qui se connecte.</p>
       </div>
       <div>
         <h3>A-t-il besoin de droits d'administrateur&nbsp;?</h3>

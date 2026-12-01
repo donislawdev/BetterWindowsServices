@@ -1,7 +1,7 @@
 <meta name="title" content="sc.exe și Get-Service, comparate cu un instrument făcut pentru audit">
 <meta name="description" content="sc.exe poate orice și nu spune nimic. Get-Service se automatizează, dar e superficial. Unde rămâne fiecare cel mai bun și unde fac mai bine interogarea și planul.">
 <meta name="nav" content="sc.exe și PowerShell">
-<meta name="translated-from" content="e4344969b3c3">
+<meta name="translated-from" content="2aa8df9d4fb6">
 
 <section class="band page-title">
   <div class="wrap">
@@ -78,7 +78,7 @@
     <h2>Când să continuați să folosiți ce aveți</h2>
     <ul class="points">
       <li><strong>Sunteți pe o mașină pe care o veți atinge o singură dată.</strong> Ambele sunt deja acolo și nimic nu trebuie trecut de o politică.</li>
-      <li><strong>Trebuie să schimbați contul, calea de lansare sau acțiunile de recuperare.</strong> <code>sc.exe</code> le face pe toate trei. Acest instrument arată contul și calea de lansare și nu schimbă niciuna, iar acțiunile de recuperare le citește doar ca să avertizeze înainte să încheie un proces.</li>
+      <li><strong>Trebuie să schimbați calea de lansare.</strong> O face <code>sc config</code>. Acest instrument arată calea de lansare și nu o schimbă. Contul și acțiunile de recuperare le schimbă, fiecare printr-un plan pe care îl vedeți întâi: <code>bws account</code> și <code>bws recovery</code>.</li>
       <li><strong>Trebuie să creați sau să ștergeți un serviciu.</strong> <code>sc create</code> și <code>sc delete</code>. Nu aici, intenționat.</li>
       <li><strong>Sunteți deja adânc într-un pipeline PowerShell.</strong> <code>bws list --json</code> se întoarce ca obiecte prin <code>ConvertFrom-Json</code>, deci se alătură pipeline-ului în loc să-l înlocuiască.</li>
     </ul>

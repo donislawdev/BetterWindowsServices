@@ -1,7 +1,7 @@
 <meta name="title" content="sc.exe і Get-Service в порівнянні з інструментом для аудиту">
 <meta name="description" content="sc.exe вміє все й нічого не каже. Get-Service придатний для скриптів і поверхневий. Де кожен ще кращий і де мова запитів та план справляються краще.">
 <meta name="nav" content="sc.exe і PowerShell">
-<meta name="translated-from" content="e4344969b3c3">
+<meta name="translated-from" content="2aa8df9d4fb6">
 
 <section class="band page-title">
   <div class="wrap">
@@ -78,7 +78,7 @@
     <h2>Коли продовжувати користуватися тим, що маєте</h2>
     <ul class="points">
       <li><strong>Ви на машині, якої торкнетеся один раз.</strong> Обидва вже там, і нічого не треба проводити крізь політику.</li>
-      <li><strong>Вам треба змінити обліковий запис, шлях запуску або дії відновлення.</strong> <code>sc.exe</code> робить усі три. Цей інструмент показує обліковий запис і шлях запуску й не змінює жодного, а дії відновлення читає лише для того, щоб попередити перед завершенням процесу.</li>
+      <li><strong>Вам треба змінити шлях запуску.</strong> Це робить <code>sc config</code>. Цей інструмент показує шлях запуску й не змінює його. Обліковий запис і дії відновлення він змінює, кожне через план, який ви бачите першим: <code>bws account</code> і <code>bws recovery</code>.</li>
       <li><strong>Вам треба створити або видалити службу.</strong> <code>sc create</code> і <code>sc delete</code>. Не тут, навмисно.</li>
       <li><strong>Ви вже глибоко в конвеєрі PowerShell.</strong> <code>bws list --json</code> повертається як об'єкти через <code>ConvertFrom-Json</code>, тож він приєднується до конвеєра, а не замінює його.</li>
     </ul>

@@ -1,7 +1,7 @@
 <meta name="title" content="sc.exe i Get-Service wobec narzędzia zbudowanego do audytu">
 <meta name="description" content="sc.exe potrafi wszystko i nie mówi nic. Get-Service jest skryptowalny i płytki. W czym każdy z nich jest nadal lepszy, a gdzie wygrywa język zapytań i plan.">
 <meta name="nav" content="sc.exe i PowerShell">
-<meta name="translated-from" content="e4344969b3c3">
+<meta name="translated-from" content="2aa8df9d4fb6">
 
 <section class="band page-title">
   <div class="wrap">
@@ -78,7 +78,7 @@
     <h2>Kiedy zostać przy tym, co masz</h2>
     <ul class="points">
       <li><strong>Jesteś na maszynie, której dotkniesz raz.</strong> Oba są już tam i nic nie musi przechodzić przez politykę.</li>
-      <li><strong>Musisz zmienić konto, ścieżkę uruchomienia albo akcje odzyskiwania.</strong> <code>sc.exe</code> robi wszystkie trzy. Ten program pokazuje konto i ścieżkę uruchomienia, a nie zmienia żadnego z nich, a akcje odzyskiwania czyta tylko po to, żeby ostrzec, zanim zakończy proces.</li>
+      <li><strong>Musisz zmienić ścieżkę uruchomienia.</strong> Robi to <code>sc config</code>. Ten program pokazuje ścieżkę uruchomienia i jej nie zmienia. Konto i akcje odzyskiwania zmienia, każde przez plan, który widzisz najpierw: <code>bws account</code> i <code>bws recovery</code>.</li>
       <li><strong>Musisz utworzyć albo usunąć usługę.</strong> <code>sc create</code> i <code>sc delete</code>. Tutaj tego nie ma, świadomie.</li>
       <li><strong>Jesteś już w środku potoku PowerShella.</strong> <code>bws list --json</code> wraca jako obiekty przez <code>ConvertFrom-Json</code>, więc dołącza do potoku, zamiast go zastępować.</li>
     </ul>

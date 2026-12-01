@@ -1,5 +1,5 @@
 {
-  "_translated_from": "d405698985f3",
+  "_translated_from": "a744db5c141d",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Lompat ke konten",
@@ -41,7 +41,7 @@
   "switch.required-by": "Membaca entri mana yang rusak jika satu dihentikan, ditanyakan langsung ke Windows dan bukan disimpulkan dari apa yang dinyatakan semuanya. Satu panggilan per entri, jadi nonaktif kecuali diminta. <code>show</code> dan <code>snapshot create</code> membacanya setiap kali.",
   "switch.follow-network": "Membiarkan alat ini menjangkau di luar mesin ini sama sekali - jalur peluncuran yang berada di berbagi milik orang lain, dan sertifikat yang belum dimiliki mesin ini. Nonaktif secara bawaan demi keamanan: satu berbagi yang tidak terjangkau memakan dua puluh satu detik dan mengautentikasi sebagai siapa pun yang menjalankannya, dan mengambil sertifikat adalah koneksi ke pihak ketiga di tengah daftar biasa. Tanpanya tanda tangan diperiksa terhadap apa yang ada di sini, dan hasil yang mungkin disebabkan oleh tidak melihat dilaporkan sebagai tidak terbaca, bukan sebagai putusan.",
   "switch.force": "Pada <code>kill</code>, mengakhiri proses seketika tanpa bertanya dengan sopan - pratinjau lalu menampilkan satu langkah, bukan dua. Pada <code>snapshot create</code>, mengganti snapshot yang sudah ada - berkas yang bukan snapshot tidak pernah diganti.",
-  "switch.restart": "Pada <code>kill</code>, mengembalikan entri setelah proses hilang, bersama semua yang berbagi proses itu.",
+  "switch.restart": "Pada <code>kill</code>, mengembalikan entri setelah proses hilang, bersama semua yang berbagi proses itu. Pada <code>account</code>, memulai ulang entri yang berjalan dalam rencana yang sama agar langsung berjalan dengan akun baru - <code>--dependents</code> di sebelahnya ikut membawa yang bergantung padanya.",
   "switch.stop": "Pada <code>start-type</code>, dan hanya bersama <code>disabled</code>, menghentikan entri dalam rencana yang sama setelah pengaturan ditulis. Tipe startup mengubah boot berikutnya dan tidak mengubah apa pun sekarang, jadi tanpanya entri yang sedang berjalan yang diatur ke disabled tetap berjalan.",
   "switch.reset": "Setelah berapa lama tanpa kegagalan Windows kembali menghitung dari kegagalan pertama - bilangan bulat dengan s, m, h, atau d, 0, atau <code>never</code>, yang menunggu komputer dimulai ulang. Tanpanya, entri mempertahankan periode yang dimilikinya.",
   "switch.program": "Program yang dijalankan oleh tindakan <code>program:DELAY</code>, persis seperti ditulis, termasuk tanda kutip dan <code>%1%</code> - <code>%1%</code> menandakan nomor kegagalan. Program berjalan dengan akun yang dipakai layanan. Nilai kosong menghapusnya.",

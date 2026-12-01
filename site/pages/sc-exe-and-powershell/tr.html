@@ -1,7 +1,7 @@
 <meta name="title" content="sc.exe ve Get-Service, denetim için yapılmış bir araçla kıyaslandı">
 <meta name="description" content="sc.exe her şeyi yapar, hiçbir şey söylemez. Get-Service betiklenebilir, yüzeysel. Hangisi nerede hâlâ en iyi, sorgu dili ve plan nerede daha iyi.">
 <meta name="nav" content="sc.exe ve PowerShell">
-<meta name="translated-from" content="e4344969b3c3">
+<meta name="translated-from" content="2aa8df9d4fb6">
 
 <section class="band page-title">
   <div class="wrap">
@@ -78,7 +78,7 @@
     <h2>Elinizdekini ne zaman kullanmaya devam etmeli</h2>
     <ul class="points">
       <li><strong>Bir kez dokunacağınız bir makinedesiniz.</strong> İkisi de zaten orada ve hiçbir şeyin bir ilkeden geçmesi gerekmiyor.</li>
-      <li><strong>Hesabı, başlatma yolunu ya da kurtarma eylemlerini değiştirmeniz gerekiyor.</strong> <code>sc.exe</code> üçünü de yapar. Bu araç hesabı ve başlatma yolunu gösterir ve ikisini de değiştirmez; kurtarma eylemlerini yalnızca bir süreci sonlandırmadan önce uyarmak için okur.</li>
+      <li><strong>Başlatma yolunu değiştirmeniz gerekiyor.</strong> Bunu <code>sc config</code> yapar. Bu araç başlatma yolunu gösterir ve değiştirmez. Hesabı ve kurtarma eylemlerini ise değiştirir, her birini önce gördüğünüz bir planla: <code>bws account</code> ve <code>bws recovery</code>.</li>
       <li><strong>Bir hizmet oluşturmanız ya da silmeniz gerekiyor.</strong> <code>sc create</code> ve <code>sc delete</code>. Burada değil, bilerek.</li>
       <li><strong>Zaten bir PowerShell ardışık düzeninin derinindesiniz.</strong> <code>bws list --json</code>, <code>ConvertFrom-Json</code> aracılığıyla nesne olarak geri gelir; yani ardışık düzenin yerini almak yerine ona katılır.</li>
     </ul>

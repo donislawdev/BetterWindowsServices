@@ -1,7 +1,7 @@
 <meta name="title" content="面向 Windows 管理员的 services.msc 替代方案">
 <meta name="description" content="services.msc 没有搜索、没有筛选，也没有历史记录。这是一款免费开源的替代品：有查询语言、每次更改前的预览以及漂移差异。">
 <meta name="nav" content="对比 services.msc">
-<meta name="translated-from" content="ebc5523d7ee5">
+<meta name="translated-from" content="3a2076c0bc37">
 
 <section class="band page-title">
   <div class="wrap">
@@ -84,7 +84,7 @@
     <p class="lede">有两点，而假装并非如此，正是这个项目不会做的那类声明。</p>
     <ul class="points">
       <li><strong>它已经在计算机上了。</strong>无需下载，无需通过软件策略审批。对于你只会碰一次的计算机，这就是全部理由。</li>
-      <li><strong>它可以编辑恢复操作、账户和启动路径。</strong>这个工具会显示账户和启动路径，但不会更改其中任何一个，而读取恢复操作只是为了在结束进程之前发出警告。创建、删除或重新指定服务，在这里同样没有。</li>
+      <li><strong>它可以连接另一台计算机，并能带参数启动服务。</strong>这个工具只在它运行的计算机上工作，并且不带参数启动服务。要比较两台计算机，请在每台上各拍一个快照，然后比较这两个文件。两者都不会创建、删除或重新指定服务，那是 <code>sc.exe</code> 的工作。</li>
     </ul>
     <p>它完全做不到的事，才是这个工具存在的原因：提出问题、先展示计划，并告诉你发生了哪些漂移。</p>
   </div>

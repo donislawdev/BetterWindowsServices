@@ -1,7 +1,7 @@
 <meta name="title" content="Domande su Better Windows Services e i suoi limiti onesti">
 <meta name="description" content="Serve Internet? I diritti di amministratore? Rovinerà il mio server? Cosa fa e cosa si rifiuta di fare per scelta progettuale.">
 <meta name="nav" content="FAQ">
-<meta name="translated-from" content="0d15601bd2f2">
+<meta name="translated-from" content="051397fcfb24">
 
 <section class="band page-title">
   <div class="wrap">
@@ -20,7 +20,7 @@
       </div>
       <div>
         <h3>Ha bisogno di Internet?</h3>
-        <p>Mai. Nessuna telemetria, nessun controllo degli aggiornamenti, nessuna segnalazione di arresti anomali, nessun account, nessun client di niente. L'unica volta che può toccare una rete è quando passa <code>--follow-network</code>: allora può guardare un percorso di avvio sulla condivisione di un'altra macchina e lasciare che Windows recuperi un certificato che questa macchina non ha già - disattivato per impostazione predefinita, e la guida dice perché. I pulsanti <em>GitHub</em> e <em>Donate</em> nella finestra e la pagina nel suo menu <em>Help</em> consegnano ciascuno un indirizzo fisso al browser quando li preme, ed è il browser a collegarsi.</p>
+        <p>Mai. Nessuna telemetria, nessun controllo degli aggiornamenti, nessuna segnalazione di arresti anomali, nessun account, nessun client di niente. Tocca una rete in due casi, entrambi avviati da Lei. Uno è quando passa <code>--follow-network</code>: allora può guardare un percorso di avvio sulla condivisione di un'altra macchina e lasciare che Windows recuperi un certificato che questa macchina non ha già - disattivato per impostazione predefinita, e la guida dice perché. L'altro è impostare un servizio perché venga eseguito con un account di un dominio, nella finestra o con <code>bws account</code>: allora al controller di quel dominio vengono chiesti l'account e la sua password, perché solo il dominio li conosce - il proprio server, per una modifica che ha chiesto. I pulsanti <em>GitHub</em> e <em>Donate</em> nella finestra e la pagina nel suo menu <em>Help</em> consegnano ciascuno un indirizzo fisso al browser quando li preme, ed è il browser a collegarsi.</p>
       </div>
       <div>
         <h3>Ha bisogno di diritti di amministratore?</h3>

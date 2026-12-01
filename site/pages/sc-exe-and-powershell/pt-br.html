@@ -1,7 +1,7 @@
 <meta name="title" content="sc.exe e Get-Service, comparados a uma ferramenta feita para auditoria">
 <meta name="description" content="O sc.exe faz tudo e não diz nada. O Get-Service é programável e superficial. Onde cada um ainda é o melhor, e onde consulta e plano se saem melhor.">
 <meta name="nav" content="sc.exe e PowerShell">
-<meta name="translated-from" content="e4344969b3c3">
+<meta name="translated-from" content="2aa8df9d4fb6">
 
 <section class="band page-title">
   <div class="wrap">
@@ -78,7 +78,7 @@
     <h2>Quando continuar usando o que você tem</h2>
     <ul class="points">
       <li><strong>Você está em uma máquina que vai mexer uma única vez.</strong> Os dois já estão lá e nada precisa passar por uma política.</li>
-      <li><strong>Você precisa mudar a conta, o caminho de lançamento ou as ações de recuperação.</strong> O <code>sc.exe</code> faz as três coisas. Esta ferramenta mostra a conta e o caminho de lançamento e não muda nenhum dos dois, e lê as ações de recuperação só para avisar antes de encerrar um processo.</li>
+      <li><strong>Você precisa mudar o caminho de lançamento.</strong> O <code>sc config</code> faz isso. Esta ferramenta mostra o caminho de lançamento e não o muda. A conta e as ações de recuperação ela muda, cada uma por um plano que você vê primeiro: <code>bws account</code> e <code>bws recovery</code>.</li>
       <li><strong>Você precisa criar ou excluir um serviço.</strong> <code>sc create</code> e <code>sc delete</code>. Não aqui, de propósito.</li>
       <li><strong>Você já está no meio de um pipeline do PowerShell.</strong> O <code>bws list --json</code> volta como objetos pelo <code>ConvertFrom-Json</code>, então entra no pipeline em vez de substituí-lo.</li>
     </ul>

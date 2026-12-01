@@ -1,7 +1,7 @@
 <meta name="title" content="Vragen over Better Windows Services, en de eerlijke grenzen">
 <meta name="description" content="Heeft het internet nodig? Beheerdersrechten? Gaat mijn server kapot? Wat het doet, en wat het bewust weigert te doen.">
 <meta name="nav" content="Veelgestelde vragen">
-<meta name="translated-from" content="0d15601bd2f2">
+<meta name="translated-from" content="051397fcfb24">
 
 <section class="band page-title">
   <div class="wrap">
@@ -20,7 +20,7 @@
       </div>
       <div>
         <h3>Heeft het internet nodig?</h3>
-        <p>Nooit. Geen telemetrie, geen controle op updates, geen crashrapportage, geen account, geen client van wat dan ook. De enige keer dat het überhaupt een netwerk kan raken is wanneer u <code>--follow-network</code> meegeeft: dan mag het een opstartpad op de share van een andere machine bekijken en Windows een certificaat laten ophalen dat deze machine nog niet heeft - standaard uit, en de help zegt waarom. De knoppen <em>GitHub</em> en <em>Donate</em> in het venster en de pagina in het menu <em>Help</em> geven elk één vast adres aan uw browser door wanneer u erop drukt, en uw browser is wat verbinding maakt.</p>
+        <p>Nooit. Geen telemetrie, geen controle op updates, geen crashrapportage, geen account, geen client van wat dan ook. Het raakt een netwerk in twee gevallen, allebei door u gestart. Het ene is wanneer u <code>--follow-network</code> meegeeft: dan mag het een opstartpad op de share van een andere machine bekijken en Windows een certificaat laten ophalen dat deze machine nog niet heeft - standaard uit, en de help zegt waarom. Het andere is een service instellen op een account van een domein, in het venster of met <code>bws account</code>: dan wordt de domeincontroller van dat domein naar het account en zijn wachtwoord gevraagd, omdat alleen het domein die kent - uw eigen server, voor een wijziging waar u om vroeg. De knoppen <em>GitHub</em> en <em>Donate</em> in het venster en de pagina in het menu <em>Help</em> geven elk één vast adres aan uw browser door wanneer u erop drukt, en uw browser is wat verbinding maakt.</p>
       </div>
       <div>
         <h3>Heeft het beheerdersrechten nodig?</h3>

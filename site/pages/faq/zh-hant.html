@@ -1,7 +1,7 @@
 <meta name="title" content="關於 Better Windows Services 的問題，以及它坦率的限制">
 <meta name="description" content="需要連上網路嗎？需要系統管理員權限嗎？會弄壞我的伺服器嗎？它能做什麼，以及它在設計上拒絕做什麼，都在這裡坦率地列出。">
 <meta name="nav" content="常見問題">
-<meta name="translated-from" content="0d15601bd2f2">
+<meta name="translated-from" content="051397fcfb24">
 
 <section class="band page-title">
   <div class="wrap">
@@ -20,7 +20,7 @@
       </div>
       <div>
         <h3>需要連上網路嗎？</h3>
-        <p>從不需要。沒有遙測，沒有更新檢查，沒有當機回報，沒有帳戶，也沒有任何用戶端。它唯一可能接觸網路的情況，是你傳入 <code>--follow-network</code> 時：這時它可能會查看位於其他電腦共用資料夾上的啟動路徑，並讓 Windows 取得這台電腦尚未持有的憑證。預設關閉，說明中解釋了原因。視窗裡的 <em>GitHub</em> 和 <em>Donate</em> 按鈕，以及 <em>Help</em> 功能表裡的頁面，在你按下時各自只會把一個固定的位址交給你的瀏覽器，而真正建立連線的是你的瀏覽器。</p>
+        <p>從不需要。沒有遙測，沒有更新檢查，沒有當機回報，沒有帳戶，也沒有任何用戶端。它只在兩種情況下接觸網路，而且都由你發起。一種是你傳入 <code>--follow-network</code> 時：這時它可能會查看位於其他電腦共用資料夾上的啟動路徑，並讓 Windows 取得這台電腦尚未持有的憑證。預設關閉，說明中解釋了原因。另一種是在視窗中或用 <code>bws account</code> 把服務設定為以網域帳戶執行時：這時會向該網域的網域控制站詢問這個帳戶和它的密碼，因為只有網域知道它們。那是你自己的伺服器，為的是你要求的變更。視窗裡的 <em>GitHub</em> 和 <em>Donate</em> 按鈕，以及 <em>Help</em> 功能表裡的頁面，在你按下時各自只會把一個固定的位址交給你的瀏覽器，而真正建立連線的是你的瀏覽器。</p>
       </div>
       <div>
         <h3>需要系統管理員權限嗎？</h3>

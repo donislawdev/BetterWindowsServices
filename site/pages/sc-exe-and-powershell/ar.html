@@ -1,7 +1,7 @@
 <meta name="title" content="sc.exe وGet-Service مقارنةً بأداة مبنية للتدقيق">
 <meta name="description" content="يستطيع sc.exe فعل كل شيء ولا يخبرك بشيء. و Get-Service قابل للبرمجة لكنه سطحي. أين يظل كل منهما الأفضل، وأين تتفوق لغة الاستعلام والخطة.">
 <meta name="nav" content="sc.exe وPowerShell">
-<meta name="translated-from" content="e4344969b3c3">
+<meta name="translated-from" content="2aa8df9d4fb6">
 
 <section class="band page-title">
   <div class="wrap">
@@ -78,7 +78,7 @@
     <h2>متى تواصل استخدام ما عندك</h2>
     <ul class="points">
       <li><strong>أنت على جهاز ستلمسه مرة واحدة.</strong> كلاهما موجود أصلًا ولا شيء يحتاج إلى المرور عبر سياسة.</li>
-      <li><strong>تحتاج إلى تغيير الحساب أو مسار التشغيل أو إجراءات الاسترداد.</strong> يفعل <code>sc.exe</code> الثلاثة. أما هذه الأداة فتعرض الحساب ومسار التشغيل ولا تغيّر أيًّا منهما، وتقرأ إجراءات الاسترداد فقط لتحذّر قبل أن تنهي عملية.</li>
+      <li><strong>تحتاج إلى تغيير مسار التشغيل.</strong> يفعل ذلك <code>sc config</code>. أما هذه الأداة فتعرض مسار التشغيل ولا تغيّره. وهي تغيّر الحساب وإجراءات الاسترداد، كلًّا منهما عبر خطة تراها أولًا: <code>bws account</code> و<code>bws recovery</code>.</li>
       <li><strong>تحتاج إلى إنشاء خدمة أو حذفها.</strong> <code>sc create</code> و<code>sc delete</code>. ليس هنا، عن قصد.</li>
       <li><strong>أنت غارق أصلًا في أنبوب PowerShell.</strong> يعود <code>bws list --json</code> كائنات عبر <code>ConvertFrom-Json</code>، فينضم إلى الأنبوب بدل أن يحل محله.</li>
     </ul>

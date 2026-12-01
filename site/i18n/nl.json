@@ -1,5 +1,5 @@
 {
-  "_translated_from": "d405698985f3",
+  "_translated_from": "a744db5c141d",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Naar de inhoud",
@@ -41,7 +41,7 @@
   "switch.required-by": "Lees welke items kapotgaan als er een wordt gestopt, rechtstreeks aan Windows gevraagd en niet afgeleid uit wat alles zelf aangeeft. Een aanroep per item, dus uit tenzij erom gevraagd wordt. <code>show</code> en <code>snapshot create</code> lezen het elke keer.",
   "switch.follow-network": "Laat het hulpmiddel zich überhaupt buiten deze machine begeven - een opstartpad op de share van iemand anders, en een certificaat dat deze machine nog niet heeft. Standaard uit voor de veiligheid: één onbereikbare share kost eenentwintig seconden en authenticeert als wie het ook uitvoerde, en het ophalen van een certificaat is een verbinding met een derde partij midden in een gewone lijst. Zonder deze optie wordt een handtekening gecontroleerd tegen wat hier is, en een resultaat dat door niet kijken veroorzaakt kan zijn, wordt gemeld als ongelezen en niet als oordeel.",
   "switch.force": "Bij <code>kill</code>: beëindig het proces meteen zonder beleefd te vragen - de voorvertoning toont dan één stap in plaats van twee. Bij <code>snapshot create</code>: vervang een momentopname die er al is - een bestand dat geen momentopname is wordt nooit vervangen.",
-  "switch.restart": "Bij <code>kill</code>: breng het item terug zodra het proces weg is, samen met alles wat het deelde.",
+  "switch.restart": "Bij <code>kill</code>: breng het item terug zodra het proces weg is, samen met alles wat het deelde. Bij <code>account</code>: start een draaiend item opnieuw in hetzelfde plan, zodat het meteen onder het nieuwe account draait - <code>--dependents</code> ernaast neemt mee wat ervan afhangt.",
   "switch.stop": "Bij <code>start-type</code>, en alleen naast <code>disabled</code>: stop het item in hetzelfde plan zodra de instelling is geschreven. Een opstarttype verandert de volgende opstart en niets nu, dus zonder deze optie blijft een draaiend item dat op disabled is gezet gewoon draaien.",
   "switch.reset": "Na hoeveel tijd zonder fout Windows weer vanaf de eerste fout telt - een geheel getal met s, m, h of d, 0, of <code>never</code>, dat wacht tot de computer opnieuw opstart. Zonder deze optie houdt het item de periode die het heeft.",
   "switch.program": "Het programma dat een actie <code>program:DELAY</code> uitvoert, letterlijk, met aanhalingstekens en <code>%1%</code> - <code>%1%</code> staat voor het nummer van de fout. Het draait onder het account waaronder de service draait. Een lege waarde verwijdert het.",

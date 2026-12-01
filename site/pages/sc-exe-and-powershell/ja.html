@@ -1,7 +1,7 @@
 <meta name="title" content="sc.exe と Get-Service を、監査向けに作られたツールと比較する">
 <meta name="description" content="sc.exe は何でもできますが何も教えてくれません。Get-Service はスクリプトで使えますが浅い情報しか得られません。それぞれが今も最適な場面と、クエリ言語とプランが勝る場面。">
 <meta name="nav" content="sc.exe と PowerShell">
-<meta name="translated-from" content="e4344969b3c3">
+<meta name="translated-from" content="2aa8df9d4fb6">
 
 <section class="band page-title">
   <div class="wrap">
@@ -78,7 +78,7 @@
     <h2>今あるものを使い続けたほうがよい場合</h2>
     <ul class="points">
       <li><strong>1 回しか触らないマシンにいる。</strong>どちらもすでにそこにあり、ポリシーを通す必要がありません。</li>
-      <li><strong>アカウント、起動パス、回復のアクションを変更する必要がある。</strong><code>sc.exe</code> は 3 つとも行えます。このツールはアカウントと起動パスを表示しますが、どちらも変更しません。回復のアクションは、プロセスを終了する前に警告するためだけに読み取ります。</li>
+      <li><strong>起動パスを変更する必要がある。</strong><code>sc config</code> で変更できます。このツールは起動パスを表示しますが、変更しません。アカウントと回復のアクションは変更でき、それぞれ先に確認できるプランを通します。<code>bws account</code> と <code>bws recovery</code> です。</li>
       <li><strong>サービスを作成または削除する必要がある。</strong><code>sc create</code> と <code>sc delete</code>。ここにはありません。意図的です。</li>
       <li><strong>すでに PowerShell のパイプラインの深いところにいる。</strong><code>bws list --json</code> は <code>ConvertFrom-Json</code> を通してオブジェクトとして戻るため、パイプラインを置き換えるのではなく、そこに加わります。</li>
     </ul>

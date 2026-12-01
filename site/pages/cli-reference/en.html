@@ -1,5 +1,5 @@
 <meta name="title" content="Command line reference - every switch and exit code of bws">
-<meta name="description" content="Every command, switch and exit code of bws: list, show, stop, start, restart, kill, start-type, snapshot, history and tool, with where each flag works.">
+<meta name="description" content="Every command, switch and exit code of bws, from list and show to recovery and account, with where each switch works and what each code means.">
 <meta name="nav" content="CLI reference">
 
 <!--
@@ -20,12 +20,15 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>The commands</h2>
-    <p>Eleven commands. <code>snapshot</code> is a noun and takes a word after it. <code>tool</code> is a noun too, and on its own it lists the tools.</p>
+    <p>Fifteen commands. <code>snapshot</code> is a noun and takes a word after it. <code>tool</code> is a noun too, and on its own it lists the tools.</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
 <span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
+<span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]
+<span class="k">bws recovery</span> NAME [ACTION ...] [--reset PERIOD] [--program TEXT] [--message TEXT] [--on-error-stops yes|no] [--dry-run] [--json] [--timing]
+<span class="k">bws account</span> NAME ACCOUNT [--password-stdin] [--restart [--dependents]] [--remove-logon-right ACCOUNT] [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws snapshot create</span> [FILE] [--note TEXT] [--follow-network] [--force] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]
@@ -55,6 +58,10 @@ There is no command lst. Did you mean list?</code></pre>
         <p>Each builds a plan and carries it out. <code>--dry-run</code> prints the plan and changes nothing, <code>--dependents</code> puts the services that would break into it as steps of their own, and <code>--timeout</code> says how long one step may go without progress. Drivers are refused rather than attempted, because stopping a kernel driver is often not reversible without a restart.</p>
       </div>
       <div>
+        <h3><code>pause</code> and <code>resume</code></h3>
+        <p><code>pause</code> asks a running entry to pause, and <code>resume</code> asks a paused one to carry on - the <em>Pause</em> and <em>Resume</em> of <code>services.msc</code>. Not every service accepts a pause, and one that does not is refused before anything is sent. A paused service keeps its process, and what depends on it keeps running - the plan names those. <code>resume</code> does not start a service that is stopped.</p>
+      </div>
+      <div>
         <h3><code>kill</code> - for a service that will not stop</h3>
         <p>It asks the service to stop and ends the process behind it <em>only if that does not work</em>, so an entry that stops on its own is never ended. Ending a process takes every other service living in that process with it, whether or not they stopped first, and the preview names them and names the process by number. <code>--force</code> skips the polite step and the preview then shows one step instead of two. <code>--restart</code> brings everything back afterwards.</p>
         <p class="note"><strong>Windows spells this idea differently.</strong> <code>--force</code> on <code>Stop-Service</code> means "even if something depends on it", which is what <code>--dependents</code> does here. That is why this is a verb of its own rather than a switch on <code>stop</code>.</p>
@@ -62,6 +69,17 @@ There is no command lst. Did you mean list?</code></pre>
       <div>
         <h3><code>start-type</code> - a setting, not a move</h3>
         <p>It says what the manager will do with an entry at the next boot, and without <code>--stop</code> it moves nothing: an entry that is running keeps running, one that is stopped stays stopped, and the plan says so. <code>disabled</code> is the one worth pausing over, because it stops the manager starting the entry at all, including on demand for something else that needs it. <code>delayed</code> is automatic, started a little after the other automatic entries - the word <code>start:delayed</code> asks about in a query - and Windows refuses it for an entry in a load order group, which the plan says before anything happens. Each of the four writes whether the entry starts late, as <code>sc.exe</code> does. <code>--stop</code>, beside <code>disabled</code> only, stops the entry in the same plan once the setting is written.</p>
+      </div>
+      <div>
+        <h3><code>recovery</code> - what Windows does when a service fails</h3>
+        <p>The <em>Recovery</em> tab of <code>services.msc</code>. The words after the name are the actions, one per failure: the first word for the first failure, the last for every failure after it. <code>restart:DELAY</code> restarts the service, <code>program:DELAY</code> runs the program <code>--program</code> names, <code>reboot:DELAY</code> restarts the computer, and <code>nothing</code> takes no action. A delay is a whole number with <code>ms</code>, <code>s</code>, <code>m</code>, <code>h</code> or <code>d</code>, and <code>none</code> removes every action. <code>--reset</code> says after how long without a failure the count starts again from the first. Whatever you leave out stays as it is, and the plan reads the entry first, so it can say what it changes and how to put it back.</p>
+        <p class="note"><strong>Windows records no event when recovery changes.</strong> <code>bws history</code> cannot say who changed it, so a snapshot taken before is the only record of what it was.</p>
+      </div>
+      <div>
+        <h3><code>account</code> - the account a service runs as</h3>
+        <p>The <em>Log On</em> tab of <code>services.msc</code>. <code>ACCOUNT</code> is <code>LocalSystem</code>, <code>LocalService</code> or <code>NetworkService</code>, <code>NT SERVICE\NAME</code> for the entry's own virtual account, <code>.\NAME</code> for an account of this computer, or <code>DOMAIN\NAME</code> for one of a domain. For an account with a password the plan is printed first, and then the password is asked for without showing it - or read from standard input with <code>--password-stdin</code>, so it is never on the command line. It is tried once before anything is written: a wrong one changes nothing, and it counts towards locking the account like any wrong password.</p>
+        <p>An account that needs the right to log on as a service is given it. A running entry keeps its old account until it restarts: <code>--restart</code> restarts it in the same plan, and <code>--dependents</code> beside it takes along what depends on it. The way back names the account the entry ran as and, when this run gave the right, <code>--remove-logon-right</code>, which takes the right away again once no service is set to run as that account.</p>
+        <p class="note"><strong>An account of a domain is looked up on that domain's controller.</strong> Only the domain knows its accounts and their passwords, so this command asks it - your own server, for the change you asked for.</p>
       </div>
       <div>
         <h3><code>snapshot create</code> and <code>snapshot diff</code></h3>
@@ -104,6 +122,12 @@ There is no command lst. Did you mean list?</code></pre>
 <pre><code><span class="k">bws kill Spooler --dry-run</span>          <span class="c">the process, and every service living in it</span>
 <span class="k">bws kill Spooler --restart</span>          <span class="c">end the process only if a stop fails, then bring it all back</span>
 <span class="k">bws kill Spooler --force --dry-run</span>  <span class="c">one step instead of two: the process ended at once</span></code></pre>
+    <h3>Pause, recovery and the account</h3>
+<pre><code><span class="k">bws pause Winmgmt --dry-run</span>                           <span class="c">whether it accepts a pause, and what keeps running</span>
+<span class="k">bws recovery Spooler restart:1m restart:5m --dry-run</span>  <span class="c">a restart a minute after the first failure, five minutes after every later one</span>
+<span class="k">bws recovery Spooler none --dry-run</span>                   <span class="c">what taking every action away would change</span>
+<span class="k">bws account Spooler LocalService --restart --dry-run</span>  <span class="c">a new account, restarted in the same plan so it runs as it now</span>
+<span class="k">bws account Spooler "NT SERVICE\Spooler" --dry-run</span>    <span class="c">its own virtual account, from the next time it starts</span></code></pre>
     <h3>Snapshots and drift</h3>
 <pre><code><span class="k">bws snapshot create before.json --note "before the patch"</span>  <span class="c">freeze the machine, with a note kept inside</span>
 <span class="k">bws snapshot diff before.json after.json</span>                   <span class="c">two files - two days, or two machines</span>

@@ -1,5 +1,5 @@
 {
-  "_translated_from": "d405698985f3",
+  "_translated_from": "a744db5c141d",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Salt la conținut",
@@ -41,7 +41,7 @@
   "switch.required-by": "Citește care intrări se defectează dacă una este oprită, întrebat direct Windows și nu dedus din ce declară toate. Un apel pe intrare, deci dezactivat dacă nu se cere. <code>show</code> și <code>snapshot create</code> îl citesc de fiecare dată.",
   "switch.follow-network": "Lasă instrumentul să iasă deloc în afara acestei mașini - o cale de lansare aflată pe share-ul altcuiva și un certificat pe care această mașină nu îl are deja. Dezactivat implicit pentru siguranță: un share inaccesibil costă douăzeci și una de secunde și se autentifică drept cel care a rulat instrumentul, iar preluarea unui certificat este o conexiune cu o terță parte în mijlocul unei liste obișnuite. Fără el, o semnătură este verificată față de ce este aici, iar un rezultat care ar fi putut fi cauzat de faptul că nu s-a căutat este raportat ca necitit și nu ca verdict.",
   "switch.force": "La <code>kill</code>, încheie procesul imediat fără a cere politicos - previzualizarea arată atunci un pas în loc de doi. La <code>snapshot create</code>, înlocuiește un instantaneu care există deja - un fișier care nu este instantaneu nu este înlocuit niciodată.",
-  "switch.restart": "La <code>kill</code>, readuce intrarea după ce procesul a dispărut, împreună cu tot ce l-a împărțit.",
+  "switch.restart": "La <code>kill</code>, readuce intrarea după ce procesul a dispărut, împreună cu tot ce l-a împărțit. La <code>account</code>, repornește o intrare care rulează în același plan, ca să ruleze imediat sub noul cont - <code>--dependents</code> alături de el ia cu sine ce depinde de ea.",
   "switch.stop": "La <code>start-type</code>, și doar alături de <code>disabled</code>, oprește intrarea în același plan după ce setarea este scrisă. Un tip de pornire schimbă următoarea pornire și nimic acum, deci fără el o intrare care rulează, setată pe disabled, continuă să ruleze.",
   "switch.reset": "După cât timp fără eșecuri Windows numără din nou de la primul eșec - un număr întreg cu s, m, h sau d, 0 sau <code>never</code>, care așteaptă repornirea computerului. Fără el, intrarea își păstrează perioada pe care o are.",
   "switch.program": "Programul pe care îl rulează o acțiune <code>program:DELAY</code>, cuvânt cu cuvânt, cu ghilimele și <code>%1%</code> - <code>%1%</code> înseamnă numărul eșecului. Rulează sub contul sub care rulează serviciul. O valoare goală îl elimină.",

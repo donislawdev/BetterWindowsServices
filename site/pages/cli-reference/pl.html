@@ -1,7 +1,7 @@
 <meta name="title" content="Dokumentacja wiersza poleceń - przełączniki i kody wyjścia bws">
-<meta name="description" content="Każda komenda, przełącznik i kod wyjścia programu bws: list, show, stop, start, restart, kill, start-type, snapshot, history i tool, oraz gdzie działa każda flaga.">
+<meta name="description" content="Każda komenda, przełącznik i kod wyjścia programu bws, od list i show po recovery i account, z tym, gdzie działa każdy przełącznik i co znaczy każdy kod.">
 <meta name="nav" content="Dokumentacja CLI">
-<meta name="translated-from" content="886d17a48761">
+<meta name="translated-from" content="835a36829b20">
 
 <section class="band page-title">
   <div class="wrap">
@@ -14,12 +14,15 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>Komendy</h2>
-    <p>Jedenaście komend. <code>snapshot</code> jest rzeczownikiem i wymaga słowa po sobie. <code>tool</code> też jest rzeczownikiem, a sam wypisuje listę narzędzi.</p>
+    <p>Piętnaście komend. <code>snapshot</code> jest rzeczownikiem i wymaga słowa po sobie. <code>tool</code> też jest rzeczownikiem, a sam wypisuje listę narzędzi.</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
 <span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
+<span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]
+<span class="k">bws recovery</span> NAME [ACTION ...] [--reset PERIOD] [--program TEXT] [--message TEXT] [--on-error-stops yes|no] [--dry-run] [--json] [--timing]
+<span class="k">bws account</span> NAME ACCOUNT [--password-stdin] [--restart [--dependents]] [--remove-logon-right ACCOUNT] [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws snapshot create</span> [FILE] [--note TEXT] [--follow-network] [--force] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]
@@ -49,6 +52,10 @@ There is no command lst. Did you mean list?</code></pre>
         <p>Każdy buduje plan i go wykonuje. <code>--dry-run</code> drukuje plan i nie zmienia niczego, <code>--dependents</code> wstawia do niego usługi, które przestaną działać, jako osobne kroki, a <code>--timeout</code> mówi, jak długo jeden krok może trwać bez postępu. Sterowniki są odmawiane, a nie próbowane, bo zatrzymanie sterownika jądra często nie jest odwracalne bez restartu.</p>
       </div>
       <div>
+        <h3><code>pause</code> i <code>resume</code></h3>
+        <p><code>pause</code> prosi działający wpis o wstrzymanie, a <code>resume</code> prosi wstrzymany o wznowienie pracy - to samo, co wstrzymanie i wznowienie w <code>services.msc</code>. Nie każda usługa przyjmuje wstrzymanie, a przy takiej, która go nie przyjmuje, program odmawia, zanim cokolwiek wyśle. Wstrzymana usługa zachowuje swój proces, a to, co od niej zależy, działa dalej - plan wymienia te usługi. <code>resume</code> nie uruchamia usługi, która jest zatrzymana.</p>
+      </div>
+      <div>
         <h3><code>kill</code> - dla usługi, która nie chce się zatrzymać</h3>
         <p>Prosi usługę o zatrzymanie i kończy stojący za nią proces <em>tylko wtedy, gdy to nie zadziała</em>, więc wpis, który zatrzymuje się sam, nigdy nie jest ubijany. Zakończenie procesu zabiera ze sobą każdą inną usługę żyjącą w tym procesie, niezależnie od tego, czy zatrzymała się wcześniej - a podgląd wymienia je po nazwie i podaje numer procesu. <code>--force</code> pomija uprzejmy krok, więc podgląd pokazuje jeden krok zamiast dwóch. <code>--restart</code> podnosi wszystko z powrotem.</p>
         <p class="note"><strong>Windows nazywa ten pomysł inaczej.</strong> <code>--force</code> w <code>Stop-Service</code> znaczy „nawet jeśli coś od tego zależy", czyli to, co tutaj robi <code>--dependents</code>. Dlatego jest to osobny czasownik, a nie przełącznik przy <code>stop</code>.</p>
@@ -56,6 +63,17 @@ There is no command lst. Did you mean list?</code></pre>
       <div>
         <h3><code>start-type</code> - ustawienie, nie ruch</h3>
         <p>Mówi, co menedżer zrobi z wpisem przy następnym starcie systemu, i bez <code>--stop</code> nie przesuwa niczego: wpis działający dalej działa, zatrzymany dalej stoi, i plan to mówi. Nad <code>disabled</code> warto się zatrzymać, bo to znaczy, że menedżer nie uruchomi wpisu w ogóle - także na żądanie, dla czegoś innego, co go potrzebuje. <code>delayed</code> to automatyczny, uruchamiany chwilę po pozostałych automatycznych - to samo słowo, o które pyta <code>start:delayed</code> w zapytaniu - a Windows odmawia go wpisowi z grupy kolejności ładowania, co plan mówi, zanim cokolwiek się stanie. Każde z czterech zapisuje też, czy wpis startuje z opóźnieniem, tak jak <code>sc.exe</code>. <code>--stop</code>, wyłącznie obok <code>disabled</code>, zatrzymuje wpis w tym samym planie, po zapisaniu ustawienia.</p>
+      </div>
+      <div>
+        <h3><code>recovery</code> - co robi Windows, gdy usługa zawiedzie</h3>
+        <p>Karta odzyskiwania w <code>services.msc</code>. Słowa po nazwie to akcje, po jednej na awarię: pierwsze słowo na pierwszą awarię, ostatnie na każdą kolejną. <code>restart:DELAY</code> uruchamia usługę ponownie, <code>program:DELAY</code> uruchamia program podany w <code>--program</code>, <code>reboot:DELAY</code> uruchamia ponownie komputer, a <code>nothing</code> nie robi nic. Opóźnienie to liczba całkowita z <code>ms</code>, <code>s</code>, <code>m</code>, <code>h</code> albo <code>d</code>, a <code>none</code> usuwa wszystkie akcje. <code>--reset</code> mówi, po jakim czasie bez awarii liczenie zaczyna się znowu od pierwszej. Czego nie podasz, zostaje bez zmian, a plan najpierw czyta wpis, więc umie powiedzieć, co zmienia i jak to cofnąć.</p>
+        <p class="note"><strong>Windows nie zapisuje żadnego zdarzenia, gdy zmienia się odzyskiwanie.</strong> <code>bws history</code> nie powie, kto je zmienił, więc jedynym zapisem tego, jak było, jest snapshot zrobiony wcześniej.</p>
+      </div>
+      <div>
+        <h3><code>account</code> - konto, na którym działa usługa</h3>
+        <p>Karta logowania w <code>services.msc</code>. <code>ACCOUNT</code> to <code>LocalSystem</code>, <code>LocalService</code> albo <code>NetworkService</code>, <code>NT SERVICE\NAME</code> dla własnego konta wirtualnego wpisu, <code>.\NAME</code> dla konta tego komputera albo <code>DOMAIN\NAME</code> dla konta domeny. Przy koncie z hasłem najpierw drukowany jest plan, a potem program pyta o hasło, nie pokazując go - albo czyta je z wejścia standardowego przy <code>--password-stdin</code>, więc nigdy nie trafia ono do linii poleceń. Hasło jest sprawdzane raz, zanim cokolwiek zostanie zapisane: złe nie zmienia niczego i liczy się do blokady konta jak każde złe hasło.</p>
+        <p>Konto, które potrzebuje prawa logowania jako usługa, dostaje je. Działający wpis zostaje na starym koncie do następnego uruchomienia: <code>--restart</code> uruchamia go ponownie w tym samym planie, a <code>--dependents</code> obok zabiera też to, co od niego zależy. Droga powrotu podaje konto, na którym wpis działał, a gdy ten przebieg nadał prawo, także <code>--remove-logon-right</code>, które odbiera to prawo, gdy żadna usługa nie jest już ustawiona na to konto.</p>
+        <p class="note"><strong>Konto domeny jest wyszukiwane na kontrolerze tej domeny.</strong> Tylko domena zna swoje konta i ich hasła, więc ta komenda pyta właśnie ją - twój własny serwer, o zmianę, o którą prosisz.</p>
       </div>
       <div>
         <h3><code>snapshot create</code> i <code>snapshot diff</code></h3>
@@ -98,6 +116,12 @@ There is no command lst. Did you mean list?</code></pre>
 <pre><code><span class="k">bws kill Spooler --dry-run</span>          <span class="c">proces i każda usługa, która w nim mieszka</span>
 <span class="k">bws kill Spooler --restart</span>          <span class="c">proces kończony tylko wtedy, gdy zatrzymanie zawiedzie, potem powrót wszystkiego</span>
 <span class="k">bws kill Spooler --force --dry-run</span>  <span class="c">jeden krok zamiast dwóch: proces kończony od razu</span></code></pre>
+    <h3>Wstrzymanie, odzyskiwanie i konto</h3>
+<pre><code><span class="k">bws pause Winmgmt --dry-run</span>                           <span class="c">czy przyjmuje wstrzymanie i co działa dalej</span>
+<span class="k">bws recovery Spooler restart:1m restart:5m --dry-run</span>  <span class="c">restart minutę po pierwszej awarii, pięć minut po każdej kolejnej</span>
+<span class="k">bws recovery Spooler none --dry-run</span>                   <span class="c">co zmieniłoby usunięcie wszystkich akcji</span>
+<span class="k">bws account Spooler LocalService --restart --dry-run</span>  <span class="c">nowe konto i restart w tym samym planie, żeby działała na nim od razu</span>
+<span class="k">bws account Spooler "NT SERVICE\Spooler" --dry-run</span>    <span class="c">własne konto wirtualne, od następnego uruchomienia</span></code></pre>
     <h3>Snapshoty i dryf</h3>
 <pre><code><span class="k">bws snapshot create before.json --note "before the patch"</span>  <span class="c">zamrożenie maszyny, z notatką zapisaną w środku</span>
 <span class="k">bws snapshot diff before.json after.json</span>                   <span class="c">dwa pliki - dwa dni albo dwie maszyny</span>

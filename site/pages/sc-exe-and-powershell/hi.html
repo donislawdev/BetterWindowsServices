@@ -1,7 +1,7 @@
 <meta name="title" content="sc.exe और Get-Service, ऑडिट के लिए बने टूल से तुलना">
 <meta name="description" content="sc.exe सब कुछ कर सकता है पर कुछ बताता नहीं। Get-Service स्क्रिप्ट में चलता है पर उथला है। हर एक कहाँ अब भी सबसे अच्छा है, और क्वेरी भाषा और योजना कहाँ बेहतर हैं।">
 <meta name="nav" content="sc.exe और PowerShell">
-<meta name="translated-from" content="e4344969b3c3">
+<meta name="translated-from" content="2aa8df9d4fb6">
 
 <section class="band page-title">
   <div class="wrap">
@@ -78,7 +78,7 @@
     <h2>जो आपके पास है उसे कब इस्तेमाल करते रहें</h2>
     <ul class="points">
       <li><strong>आप ऐसी मशीन पर हैं जिसे एक बार छुएँगे।</strong> दोनों पहले से वहाँ हैं और किसी नीति से कुछ पार नहीं कराना।</li>
-      <li><strong>आपको खाता, लॉन्च पथ या रिकवरी क्रियाएँ बदलनी हैं।</strong> <code>sc.exe</code> तीनों करता है। यह टूल खाता और लॉन्च पथ दिखाता है और दोनों में से कुछ नहीं बदलता, और रिकवरी क्रियाएँ सिर्फ़ इसलिए पढ़ता है कि प्रक्रिया खत्म करने से पहले चेतावनी दे सके।</li>
+      <li><strong>आपको लॉन्च पथ बदलना है।</strong> यह <code>sc config</code> करता है। यह टूल लॉन्च पथ दिखाता है और उसे नहीं बदलता। खाता और रिकवरी क्रियाएँ यह बदलता है, हर एक को ऐसी योजना से जो आप पहले देखते हैं: <code>bws account</code> और <code>bws recovery</code>।</li>
       <li><strong>आपको सेवा बनानी या हटानी है।</strong> <code>sc create</code> और <code>sc delete</code>। यहाँ नहीं, जानबूझकर।</li>
       <li><strong>आप पहले से किसी PowerShell पाइपलाइन में गहरे हैं।</strong> <code>bws list --json</code> <code>ConvertFrom-Json</code> के ज़रिए ऑब्जेक्ट के रूप में आता है, इसलिए यह पाइपलाइन की जगह लेने के बजाय उसमें जुड़ जाता है।</li>
     </ul>

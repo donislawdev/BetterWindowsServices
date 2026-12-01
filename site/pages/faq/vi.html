@@ -1,7 +1,7 @@
 <meta name="title" content="Câu hỏi về Better Windows Services và những giới hạn trung thực">
 <meta name="description" content="Có cần internet không? Quyền quản trị? Có làm hỏng máy chủ của tôi không? Nó làm gì, và từ chối làm gì theo thiết kế.">
 <meta name="nav" content="Câu hỏi thường gặp">
-<meta name="translated-from" content="0d15601bd2f2">
+<meta name="translated-from" content="051397fcfb24">
 
 <section class="band page-title">
   <div class="wrap">
@@ -20,7 +20,7 @@
       </div>
       <div>
         <h3>Nó có cần internet không?</h3>
-        <p>Không bao giờ. Không có đo từ xa, không kiểm tra cập nhật, không báo cáo sự cố, không tài khoản, không máy khách của bất cứ thứ gì. Lần duy nhất nó có thể chạm vào mạng là khi bạn truyền <code>--follow-network</code>: khi đó nó có thể nhìn vào đường dẫn khởi chạy trên thư mục chia sẻ của máy khác và để Windows lấy một chứng chỉ mà máy này chưa có - mặc định tắt, và phần trợ giúp nói lý do. Các nút <em>GitHub</em> và <em>Donate</em> trong cửa sổ và trang trong menu <em>Help</em> mỗi cái chuyển một địa chỉ cố định cho trình duyệt của bạn khi bạn nhấn, và trình duyệt của bạn mới là thứ kết nối.</p>
+        <p>Không bao giờ. Không có đo từ xa, không kiểm tra cập nhật, không báo cáo sự cố, không tài khoản, không máy khách của bất cứ thứ gì. Nó chạm vào mạng trong hai trường hợp, cả hai đều do bạn khởi động. Trường hợp thứ nhất là khi bạn truyền <code>--follow-network</code>: khi đó nó có thể nhìn vào đường dẫn khởi chạy trên thư mục chia sẻ của máy khác và để Windows lấy một chứng chỉ mà máy này chưa có - mặc định tắt, và phần trợ giúp nói lý do. Trường hợp thứ hai là đặt một dịch vụ chạy dưới tài khoản của một miền, trong cửa sổ hoặc bằng <code>bws account</code>: khi đó bộ điều khiển của miền ấy được hỏi về tài khoản và mật khẩu của nó, vì chỉ miền mới biết chúng - máy chủ của chính bạn, cho một thay đổi bạn yêu cầu. Các nút <em>GitHub</em> và <em>Donate</em> trong cửa sổ và trang trong menu <em>Help</em> mỗi cái chuyển một địa chỉ cố định cho trình duyệt của bạn khi bạn nhấn, và trình duyệt của bạn mới là thứ kết nối.</p>
       </div>
       <div>
         <h3>Nó có cần quyền quản trị không?</h3>

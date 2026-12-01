@@ -1,7 +1,7 @@
 <meta name="title" content="Komut satırı başvurusu - bws'nin her seçeneği ve çıkış kodu">
-<meta name="description" content="bws'nin her komutu, seçeneği ve çıkış kodu: list, show, stop, start, restart, kill, start-type, snapshot, history ve tool; her bayrağın nerede çalıştığıyla.">
+<meta name="description" content="bws'nin her komutu, seçeneği ve çıkış kodu, list ve show'dan recovery ve account'a kadar, her seçeneğin nerede çalıştığı ve her kodun ne anlama geldiğiyle.">
 <meta name="nav" content="CLI başvurusu">
-<meta name="translated-from" content="886d17a48761">
+<meta name="translated-from" content="835a36829b20">
 
 <!--
   Bu sayfadaki tablolar YAZILMAZ, ÜRETİLİR. Seçenekler, ayrıştırıcının kendi tablosundan, yani
@@ -21,12 +21,15 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>Komutlar</h2>
-    <p>On bir komut. <code>snapshot</code> bir isimdir ve arkasından bir sözcük alır. <code>tool</code> da bir isimdir ve tek başına araçları listeler.</p>
+    <p>On beş komut. <code>snapshot</code> bir isimdir ve arkasından bir sözcük alır. <code>tool</code> da bir isimdir ve tek başına araçları listeler.</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
 <span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
+<span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]
+<span class="k">bws recovery</span> NAME [ACTION ...] [--reset PERIOD] [--program TEXT] [--message TEXT] [--on-error-stops yes|no] [--dry-run] [--json] [--timing]
+<span class="k">bws account</span> NAME ACCOUNT [--password-stdin] [--restart [--dependents]] [--remove-logon-right ACCOUNT] [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws snapshot create</span> [FILE] [--note TEXT] [--follow-network] [--force] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]
@@ -56,6 +59,10 @@ There is no command lst. Did you mean list?</code></pre>
         <p>Her biri bir plan kurar ve yürütür. <code>--dry-run</code> planı yazdırır ve hiçbir şeyi değiştirmez, <code>--dependents</code> bozulacak hizmetleri plana kendi başlarına birer adım olarak koyar, <code>--timeout</code> ise bir adımın ilerleme olmadan ne kadar gidebileceğini söyler. Sürücüler denenmez, reddedilir; çünkü bir çekirdek sürücüsünü durdurmak çoğu zaman yeniden başlatma olmadan geri alınamaz.</p>
       </div>
       <div>
+        <h3><code>pause</code> ve <code>resume</code></h3>
+        <p><code>pause</code> çalışan bir öğeden duraklamasını, <code>resume</code> ise duraklatılmış bir öğeden devam etmesini ister - <code>services.msc</code> içindeki duraklatma ve sürdürme. Her hizmet duraklatmayı kabul etmez ve kabul etmeyen bir hizmette araç, herhangi bir şey gönderilmeden önce reddeder. Duraklatılmış bir hizmet sürecini korur ve ona bağlı olanlar çalışmaya devam eder - plan bunları adlandırır. <code>resume</code>, durdurulmuş bir hizmeti başlatmaz.</p>
+      </div>
+      <div>
         <h3><code>kill</code> - durmayan bir hizmet için</h3>
         <p>Hizmetten durmasını ister ve arkasındaki süreci <em>yalnızca bu işe yaramazsa</em> sonlandırır; yani kendiliğinden duran bir öğe asla sonlandırılmaz. Bir süreci sonlandırmak, o süreçte yaşayan diğer her hizmeti, önce durmuş olsun olmasın, beraberinde götürür ve önizleme bunları ve süreci numarasıyla adlandırır. <code>--force</code> kibar adımı atlar ve önizleme o zaman iki yerine bir adım gösterir. <code>--restart</code> sonrasında her şeyi geri getirir.</p>
         <p class="note"><strong>Windows bu fikri farklı yazar.</strong> <code>Stop-Service</code> üzerinde <code>--force</code> "ona bağlı bir şey olsa bile" demektir; burada <code>--dependents</code>'in yaptığı budur. Bu yüzden bu, <code>stop</code> üzerinde bir seçenek değil, kendi başına bir komuttur.</p>
@@ -63,6 +70,17 @@ There is no command lst. Did you mean list?</code></pre>
       <div>
         <h3><code>start-type</code> - bir ayar, bir hareket değil</h3>
         <p>Yöneticinin bir öğeyle bir sonraki açılışta ne yapacağını söyler ve <code>--stop</code> olmadan hiçbir şeyi taşımaz: çalışan bir öğe çalışmaya devam eder, durmuş olan durmuş kalır ve plan bunu söyler. <code>disabled</code>, üzerinde durulmaya değer olandır; çünkü yöneticinin öğeyi hiç başlatmasını, ona ihtiyaç duyan başka bir şey için isteğe bağlı olarak başlatmasını da dahil, engeller. <code>delayed</code> otomatiktir, diğer otomatik öğelerden biraz sonra başlatılır - bir sorguda <code>start:delayed</code>'in sorduğu sözcük - ve Windows bunu yükleme sırası grubundaki bir öğe için reddeder; bunu plan, bir şey olmadan önce söyler. Dördünün her biri, <code>sc.exe</code>'nin yaptığı gibi, öğenin geç başlayıp başlamadığını yazar. <code>--stop</code>, yalnızca <code>disabled</code> ile birlikte, ayar yazıldıktan sonra öğeyi aynı planda durdurur.</p>
+      </div>
+      <div>
+        <h3><code>recovery</code> - bir hizmet başarısız olduğunda Windows'un yaptığı</h3>
+        <p><code>services.msc</code> içindeki kurtarma sekmesi. Addan sonraki sözcükler eylemlerdir, her hata için bir tane: ilk sözcük ilk hata için, son sözcük de sonraki her hata için. <code>restart:DELAY</code> hizmeti yeniden başlatır, <code>program:DELAY</code> <code>--program</code> ile adlandırılan programı çalıştırır, <code>reboot:DELAY</code> bilgisayarı yeniden başlatır ve <code>nothing</code> hiçbir şey yapmaz. Bir gecikme <code>ms</code>, <code>s</code>, <code>m</code>, <code>h</code> ya da <code>d</code> ile yazılan bir tam sayıdır ve <code>none</code> tüm eylemleri kaldırır. <code>--reset</code>, hatasız ne kadar süre geçtikten sonra sayımın yeniden ilkinden başlayacağını söyler. Belirtmediğiniz şey olduğu gibi kalır ve plan önce öğeyi okur, böylece neyi değiştirdiğini ve nasıl geri alınacağını söyleyebilir.</p>
+        <p class="note"><strong>Kurtarma değiştiğinde Windows hiçbir olay kaydetmez.</strong> <code>bws history</code> onu kimin değiştirdiğini söyleyemez, bu yüzden önceden alınmış bir anlık görüntü, nasıl olduğunun tek kaydıdır.</p>
+      </div>
+      <div>
+        <h3><code>account</code> - bir hizmetin altında çalıştığı hesap</h3>
+        <p><code>services.msc</code> içindeki oturum açma sekmesi. <code>ACCOUNT</code>, <code>LocalSystem</code>, <code>LocalService</code> ya da <code>NetworkService</code>, öğenin kendi sanal hesabı için <code>NT SERVICE\NAME</code>, bu bilgisayarın bir hesabı için <code>.\NAME</code> ya da bir etki alanının hesabı için <code>DOMAIN\NAME</code> olur. Parolası olan bir hesapta önce plan yazdırılır, sonra parola gösterilmeden sorulur - ya da <code>--password-stdin</code> ile standart girdiden okunur, böylece hiçbir zaman komut satırında olmaz. Herhangi bir şey yazılmadan önce bir kez denenir: yanlış bir parola hiçbir şeyi değiştirmez ve her yanlış parola gibi hesabın kilitlenmesine sayılır.</p>
+        <p>Hizmet olarak oturum açma hakkına ihtiyaç duyan bir hesap bu hakkı alır. Çalışan bir öğe yeniden başlayana kadar eski hesabını korur: <code>--restart</code> onu aynı planda yeniden başlatır ve yanındaki <code>--dependents</code> ona bağlı olanları da birlikte götürür. Geri dönüş yolu, öğenin çalıştığı hesabı ve bu çalıştırma hakkı verdiyse <code>--remove-logon-right</code> seçeneğini adlandırır, bu seçenek de o hesapla çalışacak şekilde ayarlı hiçbir hizmet kalmadığında hakkı yeniden geri alır.</p>
+        <p class="note"><strong>Bir etki alanının hesabı, o etki alanının bir etki alanı denetleyicisinde aranır.</strong> Hesaplarını ve parolalarını yalnızca etki alanı bilir, bu yüzden bu komut ona sorar - kendi sunucunuza, istediğiniz değişiklik için.</p>
       </div>
       <div>
         <h3><code>snapshot create</code> ve <code>snapshot diff</code></h3>
@@ -105,6 +123,12 @@ There is no command lst. Did you mean list?</code></pre>
 <pre><code><span class="k">bws kill Spooler --dry-run</span>          <span class="c">süreç ve içinde yaşayan her hizmet</span>
 <span class="k">bws kill Spooler --restart</span>          <span class="c">süreci yalnızca durdurma başarısız olursa sonlandır, sonra hepsini geri getir</span>
 <span class="k">bws kill Spooler --force --dry-run</span>  <span class="c">iki yerine bir adım: süreç hemen sonlandırıldı</span></code></pre>
+    <h3>Duraklatma, kurtarma ve hesap</h3>
+<pre><code><span class="k">bws pause Winmgmt --dry-run</span>                           <span class="c">duraklatmayı kabul edip etmediği ve neyin çalışmaya devam ettiği</span>
+<span class="k">bws recovery Spooler restart:1m restart:5m --dry-run</span>  <span class="c">ilk hatadan bir dakika sonra, sonraki her hatadan beş dakika sonra yeniden başlatma</span>
+<span class="k">bws recovery Spooler none --dry-run</span>                   <span class="c">tüm eylemleri kaldırmanın neyi değiştireceği</span>
+<span class="k">bws account Spooler LocalService --restart --dry-run</span>  <span class="c">yeni bir hesap, hemen onunla çalışsın diye aynı planda yeniden başlatılmış</span>
+<span class="k">bws account Spooler "NT SERVICE\Spooler" --dry-run</span>    <span class="c">kendi sanal hesabı, bir sonraki başlatmadan itibaren</span></code></pre>
     <h3>Anlık görüntüler ve sapma</h3>
 <pre><code><span class="k">bws snapshot create before.json --note "before the patch"</span>  <span class="c">makineyi dondur, içinde saklanan bir notla</span>
 <span class="k">bws snapshot diff before.json after.json</span>                   <span class="c">iki dosya - iki gün ya da iki makine</span>
