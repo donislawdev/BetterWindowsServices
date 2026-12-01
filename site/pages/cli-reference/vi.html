@@ -1,7 +1,7 @@
 <meta name="title" content="Tham chiếu dòng lệnh - mọi tùy chọn và mã thoát của bws">
 <meta name="description" content="Mọi lệnh, tùy chọn và mã thoát của bws, từ list và show đến recovery và account, cùng nơi mỗi tùy chọn hoạt động và ý nghĩa của mỗi mã.">
 <meta name="nav" content="Tham chiếu CLI">
-<meta name="translated-from" content="835a36829b20">
+<meta name="translated-from" content="f801ec07e131">
 
 <!--
   Các bảng trên trang này được DỰNG, không phải viết tay. Các tùy chọn đến từ bảng riêng của
@@ -22,9 +22,11 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>Các lệnh</h2>
-    <p>Mười lăm lệnh. <code>snapshot</code> là một danh từ và theo sau nó là một từ nữa. <code>tool</code> cũng là một danh từ, và đứng một mình nó liệt kê các công cụ.</p>
+    <p>Mười sáu lệnh. <code>snapshot</code> là một danh từ và theo sau nó là một từ nữa. <code>tool</code> cũng là một danh từ, và đứng một mình nó liệt kê các công cụ.</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
 <span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
@@ -54,6 +56,11 @@ There is no command lst. Did you mean list?</code></pre>
       <div>
         <h3><code>list</code> và <code>show</code></h3>
         <p><code>list</code> là cả máy, được thu hẹp bởi <code>--query</code>. <code>show</code> là một mục với mọi thứ đã biết về nó - chữ ký, đặc quyền, bộ mô tả bảo mật và bộ nhớ, tất cả đều được đọc mỗi lần, vì với một mục thì việc đó tốn khoảng sáu mươi mili giây còn với cả máy thì tốn một giây. Các trường thực sự trống bị bỏ ra trừ khi bạn truyền <code>--full</code>. Một trường không ai đọc được thì được in trong cả hai trường hợp, vì bỏ nó đi sẽ trông như một câu trả lời.</p>
+      </div>
+      <div>
+        <h3><code>check</code> - câu trả lời cho việc giám sát</h3>
+        <p>Lệnh này trả lời một câu hỏi bằng mã thoát của nó: mọi dịch vụ được kiểm tra có đúng như <code>--expect</code> nói không? <code>0</code> nghĩa là có, <code>6</code> nghĩa là không, và mỗi dịch vụ không đúng được nêu tên trên một dòng riêng kèm lý do. Hãy nêu tên một dịch vụ, hoặc chọn nhiều dịch vụ bằng <code>--query</code>. <code>--expect</code> dùng cùng ngôn ngữ truy vấn, nên ngoài trạng thái nó còn có thể hỏi về kiểu khởi động, tài khoản hay chữ ký - và mỗi từ trong đó cần một trường: <code>status:running</code>, không phải <code>running</code>.</p>
+        <p class="note"><strong><code>0</code> luôn có nghĩa là đã kiểm tra và ổn.</strong> Một dịch vụ không đọc được câu trả lời sẽ kết thúc bằng <code>6</code>, một lần kiểm tra không có gì để kiểm tra cũng vậy - một tên không tồn tại, hoặc một truy vấn không chọn được gì - nên một dịch vụ đã bị gỡ cài đặt không bao giờ bị coi là đang chạy.</p>
       </div>
       <div>
         <h3><code>stop</code>, <code>start</code> và <code>restart</code></h3>
@@ -114,6 +121,11 @@ There is no command lst. Did you mean list?</code></pre>
 <span class="k">bws list --query "status:running" --memory</span>     <span class="c">tiến trình của mỗi mục đang chạy đang dùng gì</span>
 <span class="k">bws show Spooler</span>                               <span class="c">mọi thứ đã biết về một mục</span>
 <span class="k">bws show Spooler --full</span>                        <span class="c">cả các trường thực sự trống</span></code></pre>
+    <h3>Giám sát</h3>
+<pre><code><span class="k">bws check Spooler --expect status:running</span>                           <span class="c">0 nếu đang chạy, 6 nếu không</span>
+<span class="k">bws check Spooler --expect "start:auto account:LocalSystem"</span>         <span class="c">vẫn tự động, và vẫn chạy dưới LocalSystem</span>
+<span class="k">bws check --query "name:=Spooler,=Winmgmt" --expect status:running</span>  <span class="c">cả hai đều đang chạy - một truy vấn chọn nhiều dịch vụ</span>
+<span class="k">bws check Spooler --expect status:running --json</span>                    <span class="c">cùng câu trả lời ở dạng tài liệu</span></code></pre>
     <h3>Xem trước, rồi mới thay đổi</h3>
 <pre><code><span class="k">bws restart Spooler --dry-run</span>                <span class="c">chỉ kế hoạch, không gì khác</span>
 <span class="k">bws restart Spooler --dependents</span>             <span class="c">khởi động lại nó cùng những gì phụ thuộc vào nó</span>

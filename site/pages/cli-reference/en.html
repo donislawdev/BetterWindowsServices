@@ -20,9 +20,11 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>The commands</h2>
-    <p>Fifteen commands. <code>snapshot</code> is a noun and takes a word after it. <code>tool</code> is a noun too, and on its own it lists the tools.</p>
+    <p>Sixteen commands. <code>snapshot</code> is a noun and takes a word after it. <code>tool</code> is a noun too, and on its own it lists the tools.</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
 <span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
@@ -52,6 +54,11 @@ There is no command lst. Did you mean list?</code></pre>
       <div>
         <h3><code>list</code> and <code>show</code></h3>
         <p><code>list</code> is the whole machine, narrowed by <code>--query</code>. <code>show</code> is one entry with everything known about it - the signature, the privileges, the security descriptor and the memory, all of them read every time, because over one entry that costs about sixty milliseconds where over the whole machine it costs a second. Fields that are genuinely empty are left out unless you pass <code>--full</code>. A field nobody could read is printed either way, because leaving one out would look like an answer.</p>
+      </div>
+      <div>
+        <h3><code>check</code> - an answer for monitoring</h3>
+        <p>It answers one question with its exit code: is every service it checks as <code>--expect</code> says? <code>0</code> means yes and <code>6</code> means no, and every service that is not is named on a line of its own with the reason. Name one service, or pick several with <code>--query</code>. <code>--expect</code> takes the same query language, so it can ask about the start type, the account or the signature as well as the status - and every word in it needs a field: <code>status:running</code>, not <code>running</code>.</p>
+        <p class="note"><strong><code>0</code> always means checked and fine.</strong> A service whose answer could not be read ends with <code>6</code>, and so does a check that found nothing to check - a name that is not there, or a query that picks nothing - so a service that was uninstalled never passes for one that is running.</p>
       </div>
       <div>
         <h3><code>stop</code>, <code>start</code> and <code>restart</code></h3>
@@ -112,6 +119,11 @@ There is no command lst. Did you mean list?</code></pre>
 <span class="k">bws list --query "status:running" --memory</span>     <span class="c">what each running entry's process is using</span>
 <span class="k">bws show Spooler</span>                               <span class="c">everything known about one entry</span>
 <span class="k">bws show Spooler --full</span>                        <span class="c">the fields that are genuinely empty as well</span></code></pre>
+    <h3>Monitoring</h3>
+<pre><code><span class="k">bws check Spooler --expect status:running</span>                           <span class="c">0 when it is running, 6 when it is not</span>
+<span class="k">bws check Spooler --expect "start:auto account:LocalSystem"</span>         <span class="c">still automatic, and still running as LocalSystem</span>
+<span class="k">bws check --query "name:=Spooler,=Winmgmt" --expect status:running</span>  <span class="c">both are running - a query picks several</span>
+<span class="k">bws check Spooler --expect status:running --json</span>                    <span class="c">the same answer as a document</span></code></pre>
     <h3>Look first, then change</h3>
 <pre><code><span class="k">bws restart Spooler --dry-run</span>                <span class="c">the plan, and nothing else</span>
 <span class="k">bws restart Spooler --dependents</span>             <span class="c">restart it together with what depends on it</span>

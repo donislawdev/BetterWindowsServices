@@ -1,7 +1,7 @@
 <meta name="title" content="Referensi baris perintah - setiap opsi dan kode keluar bws">
 <meta name="description" content="Setiap perintah, opsi, dan kode keluar bws, dari list dan show sampai recovery dan account, beserta tempat setiap opsi berfungsi dan arti setiap kode.">
 <meta name="nav" content="Referensi CLI">
-<meta name="translated-from" content="835a36829b20">
+<meta name="translated-from" content="f801ec07e131">
 
 <!--
   Tabel di halaman ini DIBANGUN, bukan ditulis. Opsi berasal dari tabel parser itu sendiri di
@@ -22,9 +22,11 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>Perintah</h2>
-    <p>Lima belas perintah. <code>snapshot</code> adalah kata benda dan diikuti satu kata. <code>tool</code> juga kata benda, dan sendirian ia mencantumkan alat-alat.</p>
+    <p>Enam belas perintah. <code>snapshot</code> adalah kata benda dan diikuti satu kata. <code>tool</code> juga kata benda, dan sendirian ia mencantumkan alat-alat.</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
 <span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
@@ -54,6 +56,11 @@ There is no command lst. Did you mean list?</code></pre>
       <div>
         <h3><code>list</code> dan <code>show</code></h3>
         <p><code>list</code> adalah seluruh mesin, dipersempit oleh <code>--query</code>. <code>show</code> adalah satu entri dengan semua yang diketahui tentangnya - tanda tangan, hak istimewa, deskriptor keamanan, dan memori, semuanya dibaca setiap kali, karena pada satu entri itu memakan sekitar enam puluh milidetik sedangkan pada seluruh mesin memakan satu detik. Bidang yang benar-benar kosong dihilangkan kecuali Anda memberikan <code>--full</code>. Bidang yang tidak bisa dibaca siapa pun dicetak dalam kedua kasus, karena menghilangkannya akan tampak seperti jawaban.</p>
+      </div>
+      <div>
+        <h3><code>check</code> - jawaban untuk pemantauan</h3>
+        <p>Perintah ini menjawab satu pertanyaan dengan kode keluarnya: apakah setiap layanan yang diperiksa sesuai dengan yang dikatakan <code>--expect</code>? <code>0</code> berarti ya dan <code>6</code> berarti tidak, dan setiap layanan yang tidak sesuai disebutkan di barisnya sendiri beserta alasannya. Sebutkan satu layanan, atau pilih beberapa dengan <code>--query</code>. <code>--expect</code> menerima bahasa kueri yang sama, jadi selain status ia juga bisa menanyakan jenis startup, akun, atau tanda tangan - dan setiap kata di dalamnya memerlukan sebuah bidang: <code>status:running</code>, bukan <code>running</code>.</p>
+        <p class="note"><strong><code>0</code> selalu berarti sudah diperiksa dan baik.</strong> Layanan yang jawabannya tidak dapat dibaca berakhir dengan <code>6</code>, begitu pula pemeriksaan yang tidak menemukan apa pun untuk diperiksa - nama yang tidak ada, atau kueri yang tidak memilih apa pun - sehingga layanan yang sudah dicopot tidak pernah dianggap sebagai layanan yang berjalan.</p>
       </div>
       <div>
         <h3><code>stop</code>, <code>start</code>, dan <code>restart</code></h3>
@@ -114,6 +121,11 @@ There is no command lst. Did you mean list?</code></pre>
 <span class="k">bws list --query "status:running" --memory</span>     <span class="c">apa yang dipakai proses setiap entri yang berjalan</span>
 <span class="k">bws show Spooler</span>                               <span class="c">semua yang diketahui tentang satu entri</span>
 <span class="k">bws show Spooler --full</span>                        <span class="c">juga bidang yang benar-benar kosong</span></code></pre>
+    <h3>Pemantauan</h3>
+<pre><code><span class="k">bws check Spooler --expect status:running</span>                           <span class="c">0 jika berjalan, 6 jika tidak</span>
+<span class="k">bws check Spooler --expect "start:auto account:LocalSystem"</span>         <span class="c">masih otomatis, dan masih berjalan sebagai LocalSystem</span>
+<span class="k">bws check --query "name:=Spooler,=Winmgmt" --expect status:running</span>  <span class="c">keduanya berjalan - satu kueri memilih beberapa</span>
+<span class="k">bws check Spooler --expect status:running --json</span>                    <span class="c">jawaban yang sama sebagai dokumen</span></code></pre>
     <h3>Lihat dulu, baru ubah</h3>
 <pre><code><span class="k">bws restart Spooler --dry-run</span>                <span class="c">rencananya saja, tidak ada yang lain</span>
 <span class="k">bws restart Spooler --dependents</span>             <span class="c">restart bersama apa yang bergantung padanya</span>

@@ -1,7 +1,7 @@
 <meta name="title" content="Komut satırı başvurusu - bws'nin her seçeneği ve çıkış kodu">
 <meta name="description" content="bws'nin her komutu, seçeneği ve çıkış kodu, list ve show'dan recovery ve account'a kadar, her seçeneğin nerede çalıştığı ve her kodun ne anlama geldiğiyle.">
 <meta name="nav" content="CLI başvurusu">
-<meta name="translated-from" content="835a36829b20">
+<meta name="translated-from" content="f801ec07e131">
 
 <!--
   Bu sayfadaki tablolar YAZILMAZ, ÜRETİLİR. Seçenekler, ayrıştırıcının kendi tablosundan, yani
@@ -21,9 +21,11 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>Komutlar</h2>
-    <p>On beş komut. <code>snapshot</code> bir isimdir ve arkasından bir sözcük alır. <code>tool</code> da bir isimdir ve tek başına araçları listeler.</p>
+    <p>On altı komut. <code>snapshot</code> bir isimdir ve arkasından bir sözcük alır. <code>tool</code> da bir isimdir ve tek başına araçları listeler.</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
 <span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
@@ -53,6 +55,11 @@ There is no command lst. Did you mean list?</code></pre>
       <div>
         <h3><code>list</code> ve <code>show</code></h3>
         <p><code>list</code> tüm makinedir, <code>--query</code> ile daraltılmış. <code>show</code>, hakkında bilinen her şeyle tek bir öğedir - imza, ayrıcalıklar, güvenlik tanımlayıcısı ve bellek; hepsi her seferinde okunur, çünkü tek bir öğede bu yaklaşık altmış milisaniyeye mal olurken tüm makinede bir saniyeye mal olur. Gerçekten boş olan alanlar, <code>--full</code> vermedikçe bırakılır. Kimsenin okuyamadığı bir alan her durumda yazdırılır, çünkü bırakılması bir yanıt gibi görünürdü.</p>
+      </div>
+      <div>
+        <h3><code>check</code> - izleme için bir yanıt</h3>
+        <p>Çıkış koduyla tek bir soruyu yanıtlar: denetlenen her hizmet <code>--expect</code>'in dediği gibi mi? <code>0</code> evet, <code>6</code> hayır demektir ve öyle olmayan her hizmet, nedeniyle birlikte kendi satırında adlandırılır. Tek bir hizmetin adını verin ya da <code>--query</code> ile birkaçını seçin. <code>--expect</code> aynı sorgu dilini alır, bu yüzden durumun yanı sıra başlangıç türünü, hesabı ya da imzayı da sorabilir - ve içindeki her sözcüğün bir alana ihtiyacı vardır: <code>running</code> değil, <code>status:running</code>.</p>
+        <p class="note"><strong><code>0</code> her zaman denetlendi ve sorun yok demektir.</strong> Yanıtı okunamayan bir hizmet <code>6</code> ile biter. Denetleyecek bir şey bulamayan bir denetim de öyle - var olmayan bir ad ya da hiçbir şey seçmeyen bir sorgu - böylece kaldırılmış bir hizmet asla çalışan bir hizmet yerine geçmez.</p>
       </div>
       <div>
         <h3><code>stop</code>, <code>start</code> ve <code>restart</code></h3>
@@ -113,6 +120,11 @@ There is no command lst. Did you mean list?</code></pre>
 <span class="k">bws list --query "status:running" --memory</span>     <span class="c">çalışan her öğenin işleminin ne kullandığı</span>
 <span class="k">bws show Spooler</span>                               <span class="c">bir öğe hakkında bilinen her şey</span>
 <span class="k">bws show Spooler --full</span>                        <span class="c">gerçekten boş olan alanlar da</span></code></pre>
+    <h3>İzleme</h3>
+<pre><code><span class="k">bws check Spooler --expect status:running</span>                           <span class="c">çalışıyorsa 0, çalışmıyorsa 6</span>
+<span class="k">bws check Spooler --expect "start:auto account:LocalSystem"</span>         <span class="c">hâlâ otomatik ve hâlâ LocalSystem olarak çalışıyor</span>
+<span class="k">bws check --query "name:=Spooler,=Winmgmt" --expect status:running</span>  <span class="c">ikisi de çalışıyor - bir sorgu birkaçını seçer</span>
+<span class="k">bws check Spooler --expect status:running --json</span>                    <span class="c">aynı yanıt, belge olarak</span></code></pre>
     <h3>Önce bak, sonra değiştir</h3>
 <pre><code><span class="k">bws restart Spooler --dry-run</span>                <span class="c">plan ve başka hiçbir şey</span>
 <span class="k">bws restart Spooler --dependents</span>             <span class="c">onu, ona bağlı olanlarla birlikte yeniden başlat</span>

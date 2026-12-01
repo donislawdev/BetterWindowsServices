@@ -4535,8 +4535,8 @@ $mutations = @(
         # mutation that fails to compile reports itself as uncaught while proving nothing.
         Name = 'plan: a second place building the writer is refused'
         File = 'src\Bws.Cli\Program.cs'
-        From = '        var needs = parsed.Query!.Needs;'
-        To = '        _ = new WindowsScmControl();' + [char]13 + [char]10 + '        var needs = parsed.Query!.Needs;'
+        From = '        var needs = parsed.Query!.Needs | (expected?.Needs ?? ExtraRead.None);'
+        To = '        _ = new WindowsScmControl();' + [char]13 + [char]10 + '        var needs = parsed.Query!.Needs | (expected?.Needs ?? ExtraRead.None);'
         Test = 'PlanOnlyGuards.The_writer_is_only_ever_built_where_a_plan_will_carry_it'
     },
     @{

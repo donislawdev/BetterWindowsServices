@@ -1,7 +1,7 @@
 <meta name="title" content="Referința liniei de comandă - fiecare opțiune și cod de ieșire bws">
 <meta name="description" content="Toate comenzile, opțiunile și codurile de ieșire ale lui bws, de la list și show la recovery și account, și unde acționează fiecare opțiune.">
 <meta name="nav" content="Referință CLI">
-<meta name="translated-from" content="835a36829b20">
+<meta name="translated-from" content="f801ec07e131">
 
 <!--
   Tabelele de pe această pagină sunt CONSTRUITE, nu scrise. Opțiunile vin din tabelul propriu al
@@ -21,9 +21,11 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>Comenzile</h2>
-    <p>Cincisprezece comenzi. <code>snapshot</code> este un substantiv și primește un cuvânt după el. <code>tool</code> este tot un substantiv, iar singur listează instrumentele.</p>
+    <p>Șaisprezece comenzi. <code>snapshot</code> este un substantiv și primește un cuvânt după el. <code>tool</code> este tot un substantiv, iar singur listează instrumentele.</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
 <span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
@@ -53,6 +55,11 @@ There is no command lst. Did you mean list?</code></pre>
       <div>
         <h3><code>list</code> și <code>show</code></h3>
         <p><code>list</code> este toată mașina, restrânsă cu <code>--query</code>. <code>show</code> este o singură intrare cu tot ce se știe despre ea - semnătura, privilegiile, descriptorul de securitate și memoria, toate citite de fiecare dată, pentru că peste o singură intrare asta costă cam șaizeci de milisecunde, în timp ce peste toată mașina costă o secundă. Câmpurile cu adevărat goale sunt omise dacă nu dați <code>--full</code>. Un câmp pe care nimeni nu l-a putut citi este tipărit oricum, pentru că omiterea lui ar arăta ca un răspuns.</p>
+      </div>
+      <div>
+        <h3><code>check</code> - un răspuns pentru monitorizare</h3>
+        <p>Răspunde prin codul său de ieșire la o singură întrebare: este fiecare serviciu verificat așa cum spune <code>--expect</code>? <code>0</code> înseamnă da și <code>6</code> înseamnă nu, iar fiecare serviciu care nu este apare pe un rând propriu, cu motivul. Numiți un serviciu sau alegeți mai multe cu <code>--query</code>. <code>--expect</code> primește același limbaj de interogare, deci poate întreba de tipul de pornire, de cont sau de semnătură, nu doar de stare - iar fiecare cuvânt din el are nevoie de un câmp: <code>status:running</code>, nu <code>running</code>.</p>
+        <p class="note"><strong><code>0</code> înseamnă mereu: verificat și în regulă.</strong> Un serviciu al cărui răspuns nu a putut fi citit se încheie cu <code>6</code>, la fel ca o verificare care nu a găsit nimic de verificat - un nume care nu există sau o interogare care nu alege nimic - astfel încât un serviciu dezinstalat nu trece niciodată drept unul care rulează.</p>
       </div>
       <div>
         <h3><code>stop</code>, <code>start</code> și <code>restart</code></h3>
@@ -113,6 +120,11 @@ There is no command lst. Did you mean list?</code></pre>
 <span class="k">bws list --query "status:running" --memory</span>     <span class="c">ce folosește procesul fiecărei intrări care rulează</span>
 <span class="k">bws show Spooler</span>                               <span class="c">tot ce se știe despre o intrare</span>
 <span class="k">bws show Spooler --full</span>                        <span class="c">și câmpurile care sunt cu adevărat goale</span></code></pre>
+    <h3>Monitorizare</h3>
+<pre><code><span class="k">bws check Spooler --expect status:running</span>                           <span class="c">0 dacă rulează, 6 dacă nu</span>
+<span class="k">bws check Spooler --expect "start:auto account:LocalSystem"</span>         <span class="c">tot automat și tot rulează ca LocalSystem</span>
+<span class="k">bws check --query "name:=Spooler,=Winmgmt" --expect status:running</span>  <span class="c">amândouă rulează - o interogare alege mai multe</span>
+<span class="k">bws check Spooler --expect status:running --json</span>                    <span class="c">același răspuns ca document</span></code></pre>
     <h3>Mai întâi priviți, apoi schimbați</h3>
 <pre><code><span class="k">bws restart Spooler --dry-run</span>                <span class="c">planul și nimic altceva</span>
 <span class="k">bws restart Spooler --dependents</span>             <span class="c">repornește-l împreună cu ce depinde de el</span>

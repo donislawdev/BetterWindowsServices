@@ -1,5 +1,5 @@
 {
-  "_translated_from": "a744db5c141d",
+  "_translated_from": "b52657439dad",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Ir para o conteúdo",
@@ -34,8 +34,10 @@
   "exit.incomplete": "O plano era bom, foi executado, e algo nele não chegou aonde ia - o gerenciador recusou, ou a sessão não tinha direitos sobre aquilo.",
   "exit.interrupted": "Alguém parou a execução à mão. Diferente de zero mesmo que cada etapa tenha chegado, para que um script em volta não trate uma execução interrompida como limpa.",
   "exit.differences": "Uma comparação rodou e encontrou a configuração desviada - uma entrada adicionada ou removida, ou uma configurada de outro jeito. O estado de execução sozinho não é deriva. Somente com <code>--exit-code</code>, porque encontrar deriva é para o que esta ferramenta serve, e encontrá-la não é uma falha.",
+  "exit.notasexpected": "Uma verificação rodou e a resposta é não: um serviço não está como diz o <code>--expect</code>, a resposta dele não pôde ser lida, ou não havia nada para verificar - um nome que não existe ou uma consulta que não escolhe nada. Somente com <code>bws check</code>.",
 
-  "switch.query": "Restringir a listagem com a linguagem de consulta.",
+  "switch.query": "No <code>list</code>, restringir a listagem com a linguagem de consulta. No <code>check</code>, escolher os serviços a verificar, no lugar de um nome.",
+  "switch.expect": "No <code>check</code>, como cada serviço verificado deve estar, na linguagem de consulta - <code>status:running</code>, <code>start:auto</code>, <code>signed:yes</code>. Cada palavra precisa de um campo, porque uma palavra solta buscaria nos nomes e nas descrições.",
   "switch.signatures": "Ler quem assinou cada executável e se o Windows confia nele. Vários segundos em uma máquina inteira, então fica desligado a menos que seja pedido - e uma consulta sobre assinaturas o liga sozinha.",
   "switch.memory": "Ler o que o processo de cada entrada em execução está usando. Desligado por padrão porque é uma medição e não uma configuração: um segundo depois ela é diferente.",
   "switch.required-by": "Ler quais entradas deixam de funcionar se uma for parada, perguntado diretamente ao Windows em vez de deduzido do que cada uma declara. Uma chamada por entrada, então fica desligado a menos que seja pedido. <code>show</code> e <code>snapshot create</code> o leem toda vez.",

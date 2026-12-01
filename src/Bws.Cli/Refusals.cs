@@ -303,23 +303,27 @@ internal static partial class Refusals
 
 
     /// <summary>
-    /// What is wrong with the values a configuration verb carries, or nothing - the start type word, or the
-    /// recovery items and switches (since 2026-11-24). Every other verb carries none.
+    /// What is wrong with the values a verb carries, or nothing - the start type word, the recovery items and
+    /// switches (since 2026-11-24), the account (since 2026-11-30), and since 2026-12-01 what a check carries:
+    /// what to check and what to expect of it. Every other verb carries none.
     /// </summary>
-    private static int? AboutTheValues(CommandLine options)
+    /// <remarks>
+    /// One arm per verb since check arrived, where it was a chain of ifs - each verb's answer is its own
+    /// method, and the verb is the whole of what picks it.
+    /// </remarks>
+    private static int? AboutTheValues(CommandLine options) => options.Kind switch
     {
-        if (WriteCommands.NeedsAStartType(options.Kind))
-        {
-            return AboutTheSetting(options.ServiceName, options.Setting);
-        }
+        CommandKind.Check => AboutTheCheck(options),
+        CommandKind.SetAccount => AboutTheAccount(options),
+        CommandKind.SetRecovery => AboutTheRecovery(options),
+        _ when WriteCommands.NeedsAStartType(options.Kind) => AboutTheSetting(options.ServiceName, options.Setting),
+        _ => null
+    };
 
-        if (options.Kind == CommandKind.SetAccount)
-        {
-            return AboutTheAccount(options);
-        }
-
-        if (options.Kind != CommandKind.SetRecovery
-            || RecoveryAsks.Mistake(options.Recovery, options.ServiceName) is not { } mistake)
+    /// <summary>What is wrong with a recovery ask, or nothing - RecoveryAsks says what and in which words.</summary>
+    private static int? AboutTheRecovery(CommandLine options)
+    {
+        if (RecoveryAsks.Mistake(options.Recovery, options.ServiceName) is not { } mistake)
         {
             return null;
         }

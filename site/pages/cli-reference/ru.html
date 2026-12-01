@@ -1,7 +1,7 @@
 <meta name="title" content="Справочник командной строки - каждый параметр и код завершения bws">
 <meta name="description" content="Каждая команда, параметр и код завершения bws, от list и show до recovery и account, где работает каждый ключ и что значит каждый код.">
 <meta name="nav" content="Справочник CLI">
-<meta name="translated-from" content="835a36829b20">
+<meta name="translated-from" content="f801ec07e131">
 
 <!--
   Таблицы на этой странице СТРОЯТСЯ, а не пишутся. Параметры берутся из собственной таблицы
@@ -22,9 +22,11 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>Команды</h2>
-    <p>Пятнадцать команд. <code>snapshot</code> - существительное и принимает после себя слово. <code>tool</code> тоже существительное, и само по себе оно перечисляет инструменты.</p>
+    <p>Шестнадцать команд. <code>snapshot</code> - существительное и принимает после себя слово. <code>tool</code> тоже существительное, и само по себе оно перечисляет инструменты.</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
 <span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
@@ -54,6 +56,11 @@ There is no command lst. Did you mean list?</code></pre>
       <div>
         <h3><code>list</code> и <code>show</code></h3>
         <p><code>list</code> - это вся машина, суженная параметром <code>--query</code>. <code>show</code> - одна запись со всем, что о ней известно: подпись, привилегии, дескриптор безопасности и память, всё это читается каждый раз, потому что для одной записи это стоит около шестидесяти миллисекунд, а для всей машины - секунду. Поля, которые действительно пусты, опускаются, пока вы не передадите <code>--full</code>. Поле, которое никто не смог прочитать, печатается в любом случае, потому что его пропуск выглядел бы как ответ.</p>
+      </div>
+      <div>
+        <h3><code>check</code> - ответ для мониторинга</h3>
+        <p>Отвечает кодом завершения на один вопрос: каждая проверяемая служба такая, как говорит <code>--expect</code>? <code>0</code> значит да, <code>6</code> значит нет, и каждая служба, которая не такая, названа в отдельной строке с причиной. Назовите одну службу или выберите несколько через <code>--query</code>. <code>--expect</code> принимает тот же язык запросов, поэтому может спрашивать не только о состоянии, но и о типе запуска, учётной записи или подписи - и каждому слову в нём нужно поле: <code>status:running</code>, а не <code>running</code>.</p>
+        <p class="note"><strong><code>0</code> всегда значит: проверено и в порядке.</strong> Служба, ответ о которой не удалось прочитать, даёт <code>6</code>, как и проверка, которой нечего было проверять - имени нет или запрос ничего не выбирает, - так что удалённая служба никогда не сойдёт за работающую.</p>
       </div>
       <div>
         <h3><code>stop</code>, <code>start</code> и <code>restart</code></h3>
@@ -114,6 +121,11 @@ There is no command lst. Did you mean list?</code></pre>
 <span class="k">bws list --query "status:running" --memory</span>     <span class="c">что использует процесс каждой работающей записи</span>
 <span class="k">bws show Spooler</span>                               <span class="c">всё, что известно об одной записи</span>
 <span class="k">bws show Spooler --full</span>                        <span class="c">и поля, которые действительно пусты</span></code></pre>
+    <h3>Мониторинг</h3>
+<pre><code><span class="k">bws check Spooler --expect status:running</span>                           <span class="c">0, если работает, 6, если нет</span>
+<span class="k">bws check Spooler --expect "start:auto account:LocalSystem"</span>         <span class="c">по-прежнему автоматическая и по-прежнему работает как LocalSystem</span>
+<span class="k">bws check --query "name:=Spooler,=Winmgmt" --expect status:running</span>  <span class="c">обе работают - запрос выбирает несколько</span>
+<span class="k">bws check Spooler --expect status:running --json</span>                    <span class="c">тот же ответ в виде документа</span></code></pre>
     <h3>Сначала посмотреть, потом менять</h3>
 <pre><code><span class="k">bws restart Spooler --dry-run</span>                <span class="c">план и ничего больше</span>
 <span class="k">bws restart Spooler --dependents</span>             <span class="c">перезапустить её вместе с тем, что от неё зависит</span>

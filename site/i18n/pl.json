@@ -1,5 +1,5 @@
 {
-  "_translated_from": "a744db5c141d",
+  "_translated_from": "b52657439dad",
   "_note": "Polska wersja chromu strony i zdan przy tabelach, ktore generator buduje z programu. Klucze musza byc dokladnie te same co w en.json - brakujacy klucz wywala budowanie, zamiast po cichu spasc do angielskiego.",
 
   "chrome.skip": "Przejdź do treści",
@@ -34,8 +34,10 @@
   "exit.incomplete": "Plan był dobry, wykonał się, a coś w nim nie dotarło tam, gdzie miało - menedżer odmówił albo sesja nie miała do tego praw.",
   "exit.interrupted": "Ktoś zatrzymał przebieg ręcznie. Niezerowy nawet wtedy, gdy każdy krok i tak dotarł, żeby skrypt nadrzędny nie potraktował przerwanego przebiegu jako czystego.",
   "exit.differences": "Porównanie wykonało się i znalazło dryf konfiguracji - wpis doszedł albo zniknął, albo jest ustawiony inaczej. Sam stan pracy nie jest dryfem. Tylko z <code>--exit-code</code>, bo dryf jest tym, czego to narzędzie szuka, a znalezienie go nie jest porażką.",
+  "exit.notasexpected": "Sprawdzenie się wykonało, a odpowiedź brzmi: nie. Usługa nie jest taka, jak mówi <code>--expect</code>, jej odpowiedzi nie dało się odczytać albo nie było czego sprawdzić - nazwy nie ma albo zapytanie nic nie wybiera. Tylko z <code>bws check</code>.",
 
-  "switch.query": "Zawęża listę językiem zapytań.",
+  "switch.query": "Przy <code>list</code> zawęża listę językiem zapytań. Przy <code>check</code> wybiera usługi do sprawdzenia, zamiast nazwy.",
+  "switch.expect": "Przy <code>check</code>: jaka ma być każda sprawdzana usługa, w języku zapytań - <code>status:running</code>, <code>start:auto</code>, <code>signed:yes</code>. Każde słowo potrzebuje pola, bo gołe słowo przeszukiwałoby nazwy i opisy.",
   "switch.signatures": "Czyta, kto podpisał każdy plik i czy Windows temu podpisowi ufa. Kilka sekund na całej maszynie, więc jest wyłączone, dopóki nie poprosisz - a zapytanie o podpisy włącza to samo.",
   "switch.memory": "Czyta, ile pamięci zajmuje proces każdego działającego wpisu. Domyślnie wyłączone, bo to pomiar, a nie ustawienie: sekundę później jest inny.",
   "switch.required-by": "Czyta, które wpisy przestaną działać po zatrzymaniu tego - pytając Windows wprost, zamiast wyliczać to z deklaracji. Jedno wywołanie na wpis, więc wyłączone, dopóki nie poprosisz. <code>show</code> i <code>snapshot create</code> czytają to zawsze.",

@@ -63,4 +63,19 @@ internal static class ExitCode
     /// in the product specification.
     /// </summary>
     internal const int Differences = 5;
+
+    /// <summary>
+    /// A check ran and the answer is no - <c>bws check</c>, since 2026-12-01 (backlog 556 part c, the owner's
+    /// decision D1). An entry is not as <c>--expect</c> describes, could not be settled either way, or there
+    /// was nothing to check at all.
+    ///
+    /// <b>Not 5, though both answer "what did it find".</b> 5 is drift between two descriptions of a machine,
+    /// and only ever behind <c>snapshot diff --exit-code</c>. A monitor reading one number has to be able to
+    /// tell "the configuration moved" from "a service is not running", so a new way of ending gets a new
+    /// number, which is what the summary of this class says.
+    ///
+    /// <b>No switch asks for it, unlike 5</b>, because answering with the code is the whole of what the verb
+    /// is for - a script calls check to get this number, where it calls a diff to read the differences.
+    /// </summary>
+    internal const int NotAsExpected = 6;
 }

@@ -1,7 +1,7 @@
 <meta name="title" content="Referência da linha de comando - opções e códigos do bws">
 <meta name="description" content="Cada comando, opção e código de saída do bws, de list e show a recovery e account, com onde cada opção atua e o que cada código significa.">
 <meta name="nav" content="Referência da CLI">
-<meta name="translated-from" content="835a36829b20">
+<meta name="translated-from" content="f801ec07e131">
 
 <!--
   As tabelas desta página são CONSTRUÍDAS, não escritas. As opções vêm da própria tabela do
@@ -22,9 +22,11 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>Os comandos</h2>
-    <p>Quinze comandos. O <code>snapshot</code> é um substantivo e recebe uma palavra depois dele. O <code>tool</code> também é, e sozinho lista as ferramentas.</p>
+    <p>Dezesseis comandos. O <code>snapshot</code> é um substantivo e recebe uma palavra depois dele. O <code>tool</code> também é, e sozinho lista as ferramentas.</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
 <span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
@@ -54,6 +56,11 @@ There is no command lst. Did you mean list?</code></pre>
       <div>
         <h3><code>list</code> e <code>show</code></h3>
         <p>O <code>list</code> é a máquina inteira, restringida por <code>--query</code>. O <code>show</code> é uma entrada com tudo o que se sabe sobre ela - a assinatura, os privilégios, o descritor de segurança e a memória, tudo lido a cada vez, porque em uma só entrada isso custa cerca de sessenta milissegundos, enquanto na máquina inteira custa um segundo. Campos realmente vazios são omitidos, a menos que você passe <code>--full</code>. Um campo que ninguém conseguiu ler é impresso de qualquer jeito, porque omiti-lo pareceria uma resposta.</p>
+      </div>
+      <div>
+        <h3><code>check</code> - uma resposta para monitoramento</h3>
+        <p>Responde com o seu código de saída a uma única pergunta: cada serviço verificado está como diz o <code>--expect</code>? <code>0</code> quer dizer sim e <code>6</code> quer dizer não, e cada serviço que não está aparece numa linha própria com o motivo. Informe um serviço ou escolha vários com <code>--query</code>. O <code>--expect</code> aceita a mesma linguagem de consulta, então pode perguntar pelo tipo de inicialização, pela conta ou pela assinatura, além do estado - e cada palavra nele precisa de um campo: <code>status:running</code>, não <code>running</code>.</p>
+        <p class="note"><strong><code>0</code> sempre quer dizer verificado e certo.</strong> Um serviço cuja resposta não pôde ser lida termina com <code>6</code>, assim como uma verificação que não encontrou nada para verificar - um nome que não existe ou uma consulta que não escolhe nada - para que um serviço desinstalado nunca passe por um que está rodando.</p>
       </div>
       <div>
         <h3><code>stop</code>, <code>start</code> e <code>restart</code></h3>
@@ -114,6 +121,11 @@ There is no command lst. Did you mean list?</code></pre>
 <span class="k">bws list --query "status:running" --memory</span>     <span class="c">o que o processo de cada entrada em execução usa</span>
 <span class="k">bws show Spooler</span>                               <span class="c">tudo o que se sabe sobre uma entrada</span>
 <span class="k">bws show Spooler --full</span>                        <span class="c">também os campos realmente vazios</span></code></pre>
+    <h3>Monitoramento</h3>
+<pre><code><span class="k">bws check Spooler --expect status:running</span>                           <span class="c">0 se está rodando, 6 se não está</span>
+<span class="k">bws check Spooler --expect "start:auto account:LocalSystem"</span>         <span class="c">continua automático e continua rodando como LocalSystem</span>
+<span class="k">bws check --query "name:=Spooler,=Winmgmt" --expect status:running</span>  <span class="c">os dois estão rodando - uma consulta escolhe vários</span>
+<span class="k">bws check Spooler --expect status:running --json</span>                    <span class="c">a mesma resposta como documento</span></code></pre>
     <h3>Olhar primeiro, mudar depois</h3>
 <pre><code><span class="k">bws restart Spooler --dry-run</span>                <span class="c">o plano, e nada mais</span>
 <span class="k">bws restart Spooler --dependents</span>             <span class="c">reiniciá-lo junto com o que depende dele</span>

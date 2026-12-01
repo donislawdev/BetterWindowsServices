@@ -1,7 +1,7 @@
 <meta name="title" content="مرجع سطر الأوامر - كل خيار ورمز خروج في bws">
 <meta name="description" content="كل أمر وخيار ورمز خروج في bws، من list وshow إلى recovery وaccount، مع بيان مكان عمل كل خيار ومعنى كل رمز.">
 <meta name="nav" content="مرجع CLI">
-<meta name="translated-from" content="835a36829b20">
+<meta name="translated-from" content="f801ec07e131">
 
 <!--
   جداول هذه الصفحة تُبنى ولا تُكتب. فالخيارات تأتي من جدول المحلل نفسه في src/Bws.Cli/OptionSurface.cs
@@ -20,9 +20,11 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>الأوامر</h2>
-    <p>خمسة عشر أمرًا. <code>snapshot</code> اسم ويأخذ بعده كلمة. و<code>tool</code> اسم أيضًا، وحده يسرد الأدوات.</p>
+    <p>ستة عشر أمرًا. <code>snapshot</code> اسم ويأخذ بعده كلمة. و<code>tool</code> اسم أيضًا، وحده يسرد الأدوات.</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
 <span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
@@ -52,6 +54,11 @@ There is no command lst. Did you mean list?</code></pre>
       <div>
         <h3><code>list</code> و<code>show</code></h3>
         <p><code>list</code> هو الجهاز كله، مضيَّقًا بالخيار <code>--query</code>. و<code>show</code> عنصر واحد مع كل ما هو معروف عنه: التوقيع والامتيازات، وكذلك security descriptor والذاكرة، وكلها تُقرأ في كل مرة، لأن ذلك يكلّف نحو ستين ميلي ثانية على عنصر واحد بينما يكلّف ثانية على الجهاز كله. والحقول الفارغة فعلًا تُترك ما لم تمرر <code>--full</code>. أما الحقل الذي لم يستطع أحد قراءته فيُطبع في الحالتين، لأن تركه كان سيبدو جوابًا.</p>
+      </div>
+      <div>
+        <h3><code>check</code>: إجابة للمراقبة</h3>
+        <p>يجيب برمز الخروج عن سؤال واحد: هل كل خدمة يفحصها كما يقول <code>--expect</code>؟ <code>0</code> تعني نعم و<code>6</code> تعني لا، وكل خدمة ليست كذلك تُذكر في سطر خاص بها مع السبب. اذكر اسم خدمة واحدة، أو اختر عدة خدمات باستخدام <code>--query</code>. ويأخذ <code>--expect</code> لغة الاستعلام نفسها، فيمكنه أن يسأل عن نوع بدء التشغيل أو الحساب أو التوقيع إلى جانب الحالة، وكل كلمة فيه تحتاج إلى حقل: <code>status:running</code> وليس <code>running</code>.</p>
+        <p class="note"><strong><code>0</code> تعني دائمًا: فُحص وكل شيء سليم.</strong> الخدمة التي تعذّرت قراءة إجابتها تنتهي بالرمز <code>6</code>، وكذلك الفحص الذي لم يجد شيئًا يفحصه (اسم غير موجود، أو استعلام لا يختار شيئًا)، حتى لا تمرّ خدمة أُزيلت على أنها خدمة تعمل.</p>
       </div>
       <div>
         <h3><code>stop</code> و<code>start</code> و<code>restart</code></h3>
@@ -112,6 +119,11 @@ There is no command lst. Did you mean list?</code></pre>
 <span class="k">bws list --query "status:running" --memory</span>     <span class="c">ما تستخدمه عملية كل عنصر يعمل</span>
 <span class="k">bws show Spooler</span>                               <span class="c">كل ما هو معروف عن عنصر واحد</span>
 <span class="k">bws show Spooler --full</span>                        <span class="c">وكذلك الحقول الفارغة فعلًا</span></code></pre>
+    <h3>المراقبة</h3>
+<pre><code><span class="k">bws check Spooler --expect status:running</span>                           <span class="c">0 إذا كانت تعمل، و6 إذا لم تكن</span>
+<span class="k">bws check Spooler --expect "start:auto account:LocalSystem"</span>         <span class="c">ما زالت تلقائية، وما زالت تعمل بحساب LocalSystem</span>
+<span class="k">bws check --query "name:=Spooler,=Winmgmt" --expect status:running</span>  <span class="c">كلتاهما تعمل، فالاستعلام يختار عدة خدمات</span>
+<span class="k">bws check Spooler --expect status:running --json</span>                    <span class="c">الإجابة نفسها في صورة مستند</span></code></pre>
     <h3>انظر أولًا، ثم غيّر</h3>
 <pre><code><span class="k">bws restart Spooler --dry-run</span>                <span class="c">الخطة، ولا شيء غيرها</span>
 <span class="k">bws restart Spooler --dependents</span>             <span class="c">أعد تشغيلها مع ما يعتمد عليها</span>

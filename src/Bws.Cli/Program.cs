@@ -80,6 +80,15 @@ try
         return ExitCode.Usage;
     }
 
+    // What a check expects, read here for the reason the query is: a typo in it costs nothing yet. Null on
+    // every other verb.
+    var expected = CheckCommand.Expected(options, out var unexpected);
+
+    if (unexpected is { } badExpectation)
+    {
+        return badExpectation;
+    }
+
     var stopwatch = Stopwatch.StartNew();
 
     // Comparing two files never opens the service control manager, and it matters that it
@@ -417,7 +426,9 @@ try
         // list because nobody had looked would be a correct query returning what reads
         // exactly like "there are none" - which is the one failure this whole language is
         // arranged to avoid.
-        var needs = parsed.Query!.Needs;
+        // A check needs whatever either of its two queries asks about - expecting signed:yes has asked for
+        // signatures just as selecting by it has.
+        var needs = parsed.Query!.Needs | (expected?.Needs ?? ExtraRead.None);
 
         if (options.Signatures || needs.HasFlag(ExtraRead.Signatures))
         {
@@ -457,12 +468,28 @@ try
             asked = stopwatch.ElapsedMilliseconds - before;
         }
 
-        var result = parsed.Query!.Filter(entries);
-        stopwatch.Stop();
+        QueryResult? result = null;
 
-        data = options.Json
-            ? ListingJson.Render(result.Entries)
-            : ListingTable.Render(result.Entries);
+        // A check judges the very reading a listing would print, which is why it shares this branch and its
+        // passes. What it could not settle is in its own answer, an entry at a time, so it reports with no
+        // query result - the same as the commands about one entry.
+        if (options.Kind == CommandKind.Check)
+        {
+            var check = CheckCommand.Run(entries, options, parsed.Query!, expected!);
+            stopwatch.Stop();
+
+            data = options.Json ? CheckCommand.Json(check) : CheckCommand.Text(check, options);
+            exit = check.AsExpected ? ExitCode.Ok : ExitCode.NotAsExpected;
+        }
+        else
+        {
+            result = parsed.Query!.Filter(entries);
+            stopwatch.Stop();
+
+            data = options.Json
+                ? ListingJson.Render(result.Entries)
+                : ListingTable.Render(result.Entries);
+        }
 
         Execution.Report(entries, result, options, new Spent(read, stopwatch.ElapsedMilliseconds, inspected, measured, asked));
     }

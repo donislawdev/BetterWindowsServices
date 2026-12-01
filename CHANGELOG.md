@@ -68,6 +68,13 @@ is not part of this repository.
   the window, *Pause...* and *Resume...* stand beside *Restart...* and in the menu of a row, and open
   the same plans for every service you picked - the services that cannot be paused are named together
   in one sentence, and a service you picked to pause as well is not named as one that keeps running.
+- `bws check` answers with its exit code whether services are as you expect, for monitoring and
+  scripts: `bws check Spooler --expect status:running` ends with `0` when it is running and `6` when
+  it is not. `--query` checks every service it picks instead of one name, and `--expect` takes the
+  same query language, so it can ask about the start type, the account or the signature too. Every
+  service that is not as expected is named with the reason. A service whose answer could not be read,
+  a name that is not there and a query that picks nothing all end with `6`, so `0` always means
+  checked and fine. `--json` gives the same answer for a script to read.
 
 - Clicking the empty search box shows your last five searches above the questions to start from,
   with a clock beside each. Delete forgets the chosen one. A search is kept when you leave the box or

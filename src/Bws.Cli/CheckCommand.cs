@@ -1,0 +1,152 @@
+using System.Text.Json;
+using Bws.Core;
+using Bws.Core.Querying;
+
+namespace Bws.Cli;
+
+/// <summary>
+/// <c>bws check</c> - whether every entry a name or a query picks out is as <c>--expect</c> describes,
+/// answered with exit code 0 or 6 and a line for every entry that is not. Since 2026-12-01, backlog 556 part
+/// (c), the owner's decision D1. The judging itself is the core's (<see cref="QueryCheck"/>), so the window
+/// could ask the same question one day without a second copy of the answer.
+/// </summary>
+internal static class CheckCommand
+{
+    private static readonly JsonSerializerOptions Options = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        WriteIndented = true,
+
+        // The escaping AsciiJson argues for, so a service name nobody expected survives the console.
+        Encoder = AsciiJson.Encoder
+    };
+
+    /// <summary>
+    /// The expectation, read before the manager is opened - or null, with the code to end on when it does not
+    /// read. Null with no code for every other verb.
+    /// </summary>
+    /// <remarks>
+    /// <b>Every word in it has to name a field.</b> <c>--expect running</c> is how the specification first
+    /// wrote this line, and in the query language a bare word searches names and descriptions - so that line
+    /// would run, pass on any entry with "running" in its description, and answer a question nobody asked. A
+    /// refusal naming the word costs one retry. Loosening this later is an addition, where tightening it after
+    /// people had scripts on it would not be.
+    /// </remarks>
+    internal static Query? Expected(CommandLine options, out int? refused)
+    {
+        refused = null;
+
+        if (options.Kind != CommandKind.Check)
+        {
+            return null;
+        }
+
+        var parsed = QueryParser.Parse(options.Expect);
+
+        if (!parsed.IsValid)
+        {
+            // Said which of the two it is about, because the query beside it speaks the same language and
+            // its mistakes read exactly the same.
+            Console.Error.WriteLine(Texts.Of("cli.check.expectUnreadable"));
+
+            foreach (var problem in parsed.Problems)
+            {
+                Console.Error.WriteLine(QueryMessages.Of(problem));
+            }
+
+            refused = ExitCode.Usage;
+
+            return null;
+        }
+
+        var expected = parsed.Query!;
+
+        if (expected.IsEmpty || expected.WordsWithoutAField.Count > 0)
+        {
+            Console.Error.WriteLine(expected.IsEmpty
+                ? Texts.Of("cli.check.expectMissing")
+                : Texts.Of("cli.check.expectNeedsFields", string.Join(", ", expected.WordsWithoutAField)));
+
+            refused = ExitCode.Usage;
+
+            return null;
+        }
+
+        return expected;
+    }
+
+    /// <summary>
+    /// The check, over the entry named or over what the query selects. By name the way the manager compares
+    /// names - case-insensitively, and the internal name only, for the reason <c>show</c> gives.
+    /// </summary>
+    internal static CheckResult Run(IReadOnlyList<ScmEntry> entries, CommandLine options, Query selection, Query expected) =>
+        options.ServiceName.Length > 0
+            ? QueryCheck.Run(
+                [.. entries.Where(entry => string.Equals(entry.ServiceName, options.ServiceName, StringComparison.OrdinalIgnoreCase))],
+                selection: null,
+                expected)
+            : QueryCheck.Run(entries, selection, expected);
+
+    /// <summary>The answer for a person: one line with the verdict, then one per entry that did not pass.</summary>
+    internal static string Text(CheckResult result, CommandLine options)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        ArgumentNullException.ThrowIfNull(options);
+
+        // Nothing checked is a no, and it gets a sentence of its own: "0 of 0" would read as a pass to anybody
+        // skimming, and the cause is the useful part - a name that is not there, or a query that found nothing.
+        if (result.Checked == 0)
+        {
+            return options.ServiceName.Length > 0
+                ? Texts.Of("cli.check.noSuchEntry", options.ServiceName)
+                : Texts.Of("cli.check.nothingMatched");
+        }
+
+        var lines = new List<string>
+        {
+            result.AsExpected
+                ? Texts.Of("cli.check.asExpected", result.Checked)
+                : Texts.Of("cli.check.notAsExpected", result.Failures.Count, result.Checked)
+        };
+
+        lines.AddRange(result.Failures.Select(failure => Texts.Of(
+            FindingKey(failure.Finding), failure.Entry.ServiceName, StatusWords.Of(failure.Entry.Status))));
+
+        return string.Join(Environment.NewLine, lines);
+    }
+
+    /// <summary>
+    /// The answer for a script. The verdict first, because it qualifies everything after it, and every count
+    /// written out, so "nothing was checked" is <c>checked: 0</c> rather than something to infer.
+    /// </summary>
+    internal static string Json(CheckResult result)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+
+        var document = new CheckDocument(
+            result.AsExpected,
+            result.Checked,
+            result.Passed,
+
+            // Spelled as the enumerations spell them, rule 5 of docs/03 - MachineDocumentValueGuards holds
+            // both to that.
+            [.. result.Failures.Select(failure => new FailureDocument(
+                failure.Entry.ServiceName, failure.Entry.Status.ToString(), failure.Finding.ToString()))]);
+
+        return AsciiJson.Serialize(document, Options);
+    }
+
+    /// <summary>The sentence for one finding, written out per member so a missing key fails loudly.</summary>
+    private static string FindingKey(CheckFinding finding) => finding switch
+    {
+        CheckFinding.NotAsExpected => "cli.check.finding.notAsExpected",
+        CheckFinding.Unconfirmed => "cli.check.finding.unconfirmed",
+        CheckFinding.Undecided => "cli.check.finding.undecided",
+        _ => throw new ArgumentOutOfRangeException(nameof(finding), finding, "A check has no other finding.")
+    };
+
+    // The order of the members below IS the order of the keys in the document.
+    private sealed record CheckDocument(bool AsExpected, int Checked, int Passed, IReadOnlyList<FailureDocument> Failed);
+
+    private sealed record FailureDocument(string ServiceName, string Status, string Finding);
+}

@@ -1,5 +1,5 @@
 {
-  "_translated_from": "a744db5c141d",
+  "_translated_from": "b52657439dad",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "本文へスキップ",
@@ -34,8 +34,10 @@
   "exit.incomplete": "プランは問題なく実行されましたが、その中の何かが行き先に届きませんでした。マネージャーが拒否したか、セッションに権限がありませんでした。",
   "exit.interrupted": "誰かが手動で実行を止めました。すべてのステップが届いていても 0 以外になるので、ラッパーが中断された実行を正常なものとして扱いません。",
   "exit.differences": "比較が実行され、構成がドリフトしていることがわかりました。エントリが追加または削除された、または設定が異なるものがあります。実行状態だけではドリフトではありません。<code>--exit-code</code> を付けたときのみです。ドリフトはこのツールが見つけるために存在するものであり、見つけることは失敗ではないからです。",
+  "exit.notasexpected": "チェックが実行され、答えはいいえでした。<code>--expect</code> のとおりでないサービスがある、答えを読み取れなかった、またはチェックする対象がなかった（存在しない名前や、何も選ばないクエリ）のいずれかです。<code>bws check</code> のみです。",
 
-  "switch.query": "クエリ言語で一覧を絞り込みます。",
+  "switch.query": "<code>list</code> では、クエリ言語で一覧を絞り込みます。<code>check</code> では、名前の代わりにチェックするサービスを選びます。",
+  "switch.expect": "<code>check</code> で、チェックする各サービスがどうあるべきかをクエリ言語で指定します（<code>status:running</code>、<code>start:auto</code>、<code>signed:yes</code> など）。各語にはフィールドが必要です。フィールドのない語は、代わりに名前と説明を検索してしまうからです。",
   "switch.signatures": "各実行ファイルを誰が署名したか、Windows がそれを信頼しているかを読み取ります。マシン全体では数秒かかるため、頼まれない限りオフです。署名についてのクエリは、これを自動的にオンにします。",
   "switch.memory": "実行中の各エントリのプロセスが使用しているものを読み取ります。設定ではなく計測値であり、1 秒後には異なるため、既定ではオフです。",
   "switch.required-by": "1 つを停止すると壊れるエントリを読み取ります。各エントリが宣言している内容から推測するのではなく、Windows に直接尋ねます。エントリごとに 1 回の呼び出しが必要なので、頼まれない限りオフです。<code>show</code> と <code>snapshot create</code> は毎回これを読み取ります。",

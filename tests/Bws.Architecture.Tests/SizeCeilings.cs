@@ -32,20 +32,22 @@ namespace Bws.Architecture.Tests;
 internal static class SizeCeilings
 {
     /// <summary>
-    /// 278 lines of code, Core/Planning/PlanBuilder.cs, since 2026-11-25 - when the plan sheet's views left
-    /// Gui/ViewModels/Catalogue.Views.cs, 288 until then, for Catalogue.Plans.cs with the recovery form
-    /// (backlog 555 part a2).
+    /// 275 lines of code, Gui/ViewModels/Catalogue.Views.cs, since 2026-12-01 - when <c>--note</c> left
+    /// Cli/CommandLine.Reading.cs, 278 until then, for TextSwitches.cs beside the new <c>--expect</c> (backlog
+    /// 556 part c). PlanBuilder.cs, named here before that day, stood at 265.
     /// </summary>
-    internal const int LongestShippedFile = 278;
+    internal const int LongestShippedFile = 275;
 
     /// <summary>
-    /// Fourteen at 195 or more (70% of 278 is 194.6): PlanBuilder, CommandLine.Reading, Catalogue.Views,
-    /// Suggesting, Columns, Program, QueryFields, WindowsBinaryInspector, ColumnLayout, PlanRunner, ForcedStop,
-    /// WindowsScmControl, ListColumns and QueryValueReader. Seven until 2026-11-25, when the ceiling came down
-    /// ten lines and the band followed it - no file grew, and the owner's decision that day was to count what
-    /// the band now holds (`docs/PROJEKT-LUKI-SERVICES-MSC-20261123.md` section 8, P5).
+    /// Fifteen at 193 or more (70% of 275 is 192.5): Catalogue.Views, PlanBuilder, CommandLine.Reading,
+    /// Suggesting, Columns, Program, QueryFields, PlanRunner, WindowsBinaryInspector, ColumnLayout,
+    /// WindowsScmControl, ForcedStop, ListColumns, QueryValueReader and Planned. Seven until 2026-11-25, when the
+    /// ceiling came down ten lines and the band followed it - no file grew, and the owner's decision that day was
+    /// to count what the band now holds (`docs/PROJEKT-LUKI-SERVICES-MSC-20261123.md` section 8, P5). Fourteen
+    /// until 2026-12-01, when the ceiling came down three more and Planned.cs, at 194 and untouched, was inside
+    /// the band that followed it - the same case, counted the same way.
     /// </summary>
-    internal const int ShippedFilesNearLongest = 14;
+    internal const int ShippedFilesNearLongest = 15;
 
     /// <summary>
     /// 176 lines of markup, Themes/Controls.xaml, since 2026-09-29 - PlanView.xaml stood on 178 and

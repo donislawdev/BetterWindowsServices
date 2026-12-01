@@ -78,6 +78,18 @@ public sealed class Query
         _terms.Aggregate(ExtraRead.None, (needs, term) => needs | (term.Field?.Needs ?? ExtraRead.None));
 
     /// <summary>
+    /// The words of this query that name no field, as they were written - each one searched across names and
+    /// descriptions rather than asked of one field.
+    /// </summary>
+    /// <remarks>
+    /// Exists for <c>bws check --expect</c>, since 2026-12-01, where such a word is a state written without its
+    /// field far more often than a search: <c>running</c> meant as <c>status:running</c> would look for the text
+    /// in every name and answer a different question from the one asked, without a sound.
+    /// </remarks>
+    public IReadOnlyList<string> WordsWithoutAField =>
+        [.. _terms.Where(term => term.Field is null).SelectMany(term => term.Written)];
+
+    /// <summary>
     /// Whether this query carries one value of one field, written the way a person would write
     /// it, on the side asked about.
     /// </summary>

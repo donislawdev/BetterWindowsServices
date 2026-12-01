@@ -1,0 +1,38 @@
+namespace Bws.Cli;
+
+/// <summary>
+/// What is wrong with a check ask, before the manager is opened - since 2026-12-01, backlog 556 part (c). A
+/// file of its own because the class stood near the length ceiling.
+/// </summary>
+internal static partial class Refusals
+{
+    /// <summary>
+    /// What is wrong with a check ask, or nothing: a name and a query together, neither of them, or no
+    /// <c>--expect</c>. The expectation itself is read after these, beside the query, because reading it is
+    /// the query parser's work (CheckCommand.Expected).
+    /// </summary>
+    /// <remarks>
+    /// <b>A name and a query together is refused rather than resolved.</b> Either reading - the name inside
+    /// the query, or both checked - would quietly ignore half of a line somebody wrote, and a check that
+    /// answers a narrower question than it was asked is the one kind of green this verb must never give.
+    /// </remarks>
+    private static int? AboutTheCheck(CommandLine options)
+    {
+        var key = (options.ServiceName.Length > 0, options.Query is not null) switch
+        {
+            (true, true) => "cli.check.nameAndQuery",
+            (false, false) => "cli.check.nothingToCheck",
+            _ when options.Expect is null => "cli.check.expectMissing",
+            _ => null
+        };
+
+        if (key is null)
+        {
+            return null;
+        }
+
+        Console.Error.WriteLine(Texts.Of(key));
+
+        return ExitCode.Usage;
+    }
+}

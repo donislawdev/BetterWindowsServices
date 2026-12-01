@@ -1,5 +1,5 @@
 {
-  "_translated_from": "a744db5c141d",
+  "_translated_from": "b52657439dad",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "İçeriğe geç",
@@ -34,8 +34,10 @@
   "exit.incomplete": "Plan iyiydi, çalıştı ve içindeki bir şey gideceği yere ulaşmadı - yönetici reddetti ya da oturumun ona hakkı yoktu.",
   "exit.interrupted": "Biri çalıştırmayı elle durdurdu. Her adım yine de ulaşmış olsa bile sıfır değildir; böylece bir sarmalayıcı yarıda kesilmiş bir çalıştırmayı temiz saymaz.",
   "exit.differences": "Bir karşılaştırma çalıştı ve yapılandırmanın saptığını buldu - eklenmiş ya da kaldırılmış bir öğe veya farklı kurulmuş biri. Çalışma durumu tek başına sapma değildir. Yalnızca <code>--exit-code</code> ile, çünkü sapma bu aracın bulmak için var olduğu şeydir ve onu bulmak bir başarısızlık değildir.",
+  "exit.notasexpected": "Bir denetim çalıştı ve yanıt hayır: bir hizmet <code>--expect</code>'in dediği gibi değil, yanıtı okunamadı ya da denetlenecek bir şey yoktu - var olmayan bir ad ya da hiçbir şey seçmeyen bir sorgu. Yalnızca <code>bws check</code> ile.",
 
-  "switch.query": "Listeyi sorgu diliyle daraltır.",
+  "switch.query": "<code>list</code> üzerinde listeyi sorgu diliyle daraltır. <code>check</code> üzerinde, bir ad yerine denetlenecek hizmetleri seçer.",
+  "switch.expect": "<code>check</code> üzerinde, denetlenen her hizmetin nasıl olması gerektiği, sorgu dilinde - <code>status:running</code>, <code>start:auto</code>, <code>signed:yes</code>. Her sözcüğün bir alana ihtiyacı vardır, çünkü yalın bir sözcük bunun yerine adlarda ve açıklamalarda arama yapar.",
   "switch.signatures": "Her yürütülebilir dosyayı kimin imzaladığını ve Windows'un ona güvenip güvenmediğini okur. Tüm makinede birkaç saniye sürer, bu yüzden istenmedikçe kapalıdır - ve imzalarla ilgili bir sorgu onu kendiliğinden açar.",
   "switch.memory": "Çalışan her öğenin işleminin ne kullandığını okur. Bir ayar değil bir ölçüm olduğu için varsayılan olarak kapalıdır: bir saniye sonra farklıdır.",
   "switch.required-by": "Biri durdurulursa hangi öğelerin bozulacağını okur; her şeyin kendi bildirdiğinden çıkarılmaz, doğrudan Windows'a sorulur. Öğe başına bir çağrı olduğundan istenmedikçe kapalıdır. <code>show</code> ve <code>snapshot create</code> bunu her seferinde okur.",

@@ -1,5 +1,5 @@
 {
-  "_translated_from": "a744db5c141d",
+  "_translated_from": "b52657439dad",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Vai al contenuto",
@@ -34,8 +34,10 @@
   "exit.incomplete": "Il piano era buono, è stato eseguito, e qualcosa al suo interno non è arrivato dove doveva andare - il gestore ha rifiutato, o la sessione non aveva diritti su di esso.",
   "exit.interrupted": "Qualcuno ha fermato l'esecuzione a mano. Diverso da zero anche se ogni passaggio era arrivato, così uno script che lo avvolge non tratta un'esecuzione interrotta come pulita.",
   "exit.differences": "Un confronto è stato eseguito e ha trovato la configurazione alla deriva - una voce aggiunta o rimossa, o una impostata diversamente. Lo stato di esecuzione da solo non è deriva. Solo con <code>--exit-code</code>, perché trovare la deriva è ciò per cui serve questo strumento, e trovarla non è un fallimento.",
+  "exit.notasexpected": "Un controllo è stato eseguito e la risposta è no: un servizio non è come dice <code>--expect</code>, la sua risposta non è stata letta, oppure non c'era nulla da controllare - un nome che non esiste, o una query che non sceglie nulla. Solo da <code>bws check</code>.",
 
-  "switch.query": "Restringere l'elenco con il linguaggio di query.",
+  "switch.query": "Con <code>list</code>, restringere l'elenco con il linguaggio di query. Con <code>check</code>, scegliere i servizi da controllare, al posto di un nome.",
+  "switch.expect": "Con <code>check</code>, come deve essere ogni servizio controllato, nel linguaggio di query - <code>status:running</code>, <code>start:auto</code>, <code>signed:yes</code>. Ogni parola ha bisogno di un campo, perché una parola da sola cercherebbe invece nei nomi e nelle descrizioni.",
   "switch.signatures": "Leggere chi ha firmato ogni eseguibile e se Windows si fida. Parecchi secondi su un'intera macchina, quindi è disattivato se non richiesto - e una query sulle firme lo attiva da sola.",
   "switch.memory": "Leggere cosa usa il processo di ogni voce in esecuzione. Disattivato per impostazione predefinita perché è una misurazione e non un'impostazione: un secondo dopo è diversa.",
   "switch.required-by": "Leggere quali voci smettono di funzionare se una viene fermata, chiesto direttamente a Windows anziché dedotto da ciò che ognuna dichiara. Una chiamata per voce, quindi disattivato se non richiesto. <code>show</code> e <code>snapshot create</code> lo leggono ogni volta.",

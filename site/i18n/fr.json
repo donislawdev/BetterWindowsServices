@@ -1,5 +1,5 @@
 {
-  "_translated_from": "a744db5c141d",
+  "_translated_from": "b52657439dad",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Aller au contenu",
@@ -34,8 +34,10 @@
   "exit.incomplete": "Le plan était bon, il s'est exécuté, et quelque chose dedans n'est pas arrivé là où cela devait aller - le gestionnaire a refusé, ou la session n'y avait pas droit.",
   "exit.interrupted": "Quelqu'un a arrêté l'exécution à la main. Non nul même si chaque étape était arrivée, de sorte qu'un script enveloppant ne traite pas une exécution interrompue comme propre.",
   "exit.differences": "Une comparaison s'est exécutée et a trouvé la configuration dérivée - une entrée ajoutée ou supprimée, ou une entrée configurée autrement. L'état d'exécution seul n'est pas une dérive. Seulement avec <code>--exit-code</code>, car trouver une dérive est ce pour quoi cet outil existe, et la trouver n'est pas un échec.",
+  "exit.notasexpected": "Une vérification s'est exécutée et la réponse est non : un service n'est pas tel que le dit <code>--expect</code>, sa réponse n'a pas pu être lue, ou il n'y avait rien à vérifier - un nom qui n'existe pas, ou une requête qui ne choisit rien. Uniquement avec <code>bws check</code>.",
 
-  "switch.query": "Affiner la liste avec le langage de requête.",
+  "switch.query": "Sur <code>list</code>, affiner la liste avec le langage de requête. Sur <code>check</code>, choisir les services à vérifier, à la place d'un nom.",
+  "switch.expect": "Sur <code>check</code>, ce que doit être chaque service vérifié, dans le langage de requête - <code>status:running</code>, <code>start:auto</code>, <code>signed:yes</code>. Chaque mot a besoin d'un champ, car un mot seul chercherait plutôt dans les noms et les descriptions.",
   "switch.signatures": "Lire qui a signé chaque exécutable et si Windows lui fait confiance. Plusieurs secondes sur toute une machine, donc désactivé sauf demande - et une requête sur les signatures l'active d'elle-même.",
   "switch.memory": "Lire ce que consomme le processus de chaque entrée en marche. Désactivé par défaut parce que c'est une mesure et non un réglage&nbsp;: elle est différente une seconde plus tard.",
   "switch.required-by": "Lire quelles entrées cessent de fonctionner si l'une est arrêtée, demandé directement à Windows plutôt que déduit de ce que chacun déclare. Un appel par entrée, donc désactivé sauf demande. <code>show</code> et <code>snapshot create</code> le lisent à chaque fois.",

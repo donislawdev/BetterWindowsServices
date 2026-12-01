@@ -1,5 +1,5 @@
 {
-  "_translated_from": "a744db5c141d",
+  "_translated_from": "b52657439dad",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "跳到內容",
@@ -34,8 +34,10 @@
   "exit.incomplete": "計畫是好的，也執行了，但其中有些內容沒有到達它該去的地方：服務管理員拒絕了，或者工作階段沒有相應的權限。",
   "exit.interrupted": "有人手動停止了執行。即使每個步驟都已到達，結果也不是零，這樣包裝指令碼就不會把被中斷的執行當作正常結束。",
   "exit.differences": "比較已執行，並發現組態發生了漂移：項目被新增或刪除，或者某個項目的設定不同。僅有執行狀態的變化不算漂移。僅在使用 <code>--exit-code</code> 時才會這樣，因為漂移正是這個工具要找的東西，找到它並不是失敗。",
+  "exit.notasexpected": "檢查已執行，答案是否：某個服務不符合 <code>--expect</code> 所說，其答案無法讀取，或者沒有可檢查的對象（不存在的名稱，或什麼都沒選中的查詢）。僅由 <code>bws check</code> 傳回。",
 
-  "switch.query": "用查詢語言縮小清單範圍。",
+  "switch.query": "用於 <code>list</code> 時，用查詢語言縮小清單範圍。用於 <code>check</code> 時，代替名稱選出要檢查的服務。",
+  "switch.expect": "用於 <code>check</code>，以查詢語言寫出每個被檢查的服務應當是什麼樣，例如 <code>status:running</code>、<code>start:auto</code>、<code>signed:yes</code>。每個詞都需要一個欄位，因為不帶欄位的詞會改為搜尋名稱和描述。",
   "switch.signatures": "讀取誰替每個可執行檔簽章，以及 Windows 是否信任它。在整台電腦上需要幾秒鐘，所以除非被要求，否則是關閉的，而關於簽章的查詢會自動把它開啟。",
   "switch.memory": "讀取每個執行中項目的處理程序正在使用什麼。預設關閉，因為它是一次測量而不是一項設定：一秒鐘之後它就不同了。",
   "switch.required-by": "讀取停止某一個項目後哪些項目會出問題，直接向 Windows 詢問，而不是根據各方的宣告推算。每個項目需要一次呼叫，所以除非被要求，否則是關閉的。<code>show</code> 和 <code>snapshot create</code> 每次都會讀取它。",
