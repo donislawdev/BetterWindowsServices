@@ -1,5 +1,5 @@
 {
-  "_translated_from": "a744db5c141d",
+  "_translated_from": "b52657439dad",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "본문으로 건너뛰기",
@@ -34,8 +34,10 @@
   "exit.incomplete": "계획은 올바랐고 실행되었지만, 그 안의 무언가가 가려던 곳에 도착하지 못했습니다. 서비스 관리자가 거부했거나 세션에 그에 대한 권한이 없었습니다.",
   "exit.interrupted": "누군가 실행을 직접 멈췄습니다. 모든 단계가 도착했더라도 0이 아니며, 래퍼가 중단된 실행을 정상으로 취급하지 않도록 하기 위함입니다.",
   "exit.differences": "비교가 실행되어 구성이 드리프트했음을 발견했습니다. 항목이 추가되거나 제거되었거나, 하나가 다르게 설정되었습니다. 실행 상태만으로는 드리프트가 아닙니다. <code>--exit-code</code>를 줄 때만 해당하는데, 드리프트는 이 도구가 찾아내려고 있는 것이고 그것을 찾는 것은 실패가 아니기 때문입니다.",
+  "exit.notasexpected": "검사가 실행되었고 답은 아니요입니다. <code>--expect</code>가 말하는 대로가 아닌 서비스가 있거나, 답을 읽을 수 없었거나, 검사할 대상이 없었습니다(없는 이름, 또는 아무것도 고르지 않는 쿼리). <code>bws check</code>에서만 나옵니다.",
 
-  "switch.query": "쿼리 언어로 목록을 좁힙니다.",
+  "switch.query": "<code>list</code>에서는 쿼리 언어로 목록을 좁힙니다. <code>check</code>에서는 이름 대신 검사할 서비스를 고릅니다.",
+  "switch.expect": "<code>check</code>에서, 검사하는 각 서비스가 어때야 하는지를 쿼리 언어로 씁니다(<code>status:running</code>, <code>start:auto</code>, <code>signed:yes</code> 등). 모든 단어에는 필드가 필요합니다. 필드 없는 단어는 대신 이름과 설명을 검색하기 때문입니다.",
   "switch.signatures": "각 실행 파일에 누가 서명했는지, Windows가 그것을 신뢰하는지 읽습니다. 컴퓨터 전체에서는 몇 초가 걸리므로 요청하지 않으면 꺼져 있으며, 서명에 대한 쿼리는 이를 스스로 켭니다.",
   "switch.memory": "실행 중인 각 항목의 프로세스가 사용하는 것을 읽습니다. 설정이 아니라 측정값이어서 1초 뒤에는 달라지므로 기본값은 꺼짐입니다.",
   "switch.required-by": "하나를 중지하면 망가지는 항목을 읽습니다. 모두가 선언한 내용에서 추론하지 않고 Windows에 직접 물어봅니다. 항목마다 호출이 한 번씩 필요하므로 요청하지 않으면 꺼져 있습니다. <code>show</code>와 <code>snapshot create</code>는 매번 이를 읽습니다.",

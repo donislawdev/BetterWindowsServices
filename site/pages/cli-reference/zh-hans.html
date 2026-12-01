@@ -1,7 +1,7 @@
 <meta name="title" content="命令行参考 - bws 的所有选项和退出代码">
 <meta name="description" content="bws 的所有命令、选项和退出代码，从 list 和 show 到 recovery 和 account，以及每个选项在哪里可用、每个代码是什么意思。">
 <meta name="nav" content="CLI 参考">
-<meta name="translated-from" content="835a36829b20">
+<meta name="translated-from" content="f801ec07e131">
 
 <!--
   本页的表格是生成的，而不是手写的。选项来自解析器自己的表 src/Bws.Cli/OptionSurface.cs，
@@ -20,9 +20,11 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>命令</h2>
-    <p>共十五个命令。<code>snapshot</code> 是名词，后面要跟一个词。<code>tool</code> 也是名词，单独使用时会列出各个工具。</p>
+    <p>共十六个命令。<code>snapshot</code> 是名词，后面要跟一个词。<code>tool</code> 也是名词，单独使用时会列出各个工具。</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
 <span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
@@ -52,6 +54,11 @@ There is no command lst. Did you mean list?</code></pre>
       <div>
         <h3><code>list</code> 和 <code>show</code></h3>
         <p><code>list</code> 是整台计算机，由 <code>--query</code> 缩小范围。<code>show</code> 是单个条目及其所有已知信息：签名、特权、安全描述符和内存，每次都会全部读取，因为针对一个条目只需约六十毫秒，而针对整台计算机则需要一秒。真正为空的字段会被省略，除非你传入 <code>--full</code>。无人能读取的字段无论如何都会被打印，因为省略它会看起来像一个答案。</p>
+      </div>
+      <div>
+        <h3><code>check</code>：为监控给出答案</h3>
+        <p>它用退出代码回答一个问题：检查的每个服务是否都如 <code>--expect</code> 所说？<code>0</code> 表示是，<code>6</code> 表示否，不符合的每个服务都会单独占一行并附上原因。可以指定一个服务的名称，也可以用 <code>--query</code> 选出多个。<code>--expect</code> 接受同一种查询语言，所以除了状态，还能询问启动类型、账户或签名，但其中每个词都需要一个字段：要写 <code>status:running</code>，而不是 <code>running</code>。</p>
+        <p class="note"><strong><code>0</code> 永远表示已检查且没有问题。</strong>答案无法读取的服务以 <code>6</code> 结束，没有可检查对象的检查也是如此（例如不存在的名称，或什么都没选中的查询），因此已卸载的服务绝不会被当成正在运行的服务。</p>
       </div>
       <div>
         <h3><code>stop</code>、<code>start</code> 和 <code>restart</code></h3>
@@ -112,6 +119,11 @@ There is no command lst. Did you mean list?</code></pre>
 <span class="k">bws list --query "status:running" --memory</span>     <span class="c">每个运行中条目的进程正在使用什么</span>
 <span class="k">bws show Spooler</span>                               <span class="c">关于一个条目的所有已知信息</span>
 <span class="k">bws show Spooler --full</span>                        <span class="c">也包括真正为空的字段</span></code></pre>
+    <h3>监控</h3>
+<pre><code><span class="k">bws check Spooler --expect status:running</span>                           <span class="c">正在运行时为 0，否则为 6</span>
+<span class="k">bws check Spooler --expect "start:auto account:LocalSystem"</span>         <span class="c">仍是自动启动，并且仍以 LocalSystem 运行</span>
+<span class="k">bws check --query "name:=Spooler,=Winmgmt" --expect status:running</span>  <span class="c">两个都在运行，一个查询可以选出多个</span>
+<span class="k">bws check Spooler --expect status:running --json</span>                    <span class="c">同样的答案，以文档形式</span></code></pre>
     <h3>先看，再更改</h3>
 <pre><code><span class="k">bws restart Spooler --dry-run</span>                <span class="c">只显示计划，不做别的</span>
 <span class="k">bws restart Spooler --dependents</span>             <span class="c">连同依赖它的内容一起重启</span>

@@ -1,5 +1,5 @@
 {
-  "_translated_from": "a744db5c141d",
+  "_translated_from": "b52657439dad",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Naar de inhoud",
@@ -34,8 +34,10 @@
   "exit.incomplete": "Het plan was goed, het is uitgevoerd, en iets erin is niet aangekomen waar het heen moest - de beheerder weigerde, of de sessie had er geen rechten op.",
   "exit.interrupted": "Iemand heeft de uitvoering met de hand gestopt. Niet nul, ook als elke stap nog was aangekomen, zodat een wrapper een onderbroken uitvoering niet als schoon behandelt.",
   "exit.differences": "Een vergelijking is uitgevoerd en vond dat de configuratie is afgedreven - een item toegevoegd of verwijderd, of een anders ingesteld item. Alleen de uitvoeringstoestand is geen drift. Alleen met <code>--exit-code</code>, omdat drift is wat dit hulpmiddel moet vinden, en het vinden ervan geen mislukking is.",
+  "exit.notasexpected": "Een controle is uitgevoerd en het antwoord is nee: een service is niet zoals <code>--expect</code> zegt, het antwoord ervan kon niet gelezen worden, of er was niets te controleren - een naam die niet bestaat, of een query die niets kiest. Alleen bij <code>bws check</code>.",
 
-  "switch.query": "Beperk de lijst met de querytaal.",
+  "switch.query": "Bij <code>list</code> de lijst beperken met de querytaal. Bij <code>check</code> de te controleren services kiezen, in plaats van een naam.",
+  "switch.expect": "Bij <code>check</code>: hoe elke gecontroleerde service moet zijn, in de querytaal - <code>status:running</code>, <code>start:auto</code>, <code>signed:yes</code>. Elk woord heeft een veld nodig, want een los woord zou in plaats daarvan namen en beschrijvingen doorzoeken.",
   "switch.signatures": "Lees wie elk uitvoerbaar bestand heeft ondertekend en of Windows het vertrouwt. Enkele seconden over een hele machine, dus uit tenzij erom gevraagd wordt - en een query over handtekeningen zet het zelf aan.",
   "switch.memory": "Lees wat het proces van elk draaiend item gebruikt. Standaard uit omdat het een meting is en geen instelling: een seconde later is het anders.",
   "switch.required-by": "Lees welke items kapotgaan als er een wordt gestopt, rechtstreeks aan Windows gevraagd en niet afgeleid uit wat alles zelf aangeeft. Een aanroep per item, dus uit tenzij erom gevraagd wordt. <code>show</code> en <code>snapshot create</code> lezen het elke keer.",

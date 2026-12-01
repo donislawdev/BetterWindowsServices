@@ -36,6 +36,19 @@ internal enum CommandKind
     /// </summary>
     Show,
 
+    /// <summary>
+    /// Whether every entry a name or a query picks out is as <c>--expect</c> describes, answered with an exit
+    /// code - <c>bws check Spooler --expect status:running</c>. The line `E1` of the specification has carried
+    /// since the first day, for the monitoring `E3` asks codes to serve (backlog 556 part c), the owner's
+    /// decision D1 of 2026-12-01.
+    ///
+    /// <b>The NAME is optional, as on <see cref="History"/>, and <c>--query</c> stands in for it</b> - one or
+    /// the other, never both and never neither, which Refusals asks before the manager is opened. A name
+    /// nobody can find is NOT code 2 here, unlike every other verb taking a name: the question was "is it as
+    /// expected", and an entry that is not there is not, so it is code 6 with a sentence saying so.
+    /// </summary>
+    Check,
+
     Stop,
     Start,
     Restart,
@@ -214,7 +227,12 @@ internal static class OptionSurface
     /// <summary>Which verbs each option belongs to. The whole surface, in one readable place.</summary>
     internal static readonly (string Option, CommandKind[] Verbs)[] Surface =
     [
-        ("--query", [CommandKind.List]),
+        // On check as well since 2026-12-01, where it picks the entries the check is about - in place of a name.
+        ("--query", [CommandKind.List, CommandKind.Check]),
+
+        // What every entry a check is about should be like, in the query language. On check alone: it is the
+        // question that verb exists to answer, and nowhere else is there anything to hold an entry against.
+        ("--expect", [CommandKind.Check]),
 
         // Listing only. A plan never asks who signed anything, so accepting it on a write
         // verb would be a switch that does nothing - the silence this table was built to
@@ -240,7 +258,8 @@ internal static class OptionSurface
         // decision rather than a cost one. Measured 2026-08-02: one unreachable share costs
         // 21 053 ms against a one second budget, and the connection carries the token of
         // whoever ran the tool. See NetworkPaths in the core for the whole argument.
-        ("--follow-network", [CommandKind.List, CommandKind.Show, CommandKind.SnapshotCreate]),
+        // On check too, where a query about signatures or files resolves launch paths exactly as a listing does.
+        ("--follow-network", [CommandKind.List, CommandKind.Show, CommandKind.Check, CommandKind.SnapshotCreate]),
 
         // The one verb that writes a file somebody keeps. Nothing else here overwrites
         // anything, so nothing else has an existing file to be asked about.
@@ -290,7 +309,7 @@ internal static class OptionSurface
         // taken for an oversight. They are read by people, and a JSON shape of the catalogue would be a
         // second public contract nobody has asked for yet. Adding it later is additive - taking it back
         // would not be.
-        ("--json", [CommandKind.List, CommandKind.Show, CommandKind.Stop, CommandKind.Start, CommandKind.Restart, CommandKind.SetStartType, CommandKind.SetRecovery, CommandKind.Pause, CommandKind.Resume, CommandKind.SetAccount, CommandKind.SnapshotCreate, CommandKind.SnapshotDiff, CommandKind.Kill, CommandKind.History, CommandKind.Fix]),
+        ("--json", [CommandKind.List, CommandKind.Show, CommandKind.Check, CommandKind.Stop, CommandKind.Start, CommandKind.Restart, CommandKind.SetStartType, CommandKind.SetRecovery, CommandKind.Pause, CommandKind.Resume, CommandKind.SetAccount, CommandKind.SnapshotCreate, CommandKind.SnapshotDiff, CommandKind.Kill, CommandKind.History, CommandKind.Fix]),
 
         // Only where there is a snapshot to annotate. A note is the thing that makes a file
         // from three weeks ago mean something, so it belongs to the verb that writes one.
@@ -308,7 +327,7 @@ internal static class OptionSurface
         // applies to every command. It used to be accepted everywhere and only honoured for
         // the listing, which is the same silence from the other side. history reads the System log
         // instead of the manager, and says how long that took.
-        ("--timing", [CommandKind.List, CommandKind.Show, CommandKind.Stop, CommandKind.Start, CommandKind.Restart, CommandKind.SetStartType, CommandKind.SetRecovery, CommandKind.Pause, CommandKind.Resume, CommandKind.SetAccount, CommandKind.SnapshotCreate, CommandKind.SnapshotDiff, CommandKind.Kill, CommandKind.History, CommandKind.Fix]),
+        ("--timing", [CommandKind.List, CommandKind.Show, CommandKind.Check, CommandKind.Stop, CommandKind.Start, CommandKind.Restart, CommandKind.SetStartType, CommandKind.SetRecovery, CommandKind.Pause, CommandKind.Resume, CommandKind.SetAccount, CommandKind.SnapshotCreate, CommandKind.SnapshotDiff, CommandKind.Kill, CommandKind.History, CommandKind.Fix]),
 
         ("--dry-run", [CommandKind.Stop, CommandKind.Start, CommandKind.Restart, CommandKind.SetStartType,
             CommandKind.SetRecovery, CommandKind.Pause, CommandKind.Resume, CommandKind.SetAccount, CommandKind.Kill, CommandKind.Fix]),
@@ -451,9 +470,12 @@ internal static class OptionSurface
     ///
     /// <b>pause and resume sit after restart</b> since 2026-11-25, where the usage text puts their line -
     /// right under the three that move an entry, which is what they do too.
+    ///
+    /// <b>check sits after show</b> since 2026-12-01, with the other two that read, ahead of everything that
+    /// writes.
     /// </remarks>
     internal static IReadOnlyList<string> Verbs =>
-        ["list", "show", "stop", "start", "restart", "pause", "resume", "start-type", "recovery", "account", "kill", "snapshot", "history", "tool", "license"];
+        ["list", "show", "check", "stop", "start", "restart", "pause", "resume", "start-type", "recovery", "account", "kill", "snapshot", "history", "tool", "license"];
 
     /// <summary>
     /// Whether the command is about ONE entry somebody named, rather than about whatever a query
@@ -473,9 +495,12 @@ internal static class OptionSurface
     /// need it to be: the parser has to give the first bare word to it, and a name nobody can find is a
     /// mistake there too. That the name may be left out is said in Refusals, which asks for a missing
     /// one only of show and the write verbs.
+    ///
+    /// <b>check takes one it does not require either</b>, because --query may stand in for it - and is the
+    /// one verb here where a name nobody can find is not code 2 (<see cref="CommandKind.Check"/>).
     /// </remarks>
     internal static bool TakesAName(CommandKind kind) =>
-        kind == CommandKind.Show || kind == CommandKind.History || WriteCommands.Writes(kind);
+        kind is CommandKind.Show or CommandKind.History or CommandKind.Check || WriteCommands.Writes(kind);
 
     /// <summary>
     /// How many bare words a command has room for, as the key of a sentence saying so.
@@ -513,6 +538,9 @@ internal static class OptionSurface
         // A name it can do without, and the phrase says so - "one name" would send somebody who
         // typed two looking for which one is required.
         CommandKind.History => "cli.takes.oneNameAtMost",
+
+        // One name or a query in its place, and the phrase says both - "one name" would read as required.
+        CommandKind.Check => "cli.takes.nameOrQuery",
 
         // The words after tool and tool fix are names of tools and fixes, not of services - and the
         // sentence says so, because "one name" there would send somebody to type Spooler.

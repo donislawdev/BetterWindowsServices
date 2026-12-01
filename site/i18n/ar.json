@@ -1,5 +1,5 @@
 {
-  "_translated_from": "a744db5c141d",
+  "_translated_from": "b52657439dad",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "انتقل إلى المحتوى",
@@ -34,8 +34,10 @@
   "exit.incomplete": "كانت الخطة سليمة، وعملت، وشيء فيها لم يصل إلى حيث كان ذاهبًا: رفض المدير، أو لم تملك الجلسة الصلاحيات عليه.",
   "exit.interrupted": "أوقف شخص التشغيل بيده. رمز غير صفري حتى لو وصلت كل الخطوات، حتى لا يعامل أي غلاف برمجي التشغيل المقطوع على أنه نظيف.",
   "exit.differences": "جرت مقارنة ووجدت أن التكوين انحرف: عنصر أُضيف أو أُزيل، أو عنصر مضبوط بشكل مختلف. وحالة التشغيل وحدها ليست انحرافًا. وذلك فقط مع <code>--exit-code</code>، لأن الانحراف هو ما صُنعت هذه الأداة لإيجاده، وإيجاده ليس فشلًا.",
+  "exit.notasexpected": "جرى فحص والإجابة لا: خدمة ليست كما يقول <code>--expect</code>، أو تعذّرت قراءة إجابتها، أو لم يكن هناك ما يُفحص (اسم غير موجود، أو استعلام لا يختار شيئًا). فقط من <code>bws check</code>.",
 
-  "switch.query": "ضيّق القائمة بلغة الاستعلام.",
+  "switch.query": "مع <code>list</code>، ضيّق القائمة بلغة الاستعلام. ومع <code>check</code>، اختر الخدمات التي تُفحص بدلًا من اسم.",
+  "switch.expect": "مع <code>check</code>، ما يجب أن تكون عليه كل خدمة تُفحص، بلغة الاستعلام، مثل <code>status:running</code> و<code>start:auto</code> و<code>signed:yes</code>. كل كلمة تحتاج إلى حقل، لأن الكلمة المجردة ستبحث بدلًا من ذلك في الأسماء والأوصاف.",
   "switch.signatures": "اقرأ من وقّع كل ملف تنفيذي وهل يثق به Windows. يستغرق ذلك عدة ثوانٍ على جهاز كامل، لذا هو معطّل ما لم يُطلب، والاستعلام عن التوقيعات يشغّله من تلقاء نفسه.",
   "switch.memory": "اقرأ ما تستخدمه عملية كل عنصر يعمل. معطّل افتراضيًا لأنه قياس وليس إعدادًا: فهو يختلف بعد ثانية.",
   "switch.required-by": "اقرأ العناصر التي تتعطل إن أُوقف عنصر ما، يُسأل Windows عنها مباشرة بدل استنتاجها مما يعلنه كل شيء. نداء واحد لكل عنصر، لذا هو معطّل ما لم يُطلب. و<code>show</code> و<code>snapshot create</code> يقرآنه في كل مرة.",

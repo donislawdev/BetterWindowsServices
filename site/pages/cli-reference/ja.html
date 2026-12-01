@@ -1,7 +1,7 @@
 <meta name="title" content="コマンドライン リファレンス - bws のすべてのオプションと終了コード">
 <meta name="description" content="bws のすべてのコマンド、オプション、終了コード。list と show から recovery と account まで、各オプションが使える場所と各コードの意味。">
 <meta name="nav" content="CLI リファレンス">
-<meta name="translated-from" content="835a36829b20">
+<meta name="translated-from" content="f801ec07e131">
 
 <!--
   このページの表は、書かれたものではなく生成されたものです。オプションはパーサー自身の表である
@@ -22,9 +22,11 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>コマンド</h2>
-    <p>15 個のコマンドがあります。<code>snapshot</code> は名詞で、後ろに語が続きます。<code>tool</code> も名詞で、単独で実行するとツールの一覧を表示します。</p>
+    <p>16 個のコマンドがあります。<code>snapshot</code> は名詞で、後ろに語が続きます。<code>tool</code> も名詞で、単独で実行するとツールの一覧を表示します。</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
 <span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
@@ -54,6 +56,11 @@ There is no command lst. Did you mean list?</code></pre>
       <div>
         <h3><code>list</code> と <code>show</code></h3>
         <p><code>list</code> はマシン全体で、<code>--query</code> で絞り込みます。<code>show</code> は 1 つのエントリについてわかっているすべてを表示します。署名、特権、セキュリティ記述子、メモリはすべて毎回読み取られます。1 つのエントリなら約 60 ミリ秒で済むのに対し、マシン全体では 1 秒かかるためです。本当に空のフィールドは、<code>--full</code> を指定しない限り省かれます。誰も読み取れなかったフィールドは、省くと答えのように見えてしまうため、常に表示されます。</p>
+      </div>
+      <div>
+        <h3><code>check</code>：監視のための答え</h3>
+        <p>終了コードで一つの問いに答えます。チェックした各サービスは <code>--expect</code> のとおりか、という問いです。<code>0</code> ははい、<code>6</code> はいいえを意味し、そうでないサービスはそれぞれ理由とともに 1 行ずつ示されます。サービスを 1 つ名前で指定するか、<code>--query</code> で複数を選びます。<code>--expect</code> は同じクエリ言語を受け付けるので、状態だけでなくスタートアップの種類、アカウント、署名についても問えます。ただし、その中の各語にはフィールドが必要です。<code>running</code> ではなく <code>status:running</code> と書きます。</p>
+        <p class="note"><strong><code>0</code> は常に、チェック済みで問題なしという意味です。</strong>答えを読み取れなかったサービスは <code>6</code> で終わります。チェックする対象がなかった場合も同じで、存在しない名前や、何も選ばないクエリがそうです。そのため、アンインストールされたサービスが実行中のサービスとして通ることはありません。</p>
       </div>
       <div>
         <h3><code>stop</code>、<code>start</code>、<code>restart</code></h3>
@@ -114,6 +121,11 @@ There is no command lst. Did you mean list?</code></pre>
 <span class="k">bws list --query "status:running" --memory</span>     <span class="c">実行中の各エントリのプロセスが使っているもの</span>
 <span class="k">bws show Spooler</span>                               <span class="c">1 つのエントリについてわかっているすべて</span>
 <span class="k">bws show Spooler --full</span>                        <span class="c">本当に空のフィールドも含める</span></code></pre>
+    <h3>監視</h3>
+<pre><code><span class="k">bws check Spooler --expect status:running</span>                           <span class="c">実行中なら 0、そうでなければ 6</span>
+<span class="k">bws check Spooler --expect "start:auto account:LocalSystem"</span>         <span class="c">自動のままで、LocalSystem として実行されたまま</span>
+<span class="k">bws check --query "name:=Spooler,=Winmgmt" --expect status:running</span>  <span class="c">両方とも実行中。クエリは複数を選べる</span>
+<span class="k">bws check Spooler --expect status:running --json</span>                    <span class="c">同じ答えをドキュメントとして</span></code></pre>
     <h3>まず見て、それから変更する</h3>
 <pre><code><span class="k">bws restart Spooler --dry-run</span>                <span class="c">プランだけで、ほかには何もしない</span>
 <span class="k">bws restart Spooler --dependents</span>             <span class="c">依存するものとともに再起動する</span>

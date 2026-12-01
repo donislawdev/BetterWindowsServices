@@ -16,7 +16,10 @@ internal sealed partial record CommandLine
 {
     internal CommandKind Kind { get; private init; }
 
-    /// <summary>The entry a write command is about. Empty for <see cref="CommandKind.List"/>.</summary>
+    /// <summary>
+    /// The entry a command is about. Empty for <see cref="CommandKind.List"/>, and for a check or a history
+    /// given none.
+    /// </summary>
     internal string ServiceName { get; private init; } = string.Empty;
 
     /// <summary>
@@ -127,7 +130,10 @@ internal sealed partial record CommandLine
     /// </summary>
     internal bool RequiredBy { get; private init; }
 
-    /// <summary>Null when no query was given, which selects everything.</summary>
+    /// <summary>
+    /// Null when no query was given, which selects everything - except on check, where a name has to say what
+    /// to check instead.
+    /// </summary>
     internal string? Query { get; private init; }
 
     /// <summary>
@@ -166,10 +172,22 @@ internal sealed partial record CommandLine
     internal bool Live { get; private init; }
 
     /// <summary>
+    /// The free text the line carried, one property for both switches that take some - this record stands at
+    /// the ceiling for state, the reason <see cref="Values"/> gives (see <see cref="TextSwitches"/>).
+    /// </summary>
+    internal TextValues Text { get; private init; } = TextValues.None;
+
+    /// <summary>
     /// What the person wants their future self to know about this snapshot. Null when they
     /// said nothing, which is not the same as an empty note.
     /// </summary>
-    internal string? Note { get; private init; }
+    internal string? Note => Text.Note;
+
+    /// <summary>
+    /// What every entry a check is about should be like, as a query, as typed. Null when nobody said, which
+    /// Refusals turns back on the one verb that takes it.
+    /// </summary>
+    internal string? Expect => Text.Expect;
 
     /// <summary>
     /// The longest to watch any one step.

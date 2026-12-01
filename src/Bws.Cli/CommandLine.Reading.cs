@@ -17,7 +17,8 @@ namespace Bws.Cli;
 /// </summary>
 internal sealed partial record CommandLine
 {
-    private static readonly string[] CarriesAValue = ["--query", "--note", "--timeout", AccountSwitches.RemoveLogonRight, .. RecoverySwitches.Names];
+    private static readonly string[] CarriesAValue =
+        ["--query", "--timeout", AccountSwitches.RemoveLogonRight, .. RecoverySwitches.Names, .. TextSwitches.Names];
 
     // Exempted rather than defended: at 221 lines of code, 50 forks and five levels deep this one
     // really is too long, and the length, branching and depth ceilings all say so. Splitting it is
@@ -55,7 +56,6 @@ internal sealed partial record CommandLine
         var exitCode = false;
         var live = false;
         var components = false;
-        string? note = null;
         string? badSubcommand = null;
         string? badTimeout = null;
         var timeout = StepCeiling.Default;
@@ -64,10 +64,10 @@ internal sealed partial record CommandLine
         var incomplete = new List<string>();
         var given = new List<string>();
 
-        // The recovery verb's items and switches (since 2026-11-24) - collected beside this method rather than
-        // in it, which backlog 24 is about.
+        // The recovery verb's items and switches (since 2026-11-24), and the two carrying free text (since
+        // 2026-12-01) - collected beside this method rather than in it, which backlog 24 is about.
         var recoveryItems = new List<string>();
-        var (recoverySwitches, accountSwitches) = (new RecoverySwitches(), new AccountSwitches());
+        var (recoverySwitches, accountSwitches, textSwitches) = (new RecoverySwitches(), new AccountSwitches(), new TextSwitches());
 
         var help = arguments.Length == 0;
         var version = false;
@@ -223,8 +223,8 @@ internal sealed partial record CommandLine
 
                 // The first bare word after a verb that takes a name is the entry it is about.
                 // A second one is a mistake rather than a second target - this tool acts on one
-                // named entry at a time, and --query belongs to `list` alone. That is what the
-                // switch table says, and until 2026-09-01 this comment said "bulk operations take
+                // named entry at a time, and --query belongs to `list` and `check` alone. That is what
+                // the switch table says, and until 2026-09-01 this comment said "bulk operations take
                 // --query", which is an offer no write verb here can honour.
                 //
                 // After "list" there is no such word at all. Taking one and ignoring it
@@ -288,7 +288,8 @@ internal sealed partial record CommandLine
             if (Arguments.Matches(argument, "--exit-code")) { exitCode = true; given.Add("--exit-code"); continue; }
             if (Arguments.Matches(argument, "--components")) { components = true; given.Add("--components"); continue; }
             if (Arguments.Matches(argument, "--live")) { live = true; given.Add("--live"); continue; }
-            if (recoverySwitches.Take(arguments, ref index, given, incomplete) || accountSwitches.Take(arguments, ref index, given, incomplete)) { continue; }
+            if (recoverySwitches.Take(arguments, ref index, given, incomplete) || accountSwitches.Take(arguments, ref index, given, incomplete)
+                || textSwitches.Take(arguments, ref index, given, incomplete)) { continue; }
 
             // Both spellings, because both are what people's fingers do.
             if (argument.StartsWith("--query=", StringComparison.OrdinalIgnoreCase))
@@ -320,30 +321,6 @@ internal sealed partial record CommandLine
                     query = arguments[index];
                 }
 
-                continue;
-            }
-
-            if (argument.StartsWith("--note=", StringComparison.OrdinalIgnoreCase))
-            {
-                note = argument["--note=".Length..];
-                given.Add("--note");
-                continue;
-            }
-
-            if (Arguments.Matches(argument, "--note"))
-            {
-                given.Add("--note");
-
-                if (Arguments.NeedsValue(arguments, index))
-                {
-                    // A note that was asked for and not given is a mistake, not an empty
-                    // note. Writing the snapshot anyway would lose the one thing the person
-                    // was in the middle of saying about it.
-                    incomplete.Add("--note");
-                    continue;
-                }
-
-                note = arguments[++index];
                 continue;
             }
 
@@ -393,7 +370,7 @@ internal sealed partial record CommandLine
             ExitCodeOnDifference = exitCode,
             Live = live,
             Components = components,
-            Note = note,
+            Text = textSwitches.Values,
             BadSubcommand = badSubcommand,
             BadVerb = badVerb,
             Help = help,

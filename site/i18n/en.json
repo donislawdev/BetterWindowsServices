@@ -33,8 +33,10 @@
   "exit.incomplete": "The plan was good, it ran, and something in it did not get where it was going - the manager refused, or the session had no rights to it.",
   "exit.interrupted": "Somebody stopped the run by hand. Non-zero even when every step still arrived, so a wrapper does not treat an interrupted run as clean.",
   "exit.differences": "A comparison ran and found the configuration drifted - an entry added or removed, or one set up differently. Running state alone is not drift. Only with <code>--exit-code</code>, because drift is what this tool is for finding, and finding it is not a failure.",
+  "exit.notasexpected": "A check ran and the answer is no: a service is not as <code>--expect</code> says, its answer could not be read, or there was nothing to check - a name that is not there, or a query that picks nothing. Only from <code>bws check</code>.",
 
-  "switch.query": "Narrow the listing with the query language.",
+  "switch.query": "On <code>list</code>, narrow the listing with the query language. On <code>check</code>, pick the services to check, in place of a name.",
+  "switch.expect": "On <code>check</code>, what every service checked should be like, in the query language - <code>status:running</code>, <code>start:auto</code>, <code>signed:yes</code>. Every word needs a field, because a bare word would search names and descriptions instead.",
   "switch.signatures": "Read who signed each binary and whether Windows trusts it. Several seconds over a whole machine, so it is off unless asked - and a query about signatures turns it on by itself.",
   "switch.memory": "Read what each running entry's process is using. Off by default because it is a measurement rather than a setting: it is different a second later.",
   "switch.required-by": "Read which entries break if one is stopped, asked of Windows directly rather than worked out from what everything declares. A call per entry, so off unless asked. <code>show</code> and <code>snapshot create</code> read it every time.",

@@ -4535,8 +4535,8 @@ $mutations = @(
         # mutation that fails to compile reports itself as uncaught while proving nothing.
         Name = 'plan: a second place building the writer is refused'
         File = 'src\Bws.Cli\Program.cs'
-        From = '        var needs = parsed.Query!.Needs;'
-        To = '        _ = new WindowsScmControl();' + [char]13 + [char]10 + '        var needs = parsed.Query!.Needs;'
+        From = '        var needs = parsed.Query!.Needs | (expected?.Needs ?? ExtraRead.None);'
+        To = '        _ = new WindowsScmControl();' + [char]13 + [char]10 + '        var needs = parsed.Query!.Needs | (expected?.Needs ?? ExtraRead.None);'
         Test = 'PlanOnlyGuards.The_writer_is_only_ever_built_where_a_plan_will_carry_it'
     },
     @{
@@ -6107,8 +6107,8 @@ $mutations = @(
         # Dropping the SWITCH and keeping the query path is the honest weakening anyway: it is
         # exactly the build where --required-by parses, belongs to the verb, prints in the help,
         # and reads nothing.
-        From = '        if (catalog is not null && (options.RequiredBy || needs.HasFlag(ExtraRead.RequiredBy)))'
-        To = '        if (catalog is not null && needs.HasFlag(ExtraRead.RequiredBy))'
+        From = '        if (catalog is not null && (options.RequiredBy || overAll.HasFlag(ExtraRead.RequiredBy)))'
+        To = '        if (catalog is not null && overAll.HasFlag(ExtraRead.RequiredBy))'
         Test = 'ListingContractTests.Who_depends_on_a_service_is_read_when_asked_for_and_left_alone_when_not'
     },
     @{

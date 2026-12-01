@@ -1,5 +1,5 @@
 {
-  "_translated_from": "a744db5c141d",
+  "_translated_from": "b52657439dad",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Zum Inhalt springen",
@@ -34,8 +34,10 @@
   "exit.incomplete": "Der Plan war gut, er lief, und etwas darin ist nicht dort angekommen, wohin es sollte - der Manager hat abgelehnt, oder die Sitzung hatte keine Rechte dafür.",
   "exit.interrupted": "Jemand hat den Lauf von Hand gestoppt. Ungleich null, auch wenn jeder Schritt noch ankam, damit ein Wrapper einen abgebrochenen Lauf nicht als sauber behandelt.",
   "exit.differences": "Ein Vergleich lief und fand die Konfiguration abgedriftet - ein Eintrag hinzugefügt oder entfernt, oder einer anders eingerichtet. Der Laufzustand allein ist keine Drift. Nur mit <code>--exit-code</code>, denn Drift zu finden ist wofür dieses Werkzeug da ist, und sie zu finden ist kein Fehler.",
+  "exit.notasexpected": "Eine Prüfung lief, und die Antwort ist nein: Ein Dienst ist nicht so, wie <code>--expect</code> es sagt, seine Antwort konnte nicht gelesen werden, oder es gab nichts zu prüfen - einen Namen, den es nicht gibt, oder eine Abfrage, die nichts auswählt. Nur bei <code>bws check</code>.",
 
-  "switch.query": "Die Liste mit der Abfragesprache eingrenzen.",
+  "switch.query": "Bei <code>list</code> die Liste mit der Abfragesprache eingrenzen. Bei <code>check</code> die zu prüfenden Dienste auswählen, anstelle eines Namens.",
+  "switch.expect": "Bei <code>check</code>: wie jeder geprüfte Dienst sein soll, in der Abfragesprache - <code>status:running</code>, <code>start:auto</code>, <code>signed:yes</code>. Jedes Wort braucht ein Feld, denn ein bloßes Wort würde stattdessen Namen und Beschreibungen durchsuchen.",
   "switch.signatures": "Lesen, wer jede Programmdatei signiert hat und ob Windows ihr vertraut. Über einen ganzen Rechner mehrere Sekunden, daher aus, solange nicht danach gefragt wird - und eine Abfrage zu Signaturen schaltet es von selbst ein.",
   "switch.memory": "Lesen, was der Prozess jedes laufenden Eintrags verbraucht. Standardmäßig aus, weil es eine Messung und keine Einstellung ist: Eine Sekunde später ist sie anders.",
   "switch.required-by": "Lesen, welche Einträge ausfallen, wenn einer angehalten wird, direkt von Windows erfragt und nicht aus dem abgeleitet, was alle angeben. Ein Aufruf pro Eintrag, daher aus, solange nicht danach gefragt wird. <code>show</code> und <code>snapshot create</code> lesen es jedes Mal.",

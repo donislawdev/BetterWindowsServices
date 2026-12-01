@@ -62,6 +62,7 @@ internal static class Arguments
         {
             "list" => CommandKind.List,
             "show" => CommandKind.Show,
+            "check" => CommandKind.Check,
             "stop" => CommandKind.Stop,
             "start" => CommandKind.Start,
             "restart" => CommandKind.Restart,

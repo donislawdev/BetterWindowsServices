@@ -82,6 +82,9 @@ public sealed class CommandLinePropertyTests
     {
         CommandKind.SetRecovery => RecoveryAsks.Change(read.Recovery) is not null,
         CommandKind.SetAccount => read.Account.Word.Length > 0,
+
+        // An expectation, and exactly one of a name and a query - Program.cs reads the expectation as there.
+        CommandKind.Check => read.Expect is not null && (read.ServiceName.Length > 0) != (read.Query is not null),
         _ => !WriteCommands.NeedsAStartType(read.Kind) || WriteCommands.Named(read.Setting.Word) is not null
     };
 
@@ -106,7 +109,7 @@ public sealed class CommandLinePropertyTests
     }
 
     private static readonly string[] Verbs =
-        ["list", "show", "stop", "start", "restart", "pause", "resume", "start-type", "recovery", "account", "kill", "history", "license", "snapshot", "tool"];
+        ["list", "show", "check", "stop", "start", "restart", "pause", "resume", "start-type", "recovery", "account", "kill", "history", "license", "snapshot", "tool"];
 
     private static readonly Gen<string> Cased = Gen.OneOf(Verbs).SelectMany(verb =>
         Gen.OneOf(verb, verb.ToUpperInvariant(), char.ToUpperInvariant(verb[0]) + verb[1..]));
@@ -122,7 +125,7 @@ public sealed class CommandLinePropertyTests
     private static readonly Gen<string> Switch = Gen.Frequency(
         (8, Gen.OneOf([.. OptionSurface.Surface.Select(entry => entry.Option)])),
         (2, Gen.OneOf("--help", "-h", "--version", "--", "-", "--=", "-json", (char)0x2014 + "json", "--JSON")),
-        (2, Gen.OneOf("--query=", "--note=", "--timeout=", "--reset=", "--program=", "--on-error-stops=", "--remove-logon-right=")
+        (2, Gen.OneOf("--query=", "--expect=", "--note=", "--timeout=", "--reset=", "--program=", "--on-error-stops=", "--remove-logon-right=")
             .SelectMany(option => Value.Select(value => option + value))),
         (1, Gen.OneOf([.. OptionSurface.Surface.Select(entry => entry.Option)]).Select(option => option[..^1])));
 

@@ -1,5 +1,5 @@
 {
-  "_translated_from": "a744db5c141d",
+  "_translated_from": "b52657439dad",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Přeskočit na obsah",
@@ -34,8 +34,10 @@
   "exit.incomplete": "Plán byl dobrý, proběhl a něco v něm nedorazilo tam, kam mělo - správce odmítl, nebo relace na to neměla práva.",
   "exit.interrupted": "Někdo běh zastavil ručně. Nenulový, i když každý krok ještě dorazil, aby obalový skript nepovažoval přerušený běh za čistý.",
   "exit.differences": "Porovnání proběhlo a zjistilo, že se konfigurace odchýlila - položka přidána nebo odebrána, nebo nastavená jinak. Samotný stav běhu drift není. Jen s <code>--exit-code</code>, protože drift je to, co tento nástroj má nacházet, a jeho nalezení není selhání.",
+  "exit.notasexpected": "Kontrola proběhla a odpověď zní ne: služba není taková, jak říká <code>--expect</code>, její odpověď se nepodařilo přečíst, nebo nebylo co kontrolovat - název, který neexistuje, nebo dotaz, který nic nevybere. Jen u <code>bws check</code>.",
 
-  "switch.query": "Zúží výpis pomocí dotazovacího jazyka.",
+  "switch.query": "U <code>list</code> zúží výpis pomocí dotazovacího jazyka. U <code>check</code> vybere služby ke kontrole, místo názvu.",
+  "switch.expect": "U <code>check</code>: jaká má být každá kontrolovaná služba, v dotazovacím jazyce - <code>status:running</code>, <code>start:auto</code>, <code>signed:yes</code>. Každé slovo potřebuje pole, protože samotné slovo by místo toho prohledávalo názvy a popisy.",
   "switch.signatures": "Přečte, kdo podepsal každý spustitelný soubor a jestli mu Windows důvěřuje. Na celém stroji několik sekund, takže je vypnuto, pokud se o to nepožádá - a dotaz na podpisy to zapne sám.",
   "switch.memory": "Přečte, co používá proces každé běžící položky. Ve výchozím stavu vypnuto, protože jde o měření, ne o nastavení: o vteřinu později je jiné.",
   "switch.required-by": "Přečte, které položky se rozbijí, když se jedna zastaví, zeptáním přímo Windows, a ne odvozením z toho, co všechno deklaruje. Jedno volání na položku, takže vypnuto, pokud se o to nepožádá. <code>show</code> a <code>snapshot create</code> to čtou pokaždé.",

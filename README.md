@@ -48,8 +48,8 @@ next administrator finds out it exists.
   privileges, the security descriptor, the process and its memory. As columns, and as things to search on.
 - **Say when it could not read something** - a field it could not read is reported as not read, never
   shown as empty. A snapshot taken without administrator rights says so inside the file.
-- **Fit into scripts** - `--json` on every command, an exit code for every ending, and `5` when a diff
-  finds drift.
+- **Fit into scripts** - `--json` on every command, an exit code for every ending, `5` when a diff
+  finds drift, and `bws check` for monitoring: `6` when a service is not as you expect.
 - **Run from one file, offline** - unzip and run, no .NET to install, and it never talks to the
   internet. A signed installer is there for a whole machine. Reading needs no administrator rights.
   GPL-3.0.
@@ -170,6 +170,7 @@ bws list --query "start:auto !status:running"     what should be up and is not
 bws list --query "file:missing"                   services whose binary is gone
 bws list --query "signed:no peruser:no"           unsigned, without the per-session copies
 bws show Spooler                                  everything known about one entry
+bws check Spooler --expect status:running         0 if it is running, 6 if not
 bws stop Winmgmt --dry-run --dependents           what stopping it would take down
 bws kill Spooler --dry-run                        what ending its process would take with it
 bws start-type Spooler manual --dry-run           what taking it off automatic would do
@@ -593,6 +594,8 @@ The short version of `bws --help`, which is the authoritative one and is longer.
 ```
 bws list [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 bws show NAME [--full] [--follow-network] [--json] [--timing]
+bws check NAME --expect TEXT [--follow-network] [--json] [--timing]
+bws check --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
 bws stop|start|restart NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 bws pause|resume NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 bws kill NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
@@ -613,7 +616,8 @@ bws --version
 
 | Switch | What it does |
 |---|---|
-| `--query TEXT` | on `list`, narrow the listing with the query language |
+| `--query TEXT` | on `list`, narrow the listing with the query language. On `check`, pick the services to check, in place of a name |
+| `--expect TEXT` | on `check`, what every service checked should be like, in the query language - `status:running`, `start:auto`, `signed:yes`. Every word needs a field: a bare word would search names instead |
 | `--dry-run` | print the plan and change nothing. The plan is the same one an execution runs |
 | `--dependents` | put the services that would break into the plan as steps of their own |
 | `--timeout SECONDS` | how long one step may go without progress before it is given up on, sixty unless you say otherwise. A service that keeps reporting progress is watched for as long as it takes. Running out is the end of watching, not a failure, and the report says where the entry was left |
@@ -665,6 +669,7 @@ single quotes. In a batch file with delayed expansion turned on, cmd eats the `!
 | `3` | the plan was good, it ran, and something in it did not get where it was going - the manager refused, or the session had no rights to it |
 | `4` | somebody stopped the run by hand. Non-zero even when every step still arrived, so a wrapper does not treat an interrupted run as clean |
 | `5` | a comparison ran and found differences. Only with `--exit-code`, because drift is what this tool is for finding, and finding it is not a failure |
+| `6` | a check ran and the answer is no: a service is not as `--expect` says, its answer could not be read, or there was nothing to check - a name that is not there, or a query that picks nothing. Only from `bws check` |
 
 Ctrl+C has three levels, each saying what the next one costs: the first stops going forward and
 still puts back what was taken, the second leaves things as they are and still prints the report,

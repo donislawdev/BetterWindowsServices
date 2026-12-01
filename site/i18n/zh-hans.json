@@ -1,5 +1,5 @@
 {
-  "_translated_from": "a744db5c141d",
+  "_translated_from": "b52657439dad",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "跳到内容",
@@ -34,8 +34,10 @@
   "exit.incomplete": "计划是好的，也运行了，但其中有些内容没有到达它该去的地方：服务管理器拒绝了，或者会话没有相应的权限。",
   "exit.interrupted": "有人手动停止了运行。即使每个步骤都已到达，结果也不是零，这样封装脚本就不会把被中断的运行当作正常结束。",
   "exit.differences": "比较已运行，并发现配置发生了漂移：条目被添加或删除，或者某个条目的设置不同。仅有运行状态的变化不算漂移。仅在使用 <code>--exit-code</code> 时才会这样，因为漂移正是这个工具要找的东西，找到它并不是失败。",
+  "exit.notasexpected": "检查已运行，答案是否：某个服务不符合 <code>--expect</code> 所说，其答案无法读取，或者没有可检查的对象（不存在的名称，或什么都没选中的查询）。仅由 <code>bws check</code> 返回。",
 
-  "switch.query": "用查询语言缩小列表范围。",
+  "switch.query": "用于 <code>list</code> 时，用查询语言缩小列表范围。用于 <code>check</code> 时，代替名称选出要检查的服务。",
+  "switch.expect": "用于 <code>check</code>，以查询语言写出每个被检查的服务应当是什么样，例如 <code>status:running</code>、<code>start:auto</code>、<code>signed:yes</code>。每个词都需要一个字段，因为不带字段的词会改为搜索名称和描述。",
   "switch.signatures": "读取谁给每个可执行文件签了名，以及 Windows 是否信任它。在整台计算机上需要几秒钟，所以除非被要求，否则是关闭的，而关于签名的查询会自动把它打开。",
   "switch.memory": "读取每个运行中条目的进程正在使用什么。默认关闭，因为它是一次测量而不是一项设置：一秒钟之后它就不同了。",
   "switch.required-by": "读取停止某一个条目后哪些条目会出问题，直接向 Windows 询问，而不是根据各方的声明推算。每个条目需要一次调用，所以除非被要求，否则是关闭的。<code>show</code> 和 <code>snapshot create</code> 每次都会读取它。",

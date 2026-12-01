@@ -80,6 +80,15 @@ try
         return ExitCode.Usage;
     }
 
+    // What a check expects, read here for the reason the query is: a typo in it costs nothing yet. Null on
+    // every other verb.
+    var expected = CheckCommand.Expected(options, out var unexpected);
+
+    if (unexpected is { } badExpectation)
+    {
+        return badExpectation;
+    }
+
     var stopwatch = Stopwatch.StartNew();
 
     // Comparing two files never opens the service control manager, and it matters that it
@@ -417,9 +426,16 @@ try
         // list because nobody had looked would be a correct query returning what reads
         // exactly like "there are none" - which is the one failure this whole language is
         // arranged to avoid.
-        var needs = parsed.Query!.Needs;
+        // A check needs whatever either of its two queries asks about - expecting signed:yes has asked for
+        // signatures just as selecting by it has.
+        var needs = parsed.Query!.Needs | (expected?.Needs ?? ExtraRead.None);
 
-        if (options.Signatures || needs.HasFlag(ExtraRead.Signatures))
+        // Over the machine, a check reads only what choosing its entries asks about - nothing for a name. What
+        // its expectation alone asks about is read after the choice, over the entries it may judge
+        // (CheckCommand.Candidates says why).
+        var overAll = options.Kind == CommandKind.Check ? CheckCommand.ChoosingNeeds(options, parsed.Query!) : needs;
+
+        if (options.Signatures || overAll.HasFlag(ExtraRead.Signatures))
         {
             var before = stopwatch.ElapsedMilliseconds;
             entries = SecondPass.Fill(entries, new WindowsBinaryInspector(networkPaths));
@@ -450,19 +466,54 @@ try
         // The third family, asked for separately for the reason the other two are - RequiredByPass
         // carries what it costs. ASKED OF THE CATALOGUE RATHER THAN ASSUMED TO HAVE ONE, unlike the
         // two passes above: they build their own reader, and offline is the run with no manager.
-        if (catalog is not null && (options.RequiredBy || needs.HasFlag(ExtraRead.RequiredBy)))
+        if (catalog is not null && (options.RequiredBy || overAll.HasFlag(ExtraRead.RequiredBy)))
         {
             var before = stopwatch.ElapsedMilliseconds;
             entries = RequiredByPass.Fill(entries, catalog);
             asked = stopwatch.ElapsedMilliseconds - before;
         }
 
-        var result = parsed.Query!.Filter(entries);
-        stopwatch.Stop();
+        QueryResult? result = null;
 
-        data = options.Json
-            ? ListingJson.Render(result.Entries)
-            : ListingTable.Render(result.Entries);
+        // A check judges the very reading a listing would print, which is why it shares this branch and its
+        // passes. What it could not settle is in its own answer, an entry at a time, so it reports with no
+        // query result - the same as the commands about one entry.
+        if (options.Kind == CommandKind.Check)
+        {
+            // Memory was read over the machine above, because it counts who shares a process. The other two
+            // families are read here, over what the check may judge, and only if choosing did not read them.
+            var judged = CheckCommand.Candidates(entries, options, parsed.Query!);
+            var after = needs & ~overAll;
+
+            if (after.HasFlag(ExtraRead.Signatures))
+            {
+                var before = stopwatch.ElapsedMilliseconds;
+                judged = SecondPass.Fill(judged, new WindowsBinaryInspector(networkPaths));
+                inspected += stopwatch.ElapsedMilliseconds - before;
+            }
+
+            if (catalog is not null && after.HasFlag(ExtraRead.RequiredBy))
+            {
+                var before = stopwatch.ElapsedMilliseconds;
+                judged = RequiredByPass.Fill(judged, catalog);
+                asked += stopwatch.ElapsedMilliseconds - before;
+            }
+
+            var check = CheckCommand.Run(judged, options, parsed.Query!, expected!);
+            stopwatch.Stop();
+
+            data = options.Json ? CheckCommand.Json(check) : CheckCommand.Text(check, options);
+            exit = check.AsExpected ? ExitCode.Ok : ExitCode.NotAsExpected;
+        }
+        else
+        {
+            result = parsed.Query!.Filter(entries);
+            stopwatch.Stop();
+
+            data = options.Json
+                ? ListingJson.Render(result.Entries)
+                : ListingTable.Render(result.Entries);
+        }
 
         Execution.Report(entries, result, options, new Spent(read, stopwatch.ElapsedMilliseconds, inspected, measured, asked));
     }

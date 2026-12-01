@@ -1,7 +1,7 @@
 <meta name="title" content="เอกสารอ้างอิงบรรทัดคำสั่ง - ทุกตัวเลือกและรหัสออกของ bws">
 <meta name="description" content="ทุกคำสั่ง ตัวเลือก และรหัสออกของ bws ตั้งแต่ list และ show ไปจนถึง recovery และ account พร้อมที่ที่แต่ละตัวเลือกใช้ได้และความหมายของแต่ละรหัส">
 <meta name="nav" content="เอกสารอ้างอิง CLI">
-<meta name="translated-from" content="835a36829b20">
+<meta name="translated-from" content="f801ec07e131">
 
 <!--
   ตารางในหน้านี้ถูกสร้าง ไม่ได้เขียนด้วยมือ ตัวเลือกมาจากตารางของตัวแยกวิเคราะห์เอง
@@ -21,9 +21,11 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>คำสั่ง</h2>
-    <p>15 คำสั่ง <code>snapshot</code> เป็นคำนามและต้องมีคำตามหลัง <code>tool</code> เป็นคำนามเช่นกัน และเมื่อใช้เดี่ยวๆ จะแสดงรายการเครื่องมือ</p>
+    <p>16 คำสั่ง <code>snapshot</code> เป็นคำนามและต้องมีคำตามหลัง <code>tool</code> เป็นคำนามเช่นกัน และเมื่อใช้เดี่ยวๆ จะแสดงรายการเครื่องมือ</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
 <span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
@@ -53,6 +55,11 @@ There is no command lst. Did you mean list?</code></pre>
       <div>
         <h3><code>list</code> และ <code>show</code></h3>
         <p><code>list</code> คือทั้งเครื่อง จำกัดให้แคบลงด้วย <code>--query</code> <code>show</code> คือหนึ่งรายการพร้อมทุกอย่างที่รู้เกี่ยวกับมัน ลายเซ็น สิทธิพิเศษ security descriptor และหน่วยความจำ อ่านทั้งหมดทุกครั้ง เพราะกับหนึ่งรายการมันใช้ประมาณ 60 มิลลิวินาที ขณะที่กับทั้งเครื่องใช้ 1 วินาที ฟิลด์ที่ว่างจริงๆ จะถูกละไว้ เว้นแต่คุณส่ง <code>--full</code> ฟิลด์ที่ไม่มีใครอ่านได้จะถูกพิมพ์เสมอ เพราะการละไว้จะดูเหมือนเป็นคำตอบ</p>
+      </div>
+      <div>
+        <h3><code>check</code>: คำตอบสำหรับการเฝ้าระวัง</h3>
+        <p>คำสั่งนี้ตอบคำถามเดียวด้วยรหัสออก: บริการทุกตัวที่ตรวจเป็นอย่างที่ <code>--expect</code> บอกหรือไม่ <code>0</code> หมายถึงใช่ และ <code>6</code> หมายถึงไม่ใช่ และบริการแต่ละตัวที่ไม่เป็นเช่นนั้นจะถูกระบุชื่อในบรรทัดของตัวเองพร้อมเหตุผล ระบุชื่อบริการหนึ่งตัว หรือเลือกหลายตัวด้วย <code>--query</code> <code>--expect</code> รับภาษาคิวรีเดียวกัน จึงถามถึงชนิดการเริ่มต้น บัญชี หรือลายเซ็นได้ นอกเหนือจากสถานะ และทุกคำในนั้นต้องมีฟิลด์: <code>status:running</code> ไม่ใช่ <code>running</code></p>
+        <p class="note"><strong><code>0</code> หมายถึงตรวจแล้วและเรียบร้อยเสมอ</strong> บริการที่อ่านคำตอบไม่ได้จะจบด้วย <code>6</code> เช่นเดียวกับการตรวจที่ไม่พบสิ่งใดให้ตรวจ (ชื่อที่ไม่มีอยู่ หรือคิวรีที่ไม่เลือกอะไรเลย) ดังนั้นบริการที่ถอนการติดตั้งไปแล้วจะไม่มีทางผ่านเป็นบริการที่กำลังทำงาน</p>
       </div>
       <div>
         <h3><code>stop</code>, <code>start</code> และ <code>restart</code></h3>
@@ -113,6 +120,11 @@ There is no command lst. Did you mean list?</code></pre>
 <span class="k">bws list --query "status:running" --memory</span>     <span class="c">กระบวนการของแต่ละรายการที่กำลังทำงานใช้อะไรอยู่</span>
 <span class="k">bws show Spooler</span>                               <span class="c">ทุกอย่างที่รู้เกี่ยวกับหนึ่งรายการ</span>
 <span class="k">bws show Spooler --full</span>                        <span class="c">รวมถึงฟิลด์ที่ว่างจริงๆ</span></code></pre>
+    <h3>การเฝ้าระวัง</h3>
+<pre><code><span class="k">bws check Spooler --expect status:running</span>                           <span class="c">0 ถ้ากำลังทำงาน 6 ถ้าไม่</span>
+<span class="k">bws check Spooler --expect "start:auto account:LocalSystem"</span>         <span class="c">ยังเป็นอัตโนมัติ และยังทำงานเป็น LocalSystem</span>
+<span class="k">bws check --query "name:=Spooler,=Winmgmt" --expect status:running</span>  <span class="c">ทั้งสองกำลังทำงาน คิวรีเลือกได้หลายตัว</span>
+<span class="k">bws check Spooler --expect status:running --json</span>                    <span class="c">คำตอบเดียวกันในรูปเอกสาร</span></code></pre>
     <h3>ดูก่อน แล้วค่อยเปลี่ยน</h3>
 <pre><code><span class="k">bws restart Spooler --dry-run</span>                <span class="c">แผน และไม่มีอะไรอีก</span>
 <span class="k">bws restart Spooler --dependents</span>             <span class="c">รีสตาร์ตมันพร้อมสิ่งที่ขึ้นอยู่กับมัน</span>

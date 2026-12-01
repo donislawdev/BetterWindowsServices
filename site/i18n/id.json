@@ -1,5 +1,5 @@
 {
-  "_translated_from": "a744db5c141d",
+  "_translated_from": "b52657439dad",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Lompat ke konten",
@@ -34,8 +34,10 @@
   "exit.incomplete": "Rencananya bagus, dijalankan, dan ada sesuatu di dalamnya yang tidak sampai ke tujuannya - manajer menolak, atau sesi tidak punya hak atasnya.",
   "exit.interrupted": "Seseorang menghentikan proses secara manual. Bukan nol bahkan ketika setiap langkah masih sampai, agar pembungkus tidak menganggap proses yang terputus sebagai bersih.",
   "exit.differences": "Perbandingan dijalankan dan menemukan bahwa konfigurasi menyimpang - sebuah entri ditambah atau dihapus, atau satu yang diatur berbeda. Status berjalan saja bukan penyimpangan. Hanya dengan <code>--exit-code</code>, karena penyimpangan adalah apa yang ingin ditemukan alat ini, dan menemukannya bukanlah kegagalan.",
+  "exit.notasexpected": "Pemeriksaan dijalankan dan jawabannya tidak: sebuah layanan tidak sesuai dengan yang dikatakan <code>--expect</code>, jawabannya tidak dapat dibaca, atau tidak ada yang bisa diperiksa - nama yang tidak ada, atau kueri yang tidak memilih apa pun. Hanya dari <code>bws check</code>.",
 
-  "switch.query": "Mempersempit daftar dengan bahasa kueri.",
+  "switch.query": "Pada <code>list</code>, mempersempit daftar dengan bahasa kueri. Pada <code>check</code>, memilih layanan yang diperiksa, sebagai ganti nama.",
+  "switch.expect": "Pada <code>check</code>, seperti apa setiap layanan yang diperiksa seharusnya, dalam bahasa kueri - <code>status:running</code>, <code>start:auto</code>, <code>signed:yes</code>. Setiap kata memerlukan bidang, karena kata tanpa bidang justru akan mencari di nama dan deskripsi.",
   "switch.signatures": "Membaca siapa yang menandatangani setiap berkas eksekusi dan apakah Windows memercayainya. Beberapa detik pada seluruh mesin, jadi nonaktif kecuali diminta - dan kueri tentang tanda tangan mengaktifkannya sendiri.",
   "switch.memory": "Membaca apa yang dipakai proses setiap entri yang berjalan. Nonaktif secara bawaan karena ini pengukuran, bukan pengaturan: sedetik kemudian sudah berbeda.",
   "switch.required-by": "Membaca entri mana yang rusak jika satu dihentikan, ditanyakan langsung ke Windows dan bukan disimpulkan dari apa yang dinyatakan semuanya. Satu panggilan per entri, jadi nonaktif kecuali diminta. <code>show</code> dan <code>snapshot create</code> membacanya setiap kali.",

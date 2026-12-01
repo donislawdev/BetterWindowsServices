@@ -2,6 +2,7 @@ using System.Text.Json;
 using Bws.Core;
 using Bws.Core.History;
 using Bws.Core.Planning;
+using Bws.Core.Querying;
 using Bws.Core.Snapshots;
 
 namespace Bws.Cli.Tests;
@@ -107,6 +108,30 @@ public sealed class MachineDocumentValueGuards
             Assert.Equal(mode.ToString(), written.GetProperty("mode").GetString());
             Assert.Equal("mode", written.EnumerateObject().Last().Name);
         }
+    }
+
+    [Fact]
+    public void Every_finding_and_status_in_a_check_is_a_member_spelled_as_its_enumeration_spells_it()
+    {
+        // bws check became a document of this tool on 2026-12-01 (backlog 556 part c), with the rule from its
+        // first day. A failure of every finding on an entry of every status, so each member of both is written.
+        var failures = Enum.GetValues<EntryStatus>()
+            .SelectMany(status => Enum.GetValues<CheckFinding>().Select(finding => new CheckFailure(
+                Entries.Plain("Spooler", "Print Spooler") with { Status = status }, finding)))
+            .ToList();
+
+        var written = JsonDocument.Parse(CheckCommand.Json(new CheckResult(failures.Count, failures))).RootElement
+            .GetProperty("failed").EnumerateArray()
+            .Sum(failure => Member<CheckFinding>(failure, "finding") + Member<EntryStatus>(failure, "status"));
+
+        // A guard that read nothing passes, so the count is held to what was written.
+        Assert.Equal(failures.Count * 2, written);
+
+        // The canary: a finding spelled the way a naming policy would spell it is refused, so the sum above
+        // counts members and not merely strings.
+        var planted = JsonDocument.Parse("""{"finding":"notAsExpected"}""").RootElement;
+
+        Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => Member<CheckFinding>(planted, "finding"));
     }
 
     /// <summary>
