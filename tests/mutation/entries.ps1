@@ -6107,8 +6107,8 @@ $mutations = @(
         # Dropping the SWITCH and keeping the query path is the honest weakening anyway: it is
         # exactly the build where --required-by parses, belongs to the verb, prints in the help,
         # and reads nothing.
-        From = '        if (catalog is not null && (options.RequiredBy || needs.HasFlag(ExtraRead.RequiredBy)))'
-        To = '        if (catalog is not null && needs.HasFlag(ExtraRead.RequiredBy))'
+        From = '        if (catalog is not null && (options.RequiredBy || overAll.HasFlag(ExtraRead.RequiredBy)))'
+        To = '        if (catalog is not null && overAll.HasFlag(ExtraRead.RequiredBy))'
         Test = 'ListingContractTests.Who_depends_on_a_service_is_read_when_asked_for_and_left_alone_when_not'
     },
     @{

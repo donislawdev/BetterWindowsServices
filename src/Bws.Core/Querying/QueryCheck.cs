@@ -81,8 +81,11 @@ public static class QueryCheck
             var chosen = choosing?.Match(entry) ?? Certainly;
 
             // Certainly not in the selection - nothing is asked of it. Anything uncertain goes on, because
-            // it may belong, and leaving it out would let a failure go unseen.
-            if (!chosen.Matched && !Unsettled(chosen))
+            // it may belong, and leaving it out would let a failure go unseen. Asked of the member that
+            // turned it away rather than of the whole decision: a reservation from another member does not
+            // bring back an entry one member already ruled out, and judging it would count a pass nobody
+            // asked for.
+            if (chosen.RuledOut)
             {
                 continue;
             }

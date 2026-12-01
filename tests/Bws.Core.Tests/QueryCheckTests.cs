@@ -25,6 +25,11 @@ public sealed class QueryCheckTests
     [InlineData("account:LocalSystem", "status:stopped", nameof(CheckFinding.Undecided))]
     [InlineData("account:LocalSystem", "account:LocalSystem", nameof(CheckFinding.Undecided))]
     [InlineData("name:Nothing", "status:stopped", "not checked")]
+
+    // One member turns it away for certain, so the reservation of another does not bring it back. Judged, it
+    // would pass, and a query that picked nothing would answer yes.
+    [InlineData("status:stopped account:LocalSystem", "status:running", "not checked")]
+    [InlineData("!status:running account:LocalSystem", "status:running", "not checked")]
     public void Each_pairing_ends_where_failing_closed_puts_it(string selection, string expectation, string ending)
     {
         var result = QueryCheck.Run([Refused], QueryParserTests.Valid(selection), QueryParserTests.Valid(expectation));

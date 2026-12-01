@@ -430,7 +430,12 @@ try
         // signatures just as selecting by it has.
         var needs = parsed.Query!.Needs | (expected?.Needs ?? ExtraRead.None);
 
-        if (options.Signatures || needs.HasFlag(ExtraRead.Signatures))
+        // Over the machine, a check reads only what choosing its entries asks about - nothing for a name. What
+        // its expectation alone asks about is read after the choice, over the entries it may judge
+        // (CheckCommand.Candidates says why).
+        var overAll = options.Kind == CommandKind.Check ? CheckCommand.ChoosingNeeds(options, parsed.Query!) : needs;
+
+        if (options.Signatures || overAll.HasFlag(ExtraRead.Signatures))
         {
             var before = stopwatch.ElapsedMilliseconds;
             entries = SecondPass.Fill(entries, new WindowsBinaryInspector(networkPaths));
@@ -461,7 +466,7 @@ try
         // The third family, asked for separately for the reason the other two are - RequiredByPass
         // carries what it costs. ASKED OF THE CATALOGUE RATHER THAN ASSUMED TO HAVE ONE, unlike the
         // two passes above: they build their own reader, and offline is the run with no manager.
-        if (catalog is not null && (options.RequiredBy || needs.HasFlag(ExtraRead.RequiredBy)))
+        if (catalog is not null && (options.RequiredBy || overAll.HasFlag(ExtraRead.RequiredBy)))
         {
             var before = stopwatch.ElapsedMilliseconds;
             entries = RequiredByPass.Fill(entries, catalog);
@@ -475,7 +480,26 @@ try
         // query result - the same as the commands about one entry.
         if (options.Kind == CommandKind.Check)
         {
-            var check = CheckCommand.Run(entries, options, parsed.Query!, expected!);
+            // Memory was read over the machine above, because it counts who shares a process. The other two
+            // families are read here, over what the check may judge, and only if choosing did not read them.
+            var judged = CheckCommand.Candidates(entries, options, parsed.Query!);
+            var after = needs & ~overAll;
+
+            if (after.HasFlag(ExtraRead.Signatures))
+            {
+                var before = stopwatch.ElapsedMilliseconds;
+                judged = SecondPass.Fill(judged, new WindowsBinaryInspector(networkPaths));
+                inspected += stopwatch.ElapsedMilliseconds - before;
+            }
+
+            if (catalog is not null && after.HasFlag(ExtraRead.RequiredBy))
+            {
+                var before = stopwatch.ElapsedMilliseconds;
+                judged = RequiredByPass.Fill(judged, catalog);
+                asked += stopwatch.ElapsedMilliseconds - before;
+            }
+
+            var check = CheckCommand.Run(judged, options, parsed.Query!, expected!);
             stopwatch.Stop();
 
             data = options.Json ? CheckCommand.Json(check) : CheckCommand.Text(check, options);

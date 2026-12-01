@@ -47,7 +47,7 @@ internal static class CheckCommand
         {
             // Said which of the two it is about, because the query beside it speaks the same language and
             // its mistakes read exactly the same.
-            Console.Error.WriteLine(Texts.Of("cli.check.expectUnreadable"));
+            Console.Error.WriteLine(Texts.Of("cli.check.expectInvalid"));
 
             foreach (var problem in parsed.Problems)
             {
@@ -76,16 +76,44 @@ internal static class CheckCommand
     }
 
     /// <summary>
+    /// What has to be read over every entry before the check can choose among them: what the query asks
+    /// about, and nothing for a name.
+    /// </summary>
+    internal static ExtraRead ChoosingNeeds(CommandLine options, Query selection) =>
+        options.ServiceName.Length > 0 ? ExtraRead.None : selection.Needs;
+
+    /// <summary>
+    /// The entries the check may judge: the one named, or every entry the query does not certainly turn away.
+    /// </summary>
+    /// <remarks>
+    /// What only the expectation asks about is read over these and not over the machine, because the costly
+    /// reading is the signatures - about a second over eight hundred entries (Program says where it was
+    /// measured) - and <c>bws check Spooler --expect signed:yes</c> run every minute by a monitor needs one file
+    /// of it, not every file on the machine.
+    /// </remarks>
+    internal static IReadOnlyList<ScmEntry> Candidates(IReadOnlyList<ScmEntry> entries, CommandLine options, Query selection)
+    {
+        if (options.ServiceName.Length > 0)
+        {
+            return [.. entries.Where(entry => Named(entry, options))];
+        }
+
+        var choosing = selection.Pass();
+
+        return [.. entries.Where(entry => !choosing.Match(entry).RuledOut)];
+    }
+
+    /// <summary>
     /// The check, over the entry named or over what the query selects. By name the way the manager compares
     /// names - case-insensitively, and the internal name only, for the reason <c>show</c> gives.
     /// </summary>
     internal static CheckResult Run(IReadOnlyList<ScmEntry> entries, CommandLine options, Query selection, Query expected) =>
         options.ServiceName.Length > 0
-            ? QueryCheck.Run(
-                [.. entries.Where(entry => string.Equals(entry.ServiceName, options.ServiceName, StringComparison.OrdinalIgnoreCase))],
-                selection: null,
-                expected)
+            ? QueryCheck.Run([.. entries.Where(entry => Named(entry, options))], selection: null, expected)
             : QueryCheck.Run(entries, selection, expected);
+
+    private static bool Named(ScmEntry entry, CommandLine options) =>
+        string.Equals(entry.ServiceName, options.ServiceName, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The answer for a person: one line with the verdict, then one per entry that did not pass.</summary>
     internal static string Text(CheckResult result, CommandLine options)
@@ -106,7 +134,7 @@ internal static class CheckCommand
         {
             result.AsExpected
                 ? Texts.Of("cli.check.asExpected", result.Checked)
-                : Texts.Of("cli.check.notAsExpected", result.Failures.Count, result.Checked)
+                : Texts.Of("cli.check.notAsExpected", result.Checked, result.Failures.Count)
         };
 
         lines.AddRange(result.Failures.Select(failure => Texts.Of(

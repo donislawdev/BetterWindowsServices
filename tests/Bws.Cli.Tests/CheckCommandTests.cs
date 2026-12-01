@@ -108,14 +108,14 @@ public sealed class CheckCommandTests
         var options = CommandLine.Read(["check", "--query", "start:auto", "--expect", "status:running"]);
         var stopped = Entries.Plain("Spooler", "Print Spooler") with { Status = EntryStatus.Stopped };
 
-        Assert.Equal("As expected: 3 of 3 checked.", CheckCommand.Text(new CheckResult(3, []), options));
+        Assert.Equal("As expected: 3 checked, 3 passed.", CheckCommand.Text(new CheckResult(3, []), options));
 
         Assert.Equal(
             string.Join(
                 Environment.NewLine,
-                "Not as expected: 2 of 5 checked.",
+                "Not as expected: 5 checked, 2 failed.",
                 "  Spooler (Stopped) is not as --expect says.",
-                "  Spooler (Stopped) could not be confirmed: part of what --expect asks about could not be read, verified or worked out in time."),
+                "  Spooler (Stopped) is unconfirmed: part of what --expect asks about could not be read or verified, or took too long to work out. If this prompt is not elevated, an elevated one may be able to read it."),
             CheckCommand.Text(
                 new CheckResult(5, [new(stopped, CheckFinding.NotAsExpected), new(stopped, CheckFinding.Unconfirmed)]),
                 options));

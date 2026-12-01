@@ -18,7 +18,21 @@ namespace Bws.Core.Querying;
 /// read, so the way out is to look at the signature, not to ask for more rights. Since
 /// 2026-10-06, security report S-6.
 /// </param>
-public readonly record struct QueryMatch(bool Matched, bool Unreadable, bool TooCostly, bool Unvouched);
+public readonly record struct QueryMatch(bool Matched, bool Unreadable, bool TooCostly, bool Unvouched)
+{
+    /// <summary>
+    /// Whether one member turns the entry away on what was read, with nothing missing behind that answer - so
+    /// the entry is out whatever the members with a reservation would have said.
+    /// </summary>
+    /// <remarks>
+    /// The three reservations above belong to the whole decision, so on their own they cannot tell
+    /// <c>status:running account:LocalSystem</c> on a stopped entry with an unreadable account - certainly out,
+    /// the status says so - from the same query on a running one, which may or may not belong. A check has to
+    /// tell those two apart (<see cref="QueryCheck"/>): it judges an entry that may belong, and must not judge
+    /// one that does not. Since 2026-12-01.
+    /// </remarks>
+    public bool RuledOut { get; init; }
+}
 
 /// <summary>
 /// The entries a query selected, and how much of that answer is trustworthy.
@@ -219,6 +233,7 @@ public sealed class Query
         var unreadable = false;
         var tooCostly = false;
         var unvouched = false;
+        var ruledOut = false;
 
         foreach (var term in _terms)
         {
@@ -230,6 +245,13 @@ public sealed class Query
             tooCostly |= verdict.TooCostly;
             unvouched |= verdict.Unvouched;
 
+            // A yes is always read: every reservation comes with a no, and a yes among alternatives means one
+            // of them was read and matched. So an exclusion that matched turns the entry away for certain,
+            // and a member that did not match does only when nothing stands behind its no.
+            ruledOut |= term.Negated
+                ? verdict.Matched
+                : !verdict.Matched && !verdict.Unreadable && !verdict.TooCostly && !verdict.Unvouched;
+
             // An exclusion wins over anything that let the entry through. Somebody writes
             // an exclusion when they genuinely do not want to see the thing.
             //
@@ -240,7 +262,7 @@ public sealed class Query
             matched &= term.Negated ? !verdict.Matched : verdict.Matched;
         }
 
-        return new QueryMatch(matched, unreadable, tooCostly, unvouched);
+        return new QueryMatch(matched, unreadable, tooCostly, unvouched) { RuledOut = ruledOut };
     }
 
     private static Verdict AnyValue(QueryField field, IReadOnlyList<IQueryValue> values, ScmEntry entry, QueryBudget budget)
