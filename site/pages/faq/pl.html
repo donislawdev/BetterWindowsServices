@@ -1,7 +1,7 @@
 <meta name="title" content="Pytania o Better Windows Services i uczciwa lista ograniczeń">
 <meta name="description" content="Czy potrzebuje internetu? Praw administratora? Czy zepsuje mi serwer? Co robi i czego świadomie nie będzie robić.">
 <meta name="nav" content="FAQ">
-<meta name="translated-from" content="0d15601bd2f2">
+<meta name="translated-from" content="051397fcfb24">
 
 <section class="band page-title">
   <div class="wrap">
@@ -20,7 +20,7 @@
       </div>
       <div>
         <h3>Czy potrzebuje internetu?</h3>
-        <p>Nigdy. Zero telemetrii, zero sprawdzania aktualizacji, zero raportowania awarii, zero konta, zero klienta czegokolwiek. Jedyny moment, w którym może w ogóle dotknąć sieci, to przełącznik <code>--follow-network</code>: z nim może zajrzeć do ścieżki uruchomienia na udziale innej maszyny i pozwolić Windowsowi pobrać certyfikat, którego ta maszyna jeszcze nie ma - domyślnie wyłączony, a pomoc mówi dlaczego. Przyciski <em>GitHub</em> i <em>Donate</em> w oknie oraz strona w jego menu <em>Help</em> przekazują po naciśnięciu jeden stały adres przeglądarce, i to przeglądarka się łączy.</p>
+        <p>Nigdy. Zero telemetrii, zero sprawdzania aktualizacji, zero raportowania awarii, zero konta, zero klienta czegokolwiek. Sieci dotyka w dwóch przypadkach i oba zaczynasz ty. Pierwszy to przełącznik <code>--follow-network</code>: z nim może zajrzeć do ścieżki uruchomienia na udziale innej maszyny i pozwolić Windowsowi pobrać certyfikat, którego ta maszyna jeszcze nie ma - domyślnie wyłączony, a pomoc mówi dlaczego. Drugi to ustawienie usługi na konto domeny, w oknie albo przez <code>bws account</code>: wtedy kontroler tej domeny dostaje pytanie o konto i jego hasło, bo zna je tylko domena - twój własny serwer, przy zmianie, o którą prosisz. Przyciski <em>GitHub</em> i <em>Donate</em> w oknie oraz strona w jego menu <em>Help</em> przekazują po naciśnięciu jeden stały adres przeglądarce, i to przeglądarka się łączy.</p>
       </div>
       <div>
         <h3>Czy potrzebuje praw administratora?</h3>

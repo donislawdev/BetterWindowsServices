@@ -1,7 +1,7 @@
 <meta name="title" content="命令行参考 - bws 的所有选项和退出代码">
-<meta name="description" content="bws 的所有命令、选项和退出代码：list、show、stop、start、restart、kill、start-type、snapshot、history 和 tool，以及每个标志在哪些命令中可用。">
+<meta name="description" content="bws 的所有命令、选项和退出代码，从 list 和 show 到 recovery 和 account，以及每个选项在哪里可用、每个代码是什么意思。">
 <meta name="nav" content="CLI 参考">
-<meta name="translated-from" content="886d17a48761">
+<meta name="translated-from" content="835a36829b20">
 
 <!--
   本页的表格是生成的，而不是手写的。选项来自解析器自己的表 src/Bws.Cli/OptionSurface.cs，
@@ -20,12 +20,15 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>命令</h2>
-    <p>共十一个命令。<code>snapshot</code> 是名词，后面要跟一个词。<code>tool</code> 也是名词，单独使用时会列出各个工具。</p>
+    <p>共十五个命令。<code>snapshot</code> 是名词，后面要跟一个词。<code>tool</code> 也是名词，单独使用时会列出各个工具。</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
 <span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
+<span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]
+<span class="k">bws recovery</span> NAME [ACTION ...] [--reset PERIOD] [--program TEXT] [--message TEXT] [--on-error-stops yes|no] [--dry-run] [--json] [--timing]
+<span class="k">bws account</span> NAME ACCOUNT [--password-stdin] [--restart [--dependents]] [--remove-logon-right ACCOUNT] [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws snapshot create</span> [FILE] [--note TEXT] [--follow-network] [--force] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]
@@ -55,6 +58,10 @@ There is no command lst. Did you mean list?</code></pre>
         <p>每个都会生成计划并执行。<code>--dry-run</code> 打印计划而不做任何更改，<code>--dependents</code> 把会受影响的服务作为独立的步骤放进计划，<code>--timeout</code> 指定一个步骤可以在没有进展的情况下持续多久。驱动程序会被拒绝而不是尝试，因为停止内核驱动程序往往不重启就无法恢复。</p>
       </div>
       <div>
+        <h3><code>pause</code> 和 <code>resume</code></h3>
+        <p><code>pause</code> 请求正在运行的条目暂停，<code>resume</code> 请求已暂停的条目继续运行，相当于 <code>services.msc</code> 中的暂停和恢复。并非每个服务都接受暂停，对于不接受的服务，工具会在发送任何内容之前就拒绝。已暂停的服务会保留它的进程，依赖它的服务会继续运行，计划会点出这些服务的名称。<code>resume</code> 不会启动已停止的服务。</p>
+      </div>
+      <div>
         <h3><code>kill</code>：用于停不下来的服务</h3>
         <p>它会请求服务停止，<em>只有在无效时</em>才结束它背后的进程，所以自己能停止的条目绝不会被强行结束。结束一个进程会带走该进程中的所有其他服务，不论它们是否事先已经停止，预览会点出它们的名称，并按编号指出该进程。<code>--force</code> 跳过礼貌的那一步，预览于是显示一个步骤而不是两个。<code>--restart</code> 随后把一切带回来。</p>
         <p class="note"><strong>Windows 对这个想法的表述不同。</strong><code>Stop-Service</code> 上的 <code>--force</code> 的意思是“即使有东西依赖它”，这在这里是 <code>--dependents</code> 的作用。这就是它是一个独立命令、而不是 <code>stop</code> 上的一个选项的原因。</p>
@@ -62,6 +69,17 @@ There is no command lst. Did you mean list?</code></pre>
       <div>
         <h3><code>start-type</code>：是一项设置，而不是一次操作</h3>
         <p>它指明服务管理器在下次启动时如何处理某个条目，没有 <code>--stop</code> 时它不会移动任何东西：正在运行的条目继续运行，已停止的保持停止，计划会这样说明。<code>disabled</code> 值得停下来想一想，因为它会让服务管理器根本不再启动该条目，包括按需为其他需要它的东西启动。<code>delayed</code> 是自动，比其他自动条目稍晚启动：在查询中 <code>start:delayed</code> 询问的就是这个词。Windows 会拒绝把它用于属于加载顺序组的条目，计划会在任何操作发生之前说明这一点。四种类型都会像 <code>sc.exe</code> 那样记录该条目是否延迟启动。<code>--stop</code> 只能与 <code>disabled</code> 搭配，在写入设置之后，在同一份计划中停止该条目。</p>
+      </div>
+      <div>
+        <h3><code>recovery</code>：服务失败时 Windows 做什么</h3>
+        <p>相当于 <code>services.msc</code> 中的恢复选项卡。名称后面的词就是操作，每次失败对应一个：第一个词用于第一次失败，最后一个词用于之后的每次失败。<code>restart:DELAY</code> 重新启动服务，<code>program:DELAY</code> 运行 <code>--program</code> 指定的程序，<code>reboot:DELAY</code> 重新启动计算机，<code>nothing</code> 不执行任何操作。延迟是带 <code>ms</code>、<code>s</code>、<code>m</code>、<code>h</code> 或 <code>d</code> 的整数，<code>none</code> 会删除所有操作。<code>--reset</code> 指定在多长时间没有失败之后，重新从第一次失败开始计数。你没有指定的内容保持不变，而且计划会先读取条目，所以能说出它要改什么，以及如何改回去。</p>
+        <p class="note"><strong>恢复设置发生变化时，Windows 不会记录任何事件。</strong><code>bws history</code> 无法说出是谁改的，所以事先拍下的快照是它原来样子的唯一记录。</p>
+      </div>
+      <div>
+        <h3><code>account</code>：服务运行所用的账户</h3>
+        <p>相当于 <code>services.msc</code> 中的登录选项卡。<code>ACCOUNT</code> 可以是 <code>LocalSystem</code>、<code>LocalService</code> 或 <code>NetworkService</code>，条目自己的虚拟账户用 <code>NT SERVICE\NAME</code>，这台计算机的账户用 <code>.\NAME</code>，域账户用 <code>DOMAIN\NAME</code>。对于有密码的账户，会先打印计划，然后在不显示密码的情况下询问密码，或者用 <code>--password-stdin</code> 从标准输入读取，因此密码从不出现在命令行上。在写入任何内容之前，密码会先试一次：错误的密码不会改变任何东西，并且和任何错误的密码一样计入账户锁定次数。</p>
+        <p>需要“作为服务登录”权利的账户会获得该权利。正在运行的条目在重新启动之前仍使用旧账户：<code>--restart</code> 会在同一个计划中重新启动它，旁边加上 <code>--dependents</code> 则会把依赖它的服务一并带上。撤回的方法会写出条目原来使用的账户，如果这次运行授予了权利，还会写出 <code>--remove-logon-right</code>，它会在没有任何服务再设置为使用该账户运行时，再次收回这项权利。</p>
+        <p class="note"><strong>域账户会在该域的域控制器上查找。</strong>只有域知道自己的账户和密码，所以这个命令会去问它：那是你自己的服务器，为的是你要求的更改。</p>
       </div>
       <div>
         <h3><code>snapshot create</code> 和 <code>snapshot diff</code></h3>
@@ -104,6 +122,12 @@ There is no command lst. Did you mean list?</code></pre>
 <pre><code><span class="k">bws kill Spooler --dry-run</span>          <span class="c">进程，以及同在其中的每个服务</span>
 <span class="k">bws kill Spooler --restart</span>          <span class="c">只有停止失败时才结束进程，然后把一切带回来</span>
 <span class="k">bws kill Spooler --force --dry-run</span>  <span class="c">一步而不是两步：立即结束进程</span></code></pre>
+    <h3>暂停、恢复和账户</h3>
+<pre><code><span class="k">bws pause Winmgmt --dry-run</span>                           <span class="c">是否接受暂停，以及哪些会继续运行</span>
+<span class="k">bws recovery Spooler restart:1m restart:5m --dry-run</span>  <span class="c">第一次失败后 1 分钟重新启动，之后每次失败后 5 分钟重新启动</span>
+<span class="k">bws recovery Spooler none --dry-run</span>                   <span class="c">删除所有操作会改变什么</span>
+<span class="k">bws account Spooler LocalService --restart --dry-run</span>  <span class="c">换成新账户，并在同一个计划中重新启动，让它立即以该账户运行</span>
+<span class="k">bws account Spooler "NT SERVICE\Spooler" --dry-run</span>    <span class="c">它自己的虚拟账户，从下次启动开始</span></code></pre>
     <h3>快照与漂移</h3>
 <pre><code><span class="k">bws snapshot create before.json --note "before the patch"</span>  <span class="c">冻结计算机，并在其中保留一条备注</span>
 <span class="k">bws snapshot diff before.json after.json</span>                   <span class="c">两个文件：相隔两天，或两台计算机</span>

@@ -1,7 +1,7 @@
 <meta name="title" content="Întrebări despre Better Windows Services și limitele lui oneste">
 <meta name="description" content="Are nevoie de internet? De drepturi de administrator? Îmi strică serverul? Ce face și ce refuză să facă prin construcție.">
 <meta name="nav" content="Întrebări frecvente">
-<meta name="translated-from" content="0d15601bd2f2">
+<meta name="translated-from" content="051397fcfb24">
 
 <section class="band page-title">
   <div class="wrap">
@@ -20,7 +20,7 @@
       </div>
       <div>
         <h3>Are nevoie de internet?</h3>
-        <p>Niciodată. Fără telemetrie, fără verificare de actualizări, fără raportare de erori, fără cont, fără client de orice fel. Singura dată când poate atinge o rețea este când dați <code>--follow-network</code>: atunci poate privi o cale de lansare pe un share al altei mașini și poate lăsa Windows să preia un certificat pe care această mașină nu îl are deja - dezactivat implicit, iar ajutorul spune de ce. Butoanele <em>GitHub</em> și <em>Donate</em> din fereastră și pagina din meniul <em>Help</em> predau fiecare browserului dumneavoastră o singură adresă fixă când le apăsați, iar browserul este cel care se conectează.</p>
+        <p>Niciodată. Fără telemetrie, fără verificare de actualizări, fără raportare de erori, fără cont, fără client de orice fel. Atinge o rețea în două cazuri, ambele pornite de dumneavoastră. Unul este când dați <code>--follow-network</code>: atunci poate privi o cale de lansare pe un share al altei mașini și poate lăsa Windows să preia un certificat pe care această mașină nu îl are deja - dezactivat implicit, iar ajutorul spune de ce. Celălalt este setarea unui serviciu să ruleze sub un cont al unui domeniu, în fereastră sau cu <code>bws account</code>: atunci controlerul acelui domeniu este întrebat despre cont și parola lui, pentru că doar domeniul le cunoaște - propriul dumneavoastră server, pentru o schimbare pe care ați cerut-o. Butoanele <em>GitHub</em> și <em>Donate</em> din fereastră și pagina din meniul <em>Help</em> predau fiecare browserului dumneavoastră o singură adresă fixă când le apăsați, iar browserul este cel care se conectează.</p>
       </div>
       <div>
         <h3>Are nevoie de drepturi de administrator?</h3>

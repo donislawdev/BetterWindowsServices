@@ -1,5 +1,5 @@
 {
-  "_translated_from": "d405698985f3",
+  "_translated_from": "a744db5c141d",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Přeskočit na obsah",
@@ -41,7 +41,7 @@
   "switch.required-by": "Přečte, které položky se rozbijí, když se jedna zastaví, zeptáním přímo Windows, a ne odvozením z toho, co všechno deklaruje. Jedno volání na položku, takže vypnuto, pokud se o to nepožádá. <code>show</code> a <code>snapshot create</code> to čtou pokaždé.",
   "switch.follow-network": "Nechá nástroj vůbec sáhnout mimo tento stroj - cesta ke spuštění ležící na cizí sdílené složce a certifikát, který tento stroj ještě nemá. Ve výchozím stavu vypnuto z bezpečnostních důvodů: jedna nedostupná sdílená složka stojí jedenadvacet sekund a ověřuje se jako ten, kdo nástroj spustil, a stažení certifikátu je spojení s třetí stranou uprostřed běžného výpisu. Bez tohoto přepínače se podpis kontroluje proti tomu, co je zde, a výsledek, který mohlo způsobit nehledání, se hlásí jako nepřečtený, a ne jako verdikt.",
   "switch.force": "U <code>kill</code> ukončí proces hned, bez zdvořilého ptaní - náhled pak ukazuje jeden krok místo dvou. U <code>snapshot create</code> nahradí již existující snímek - soubor, který snímkem není, se nikdy nenahradí.",
-  "switch.restart": "U <code>kill</code> vrátí položku zpět, jakmile je proces pryč, spolu se vším, co ho sdílelo.",
+  "switch.restart": "U <code>kill</code> vrátí položku zpět, jakmile je proces pryč, spolu se vším, co ho sdílelo. U <code>account</code> restartuje běžící položku ve stejném plánu, aby hned běžela pod novým účtem - <code>--dependents</code> vedle něj vezme s sebou to, co na ní závisí.",
   "switch.stop": "U <code>start-type</code> a jen vedle <code>disabled</code> zastaví položku ve stejném plánu, jakmile je nastavení zapsáno. Typ spouštění mění příští start a nic teď, takže bez tohoto přepínače běžící položka nastavená na disabled běží dál.",
   "switch.reset": "Po jaké době bez selhání Windows počítá znovu od prvního selhání - celé číslo s s, m, h nebo d, 0, nebo <code>never</code>, které čeká na restart počítače. Bez tohoto přepínače si položka ponechá období, které má.",
   "switch.program": "Program, který spouští akce <code>program:DELAY</code>, doslova, včetně uvozovek a <code>%1%</code> - <code>%1%</code> znamená číslo selhání. Běží pod účtem, pod kterým běží služba. Prázdná hodnota ho odstraní.",

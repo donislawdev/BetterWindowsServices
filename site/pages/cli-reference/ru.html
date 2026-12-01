@@ -1,7 +1,7 @@
 <meta name="title" content="Справочник командной строки - каждый параметр и код завершения bws">
-<meta name="description" content="Каждая команда, параметр и код завершения bws: list, show, stop, start, restart, kill, start-type, snapshot, history и tool, и где работает каждый ключ.">
+<meta name="description" content="Каждая команда, параметр и код завершения bws, от list и show до recovery и account, где работает каждый ключ и что значит каждый код.">
 <meta name="nav" content="Справочник CLI">
-<meta name="translated-from" content="886d17a48761">
+<meta name="translated-from" content="835a36829b20">
 
 <!--
   Таблицы на этой странице СТРОЯТСЯ, а не пишутся. Параметры берутся из собственной таблицы
@@ -22,12 +22,15 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>Команды</h2>
-    <p>Одиннадцать команд. <code>snapshot</code> - существительное и принимает после себя слово. <code>tool</code> тоже существительное, и само по себе оно перечисляет инструменты.</p>
+    <p>Пятнадцать команд. <code>snapshot</code> - существительное и принимает после себя слово. <code>tool</code> тоже существительное, и само по себе оно перечисляет инструменты.</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
 <span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
+<span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]
+<span class="k">bws recovery</span> NAME [ACTION ...] [--reset PERIOD] [--program TEXT] [--message TEXT] [--on-error-stops yes|no] [--dry-run] [--json] [--timing]
+<span class="k">bws account</span> NAME ACCOUNT [--password-stdin] [--restart [--dependents]] [--remove-logon-right ACCOUNT] [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws snapshot create</span> [FILE] [--note TEXT] [--follow-network] [--force] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]
@@ -57,6 +60,10 @@ There is no command lst. Did you mean list?</code></pre>
         <p>Каждая строит план и выполняет его. <code>--dry-run</code> печатает план и ничего не меняет, <code>--dependents</code> включает в него службы, которые сломались бы, как отдельные шаги, а <code>--timeout</code> говорит, сколько один шаг может идти без прогресса. Драйверы отклоняются, а не пробуются, потому что остановка драйвера ядра часто необратима без перезагрузки.</p>
       </div>
       <div>
+        <h3><code>pause</code> и <code>resume</code></h3>
+        <p><code>pause</code> просит работающую запись приостановиться, а <code>resume</code> просит приостановленную продолжить работу - приостановка и продолжение из <code>services.msc</code>. Не каждая служба принимает приостановку, и для той, что её не принимает, инструмент отказывает раньше, чем что-либо отправит. Приостановленная служба сохраняет свой процесс, а то, что от неё зависит, продолжает работать - план называет эти службы. <code>resume</code> не запускает остановленную службу.</p>
+      </div>
+      <div>
         <h3><code>kill</code> - для службы, которая не останавливается</h3>
         <p>Он просит службу остановиться и завершает стоящий за ней процесс, <em>только если это не сработало</em>, поэтому запись, которая останавливается сама, никогда не завершается принудительно. Завершение процесса уносит с собой каждую другую службу, живущую в этом процессе, остановились они до этого или нет, а предпросмотр называет их и называет процесс по номеру. <code>--force</code> пропускает вежливый шаг, и предпросмотр тогда показывает один шаг вместо двух. <code>--restart</code> потом возвращает всё обратно.</p>
         <p class="note"><strong>Windows пишет эту идею иначе.</strong> <code>--force</code> у <code>Stop-Service</code> означает «даже если что-то от неё зависит», а это здесь делает <code>--dependents</code>. Поэтому это отдельная команда, а не параметр у <code>stop</code>.</p>
@@ -64,6 +71,17 @@ There is no command lst. Did you mean list?</code></pre>
       <div>
         <h3><code>start-type</code> - настройка, а не действие</h3>
         <p>Он говорит, что диспетчер сделает с записью при следующей загрузке, и без <code>--stop</code> ничего не двигает: работающая запись продолжает работать, остановленная остаётся остановленной, и план говорит об этом. <code>disabled</code> - то, на чём стоит задержаться, потому что оно вообще не даёт диспетчеру запускать запись, в том числе по требованию для чего-то другого, что в ней нуждается. <code>delayed</code> - это автоматический запуск чуть позже остальных автоматических записей, слово, о котором спрашивает <code>start:delayed</code> в запросе, - и Windows отказывает в нём для записи из группы порядка загрузки, о чём план сообщает до того, как что-либо произойдёт. Каждый из четырёх записывает, запускается ли запись с задержкой, как это делает <code>sc.exe</code>. <code>--stop</code>, только вместе с <code>disabled</code>, останавливает запись в том же плане после записи настройки.</p>
+      </div>
+      <div>
+        <h3><code>recovery</code> - что делает Windows, когда служба даёт сбой</h3>
+        <p>Вкладка восстановления в <code>services.msc</code>. Слова после имени - это действия, по одному на сбой: первое слово для первого сбоя, последнее для каждого следующего. <code>restart:DELAY</code> перезапускает службу, <code>program:DELAY</code> запускает программу, которую называет <code>--program</code>, <code>reboot:DELAY</code> перезагружает компьютер, а <code>nothing</code> ничего не делает. Задержка - целое число с <code>ms</code>, <code>s</code>, <code>m</code>, <code>h</code> или <code>d</code>, а <code>none</code> убирает все действия. <code>--reset</code> говорит, через сколько времени без сбоев счёт снова начинается с первого. То, что вы не указали, остаётся как есть, а план сначала читает запись, чтобы сказать, что он меняет и как вернуть обратно.</p>
+        <p class="note"><strong>Windows не записывает никакого события, когда меняется восстановление.</strong> <code>bws history</code> не может сказать, кто его изменил, поэтому снимок, сделанный заранее, - единственная запись того, каким оно было.</p>
+      </div>
+      <div>
+        <h3><code>account</code> - учётная запись, под которой работает служба</h3>
+        <p>Вкладка входа в систему в <code>services.msc</code>. <code>ACCOUNT</code> - это <code>LocalSystem</code>, <code>LocalService</code> или <code>NetworkService</code>, <code>NT SERVICE\NAME</code> для собственной виртуальной учётной записи службы, <code>.\NAME</code> для учётной записи этого компьютера или <code>DOMAIN\NAME</code> для учётной записи домена. Для учётной записи с паролем сначала печатается план, а затем пароль запрашивается без отображения - или читается из стандартного ввода с <code>--password-stdin</code>, так что он никогда не попадает в командную строку. Он проверяется один раз, прежде чем что-либо будет записано: неверный ничего не меняет и засчитывается в блокировку учётной записи, как любой неверный пароль.</p>
+        <p>Учётная запись, которой нужно право входа в качестве службы, получает его. Работающая служба сохраняет старую учётную запись до перезапуска: <code>--restart</code> перезапускает её в том же плане, а <code>--dependents</code> рядом с ним забирает с собой то, что от неё зависит. Путь назад называет учётную запись, под которой работала служба, и, если этот запуск выдал право, <code>--remove-logon-right</code>, который снова отбирает это право, как только ни одна служба не настроена на эту учётную запись.</p>
+        <p class="note"><strong>Учётная запись домена ищется на контроллере этого домена.</strong> Только домен знает свои учётные записи и их пароли, поэтому эта команда спрашивает его - ваш собственный сервер, ради изменения, которое вы попросили.</p>
       </div>
       <div>
         <h3><code>snapshot create</code> и <code>snapshot diff</code></h3>
@@ -106,6 +124,12 @@ There is no command lst. Did you mean list?</code></pre>
 <pre><code><span class="k">bws kill Spooler --dry-run</span>          <span class="c">процесс и каждая служба, которая в нём живёт</span>
 <span class="k">bws kill Spooler --restart</span>          <span class="c">завершить процесс, только если остановка не удалась, потом вернуть всё</span>
 <span class="k">bws kill Spooler --force --dry-run</span>  <span class="c">один шаг вместо двух: процесс завершён сразу</span></code></pre>
+    <h3>Приостановка, восстановление и учётная запись</h3>
+<pre><code><span class="k">bws pause Winmgmt --dry-run</span>                           <span class="c">принимает ли она приостановку и что продолжает работать</span>
+<span class="k">bws recovery Spooler restart:1m restart:5m --dry-run</span>  <span class="c">перезапуск через минуту после первого сбоя, через пять минут после каждого следующего</span>
+<span class="k">bws recovery Spooler none --dry-run</span>                   <span class="c">что изменило бы удаление всех действий</span>
+<span class="k">bws account Spooler LocalService --restart --dry-run</span>  <span class="c">новая учётная запись и перезапуск в том же плане, чтобы служба сразу работала под ней</span>
+<span class="k">bws account Spooler "NT SERVICE\Spooler" --dry-run</span>    <span class="c">её собственная виртуальная учётная запись, со следующего запуска</span></code></pre>
     <h3>Снимки и дрейф</h3>
 <pre><code><span class="k">bws snapshot create before.json --note "before the patch"</span>  <span class="c">заморозить машину с примечанием, хранящимся внутри</span>
 <span class="k">bws snapshot diff before.json after.json</span>                   <span class="c">два файла - два дня или две машины</span>

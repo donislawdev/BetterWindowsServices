@@ -1,7 +1,7 @@
 <meta name="title" content="sc.exe와 Get-Service를 감사를 위해 만든 도구와 비교하기">
 <meta name="description" content="sc.exe는 모든 것을 할 수 있지만 아무것도 알려 주지 않습니다. Get-Service는 스크립트에 쓸 수 있지만 얕습니다. 각각이 여전히 최선인 곳과 쿼리 언어와 계획이 더 나은 곳.">
 <meta name="nav" content="sc.exe와 PowerShell">
-<meta name="translated-from" content="e4344969b3c3">
+<meta name="translated-from" content="2aa8df9d4fb6">
 
 <section class="band page-title">
   <div class="wrap">
@@ -78,7 +78,7 @@
     <h2>가진 것을 계속 쓸 때</h2>
     <ul class="points">
       <li><strong>한 번만 손댈 컴퓨터에 있습니다.</strong> 둘 다 이미 있으며 정책을 통과시킬 필요가 없습니다.</li>
-      <li><strong>계정, 시작 경로, 복구 동작을 바꿔야 합니다.</strong> <code>sc.exe</code>는 셋 다 합니다. 이 도구는 계정과 시작 경로를 보여 주지만 둘 다 바꾸지 않으며, 복구 동작은 프로세스를 종료하기 전에 경고하려고만 읽습니다.</li>
+      <li><strong>시작 경로를 바꿔야 합니다.</strong> <code>sc config</code>가 합니다. 이 도구는 시작 경로를 보여 주지만 바꾸지 않습니다. 계정과 복구 동작은 바꾸며, 각각 먼저 보는 계획을 거칩니다. <code>bws account</code>와 <code>bws recovery</code>입니다.</li>
       <li><strong>서비스를 만들거나 삭제해야 합니다.</strong> <code>sc create</code>와 <code>sc delete</code>. 여기에는 없으며, 의도한 것입니다.</li>
       <li><strong>이미 PowerShell 파이프라인 깊숙이 있습니다.</strong> <code>bws list --json</code>은 <code>ConvertFrom-Json</code>을 통해 개체로 돌아오므로, 파이프라인을 대체하는 대신 합류합니다.</li>
     </ul>

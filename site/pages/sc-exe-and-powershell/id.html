@@ -1,7 +1,7 @@
 <meta name="title" content="sc.exe dan Get-Service, dibandingkan dengan alat untuk audit">
 <meta name="description" content="sc.exe bisa segalanya tetapi bisu. Get-Service bisa diskrip tetapi dangkal. Di mana masing-masing masih terbaik, dan di mana kueri serta rencana lebih unggul.">
 <meta name="nav" content="sc.exe dan PowerShell">
-<meta name="translated-from" content="e4344969b3c3">
+<meta name="translated-from" content="2aa8df9d4fb6">
 
 <section class="band page-title">
   <div class="wrap">
@@ -78,7 +78,7 @@
     <h2>Kapan tetap memakai apa yang sudah Anda punya</h2>
     <ul class="points">
       <li><strong>Anda berada di mesin yang hanya akan Anda sentuh sekali.</strong> Keduanya sudah ada di sana dan tidak ada yang harus lolos kebijakan.</li>
-      <li><strong>Anda perlu mengubah akun, jalur peluncuran, atau tindakan pemulihan.</strong> <code>sc.exe</code> melakukan ketiganya. Alat ini menampilkan akun dan jalur peluncuran dan tidak mengubah keduanya, dan membaca tindakan pemulihan hanya untuk memperingatkan sebelum mengakhiri proses.</li>
+      <li><strong>Anda perlu mengubah jalur peluncuran.</strong> <code>sc config</code> melakukannya. Alat ini menampilkan jalur peluncuran dan tidak mengubahnya. Akun dan tindakan pemulihan memang diubahnya, masing-masing lewat rencana yang Anda lihat terlebih dahulu: <code>bws account</code> dan <code>bws recovery</code>.</li>
       <li><strong>Anda perlu membuat atau menghapus layanan.</strong> <code>sc create</code> dan <code>sc delete</code>. Bukan di sini, dengan sengaja.</li>
       <li><strong>Anda sudah jauh di dalam pipeline PowerShell.</strong> <code>bws list --json</code> kembali sebagai objek melalui <code>ConvertFrom-Json</code>, sehingga ia bergabung dengan pipeline alih-alih menggantikannya.</li>
     </ul>

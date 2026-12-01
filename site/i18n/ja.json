@@ -1,5 +1,5 @@
 {
-  "_translated_from": "d405698985f3",
+  "_translated_from": "a744db5c141d",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "本文へスキップ",
@@ -41,9 +41,9 @@
   "switch.required-by": "1 つを停止すると壊れるエントリを読み取ります。各エントリが宣言している内容から推測するのではなく、Windows に直接尋ねます。エントリごとに 1 回の呼び出しが必要なので、頼まれない限りオフです。<code>show</code> と <code>snapshot create</code> は毎回これを読み取ります。",
   "switch.follow-network": "ツールがこのマシンの外に出ることを許可します。ほかの人の共有上にある起動パスと、このマシンにまだない証明書です。安全のため既定ではオフです。到達できない共有が 1 つあると 21 秒かかり、実行した人として認証されます。また、証明書の取得は、通常の一覧の途中で第三者に接続することです。これがない場合、署名はここにあるものに対して確認され、見なかったことが原因かもしれない結果は、判定ではなく読み取れなかったものとして報告されます。",
   "switch.force": "<code>kill</code> では、丁寧に尋ねずにすぐにプロセスを終了します。そのため、プレビューには 2 つではなく 1 つのステップが表示されます。<code>snapshot create</code> では、すでにあるスナップショットを置き換えます。スナップショットではないファイルが置き換えられることはありません。",
-  "switch.restart": "<code>kill</code> では、プロセスが消えたあとに、そのプロセスを共有していたすべてのものとともに、エントリを元に戻します。",
+  "switch.restart": "<code>kill</code> では、プロセスが消えたあとに、そのプロセスを共有していたすべてのものとともに、エントリを元に戻します。<code>account</code> では、実行中のエントリを同じプランの中で再起動し、すぐに新しいアカウントで動くようにします。横に付けた <code>--dependents</code> は、それに依存するものも一緒に扱います。",
   "switch.stop": "<code>start-type</code> で、かつ <code>disabled</code> と組み合わせたときのみ、設定を書き込んだあとに同じプランの中でエントリを停止します。スタートアップの種類は次回の起動を変えるだけで今は何も変えないので、これがないと、disabled に設定された実行中のエントリは実行され続けます。",
-  "switch.reset": "失敗がないままどれだけ経つと Windows が最初の失敗から数え直すか - s、m、h、d を付けた整数、0、またはコンピューターの再起動まで待つ <code>never</code>。指定しなければ、エントリは今の期間を保ちます。",
+  "switch.reset": "失敗がないままどれだけ経つと Windows が最初の失敗から数え直すか。値は s、m、h、d を付けた整数、0、またはコンピューターの再起動まで待つ <code>never</code> です。指定しなければ、エントリは今の期間を保ちます。",
   "switch.program": "<code>program:DELAY</code> アクションが実行するプログラムで、引用符や <code>%1%</code> も含めて書いたとおりに使われます。<code>%1%</code> は失敗の回数を表します。サービスが実行されているアカウントで実行されます。空の値を指定すると削除されます。",
   "switch.message": "<code>reboot:DELAY</code> アクションがコンピューターを再起動する前に、サインインしているユーザーに送られるメッセージ。空の値を指定すると削除されます。",
   "switch.on-error-stops": "<code>yes</code> にすると、クラッシュしたサービスだけでなく、エラーで停止したサービスにもアクションが応答します。<code>no</code> ではクラッシュだけに応答します。",

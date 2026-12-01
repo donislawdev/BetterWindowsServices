@@ -1,5 +1,5 @@
 {
-  "_translated_from": "d405698985f3",
+  "_translated_from": "a744db5c141d",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Zum Inhalt springen",
@@ -41,7 +41,7 @@
   "switch.required-by": "Lesen, welche Einträge ausfallen, wenn einer angehalten wird, direkt von Windows erfragt und nicht aus dem abgeleitet, was alle angeben. Ein Aufruf pro Eintrag, daher aus, solange nicht danach gefragt wird. <code>show</code> und <code>snapshot create</code> lesen es jedes Mal.",
   "switch.follow-network": "Das Werkzeug überhaupt über diesen Rechner hinaus greifen lassen - ein Startpfad auf der Freigabe von jemand anderem und ein Zertifikat, das dieser Rechner noch nicht hat. Aus Sicherheitsgründen standardmäßig aus: Eine nicht erreichbare Freigabe kostet einundzwanzig Sekunden und authentifiziert sich als der, der es ausgeführt hat, und ein Zertifikat zu holen ist eine Verbindung zu einem Dritten mitten in einer gewöhnlichen Auflistung. Ohne es wird eine Signatur gegen das geprüft, was hier ist, und ein Ergebnis, das durch Nichtnachsehen entstanden sein könnte, wird als ungelesen gemeldet und nicht als Urteil.",
   "switch.force": "Bei <code>kill</code> den Prozess sofort beenden, ohne höflich zu fragen - die Vorschau zeigt dann einen Schritt statt zwei. Bei <code>snapshot create</code> einen bereits vorhandenen Snapshot ersetzen - eine Datei, die kein Snapshot ist, wird nie ersetzt.",
-  "switch.restart": "Bei <code>kill</code> den Eintrag zurückbringen, sobald der Prozess weg ist, samt allem, was ihn teilte.",
+  "switch.restart": "Bei <code>kill</code> den Eintrag zurückbringen, sobald der Prozess weg ist, samt allem, was ihn teilte. Bei <code>account</code> einen laufenden Eintrag im selben Plan neu starten, damit er sofort unter dem neuen Konto läuft - <code>--dependents</code> daneben nimmt mit, was von ihm abhängt.",
   "switch.stop": "Bei <code>start-type</code> und nur neben <code>disabled</code> den Eintrag im selben Plan anhalten, sobald die Einstellung geschrieben ist. Ein Starttyp ändert den nächsten Start und jetzt nichts, daher läuft ein laufender Eintrag, der auf deaktiviert gesetzt wird, ohne ihn weiter.",
   "switch.reset": "Nach welcher Zeit ohne Fehler Windows wieder ab dem ersten Fehler zählt - eine ganze Zahl mit s, m, h oder d, 0 oder <code>never</code>, das bis zum Neustart des Computers wartet. Ohne diese Option behält der Eintrag seinen bisherigen Zeitraum.",
   "switch.program": "Das Programm, das eine Aktion <code>program:DELAY</code> ausführt, Wort für Wort, mit Anführungszeichen und <code>%1%</code> - <code>%1%</code> steht für die Nummer des Fehlers. Es läuft unter dem Konto, unter dem der Dienst läuft. Ein leerer Wert entfernt es.",

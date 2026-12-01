@@ -1,7 +1,7 @@
 <meta name="title" content="Referința liniei de comandă - fiecare opțiune și cod de ieșire bws">
-<meta name="description" content="Toate comenzile, opțiunile și codurile de ieșire ale lui bws: list, show, stop, start, restart, kill, start-type, snapshot, history, tool și license.">
+<meta name="description" content="Toate comenzile, opțiunile și codurile de ieșire ale lui bws, de la list și show la recovery și account, și unde acționează fiecare opțiune.">
 <meta name="nav" content="Referință CLI">
-<meta name="translated-from" content="886d17a48761">
+<meta name="translated-from" content="835a36829b20">
 
 <!--
   Tabelele de pe această pagină sunt CONSTRUITE, nu scrise. Opțiunile vin din tabelul propriu al
@@ -21,12 +21,15 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>Comenzile</h2>
-    <p>Unsprezece comenzi. <code>snapshot</code> este un substantiv și primește un cuvânt după el. <code>tool</code> este tot un substantiv, iar singur listează instrumentele.</p>
+    <p>Cincisprezece comenzi. <code>snapshot</code> este un substantiv și primește un cuvânt după el. <code>tool</code> este tot un substantiv, iar singur listează instrumentele.</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
 <span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
+<span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]
+<span class="k">bws recovery</span> NAME [ACTION ...] [--reset PERIOD] [--program TEXT] [--message TEXT] [--on-error-stops yes|no] [--dry-run] [--json] [--timing]
+<span class="k">bws account</span> NAME ACCOUNT [--password-stdin] [--restart [--dependents]] [--remove-logon-right ACCOUNT] [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws snapshot create</span> [FILE] [--note TEXT] [--follow-network] [--force] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]
@@ -56,6 +59,10 @@ There is no command lst. Did you mean list?</code></pre>
         <p>Fiecare construiește un plan și îl execută. <code>--dry-run</code> tipărește planul și nu schimbă nimic, <code>--dependents</code> pune în el, ca pași de sine stătători, serviciile care s-ar defecta, iar <code>--timeout</code> spune cât timp poate merge un pas fără progres. Driverele sunt refuzate, nu încercate, pentru că oprirea unui driver de nucleu adesea nu se poate anula fără repornire.</p>
       </div>
       <div>
+        <h3><code>pause</code> și <code>resume</code></h3>
+        <p><code>pause</code> cere unei intrări care rulează să facă o pauză, iar <code>resume</code> cere uneia aflate în pauză să continue - pauza și reluarea din <code>services.msc</code>. Nu orice serviciu acceptă o pauză, iar pentru unul care nu o acceptă instrumentul refuză înainte să trimită ceva. Un serviciu aflat în pauză își păstrează procesul, iar ce depinde de el continuă să ruleze - planul numește aceste servicii. <code>resume</code> nu pornește un serviciu oprit.</p>
+      </div>
+      <div>
         <h3><code>kill</code> - pentru un serviciu care nu vrea să se oprească</h3>
         <p>Cere serviciului să se oprească și încheie procesul din spatele lui <em>doar dacă asta nu funcționează</em>, așa că o intrare care se oprește singură nu este niciodată încheiată. Încheierea unui proces ia cu sine fiecare alt serviciu care trăiește în acel proces, indiferent dacă s-a oprit mai întâi sau nu, iar previzualizarea le numește și numește procesul prin număr. <code>--force</code> sare peste pasul politicos, iar previzualizarea arată atunci un pas în loc de doi. <code>--restart</code> readuce totul după aceea.</p>
         <p class="note"><strong>Windows scrie această idee altfel.</strong> <code>--force</code> la <code>Stop-Service</code> înseamnă "chiar dacă ceva depinde de el", ceea ce face aici <code>--dependents</code>. De aceea aceasta este o comandă proprie și nu o opțiune a lui <code>stop</code>.</p>
@@ -63,6 +70,17 @@ There is no command lst. Did you mean list?</code></pre>
       <div>
         <h3><code>start-type</code> - o setare, nu o mișcare</h3>
         <p>Spune ce va face managerul cu o intrare la următoarea pornire și, fără <code>--stop</code>, nu mută nimic: o intrare care rulează continuă să ruleze, una oprită rămâne oprită, iar planul spune asta. <code>disabled</code> este cea la care merită să vă opriți, pentru că împiedică managerul să pornească intrarea deloc, inclusiv la cerere pentru altceva care are nevoie de ea. <code>delayed</code> este automat, pornit puțin după celelalte intrări automate - cuvântul despre care întreabă <code>start:delayed</code> într-o interogare - iar Windows îl refuză pentru o intrare dintr-un grup de ordine de încărcare, lucru pe care planul îl spune înainte să se întâmple ceva. Fiecare dintre cele patru scrie dacă intrarea pornește târziu, așa cum face <code>sc.exe</code>. <code>--stop</code>, doar alături de <code>disabled</code>, oprește intrarea în același plan după ce setarea este scrisă.</p>
+      </div>
+      <div>
+        <h3><code>recovery</code> - ce face Windows când un serviciu eșuează</h3>
+        <p>Fila de recuperare din <code>services.msc</code>. Cuvintele de după nume sunt acțiunile, câte una pentru fiecare eșec: primul cuvânt pentru primul eșec, ultimul pentru fiecare eșec de după. <code>restart:DELAY</code> repornește serviciul, <code>program:DELAY</code> rulează programul numit de <code>--program</code>, <code>reboot:DELAY</code> repornește computerul, iar <code>nothing</code> nu face nimic. O întârziere este un număr întreg cu <code>ms</code>, <code>s</code>, <code>m</code>, <code>h</code> sau <code>d</code>, iar <code>none</code> elimină toate acțiunile. <code>--reset</code> spune după cât timp fără eșec numărătoarea reîncepe de la primul. Ce lăsați deoparte rămâne cum este, iar planul citește întâi intrarea, ca să poată spune ce schimbă și cum se pune înapoi.</p>
+        <p class="note"><strong>Windows nu înregistrează niciun eveniment când se schimbă recuperarea.</strong> <code>bws history</code> nu poate spune cine a schimbat-o, așa că un instantaneu luat înainte este singura înregistrare a felului în care era.</p>
+      </div>
+      <div>
+        <h3><code>account</code> - contul sub care rulează un serviciu</h3>
+        <p>Fila de conectare din <code>services.msc</code>. <code>ACCOUNT</code> este <code>LocalSystem</code>, <code>LocalService</code> sau <code>NetworkService</code>, <code>NT SERVICE\NAME</code> pentru contul virtual propriu al intrării, <code>.\NAME</code> pentru un cont al acestui computer sau <code>DOMAIN\NAME</code> pentru unul al unui domeniu. Pentru un cont cu parolă se tipărește întâi planul, apoi parola este cerută fără să fie afișată - sau citită din intrarea standard cu <code>--password-stdin</code>, ca să nu fie niciodată în linia de comandă. Este încercată o dată înainte să se scrie ceva: una greșită nu schimbă nimic și contează la blocarea contului ca orice parolă greșită.</p>
+        <p>Un cont care are nevoie de dreptul de a se conecta ca serviciu îl primește. O intrare care rulează își păstrează vechiul cont până repornește: <code>--restart</code> o repornește în același plan, iar <code>--dependents</code> alături de el ia cu sine ce depinde de ea. Drumul înapoi numește contul sub care rula intrarea și, când această rulare a dat dreptul, <code>--remove-logon-right</code>, care ia din nou dreptul după ce niciun serviciu nu mai este setat să ruleze sub acel cont.</p>
+        <p class="note"><strong>Un cont al unui domeniu este căutat pe un controler al acelui domeniu.</strong> Doar domeniul își cunoaște conturile și parolele lor, așa că această comandă îl întreabă pe el - propriul dumneavoastră server, pentru schimbarea pe care ați cerut-o.</p>
       </div>
       <div>
         <h3><code>snapshot create</code> și <code>snapshot diff</code></h3>
@@ -105,6 +123,12 @@ There is no command lst. Did you mean list?</code></pre>
 <pre><code><span class="k">bws kill Spooler --dry-run</span>          <span class="c">procesul și fiecare serviciu care trăiește în el</span>
 <span class="k">bws kill Spooler --restart</span>          <span class="c">încheie procesul doar dacă o oprire eșuează, apoi readu totul</span>
 <span class="k">bws kill Spooler --force --dry-run</span>  <span class="c">un pas în loc de doi: procesul încheiat imediat</span></code></pre>
+    <h3>Pauză, recuperare și cont</h3>
+<pre><code><span class="k">bws pause Winmgmt --dry-run</span>                           <span class="c">dacă acceptă o pauză și ce continuă să ruleze</span>
+<span class="k">bws recovery Spooler restart:1m restart:5m --dry-run</span>  <span class="c">o repornire la un minut după primul eșec, la cinci minute după fiecare eșec de după</span>
+<span class="k">bws recovery Spooler none --dry-run</span>                   <span class="c">ce ar schimba eliminarea tuturor acțiunilor</span>
+<span class="k">bws account Spooler LocalService --restart --dry-run</span>  <span class="c">un cont nou, repornit în același plan ca să ruleze sub el imediat</span>
+<span class="k">bws account Spooler "NT SERVICE\Spooler" --dry-run</span>    <span class="c">propriul cont virtual, de la următoarea pornire</span></code></pre>
     <h3>Instantanee și derivă</h3>
 <pre><code><span class="k">bws snapshot create before.json --note "before the patch"</span>  <span class="c">îngheață mașina, cu o notă păstrată în interior</span>
 <span class="k">bws snapshot diff before.json after.json</span>                   <span class="c">două fișiere - două zile sau două mașini</span>

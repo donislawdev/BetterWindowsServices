@@ -1,7 +1,7 @@
 <meta name="title" content="Fragen zu Better Windows Services und seine ehrlichen Grenzen">
 <meta name="description" content="Braucht es das Internet? Administratorrechte? Macht es meinen Server kaputt? Was es tut und was es absichtlich verweigert.">
 <meta name="nav" content="FAQ">
-<meta name="translated-from" content="0d15601bd2f2">
+<meta name="translated-from" content="051397fcfb24">
 
 <section class="band page-title">
   <div class="wrap">
@@ -20,7 +20,7 @@
       </div>
       <div>
         <h3>Braucht es das Internet?</h3>
-        <p>Nie. Keine Telemetrie, keine Updateprüfung, keine Absturzberichte, kein Konto, kein Client von irgendetwas. Das einzige Mal, dass es überhaupt ein Netzwerk berühren kann, ist, wenn Sie <code>--follow-network</code> übergeben: Dann darf es einen Startpfad auf der Freigabe eines anderen Rechners ansehen und Windows ein Zertifikat holen lassen, das dieser Rechner noch nicht hat - standardmäßig aus, und die Hilfe sagt, warum. Die Schaltflächen <em>GitHub</em> und <em>Donate</em> im Fenster und die Seite in seinem Menü <em>Help</em> geben beim Drücken jeweils eine feste Adresse an Ihren Browser weiter, und Ihr Browser ist es, der sich verbindet.</p>
+        <p>Nie. Keine Telemetrie, keine Updateprüfung, keine Absturzberichte, kein Konto, kein Client von irgendetwas. Ein Netzwerk berührt es in zwei Fällen, beide von Ihnen ausgelöst. Der eine ist, wenn Sie <code>--follow-network</code> übergeben: Dann darf es einen Startpfad auf der Freigabe eines anderen Rechners ansehen und Windows ein Zertifikat holen lassen, das dieser Rechner noch nicht hat - standardmäßig aus, und die Hilfe sagt, warum. Der andere ist, einen Dienst auf ein Konto einer Domäne umzustellen, im Fenster oder mit <code>bws account</code>: Dann wird ein Domänencontroller dieser Domäne nach dem Konto und seinem Kennwort gefragt, weil nur die Domäne sie kennt - Ihr eigener Server, für eine Änderung, um die Sie gebeten haben. Die Schaltflächen <em>GitHub</em> und <em>Donate</em> im Fenster und die Seite in seinem Menü <em>Help</em> geben beim Drücken jeweils eine feste Adresse an Ihren Browser weiter, und Ihr Browser ist es, der sich verbindet.</p>
       </div>
       <div>
         <h3>Braucht es Administratorrechte?</h3>

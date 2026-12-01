@@ -1,7 +1,7 @@
 <meta name="title" content="sc.exe und Get-Service im Vergleich zu einem Werkzeug fürs Auditieren">
 <meta name="description" content="sc.exe kann alles und sagt nichts. Get-Service ist skriptbar und oberflächlich. Wo jedes noch das Beste ist und wo eine Abfragesprache und ein Plan es besser machen.">
 <meta name="nav" content="sc.exe und PowerShell">
-<meta name="translated-from" content="e4344969b3c3">
+<meta name="translated-from" content="2aa8df9d4fb6">
 
 <section class="band page-title">
   <div class="wrap">
@@ -78,7 +78,7 @@
     <h2>Wann Sie bei dem bleiben, was Sie haben</h2>
     <ul class="points">
       <li><strong>Sie sind auf einem Rechner, den Sie nur einmal anfassen.</strong> Beide sind schon da, und nichts muss an einer Richtlinie vorbei.</li>
-      <li><strong>Sie müssen das Konto, den Startpfad oder die Wiederherstellungsaktionen ändern.</strong> <code>sc.exe</code> kann alle drei. Dieses Werkzeug zeigt das Konto und den Startpfad und ändert keines von beiden und liest Wiederherstellungsaktionen nur, um zu warnen, bevor es einen Prozess beendet.</li>
+      <li><strong>Sie müssen den Startpfad ändern.</strong> Das macht <code>sc config</code>. Dieses Werkzeug zeigt den Startpfad und ändert ihn nicht. Das Konto und die Wiederherstellungsaktionen ändert es, jeweils über einen Plan, den Sie zuerst sehen: <code>bws account</code> und <code>bws recovery</code>.</li>
       <li><strong>Sie müssen einen Dienst anlegen oder löschen.</strong> <code>sc create</code> und <code>sc delete</code>. Hier nicht, mit Absicht.</li>
       <li><strong>Sie stecken schon tief in einer PowerShell-Pipeline.</strong> <code>bws list --json</code> kommt über <code>ConvertFrom-Json</code> als Objekte zurück, sodass es sich in die Pipeline einfügt, statt sie zu ersetzen.</li>
     </ul>

@@ -1,7 +1,7 @@
 <meta name="title" content="Preguntas sobre Better Windows Services y sus límites sinceros">
 <meta name="description" content="¿Necesita Internet? ¿Derechos de administrador? ¿Romperá mi servidor? Qué hace y qué se niega a hacer por diseño.">
 <meta name="nav" content="Preguntas">
-<meta name="translated-from" content="0d15601bd2f2">
+<meta name="translated-from" content="051397fcfb24">
 
 <section class="band page-title">
   <div class="wrap">
@@ -20,7 +20,7 @@
       </div>
       <div>
         <h3>¿Necesita Internet?</h3>
-        <p>Nunca. Sin telemetría, sin comprobación de actualizaciones, sin informes de fallos, sin cuenta, sin cliente de nada. La única vez que puede tocar una red es cuando se pasa <code>--follow-network</code>: entonces puede mirar una ruta de lanzamiento en el recurso compartido de otro equipo y dejar que Windows obtenga un certificado que este equipo aún no tiene; está desactivado por defecto y la ayuda dice por qué. Los botones <em>GitHub</em> y <em>Donate</em> de la ventana y la página de su menú <em>Help</em> entregan cada uno una dirección fija a su navegador al pulsarlos, y es su navegador el que se conecta.</p>
+        <p>Nunca. Sin telemetría, sin comprobación de actualizaciones, sin informes de fallos, sin cuenta, sin cliente de nada. Toca una red en dos casos, ambos iniciados por usted. Uno es cuando se pasa <code>--follow-network</code>: entonces puede mirar una ruta de lanzamiento en el recurso compartido de otro equipo y dejar que Windows obtenga un certificado que este equipo aún no tiene. Está desactivado por defecto y la ayuda dice por qué. El otro es configurar un servicio para que se ejecute con una cuenta de un dominio, en la ventana o con <code>bws account</code>: entonces se pregunta al controlador de ese dominio por la cuenta y su contraseña, porque solo el dominio las conoce. Es su propio servidor, para un cambio que usted pidió. Los botones <em>GitHub</em> y <em>Donate</em> de la ventana y la página de su menú <em>Help</em> entregan cada uno una dirección fija a su navegador al pulsarlos, y es su navegador el que se conecta.</p>
       </div>
       <div>
         <h3>¿Necesita derechos de administrador?</h3>

@@ -1,5 +1,5 @@
 {
-  "_translated_from": "d405698985f3",
+  "_translated_from": "a744db5c141d",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Chuyển đến nội dung",
@@ -41,7 +41,7 @@
   "switch.required-by": "Đọc những mục nào hỏng nếu dừng một mục, hỏi thẳng Windows chứ không suy ra từ những gì mọi thứ khai báo. Một lệnh gọi cho mỗi mục, nên tắt trừ khi được yêu cầu. <code>show</code> và <code>snapshot create</code> luôn đọc nó.",
   "switch.follow-network": "Cho phép công cụ vươn ra ngoài máy này - một đường dẫn khởi chạy nằm trên thư mục chia sẻ của người khác, và một chứng chỉ mà máy này chưa có. Mặc định tắt vì an toàn: một thư mục chia sẻ không truy cập được tốn hai mươi mốt giây và xác thực bằng danh tính của người chạy nó, còn việc lấy chứng chỉ là một kết nối tới bên thứ ba giữa một danh sách bình thường. Không có nó, một chữ ký được kiểm tra với những gì có ở đây, và một kết quả có thể do không nhìn mà ra được báo là chưa đọc chứ không phải một phán quyết.",
   "switch.force": "Với <code>kill</code>, kết thúc tiến trình ngay lập tức mà không hỏi lịch sự - bản xem trước khi đó hiển thị một bước thay vì hai. Với <code>snapshot create</code>, thay thế một bản chụp đã có - một tệp không phải bản chụp không bao giờ bị thay thế.",
-  "switch.restart": "Với <code>kill</code>, đưa mục trở lại khi tiến trình đã mất, cùng mọi thứ đã dùng chung nó.",
+  "switch.restart": "Với <code>kill</code>, đưa mục trở lại khi tiến trình đã mất, cùng mọi thứ đã dùng chung nó. Với <code>account</code>, khởi động lại một mục đang chạy trong cùng kế hoạch để nó chạy ngay dưới tài khoản mới - <code>--dependents</code> đi kèm sẽ mang theo những gì phụ thuộc vào nó.",
   "switch.stop": "Với <code>start-type</code>, và chỉ bên cạnh <code>disabled</code>, dừng mục trong cùng kế hoạch sau khi thiết lập được ghi. Kiểu khởi động thay đổi lần khởi động tiếp theo và không thay đổi gì ngay bây giờ, nên không có nó, một mục đang chạy được đặt thành disabled vẫn tiếp tục chạy.",
   "switch.reset": "Sau bao lâu không có lỗi thì Windows đếm lại từ lần lỗi đầu tiên - một số nguyên kèm s, m, h hoặc d, 0, hoặc <code>never</code>, nghĩa là chờ đến khi máy tính khởi động lại. Nếu bỏ qua, mục giữ nguyên khoảng thời gian hiện có.",
   "switch.program": "Chương trình mà hành động <code>program:DELAY</code> chạy, đúng từng chữ, kể cả dấu ngoặc kép và <code>%1%</code> - <code>%1%</code> là số thứ tự của lần lỗi. Chương trình chạy bằng tài khoản mà dịch vụ đang dùng. Giá trị rỗng sẽ xóa nó.",

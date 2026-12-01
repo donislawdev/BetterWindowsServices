@@ -1,7 +1,7 @@
 <meta name="title" content="sc.exe e Get-Service a confronto con uno strumento per l'audit">
 <meta name="description" content="sc.exe può fare tutto e non dice nulla. Get-Service è automatizzabile e superficiale. Dove ciascuno è ancora il migliore, e dove query e piano fanno meglio.">
 <meta name="nav" content="sc.exe e PowerShell">
-<meta name="translated-from" content="e4344969b3c3">
+<meta name="translated-from" content="2aa8df9d4fb6">
 
 <section class="band page-title">
   <div class="wrap">
@@ -78,7 +78,7 @@
     <h2>Quando continuare a usare ciò che ha</h2>
     <ul class="points">
       <li><strong>È su una macchina che toccherà una volta sola.</strong> Entrambi sono già lì e nulla deve passare una policy.</li>
-      <li><strong>Deve cambiare l'account, il percorso di avvio o le azioni di ripristino.</strong> <code>sc.exe</code> fa tutte e tre le cose. Questo strumento mostra l'account e il percorso di avvio e non cambia nessuno dei due, e legge le azioni di ripristino solo per avvisare prima di terminare un processo.</li>
+      <li><strong>Deve cambiare il percorso di avvio.</strong> Lo fa <code>sc config</code>. Questo strumento mostra il percorso di avvio e non lo cambia. L'account e le azioni di ripristino invece li cambia, ciascuno con un piano che vede prima: <code>bws account</code> e <code>bws recovery</code>.</li>
       <li><strong>Deve creare o eliminare un servizio.</strong> <code>sc create</code> e <code>sc delete</code>. Non qui, di proposito.</li>
       <li><strong>È già immerso in una pipeline PowerShell.</strong> <code>bws list --json</code> torna come oggetti tramite <code>ConvertFrom-Json</code>, così si unisce alla pipeline invece di sostituirla.</li>
     </ul>

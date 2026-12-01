@@ -1,7 +1,7 @@
 <meta name="title" content="sc.exe และ Get-Service เทียบกับเครื่องมือสำหรับการตรวจสอบ">
 <meta name="description" content="sc.exe ทำได้ทุกอย่างแต่ไม่บอกอะไร Get-Service เขียนสคริปต์ได้แต่ตื้น แต่ละตัวยังดีที่สุดตรงไหน และภาษาคิวรีกับแผนทำได้ดีกว่าตรงไหน">
 <meta name="nav" content="sc.exe และ PowerShell">
-<meta name="translated-from" content="e4344969b3c3">
+<meta name="translated-from" content="2aa8df9d4fb6">
 
 <section class="band page-title">
   <div class="wrap">
@@ -78,7 +78,7 @@
     <h2>เมื่อไรควรใช้สิ่งที่คุณมีต่อไป</h2>
     <ul class="points">
       <li><strong>คุณอยู่บนเครื่องที่คุณจะแตะครั้งเดียว</strong> ทั้งสองอยู่ที่นั่นแล้วและไม่ต้องผ่านนโยบายใดๆ</li>
-      <li><strong>คุณต้องเปลี่ยนบัญชี พาธการเปิดใช้งาน หรือการดำเนินการกู้คืน</strong> <code>sc.exe</code> ทำทั้งสามอย่าง เครื่องมือนี้แสดงบัญชีและพาธการเปิดใช้งานและไม่เปลี่ยนทั้งสองอย่าง และอ่านการดำเนินการกู้คืนเพียงเพื่อเตือนก่อนจะจบกระบวนการ</li>
+      <li><strong>คุณต้องเปลี่ยนพาธการเปิดใช้งาน</strong> <code>sc config</code> ทำได้ เครื่องมือนี้แสดงพาธการเปิดใช้งานและไม่เปลี่ยนมัน ส่วนบัญชีและการดำเนินการกู้คืนนั้นเปลี่ยนได้ แต่ละอย่างผ่านแผนที่คุณเห็นก่อน: <code>bws account</code> และ <code>bws recovery</code></li>
       <li><strong>คุณต้องสร้างหรือลบบริการ</strong> <code>sc create</code> และ <code>sc delete</code> ไม่มีที่นี่ โดยตั้งใจ</li>
       <li><strong>คุณอยู่ลึกในไปป์ไลน์ PowerShell แล้ว</strong> <code>bws list --json</code> กลับมาเป็นอ็อบเจกต์ผ่าน <code>ConvertFrom-Json</code> จึงเข้าร่วมไปป์ไลน์แทนที่จะแทนที่มัน</li>
     </ul>

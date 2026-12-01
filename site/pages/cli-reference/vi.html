@@ -1,7 +1,7 @@
 <meta name="title" content="Tham chiếu dòng lệnh - mọi tùy chọn và mã thoát của bws">
-<meta name="description" content="Mọi lệnh, tùy chọn và mã thoát của bws: list, show, stop, start, restart, kill, start-type, snapshot, history và tool, cùng nơi mỗi tùy chọn hoạt động.">
+<meta name="description" content="Mọi lệnh, tùy chọn và mã thoát của bws, từ list và show đến recovery và account, cùng nơi mỗi tùy chọn hoạt động và ý nghĩa của mỗi mã.">
 <meta name="nav" content="Tham chiếu CLI">
-<meta name="translated-from" content="886d17a48761">
+<meta name="translated-from" content="835a36829b20">
 
 <!--
   Các bảng trên trang này được DỰNG, không phải viết tay. Các tùy chọn đến từ bảng riêng của
@@ -22,12 +22,15 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>Các lệnh</h2>
-    <p>Mười một lệnh. <code>snapshot</code> là một danh từ và theo sau nó là một từ nữa. <code>tool</code> cũng là một danh từ, và đứng một mình nó liệt kê các công cụ.</p>
+    <p>Mười lăm lệnh. <code>snapshot</code> là một danh từ và theo sau nó là một từ nữa. <code>tool</code> cũng là một danh từ, và đứng một mình nó liệt kê các công cụ.</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
 <span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
+<span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]
+<span class="k">bws recovery</span> NAME [ACTION ...] [--reset PERIOD] [--program TEXT] [--message TEXT] [--on-error-stops yes|no] [--dry-run] [--json] [--timing]
+<span class="k">bws account</span> NAME ACCOUNT [--password-stdin] [--restart [--dependents]] [--remove-logon-right ACCOUNT] [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws snapshot create</span> [FILE] [--note TEXT] [--follow-network] [--force] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]
@@ -57,6 +60,10 @@ There is no command lst. Did you mean list?</code></pre>
         <p>Mỗi lệnh dựng một kế hoạch và thực hiện nó. <code>--dry-run</code> in kế hoạch và không thay đổi gì, <code>--dependents</code> đưa các dịch vụ sẽ hỏng vào đó thành những bước riêng, và <code>--timeout</code> nói một bước được phép trôi qua bao lâu không có tiến triển. Trình điều khiển bị từ chối chứ không thử, vì dừng một trình điều khiển nhân thường không thể hoàn tác nếu không khởi động lại.</p>
       </div>
       <div>
+        <h3><code>pause</code> và <code>resume</code></h3>
+        <p><code>pause</code> yêu cầu một mục đang chạy tạm dừng, và <code>resume</code> yêu cầu một mục đang tạm dừng chạy tiếp - tạm dừng và tiếp tục của <code>services.msc</code>. Không phải dịch vụ nào cũng chấp nhận tạm dừng, và với dịch vụ không chấp nhận, công cụ từ chối trước khi gửi bất cứ thứ gì. Dịch vụ đang tạm dừng vẫn giữ tiến trình của nó, và những gì phụ thuộc vào nó vẫn tiếp tục chạy - kế hoạch nêu tên những dịch vụ đó. <code>resume</code> không khởi động một dịch vụ đã dừng.</p>
+      </div>
+      <div>
         <h3><code>kill</code> - cho một dịch vụ không chịu dừng</h3>
         <p>Nó yêu cầu dịch vụ dừng và kết thúc tiến trình đằng sau nó <em>chỉ khi điều đó không có tác dụng</em>, nên một mục tự dừng thì không bao giờ bị kết thúc. Kết thúc một tiến trình kéo theo mọi dịch vụ khác sống trong tiến trình đó, dù chúng đã dừng trước hay chưa, và bản xem trước nêu tên chúng và nêu tiến trình bằng số. <code>--force</code> bỏ qua bước lịch sự và bản xem trước khi đó hiển thị một bước thay vì hai. <code>--restart</code> đưa mọi thứ trở lại sau đó.</p>
         <p class="note"><strong>Windows viết ý tưởng này theo cách khác.</strong> <code>--force</code> trên <code>Stop-Service</code> nghĩa là "ngay cả khi có thứ phụ thuộc vào nó", điều mà <code>--dependents</code> làm ở đây. Đó là lý do đây là một lệnh riêng chứ không phải một tùy chọn của <code>stop</code>.</p>
@@ -64,6 +71,17 @@ There is no command lst. Did you mean list?</code></pre>
       <div>
         <h3><code>start-type</code> - một thiết lập, không phải một cú di chuyển</h3>
         <p>Nó nói trình quản lý sẽ làm gì với một mục ở lần khởi động tiếp theo, và không có <code>--stop</code> nó không di chuyển gì: một mục đang chạy vẫn chạy, một mục đã dừng vẫn dừng, và kế hoạch nói điều đó. <code>disabled</code> là cái đáng dừng lại suy nghĩ, vì nó ngăn trình quản lý khởi động mục hoàn toàn, kể cả theo yêu cầu cho thứ khác cần nó. <code>delayed</code> là tự động, được khởi động muộn hơn một chút so với các mục tự động khác - từ mà <code>start:delayed</code> hỏi trong một truy vấn - và Windows từ chối nó với một mục trong nhóm thứ tự tải, điều mà kế hoạch nói trước khi có gì xảy ra. Mỗi trong bốn kiểu ghi việc mục có khởi động muộn hay không, như <code>sc.exe</code> làm. <code>--stop</code>, chỉ bên cạnh <code>disabled</code>, dừng mục trong cùng kế hoạch sau khi thiết lập được ghi.</p>
+      </div>
+      <div>
+        <h3><code>recovery</code> - Windows làm gì khi một dịch vụ gặp lỗi</h3>
+        <p>Thẻ khôi phục của <code>services.msc</code>. Các từ sau tên là các hành động, mỗi hành động cho một lần lỗi: từ đầu tiên cho lần lỗi đầu tiên, từ cuối cùng cho mọi lần lỗi sau đó. <code>restart:DELAY</code> khởi động lại dịch vụ, <code>program:DELAY</code> chạy chương trình mà <code>--program</code> nêu tên, <code>reboot:DELAY</code> khởi động lại máy tính, và <code>nothing</code> không làm gì. Độ trễ là một số nguyên kèm <code>ms</code>, <code>s</code>, <code>m</code>, <code>h</code> hoặc <code>d</code>, và <code>none</code> gỡ bỏ mọi hành động. <code>--reset</code> nói sau bao lâu không có lỗi thì việc đếm bắt đầu lại từ lần đầu. Những gì bạn bỏ qua vẫn giữ nguyên, và kế hoạch đọc mục trước, để có thể nói nó thay đổi gì và cách đưa lại như cũ.</p>
+        <p class="note"><strong>Windows không ghi lại sự kiện nào khi phần khôi phục thay đổi.</strong> <code>bws history</code> không thể nói ai đã thay đổi nó, nên một bản chụp lấy từ trước là bản ghi duy nhất về trạng thái cũ.</p>
+      </div>
+      <div>
+        <h3><code>account</code> - tài khoản mà một dịch vụ chạy dưới đó</h3>
+        <p>Thẻ đăng nhập của <code>services.msc</code>. <code>ACCOUNT</code> là <code>LocalSystem</code>, <code>LocalService</code> hoặc <code>NetworkService</code>, <code>NT SERVICE\NAME</code> cho tài khoản ảo riêng của mục, <code>.\NAME</code> cho một tài khoản của máy tính này, hoặc <code>DOMAIN\NAME</code> cho một tài khoản của miền. Với tài khoản có mật khẩu, kế hoạch được in ra trước, rồi mật khẩu được hỏi mà không hiển thị - hoặc đọc từ đầu vào chuẩn với <code>--password-stdin</code>, nên nó không bao giờ nằm trên dòng lệnh. Mật khẩu được thử một lần trước khi ghi bất cứ thứ gì: mật khẩu sai không thay đổi gì, và nó được tính vào việc khóa tài khoản như mọi mật khẩu sai khác.</p>
+        <p>Tài khoản cần quyền đăng nhập dưới dạng dịch vụ sẽ được cấp quyền đó. Một mục đang chạy vẫn giữ tài khoản cũ cho đến khi khởi động lại: <code>--restart</code> khởi động lại nó trong cùng kế hoạch, và <code>--dependents</code> đi kèm sẽ mang theo những gì phụ thuộc vào nó. Đường quay lại nêu tên tài khoản mà mục đã chạy dưới đó và, khi lần chạy này đã cấp quyền, cả <code>--remove-logon-right</code>, thứ thu hồi lại quyền đó khi không còn dịch vụ nào được đặt để chạy dưới tài khoản ấy.</p>
+        <p class="note"><strong>Tài khoản của một miền được tra cứu trên bộ điều khiển miền của miền đó.</strong> Chỉ miền mới biết các tài khoản và mật khẩu của chúng, nên lệnh này hỏi miền - máy chủ của chính bạn, cho thay đổi mà bạn yêu cầu.</p>
       </div>
       <div>
         <h3><code>snapshot create</code> và <code>snapshot diff</code></h3>
@@ -106,6 +124,12 @@ There is no command lst. Did you mean list?</code></pre>
 <pre><code><span class="k">bws kill Spooler --dry-run</span>          <span class="c">tiến trình, và mọi dịch vụ sống trong đó</span>
 <span class="k">bws kill Spooler --restart</span>          <span class="c">chỉ kết thúc tiến trình nếu lệnh dừng thất bại, rồi đưa mọi thứ trở lại</span>
 <span class="k">bws kill Spooler --force --dry-run</span>  <span class="c">một bước thay vì hai: tiến trình bị kết thúc ngay</span></code></pre>
+    <h3>Tạm dừng, khôi phục và tài khoản</h3>
+<pre><code><span class="k">bws pause Winmgmt --dry-run</span>                           <span class="c">nó có chấp nhận tạm dừng không, và những gì vẫn chạy tiếp</span>
+<span class="k">bws recovery Spooler restart:1m restart:5m --dry-run</span>  <span class="c">khởi động lại một phút sau lần lỗi đầu, năm phút sau mỗi lần lỗi tiếp theo</span>
+<span class="k">bws recovery Spooler none --dry-run</span>                   <span class="c">việc gỡ bỏ mọi hành động sẽ thay đổi gì</span>
+<span class="k">bws account Spooler LocalService --restart --dry-run</span>  <span class="c">tài khoản mới, khởi động lại trong cùng kế hoạch để chạy với nó ngay</span>
+<span class="k">bws account Spooler "NT SERVICE\Spooler" --dry-run</span>    <span class="c">tài khoản ảo riêng của nó, từ lần khởi động tiếp theo</span></code></pre>
     <h3>Bản chụp và sai lệch</h3>
 <pre><code><span class="k">bws snapshot create before.json --note "before the patch"</span>  <span class="c">đóng băng máy, kèm một ghi chú lưu bên trong</span>
 <span class="k">bws snapshot diff before.json after.json</span>                   <span class="c">hai tệp - hai ngày, hoặc hai máy</span>

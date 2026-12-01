@@ -1,7 +1,7 @@
 <meta name="title" content="명령줄 참조 - bws의 모든 옵션과 종료 코드">
-<meta name="description" content="bws의 모든 명령, 옵션, 종료 코드: list, show, stop, start, restart, kill, start-type, snapshot, history, tool과 각 플래그가 동작하는 곳.">
+<meta name="description" content="bws의 모든 명령, 옵션, 종료 코드. list와 show부터 recovery와 account까지, 각 옵션이 동작하는 곳과 각 코드의 뜻.">
 <meta name="nav" content="CLI 참조">
-<meta name="translated-from" content="886d17a48761">
+<meta name="translated-from" content="835a36829b20">
 
 <!--
   이 페이지의 표는 손으로 쓴 것이 아니라 생성됩니다. 옵션은 파서 자체의 표인
@@ -22,12 +22,15 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>명령</h2>
-    <p>명령은 열한 개입니다. <code>snapshot</code>은 명사라서 뒤에 단어가 옵니다. <code>tool</code>도 명사이며, 혼자 쓰면 도구 목록을 보여 줍니다.</p>
+    <p>명령은 열다섯 개입니다. <code>snapshot</code>은 명사라서 뒤에 단어가 옵니다. <code>tool</code>도 명사이며, 혼자 쓰면 도구 목록을 보여 줍니다.</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
 <span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
+<span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]
+<span class="k">bws recovery</span> NAME [ACTION ...] [--reset PERIOD] [--program TEXT] [--message TEXT] [--on-error-stops yes|no] [--dry-run] [--json] [--timing]
+<span class="k">bws account</span> NAME ACCOUNT [--password-stdin] [--restart [--dependents]] [--remove-logon-right ACCOUNT] [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws snapshot create</span> [FILE] [--note TEXT] [--follow-network] [--force] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]
@@ -57,6 +60,10 @@ There is no command lst. Did you mean list?</code></pre>
         <p>각각 계획을 만들고 실행합니다. <code>--dry-run</code>은 계획만 출력하고 아무것도 바꾸지 않으며, <code>--dependents</code>는 망가질 서비스를 별도의 단계로 계획에 넣고, <code>--timeout</code>은 한 단계가 진행 없이 얼마나 길어질 수 있는지 정합니다. 드라이버는 시도하지 않고 거부됩니다. 커널 드라이버를 중지하면 다시 시작하지 않고는 되돌릴 수 없는 경우가 많기 때문입니다.</p>
       </div>
       <div>
+        <h3><code>pause</code>와 <code>resume</code></h3>
+        <p><code>pause</code>는 실행 중인 항목에 일시 중지를 요청하고, <code>resume</code>은 일시 중지된 항목에 계속 실행을 요청합니다. <code>services.msc</code>에서 서비스를 일시 중지하고 계속 실행하는 것과 같습니다. 모든 서비스가 일시 중지를 받아들이는 것은 아니며, 받아들이지 않는 서비스라면 무엇이든 보내기 전에 도구가 거부합니다. 일시 중지된 서비스는 프로세스를 그대로 유지하고, 그 서비스에 의존하는 것은 계속 실행됩니다. 계획이 그 서비스들의 이름을 알려 줍니다. <code>resume</code>은 중지된 서비스를 시작하지 않습니다.</p>
+      </div>
+      <div>
         <h3><code>kill</code>: 멈추지 않는 서비스를 위해</h3>
         <p>서비스에 중지를 요청하고, <em>그것이 통하지 않을 때만</em> 그 뒤의 프로세스를 종료합니다. 따라서 스스로 멈추는 항목은 절대 강제 종료되지 않습니다. 프로세스를 종료하면 그 프로세스 안에 있는 다른 모든 서비스가, 먼저 멈췄는지와 상관없이 함께 사라지며, 미리 보기는 그 서비스들의 이름과 프로세스 번호를 알려 줍니다. <code>--force</code>는 정중한 단계를 건너뛰며, 그러면 미리 보기에 두 단계 대신 한 단계가 표시됩니다. <code>--restart</code>는 나중에 모든 것을 되돌려 놓습니다.</p>
         <p class="note"><strong>Windows는 이 개념을 다르게 표현합니다.</strong> <code>Stop-Service</code>의 <code>--force</code>는 “무언가 종속되어 있더라도”를 뜻하며, 여기서는 <code>--dependents</code>가 그 일을 합니다. 그래서 이것은 <code>stop</code>의 옵션이 아니라 별도의 명령입니다.</p>
@@ -64,6 +71,17 @@ There is no command lst. Did you mean list?</code></pre>
       <div>
         <h3><code>start-type</code>: 이동이 아니라 설정</h3>
         <p>다음 부팅 때 서비스 관리자가 항목을 어떻게 다룰지 정하며, <code>--stop</code> 없이는 아무것도 움직이지 않습니다. 실행 중인 항목은 계속 실행되고, 중지된 항목은 중지된 채로 남으며, 계획이 그 사실을 알려 줍니다. <code>disabled</code>는 잠시 멈춰 생각할 만합니다. 그것을 필요로 하는 다른 무언가를 위한 요청 시 시작을 포함해, 서비스 관리자가 항목을 아예 시작하지 못하게 하기 때문입니다. <code>delayed</code>는 자동이며 다른 자동 항목보다 조금 뒤에 시작됩니다. 쿼리에서 <code>start:delayed</code>가 묻는 단어이고, Windows는 로드 순서 그룹에 속한 항목에는 이를 거부하며, 계획은 아무 일이 일어나기 전에 그 사실을 알려 줍니다. 네 가지 모두 <code>sc.exe</code>가 하듯 항목이 늦게 시작되는지 여부를 기록합니다. <code>--stop</code>은 <code>disabled</code> 옆에서만 쓸 수 있으며, 설정을 쓴 뒤 같은 계획 안에서 항목을 중지합니다.</p>
+      </div>
+      <div>
+        <h3><code>recovery</code>: 서비스가 실패할 때 Windows가 하는 일</h3>
+        <p><code>services.msc</code>의 복구 탭에 해당합니다. 이름 뒤의 단어가 동작이며, 실패 한 번에 하나씩입니다. 첫 단어는 첫 번째 실패에, 마지막 단어는 그 뒤의 모든 실패에 쓰입니다. <code>restart:DELAY</code>는 서비스를 다시 시작하고, <code>program:DELAY</code>는 <code>--program</code>이 지정한 프로그램을 실행하고, <code>reboot:DELAY</code>는 컴퓨터를 다시 시작하며, <code>nothing</code>은 아무것도 하지 않습니다. 지연은 <code>ms</code>, <code>s</code>, <code>m</code>, <code>h</code>, <code>d</code> 중 하나를 붙인 정수이고, <code>none</code>은 모든 동작을 없앱니다. <code>--reset</code>은 실패 없이 얼마나 지나면 다시 첫 번째 실패부터 세는지 정합니다. 지정하지 않은 것은 그대로 남으며, 계획은 먼저 항목을 읽기 때문에 무엇을 바꾸는지와 어떻게 되돌리는지를 말할 수 있습니다.</p>
+        <p class="note"><strong>복구 설정이 바뀌어도 Windows는 이벤트를 기록하지 않습니다.</strong> <code>bws history</code>로는 누가 바꿨는지 알 수 없으므로, 미리 찍어 둔 스냅샷이 원래 상태를 보여 주는 유일한 기록입니다.</p>
+      </div>
+      <div>
+        <h3><code>account</code>: 서비스가 실행되는 계정</h3>
+        <p><code>services.msc</code>의 로그온 탭에 해당합니다. <code>ACCOUNT</code>는 <code>LocalSystem</code>, <code>LocalService</code>, <code>NetworkService</code>, 항목 전용 가상 계정이면 <code>NT SERVICE\NAME</code>, 이 컴퓨터의 계정이면 <code>.\NAME</code>, 도메인의 계정이면 <code>DOMAIN\NAME</code>입니다. 암호가 있는 계정이면 먼저 계획을 출력한 다음, 암호를 보여 주지 않고 묻습니다. <code>--password-stdin</code>을 쓰면 표준 입력에서 읽으므로 암호가 명령줄에 나타나지 않습니다. 암호는 무엇이든 쓰기 전에 한 번 시도됩니다. 틀린 암호는 아무것도 바꾸지 않으며, 다른 틀린 암호와 마찬가지로 계정 잠금 횟수에 포함됩니다.</p>
+        <p>서비스로 로그온할 권한이 필요한 계정은 그 권한을 받습니다. 실행 중인 항목은 다시 시작할 때까지 이전 계정으로 실행됩니다. <code>--restart</code>는 같은 계획 안에서 다시 시작하고, 옆에 붙인 <code>--dependents</code>는 그 항목에 의존하는 것도 함께 다룹니다. 되돌리는 방법에는 항목이 쓰던 계정이 나오고, 이번 실행이 권한을 부여했다면 <code>--remove-logon-right</code>도 나옵니다. 이것은 그 계정으로 실행되도록 설정된 서비스가 더 이상 없을 때 권한을 다시 회수합니다.</p>
+        <p class="note"><strong>도메인의 계정은 그 도메인의 도메인 컨트롤러에서 조회합니다.</strong> 계정과 암호를 아는 것은 도메인뿐이므로 이 명령은 도메인에 묻습니다. 묻는 곳은 여러분 자신의 서버이며, 여러분이 요청한 변경을 위해서입니다.</p>
       </div>
       <div>
         <h3><code>snapshot create</code>와 <code>snapshot diff</code></h3>
@@ -106,6 +124,12 @@ There is no command lst. Did you mean list?</code></pre>
 <pre><code><span class="k">bws kill Spooler --dry-run</span>          <span class="c">프로세스와 그 안에 있는 모든 서비스</span>
 <span class="k">bws kill Spooler --restart</span>          <span class="c">중지가 실패할 때만 프로세스를 종료하고, 그다음 모두 되돌림</span>
 <span class="k">bws kill Spooler --force --dry-run</span>  <span class="c">두 단계 대신 한 단계: 프로세스를 바로 종료</span></code></pre>
+    <h3>일시 중지, 복구, 계정</h3>
+<pre><code><span class="k">bws pause Winmgmt --dry-run</span>                           <span class="c">일시 중지를 받아들이는지, 무엇이 계속 실행되는지</span>
+<span class="k">bws recovery Spooler restart:1m restart:5m --dry-run</span>  <span class="c">첫 번째 실패 1분 뒤, 이후 실패마다 5분 뒤에 다시 시작</span>
+<span class="k">bws recovery Spooler none --dry-run</span>                   <span class="c">모든 동작을 없애면 무엇이 바뀌는지</span>
+<span class="k">bws account Spooler LocalService --restart --dry-run</span>  <span class="c">새 계정으로 바꾸고, 같은 계획에서 다시 시작해 바로 그 계정으로 실행</span>
+<span class="k">bws account Spooler "NT SERVICE\Spooler" --dry-run</span>    <span class="c">서비스 전용 가상 계정, 다음 시작부터</span></code></pre>
     <h3>스냅샷과 드리프트</h3>
 <pre><code><span class="k">bws snapshot create before.json --note "before the patch"</span>  <span class="c">메모를 안에 담아 컴퓨터를 고정</span>
 <span class="k">bws snapshot diff before.json after.json</span>                   <span class="c">파일 두 개, 이틀 또는 컴퓨터 두 대</span>

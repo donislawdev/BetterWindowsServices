@@ -1,5 +1,5 @@
 {
-  "_translated_from": "d405698985f3",
+  "_translated_from": "a744db5c141d",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Aller au contenu",
@@ -41,7 +41,7 @@
   "switch.required-by": "Lire quelles entrées cessent de fonctionner si l'une est arrêtée, demandé directement à Windows plutôt que déduit de ce que chacun déclare. Un appel par entrée, donc désactivé sauf demande. <code>show</code> et <code>snapshot create</code> le lisent à chaque fois.",
   "switch.follow-network": "Laisser l'outil sortir de cette machine, quoi que ce soit - un chemin de lancement situé sur le partage de quelqu'un d'autre, et un certificat que cette machine n'a pas déjà. Désactivé par défaut par sécurité&nbsp;: un partage injoignable coûte vingt et une secondes et s'authentifie comme celui qui a lancé l'outil, et récupérer un certificat est une connexion à un tiers au milieu d'un simple listage. Sans lui, une signature est vérifiée contre ce qui est ici, et un résultat qui pourrait venir d'un défaut de recherche est signalé comme non lu plutôt que comme un verdict.",
   "switch.force": "Sur <code>kill</code>, terminer le processus tout de suite sans demander poliment - l'aperçu montre alors une étape au lieu de deux. Sur <code>snapshot create</code>, remplacer un instantané déjà présent - un fichier qui n'est pas un instantané n'est jamais remplacé.",
-  "switch.restart": "Sur <code>kill</code>, remettre l'entrée en route une fois le processus disparu, avec tout ce qui le partageait.",
+  "switch.restart": "Sur <code>kill</code>, remettre l'entrée en route une fois le processus disparu, avec tout ce qui le partageait. Sur <code>account</code>, redémarrer une entrée en cours d'exécution dans le même plan pour qu'elle tourne tout de suite sous le nouveau compte - <code>--dependents</code> à côté emmène ce qui dépend d'elle.",
   "switch.stop": "Sur <code>start-type</code>, et seulement à côté de <code>disabled</code>, arrêter l'entrée dans le même plan une fois le réglage écrit. Un type de démarrage change le prochain démarrage et rien maintenant, donc sans cette option une entrée en marche réglée sur désactivé continue de tourner.",
   "switch.reset": "Au bout de combien de temps sans défaillance Windows recompte à partir de la première - un nombre entier suivi de s, m, h ou d, 0, ou <code>never</code>, qui attend le redémarrage de l'ordinateur. Sans cette option, l'entrée garde la période qu'elle a.",
   "switch.program": "Le programme qu'une action <code>program:DELAY</code> exécute, mot pour mot, guillemets et <code>%1%</code> compris - <code>%1%</code> désigne le numéro de la défaillance. Il s'exécute sous le compte du service. Une valeur vide le supprime.",

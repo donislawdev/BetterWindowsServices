@@ -1,5 +1,5 @@
 {
-  "_translated_from": "d405698985f3",
+  "_translated_from": "a744db5c141d",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Ir para o conteúdo",
@@ -41,7 +41,7 @@
   "switch.required-by": "Ler quais entradas deixam de funcionar se uma for parada, perguntado diretamente ao Windows em vez de deduzido do que cada uma declara. Uma chamada por entrada, então fica desligado a menos que seja pedido. <code>show</code> e <code>snapshot create</code> o leem toda vez.",
   "switch.follow-network": "Deixar a ferramenta sair desta máquina, de qualquer modo - um caminho de lançamento que vive no compartilhamento de outra pessoa, e um certificado que esta máquina ainda não tem. Desligado por padrão por segurança: um compartilhamento inalcançável custa vinte e um segundos e se autentica como quem executou, e buscar um certificado é uma conexão com um terceiro no meio de uma listagem comum. Sem ele, uma assinatura é verificada contra o que há aqui, e um resultado que pode ter sido causado por não olhar é informado como não lido e não como um veredito.",
   "switch.force": "No <code>kill</code>, encerrar o processo na hora sem pedir com educação - a pré-visualização mostra então uma etapa em vez de duas. No <code>snapshot create</code>, substituir um instantâneo que já existe - um arquivo que não é um instantâneo nunca é substituído.",
-  "switch.restart": "No <code>kill</code>, trazer a entrada de volta depois que o processo some, junto com tudo o que o dividia.",
+  "switch.restart": "No <code>kill</code>, trazer a entrada de volta depois que o processo some, junto com tudo o que o dividia. No <code>account</code>, reiniciar uma entrada em execução no mesmo plano para que ela rode já com a conta nova - <code>--dependents</code> ao lado leva junto o que depende dela.",
   "switch.stop": "No <code>start-type</code>, e só ao lado de <code>disabled</code>, parar a entrada no mesmo plano depois que a configuração é gravada. Um tipo de inicialização muda a próxima inicialização e nada agora, então sem ele uma entrada em execução configurada como desabilitada continua rodando.",
   "switch.reset": "Depois de quanto tempo sem falhas o Windows volta a contar a partir da primeira falha - um número inteiro com s, m, h ou d, 0, ou <code>never</code>, que espera o computador reiniciar. Sem ele, a entrada mantém o período que tem.",
   "switch.program": "O programa que uma ação <code>program:DELAY</code> executa, palavra por palavra, com aspas e <code>%1%</code> - <code>%1%</code> representa o número da falha. Ele roda na conta em que o serviço roda. Um valor vazio o remove.",

@@ -19,7 +19,7 @@
       </div>
       <div>
         <h3>Does it need the internet?</h3>
-        <p>Never. No telemetry, no update check, no crash reporting, no account, no client of anything. The one time it can touch a network at all is when you pass <code>--follow-network</code>: then it may look at a launch path on another machine's share, and let Windows fetch a certificate this machine does not already hold - off by default, and the help says why. The <em>GitHub</em> and <em>Donate</em> buttons in the window and the page in its <em>Help</em> menu each hand one fixed address to your browser when you press them, and your browser is what connects.</p>
+        <p>Never. No telemetry, no update check, no crash reporting, no account, no client of anything. It touches a network in two cases, both started by you. One is when you pass <code>--follow-network</code>: then it may look at a launch path on another machine's share, and let Windows fetch a certificate this machine does not already hold - off by default, and the help says why. The other is setting a service to run as an account of a domain, in the window or with <code>bws account</code>: that domain's controller is asked about the account and its password, because only the domain knows them - your own server, for a change you asked for. The <em>GitHub</em> and <em>Donate</em> buttons in the window and the page in its <em>Help</em> menu each hand one fixed address to your browser when you press them, and your browser is what connects.</p>
       </div>
       <div>
         <h3>Does it need administrator rights?</h3>

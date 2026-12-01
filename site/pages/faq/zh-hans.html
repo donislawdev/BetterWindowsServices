@@ -1,7 +1,7 @@
 <meta name="title" content="关于 Better Windows Services 的问题，以及它坦率的局限">
 <meta name="description" content="需要联网吗？需要管理员权限吗？会弄坏我的服务器吗？它能做什么，以及它在设计上拒绝做什么，都在这里坦率地列出。">
 <meta name="nav" content="常见问题">
-<meta name="translated-from" content="0d15601bd2f2">
+<meta name="translated-from" content="051397fcfb24">
 
 <section class="band page-title">
   <div class="wrap">
@@ -20,7 +20,7 @@
       </div>
       <div>
         <h3>需要联网吗？</h3>
-        <p>从不需要。没有遥测，没有更新检查，没有崩溃报告，没有账户，也没有任何客户端。它唯一可能接触网络的情况，是你传入 <code>--follow-network</code> 时：这时它可能会查看位于其他计算机共享上的启动路径，并让 Windows 获取这台计算机尚未持有的证书。默认关闭，帮助中说明了原因。窗口里的 <em>GitHub</em> 和 <em>Donate</em> 按钮，以及 <em>Help</em> 菜单里的页面，在你按下时各自只会把一个固定的地址交给你的浏览器，而真正建立连接的是你的浏览器。</p>
+        <p>从不需要。没有遥测，没有更新检查，没有崩溃报告，没有账户，也没有任何客户端。它只在两种情况下接触网络，而且都由你发起。一种是你传入 <code>--follow-network</code> 时：这时它可能会查看位于其他计算机共享上的启动路径，并让 Windows 获取这台计算机尚未持有的证书。默认关闭，帮助中说明了原因。另一种是在窗口中或用 <code>bws account</code> 把服务设置为以域账户运行时：这时会向该域的域控制器询问这个账户和它的密码，因为只有域知道它们。那是你自己的服务器，为的是你要求的更改。窗口里的 <em>GitHub</em> 和 <em>Donate</em> 按钮，以及 <em>Help</em> 菜单里的页面，在你按下时各自只会把一个固定的地址交给你的浏览器，而真正建立连接的是你的浏览器。</p>
       </div>
       <div>
         <h3>需要管理员权限吗？</h3>

@@ -1,7 +1,7 @@
 <meta name="title" content="เอกสารอ้างอิงบรรทัดคำสั่ง - ทุกตัวเลือกและรหัสออกของ bws">
-<meta name="description" content="ทุกคำสั่ง ตัวเลือก และรหัสออกของ bws: list, show, stop, start, restart, kill, start-type, snapshot, history และ tool พร้อมที่ที่แต่ละแฟล็กใช้ได้">
+<meta name="description" content="ทุกคำสั่ง ตัวเลือก และรหัสออกของ bws ตั้งแต่ list และ show ไปจนถึง recovery และ account พร้อมที่ที่แต่ละตัวเลือกใช้ได้และความหมายของแต่ละรหัส">
 <meta name="nav" content="เอกสารอ้างอิง CLI">
-<meta name="translated-from" content="886d17a48761">
+<meta name="translated-from" content="835a36829b20">
 
 <!--
   ตารางในหน้านี้ถูกสร้าง ไม่ได้เขียนด้วยมือ ตัวเลือกมาจากตารางของตัวแยกวิเคราะห์เอง
@@ -21,12 +21,15 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>คำสั่ง</h2>
-    <p>11 คำสั่ง <code>snapshot</code> เป็นคำนามและต้องมีคำตามหลัง <code>tool</code> เป็นคำนามเช่นกัน และเมื่อใช้เดี่ยวๆ จะแสดงรายการเครื่องมือ</p>
+    <p>15 คำสั่ง <code>snapshot</code> เป็นคำนามและต้องมีคำตามหลัง <code>tool</code> เป็นคำนามเช่นกัน และเมื่อใช้เดี่ยวๆ จะแสดงรายการเครื่องมือ</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
 <span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
+<span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]
+<span class="k">bws recovery</span> NAME [ACTION ...] [--reset PERIOD] [--program TEXT] [--message TEXT] [--on-error-stops yes|no] [--dry-run] [--json] [--timing]
+<span class="k">bws account</span> NAME ACCOUNT [--password-stdin] [--restart [--dependents]] [--remove-logon-right ACCOUNT] [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws snapshot create</span> [FILE] [--note TEXT] [--follow-network] [--force] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]
@@ -56,6 +59,10 @@ There is no command lst. Did you mean list?</code></pre>
         <p>แต่ละคำสั่งสร้างแผนและทำตามแผนนั้น <code>--dry-run</code> พิมพ์แผนและไม่เปลี่ยนอะไร <code>--dependents</code> ใส่บริการที่จะเสียหายลงไปเป็นขั้นตอนของตัวเอง และ <code>--timeout</code> บอกว่าหนึ่งขั้นตอนอยู่ได้นานเท่าไรโดยไม่มีความคืบหน้า ไดรเวอร์ถูกปฏิเสธแทนที่จะลอง เพราะการหยุดไดรเวอร์เคอร์เนลมักย้อนกลับไม่ได้ถ้าไม่รีสตาร์ต</p>
       </div>
       <div>
+        <h3><code>pause</code> และ <code>resume</code></h3>
+        <p><code>pause</code> ขอให้รายการที่กำลังทำงานหยุดชั่วคราว และ <code>resume</code> ขอให้รายการที่หยุดชั่วคราวทำงานต่อ ซึ่งเหมือนการหยุดชั่วคราวและการทำงานต่อใน <code>services.msc</code> ไม่ใช่ทุกบริการที่รับการหยุดชั่วคราว และสำหรับบริการที่ไม่รับ เครื่องมือจะปฏิเสธก่อนส่งสิ่งใดออกไป บริการที่หยุดชั่วคราวยังคงมีกระบวนการของมันอยู่ และสิ่งที่พึ่งพามันยังทำงานต่อ โดยแผนจะบอกชื่อบริการเหล่านั้น <code>resume</code> ไม่เริ่มบริการที่หยุดอยู่</p>
+      </div>
+      <div>
         <h3><code>kill</code>: สำหรับบริการที่หยุดไม่ลง</h3>
         <p>มันขอให้บริการหยุด และจบกระบวนการที่อยู่เบื้องหลัง <em>เฉพาะเมื่อวิธีนั้นไม่ได้ผล</em> รายการที่หยุดเองได้จึงไม่เคยถูกจบ การจบกระบวนการพาทุกบริการอื่นที่อยู่ในกระบวนการนั้นไปด้วย ไม่ว่าพวกมันจะหยุดก่อนหรือไม่ และตัวอย่างจะบอกชื่อพวกมันและระบุกระบวนการด้วยหมายเลข <code>--force</code> ข้ามขั้นตอนที่สุภาพ และตัวอย่างจะแสดงหนึ่งขั้นตอนแทนที่จะเป็นสอง <code>--restart</code> นำทุกอย่างกลับมาหลังจากนั้น</p>
         <p class="note"><strong>Windows สะกดความคิดนี้ต่างออกไป</strong> <code>--force</code> บน <code>Stop-Service</code> หมายถึง “แม้ว่าจะมีบางอย่างขึ้นอยู่กับมัน” ซึ่งคือสิ่งที่ <code>--dependents</code> ทำที่นี่ นั่นคือเหตุผลที่นี่เป็นคำสั่งของตัวเองแทนที่จะเป็นตัวเลือกของ <code>stop</code></p>
@@ -63,6 +70,17 @@ There is no command lst. Did you mean list?</code></pre>
       <div>
         <h3><code>start-type</code>: เป็นการตั้งค่า ไม่ใช่การเคลื่อนไหว</h3>
         <p>มันบอกว่าตัวจัดการจะทำอะไรกับรายการตอนบูตครั้งถัดไป และถ้าไม่มี <code>--stop</code> มันไม่ขยับอะไรเลย รายการที่กำลังทำงานก็ทำงานต่อ รายการที่หยุดอยู่ก็หยุดต่อ และแผนบอกไว้อย่างนั้น <code>disabled</code> คืออันที่ควรหยุดคิด เพราะมันทำให้ตัวจัดการไม่เริ่มรายการเลย รวมถึงเริ่มตามความต้องการให้สิ่งอื่นที่ต้องใช้มัน <code>delayed</code> คืออัตโนมัติที่เริ่มช้ากว่ารายการอัตโนมัติอื่นเล็กน้อย เป็นคำที่ <code>start:delayed</code> ถามถึงในคิวรี และ Windows ปฏิเสธมันสำหรับรายการในกลุ่มลำดับการโหลด ซึ่งแผนบอกก่อนจะมีอะไรเกิดขึ้น ทั้งสี่แบบเขียนว่ารายการเริ่มช้าหรือไม่ เหมือนที่ <code>sc.exe</code> ทำ <code>--stop</code> ซึ่งใช้ได้เฉพาะคู่กับ <code>disabled</code> จะหยุดรายการในแผนเดียวกันเมื่อเขียนการตั้งค่าแล้ว</p>
+      </div>
+      <div>
+        <h3><code>recovery</code>: สิ่งที่ Windows ทำเมื่อบริการล้มเหลว</h3>
+        <p>แท็บการกู้คืนของ <code>services.msc</code> คำหลังชื่อคือการดำเนินการ หนึ่งคำต่อความล้มเหลวหนึ่งครั้ง: คำแรกสำหรับความล้มเหลวครั้งแรก คำสุดท้ายสำหรับทุกครั้งหลังจากนั้น <code>restart:DELAY</code> รีสตาร์ตบริการ <code>program:DELAY</code> เรียกใช้โปรแกรมที่ <code>--program</code> ระบุ <code>reboot:DELAY</code> รีสตาร์ตคอมพิวเตอร์ และ <code>nothing</code> ไม่ทำอะไร ระยะหน่วงเป็นจำนวนเต็มตามด้วย <code>ms</code>, <code>s</code>, <code>m</code>, <code>h</code> หรือ <code>d</code> และ <code>none</code> ลบการดำเนินการทั้งหมด <code>--reset</code> บอกว่าหลังจากไม่มีความล้มเหลวนานเท่าไร การนับจะเริ่มใหม่จากครั้งแรก สิ่งที่คุณไม่ระบุจะคงเดิม และแผนจะอ่านรายการก่อน จึงบอกได้ว่าจะเปลี่ยนอะไรและจะย้อนกลับอย่างไร</p>
+        <p class="note"><strong>Windows ไม่บันทึกเหตุการณ์ใดเลยเมื่อการกู้คืนเปลี่ยน</strong> <code>bws history</code> บอกไม่ได้ว่าใครเปลี่ยน ดังนั้นสแนปช็อตที่ถ่ายไว้ก่อนจึงเป็นบันทึกเดียวว่าเดิมเป็นอย่างไร</p>
+      </div>
+      <div>
+        <h3><code>account</code>: บัญชีที่บริการใช้ทำงาน</h3>
+        <p>แท็บการเข้าสู่ระบบของ <code>services.msc</code> <code>ACCOUNT</code> คือ <code>LocalSystem</code>, <code>LocalService</code> หรือ <code>NetworkService</code> ใช้ <code>NT SERVICE\NAME</code> สำหรับบัญชีเสมือนของรายการเอง ใช้ <code>.\NAME</code> สำหรับบัญชีของคอมพิวเตอร์เครื่องนี้ หรือ <code>DOMAIN\NAME</code> สำหรับบัญชีของโดเมน สำหรับบัญชีที่มีรหัสผ่าน แผนจะพิมพ์ออกมาก่อน แล้วจึงถามรหัสผ่านโดยไม่แสดง หรืออ่านจากอินพุตมาตรฐานด้วย <code>--password-stdin</code> รหัสผ่านจึงไม่อยู่บนบรรทัดคำสั่ง รหัสผ่านจะถูกลองหนึ่งครั้งก่อนเขียนสิ่งใด: รหัสผ่านที่ผิดจะไม่เปลี่ยนอะไร และนับรวมในการล็อกบัญชีเหมือนรหัสผ่านผิดทั่วไป</p>
+        <p>บัญชีที่ต้องการสิทธิ์เข้าสู่ระบบในฐานะบริการจะได้รับสิทธิ์นั้น รายการที่กำลังทำงานจะใช้บัญชีเดิมจนกว่าจะเริ่มใหม่: <code>--restart</code> รีสตาร์ตมันในแผนเดียวกัน และ <code>--dependents</code> ที่อยู่ข้างกันจะพาสิ่งที่พึ่งพามันไปด้วย ทางย้อนกลับจะบอกชื่อบัญชีที่รายการเคยใช้ และถ้าการรันครั้งนี้ให้สิทธิ์ไป ก็จะบอก <code>--remove-logon-right</code> ด้วย ซึ่งจะถอนสิทธิ์นั้นอีกครั้งเมื่อไม่มีบริการใดตั้งให้ทำงานด้วยบัญชีนั้นแล้ว</p>
+        <p class="note"><strong>บัญชีของโดเมนจะถูกค้นหาบนตัวควบคุมโดเมนของโดเมนนั้น</strong> มีแต่โดเมนที่รู้จักบัญชีและรหัสผ่านของตัวเอง คำสั่งนี้จึงถามโดเมน ซึ่งก็คือเซิร์ฟเวอร์ของคุณเอง สำหรับการเปลี่ยนแปลงที่คุณขอ</p>
       </div>
       <div>
         <h3><code>snapshot create</code> และ <code>snapshot diff</code></h3>
@@ -105,6 +123,12 @@ There is no command lst. Did you mean list?</code></pre>
 <pre><code><span class="k">bws kill Spooler --dry-run</span>          <span class="c">กระบวนการ และทุกบริการที่อยู่ในนั้น</span>
 <span class="k">bws kill Spooler --restart</span>          <span class="c">จบกระบวนการเฉพาะเมื่อการหยุดล้มเหลว แล้วนำทุกอย่างกลับมา</span>
 <span class="k">bws kill Spooler --force --dry-run</span>  <span class="c">หนึ่งขั้นตอนแทนที่จะเป็นสอง: จบกระบวนการทันที</span></code></pre>
+    <h3>การหยุดชั่วคราว การกู้คืน และบัญชี</h3>
+<pre><code><span class="k">bws pause Winmgmt --dry-run</span>                           <span class="c">รับการหยุดชั่วคราวหรือไม่ และอะไรยังทำงานต่อ</span>
+<span class="k">bws recovery Spooler restart:1m restart:5m --dry-run</span>  <span class="c">รีสตาร์ตหนึ่งนาทีหลังความล้มเหลวครั้งแรก และห้านาทีหลังทุกครั้งต่อจากนั้น</span>
+<span class="k">bws recovery Spooler none --dry-run</span>                   <span class="c">การลบการดำเนินการทั้งหมดจะเปลี่ยนอะไร</span>
+<span class="k">bws account Spooler LocalService --restart --dry-run</span>  <span class="c">บัญชีใหม่ รีสตาร์ตในแผนเดียวกันเพื่อให้ทำงานด้วยบัญชีนั้นทันที</span>
+<span class="k">bws account Spooler "NT SERVICE\Spooler" --dry-run</span>    <span class="c">บัญชีเสมือนของมันเอง ตั้งแต่การเริ่มครั้งถัดไป</span></code></pre>
     <h3>สแนปช็อตและดริฟต์</h3>
 <pre><code><span class="k">bws snapshot create before.json --note "before the patch"</span>  <span class="c">บันทึกสถานะเครื่อง พร้อมหมายเหตุที่เก็บไว้ข้างใน</span>
 <span class="k">bws snapshot diff before.json after.json</span>                   <span class="c">สองไฟล์ ห่างกันสองวัน หรือสองเครื่อง</span>

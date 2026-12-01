@@ -1,7 +1,7 @@
 <meta name="title" content="sc.exe và Get-Service, so với một công cụ dựng cho kiểm toán">
 <meta name="description" content="sc.exe làm được mọi thứ mà không nói gì. Get-Service viết script được nhưng nông cạn. Mỗi cái còn tốt nhất ở đâu, và ngôn ngữ truy vấn cùng kế hoạch hơn ở đâu.">
 <meta name="nav" content="sc.exe và PowerShell">
-<meta name="translated-from" content="e4344969b3c3">
+<meta name="translated-from" content="2aa8df9d4fb6">
 
 <section class="band page-title">
   <div class="wrap">
@@ -78,7 +78,7 @@
     <h2>Khi nào nên tiếp tục dùng thứ bạn đang có</h2>
     <ul class="points">
       <li><strong>Bạn đang ở trên một máy mà bạn chỉ chạm vào một lần.</strong> Cả hai đã có sẵn ở đó và không gì phải vượt qua một chính sách.</li>
-      <li><strong>Bạn cần thay đổi tài khoản, đường dẫn khởi chạy hoặc hành động khôi phục.</strong> <code>sc.exe</code> làm được cả ba. Công cụ này hiển thị tài khoản và đường dẫn khởi chạy và không thay đổi cái nào, và chỉ đọc hành động khôi phục để cảnh báo trước khi kết thúc một tiến trình.</li>
+      <li><strong>Bạn cần thay đổi đường dẫn khởi chạy.</strong> <code>sc config</code> làm việc đó. Công cụ này hiển thị đường dẫn khởi chạy và không thay đổi nó. Tài khoản và hành động khôi phục thì nó có thay đổi, mỗi thứ qua một kế hoạch bạn xem trước: <code>bws account</code> và <code>bws recovery</code>.</li>
       <li><strong>Bạn cần tạo hoặc xóa một dịch vụ.</strong> <code>sc create</code> và <code>sc delete</code>. Không có ở đây, có chủ ý.</li>
       <li><strong>Bạn đã ở sâu trong một pipeline PowerShell.</strong> <code>bws list --json</code> trở về dưới dạng đối tượng qua <code>ConvertFrom-Json</code>, nên nó tham gia vào pipeline chứ không thay thế nó.</li>
     </ul>

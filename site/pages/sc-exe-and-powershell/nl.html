@@ -1,7 +1,7 @@
 <meta name="title" content="sc.exe en Get-Service vergeleken met een hulpmiddel voor audits">
 <meta name="description" content="sc.exe kan alles en vertelt u niets. Get-Service is scriptbaar en oppervlakkig. Waar elk nog het beste is, en waar een querytaal en een plan het beter doen.">
 <meta name="nav" content="sc.exe en PowerShell">
-<meta name="translated-from" content="e4344969b3c3">
+<meta name="translated-from" content="2aa8df9d4fb6">
 
 <section class="band page-title">
   <div class="wrap">
@@ -78,7 +78,7 @@
     <h2>Wanneer u moet blijven gebruiken wat u hebt</h2>
     <ul class="points">
       <li><strong>U zit op een machine die u één keer aanraakt.</strong> Beide staan er al en niets hoeft langs een beleid.</li>
-      <li><strong>U moet het account, het opstartpad of herstelacties wijzigen.</strong> <code>sc.exe</code> doet alle drie. Dit hulpmiddel toont het account en het opstartpad en wijzigt geen van beide, en leest herstelacties alleen om te waarschuwen voordat het een proces beëindigt.</li>
+      <li><strong>U moet het opstartpad wijzigen.</strong> Dat doet <code>sc config</code>. Dit hulpmiddel toont het opstartpad en wijzigt het niet. Het account en de herstelacties wijzigt het wel, elk via een plan dat u eerst ziet: <code>bws account</code> en <code>bws recovery</code>.</li>
       <li><strong>U moet een service aanmaken of verwijderen.</strong> <code>sc create</code> en <code>sc delete</code>. Niet hier, met opzet.</li>
       <li><strong>U zit al diep in een PowerShell-pijplijn.</strong> <code>bws list --json</code> komt als objecten terug via <code>ConvertFrom-Json</code>, dus het voegt zich in de pijplijn in plaats van haar te vervangen.</li>
     </ul>

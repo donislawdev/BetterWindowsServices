@@ -1,7 +1,7 @@
 <meta name="title" content="sc.exe et Get-Service comparés à un outil conçu pour l'audit">
 <meta name="description" content="sc.exe peut tout faire et ne dit rien. Get-Service est scriptable et superficiel. Où chacun reste le meilleur, et où un langage de requête et un plan font mieux.">
 <meta name="nav" content="sc.exe et PowerShell">
-<meta name="translated-from" content="e4344969b3c3">
+<meta name="translated-from" content="2aa8df9d4fb6">
 
 <section class="band page-title">
   <div class="wrap">
@@ -78,7 +78,7 @@
     <h2>Quand continuer à utiliser ce que vous avez</h2>
     <ul class="points">
       <li><strong>Vous êtes sur une machine que vous ne toucherez qu'une fois.</strong> Les deux sont déjà là et rien n'a à passer une politique.</li>
-      <li><strong>Vous devez changer le compte, le chemin de lancement ou les actions de récupération.</strong> <code>sc.exe</code> fait les trois. Cet outil affiche le compte et le chemin de lancement et ne change ni l'un ni l'autre, et ne lit les actions de récupération que pour avertir avant de terminer un processus.</li>
+      <li><strong>Vous devez changer le chemin de lancement.</strong> <code>sc config</code> le fait. Cet outil affiche le chemin de lancement et ne le change pas. Le compte et les actions de récupération, il les change, chacun par un plan que vous voyez d'abord&nbsp;: <code>bws account</code> et <code>bws recovery</code>.</li>
       <li><strong>Vous devez créer ou supprimer un service.</strong> <code>sc create</code> et <code>sc delete</code>. Pas ici, volontairement.</li>
       <li><strong>Vous êtes déjà plongé dans un pipeline PowerShell.</strong> <code>bws list --json</code> revient sous forme d'objets via <code>ConvertFrom-Json</code>, il rejoint donc le pipeline plutôt que de le remplacer.</li>
     </ul>

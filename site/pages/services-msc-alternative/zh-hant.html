@@ -1,7 +1,7 @@
 <meta name="title" content="給 Windows 系統管理員的 services.msc 替代方案">
 <meta name="description" content="services.msc 沒有搜尋、沒有篩選，也沒有歷程記錄。這是一款免費開放原始碼的替代品：有查詢語言、每次變更前的預覽以及漂移差異。">
 <meta name="nav" content="比較 services.msc">
-<meta name="translated-from" content="ebc5523d7ee5">
+<meta name="translated-from" content="3a2076c0bc37">
 
 <section class="band page-title">
   <div class="wrap">
@@ -84,7 +84,7 @@
     <p class="lede">有兩點，而假裝並非如此，正是這個專案不會做的那類聲明。</p>
     <ul class="points">
       <li><strong>它已經在電腦上了。</strong>無需下載，無需通過軟體原則核准。對於你只會碰一次的電腦，這就是全部理由。</li>
-      <li><strong>它可以編輯復原動作、帳戶和啟動路徑。</strong>這個工具會顯示帳戶和啟動路徑，但不會變更其中任何一個，而讀取復原動作只是為了在結束處理程序之前發出警告。建立、刪除或重新指定服務，在這裡同樣沒有。</li>
+      <li><strong>它可以連線到另一台電腦，並能帶參數啟動服務。</strong>這個工具只在它執行的電腦上運作，並且不帶參數啟動服務。要比較兩台電腦，請在每台上各拍一個快照，然後比較這兩個檔案。兩者都不會建立、刪除或重新指定服務，那是 <code>sc.exe</code> 的工作。</li>
     </ul>
     <p>它完全做不到的事，才是這個工具存在的原因：提出問題、先展示計畫，並告訴你發生了哪些漂移。</p>
   </div>

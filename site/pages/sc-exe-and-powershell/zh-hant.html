@@ -1,7 +1,7 @@
 <meta name="title" content="sc.exe 與 Get-Service 和專為稽核打造的工具的比較">
 <meta name="description" content="sc.exe 什麼都能做，卻什麼也不告訴你。Get-Service 適合指令碼，但比較淺。各自仍然最好用的地方，以及查詢語言和計畫做得更好的地方。">
 <meta name="nav" content="sc.exe 與 PowerShell">
-<meta name="translated-from" content="e4344969b3c3">
+<meta name="translated-from" content="2aa8df9d4fb6">
 
 <section class="band page-title">
   <div class="wrap">
@@ -78,7 +78,7 @@
     <h2>何時繼續使用你已有的工具</h2>
     <ul class="points">
       <li><strong>你在一台只會碰一次的電腦上。</strong>兩者都已經在那裡了，也不必通過任何原則。</li>
-      <li><strong>你需要變更帳戶、啟動路徑或復原動作。</strong><code>sc.exe</code> 三者都能做。這個工具會顯示帳戶和啟動路徑，但不會變更其中任何一個，而讀取復原動作只是為了在結束處理程序之前發出警告。</li>
+      <li><strong>你需要變更啟動路徑。</strong><code>sc config</code> 可以做到。這個工具會顯示啟動路徑，但不會變更它。帳戶和復原動作它可以變更，每一項都透過你先看到的計畫：<code>bws account</code> 和 <code>bws recovery</code>。</li>
       <li><strong>你需要建立或刪除服務。</strong><code>sc create</code> 和 <code>sc delete</code>。這裡沒有，這是有意為之。</li>
       <li><strong>你已經深入 PowerShell 管線。</strong><code>bws list --json</code> 透過 <code>ConvertFrom-Json</code> 以物件的形式回來，所以它是加入管線，而不是取代管線。</li>
     </ul>

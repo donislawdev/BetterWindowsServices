@@ -1,7 +1,7 @@
 <meta name="title" content="Referensi baris perintah - setiap opsi dan kode keluar bws">
-<meta name="description" content="Setiap perintah, opsi, dan kode keluar bws: list, show, stop, start, restart, kill, start-type, snapshot, history, dan tool, beserta tempat setiap opsi berfungsi.">
+<meta name="description" content="Setiap perintah, opsi, dan kode keluar bws, dari list dan show sampai recovery dan account, beserta tempat setiap opsi berfungsi dan arti setiap kode.">
 <meta name="nav" content="Referensi CLI">
-<meta name="translated-from" content="886d17a48761">
+<meta name="translated-from" content="835a36829b20">
 
 <!--
   Tabel di halaman ini DIBANGUN, bukan ditulis. Opsi berasal dari tabel parser itu sendiri di
@@ -22,12 +22,15 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>Perintah</h2>
-    <p>Sebelas perintah. <code>snapshot</code> adalah kata benda dan diikuti satu kata. <code>tool</code> juga kata benda, dan sendirian ia mencantumkan alat-alat.</p>
+    <p>Lima belas perintah. <code>snapshot</code> adalah kata benda dan diikuti satu kata. <code>tool</code> juga kata benda, dan sendirian ia mencantumkan alat-alat.</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
 <span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
+<span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]
+<span class="k">bws recovery</span> NAME [ACTION ...] [--reset PERIOD] [--program TEXT] [--message TEXT] [--on-error-stops yes|no] [--dry-run] [--json] [--timing]
+<span class="k">bws account</span> NAME ACCOUNT [--password-stdin] [--restart [--dependents]] [--remove-logon-right ACCOUNT] [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws snapshot create</span> [FILE] [--note TEXT] [--follow-network] [--force] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]
@@ -57,6 +60,10 @@ There is no command lst. Did you mean list?</code></pre>
         <p>Masing-masing membangun rencana dan menjalankannya. <code>--dry-run</code> mencetak rencana dan tidak mengubah apa pun, <code>--dependents</code> memasukkan layanan yang akan rusak ke dalamnya sebagai langkah tersendiri, dan <code>--timeout</code> menyatakan berapa lama satu langkah boleh berjalan tanpa kemajuan. Driver ditolak, bukan dicoba, karena menghentikan driver kernel sering kali tidak dapat dibalikkan tanpa restart.</p>
       </div>
       <div>
+        <h3><code>pause</code> dan <code>resume</code></h3>
+        <p><code>pause</code> meminta entri yang berjalan untuk dijeda, dan <code>resume</code> meminta entri yang dijeda untuk melanjutkan - jeda dan lanjutkan dari <code>services.msc</code>. Tidak setiap layanan menerima jeda, dan untuk layanan yang tidak menerimanya, alat ini menolak sebelum apa pun dikirim. Layanan yang dijeda mempertahankan prosesnya, dan yang bergantung padanya tetap berjalan - rencana menyebut layanan-layanan itu. <code>resume</code> tidak memulai layanan yang berhenti.</p>
+      </div>
+      <div>
         <h3><code>kill</code> - untuk layanan yang tidak mau berhenti</h3>
         <p>Ia meminta layanan berhenti dan mengakhiri proses di belakangnya <em>hanya jika itu tidak berhasil</em>, sehingga entri yang berhenti sendiri tidak pernah diakhiri. Mengakhiri proses membawa serta setiap layanan lain yang hidup di proses itu, entah mereka berhenti lebih dulu atau tidak, dan pratinjau menyebut mereka serta menyebut prosesnya dengan nomor. <code>--force</code> melewati langkah sopan itu dan pratinjau lalu menampilkan satu langkah, bukan dua. <code>--restart</code> mengembalikan semuanya sesudahnya.</p>
         <p class="note"><strong>Windows mengeja gagasan ini secara berbeda.</strong> <code>--force</code> pada <code>Stop-Service</code> berarti "bahkan jika ada yang bergantung padanya", yang dilakukan <code>--dependents</code> di sini. Itulah sebabnya ini adalah perintah tersendiri dan bukan opsi pada <code>stop</code>.</p>
@@ -64,6 +71,17 @@ There is no command lst. Did you mean list?</code></pre>
       <div>
         <h3><code>start-type</code> - sebuah pengaturan, bukan gerakan</h3>
         <p>Ia menyatakan apa yang akan dilakukan manajer terhadap sebuah entri pada boot berikutnya, dan tanpa <code>--stop</code> ia tidak memindahkan apa pun: entri yang berjalan tetap berjalan, yang berhenti tetap berhenti, dan rencana menyatakannya. <code>disabled</code> adalah yang layak dipertimbangkan sejenak, karena menghentikan manajer memulai entri sama sekali, termasuk atas permintaan untuk sesuatu yang lain yang membutuhkannya. <code>delayed</code> adalah otomatis, dimulai sedikit setelah entri otomatis lainnya - kata yang ditanyakan <code>start:delayed</code> dalam kueri - dan Windows menolaknya untuk entri dalam grup urutan pemuatan, yang dinyatakan rencana sebelum apa pun terjadi. Masing-masing dari keempatnya menuliskan apakah entri dimulai terlambat, seperti yang dilakukan <code>sc.exe</code>. <code>--stop</code>, hanya bersama <code>disabled</code>, menghentikan entri dalam rencana yang sama setelah pengaturan ditulis.</p>
+      </div>
+      <div>
+        <h3><code>recovery</code> - apa yang dilakukan Windows saat layanan gagal</h3>
+        <p>Tab pemulihan di <code>services.msc</code>. Kata-kata setelah nama adalah tindakan, satu per kegagalan: kata pertama untuk kegagalan pertama, kata terakhir untuk setiap kegagalan sesudahnya. <code>restart:DELAY</code> memulai ulang layanan, <code>program:DELAY</code> menjalankan program yang disebut <code>--program</code>, <code>reboot:DELAY</code> memulai ulang komputer, dan <code>nothing</code> tidak melakukan apa pun. Penundaan adalah bilangan bulat dengan <code>ms</code>, <code>s</code>, <code>m</code>, <code>h</code>, atau <code>d</code>, dan <code>none</code> menghapus semua tindakan. <code>--reset</code> menyatakan setelah berapa lama tanpa kegagalan hitungan dimulai lagi dari yang pertama. Apa yang tidak Anda sebut tetap seperti adanya, dan rencana membaca entri terlebih dahulu, sehingga dapat mengatakan apa yang diubahnya dan cara mengembalikannya.</p>
+        <p class="note"><strong>Windows tidak mencatat peristiwa apa pun saat pemulihan berubah.</strong> <code>bws history</code> tidak dapat mengatakan siapa yang mengubahnya, jadi snapshot yang diambil sebelumnya adalah satu-satunya catatan tentang keadaannya dulu.</p>
+      </div>
+      <div>
+        <h3><code>account</code> - akun yang menjalankan layanan</h3>
+        <p>Tab log masuk di <code>services.msc</code>. <code>ACCOUNT</code> adalah <code>LocalSystem</code>, <code>LocalService</code>, atau <code>NetworkService</code>, <code>NT SERVICE\NAME</code> untuk akun virtual milik entri itu sendiri, <code>.\NAME</code> untuk akun komputer ini, atau <code>DOMAIN\NAME</code> untuk akun sebuah domain. Untuk akun dengan kata sandi, rencana dicetak terlebih dahulu, lalu kata sandi diminta tanpa ditampilkan - atau dibaca dari input standar dengan <code>--password-stdin</code>, sehingga tidak pernah ada di baris perintah. Kata sandi dicoba sekali sebelum apa pun ditulis: yang salah tidak mengubah apa pun, dan dihitung untuk penguncian akun seperti kata sandi salah lainnya.</p>
+        <p>Akun yang membutuhkan hak untuk masuk sebagai layanan akan diberi hak itu. Entri yang berjalan tetap memakai akun lamanya sampai dimulai ulang: <code>--restart</code> memulainya ulang dalam rencana yang sama, dan <code>--dependents</code> di sebelahnya ikut membawa yang bergantung padanya. Jalan kembali menyebut akun yang dipakai entri sebelumnya dan, jika eksekusi ini memberikan hak itu, <code>--remove-logon-right</code>, yang mencabut hak itu lagi setelah tidak ada layanan yang diatur untuk berjalan dengan akun tersebut.</p>
+        <p class="note"><strong>Akun sebuah domain dicari di pengendali domain milik domain itu.</strong> Hanya domain yang mengenal akun-akunnya dan kata sandinya, jadi perintah ini menanyakannya - server Anda sendiri, untuk perubahan yang Anda minta.</p>
       </div>
       <div>
         <h3><code>snapshot create</code> dan <code>snapshot diff</code></h3>
@@ -106,6 +124,12 @@ There is no command lst. Did you mean list?</code></pre>
 <pre><code><span class="k">bws kill Spooler --dry-run</span>          <span class="c">proses itu, dan setiap layanan yang hidup di dalamnya</span>
 <span class="k">bws kill Spooler --restart</span>          <span class="c">akhiri proses hanya jika penghentian gagal, lalu kembalikan semuanya</span>
 <span class="k">bws kill Spooler --force --dry-run</span>  <span class="c">satu langkah, bukan dua: proses diakhiri seketika</span></code></pre>
+    <h3>Jeda, pemulihan, dan akun</h3>
+<pre><code><span class="k">bws pause Winmgmt --dry-run</span>                           <span class="c">apakah ia menerima jeda, dan apa yang tetap berjalan</span>
+<span class="k">bws recovery Spooler restart:1m restart:5m --dry-run</span>  <span class="c">mulai ulang satu menit setelah kegagalan pertama, lima menit setelah setiap kegagalan berikutnya</span>
+<span class="k">bws recovery Spooler none --dry-run</span>                   <span class="c">apa yang akan berubah jika semua tindakan dihapus</span>
+<span class="k">bws account Spooler LocalService --restart --dry-run</span>  <span class="c">akun baru, dimulai ulang dalam rencana yang sama agar langsung berjalan dengannya</span>
+<span class="k">bws account Spooler "NT SERVICE\Spooler" --dry-run</span>    <span class="c">akun virtualnya sendiri, mulai dari start berikutnya</span></code></pre>
     <h3>Snapshot dan penyimpangan</h3>
 <pre><code><span class="k">bws snapshot create before.json --note "before the patch"</span>  <span class="c">bekukan mesin, dengan catatan tersimpan di dalamnya</span>
 <span class="k">bws snapshot diff before.json after.json</span>                   <span class="c">dua berkas - dua hari, atau dua mesin</span>
