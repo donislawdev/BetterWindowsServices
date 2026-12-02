@@ -29,7 +29,7 @@ public partial class ActionBar : UserControl
         InitializeComponent();
 
         // The form items first: Picked below turns them off with the buttons.
-        (Recovery, Account) = OfferTheForms();
+        (Recovery, Account, Notes) = OfferTheForms();
 
         // NOTHING IS PICKED WHEN A WINDOW OPENS, so the bar starts in the state it will be in for
         // as long as somebody is reading the list rather than acting on it. Without this line the
@@ -41,30 +41,44 @@ public partial class ActionBar : UserControl
     }
 
     /// <summary>
-    /// The two forms under "Recovery and account...", one item each, the shape of <see cref="OfferTheAudit"/>. The
-    /// items keep the automation ids the two buttons had, and they are turned on and off one by one in
-    /// <see cref="Picked"/> - the account form takes one entry, the recovery form any number.
+    /// The three forms under "Edit...", one item each, the shape of <see cref="OfferTheAudit"/>. The items keep the
+    /// automation ids the two buttons had, and they are turned on and off one by one in <see cref="Picked"/> - the
+    /// account form and the tags and note form take one entry, the recovery form any number.
+    ///
+    /// <b>The third since 2026-12-02</b> (backlog 556, the owner's decision D9, which renamed the button from
+    /// "Recovery and account..." to "Edit..."). It opens no plan, so it is its own event rather than a kind of
+    /// <see cref="FormRequest"/>.
     /// </summary>
-    private (MenuItem Recovery, MenuItem Account) OfferTheForms()
+    private (MenuItem Recovery, MenuItem Account, MenuItem Notes) OfferTheForms()
     {
         var style = (Style)FindResource("RowMenuItem");
 
-        MenuItem Item(string words, string id, ActionKind kind)
+        MenuItem Item(string words, string id, Action asked)
         {
             var item = new MenuItem { Header = words, Style = style };
 
             AutomationProperties.SetAutomationId(item, id);
             ToolTipService.SetShowOnDisabled(item, true);
-            item.Click += (_, _) => FormRequest?.Invoke(this, new PreviewAsked(kind));
+            item.Click += (_, _) => asked();
             FormsMenu.Items.Add(item);
 
             return item;
         }
 
         return (
-            Item(Texts.Of("gui.action.recovery"), "actionRecovery", ActionKind.SetRecovery),
-            Item(Texts.Of("gui.action.account"), "actionAccount", ActionKind.SetAccount));
+            Item(Texts.Of("gui.action.recovery"), "actionRecovery", () => FormRequest?.Invoke(this, new PreviewAsked(ActionKind.SetRecovery))),
+            Item(Texts.Of("gui.action.account"), "actionAccount", () => FormRequest?.Invoke(this, new PreviewAsked(ActionKind.SetAccount))),
+            Item(Texts.Of("gui.action.notes"), "actionNotes", AskNotes));
     }
+
+    /// <summary>
+    /// Asks for the tags and note form over the picked entry - what its item does, and what the row's menu does,
+    /// so both arrive through one event (NotesDoors).
+    /// </summary>
+    internal void AskNotes() => NotesRequest?.Invoke(this, EventArgs.Empty);
+
+    /// <summary>Somebody asked for the tags and note form over the picked entry.</summary>
+    internal event EventHandler? NotesRequest;
 
     /// <summary>
     /// The four things under "Audit...", one item each, built from a list the way the startup settings
@@ -235,7 +249,11 @@ public partial class ActionBar : UserControl
         Set(PauseButton, anything, anything ? Texts.Of("gui.action.pause.hint") : off);
         Set(ResumeButton, anything, anything ? Texts.Of("gui.action.resume.hint") : off);
         Set(StartTypeButton, anything, anything ? Texts.Of("gui.action.startType.hint") : off);
-        Set(FormsButton, anything, anything ? Texts.Of("gui.action.forms.hint") : off);
+        // "Edit..." is live over one driver as well, since its third item (2026-12-02): a driver can be tagged,
+        // though no plan can be made for it - its other two items stay off and say why.
+        var forms = anything || entries == 1;
+
+        Set(FormsButton, forms, forms ? Texts.Of("gui.action.forms.hint") : off);
         Set(Recovery, anything, anything ? Texts.Of("gui.action.recovery.hint") : off);
 
         // ONE ENTRY AND NOT "ANYTHING" - `docs/ANALIZA-FORCE` 15.6, and the paragraph over these
@@ -250,6 +268,7 @@ public partial class ActionBar : UserControl
         Set(ForceStopButton, one, OneOnly(one, many, Texts.Of("gui.action.forceStop.hint"), Texts.Of("gui.action.force.onlyOne"), off));
         Set(ForceRestartButton, one, OneOnly(one, many, Texts.Of("gui.action.forceRestart.hint"), Texts.Of("gui.action.force.onlyOne"), off));
         Set(Account, one, OneOnly(one, many, Texts.Of("gui.action.account.hint"), Texts.Of("gui.action.account.onlyOne"), off));
+        Set(Notes, entries == 1, OneOnly(entries == 1, entries > 1, Texts.Of("gui.action.notes.hint"), Texts.Of("gui.notes.onlyOne"), Texts.Of("gui.action.needsPick")));
     }
 
     /// <summary>
@@ -296,11 +315,14 @@ public partial class ActionBar : UserControl
     /// <inheritdoc cref="Stop"/>
     internal Button StartType => StartTypeButton;
 
-    /// <summary>The recovery form's item under "Recovery and account..." - pressed by a guard the way a button is.</summary>
+    /// <summary>The recovery form's item under "Edit..." - pressed by a guard the way a button is.</summary>
     internal MenuItem Recovery { get; }
 
-    /// <summary>The account form's item under "Recovery and account...".</summary>
+    /// <summary>The account form's item under "Edit...".</summary>
     internal MenuItem Account { get; }
+
+    /// <summary>The tags and note form's item under "Edit...".</summary>
+    internal MenuItem Notes { get; }
 
     /// <inheritdoc cref="Stop"/>
     internal Button OverviewBack => OverviewButton;

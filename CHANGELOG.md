@@ -37,7 +37,7 @@ is not part of this repository.
   allowed and the plan says so. The plan also warns when the list it writes would never get past its
   first action - two or more actions with a reset period of 0 - and when a program or a message would
   be kept that no failure uses.
-- *Set recovery...* in the window - under *Recovery and account...* above the list, and in the menu of a
+- *Set recovery...* in the window - under *Edit...* above the list, and in the menu of a
   row - opens the same change as a form over the plan, for one service or for many at once. Each part has a tick: what you edit is ticked and written, and everything without
   a tick stays as it is on each service. The plan under the form follows what you type, and the line
   at the top of the sheet says how many warnings are under the form before you carry it out.
@@ -94,9 +94,15 @@ is not part of this repository.
   rights and reading them does not. Two changes made at the same moment wait for each other, so
   neither is lost. `tag:prod` and `note:billing` find them in a query, in the window too, and
   `bws show` and `--json` print them. A snapshot leaves them out, because they are your words about a
-  service rather than its settings. The window does not show them in a column yet. Where an older
-  version of the window made that folder, an account without administrator rights sees the tags and
-  notes as unreadable until the window of this version runs once as administrator or a tag is changed.
+  service rather than its settings. Where an older version of the window made that folder, an account
+  without administrator rights sees the tags and notes as unreadable until the window of this version
+  runs once as administrator or a tag is changed.
+- *Tags and note...* in the window - under *Edit...* above the list, and in the menu of a row - opens
+  a form where the list was, for one service: tags separated by commas and a note of a few lines. The
+  line under each box says what will be saved and what is wrong before you press *Save*, and if
+  somebody else changes the same service while the form is open, nothing is written over their change.
+  The *Tags* and *Note* columns can be turned on under *Columns*, and the details panel shows both
+  right under *Basics*.
 
 ### Changed
 

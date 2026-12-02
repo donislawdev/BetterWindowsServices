@@ -181,8 +181,9 @@ public sealed class DetailsGuards
         var sections = Details.Of(Triggered());
         var triggers = sections[^1];
 
-        // Six since 2026-11-23: five groups, the recovery one included (backlog 555), and the triggers last.
-        Assert.Equal(6, sections.Count);
+        // Six since 2026-11-23: five groups, the recovery one included (backlog 555), and the triggers last. Seven
+        // since 2026-12-02, with the tags and note (backlog 556).
+        Assert.Equal(7, sections.Count);
         Assert.Equal(Texts.Of("gui.details.section.triggers"), triggers.Heading);
         Assert.All(triggers.Lines, line => Assert.Equal("prose", line.Wears));
         Assert.Equal(

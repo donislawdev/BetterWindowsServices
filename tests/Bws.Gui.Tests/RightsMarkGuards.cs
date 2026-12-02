@@ -38,7 +38,8 @@ public sealed class RightsMarkGuards
         // Nine, not twelve: Refresh, Export and Overview change nothing, so they wear nothing. "Set
         // recovery..." joined the verbs that open a plan on 2026-11-24 (backlog 555 a2), "Pause..." and
         // "Resume..." on 2026-11-25 (555 b), and on 2026-11-30 (555 c) it became "Recovery and account...",
-        // one button for both forms - still nine.
+        // one button for both forms - still nine, and still nine since 2026-12-02, when it became "Edit..." with
+        // the tags and note form as its third item (556).
         Assert.Equal(9, shields);
         Assert.Equal(Texts.Of("gui.action.stop.hint") + " " + Texts.Of("gui.action.needsRights"), tip);
     }

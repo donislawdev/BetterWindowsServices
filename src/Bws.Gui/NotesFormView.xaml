@@ -1,0 +1,102 @@
+<UserControl x:Class="Bws.Gui.NotesFormView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False"
+             IsTabStop="False">
+
+    <!--
+        THE TAGS AND THE NOTE OF ONE ENTRY - backlog 556 part C, the owner's decisions D8-D10 of 2026-12-02. Bound to
+        a ViewModels.NotesForm. "Tags and note..." under "Edit..." and in the row's menu opens this in place of the
+        list, the way "Take snapshot..." opens SnapshotFormView: both write a file of this tool with no plan in front
+        of it, so both stand in the same place, built from the same parts.
+
+        THE MAIN ACTION IS SAVE, the one button in the accent colour - GUI rule 17. The way back is where it is on
+        the form before a snapshot, and Escape does the same.
+
+        A SCROLLER AROUND IT, because the form is taller than the snapshot's: at the window's least height the save
+        button must still be reachable. Not a tab stop of its own - `docs/10` trap 8, the same reason Focusable and
+        IsTabStop are off on the control itself.
+
+        THE TWO BOXES ARE READ-ONLY RATHER THAN OFF where nothing can be saved, so the tags can still be read and
+        copied. Each is named for a reader the way the snapshot's note box is, and written into the model as it is
+        typed, so the line under it says what would be saved while the person types.
+    -->
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="WhenTrue" />
+    </UserControl.Resources>
+
+    <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid Margin="{StaticResource PadPanel}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0" AutomationProperties.AutomationId="notesTitle" Text="{Binding Title}"
+                           TextWrapping="Wrap" VerticalAlignment="Center" Style="{StaticResource HeadingText}" />
+
+                <Button Grid.Column="1" AutomationProperties.AutomationId="notesBack" Content="{DynamicResource gui.diff.back}"
+                        ToolTip="{DynamicResource gui.notes.form.back.hint}" VerticalAlignment="Center" Click="Back" />
+            </Grid>
+
+            <!-- Who sees what is written here and what saving it needs - or why the file could not be read. -->
+            <TextBlock Grid.Row="1" AutomationProperties.AutomationId="notesRights" Text="{Binding Rights}"
+                       TextWrapping="Wrap" MaxWidth="{StaticResource WidthOverview}" HorizontalAlignment="Left"
+                       Margin="{StaticResource MarginAboveStatus}" Style="{StaticResource BodyText}" />
+
+            <!-- The way to rights, under the sentence that says they are missing - the plan sheet's footer offers the same. -->
+            <Button Grid.Row="2" x:Name="ElevateButton" AutomationProperties.AutomationId="notesElevate"
+                    Visibility="{Binding OffersElevation, Converter={StaticResource WhenTrue}}"
+                    HorizontalAlignment="Left" Style="{StaticResource ElevateOffer}" />
+
+            <TextBlock Grid.Row="3" Text="{DynamicResource gui.notes.form.tags}"
+                       Margin="{StaticResource MarginTileParts}" Style="{StaticResource SectionHeadingText}" />
+
+            <!-- The tags, one line, separated by commas - and what they come to, and what is wrong with them. -->
+            <StackPanel Grid.Row="4" Width="{StaticResource WidthOverview}" HorizontalAlignment="Left">
+                <TextBox x:Name="TagsBox" AutomationProperties.AutomationId="notesTags"
+                         AutomationProperties.Name="{DynamicResource gui.notes.form.tags}"
+                         Text="{Binding TagsText, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="{Binding Locked}"
+                         ToolTip="{DynamicResource gui.notes.form.tags.hint}" Style="{StaticResource FormText}" />
+
+                <TextBlock AutomationProperties.AutomationId="notesTagsSaid" Text="{Binding TagsSaid}" Style="{StaticResource FormNote}" />
+                <TextBlock AutomationProperties.AutomationId="notesTagsProblem" Text="{Binding TagsProblem}" Style="{StaticResource FormProblem}" />
+            </StackPanel>
+
+            <TextBlock Grid.Row="5" Text="{DynamicResource gui.notes.form.note}"
+                       Margin="{StaticResource MarginTileParts}" Style="{StaticResource SectionHeadingText}" />
+
+            <!-- The note, line breaks and all, in a box of fixed height that scrolls - FormProse. -->
+            <StackPanel Grid.Row="6" Width="{StaticResource WidthOverview}" HorizontalAlignment="Left">
+                <TextBox AutomationProperties.AutomationId="notesNote" AutomationProperties.Name="{DynamicResource gui.notes.form.note}"
+                         Text="{Binding NoteText, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="{Binding Locked}"
+                         ToolTip="{DynamicResource gui.notes.form.note.hint}" Style="{StaticResource FormProse}" />
+
+                <TextBlock AutomationProperties.AutomationId="notesNoteSaid" Text="{Binding NoteSaid}" Style="{StaticResource FormNote}" />
+                <TextBlock AutomationProperties.AutomationId="notesNoteProblem" Text="{Binding NoteProblem}" Style="{StaticResource FormProblem}" />
+            </StackPanel>
+
+            <!-- Save, and beside it why it is off when nothing else on the form says so. -->
+            <StackPanel Grid.Row="7" Orientation="Horizontal" Margin="{StaticResource MarginTileParts}">
+                <Button AutomationProperties.AutomationId="notesSave" Content="{DynamicResource gui.notes.form.save}"
+                        ToolTip="{DynamicResource gui.notes.form.save.hint}" IsEnabled="{Binding CanSave}" IsDefault="True"
+                        Style="{StaticResource PrimaryAction}" Click="Save" />
+
+                <TextBlock AutomationProperties.AutomationId="notesWithheld" Text="{Binding Withheld}" VerticalAlignment="Center"
+                           Margin="{StaticResource MarginBetweenControls}" Style="{StaticResource SubduedText}" />
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

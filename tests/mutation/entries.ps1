@@ -1271,8 +1271,9 @@ $mutations = @(
     @{
         Name = 'details: what it runs comes second'
         File = 'src\Bws.Gui\ViewModels\Details.cs'
-        From = 'private static readonly string[] Order = [Columns.Basics, Columns.Binary, Columns.About, Columns.Advanced, Columns.Recovery];'
-        To = 'private static readonly string[] Order = [Columns.Basics, Columns.About, Columns.Binary, Columns.Advanced, Columns.Recovery];'
+        # Re-anchored 2026-12-02: the tags and note joined second (backlog 556).
+        From = 'private static readonly string[] Order = [Columns.Basics, Columns.Notes, Columns.Binary, Columns.About, Columns.Advanced, Columns.Recovery];'
+        To = 'private static readonly string[] Order = [Columns.Basics, Columns.Notes, Columns.About, Columns.Binary, Columns.Advanced, Columns.Recovery];'
         Test = 'PanelBesideTheListGuards.What_it_runs_comes_before_what_kind_of_entry_it_is'
     },
     @{
@@ -2194,8 +2195,9 @@ $mutations = @(
         # The third argument arrived on 2026-09-08 and stale-check found this anchor the same
         # minute, which is the whole reason that script runs before this one.
         # RE-ANCHORED 2026-11-30 - the account reader is the fifth (backlog 555 part c). The swap is unchanged.
-        From = '        return Task.Run(() => new BulkPlanBuilder(entries, _catalog, processes, recovery, accounts).Build(action));'
-        To = '        return Task.FromResult(new BulkPlanBuilder(entries, _catalog, processes, recovery, accounts).Build(action));'
+        # Re-anchored 2026-12-02: the manager moved into the plan's tuple of askers (backlog 556).
+        From = '        return Task.Run(() => new BulkPlanBuilder(entries, catalog, processes, recovery, accounts).Build(action));'
+        To = '        return Task.FromResult(new BulkPlanBuilder(entries, catalog, processes, recovery, accounts).Build(action));'
         Test = 'PlanBuildingGuards.The_manager_is_not_asked_about_a_cascade_on_the_thread_that_draws'
     },
     @{
@@ -5155,8 +5157,9 @@ $mutations = @(
         Name = 'details: the panel is the column catalogue applied to one entry'
         File = 'src\Bws.Gui\ViewModels\Details.cs'
         # Re-anchored 2026-09-24: the order is a named array since What it runs moved second.
-        From = 'private static readonly string[] Order = [Columns.Basics, Columns.Binary, Columns.About, Columns.Advanced, Columns.Recovery];'
-        To = 'private static readonly string[] Order = [Columns.Basics, Columns.About, Columns.Advanced, Columns.Recovery];'
+        # And 2026-12-02: the tags and note joined second (backlog 556).
+        From = 'private static readonly string[] Order = [Columns.Basics, Columns.Notes, Columns.Binary, Columns.About, Columns.Advanced, Columns.Recovery];'
+        To = 'private static readonly string[] Order = [Columns.Basics, Columns.Notes, Columns.About, Columns.Advanced, Columns.Recovery];'
         Test = 'DetailsGuards.The_fields_this_panel_once_apologised_for_carry_values_now'
     },
     @{
@@ -12680,8 +12683,9 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
         Name = 'window snapshot: a comparison hides the list'
         File = 'src\Bws.Gui\ViewModels\MainViewModel.Snapshots.cs'
         # Re-anchored 2026-10-20: the Tools tab joined the end of the line.
-        From = '    public bool ListOnScreen => !_showingOverview && !Snapshotting.InTheMiddle && !History.InTheMiddle && !Tabs.ShowingTools && !Tabs.ShowingSettings;'
-        To = '    public bool ListOnScreen => !_showingOverview && !History.InTheMiddle && !Tabs.ShowingTools && !Tabs.ShowingSettings;'
+        # And 2026-12-02: the tags and note form joined it (backlog 556).
+        From = '    public bool ListOnScreen => !_showingOverview && !Snapshotting.InTheMiddle && !History.InTheMiddle && !Notes.InTheMiddle && !Tabs.ShowingTools && !Tabs.ShowingSettings;'
+        To = '    public bool ListOnScreen => !_showingOverview && !History.InTheMiddle && !Notes.InTheMiddle && !Tabs.ShowingTools && !Tabs.ShowingSettings;'
         Test = 'SnapshottingTests.Putting_the_comparison_away_answers_once_and_gives_the_list_back'
     }
     @{
@@ -12689,8 +12693,9 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
         File = 'src\Bws.Gui\ViewModels\MainViewModel.Snapshots.cs'
         # Re-anchored 2026-10-20: the search over the view's table goes first now (AS-a).
         # And 2026-10-20: the chain moved to its own line when the Tools tab joined it.
-        From = '        MiddleSearchEmptied() || Snapshotting.PutAway() || History.PutAway() || Tabs.LeaveThePage() || Chosen.Hide();'
-        To = '        MiddleSearchEmptied() || History.PutAway() || Tabs.LeaveThePage() || Chosen.Hide();'
+        # And 2026-12-02: the tags and note form joined the chain (backlog 556).
+        From = '        MiddleSearchEmptied() || Snapshotting.PutAway() || History.PutAway() || Notes.PutAway() || Tabs.LeaveThePage() || Chosen.Hide();'
+        To = '        MiddleSearchEmptied() || History.PutAway() || Notes.PutAway() || Tabs.LeaveThePage() || Chosen.Hide();'
         Test = 'SnapshotWindowGuards.Escape_puts_the_comparison_away_before_it_touches_the_query'
     }
     @{
@@ -14057,16 +14062,18 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
         Name = 'window history: the list is not on screen while the history is'
         File = 'src\Bws.Gui\ViewModels\MainViewModel.Snapshots.cs'
         # Re-anchored 2026-10-20: the Tools tab joined the end of the line.
-        From = ' && !History.InTheMiddle && !Tabs.ShowingTools && !Tabs.ShowingSettings;'
-        To = ' && !Tabs.ShowingTools && !Tabs.ShowingSettings;'
+        # And 2026-12-02: the tags and note form joined it after the history (backlog 556).
+        From = ' && !History.InTheMiddle && !Notes.InTheMiddle && !Tabs.ShowingTools && !Tabs.ShowingSettings;'
+        To = ' && !Notes.InTheMiddle && !Tabs.ShowingTools && !Tabs.ShowingSettings;'
         Test = 'HistoryTests.Opening_the_view_reads_the_log_and_puts_it_where_the_list_was'
     }
     @{
         Name = 'window history: Escape puts the history away'
         File = 'src\Bws.Gui\ViewModels\MainViewModel.Snapshots.cs'
         # Re-anchored 2026-10-20: the Tools tab joined the chain after the history.
-        From = 'Snapshotting.PutAway() || History.PutAway() || Tabs.LeaveThePage() || Chosen.Hide();'
-        To = 'Snapshotting.PutAway() || Tabs.LeaveThePage() || Chosen.Hide();'
+        # And 2026-12-02: the tags and note form joined the chain after the history (backlog 556).
+        From = 'Snapshotting.PutAway() || History.PutAway() || Notes.PutAway() || Tabs.LeaveThePage() || Chosen.Hide();'
+        To = 'Snapshotting.PutAway() || Notes.PutAway() || Tabs.LeaveThePage() || Chosen.Hide();'
         Test = 'HistoryWindowGuards.Escape_puts_the_history_away_before_it_touches_the_query'
     }
     @{
@@ -14250,8 +14257,9 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
         Name = 'window escape: the search over a view goes before the view'
         File = 'src\Bws.Gui\ViewModels\MainViewModel.Snapshots.cs'
         # Re-anchored 2026-10-20: the chain moved to its own line when the Tools tab joined it.
-        From = '        MiddleSearchEmptied() || Snapshotting.PutAway() || History.PutAway() || Tabs.LeaveThePage() || Chosen.Hide();'
-        To = '        Snapshotting.PutAway() || History.PutAway() || Tabs.LeaveThePage() || Chosen.Hide();'
+        # And 2026-12-02: the tags and note form joined the chain (backlog 556).
+        From = '        MiddleSearchEmptied() || Snapshotting.PutAway() || History.PutAway() || Notes.PutAway() || Tabs.LeaveThePage() || Chosen.Hide();'
+        To = '        Snapshotting.PutAway() || History.PutAway() || Notes.PutAway() || Tabs.LeaveThePage() || Chosen.Hide();'
         Test = 'HistoryWindowGuards.Escape_empties_the_search_first_and_puts_the_history_away_on_the_next_press'
     }
     @{
@@ -14388,8 +14396,9 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     @{
         Name = 'window tools: Escape leaves the Tools page'
         File = 'src\Bws.Gui\ViewModels\MainViewModel.Snapshots.cs'
-        From = '        MiddleSearchEmptied() || Snapshotting.PutAway() || History.PutAway() || Tabs.LeaveThePage() || Chosen.Hide();'
-        To = '        MiddleSearchEmptied() || Snapshotting.PutAway() || History.PutAway() || Chosen.Hide();'
+        # Re-anchored 2026-12-02: the tags and note form joined the chain (backlog 556).
+        From = '        MiddleSearchEmptied() || Snapshotting.PutAway() || History.PutAway() || Notes.PutAway() || Tabs.LeaveThePage() || Chosen.Hide();'
+        To = '        MiddleSearchEmptied() || Snapshotting.PutAway() || History.PutAway() || Notes.PutAway() || Chosen.Hide();'
         Test = 'ToolsTabGuards.Escape_goes_back_to_the_list_as_it_was_left'
     }
     @{

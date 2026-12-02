@@ -141,6 +141,10 @@
     <DataGridLength x:Key="ColumnRecoveryCommand">2*</DataGridLength>
     <DataGridLength x:Key="ColumnRecoveryMessage">2*</DataGridLength>
 
+    <!-- The tags and the note, 2026-12-02 (backlog 556). Tags are short words in a row, the note is prose. -->
+    <DataGridLength x:Key="ColumnTags">2*</DataGridLength>
+    <DataGridLength x:Key="ColumnNote">3*</DataGridLength>
+
     <!--
         What a starred column may shrink to before it stops being worth reading. Below this the
         ellipsis is most of the cell.

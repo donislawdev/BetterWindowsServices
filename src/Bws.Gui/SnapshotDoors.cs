@@ -80,8 +80,10 @@ internal sealed class SnapshotDoors
             _model.ShowingOverview = false;
 
             // And the change history, since 2026-10-20 - one view in the middle at a time, the newer
-            // one wins (MainViewModel.OpenHistory makes the same argument the other way round).
+            // one wins (MainViewModel.OpenHistory makes the same argument the other way round). The tags
+            // and note form too, since 2026-12-02 (backlog 556).
             _model.History.PutAway();
+            _model.Notes.PutAway();
         }
 
         _arrange();

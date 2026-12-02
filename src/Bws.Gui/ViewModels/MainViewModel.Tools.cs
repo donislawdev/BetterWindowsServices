@@ -31,6 +31,7 @@ public sealed partial class MainViewModel
     {
         Snapshotting.PutAway();
         History.PutAway();
+        Notes.PutAway();
         ShowingOverview = false;
         Chosen.Hide();
     }

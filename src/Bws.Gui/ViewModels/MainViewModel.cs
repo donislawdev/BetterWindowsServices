@@ -93,12 +93,17 @@ public sealed partial class MainViewModel : Checked
     private bool _showingEveryInstance;
 
     /// <summary>
-    /// What a plan asks the machine beyond the listing: about a process before ending one (PlanBuilder.Ask), an
-    /// entry's whole recovery before writing it (RecoveryPlan), and an account before an entry is set to run as it
-    /// (AccountPlan). Null parts in a test. One field for all three because the model stands at the share of its
-    /// ceiling of fields the shape guard counts as near.
+    /// What a plan asks the machine: the manager, which it asks who breaks, and beyond the listing - about a
+    /// process before ending one (PlanBuilder.Ask), an entry's whole recovery before writing it (RecoveryPlan), and
+    /// an account before an entry is set to run as it (AccountPlan). Null parts in a test. One field for all four
+    /// because the model stands at the share of its ceiling of fields the shape guard counts as near - the manager
+    /// joined on 2026-12-02, when the tags and note form took the place it left (backlog 556).
+    ///
+    /// <b>The manager is held here as well as inside <see cref="Readings"/>, and that is one object with two
+    /// readers rather than two copies of anything.</b> Reading the listing belongs to Readings. Working out what
+    /// an operation would do is a different question asked at a different moment - when somebody opens a preview.
     /// </summary>
-    private readonly (IEndingFactsReader? Processes, IRecoveryReader? Recovery, IAccountReader? Accounts) _planAsks;
+    private readonly (IScmCatalog Catalog, IEndingFactsReader? Processes, IRecoveryReader? Recovery, IAccountReader? Accounts) _planAsks;
 
 
     public MainViewModel()
@@ -125,7 +130,10 @@ public sealed partial class MainViewModel : Checked
         // would hold the recovery as not read and have no way back (backlog 555 part a2). And the accounts:
         // asked while an account plan is built - the SID behind a name, its rights, who else runs as it (part c).
         // A domain account asks the domain controller then, which ADR-19 allows for work somebody asked for.
-        _planAsks = (_planAsks.Processes, new WindowsRecoveryReader(), new WindowsAccountReader());
+        _planAsks = (_planAsks.Catalog, _planAsks.Processes, new WindowsRecoveryReader(), new WindowsAccountReader());
+
+        // And the tags and notes file of this machine, written by the form where the list was (backlog 556 part C).
+        Notes = new NotesEditing(NotesEditing.ThisMachine, () => Says, () => ReadMachineAsync(Relisting.Keeping), SayTheAnswer);
     }
 
     /// <summary>
@@ -142,9 +150,12 @@ public sealed partial class MainViewModel : Checked
         IChangeHistoryReader? history = null)
     {
         _index = new RowIndex(clock);
-        _catalog = catalog;
-        _planAsks = (processes, null, null);
+        _planAsks = (catalog, processes, null, null);
         History = HistoryOf(history, clock);
+
+        // A model built for a test writes no tags and notes file - NotesEditing.NoFile. When the form comes or goes,
+        // the sentence about the list is said again, because whether it may speak has just changed.
+        Notes = new NotesEditing(NotesEditing.NoFile, () => Says, () => ReadMachineAsync(Relisting.Keeping), SayTheAnswer);
 
         // Says is fetched rather than handed over, because a caller may replace it after this
         // constructor has run - see the argument on Readings._look. The last argument is fetched

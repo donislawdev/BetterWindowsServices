@@ -83,10 +83,11 @@ public sealed class ChosenGuards
         Assert.Equal("Spooler", chosen.ShownName);
         Assert.Equal("Print Spooler", chosen.ShownLabel);
 
-        // Five, and the count is asserted whole rather than "more than none": the five groups of
-        // the column picker, "When it fails" the fifth since the recovery read. A group quietly
-        // disappearing is exactly the shape that would leave a panel looking complete.
-        Assert.Equal(5, chosen.Sections.Count);
+        // Six, and the count is asserted whole rather than "more than none": the six groups of
+        // the column picker, "When it fails" the fifth since the recovery read and "Tags and note"
+        // the sixth since 2026-12-02. A group quietly disappearing is exactly the shape that would
+        // leave a panel looking complete.
+        Assert.Equal(6, chosen.Sections.Count);
     }
 
     /// <summary>

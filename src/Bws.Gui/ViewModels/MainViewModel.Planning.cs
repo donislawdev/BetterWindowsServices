@@ -1,4 +1,3 @@
-using Bws.Core;
 using Bws.Core.Planning;
 
 namespace Bws.Gui.ViewModels;
@@ -20,16 +19,6 @@ namespace Bws.Gui.ViewModels;
 /// </summary>
 public sealed partial class MainViewModel
 {
-    /// <summary>
-    /// The manager, kept because a plan asks it who breaks.
-    ///
-    /// <b>Held here as well as inside <see cref="Readings"/>, and that is one object with two
-    /// readers rather than two copies of anything.</b> Reading the listing belongs to Readings.
-    /// Working out what an operation would do is a different question asked at a different moment -
-    /// when somebody opens a preview - and it is this class the window talks to.
-    /// </summary>
-    private readonly IScmCatalog _catalog;
-
     /// <summary>
     /// What an operation over a selection would do. Works it out and changes nothing.
     ///
@@ -72,8 +61,8 @@ public sealed partial class MainViewModel
     {
         var entries = _index.Everything;
 
-        var (processes, recovery, accounts) = _planAsks;
+        var (catalog, processes, recovery, accounts) = _planAsks;
 
-        return Task.Run(() => new BulkPlanBuilder(entries, _catalog, processes, recovery, accounts).Build(action));
+        return Task.Run(() => new BulkPlanBuilder(entries, catalog, processes, recovery, accounts).Build(action));
     }
 }

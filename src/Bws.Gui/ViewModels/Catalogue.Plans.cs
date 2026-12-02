@@ -49,6 +49,15 @@ public static partial class Catalogue
         // builds: another account and a restart, the account unread, "This account" empty, the longest account.
         View(() => new AccountFormView(),
             data: AccountFormSpecimens.Edited(), empty: AccountFormSpecimens.Unread(),
-            wrong: AccountFormSpecimens.Empty(), extreme: AccountFormSpecimens.Longest(LongDescription))
+            wrong: AccountFormSpecimens.Empty(), extreme: AccountFormSpecimens.Longest(LongDescription)),
+
+        // THE THIRD FORM UNDER "Edit...", 2026-12-02 (backlog 556 C). It stands where the list was rather than on
+        // the sheet, and is here beside its two siblings because one subject belongs in one place. Wrong is the
+        // file that could not be read, the view's own error. The boxes in red are a second row of their own.
+        View(() => new NotesFormView(),
+            data: NotesFormSpecimens.Edited(), empty: NotesFormSpecimens.Nothing(), wrong: NotesFormSpecimens.Unreadable(),
+            loading: NotesFormSpecimens.Saving(), extreme: NotesFormSpecimens.Longest(LongDescription)),
+
+        View(() => new NotesFormView(), key: nameof(NotesFormView) + " over boxes typed wrong", wrong: NotesFormSpecimens.Mistyped())
     ];
 }

@@ -204,6 +204,10 @@ internal static partial class Columns
             ShownAtFirst = false,
             Reads = entry => CellFaces.YesOrNo(entry.DelayedAuto)
         },
+
+        // The tags and the note, backlog 556 - Columns.Notes.cs. HERE, before the first column of the next
+        // heading, because the picker offers its headings in the order this list first reaches them.
+        .. NotesColumns(),
         new Column
         {
             // NOT the same question as binaryFile, and the pair is easy to read as one. That column

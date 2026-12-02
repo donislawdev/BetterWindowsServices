@@ -376,7 +376,8 @@ public sealed class ActionBarGuards
         // (W-a, one button with a menu rather than two for exactly this bar), ten until 2026-11-24,
         // when "Set recovery..." arrived (backlog 555 a2), eleven until 2026-11-25, when "Pause..." and
         // "Resume..." arrived (555 b) - and still thirteen since 2026-11-30, when "Set recovery..." became
-        // "Recovery and account...", one button for both forms (555 c). Asking for the exact number is
+        // "Recovery and account...", one button for both forms (555 c) - named "Edit..." since 2026-12-02, when the
+        // tags and note form became its third item (556), and still thirteen. Asking for the exact number is
         // deliberate: a button quietly disappearing from this bar is worth a red run of its own.
         Assert.Equal(13, buttons);
 

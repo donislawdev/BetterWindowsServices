@@ -226,6 +226,13 @@
     <system:Double x:Key="WidthOverview">720</system:Double>
 
     <!--
+        THE NOTE BOX OF THE TAGS AND NOTE FORM, 2026-12-02 (backlog 556) - six lines of body text and the box's own
+        padding, so "restart only after 22:00" and a paragraph of why are read without scrolling, and the form still
+        fits a window at its least height. Longer notes scroll inside the box.
+    -->
+    <system:Double x:Key="HeightNoteBox">132</system:Double>
+
+    <!--
         The column the overview's numbers are right aligned in. Fixed rather than Auto, so that a
         machine answering 1 and a machine answering 1204 put their labels in the same place - which
         is complaint 3 of the eleven in `docs/11` arriving somewhere that is not a table.

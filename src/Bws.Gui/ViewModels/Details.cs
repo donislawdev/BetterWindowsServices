@@ -204,9 +204,11 @@ internal static class Details
     /// owner's decision at UX-GUI-012: the file and its signature are what an administrator opens
     /// the panel for, and they stood third, under the fields describing what kind of entry it is.
     /// The groups themselves are still the picker's, only their order is the panel's. <b>What happens when it
-    /// fails last since 2026-11-23</b> (backlog 555), as the recovery tab is last in services.msc.
+    /// fails last since 2026-11-23</b> (backlog 555), as the recovery tab is last in services.msc. <b>The tags and
+    /// the note second since 2026-12-02</b> (backlog 556): "restart only after 22:00" is read before an action, not
+    /// at the foot of the panel.
     /// </summary>
-    private static readonly string[] Order = [Columns.Basics, Columns.Binary, Columns.About, Columns.Advanced, Columns.Recovery];
+    private static readonly string[] Order = [Columns.Basics, Columns.Notes, Columns.Binary, Columns.About, Columns.Advanced, Columns.Recovery];
 
     private static IReadOnlyList<DetailSection> Build(ScmEntry entry, bool identity, ExtraRead reading = ExtraRead.None)
     {
