@@ -107,6 +107,9 @@ is not part of this repository.
 
 ### Changed
 
+- A copied entry puts an apostrophe in front of a value that starts with `=`, `+`, `-` or `@`, the
+  way the export already does, so a spreadsheet you paste it into reads the value as text and does
+  not run it as a formula. The window itself still shows the value as Windows reports it.
 - The file with your column layout now also keeps your recent searches and the language you choose,
   and the window's messages about it speak of your settings. A version older than this one leaves
   that file alone and saves nothing over it until it is gone.
@@ -127,6 +130,8 @@ is not part of this repository.
 
 ### Fixed
 
+- In Polish, the items of a list in a cell (dependencies, privileges, tags) are now separated by a
+  comma and a space, not by a comma alone.
 - The window started as administrator now refuses to start when the folder
   `ProgramData\BetterWindowsServices` on the Windows drive belongs to somebody other than SYSTEM, the
   Administrators group or TrustedInstaller, and says so. Anybody can make a folder in ProgramData, and

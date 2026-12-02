@@ -360,12 +360,13 @@ internal static class Details
     /// same fields - somebody who copies this recognises the shape of it. The word for nothing is
     /// the panel's word, since 2026-09-16 - "Account" followed by a tab and nothing was a line a
     /// ticket reader had to guess at. Each value on one line, through the same OneLine as a list cell, so a note of
-    /// two lines is still one field and not a row that starts halfway through it.
+    /// two lines is still one field and not a row that starts halfway through it - and made inert the way the export
+    /// makes it (Exporting.Inert), because a value starting with "=" pasted into a spreadsheet is a formula there.
     /// </summary>
     internal static string AsText(ScmEntry entry) => string.Join(
         Environment.NewLine,
         Of(entry).SelectMany(section => section.Lines
-            .Select(line => line.Label + "\t" + Columns.OneLine(line.Shown))
+            .Select(line => line.Label + "\t" + Exporting.Inert(Columns.OneLine(line.Shown)))
             .Prepend(section.Heading)));
 
     /// <summary>

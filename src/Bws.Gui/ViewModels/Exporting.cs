@@ -168,11 +168,13 @@ internal static class Exporting
     /// because a leading tab or carriage return is stripped before the first character is looked
     /// at - so they are a way of writing the first three with a step in between.
     ///
-    /// <b>Only in the file, and only here.</b> The window shows what the machine said, and
-    /// <c>--json</c> from the command line writes it too - neither is read by a spreadsheet, so
-    /// neither needs this and neither gets it.
+    /// <b>In the file and in a copied entry, and nowhere else.</b> The window shows what the machine
+    /// said, and <c>--json</c> from the command line writes it too - neither is read by a
+    /// spreadsheet, so neither needs this and neither gets it. A copied entry is (Details.AsText),
+    /// since 2026-12-02 on the owner's word: its lines are a label, a tab and a value, made for a
+    /// spreadsheet as much as for a ticket, and a ticket pays the same apostrophe the file does.
     /// </summary>
-    private static string Inert(string value) =>
+    internal static string Inert(string value) =>
         value.Length > 0 && Dangerous.Contains(value[0])
             ? "'" + value
             : value;

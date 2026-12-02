@@ -982,7 +982,7 @@
 
   "gui.cell.yes": "Tak",
   "gui.cell.no": "Nie",
-  "gui.cell.list.separator": ",",
+  "gui.cell.list.separator": ", ",
   "gui.cell.lineBreak": " / ",
 
   "gui.cell.entryType.kernelDriver": "Sterownik jądra",

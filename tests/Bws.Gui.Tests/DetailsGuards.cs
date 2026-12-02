@@ -215,6 +215,23 @@ public sealed class DetailsGuards
     }
 
     /// <summary>
+    /// A copied value a spreadsheet would run arrives inert, the way the export makes it - backlog 665, the owner's
+    /// word of 2026-12-02. The canary half is the panel, which over the same entry shows the value as the machine said it.
+    /// </summary>
+    [Fact]
+    public void A_copied_value_a_spreadsheet_would_run_arrives_inert() => Assert.All(
+        ["=HYPERLINK(\"http://example.test\")", "- restart only after 22:00"],
+        value =>
+        {
+            var entry = Rows.Entry("Spooler") with { Description = Reading<string>.Present(value), Note = Reading<string>.Present(value) };
+            var copied = Details.AsText(entry).Split(Environment.NewLine);
+
+            Assert.Contains(Texts.Of("gui.column.description") + "\t'" + value, copied);
+            Assert.Contains(Texts.Of("gui.column.note") + "\t'" + value, copied);
+            Assert.Contains(Details.Of(entry).SelectMany(section => section.Lines), line => line.Shown == value);
+        });
+
+    /// <summary>
     /// A copy carries the section, the owner's decision "yes" of 2026-10-27 - a copy is what the panel says. Each
     /// value on one line since 2026-12-02, so the trigger's second line follows the separator rather than starting a
     /// row of its own in a spreadsheet.
