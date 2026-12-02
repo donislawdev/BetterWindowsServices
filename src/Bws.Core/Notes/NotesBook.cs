@@ -16,6 +16,24 @@ public sealed class NotesBook
 
     public static NotesBook Empty { get; } = new(new SortedDictionary<string, ServiceNotes>(StringComparer.OrdinalIgnoreCase));
 
+    /// <summary>
+    /// A book of entries read from the file, made at once. <see cref="With"/> copies the whole book, so a
+    /// file read through it entry by entry would copy about half the square of its length - at the ceiling
+    /// of the file, tens of thousands of short entries, on every listing. The names must differ, and an
+    /// entry with nothing in it is left out, as With leaves it out.
+    /// </summary>
+    internal static NotesBook Of(IEnumerable<KeyValuePair<string, ServiceNotes>> entries)
+    {
+        var services = new SortedDictionary<string, ServiceNotes>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var (name, notes) in entries.Where(entry => !entry.Value.IsEmpty))
+        {
+            services.Add(name, notes);
+        }
+
+        return new NotesBook(services);
+    }
+
     public IEnumerable<KeyValuePair<string, ServiceNotes>> Services => _services;
 
     public ServiceNotes For(string serviceName)

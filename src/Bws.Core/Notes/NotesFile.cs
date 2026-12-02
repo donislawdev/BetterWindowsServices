@@ -31,7 +31,10 @@ public enum NotesFault
     Newer,
 
     /// <summary>The folder could not be made or the file could not be written - usually no elevation.</summary>
-    Unwritable
+    Unwritable,
+
+    /// <summary>Another change held its turn for longer than <see cref="NotesFile.Patience"/>.</summary>
+    Busy
 }
 
 /// <summary>
@@ -60,14 +63,22 @@ public sealed record NotesWriting(ServiceNotes? Before, ServiceNotes? After, Not
 /// reader without elevation judge it.
 /// </para>
 /// <para>
-/// <b>The order of the read is the argument.</b> The file is opened first, and "not found" is no tags -
-/// a missing file points at nothing, so nobody gains anything by removing it. When it is there, the
-/// folder is judged as the administrators' folder (<see cref="AdministratorsFolder.OnlyAdministratorsOwnAndCanChange"/>),
-/// then the file, and only then is the text read, from the handle opened at the start. Once the folder
-/// passes, only an administrator can have put anything in it.
+/// <b>The folder is judged before anything in it is touched</b> - owner's decision D7 of 2026-12-02. A
+/// folder somebody else made can lead anywhere, a share on another machine included, and opening a file
+/// through it would hand that machine the sign-in of whoever runs this before any check said no. So the
+/// folder first, as the administrators' folder (<see cref="AdministratorsFolder.OnlyAdministratorsOwnAndCanChange"/>),
+/// and only once it passes is the file opened, judged, and read from that same handle. Once the folder
+/// passes, only an administrator can have put anything in it. No folder is no tags. A folder that is
+/// there and cannot be judged is a refusal, file or no file, because looking inside it for a file would
+/// be the very step this avoids.
+/// </para>
+/// <para>
+/// <b>The price, and who pays it:</b> a reader without elevation and a folder made by a version before
+/// D6, which that reader cannot judge. Every change heals such a folder, and so does the window of this
+/// version when it starts as administrator (<see cref="AdministratorsFolder.Prepare"/>).
 /// </para>
 /// </summary>
-public static class NotesFile
+public static partial class NotesFile
 {
     public const string Name = "bws-notes.json";
 
@@ -90,6 +101,11 @@ public static class NotesFile
     {
         ArgumentNullException.ThrowIfNull(home);
 
+        if (AdministratorsFolder.Inspect(home, top: true) is { Fault: not null } folder)
+        {
+            return Gone(home) ? NotesReading.Nothing : Distrusted(folder);
+        }
+
         var path = PathIn(home);
         using var stream = Open(path, out var unopened);
 
@@ -98,9 +114,9 @@ public static class NotesFile
             return unopened;
         }
 
-        if (Trust(home, path) is { } distrusted)
+        if (AdministratorsFolder.Inspect(path) is { Fault: not null } file)
         {
-            return distrusted;
+            return Distrusted(file);
         }
 
         if (stream.Length > Biggest)
@@ -134,10 +150,14 @@ public static class NotesFile
     /// else - and every refusal comes back as a fault rather than an exception.
     ///
     /// <b>A file that cannot be read is never written over</b>: the change would replace everybody
-    /// else's notes with this one entry's. The file is read again here, just before the write, so two
-    /// people changing different entries a minute apart both keep theirs.
+    /// else's notes with this one entry's. The file is read again here, inside the turn every change
+    /// takes (<see cref="Turn"/>), so two changes made in the same second both keep theirs.
     /// </summary>
-    public static NotesWriting Change(string home, string serviceName, Func<ServiceNotes, ServiceNotes> change)
+    public static NotesWriting Change(string home, string serviceName, Func<ServiceNotes, ServiceNotes> change) =>
+        Change(home, serviceName, change, Patience);
+
+    /// <summary>The same, waiting for another change at most <paramref name="patience"/> - a test's own wait.</summary>
+    internal static NotesWriting Change(string home, string serviceName, Func<ServiceNotes, ServiceNotes> change, TimeSpan patience)
     {
         ArgumentNullException.ThrowIfNull(home);
         ArgumentNullException.ThrowIfNull(serviceName);
@@ -157,6 +177,14 @@ public static class NotesFile
             return new NotesWriting(null, null, NotesFault.Unwritable, refused.Message);
         }
 
+        using var turn = Turn(home, patience, out var waited);
+
+        return turn is null ? waited : Rewrite(home, serviceName, change);
+    }
+
+    /// <summary>The read and the write of one change, made while the change holds its turn.</summary>
+    private static NotesWriting Rewrite(string home, string serviceName, Func<ServiceNotes, ServiceNotes> change)
+    {
         var current = Read(home);
 
         if (current.Fault is { } unread)
@@ -208,19 +236,29 @@ public static class NotesFile
     }
 
     /// <summary>
-    /// Null when the folder and the file are ones only administrators can change, and the refusal
-    /// otherwise. A folder whose list cannot be read - a reader without elevation and a folder made
-    /// before D6 - is not trusted: who could change it is exactly what was not seen.
+    /// Whether the folder is simply not there - the one failure of the folder that means no tags. Asked
+    /// of its attributes, which follow nothing.
     /// </summary>
-    private static NotesReading? Trust(string home, string path)
+    private static bool Gone(string home)
     {
-        var folder = AdministratorsFolder.Inspect(home, top: true);
-        var file = folder.Fault is null ? AdministratorsFolder.Inspect(path) : folder;
+        try
+        {
+            _ = File.GetAttributes(home);
 
-        return file.Fault is { } fault
-            ? new NotesReading(null, NotesFault.NotTrusted, AccessDenied.Code, file.Path + " " + (file.Cause ?? fault.ToString()))
-            : null;
+            return false;
+        }
+        catch (Exception failed) when (failed is IOException or UnauthorizedAccessException)
+        {
+            return failed is FileNotFoundException or DirectoryNotFoundException;
+        }
     }
+
+    /// <summary>
+    /// The refusal for a folder or a file that is not one only administrators can change. A folder whose
+    /// list cannot be read is one of them: who could change it is exactly what was not seen.
+    /// </summary>
+    private static NotesReading Distrusted(FolderCheck check) =>
+        new(null, NotesFault.NotTrusted, AccessDenied.Code, check.Path + " " + (check.Cause ?? check.Fault.ToString()));
 
     /// <summary>A mark at the start is allowed, because a text editor may write one.</summary>
     private static string Text(byte[] bytes)

@@ -89,11 +89,14 @@ is not part of this repository.
   can see which part the sentence under the box is about.
 - Tags and notes: `bws tag Spooler prod "do not touch"` pins tags to a service, and
   `bws note Spooler "Restart only after 22:00"` a note. `--remove` takes tags off, or the note. They
-  are kept in one file on the computer, `C:\ProgramData\BetterWindowsServices\bws-notes.json`, shared by
-  everyone who uses the tool there, so changing them needs administrator rights and reading them does
-  not. `tag:prod` and `note:billing` find them in a query, in the window too, and `bws show` and
-  `--json` print them. A snapshot leaves them out, because they are your words about a service rather
-  than its settings. The window does not show them in a column yet.
+  are kept in one file on the computer, `ProgramData\BetterWindowsServices\bws-notes.json` on the
+  Windows drive, shared by everyone who uses the tool there, so changing them needs administrator
+  rights and reading them does not. Two changes made at the same moment wait for each other, so
+  neither is lost. `tag:prod` and `note:billing` find them in a query, in the window too, and
+  `bws show` and `--json` print them. A snapshot leaves them out, because they are your words about a
+  service rather than its settings. The window does not show them in a column yet. Where an older
+  version of the window made that folder, an account without administrator rights sees the tags and
+  notes as unreadable until the window of this version runs once as administrator or a tag is changed.
 
 ### Changed
 
@@ -118,10 +121,10 @@ is not part of this repository.
 ### Fixed
 
 - The window started as administrator now refuses to start when the folder
-  `C:\ProgramData\BetterWindowsServices` belongs to somebody other than SYSTEM, the Administrators group
-  or TrustedInstaller, and says so. Anybody can make a folder in ProgramData, and one made by an
-  ordinary user before the window first ran as administrator could be locked so that it passed the
-  check, with files of theirs inside. A folder the program made itself belongs to the Administrators
+  `ProgramData\BetterWindowsServices` on the Windows drive belongs to somebody other than SYSTEM, the
+  Administrators group or TrustedInstaller, and says so. Anybody can make a folder in ProgramData, and
+  one made by an ordinary user before the window first ran as administrator could be locked so that it
+  passed the check, with files of theirs inside. A folder the program made itself belongs to the Administrators
   group and is not affected. If you see the refusal and do not know who made the folder, delete it.
 - The list of suggestions under the search box now closes when you click anywhere else in the
   window, not only on Escape. The click still does what it does, so clicking a row closes the list

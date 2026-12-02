@@ -23,7 +23,7 @@ namespace Bws.Core;
 /// may no longer be the one in use.
 /// </para>
 /// </summary>
-public static class AdministratorsFolder
+public static partial class AdministratorsFolder
 {
     /// <summary>
     /// <c>&lt;drive of Windows&gt;\ProgramData\BetterWindowsServices</c>.
@@ -160,37 +160,9 @@ public static class AdministratorsFolder
         return security;
     }
 
-    private static readonly SecurityIdentifier Users = new(WellKnownSidType.BuiltinUsersSid, null);
-
-    /// <summary>The users of the machine may read the folder's own list, and nothing else, and nothing below.</summary>
-    private static FileSystemAccessRule UsersReadTheList() =>
-        new(Users, FileSystemRights.ReadPermissions, InheritanceFlags.None, PropagationFlags.None, AccessControlType.Allow);
-
     /// <summary>
-    /// Gives a folder made before <see cref="Closed"/> carried <see cref="UsersReadTheList"/> that entry,
-    /// when it does not have it - called by whatever writes the tags and notes file, which runs elevated.
-    /// The folder must have passed <see cref="Prepare"/> first. Reading is all the entry gives, so it
-    /// cannot make the folder fail the rule.
-    /// </summary>
-    public static void LetUsersReadTheList(string home)
-    {
-        var folder = new DirectoryInfo(home);
-        var security = folder.GetAccessControl(AccessControlSections.Access);
-        var already = security.GetAccessRules(includeExplicit: true, includeInherited: false, typeof(SecurityIdentifier))
-            .OfType<FileSystemAccessRule>()
-            .Any(rule => rule.AccessControlType == AccessControlType.Allow
-                && Users.Equals(rule.IdentityReference)
-                && rule.FileSystemRights.HasFlag(FileSystemRights.ReadPermissions));
-
-        if (!already)
-        {
-            security.AddAccessRule(UsersReadTheList());
-            folder.SetAccessControl(security);
-        }
-    }
-
-    /// <summary>
-    /// Makes the administrators' folder with <see cref="Closed"/> when it is not there, then examines it.
+    /// Makes the administrators' folder with <see cref="Closed"/> when it is not there, then examines it,
+    /// and gives a folder that passed the entry an older version did not (<see cref="Heal"/>).
     ///
     /// <b>Examined after making it, always.</b> Anybody may make folders in ProgramData, and a folder
     /// somebody made first is not an error to Create - it simply gets no list. So whatever is there
@@ -222,7 +194,14 @@ public static class AdministratorsFolder
             return FolderCheck.Failed(home, UnpackingFault.NotMade, failed.Message);
         }
 
-        return Inspect(home, top: true);
+        var check = Inspect(home, top: true);
+
+        if (check.Fault is null)
+        {
+            Heal(home);
+        }
+
+        return check;
     }
 
     /// <summary>

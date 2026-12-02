@@ -85,6 +85,9 @@ public sealed class CommandLinePropertyTests
 
         // An expectation, and exactly one of a name and a query - Program.cs reads the expectation as there.
         CommandKind.Check => read.Expect is not null && (read.ServiceName.Length > 0) != (read.Query is not null),
+
+        // A name, and words that make a whole ask - NotesCommand reads the first word as the note.
+        CommandKind.Tag or CommandKind.Note => read.ServiceName.Length > 0 && read.Notes.Mistake(read.Kind) is null,
         _ => !WriteCommands.NeedsAStartType(read.Kind) || WriteCommands.Named(read.Setting.Word) is not null
     };
 

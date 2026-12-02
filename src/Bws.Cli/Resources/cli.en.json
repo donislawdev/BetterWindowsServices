@@ -416,6 +416,7 @@
   "cli.notes.fault.NotNotes": "Nothing was changed: {0} is not a tags and notes file this version can read, so it was left as it is. ({1})",
   "cli.notes.fault.Newer": "Nothing was changed: {0} was written by a newer version of this tool. ({1})",
   "cli.notes.fault.Unwritable": "Nothing was changed: the tags and notes file {0} could not be written. Windows said: {1}",
+  "cli.notes.fault.Busy": "Nothing was changed: another bws was changing the tags and notes on this computer and did not finish in time. Run the command again.",
   "cli.notes.notThere": "{0} did not have these tags, so there was nothing to take off: {1}",
   "cli.notes.tagsNow": "{0} now has the tags: {1}",
   "cli.notes.noTagsNow": "{0} now has no tags.",

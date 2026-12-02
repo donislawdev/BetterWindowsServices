@@ -99,6 +99,10 @@ public sealed class NotesTests : IDisposable
     [Theory]
     [InlineData("""{"schemaVersion":2,"services":{}}""", NotesFault.Newer)]
     [InlineData("""{"services":{}}""", NotesFault.NotNotes)]
+    [InlineData("""{"schemaVersion":"1","services":{}}""", NotesFault.NotNotes)]
+    [InlineData("""{"schemaVersion":null,"services":{}}""", NotesFault.NotNotes)]
+    [InlineData("""{"schemaVersion":1.5,"services":{}}""", NotesFault.NotNotes)]
+    [InlineData("""{"schemaVersion":1,"services":{"A":{},"a":{"tags":["y"]}}}""", NotesFault.NotNotes)]
     [InlineData("""[1,2]""", NotesFault.NotNotes)]
     [InlineData("""{"schemaVersion":1,"services":{"A":{"tags":"prod"}}}""", NotesFault.NotNotes)]
     [InlineData("""{"schemaVersion":1,"services":{"A":{"note":5}}}""", NotesFault.NotNotes)]
@@ -155,23 +159,85 @@ public sealed class NotesTests : IDisposable
     }
 
     [Fact]
-    public void No_file_is_no_tags()
+    public void No_folder_is_no_tags_and_a_folder_nobody_can_vouch_for_is_refused_file_or_no_file()
     {
-        Assert.Equal(NotesReading.Nothing, NotesFile.Read(_parent));
         Assert.Equal(NotesReading.Nothing, NotesFile.Read(Path.Combine(_parent, "absent")));
+
+        // The temporary folder hands down rights for an account outside the three, on every machine this
+        // runs on - and with no file in it the answer is still a refusal, because looking for the file
+        // would mean going through the folder before it passed (D7).
+        Assert.Equal(NotesFault.NotTrusted, NotesFile.Read(_parent).Fault);
     }
 
     [Fact]
     public void A_file_in_a_folder_somebody_else_can_change_is_not_trusted()
     {
-        // Made by this test, so it inherits what the temporary folder hands down - rights for an account
-        // outside the three, on every machine this runs on.
-        File.WriteAllText(NotesFile.PathIn(_parent), """{"schemaVersion":1,"services":{"Spooler":{"tags":["prod"]}}}""");
+        // The file's own list passes the rule for what lies inside (the three, and its owner held back by
+        // OWNER RIGHTS), so what refuses it below is the folder alone.
+        var path = NotesFile.PathIn(_parent);
+        File.WriteAllText(path, """{"schemaVersion":1,"services":{"Spooler":{"tags":["prod"]}}}""");
+        var own = new FileSecurity();
+        own.SetSecurityDescriptorSddlForm("D:P(A;;FA;;;SY)(A;;FA;;;BA)(A;;0x1200a9;;;OW)", AccessControlSections.Access);
+        new FileInfo(path).SetAccessControl(own);
 
         var read = NotesFile.Read(_parent);
 
         Assert.Equal(NotesFault.NotTrusted, read.Fault);
         Assert.Null(read.Book);
+        Assert.Contains(_parent, read.Detail, StringComparison.OrdinalIgnoreCase);
+
+        // Canary: the file alone passes, so a read that judged only the file would have taken its tags.
+        Assert.Null(AdministratorsFolder.Inspect(path).Fault);
+    }
+
+    [Fact]
+    public void A_change_waits_its_turn_and_refuses_when_another_change_holds_it_too_long()
+    {
+        var home = Path.Combine(_parent, "BetterWindowsServices");
+
+        // Only an elevated process makes the folder these changes need - on CI, which runs elevated.
+        if (!Session.IsElevated())
+        {
+            Assert.Equal(NotesFault.Unwritable, NotesFile.Change(home, "Spooler", notes => notes.WithTags(["prod"])).Fault);
+            return;
+        }
+
+        Assert.Null(NotesFile.Change(home, "Spooler", notes => notes.WithTags(["prod"])).Fault);
+
+        using (new FileStream(Path.Combine(home, NotesFile.LockName), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
+        {
+            var waited = NotesFile.Change(home, "Spooler", notes => notes.WithNote("after 22:00"), TimeSpan.FromMilliseconds(200));
+
+            Assert.Equal(NotesFault.Busy, waited.Fault);
+        }
+
+        Assert.Null(NotesFile.Read(home).Book!.For("Spooler").Note);
+        Assert.Null(NotesFile.Change(home, "Spooler", notes => notes.WithNote("after 22:00")).Fault);
+        Assert.Equal("after 22:00", NotesFile.Read(home).Book!.For("Spooler").Note);
+    }
+
+    [Fact]
+    public void Changes_made_at_once_to_different_entries_all_land()
+    {
+        var home = Path.Combine(_parent, "BetterWindowsServices");
+
+        if (!Session.IsElevated())
+        {
+            Assert.Equal(NotesFault.Unwritable, NotesFile.Change(home, "Spooler", notes => notes.WithTags(["prod"])).Fault);
+            return;
+        }
+
+        var names = Enumerable.Range(0, 8).Select(index => "Service" + index.ToString(System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+
+        // The folder first, so the eight below race on the file and not on making the folder.
+        Assert.Null(NotesFile.Change(home, "Spooler", notes => notes.WithTags(["prod"])).Fault);
+
+        var written = names.AsParallel().WithDegreeOfParallelism(names.Length)
+            .Select(name => NotesFile.Change(home, name, notes => notes.WithTags(["web"])))
+            .ToArray();
+
+        Assert.All(written, change => Assert.Null(change.Fault));
+        Assert.All(names, name => Assert.Equal(["web"], NotesFile.Read(home).Book!.For(name).Tags));
     }
 
     [Fact]

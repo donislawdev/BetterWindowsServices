@@ -83,25 +83,16 @@ internal static class NotesJson
     {
         using var document = Parse(text);
         var root = document.RootElement;
-
-        if (root.ValueKind != JsonValueKind.Object
-            || !root.TryGetProperty("schemaVersion", out var version)
-            || !version.TryGetInt32(out var schema)
-            || schema < 1)
-        {
-            throw new NotesContentException(NotesFault.NotNotes, "no schemaVersion this build knows");
-        }
+        var schema = Schema(root);
 
         if (schema > SchemaVersion)
         {
             throw new NotesContentException(NotesFault.Newer, "schemaVersion " + schema.ToString(System.Globalization.CultureInfo.InvariantCulture));
         }
 
-        var book = NotesBook.Empty;
-
         if (!root.TryGetProperty("services", out var services))
         {
-            return book;
+            return NotesBook.Empty;
         }
 
         if (services.ValueKind != JsonValueKind.Object)
@@ -109,17 +100,42 @@ internal static class NotesJson
             throw new NotesContentException(NotesFault.NotNotes, "services is not an object");
         }
 
+        return Services(services);
+    }
+
+    /// <summary>
+    /// The schema the file says it is written in. <b>Its kind is asked first</b>, because TryGetInt32
+    /// throws on a string rather than saying no, and "1" in quotes is a mistake a hand can make.
+    /// </summary>
+    private static int Schema(JsonElement root) =>
+        root.ValueKind == JsonValueKind.Object
+        && root.TryGetProperty("schemaVersion", out var version)
+        && version.ValueKind == JsonValueKind.Number
+        && version.TryGetInt32(out var schema)
+        && schema >= 1
+            ? schema
+            : throw new NotesContentException(NotesFault.NotNotes, "no schemaVersion this build knows");
+
+    /// <summary>
+    /// Every entry, into a book made once. A name written twice is refused even when one of the two
+    /// holds nothing, since which of them was meant cannot be told.
+    /// </summary>
+    private static NotesBook Services(JsonElement services)
+    {
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var entries = new List<KeyValuePair<string, ServiceNotes>>();
+
         foreach (var service in services.EnumerateObject())
         {
-            if (!book.For(service.Name).IsEmpty)
+            if (!seen.Add(service.Name))
             {
                 throw new NotesContentException(NotesFault.NotNotes, service.Name + " is named twice");
             }
 
-            book = book.With(service.Name, Entry(service));
+            entries.Add(new(service.Name, Entry(service)));
         }
 
-        return book;
+        return NotesBook.Of(entries);
     }
 
     private static JsonDocument Parse(string text)

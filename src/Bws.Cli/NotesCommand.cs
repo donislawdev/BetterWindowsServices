@@ -1,5 +1,6 @@
 using Bws.Core;
 using Bws.Core.Notes;
+using Bws.Core.Planning;
 
 namespace Bws.Cli;
 
@@ -59,7 +60,7 @@ internal static class NotesCommand
         if (options.Kind == CommandKind.Tag && !asked.Remove
             && new ServiceNotes(found.Tags.ValueOr(null) ?? [], null).WhyNotTags(tags) is { } mistake)
         {
-            Console.Error.WriteLine(Texts.Of("cli.notes.mistake." + mistake, found.ServiceName));
+            Console.Error.WriteLine(Texts.Of("cli.notes.mistake." + mistake, EquivalentCommand.Typed(found.ServiceName)));
 
             return (null, ExitCode.Usage);
         }

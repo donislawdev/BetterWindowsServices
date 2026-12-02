@@ -1,3 +1,5 @@
+using Bws.Core.Planning;
+
 namespace Bws.Cli;
 
 /// <summary>
@@ -52,7 +54,9 @@ internal static partial class Refusals
             return null;
         }
 
-        Console.Error.WriteLine(Texts.Of(key, options.ServiceName));
+        // The name as it has to be typed, because every one of these sentences ends on a command to copy,
+        // and a name with a space in it would come apart there (the way cli.missingAccount does it).
+        Console.Error.WriteLine(Texts.Of(key, EquivalentCommand.Typed(options.ServiceName)));
 
         return ExitCode.Usage;
     }

@@ -12413,9 +12413,9 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
         # Somebody may make the folder first, and Create then passes without giving it the list.
         Name = 'admins folder: what is there after making it is examined, made by us or not'
         File = 'src\Bws.Core\AdministratorsFolder.cs'
-        # Re-anchored 2026-12-01: the folder itself is inspected as the top level (D5).
-        From = '        return Inspect(home, top: true);'
-        To = '        return FolderCheck.Passed(home);'
+        # Re-anchored 2026-12-02: the check is kept, so a folder that passed can be healed (D7).
+        From = '        var check = Inspect(home, top: true);'
+        To = '        var check = FolderCheck.Passed(home);'
         Test = 'Bws.Core.Tests.AdministratorsFolderTests.A_folder_somebody_made_first_is_judged_as_it_is_and_not_given_the_list'
     },
     @{
@@ -12454,8 +12454,9 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
         # other than an administrator could have written must not be read as tags.
         Name = 'notes: a file in a folder others can change is not trusted'
         File = 'src\Bws.Core\Notes\NotesFile.cs'
-        From = '        if (Trust(home, path) is { } distrusted)'
-        To = '        if (Trust(home, path) is { } distrusted && path.Length < 0)'
+        # Re-anchored 2026-12-02: the folder is judged before the file is opened (D7).
+        From = '        if (AdministratorsFolder.Inspect(home, top: true) is { Fault: not null } folder)'
+        To = '        if (AdministratorsFolder.Inspect(home, top: true) is { Fault: not null } folder && home.Length < 0)'
         Test = 'Bws.Core.Tests.NotesTests.A_file_in_a_folder_somebody_else_can_change_is_not_trusted'
     },
     @{

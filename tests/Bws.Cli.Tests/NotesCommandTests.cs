@@ -9,9 +9,17 @@ namespace Bws.Cli.Tests;
 /// read, what they refuse before the manager is opened, what they refuse without elevation, and the tags and the
 /// note in the JSON of an entry.
 /// </summary>
+[Collection(nameof(SharedConsole))]
 public sealed class NotesCommandTests : IDisposable
 {
     private readonly string _home = Path.Combine(Path.GetTempPath(), "bws-cli-notes-" + Guid.NewGuid().ToString("N")[..8], "BetterWindowsServices");
+
+    /// <summary>
+    /// The folder above the administrators' folder is there, as ProgramData is on every Windows - the
+    /// folder itself is never made over a missing one, and an elevated run would refuse on that instead
+    /// of writing.
+    /// </summary>
+    public NotesCommandTests() => Directory.CreateDirectory(Path.GetDirectoryName(_home)!);
 
     public void Dispose()
     {
@@ -75,6 +83,18 @@ public sealed class NotesCommandTests : IDisposable
     }
 
     [Fact]
+    public void A_name_with_a_space_is_quoted_in_the_command_a_refusal_suggests()
+    {
+        var spaced = Heard(() => Refusals.Answer(CommandLine.Read(["note", "AMD Crash Defender Service"])));
+        var plain = Heard(() => Refusals.Answer(CommandLine.Read(["note", "Spooler"])));
+
+        Assert.Contains("bws note \"AMD Crash Defender Service\" \"Restart only after 22:00\"", spaced, StringComparison.Ordinal);
+
+        // Canary: a name that needs no quotes gets none, so the line above is about the space.
+        Assert.Contains("bws note Spooler \"Restart only after 22:00\"", plain, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Without_elevation_nothing_is_written_and_a_name_nobody_has_is_a_mistake()
     {
         var entries = new[] { Entries.Plain("Spooler", "Print Spooler") };
@@ -108,6 +128,26 @@ public sealed class NotesCommandTests : IDisposable
         Assert.Equal(ExitCode.Ok, code);
         Assert.Contains("prod, web", said, StringComparison.Ordinal);
         Assert.Equal(["prod", "web"], NotesFile.Read(_home).Book!.For("Spooler").Tags);
+    }
+
+    /// <summary>What the error channel heard while the answer was given.</summary>
+    private static string Heard(Func<int?> answer)
+    {
+        var was = Console.Error;
+        using var error = new StringWriter();
+
+        Console.SetError(error);
+
+        try
+        {
+            _ = answer();
+
+            return error.ToString();
+        }
+        finally
+        {
+            Console.SetError(was);
+        }
     }
 
     [Fact]

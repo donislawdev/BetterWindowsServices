@@ -200,6 +200,37 @@ public sealed class AdministratorsFolderTests : IDisposable
     }
 
     [Fact]
+    public void A_folder_an_older_version_made_is_given_the_users_entry_when_it_is_prepared()
+    {
+        // The list Closed made before D6: the three and OWNER RIGHTS, owned by Administrators.
+        const string BeforeD6 = "O:BAD:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x1200a9;;;OW)";
+        var home = Directory.CreateDirectory(Path.Combine(_parent, "BetterWindowsServices")).FullName;
+
+        // Only an elevated process can give a folder Administrators as its owner - on CI, which runs elevated.
+        if (!Session.IsElevated())
+        {
+            Assert.True(AdministratorsFolder.OnlyAdministratorsOwnAndCanChange(new RawSecurityDescriptor(BeforeD6)));
+            return;
+        }
+
+        var older = new DirectorySecurity();
+        older.SetSecurityDescriptorSddlForm(BeforeD6, AccessControlSections.Owner | AccessControlSections.Access);
+        new DirectoryInfo(home).SetAccessControl(older);
+        Assert.DoesNotContain(UsersEntries(home), rule => rule.FileSystemRights.HasFlag(FileSystemRights.ReadPermissions));
+
+        Assert.Null(AdministratorsFolder.Prepare(home).Fault);
+
+        Assert.Contains(UsersEntries(home), rule => rule.FileSystemRights.HasFlag(FileSystemRights.ReadPermissions) && rule.InheritanceFlags == InheritanceFlags.None);
+    }
+
+    private static List<FileSystemAccessRule> UsersEntries(string folder) =>
+        new DirectoryInfo(folder).GetAccessControl()
+            .GetAccessRules(includeExplicit: true, includeInherited: false, typeof(SecurityIdentifier))
+            .OfType<FileSystemAccessRule>()
+            .Where(rule => rule.IdentityReference.Value == "S-1-5-32-545")
+            .ToList();
+
+    [Fact]
     public void A_folder_somebody_made_first_is_judged_as_it_is_and_not_given_the_list()
     {
         // Made with whatever the temporary folder hands down - which gives somebody other than the

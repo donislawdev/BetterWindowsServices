@@ -58,6 +58,12 @@ public sealed class SilentCatchGuards
         // refusal to open it is caught beside this one WITH its exception and goes into the reading.
         ["src/Bws.Core/Notes/NotesFile.cs"] = 1,
 
+        // 2026-12-02, owner's decision D7: the folder that passed not taking the entry that lets readers
+        // without elevation judge it is not a failure of the folder, and the window must not refuse to
+        // start over it. Every reader who still cannot judge the folder says so on every entry, and a
+        // change of the tags asks for the entry again and refuses when it cannot give it.
+        ["src/Bws.Core/AdministratorsFolder.Readers.cs"] = 1,
+
         // 2026-09-30, stability report D-5, owner's decision that day: the monthly update number
         // refused or unreadable becomes null in the snapshot's metadata - "not known" - and every
         // comparison against that file says so in a line of its own. The failure reaches the person,
