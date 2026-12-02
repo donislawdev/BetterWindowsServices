@@ -181,8 +181,9 @@ public sealed class DetailsGuards
         var sections = Details.Of(Triggered());
         var triggers = sections[^1];
 
-        // Six since 2026-11-23: five groups, the recovery one included (backlog 555), and the triggers last.
-        Assert.Equal(6, sections.Count);
+        // Six since 2026-11-23: five groups, the recovery one included (backlog 555), and the triggers last. Seven
+        // since 2026-12-02, with the tags and note (backlog 556).
+        Assert.Equal(7, sections.Count);
         Assert.Equal(Texts.Of("gui.details.section.triggers"), triggers.Heading);
         Assert.All(triggers.Lines, line => Assert.Equal("prose", line.Wears));
         Assert.Equal(
@@ -213,13 +214,37 @@ public sealed class DetailsGuards
         Assert.DoesNotContain(Details.Of(refused), section => section.Heading == Texts.Of("gui.details.section.triggers"));
     }
 
-    /// <summary>A copy carries the section, the owner's decision "yes" of 2026-10-27 - a copy is what the panel says.</summary>
+    /// <summary>
+    /// A copied value a spreadsheet would run arrives inert, the way the export makes it - backlog 665, the owner's
+    /// word of 2026-12-02. The canary half is the panel, which over the same entry shows the value as the machine said it.
+    /// </summary>
+    [Fact]
+    public void A_copied_value_a_spreadsheet_would_run_arrives_inert() => Assert.All(
+        ["=HYPERLINK(\"http://example.test\")", "- restart only after 22:00"],
+        value =>
+        {
+            var entry = Rows.Entry("Spooler") with { Description = Reading<string>.Present(value), Note = Reading<string>.Present(value) };
+            var copied = Details.AsText(entry).Split(Environment.NewLine);
+
+            Assert.Contains(Texts.Of("gui.column.description") + "\t'" + value, copied);
+            Assert.Contains(Texts.Of("gui.column.note") + "\t'" + value, copied);
+            Assert.Contains(Details.Of(entry).SelectMany(section => section.Lines), line => line.Shown == value);
+        });
+
+    /// <summary>
+    /// A copy carries the section, the owner's decision "yes" of 2026-10-27 - a copy is what the panel says. Each
+    /// value on one line since 2026-12-02, so the trigger's second line follows the separator rather than starting a
+    /// row of its own in a spreadsheet.
+    /// </summary>
     [Fact]
     public void A_copy_carries_the_triggers_section()
     {
         var copied = Details.AsText(Triggered());
 
-        Assert.Contains(Texts.Of("gui.details.section.triggers") + Environment.NewLine + "Firewall port/Start\tPort opened\n500, UDP", copied, StringComparison.Ordinal);
+        Assert.Contains(
+            Texts.Of("gui.details.section.triggers") + Environment.NewLine + "Firewall port/Start\tPort opened" + Texts.Of("gui.cell.lineBreak") + "500, UDP",
+            copied,
+            StringComparison.Ordinal);
     }
 
     /// <summary>A firewall port with its four values cut to two, a group policy with none, and a stop trigger with a level.</summary>

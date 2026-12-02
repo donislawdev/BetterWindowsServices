@@ -7,7 +7,7 @@ using static Bws.Gui.Tests.PlanFixture;
 namespace Bws.Gui.Tests;
 
 /// <summary>
-/// "Change account..." on a window - the item under "Recovery and account...", the form on the sheet, the plan the
+/// "Change account..." on a window - the item under "Edit...", the form on the sheet, the plan the
 /// form asks for and the sentence after it runs (backlog 555 part c, 2026-11-30). The model alone is
 /// <see cref="AccountFormTests"/>. Nothing touches a machine: the window has no account reader here, so only the
 /// built-in accounts are planned, which is what these ask for, and the run is a record made by hand.

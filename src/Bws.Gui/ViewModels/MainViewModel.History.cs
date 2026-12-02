@@ -24,6 +24,7 @@ public sealed partial class MainViewModel
     internal Task OpenHistory()
     {
         Snapshotting.PutAway();
+        Notes.PutAway();
         ShowingOverview = false;
 
         return History.Open();

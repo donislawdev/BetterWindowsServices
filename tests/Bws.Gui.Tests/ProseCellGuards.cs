@@ -1,6 +1,7 @@
 // Explicit, because UseWPF swaps the implicit using set and takes what this needs out of it.
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using Bws.Gui.ViewModels;
 
 namespace Bws.Gui.Tests;
@@ -69,7 +70,30 @@ public sealed class ProseCellGuards
             .OfType<DataGridTextColumn>()
             .Count(column => ReferenceEquals(column.ElementStyle, prose)));
 
-        Assert.Equal(1, built);
+        // Two since 2026-12-02: the note is a sentence too (backlog 556).
+        Assert.Equal(2, built);
+    }
+
+    /// <summary>
+    /// Every written column of the list draws its words on one line, whatever the column reads - a text block breaks
+    /// a line at a line break whatever its wrapping says, so a note of two lines made its row twice as tall. The
+    /// canary half: the converter the columns carry does turn two lines into one.
+    /// </summary>
+    [Fact]
+    public void Every_written_column_draws_its_words_on_one_line()
+    {
+        var grid = Built();
+
+        var converters = WpfHost.On(() => grid.Columns
+            .OfType<DataGridTextColumn>()
+            .Select(column => ((Binding)column.Binding).Converter)
+            .ToList());
+
+        Assert.NotEmpty(converters);
+        Assert.All(converters, converter => Assert.Same(OneLineCell.Shared, converter));
+        Assert.Equal(
+            "first" + Bws.Gui.Texts.Of("gui.cell.lineBreak") + "second",
+            OneLineCell.Shared.Convert("first\nsecond", typeof(string), string.Empty, System.Globalization.CultureInfo.InvariantCulture));
     }
 
     private static DataGrid Built()

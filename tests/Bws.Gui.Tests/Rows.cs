@@ -47,7 +47,12 @@ internal static class Rows
         SecurityDescriptor = Reading<string>.Absent(),
         ErrorControl = Reading<ErrorControl>.Absent(),
         LoadOrderGroup = Reading<string>.Absent(),
-        Memory = Reading<ProcessMemory>.NotRead()
+        Memory = Reading<ProcessMemory>.NotRead(),
+
+        // What the window's listing puts on every entry of a machine nobody tagged - NotedCatalog reads the tags and
+        // notes file with the list, so this is the first phase, and left unread it reads as a family nobody asks for.
+        Tags = Reading<IReadOnlyList<string>>.Absent(),
+        Note = Reading<string>.Absent()
     };
 
     /// <summary>Stopped, and with no process and no accepted controls either - the three go

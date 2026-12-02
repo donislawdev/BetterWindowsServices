@@ -180,6 +180,16 @@ public sealed class ConcurrencyGuards
             "the interface thread from what it shows, and only AtomicFile.Write goes to the pool, " +
             "because the folder somebody chose may be a share on the network.",
 
+        ["NotesEditing.cs"] =
+            "Writing the tags and notes file off the interface thread, added 2026-12-02 (backlog 556 C). " +
+            "The write waits for another change to the same file for up to NotesFile.Patience - ten " +
+            "seconds - and that wait must not stop the window drawing. One Task.Run around one call " +
+            "into the core, which takes its own turn through a lock file (NotesFile.Turn), so two " +
+            "saves in this window or another are made one after the other there, not here. Nothing " +
+            "crosses back but the NotesWriting, through an await, and the form is touched on the " +
+            "interface thread only - the save button is off while the write runs (NotesForm.Saving). " +
+            "NotesFormTests drives a save, a change made meanwhile and a refusal.",
+
         ["ShellHandover.cs"] =
             "The Donate button's call into the shell, off the interface thread, added 2026-09-23 " +
             "after a review asked why the window waited on another process with no limit. The " +

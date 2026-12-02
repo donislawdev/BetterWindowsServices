@@ -51,7 +51,8 @@ public sealed class RowMenuGuards
         "gui.action.forceRestart",
         "gui.menu.startType",
         "gui.action.recovery",
-        "gui.action.account"
+        "gui.action.account",
+        "gui.action.notes"
     ];
 
     /// <summary>

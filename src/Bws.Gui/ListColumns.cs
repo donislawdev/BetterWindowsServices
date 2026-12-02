@@ -447,8 +447,8 @@ internal static class ListColumns
         {
             // Through the indexer, like every other cell. The identifier is the language-neutral
             // half of the column and the heading is the translated half, and only one of them may
-            // ever be used to ask a row for something.
-            Binding = new Binding($"[{column.Id}]") { Mode = BindingMode.OneWay },
+            // ever be used to ask a row for something. On one line, whatever the column reads.
+            Binding = new Binding($"[{column.Id}]") { Mode = BindingMode.OneWay, Converter = OneLineCell.Shared },
             ElementStyle = (Style)grid.FindResource(cellStyle)
         };
 

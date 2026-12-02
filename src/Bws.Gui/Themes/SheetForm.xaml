@@ -108,6 +108,20 @@
         <Setter Property="Margin" Value="{StaticResource MarginUnderSearchField}" />
     </Style>
 
+    <!--
+        A BOX FOR A PARAGRAPH - the note of the tags and note form, 2026-12-02 (backlog 556). FormText with line
+        breaks taken as text, words wrapped at the edge, and a fixed height with its own scrollbar, so a long note
+        does not push the save button off the window. Tab still moves to the next control: a note may hold a tab,
+        but a keyboard user leaving the box is the commoner wish.
+    -->
+    <Style x:Key="FormProse" TargetType="TextBox" BasedOn="{StaticResource FormText}">
+        <Setter Property="AcceptsReturn" Value="True" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="VerticalContentAlignment" Value="Top" />
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="Height" Value="{StaticResource HeightNoteBox}" />
+    </Style>
+
     <!-- Takes one failure off the list. The sheet's own close mark, saying what it closes. -->
     <Style x:Key="RecoveryRemove" TargetType="Button" BasedOn="{StaticResource PlanClose}">
         <Setter Property="ToolTip" Value="{DynamicResource gui.recovery.form.remove}" />

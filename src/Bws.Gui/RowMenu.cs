@@ -155,11 +155,21 @@ internal static class RowMenu
             new RowMenuEntry("gui.menu.startType", setting =>
                 window.Preview(ActionKind.SetStartType, setting)),
 
-            // THE TWO FORMS, 2026-11-30 - the ones under the bar's "Recovery and account...", the owner's decision
+            // THE TWO FORMS, 2026-11-30 - the ones under the bar's "Edit..." (named so since 2026-12-02), the owner's decision
             // to have both here. The account form stays live over any selection for the reason the two forcing
             // verbs are: more than one entry is refused by the form's own door and said on the status line.
             new RowMenuEntry("gui.action.recovery", null, () => Task.FromResult(window.AskForm(ActionKind.SetRecovery))),
-            new RowMenuEntry("gui.action.account", null, () => Task.FromResult(window.AskForm(ActionKind.SetAccount)))
+            new RowMenuEntry("gui.action.account", null, () => Task.FromResult(window.AskForm(ActionKind.SetAccount))),
+
+            // THE THIRD FORM, 2026-12-02 (backlog 556) - the one under the bar's "Edit..." beside the two above. Through
+            // the bar's own event, so both doors arrive at NotesDoors the same way and the window needs no method
+            // for it. More than one entry is refused there and said on the status line, as for the account form.
+            new RowMenuEntry("gui.action.notes", null, () =>
+            {
+                window.Actions.AskNotes();
+
+                return Task.FromResult(true);
+            })
         ]
     ];
 

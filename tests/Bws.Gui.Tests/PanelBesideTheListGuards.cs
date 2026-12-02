@@ -182,14 +182,18 @@ public sealed class PanelBesideTheListGuards
         Assert.Equal(string.Empty, chosen.Notice);
     }
 
-    /// <summary>The file and its signature are what an administrator opens the panel for - owner's decision, 2026-09-24.</summary>
+    /// <summary>
+    /// The file and its signature are what an administrator opens the panel for - owner's decision, 2026-09-24. And
+    /// before them since 2026-12-02 (backlog 556), the tags and the note: "restart only after 22:00" is read before
+    /// an action, not at the foot of the panel.
+    /// </summary>
     [Fact]
     public void What_it_runs_comes_before_what_kind_of_entry_it_is()
     {
         var headings = Details.Shown(Rows.Entry("Spooler")).Select(section => section.Heading);
 
         Assert.Equal(
-            [Texts.Of(Columns.Basics), Texts.Of(Columns.Binary), Texts.Of(Columns.About), Texts.Of(Columns.Advanced), Texts.Of(Columns.Recovery)],
+            [Texts.Of(Columns.Basics), Texts.Of(Columns.Notes), Texts.Of(Columns.Binary), Texts.Of(Columns.About), Texts.Of(Columns.Advanced), Texts.Of(Columns.Recovery)],
             headings);
     }
 

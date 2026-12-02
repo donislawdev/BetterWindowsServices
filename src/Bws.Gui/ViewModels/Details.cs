@@ -204,9 +204,11 @@ internal static class Details
     /// owner's decision at UX-GUI-012: the file and its signature are what an administrator opens
     /// the panel for, and they stood third, under the fields describing what kind of entry it is.
     /// The groups themselves are still the picker's, only their order is the panel's. <b>What happens when it
-    /// fails last since 2026-11-23</b> (backlog 555), as the recovery tab is last in services.msc.
+    /// fails last since 2026-11-23</b> (backlog 555), as the recovery tab is last in services.msc. <b>The tags and
+    /// the note second since 2026-12-02</b> (backlog 556): "restart only after 22:00" is read before an action, not
+    /// at the foot of the panel.
     /// </summary>
-    private static readonly string[] Order = [Columns.Basics, Columns.Binary, Columns.About, Columns.Advanced, Columns.Recovery];
+    private static readonly string[] Order = [Columns.Basics, Columns.Notes, Columns.Binary, Columns.About, Columns.Advanced, Columns.Recovery];
 
     private static IReadOnlyList<DetailSection> Build(ScmEntry entry, bool identity, ExtraRead reading = ExtraRead.None)
     {
@@ -357,12 +359,14 @@ internal static class Details
     /// The section headings stay, on their own lines, because they are how the picker groups the
     /// same fields - somebody who copies this recognises the shape of it. The word for nothing is
     /// the panel's word, since 2026-09-16 - "Account" followed by a tab and nothing was a line a
-    /// ticket reader had to guess at.
+    /// ticket reader had to guess at. Each value on one line, through the same OneLine as a list cell, so a note of
+    /// two lines is still one field and not a row that starts halfway through it - and made inert the way the export
+    /// makes it (Exporting.Inert), because a value starting with "=" pasted into a spreadsheet is a formula there.
     /// </summary>
     internal static string AsText(ScmEntry entry) => string.Join(
         Environment.NewLine,
         Of(entry).SelectMany(section => section.Lines
-            .Select(line => line.Label + "\t" + line.Shown)
+            .Select(line => line.Label + "\t" + Exporting.Inert(Columns.OneLine(line.Shown)))
             .Prepend(section.Heading)));
 
     /// <summary>

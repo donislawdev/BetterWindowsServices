@@ -104,7 +104,12 @@ internal static partial class Columns
         ["recoveryReset"] = Recovery,
         ["recoveryOnNonCrashFailures"] = Recovery,
         ["recoveryCommand"] = Recovery,
-        ["recoveryRebootMessage"] = Recovery
+        ["recoveryRebootMessage"] = Recovery,
+
+        // A heading of its own since 2026-12-02 (backlog 556): what the administrators of this machine wrote
+        // about the entry, which is a person's words rather than anything the machine reports.
+        ["tags"] = Notes,
+        ["note"] = Notes
     };
 
     internal const string Basics = "gui.columns.group.basics";
@@ -112,6 +117,7 @@ internal static partial class Columns
     internal const string Binary = "gui.columns.group.binary";
     internal const string Advanced = "gui.columns.group.advanced";
     internal const string Recovery = "gui.columns.group.recovery";
+    internal const string Notes = "gui.columns.group.notes";
 
     /// <summary>The heading a column sits under, or null when nobody gave it one.</summary>
     internal static string? GroupOf(string id) => Groups.GetValueOrDefault(id);

@@ -125,6 +125,10 @@ public partial class MainWindow
         // it needs no rank among them. Whether anything at all stands where the list was is the question
         // ListOnScreen already answers for the rest of the window - asked here rather than spelled out a
         // second time beside it.
+        //
+        // AND SEVEN SINCE 2026-12-02 - the tags and note form (backlog 556), with no rank at all: opening it puts
+        // every other one away and the overview with it (MainViewModel.OpenNotes), and every other one puts it away
+        // as it arrives (OpenHistory, SnapshotDoors.Comparing, the Tools page) - so it never shares the instant.
         var comparing = _model.Snapshotting.Shown is not null;
         var preparing = _model.Snapshotting.Form is not null && !comparing;
         var history = _model.History.InTheMiddle && !_model.Snapshotting.InTheMiddle;
@@ -137,6 +141,7 @@ public partial class MainWindow
         Comparison.Visibility = comparing ? Visibility.Visible : Visibility.Collapsed;
         TakeForm.Visibility = preparing ? Visibility.Visible : Visibility.Collapsed;
         ChangeHistory.Visibility = history ? Visibility.Visible : Visibility.Collapsed;
+        NotesPage.Visibility = _model.Notes.InTheMiddle ? Visibility.Visible : Visibility.Collapsed;
         Entries.Visibility = elsewhere ? Visibility.Collapsed : Visibility.Visible;
 
         // THE EMPTY STATE IS PUT BACK BY CLEARING RATHER THAN BY SETTING, AND THE DIFFERENCE IS A
