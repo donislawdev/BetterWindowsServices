@@ -47,7 +47,8 @@ public sealed class ColumnGuards
         // core, in `--json`, in the snapshot and in the query language, and the window could FOLD
         // by it while having nowhere to show it.
         // Thirty three since 2026-11-23: the five recovery columns of the services.msc tab (backlog 555).
-        Assert.Equal(33, Columns.All.Count);
+        // Thirty five since 2026-12-02: the tags and the note (backlog 556).
+        Assert.Equal(35, Columns.All.Count);
 
         var twice = Columns.All
             .GroupBy(column => column.Id, StringComparer.Ordinal)

@@ -143,7 +143,7 @@
   "gui.action.account.hint": "Otwiera formularz konta, jako które działa zaznaczony wpis, a pod nim to, co zrobi zmiana. Nic się nie zmieni, dopóki nie wykonasz planu.",
   "gui.action.account.onlyOne": "Zmiana konta działa na jednym wpisie naraz. Zaznacz jeden.",
   "gui.action.forms": "Edytuj...",
-  "gui.action.forms.hint": "Ustawia, co Windows robi po awarii zaznaczonych wpisów, zmienia konto, jako które działa jeden z nich, albo zapisuje jego tagi i notatkę. Odzyskiwanie i konto otwierają formularz, a pod nim to, co zrobi zmiana. Nic się nie zmieni, dopóki nie wykonasz planu.",
+  "gui.action.forms.hint": "Ustawia, co Windows robi po awarii zaznaczonych wpisów, zmienia konto, jako które działa jeden z nich, albo zapisuje jego tagi i notatkę. Odzyskiwanie i konto otwierają formularz, a pod nim to, co zrobi zmiana, i nic się w nich nie zmieni, dopóki nie wykonasz planu. Tagi i notatkę zapisujesz bez planu, przyciskiem Zapisz.",
   "gui.action.notes": "Tagi i notatka...",
   "gui.action.notes.hint": "Otwiera formularz tagów i notatki zaznaczonego wpisu. Widzi je każdy administrator tego komputera, a zapis nie zmienia żadnej usługi.",
   "gui.notes.onlyOne": "Tagi i notatka działają na jednym wpisie naraz. Zaznacz jeden.",
@@ -983,6 +983,7 @@
   "gui.cell.yes": "Tak",
   "gui.cell.no": "Nie",
   "gui.cell.list.separator": ",",
+  "gui.cell.lineBreak": " / ",
 
   "gui.cell.entryType.kernelDriver": "Sterownik jądra",
   "gui.cell.entryType.fileSystemDriver": "Sterownik systemu plików",

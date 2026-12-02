@@ -60,7 +60,8 @@ public sealed class NotesWindowGuards
         Assert.Equal(Visibility.Visible, WpfHost.On(() => window.NotesPage.Visibility));
         Assert.Equal(Visibility.Collapsed, WpfHost.On(() => window.Entries.Visibility));
 
-        Assert.True(WpfHost.On(model.PutAwayAView));
+        // Through the key's own handler rather than the step it calls, so a handler that stopped asking for it reddens here.
+        Assert.True(WpfHost.On(() => window.Act(Shortcut.Back, out _)));
         WpfHost.Settled();
 
         Assert.Null(WpfHost.On(() => model.Notes.Form));

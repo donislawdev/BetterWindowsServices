@@ -138,7 +138,12 @@ internal static class CountedWords
         "removes",
         // One more on 2026-12-01, from the tag and note verbs: "Write the note for {0} in quotes". The
         // placeholder is a service name, and "quotes" is the marks around the text, never a count.
-        "quotes"
+        "quotes",
+        // Two more on 2026-12-02, from the tags and note form: "at most {0} tags" and "at most {0} characters
+        // long", "{0} of {1} characters". Plural nouns, listed here rather than above because no count before them
+        // can be one - each is a ceiling the core holds (ServiceNotes.MostTags, LongestTag, LongestNote) - and the
+        // list above would ask each sentence for a singular half no machine can reach.
+        "characters", "tags"
     ];
 
     /// <summary>

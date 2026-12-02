@@ -214,13 +214,20 @@ public sealed class DetailsGuards
         Assert.DoesNotContain(Details.Of(refused), section => section.Heading == Texts.Of("gui.details.section.triggers"));
     }
 
-    /// <summary>A copy carries the section, the owner's decision "yes" of 2026-10-27 - a copy is what the panel says.</summary>
+    /// <summary>
+    /// A copy carries the section, the owner's decision "yes" of 2026-10-27 - a copy is what the panel says. Each
+    /// value on one line since 2026-12-02, so the trigger's second line follows the separator rather than starting a
+    /// row of its own in a spreadsheet.
+    /// </summary>
     [Fact]
     public void A_copy_carries_the_triggers_section()
     {
         var copied = Details.AsText(Triggered());
 
-        Assert.Contains(Texts.Of("gui.details.section.triggers") + Environment.NewLine + "Firewall port/Start\tPort opened\n500, UDP", copied, StringComparison.Ordinal);
+        Assert.Contains(
+            Texts.Of("gui.details.section.triggers") + Environment.NewLine + "Firewall port/Start\tPort opened" + Texts.Of("gui.cell.lineBreak") + "500, UDP",
+            copied,
+            StringComparison.Ordinal);
     }
 
     /// <summary>A firewall port with its four values cut to two, a group policy with none, and a stop trigger with a level.</summary>

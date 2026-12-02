@@ -67,8 +67,12 @@ public sealed class NotesForm : Checked
     /// </summary>
     public bool Editable => Elevated && _opened is not null;
 
-    /// <summary>The same, the way a box's IsReadOnly reads it.</summary>
-    public bool Locked => !Editable;
+    /// <summary>
+    /// The same, the way a box's IsReadOnly reads it - and while a save runs as well. The save writes what the
+    /// boxes said when Save was pressed and a written save closes the form, so anything typed during the wait
+    /// would go without a word.
+    /// </summary>
+    public bool Locked => !Editable || _busy;
 
     /// <summary>Why the file could not be read when the list was read - nothing is saved over it then - or nothing.</summary>
     public string Unreadable { get; }
@@ -168,12 +172,13 @@ public sealed class NotesForm : Checked
     internal static bool Same(ServiceNotes first, ServiceNotes second) =>
         first.Tags.SequenceEqual(second.Tags, StringComparer.Ordinal) && string.Equals(first.Note, second.Note, StringComparison.Ordinal);
 
-    /// <summary>Told when the save starts and ends - the button goes off for the time it takes.</summary>
+    /// <summary>Told when the save starts and ends - the button goes off and the boxes stop taking typing for the time it takes.</summary>
     internal void Saving(bool busy)
     {
         if (_busy != busy)
         {
             _busy = busy;
+            Raise(nameof(Locked));
             Raise(nameof(CanSave));
             Raise(nameof(Withheld));
         }

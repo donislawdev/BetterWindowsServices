@@ -102,7 +102,8 @@ is not part of this repository.
   line under each box says what will be saved and what is wrong before you press *Save*, and if
   somebody else changes the same service while the form is open, nothing is written over their change.
   The *Tags* and *Note* columns can be turned on under *Columns*, and the details panel shows both
-  right under *Basics*.
+  right under *Basics*. A note of several lines reads on one line in the list and in full in the panel,
+  and a copied entry keeps every value on one line, so a spreadsheet does not split it into rows.
 
 ### Changed
 

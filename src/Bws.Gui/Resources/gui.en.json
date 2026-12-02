@@ -143,7 +143,7 @@
   "gui.action.account.hint": "Open a form for the account the entry you picked runs as, with what changing it would do under it. Nothing is changed until you carry it out.",
   "gui.action.account.onlyOne": "Change account takes one entry at a time. Pick one.",
   "gui.action.forms": "Edit...",
-  "gui.action.forms.hint": "Set what Windows does when the entries you picked fail, change the account one of them runs as, or write its tags and note. Recovery and account open a form with what they would do under it, and nothing is changed until you carry it out.",
+  "gui.action.forms.hint": "Set what Windows does when the entries you picked fail, change the account one of them runs as, or write its tags and note. Recovery and account open a form with what they would do under it, and nothing is changed until you carry it out. Tags and a note are saved without a plan, with Save.",
   "gui.action.notes": "Tags and note...",
   "gui.action.notes.hint": "Open a form for the tags and the note of the entry you picked. Every administrator of this computer sees them, and saving them changes no service.",
   "gui.notes.onlyOne": "Tags and note take one entry at a time. Pick one.",
@@ -983,6 +983,7 @@
   "gui.cell.yes": "Yes",
   "gui.cell.no": "No",
   "gui.cell.list.separator": ", ",
+  "gui.cell.lineBreak": " / ",
 
   "gui.cell.entryType.kernelDriver": "Kernel driver",
   "gui.cell.entryType.fileSystemDriver": "File system driver",

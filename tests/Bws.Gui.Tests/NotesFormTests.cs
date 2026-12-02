@@ -1,3 +1,4 @@
+using System.Globalization;
 using Bws.Core;
 using Bws.Core.Notes;
 using Bws.Gui.ViewModels;
@@ -223,6 +224,66 @@ public sealed class NotesFormTests
         Assert.Equal("prod", editing.Form!.TagsText);
         Assert.True(editing.Form.CanSave);
         Assert.Equal(Texts.Of("gui.status.couldNotDo", Texts.Of("gui.notes.fault.busy")), says.Problem);
+    }
+
+    /// <summary>
+    /// While a save waits for the file the boxes take no typing, and the view hears so: a written save closes the form,
+    /// so what was typed in the wait would go without a word. The canary half: the same form takes typing before the
+    /// press and again after a refused write, with what was typed still in it.
+    /// </summary>
+    [Fact]
+    public async Task The_boxes_take_no_typing_while_a_save_waits()
+    {
+        using var entered = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var editing = new NotesEditing(
+            (_, _) =>
+            {
+                entered.Set();
+                release.Wait(TimeSpan.FromSeconds(30));
+
+                return new NotesWriting(null, null, NotesFault.Busy, string.Empty);
+            },
+            () => new Says(),
+            () => Task.CompletedTask);
+
+        editing.Open(EntryRow.Of(Rows.Entry("Spooler", "Print Spooler")), elevated: true);
+        var form = editing.Form!;
+        form.TagsText = "prod";
+        var raised = new List<string?>();
+        form.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+
+        Assert.False(form.Locked);
+
+        var saving = editing.SaveAsync();
+        Assert.True(entered.Wait(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken));
+
+        Assert.True(form.Locked);
+        Assert.Contains(nameof(NotesForm.Locked), raised);
+
+        release.Set();
+        await saving;
+
+        Assert.False(form.Locked);
+        Assert.Equal("prod", form.TagsText);
+    }
+
+    /// <summary>
+    /// A note of two lines is one line in the list and in a copy, and two in the panel. The canary half is the panel:
+    /// read from the same entry it does hold the break, so one line in the list is the list's doing and not the entry's.
+    /// ProseCellGuards holds that the list's columns draw through the converter at all.
+    /// </summary>
+    [Fact]
+    public void A_note_of_two_lines_is_one_line_in_the_list_and_in_a_copy_and_two_in_the_panel()
+    {
+        var entry = Rows.Entry("Spooler") with { Note = Reading<string>.Present("Restart after 22:00\r\n\r\nAsk the database team") };
+        var oneLine = "Restart after 22:00" + Texts.Of("gui.cell.lineBreak") + "Ask the database team";
+
+        Assert.Equal(oneLine, OneLineCell.Shared.Convert(EntryRow.Of(entry)["note"], typeof(string), string.Empty, CultureInfo.InvariantCulture));
+        Assert.Contains(Texts.Of("gui.column.note") + "\t" + oneLine, Details.AsText(entry).Split(Environment.NewLine));
+        Assert.Contains(
+            Details.Of(entry).SelectMany(section => section.Lines),
+            line => line.Shown == "Restart after 22:00\n\nAsk the database team");
     }
 
     /// <summary>Every fault has words of its own - a key missing from the language file would read as the key.</summary>

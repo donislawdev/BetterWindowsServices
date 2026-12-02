@@ -1,3 +1,4 @@
+using System.Buffers;
 using Bws.Core;
 
 namespace Bws.Gui.ViewModels;
@@ -37,7 +38,8 @@ internal static partial class Columns
             LabelKey = "gui.column.note",
             WidthKey = "ColumnNote",
 
-            // PROSE, like the description: one line in the list, the whole of it under its label in the panel.
+            // PROSE, like the description: one line in the list (the list draws every written cell through OneLine),
+            // the whole of it, line breaks and all, under its label in the panel.
             Face = ColumnFace.Prose,
             ShownAtFirst = false,
             Reads = entry => CellFaces.Say(entry.Note, NoteWords)
@@ -56,4 +58,23 @@ internal static partial class Columns
     internal static string NoteWords(string note) =>
         string.Join('\n', note.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n')
             .Select(line => Printable.Of(line.Replace('\t', ' ').TrimEnd('\r'))));
+
+    /// <summary>
+    /// A cell's words on one line: every line break written as the separator this language puts between lines, and
+    /// blank lines dropped. A text block breaks a line at each of these characters whatever its wrapping says, so a
+    /// note of two lines made its row twice as tall as its neighbours, and a copied field of two lines started a new
+    /// row of a spreadsheet halfway through its value. The panel keeps the breaks - it is where the whole note is read.
+    /// </summary>
+    internal static string OneLine(string text) =>
+        text.AsSpan().IndexOfAny(LineBreaks) < 0
+            ? text
+            : string.Join(
+                Texts.Of("gui.cell.lineBreak"),
+                text.Split(LineEnds, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+
+    /// <summary>What a text block breaks a line at: line feed, carriage return, and the line and paragraph separators.</summary>
+    private static readonly SearchValues<char> LineBreaks = SearchValues.Create(['\n', '\r', (char)0x2028, (char)0x2029]);
+
+    /// <summary>The same as split points, the pair first so a Windows line end is one break and not two.</summary>
+    private static readonly string[] LineEnds = ["\r\n", "\n", "\r", ((char)0x2028).ToString(), ((char)0x2029).ToString()];
 }
