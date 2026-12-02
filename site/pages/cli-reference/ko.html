@@ -1,7 +1,7 @@
 <meta name="title" content="명령줄 참조 - bws의 모든 옵션과 종료 코드">
 <meta name="description" content="bws의 모든 명령, 옵션, 종료 코드. list와 show부터 recovery와 account까지, 각 옵션이 동작하는 곳과 각 코드의 뜻.">
 <meta name="nav" content="CLI 참조">
-<meta name="translated-from" content="f801ec07e131">
+<meta name="translated-from" content="1794f29eb8c5">
 
 <!--
   이 페이지의 표는 손으로 쓴 것이 아니라 생성됩니다. 옵션은 파서 자체의 표인
@@ -22,7 +22,7 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>명령</h2>
-    <p>명령은 열여섯 개입니다. <code>snapshot</code>은 명사라서 뒤에 단어가 옵니다. <code>tool</code>도 명사이며, 혼자 쓰면 도구 목록을 보여 줍니다.</p>
+    <p>명령은 열여덟 개입니다. <code>snapshot</code>은 명사라서 뒤에 단어가 옵니다. <code>tool</code>도 명사이며, 혼자 쓰면 도구 목록을 보여 줍니다.</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
 <span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
@@ -37,6 +37,9 @@
 <span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]
 <span class="k">bws history</span> [NAME] [--json] [--timing]
+<span class="k">bws tag</span> NAME TAG ... [--remove]
+<span class="k">bws note</span> NAME TEXT
+<span class="k">bws note</span> NAME --remove
 <span class="k">bws tool</span>
 <span class="k">bws tool fix</span>
 <span class="k">bws tool fix</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]

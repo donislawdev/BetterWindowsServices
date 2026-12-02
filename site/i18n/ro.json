@@ -1,5 +1,5 @@
 {
-  "_translated_from": "b52657439dad",
+  "_translated_from": "30cd3843622d",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Salt la conținut",
@@ -51,6 +51,7 @@
   "switch.on-error-stops": "<code>yes</code> face ca acțiunile să răspundă și unui serviciu care se oprește cu o eroare, nu doar unuia care se blochează. <code>no</code> răspunde doar blocărilor.",
   "switch.password-stdin": "La <code>account</code>, citește parola contului din prima linie a intrării standard în loc să o ceară. Parola nu apare niciodată în linia de comandă, unde istoricul shell-ului și lista proceselor o păstrează.",
   "switch.remove-logon-right": "La <code>account</code>, retrage contului indicat dreptul de autentificare ca serviciu, după ce niciun serviciu nu mai este setat să ruleze sub el. Linia care anulează o schimbare de cont îl include atunci când acea schimbare a acordat dreptul.",
+  "switch.remove": "La <code>tag</code>, scoate etichetele numite după el în loc să le adauge. La <code>note</code>, scoate toată nota.",
   "switch.full": "La <code>show</code>, tipărește și câmpurile care sunt cu adevărat goale. Un câmp pe care nimeni nu l-a putut citi este tipărit oricum.",
   "switch.components": "La <code>license</code>, transformă mențiunea în fiecare componentă din acest executabil cu versiunea, licența și proveniența ei. Același set pe care îl poartă lista de materiale publicată lângă descărcare, pentru că ambele sunt generate dintr-un singur registru.",
   "switch.json": "Același document, citibil de mașină, la ieșirea standard.",
@@ -84,6 +85,8 @@
   "field.sddl": "descriptorul de securitate, ca text",
   "field.memory": "ce folosește procesul ei",
   "field.mismatch": "configurație și stare care nu concordă",
+  "field.tag": "o etichetă dată de un administrator al acestui computer",
+  "field.note": "nota scrisă despre el de un administrator al acestui computer",
 
   "field.open.name": "text",
   "field.open.display": "text",
@@ -97,6 +100,8 @@
   "field.open.requiredby": "un nume de serviciu",
   "field.open.sddl": "text",
   "field.open.memory": "o dimensiune cu unitate: <code>500MB</code>, <code>&gt;1GB</code>, <code>100MB-1GB</code>",
+  "field.open.tag": "text, de ex. <code>prod</code>",
+  "field.open.note": "text",
 
   "reserved.any": "există o valoare, oricare ar fi",
   "reserved.none": "chiar nu există nicio valoare - intrarea nu are una",

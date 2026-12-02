@@ -1,7 +1,7 @@
 <meta name="title" content="Reference příkazového řádku - každý přepínač a návratový kód bws">
 <meta name="description" content="Každý příkaz, přepínač a návratový kód bws, od list a show po recovery a account, s tím, kde který přepínač funguje a co který kód znamená.">
 <meta name="nav" content="Reference CLI">
-<meta name="translated-from" content="f801ec07e131">
+<meta name="translated-from" content="1794f29eb8c5">
 
 <!--
   Tabulky na této stránce se SESTAVUJÍ, nepíší. Přepínače pocházejí z vlastní tabulky parseru
@@ -21,7 +21,7 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>Příkazy</h2>
-    <p>Šestnáct příkazů. <code>snapshot</code> je podstatné jméno a za sebou bere slovo. <code>tool</code> je také podstatné jméno a samotné vypíše nástroje.</p>
+    <p>Osmnáct příkazů. <code>snapshot</code> je podstatné jméno a za sebou bere slovo. <code>tool</code> je také podstatné jméno a samotné vypíše nástroje.</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
 <span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
@@ -36,6 +36,9 @@
 <span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]
 <span class="k">bws history</span> [NAME] [--json] [--timing]
+<span class="k">bws tag</span> NAME TAG ... [--remove]
+<span class="k">bws note</span> NAME TEXT
+<span class="k">bws note</span> NAME --remove
 <span class="k">bws tool</span>
 <span class="k">bws tool fix</span>
 <span class="k">bws tool fix</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]

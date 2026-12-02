@@ -50,6 +50,7 @@
   "switch.on-error-stops": "<code>yes</code> makes the actions answer a service that stops with an error too, not only one that crashes. <code>no</code> answers crashes only.",
   "switch.password-stdin": "On <code>account</code>, read the password of the account from the first line of standard input instead of asking for it. The password is never on the command line, where shell histories and process lists keep it.",
   "switch.remove-logon-right": "On <code>account</code>, take the right to log on as a service away from the account named, once no service is set to run as it. The line that puts an account change back carries it when that change gave the right.",
+  "switch.remove": "On <code>tag</code>, take off the tags named after it instead of adding them. On <code>note</code>, take the whole note off.",
   "switch.full": "On <code>show</code>, print the fields that are genuinely empty as well. A field nobody could read is printed either way.",
   "switch.components": "On <code>license</code>, turn the notice into every component inside this executable with its version, its licence and where it came from. The same set the bill of materials published beside the download carries, because both are rendered from one register.",
   "switch.json": "The same document, machine readable, on standard output.",
@@ -83,6 +84,8 @@
   "field.sddl": "the security descriptor, as text",
   "field.memory": "what its process is using",
   "field.mismatch": "configuration and state that disagree",
+  "field.tag": "a tag an administrator of this computer gave it",
+  "field.note": "the note an administrator of this computer wrote about it",
 
   "field.open.name": "text",
   "field.open.display": "text",
@@ -96,6 +99,8 @@
   "field.open.requiredby": "a service name",
   "field.open.sddl": "text",
   "field.open.memory": "a size with a unit: <code>500MB</code>, <code>&gt;1GB</code>, <code>100MB-1GB</code>",
+  "field.open.tag": "text, e.g. <code>prod</code>",
+  "field.open.note": "text",
 
   "reserved.any": "there is a value, whatever it is",
   "reserved.none": "there is genuinely no value - the entry has none",

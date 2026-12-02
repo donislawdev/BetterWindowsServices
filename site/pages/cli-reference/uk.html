@@ -1,7 +1,7 @@
 <meta name="title" content="Довідник командного рядка - усі параметри й коди завершення bws">
 <meta name="description" content="Усі команди, параметри й коди завершення bws, від list і show до recovery і account - де працює кожен прапорець і що означає кожен код.">
 <meta name="nav" content="Довідник CLI">
-<meta name="translated-from" content="f801ec07e131">
+<meta name="translated-from" content="1794f29eb8c5">
 
 <!--
   Таблиці на цій сторінці БУДУЮТЬСЯ, а не пишуться. Параметри беруться з власної таблиці
@@ -21,7 +21,7 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>Команди</h2>
-    <p>Шістнадцять команд. <code>snapshot</code> - іменник і приймає після себе слово. <code>tool</code> теж іменник, і сам по собі виводить список інструментів.</p>
+    <p>Вісімнадцять команд. <code>snapshot</code> - іменник і приймає після себе слово. <code>tool</code> теж іменник, і сам по собі виводить список інструментів.</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
 <span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
@@ -36,6 +36,9 @@
 <span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]
 <span class="k">bws history</span> [NAME] [--json] [--timing]
+<span class="k">bws tag</span> NAME TAG ... [--remove]
+<span class="k">bws note</span> NAME TEXT
+<span class="k">bws note</span> NAME --remove
 <span class="k">bws tool</span>
 <span class="k">bws tool fix</span>
 <span class="k">bws tool fix</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]

@@ -1,5 +1,5 @@
 {
-  "_translated_from": "b52657439dad",
+  "_translated_from": "30cd3843622d",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Přeskočit na obsah",
@@ -51,6 +51,7 @@
   "switch.on-error-stops": "<code>yes</code> zajistí, že akce reagují i na službu, která se zastaví s chybou, nejen na službu, která spadne. <code>no</code> reaguje jen na pády.",
   "switch.password-stdin": "U <code>account</code> načte heslo účtu z prvního řádku standardního vstupu, místo aby se na něj ptal. Heslo nikdy není na příkazovém řádku, kde ho uchovává historie shellu a seznam procesů.",
   "switch.remove-logon-right": "U <code>account</code> odebere uvedenému účtu právo přihlásit se jako služba, jakmile žádná služba není nastavena, aby pod ním běžela. Řádek, který vrací změnu účtu, ho obsahuje, když tato změna právo udělila.",
+  "switch.remove": "U <code>tag</code> odebere štítky uvedené za ním místo jejich přidání. U <code>note</code> odebere celou poznámku.",
   "switch.full": "U <code>show</code> vypíše i pole, která jsou opravdu prázdná. Pole, které nikdo nemohl přečíst, se vypíše vždy.",
   "switch.components": "U <code>license</code> změní upozornění na každou součást uvnitř tohoto spustitelného souboru s její verzí, licencí a původem. Stejná sada, jakou nese soupis součástí zveřejněný vedle stažení, protože oba vznikají z jednoho registru.",
   "switch.json": "Stejný dokument, strojově čitelný, na standardním výstupu.",
@@ -84,6 +85,8 @@
   "field.sddl": "popisovač zabezpečení jako text",
   "field.memory": "co používá její proces",
   "field.mismatch": "konfigurace a stav, které si odporují",
+  "field.tag": "štítek, který mu dal správce tohoto počítače",
+  "field.note": "poznámka, kterou o něm napsal správce tohoto počítače",
 
   "field.open.name": "text",
   "field.open.display": "text",
@@ -97,6 +100,8 @@
   "field.open.requiredby": "název služby",
   "field.open.sddl": "text",
   "field.open.memory": "velikost s jednotkou: <code>500MB</code>, <code>&gt;1GB</code>, <code>100MB-1GB</code>",
+  "field.open.tag": "text, např. <code>prod</code>",
+  "field.open.note": "text",
 
   "reserved.any": "hodnota existuje, ať je jakákoli",
   "reserved.none": "opravdu žádná hodnota není - položka žádnou nemá",

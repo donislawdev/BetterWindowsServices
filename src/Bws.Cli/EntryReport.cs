@@ -57,6 +57,11 @@ internal static class EntryReport
                 "cli.show.displayName",
                 entry => Given(ServiceDisplayName.Of(entry.DisplayName, entry.ServiceName))),
             new Field("cli.show.description", entry => Say(entry.Description, value => value)),
+
+            // What the administrators of this machine wrote about the entry (backlog 556 a), right under
+            // what its author wrote - "do not touch" is worth seeing before the status.
+            new Field("cli.show.tags", entry => Say(entry.Tags, List)),
+            new Field("cli.show.note", entry => Say(entry.Note, value => value)),
             new Field("cli.show.status", entry => Given(StatusWords.Of(entry.Status))),
             new Field("cli.show.startType", entry => Say(entry.StartType, value => value.ToString())),
             new Field("cli.show.delayedAuto", entry => Say(entry.DelayedAuto, YesOrNo)),

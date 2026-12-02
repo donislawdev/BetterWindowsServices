@@ -177,6 +177,7 @@ bws start-type Spooler manual --dry-run           what taking it off automatic w
 bws snapshot create before.json                   freeze the machine before a change
 bws snapshot diff before.json --live --exit-code  what has changed since, 5 if the setup has
 bws history Spooler                               who changed its start type, and when
+bws tag Spooler prod "do not touch"               words to find it by, kept on this computer
 bws tool fix printer --dry-run                    what the quick fix for a stuck printer would do
 ```
 
@@ -606,6 +607,9 @@ bws snapshot create [FILE] [--note TEXT] [--follow-network] [--force] [--json] [
 bws snapshot diff EARLIER LATER [--exit-code] [--json] [--timing]
 bws snapshot diff EARLIER --live [--exit-code] [--json] [--timing]
 bws history [NAME] [--json] [--timing]
+bws tag NAME TAG ... [--remove]
+bws note NAME TEXT
+bws note NAME --remove
 bws tool
 bws tool fix
 bws tool fix NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
@@ -631,6 +635,7 @@ bws --version
 | `--restart` | on `kill`, bring the entry back once the process is gone, with everything that shared it. On `account`, restart a running entry in the same plan so it runs as the new account now - `--dependents` beside it takes along what depends on it |
 | `--password-stdin` | on `account`, read the password of the account from the first line of standard input instead of asking for it. The password is never on the command line, where shell histories and process lists keep it |
 | `--remove-logon-right ACCOUNT` | on `account`, take the right to log on as a service away from ACCOUNT once no service is set to run as it. The line that puts an account change back carries it when that change gave the right |
+| `--remove` | on `tag`, take off the tags named after it instead of adding them. On `note`, take the whole note off |
 | `--stop` | on `start-type`, and only beside `disabled`, stop the entry in the same plan once the setting is written. A startup type changes the next boot and nothing now, so without it a running entry set to disabled keeps running |
 | `--reset PERIOD` | on `recovery`, after how long without a failure Windows counts from the first failure again: a whole number with s, m, h or d, 0, or `never`, which waits for the computer to restart. Without it the entry keeps the period it has |
 | `--program TEXT` | on `recovery`, the program a `program:DELAY` action runs, word for word. `%1%` in it stands for the number of the failure, and it runs on the account the service runs as. `""` removes it |

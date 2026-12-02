@@ -1,5 +1,5 @@
 {
-  "_translated_from": "b52657439dad",
+  "_translated_from": "30cd3843622d",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "सामग्री पर जाएँ",
@@ -51,6 +51,7 @@
   "switch.on-error-stops": "<code>yes</code> से क्रियाएँ उस सेवा पर भी प्रतिक्रिया देती हैं जो त्रुटि के साथ रुकती है, न कि केवल क्रैश होने वाली सेवा पर। <code>no</code> केवल क्रैश पर प्रतिक्रिया देता है।",
   "switch.password-stdin": "<code>account</code> पर, खाते का पासवर्ड पूछने के बजाय मानक इनपुट की पहली पंक्ति से पढ़ता है। पासवर्ड कभी कमांड लाइन पर नहीं होता, जहाँ शेल का इतिहास और प्रक्रियाओं की सूची उसे रख लेते हैं।",
   "switch.remove-logon-right": "<code>account</code> पर, बताए गए खाते से सेवा के रूप में लॉग ऑन करने का अधिकार वापस लेता है, जब कोई भी सेवा उस खाते से चलने के लिए सेट न हो। खाता बदलाव को पलटने वाली पंक्ति में यह तब होता है जब उस बदलाव ने अधिकार दिया था।",
+  "switch.remove": "<code>tag</code> के साथ, बाद में लिखे टैग जोड़ने के बजाय हटाता है। <code>note</code> के साथ, पूरा नोट हटाता है।",
   "switch.full": "<code>show</code> पर, वे फ़ील्ड भी छापें जो सचमुच खाली हैं। जिस फ़ील्ड को कोई पढ़ नहीं सका वह दोनों हाल में छापा जाता है।",
   "switch.components": "<code>license</code> पर, नोटिस को इस निष्पादन योग्य फ़ाइल के अंदर के हर घटक में बदल दें, उसके संस्करण, उसके लाइसेंस और उसके स्रोत के साथ। वही सेट जो डाउनलोड के बगल में प्रकाशित सामग्री-सूची में है, क्योंकि दोनों एक ही रजिस्टर से बनते हैं।",
   "switch.json": "वही दस्तावेज़, मशीन-पठनीय, स्टैंडर्ड आउटपुट पर।",
@@ -84,6 +85,8 @@
   "field.sddl": "security descriptor, पाठ के रूप में",
   "field.memory": "इसकी प्रक्रिया क्या इस्तेमाल कर रही है",
   "field.mismatch": "कॉन्फ़िगरेशन और स्थिति जो आपस में मेल नहीं खातीं",
+  "field.tag": "इस कंप्यूटर के किसी व्यवस्थापक का दिया टैग",
+  "field.note": "इस कंप्यूटर के किसी व्यवस्थापक का इसके बारे में लिखा नोट",
 
   "field.open.name": "पाठ",
   "field.open.display": "पाठ",
@@ -97,6 +100,8 @@
   "field.open.requiredby": "एक सेवा का नाम",
   "field.open.sddl": "पाठ",
   "field.open.memory": "इकाई के साथ एक आकार: <code>500MB</code>, <code>&gt;1GB</code>, <code>100MB-1GB</code>",
+  "field.open.tag": "पाठ, जैसे <code>prod</code>",
+  "field.open.note": "पाठ",
 
   "reserved.any": "कोई मान है, चाहे जो भी हो",
   "reserved.none": "सचमुच कोई मान नहीं है: प्रविष्टि के पास कोई नहीं है",

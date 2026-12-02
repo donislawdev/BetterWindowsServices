@@ -1,3 +1,5 @@
+using Bws.Core.Planning;
+
 namespace Bws.Cli;
 
 /// <summary>
@@ -32,6 +34,29 @@ internal static partial class Refusals
         }
 
         Console.Error.WriteLine(Texts.Of(key));
+
+        return ExitCode.Usage;
+    }
+
+    /// <summary>
+    /// What is wrong with a tag or note ask, or nothing - since 2026-12-01, backlog 556 part (a): no name, no tags,
+    /// a note in more than one piece, text beside <c>--remove</c>, or a tag or note the file would not keep.
+    /// Beside the check's answer because both are the asks that arrived that day.
+    /// </summary>
+    private static int? AboutTheNotes(CommandLine options)
+    {
+        var key = options.ServiceName.Length == 0
+            ? "cli.notes.nameMissing." + OptionSurface.Spelling(options.Kind)
+            : options.Notes.Mistake(options.Kind);
+
+        if (key is null)
+        {
+            return null;
+        }
+
+        // The name as it has to be typed, because every one of these sentences ends on a command to copy,
+        // and a name with a space in it would come apart there (the way cli.missingAccount does it).
+        Console.Error.WriteLine(Texts.Of(key, EquivalentCommand.Typed(options.ServiceName)));
 
         return ExitCode.Usage;
     }

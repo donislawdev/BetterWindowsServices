@@ -60,7 +60,21 @@ public static class AtomicFile
     /// Puts the text at the path, atomically, replacing whatever file stands there.
     /// </summary>
     /// <exception cref="DirectoryNotFoundException">The directory does not exist.</exception>
-    public static void Write(string path, string content) => Land(path, content, replace: true);
+    public static void Write(string path, string content) => Land(path, content, replace: true, beforeMove: null);
+
+    /// <summary>
+    /// <see cref="Write(string, string)"/> with one step on the temporary file before it is moved over
+    /// the target - for a file whose permissions have to be right from the moment it exists under its
+    /// name. The move keeps the temporary file's own list, so whatever the step gives it is what the
+    /// file has. Measured 2026-12-01 (<c>tools/vm-service/notes-read-probe.ps1</c>, W1 and W4): without
+    /// the step an entry the old file carried is gone after the move.
+    /// </summary>
+    public static void Write(string path, string content, Action<string> beforeMove)
+    {
+        ArgumentNullException.ThrowIfNull(beforeMove);
+
+        Land(path, content, replace: true, beforeMove);
+    }
 
     /// <summary>
     /// Puts the text at the path, atomically, only if nothing stands there at the moment it lands - false,
@@ -77,9 +91,9 @@ public static class AtomicFile
     /// hold, at that instant, a file this method created microseconds earlier under a random name.
     /// </summary>
     /// <exception cref="DirectoryNotFoundException">The directory does not exist.</exception>
-    public static bool WriteNew(string path, string content) => Land(path, content, replace: false);
+    public static bool WriteNew(string path, string content) => Land(path, content, replace: false, beforeMove: null);
 
-    private static bool Land(string path, string content, bool replace)
+    private static bool Land(string path, string content, bool replace, Action<string>? beforeMove)
     {
         var full = Path.GetFullPath(path);
         var directory = Path.GetDirectoryName(full);
@@ -111,6 +125,7 @@ public static class AtomicFile
         try
         {
             File.WriteAllText(beside, content, Encoding);
+            beforeMove?.Invoke(beside);
             File.Move(beside, full, overwrite: replace);
 
             return true;

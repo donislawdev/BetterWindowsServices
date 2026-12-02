@@ -1,7 +1,7 @@
 <meta name="title" content="Referința liniei de comandă - fiecare opțiune și cod de ieșire bws">
 <meta name="description" content="Toate comenzile, opțiunile și codurile de ieșire ale lui bws, de la list și show la recovery și account, și unde acționează fiecare opțiune.">
 <meta name="nav" content="Referință CLI">
-<meta name="translated-from" content="f801ec07e131">
+<meta name="translated-from" content="1794f29eb8c5">
 
 <!--
   Tabelele de pe această pagină sunt CONSTRUITE, nu scrise. Opțiunile vin din tabelul propriu al
@@ -21,7 +21,7 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>Comenzile</h2>
-    <p>Șaisprezece comenzi. <code>snapshot</code> este un substantiv și primește un cuvânt după el. <code>tool</code> este tot un substantiv, iar singur listează instrumentele.</p>
+    <p>Optsprezece comenzi. <code>snapshot</code> este un substantiv și primește un cuvânt după el. <code>tool</code> este tot un substantiv, iar singur listează instrumentele.</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
 <span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
@@ -36,6 +36,9 @@
 <span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]
 <span class="k">bws history</span> [NAME] [--json] [--timing]
+<span class="k">bws tag</span> NAME TAG ... [--remove]
+<span class="k">bws note</span> NAME TEXT
+<span class="k">bws note</span> NAME --remove
 <span class="k">bws tool</span>
 <span class="k">bws tool fix</span>
 <span class="k">bws tool fix</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]

@@ -1,5 +1,5 @@
 {
-  "_translated_from": "b52657439dad",
+  "_translated_from": "30cd3843622d",
   "_note": "Polska wersja chromu strony i zdan przy tabelach, ktore generator buduje z programu. Klucze musza byc dokladnie te same co w en.json - brakujacy klucz wywala budowanie, zamiast po cichu spasc do angielskiego.",
 
   "chrome.skip": "Przejdź do treści",
@@ -51,6 +51,7 @@
   "switch.on-error-stops": "<code>yes</code> sprawia, że akcje odpowiadają także na usługę, która zatrzymuje się z błędem, a nie tylko na taką, która ulega awarii. <code>no</code> odpowiada tylko na awarie.",
   "switch.password-stdin": "Przy <code>account</code> czyta hasło konta z pierwszej linii wejścia standardowego, zamiast o nie pytać. Hasła nigdy nie ma w linii poleceń, gdzie zapamiętuje je historia powłoki i lista procesów.",
   "switch.remove-logon-right": "Przy <code>account</code> odbiera wskazanemu kontu prawo logowania jako usługa, gdy żadna usługa nie jest już na nie ustawiona. Linia, która cofa zmianę konta, ma ten przełącznik, gdy ta zmiana to prawo nadała.",
+  "switch.remove": "Przy <code>tag</code> zdejmuje tagi podane po nim, zamiast je dodawać. Przy <code>note</code> zdejmuje całą notatkę.",
   "switch.full": "Przy <code>show</code> drukuje także pola, które są naprawdę puste. Pole, którego nie dało się odczytać, drukuje się i tak.",
   "switch.components": "Przy <code>license</code> zamienia notę w pełną listę: każdy składnik wewnątrz tego pliku wykonywalnego, z wersją, licencją i adresem źródeł. Ten sam zestaw, który niesie spis składników publikowany obok pobrania, bo oba powstają z jednego rejestru.",
   "switch.json": "Ten sam dokument, czytelny dla maszyny, na wyjściu standardowym.",
@@ -84,6 +85,8 @@
   "field.sddl": "deskryptor bezpieczeństwa, jako tekst",
   "field.memory": "to, ile zajmuje jego proces",
   "field.mismatch": "konfigurację i stan, które się nie zgadzają",
+  "field.tag": "tag nadany przez administratora tego komputera",
+  "field.note": "notatka administratora tego komputera o tym wpisie",
 
   "field.open.name": "tekst",
   "field.open.display": "tekst",
@@ -97,6 +100,8 @@
   "field.open.requiredby": "nazwa usługi",
   "field.open.sddl": "tekst",
   "field.open.memory": "rozmiar z jednostką: <code>500MB</code>, <code>&gt;1GB</code>, <code>100MB-1GB</code>",
+  "field.open.tag": "tekst, np. <code>prod</code>",
+  "field.open.note": "tekst",
 
   "reserved.any": "jest jakaś wartość, obojętnie jaka",
   "reserved.none": "wartości naprawdę nie ma - wpis jej nie ma",

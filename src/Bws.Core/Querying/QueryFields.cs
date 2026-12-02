@@ -430,6 +430,34 @@ public static class QueryFields
             OutcomeOf = QuerySymbols.MismatchOutcome,
             SymbolsOf = QuerySymbols.MismatchSymbols,
             Values = QueryValueNames.Mismatch
+        },
+
+        new QueryField
+        {
+            // WORDS AN ADMINISTRATOR PINNED TO THE ENTRY, backlog 556 (a) - reserved in docs/07 as
+            // "only once they exist". Text and a list, the way privilege is: a tag is a word anybody
+            // makes up, so there is no closed list to check it against, and tag:sql finds sql-stack.
+            // Read from the tags and notes file of this machine (NotesPass), never from the manager,
+            // so a file that could not be trusted makes this field unreadable rather than empty.
+            //
+            // Not part of a bare word's search, and that is decided rather than left out: a saved
+            // query would start matching differently the day somebody tags an entry, without one
+            // word of it changing.
+            Name = "tag",
+            Kind = QueryFieldKind.Text,
+            Aliases = ["tags"],
+            OutcomeOf = entry => entry.Tags.Outcome,
+            TextsOf = entry => entry.Tags.ValueOr(null)
+        },
+
+        new QueryField
+        {
+            // The note beside the tags, searched as text - note:billing finds the entry whose note
+            // mentions it. Kept out of a bare word's search for the reason tag is.
+            Name = "note",
+            Kind = QueryFieldKind.Text,
+            OutcomeOf = entry => entry.Note.Outcome,
+            TextOf = entry => entry.Note.ValueOr(null)
         }
     ];
 

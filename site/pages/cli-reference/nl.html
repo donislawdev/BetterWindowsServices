@@ -1,7 +1,7 @@
 <meta name="title" content="Naslag van de opdrachtregel - elke optie en afsluitcode van bws">
 <meta name="description" content="Elke opdracht, optie en afsluitcode van bws, van list en show tot recovery en account, met waar elke optie werkt en wat elke code betekent.">
 <meta name="nav" content="CLI-naslag">
-<meta name="translated-from" content="f801ec07e131">
+<meta name="translated-from" content="1794f29eb8c5">
 
 <!--
   De tabellen op deze pagina worden GEBOUWD, niet geschreven. De opties komen uit de eigen tabel van
@@ -22,7 +22,7 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>De opdrachten</h2>
-    <p>Zestien opdrachten. <code>snapshot</code> is een zelfstandig naamwoord en neemt een woord erna. <code>tool</code> is ook een zelfstandig naamwoord, en op zichzelf toont het de tools.</p>
+    <p>Achttien opdrachten. <code>snapshot</code> is een zelfstandig naamwoord en neemt een woord erna. <code>tool</code> is ook een zelfstandig naamwoord, en op zichzelf toont het de tools.</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
 <span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
@@ -37,6 +37,9 @@
 <span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]
 <span class="k">bws history</span> [NAME] [--json] [--timing]
+<span class="k">bws tag</span> NAME TAG ... [--remove]
+<span class="k">bws note</span> NAME TEXT
+<span class="k">bws note</span> NAME --remove
 <span class="k">bws tool</span>
 <span class="k">bws tool fix</span>
 <span class="k">bws tool fix</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]

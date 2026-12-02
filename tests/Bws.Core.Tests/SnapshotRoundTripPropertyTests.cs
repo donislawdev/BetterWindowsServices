@@ -139,7 +139,8 @@ public sealed class SnapshotRoundTripPropertyTests
     /// would confess on every entry to a gap in a document that never claimed the field (SnapshotJson,
     /// SnapshotTests.The_measurement_is_not_in_the_file - the first run of this property tripped over it,
     /// which is how the exclusion was found rather than assumed). AcceptsStop says where an entry is this
-    /// second rather than how it is set up (its own comment in ScmEntry).
+    /// second rather than how it is set up (its own comment in ScmEntry). Tags and Note are a person's
+    /// words about the entry, not the system's state, and never go into a snapshot (backlog 556 a).
     /// </summary>
     private static readonly PropertyInfo[] Readings =
     [
@@ -150,7 +151,7 @@ public sealed class SnapshotRoundTripPropertyTests
                 // Read rather than worked out: RunsWhileDisabled and its kind are answers computed from
                 // two readings, and the file holds the readings, not the sums.
                 && property.SetMethod is not null
-                && property.Name is not (nameof(ScmEntry.Memory) or nameof(ScmEntry.AcceptsStop)))
+                && property.Name is not (nameof(ScmEntry.Memory) or nameof(ScmEntry.AcceptsStop) or nameof(ScmEntry.Tags) or nameof(ScmEntry.Note)))
     ];
 
     private static string Expected(ScmEntry entry) =>

@@ -67,7 +67,7 @@ internal sealed partial record CommandLine
         // The recovery verb's items and switches (since 2026-11-24), and the two carrying free text (since
         // 2026-12-01) - collected beside this method rather than in it, which backlog 24 is about.
         var recoveryItems = new List<string>();
-        var (recoverySwitches, accountSwitches, textSwitches) = (new RecoverySwitches(), new AccountSwitches(), new TextSwitches());
+        var (recoverySwitches, accountSwitches, textSwitches, notesSwitches) = (new RecoverySwitches(), new AccountSwitches(), new TextSwitches(), new NotesSwitches());
 
         var help = arguments.Length == 0;
         var version = false;
@@ -262,8 +262,9 @@ internal sealed partial record CommandLine
                     continue;
                 }
 
-                // The account after the name, on the verb that sets one - AccountSwitches says why it is read there.
-                if (accountSwitches.TakeWord(kind, argument)) { continue; }
+                // The account after the name, on the verb that sets one - AccountSwitches says why it is read there - and
+                // the tags or the note after it, on the two verbs that pin words to an entry.
+                if (accountSwitches.TakeWord(kind, argument) || notesSwitches.TakeWord(kind, argument)) { continue; }
 
                 // NOT `rejected`, SINCE 2026-09-01. A word that reaches here is spelled perfectly
                 // and is not an option at all - it is one more name than the verb has room for -
@@ -289,7 +290,7 @@ internal sealed partial record CommandLine
             if (Arguments.Matches(argument, "--components")) { components = true; given.Add("--components"); continue; }
             if (Arguments.Matches(argument, "--live")) { live = true; given.Add("--live"); continue; }
             if (recoverySwitches.Take(arguments, ref index, given, incomplete) || accountSwitches.Take(arguments, ref index, given, incomplete)
-                || textSwitches.Take(arguments, ref index, given, incomplete)) { continue; }
+                || textSwitches.Take(arguments, ref index, given, incomplete) || notesSwitches.Take(argument, given)) { continue; }
 
             // Both spellings, because both are what people's fingers do.
             if (argument.StartsWith("--query=", StringComparison.OrdinalIgnoreCase))
@@ -352,7 +353,7 @@ internal sealed partial record CommandLine
         {
             Kind = kind,
             ServiceName = serviceName,
-            Values = new WriteValues(new StartTypeAsk(startTypeWord, alsoStop), recoverySwitches.Ask(recoveryItems), accountSwitches.Ask()),
+            Values = new WriteValues(new StartTypeAsk(startTypeWord, alsoStop), recoverySwitches.Ask(recoveryItems), accountSwitches.Ask(), notesSwitches.Ask()),
             Json = json,
             Timing = timing,
             DryRun = dryRun,

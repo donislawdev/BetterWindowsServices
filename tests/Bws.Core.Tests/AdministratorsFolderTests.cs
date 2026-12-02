@@ -79,6 +79,60 @@ public sealed class AdministratorsFolderTests : IDisposable
         Assert.Equal(passes, Judged("O:" + SomebodyElse + list));
     }
 
+    [Theory]
+    [InlineData("O:" + SomebodyElse + "D:P(A;OICI;0x1200a9;;;OW)(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)", false)]
+    [InlineData("O:BAD:P(A;OICI;0x1200a9;;;OW)(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;;0x120000;;;BU)", true)]
+    [InlineData("O:SYD:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)", true)]
+    public void The_administrators_folder_itself_must_be_owned_by_one_of_the_three(string sddl, bool passes)
+    {
+        // The first row is the folder a standard user made and locked on the throwaway machine on
+        // 2026-12-01 (tools/vm-service/notes-read-probe.ps1) - and the rule for what lies INSIDE the
+        // folder still passes it, which is the canary: the difference is the level, nothing else.
+        Assert.Equal(passes, AdministratorsFolder.OnlyAdministratorsOwnAndCanChange(new RawSecurityDescriptor(sddl)));
+        Assert.True(Judged(sddl));
+    }
+
+    [Fact]
+    public void A_folder_somebody_else_owns_and_locked_like_ours_is_refused_at_the_top()
+    {
+        var home = Directory.CreateDirectory(Path.Combine(_parent, "BetterWindowsServices")).FullName;
+
+        // Owned by this account, which is not one of the three, and given exactly the list Closed makes.
+        // Without elevation the list would leave this account unable to delete it afterwards, so the
+        // folder is only built elevated - and the pure rule above holds the same case either way.
+        if (!Session.IsElevated())
+        {
+            Assert.False(AdministratorsFolder.OnlyAdministratorsOwnAndCanChange(new RawSecurityDescriptor("O:" + SomebodyElse + "D:P(A;OICI;0x1200a9;;;OW)")));
+            return;
+        }
+
+        var me = WindowsIdentity.GetCurrent().User!.Value;
+        var planted = new DirectorySecurity();
+        planted.SetSecurityDescriptorSddlForm(
+            "O:" + me + "D:P(A;OICI;0x1200a9;;;OW)(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)",
+            AccessControlSections.Owner | AccessControlSections.Access);
+        new DirectoryInfo(home).SetAccessControl(planted);
+
+        Assert.Equal(UnpackingFault.OthersCanChange, AdministratorsFolder.Prepare(home).Fault);
+        Assert.Equal(UnpackingFault.OthersCanChange, AdministratorsFolder.Examine(home, home).Fault);
+
+        // Canary: one level down the same folder would pass, so what refused it is the owner at the top.
+        Assert.Null(AdministratorsFolder.Inspect(home).Fault);
+    }
+
+    [Fact]
+    public void Users_may_read_the_folders_own_list_and_nothing_below_it()
+    {
+        var entry = AdministratorsFolder.Closed()
+            .GetAccessRules(includeExplicit: true, includeInherited: false, typeof(SecurityIdentifier))
+            .OfType<FileSystemAccessRule>()
+            .Single(rule => rule.IdentityReference.Value == "S-1-5-32-545");
+
+        Assert.Equal(FileSystemRights.ReadPermissions | FileSystemRights.Synchronize, entry.FileSystemRights);
+        Assert.Equal(InheritanceFlags.None, entry.InheritanceFlags);
+        Assert.Equal(AccessControlType.Allow, entry.AccessControlType);
+    }
+
     [Fact]
     public void No_list_at_all_means_everybody_may_do_everything()
     {
@@ -144,6 +198,37 @@ public sealed class AdministratorsFolderTests : IDisposable
         Assert.Equal(new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null), made.GetOwner(typeof(SecurityIdentifier)));
         Assert.True(made.AreAccessRulesProtected);
     }
+
+    [Fact]
+    public void A_folder_an_older_version_made_is_given_the_users_entry_when_it_is_prepared()
+    {
+        // The list Closed made before D6: the three and OWNER RIGHTS, owned by Administrators.
+        const string BeforeD6 = "O:BAD:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x1200a9;;;OW)";
+        var home = Directory.CreateDirectory(Path.Combine(_parent, "BetterWindowsServices")).FullName;
+
+        // Only an elevated process can give a folder Administrators as its owner - on CI, which runs elevated.
+        if (!Session.IsElevated())
+        {
+            Assert.True(AdministratorsFolder.OnlyAdministratorsOwnAndCanChange(new RawSecurityDescriptor(BeforeD6)));
+            return;
+        }
+
+        var older = new DirectorySecurity();
+        older.SetSecurityDescriptorSddlForm(BeforeD6, AccessControlSections.Owner | AccessControlSections.Access);
+        new DirectoryInfo(home).SetAccessControl(older);
+        Assert.DoesNotContain(UsersEntries(home), rule => rule.FileSystemRights.HasFlag(FileSystemRights.ReadPermissions));
+
+        Assert.Null(AdministratorsFolder.Prepare(home).Fault);
+
+        Assert.Contains(UsersEntries(home), rule => rule.FileSystemRights.HasFlag(FileSystemRights.ReadPermissions) && rule.InheritanceFlags == InheritanceFlags.None);
+    }
+
+    private static List<FileSystemAccessRule> UsersEntries(string folder) =>
+        new DirectoryInfo(folder).GetAccessControl()
+            .GetAccessRules(includeExplicit: true, includeInherited: false, typeof(SecurityIdentifier))
+            .OfType<FileSystemAccessRule>()
+            .Where(rule => rule.IdentityReference.Value == "S-1-5-32-545")
+            .ToList();
 
     [Fact]
     public void A_folder_somebody_made_first_is_judged_as_it_is_and_not_given_the_list()

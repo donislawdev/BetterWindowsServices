@@ -85,6 +85,9 @@ public sealed class CommandLinePropertyTests
 
         // An expectation, and exactly one of a name and a query - Program.cs reads the expectation as there.
         CommandKind.Check => read.Expect is not null && (read.ServiceName.Length > 0) != (read.Query is not null),
+
+        // A name, and words that make a whole ask - NotesCommand reads the first word as the note.
+        CommandKind.Tag or CommandKind.Note => read.ServiceName.Length > 0 && read.Notes.Mistake(read.Kind) is null,
         _ => !WriteCommands.NeedsAStartType(read.Kind) || WriteCommands.Named(read.Setting.Word) is not null
     };
 
@@ -109,7 +112,7 @@ public sealed class CommandLinePropertyTests
     }
 
     private static readonly string[] Verbs =
-        ["list", "show", "check", "stop", "start", "restart", "pause", "resume", "start-type", "recovery", "account", "kill", "history", "license", "snapshot", "tool"];
+        ["list", "show", "check", "stop", "start", "restart", "pause", "resume", "start-type", "recovery", "account", "kill", "history", "tag", "note", "license", "snapshot", "tool"];
 
     private static readonly Gen<string> Cased = Gen.OneOf(Verbs).SelectMany(verb =>
         Gen.OneOf(verb, verb.ToUpperInvariant(), char.ToUpperInvariant(verb[0]) + verb[1..]));

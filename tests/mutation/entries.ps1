@@ -11631,8 +11631,9 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     @{
         Name = 'ascii json: every renderer serialises through the one door'
         File = 'src\Bws.Cli\ListingJson.cs'
-        From = 'AsciiJson.Serialize(entries.Select(EntryDocument.From).ToList(), Options);'
-        To = 'JsonSerializer.Serialize(entries.Select(EntryDocument.From).ToList(), Options);'
+        # Re-anchored 2026-12-01: the listing serialises each entry with its tags and note beside it (backlog 556 a).
+        From = 'AsciiJson.Serialize(entries.Select(Listed).ToList(), Options);'
+        To = 'JsonSerializer.Serialize(entries.Select(Listed).ToList(), Options);'
         Test = 'OutputChannelGuards.Every_json_document_of_the_command_line_is_serialised_in_one_place'
     },
     @{
@@ -12412,8 +12413,9 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
         # Somebody may make the folder first, and Create then passes without giving it the list.
         Name = 'admins folder: what is there after making it is examined, made by us or not'
         File = 'src\Bws.Core\AdministratorsFolder.cs'
-        From = '        return Inspect(home);'
-        To = '        return FolderCheck.Passed(home);'
+        # Re-anchored 2026-12-02: the check is kept, so a folder that passed can be healed (D7).
+        From = '        var check = Inspect(home, top: true);'
+        To = '        var check = FolderCheck.Passed(home);'
         Test = 'Bws.Core.Tests.AdministratorsFolderTests.A_folder_somebody_made_first_is_judged_as_it_is_and_not_given_the_list'
     },
     @{
@@ -12433,9 +12435,29 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     @{
         Name = 'admins folder: every level from the administrators folder down is examined'
         File = 'src\Bws.Core\AdministratorsFolder.cs'
-        From = '            if (Inspect(level) is { Fault: not null } failed)'
-        To = '            if (Inspect(level) is { Fault: not null } failed && level.Length < 0)'
+        # Re-anchored 2026-12-01: the first level is inspected as the top (D5).
+        From = '            if (Inspect(level, top) is { Fault: not null } failed)'
+        To = '            if (Inspect(level, top) is { Fault: not null } failed && level.Length < 0)'
         Test = 'Bws.Core.Tests.AdministratorsFolderTests.A_level_between_the_administrators_folder_and_the_libraries_that_others_can_change_fails'
+    },
+    @{
+        # 2026-12-01, owner's decision D5, rule 28 (b) - permissions. A standard user made, filled and locked a
+        # folder in ProgramData on the throwaway machine so that it passed the rule for what lies inside.
+        Name = 'admins folder: the folder itself must be owned by one of the three'
+        File = 'src\Bws.Core\AdministratorsFolder.cs'
+        From = '        var ownerHeldBack = ownerMayBeHeldBack && list.OfType<CommonAce>().Any(entry =>'
+        To = '        var ownerHeldBack = list.OfType<CommonAce>().Any(entry =>'
+        Test = 'Bws.Core.Tests.AdministratorsFolderTests.The_administrators_folder_itself_must_be_owned_by_one_of_the_three'
+    },
+    @{
+        # 2026-12-01, backlog 556 a, rule 28 (b) - tags steer what a write command picks, so a file somebody
+        # other than an administrator could have written must not be read as tags.
+        Name = 'notes: a file in a folder others can change is not trusted'
+        File = 'src\Bws.Core\Notes\NotesFile.cs'
+        # Re-anchored 2026-12-02: the folder is judged before the file is opened (D7).
+        From = '        if (AdministratorsFolder.Inspect(home, top: true) is { Fault: not null } folder)'
+        To = '        if (AdministratorsFolder.Inspect(home, top: true) is { Fault: not null } folder && home.Length < 0)'
+        Test = 'Bws.Core.Tests.NotesTests.A_file_in_a_folder_somebody_else_can_change_is_not_trusted'
     },
     @{
         Name = 'admins folder: everything inside the libraries is examined'
@@ -13630,9 +13652,9 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
         # verb dropped from the copy is a kind of command nobody draws, and the guard beside it says so.
         Name = 'search: the words a property draws reach every kind of command'
         File = 'tests\Bws.Cli.Tests\CommandLinePropertyTests.cs'
-        # Re-anchored 2026-10-20: tool joined the end of the list.
-        From = '"history", "license", "snapshot", "tool"]'
-        To = '"history", "snapshot", "tool"]'
+        # Re-anchored 2026-10-20: tool joined the end of the list. Again 2026-12-01: tag and note joined it.
+        From = '"history", "tag", "note", "license", "snapshot", "tool"]'
+        To = '"history", "tag", "note", "snapshot", "tool"]'
         Test = 'CommandLinePropertyTests.The_words_drawn_above_reach_every_kind_of_command'
     }
     @{
@@ -14415,8 +14437,9 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
         # newest, so a property that stopped drawing tool would go red too.
         Name = 'search: the words a property draws include tool'
         File = 'tests\Bws.Cli.Tests\CommandLinePropertyTests.cs'
-        From = '"history", "license", "snapshot", "tool"]'
-        To = '"history", "license", "snapshot"]'
+        # Re-anchored 2026-12-01: tag and note joined the list.
+        From = '"history", "tag", "note", "license", "snapshot", "tool"]'
+        To = '"history", "tag", "note", "license", "snapshot"]'
         Test = 'CommandLinePropertyTests.The_words_drawn_above_reach_every_kind_of_command'
     }
     # ---- Logic report, package L1 (running a plan), 2026-10-27 - docs/ANALIZA-RAPORTU-LOGIKI-20261026.md ----

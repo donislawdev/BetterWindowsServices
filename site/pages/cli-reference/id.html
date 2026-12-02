@@ -1,7 +1,7 @@
 <meta name="title" content="Referensi baris perintah - setiap opsi dan kode keluar bws">
 <meta name="description" content="Setiap perintah, opsi, dan kode keluar bws, dari list dan show sampai recovery dan account, beserta tempat setiap opsi berfungsi dan arti setiap kode.">
 <meta name="nav" content="Referensi CLI">
-<meta name="translated-from" content="f801ec07e131">
+<meta name="translated-from" content="1794f29eb8c5">
 
 <!--
   Tabel di halaman ini DIBANGUN, bukan ditulis. Opsi berasal dari tabel parser itu sendiri di
@@ -22,7 +22,7 @@
 <section class="band band-tight">
   <div class="wrap">
     <h2>Perintah</h2>
-    <p>Enam belas perintah. <code>snapshot</code> adalah kata benda dan diikuti satu kata. <code>tool</code> juga kata benda, dan sendirian ia mencantumkan alat-alat.</p>
+    <p>Delapan belas perintah. <code>snapshot</code> adalah kata benda dan diikuti satu kata. <code>tool</code> juga kata benda, dan sendirian ia mencantumkan alat-alat.</p>
 <pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
 <span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
@@ -37,6 +37,9 @@
 <span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
 <span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]
 <span class="k">bws history</span> [NAME] [--json] [--timing]
+<span class="k">bws tag</span> NAME TAG ... [--remove]
+<span class="k">bws note</span> NAME TEXT
+<span class="k">bws note</span> NAME --remove
 <span class="k">bws tool</span>
 <span class="k">bws tool fix</span>
 <span class="k">bws tool fix</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]

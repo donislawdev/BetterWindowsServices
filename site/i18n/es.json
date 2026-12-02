@@ -1,5 +1,5 @@
 {
-  "_translated_from": "b52657439dad",
+  "_translated_from": "30cd3843622d",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Saltar al contenido",
@@ -51,6 +51,7 @@
   "switch.on-error-stops": "<code>yes</code> hace que las acciones respondan también a un servicio que se detiene con un error, no solo a uno que se bloquea. <code>no</code> responde solo a los bloqueos.",
   "switch.password-stdin": "Con <code>account</code>, lee la contraseña de la cuenta de la primera línea de la entrada estándar en lugar de pedirla. La contraseña nunca está en la línea de comandos, donde el historial del shell y la lista de procesos la guardan.",
   "switch.remove-logon-right": "Con <code>account</code>, retira a la cuenta indicada el derecho a iniciar sesión como servicio cuando ningún servicio esté configurado para ejecutarse con ella. La línea que deshace un cambio de cuenta lo incluye cuando ese cambio concedió el derecho.",
+  "switch.remove": "En <code>tag</code>, quita las etiquetas nombradas después en lugar de añadirlas. En <code>note</code>, quita la nota entera.",
   "switch.full": "En <code>show</code>, imprimir también los campos realmente vacíos. Un campo que nadie pudo leer se imprime en cualquier caso.",
   "switch.components": "En <code>license</code>, convertir el aviso en cada componente de este ejecutable con su versión, su licencia y su procedencia. El mismo conjunto que lleva la lista de materiales publicada junto a la descarga, porque ambos se generan desde un único registro.",
   "switch.json": "El mismo documento, legible por máquina, por la salida estándar.",
@@ -84,6 +85,8 @@
   "field.sddl": "el descriptor de seguridad, como texto",
   "field.memory": "lo que usa su proceso",
   "field.mismatch": "configuración y estado que no concuerdan",
+  "field.tag": "una etiqueta que le dio un administrador de este equipo",
+  "field.note": "la nota que escribió sobre él un administrador de este equipo",
 
   "field.open.name": "texto",
   "field.open.display": "texto",
@@ -97,6 +100,8 @@
   "field.open.requiredby": "un nombre de servicio",
   "field.open.sddl": "texto",
   "field.open.memory": "un tamaño con unidad: <code>500MB</code>, <code>&gt;1GB</code>, <code>100MB-1GB</code>",
+  "field.open.tag": "texto, p. ej. <code>prod</code>",
+  "field.open.note": "texto",
 
   "reserved.any": "hay un valor, sea cual sea",
   "reserved.none": "realmente no hay ningún valor: la entrada no tiene ninguno",

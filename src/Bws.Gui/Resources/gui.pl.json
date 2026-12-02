@@ -306,6 +306,8 @@
   "gui.suggest.field.sddl": "jego deskryptor zabezpieczeń jako tekst",
   "gui.suggest.field.memory": "ile pamięci trzyma jego proces - pyta każdy proces",
   "gui.suggest.field.mismatch": "czy jest niezgodny z własnym typem uruchomienia",
+  "gui.suggest.field.tag": "tag nadany przez administratora tego komputera",
+  "gui.suggest.field.note": "notatka administratora tego komputera o tej usłudze",
   "gui.suggest.word.any": "ma jakąkolwiek wartość",
   "gui.suggest.word.none": "nie ma wartości",
   "gui.suggest.word.unreadable": "nie dało się odczytać albo nigdy nie odczytano",

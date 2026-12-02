@@ -1,5 +1,5 @@
 {
-  "_translated_from": "b52657439dad",
+  "_translated_from": "30cd3843622d",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "ข้ามไปที่เนื้อหา",
@@ -51,6 +51,7 @@
   "switch.on-error-stops": "<code>yes</code> ทำให้การดำเนินการตอบสนองต่อบริการที่หยุดพร้อมข้อผิดพลาดด้วย ไม่ใช่เฉพาะบริการที่ล่ม <code>no</code> ตอบสนองเฉพาะเมื่อล่ม",
   "switch.password-stdin": "สำหรับ <code>account</code> อ่านรหัสผ่านของบัญชีจากบรรทัดแรกของอินพุตมาตรฐานแทนการถาม รหัสผ่านจะไม่อยู่บนบรรทัดคำสั่ง ซึ่งประวัติเชลล์และรายการโปรเซสเก็บไว้",
   "switch.remove-logon-right": "สำหรับ <code>account</code> เพิกถอนสิทธิ์การเข้าสู่ระบบในฐานะบริการจากบัญชีที่ระบุ เมื่อไม่มีบริการใดตั้งให้ทำงานด้วยบัญชีนั้นแล้ว บรรทัดที่ย้อนการเปลี่ยนบัญชีจะมีตัวเลือกนี้เมื่อการเปลี่ยนนั้นได้ให้สิทธิ์ไว้",
+  "switch.remove": "กับ <code>tag</code> จะเอาแท็กที่ระบุตามหลังออกแทนการเพิ่ม กับ <code>note</code> จะเอาบันทึกออกทั้งหมด",
   "switch.full": "บน <code>show</code> คือพิมพ์ฟิลด์ที่ว่างจริงๆ ด้วย ฟิลด์ที่ไม่มีใครอ่านได้จะถูกพิมพ์เสมอ",
   "switch.components": "บน <code>license</code> คือเปลี่ยนประกาศให้เป็นทุกคอมโพเนนต์ในไฟล์ปฏิบัติการนี้พร้อมเวอร์ชัน สัญญาอนุญาต และแหล่งที่มา ชุดเดียวกับที่รายการส่วนประกอบซึ่งเผยแพร่ข้างการดาวน์โหลดมี เพราะทั้งสองสร้างจากทะเบียนเดียวกัน",
   "switch.json": "เอกสารเดียวกัน ในรูปแบบที่เครื่องอ่านได้ ที่ standard output",
@@ -84,6 +85,8 @@
   "field.sddl": "security descriptor ในรูปแบบข้อความ",
   "field.memory": "สิ่งที่กระบวนการของมันใช้อยู่",
   "field.mismatch": "การกำหนดค่าและสถานะที่ขัดแย้งกัน",
+  "field.tag": "แท็กที่ผู้ดูแลระบบของคอมพิวเตอร์เครื่องนี้ใส่ให้",
+  "field.note": "บันทึกที่ผู้ดูแลระบบของคอมพิวเตอร์เครื่องนี้เขียนถึง",
 
   "field.open.name": "ข้อความ",
   "field.open.display": "ข้อความ",
@@ -97,6 +100,8 @@
   "field.open.requiredby": "ชื่อบริการ",
   "field.open.sddl": "ข้อความ",
   "field.open.memory": "ขนาดพร้อมหน่วย: <code>500MB</code>, <code>&gt;1GB</code>, <code>100MB-1GB</code>",
+  "field.open.tag": "ข้อความ เช่น <code>prod</code>",
+  "field.open.note": "ข้อความ",
 
   "reserved.any": "มีค่า ไม่ว่าค่าอะไรก็ตาม",
   "reserved.none": "ไม่มีค่าจริงๆ รายการนั้นไม่มีค่า",

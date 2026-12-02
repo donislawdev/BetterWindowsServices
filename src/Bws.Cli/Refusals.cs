@@ -316,6 +316,7 @@ internal static partial class Refusals
         CommandKind.Check => AboutTheCheck(options),
         CommandKind.SetAccount => AboutTheAccount(options),
         CommandKind.SetRecovery => AboutTheRecovery(options),
+        CommandKind.Tag or CommandKind.Note => AboutTheNotes(options),
         _ when WriteCommands.NeedsAStartType(options.Kind) => AboutTheSetting(options.ServiceName, options.Setting),
         _ => null
     };

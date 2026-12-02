@@ -1,5 +1,5 @@
 {
-  "_translated_from": "b52657439dad",
+  "_translated_from": "30cd3843622d",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Aller au contenu",
@@ -51,6 +51,7 @@
   "switch.on-error-stops": "<code>yes</code> fait réagir les actions aussi à un service qui s'arrête avec une erreur, pas seulement à un service qui plante. <code>no</code> ne réagit qu'aux plantages.",
   "switch.password-stdin": "Avec <code>account</code>, lit le mot de passe du compte sur la première ligne de l'entrée standard au lieu de le demander. Le mot de passe n'apparaît jamais sur la ligne de commande, où l'historique du shell et la liste des processus le conservent.",
   "switch.remove-logon-right": "Avec <code>account</code>, retire au compte indiqué le droit d'ouvrir une session en tant que service, dès qu'aucun service n'est configuré pour s'exécuter sous ce compte. La ligne qui annule un changement de compte porte cette option lorsque ce changement a accordé le droit.",
+  "switch.remove": "Avec <code>tag</code>, retire les étiquettes nommées après au lieu de les ajouter. Avec <code>note</code>, retire toute la note.",
   "switch.full": "Sur <code>show</code>, afficher aussi les champs réellement vides. Un champ que personne n'a pu lire est affiché dans tous les cas.",
   "switch.components": "Sur <code>license</code>, transformer la mention en chaque composant de cet exécutable avec sa version, sa licence et son origine. Le même ensemble que porte la nomenclature publiée à côté du téléchargement, parce que les deux sont produites depuis un seul registre.",
   "switch.json": "Le même document, lisible par une machine, sur la sortie standard.",
@@ -84,6 +85,8 @@
   "field.sddl": "le descripteur de sécurité, sous forme de texte",
   "field.memory": "ce que consomme son processus",
   "field.mismatch": "une configuration et un état qui ne concordent pas",
+  "field.tag": "une étiquette qu'un administrateur de cet ordinateur lui a donnée",
+  "field.note": "la note qu'un administrateur de cet ordinateur a écrite à son sujet",
 
   "field.open.name": "texte",
   "field.open.display": "texte",
@@ -97,6 +100,8 @@
   "field.open.requiredby": "un nom de service",
   "field.open.sddl": "texte",
   "field.open.memory": "une taille avec une unité&nbsp;: <code>500MB</code>, <code>&gt;1GB</code>, <code>100MB-1GB</code>",
+  "field.open.tag": "texte, p. ex. <code>prod</code>",
+  "field.open.note": "texte",
 
   "reserved.any": "il y a une valeur, quelle qu'elle soit",
   "reserved.none": "il n'y a réellement aucune valeur - l'entrée n'en a pas",

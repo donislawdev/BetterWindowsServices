@@ -1,5 +1,5 @@
 {
-  "_translated_from": "b52657439dad",
+  "_translated_from": "30cd3843622d",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "İçeriğe geç",
@@ -51,6 +51,7 @@
   "switch.on-error-stops": "<code>yes</code>, eylemlerin yalnızca çöken bir hizmete değil, hatayla duran bir hizmete de yanıt vermesini sağlar. <code>no</code> yalnızca çökmelere yanıt verir.",
   "switch.password-stdin": "<code>account</code> ile hesabın parolasını sormak yerine standart girdinin ilk satırından okur. Parola, kabuk geçmişinin ve işlem listelerinin sakladığı komut satırında asla yer almaz.",
   "switch.remove-logon-right": "<code>account</code> ile, artık hiçbir hizmet bu hesapla çalışacak şekilde ayarlı olmadığında, belirtilen hesaptan hizmet olarak oturum açma hakkını geri alır. Bir hesap değişikliğini geri alan satır, o değişiklik hakkı verdiyse bu seçeneği içerir.",
+  "switch.remove": "<code>tag</code> ile, ardından yazılan etiketleri eklemek yerine kaldırır. <code>note</code> ile notun tamamını kaldırır.",
   "switch.full": "<code>show</code> üzerinde, gerçekten boş olan alanları da yazdırır. Kimsenin okuyamadığı bir alan her durumda yazdırılır.",
   "switch.components": "<code>license</code> üzerinde, bildirimi bu yürütülebilir dosyanın içindeki her bileşene, sürümüyle, lisansıyla ve nereden geldiğiyle açar. İndirmenin yanında yayımlanan malzeme listesinin taşıdığı aynı küme, çünkü ikisi de tek bir kayıttan üretilir.",
   "switch.json": "Aynı belge, makine tarafından okunabilir, standart çıktıda.",
@@ -84,6 +85,8 @@
   "field.sddl": "güvenlik tanımlayıcısı, metin olarak",
   "field.memory": "işleminin ne kullandığı",
   "field.mismatch": "birbiriyle uyuşmayan yapılandırma ve durum",
+  "field.tag": "bu bilgisayarın bir yöneticisinin verdiği etiket",
+  "field.note": "bu bilgisayarın bir yöneticisinin onun hakkında yazdığı not",
 
   "field.open.name": "metin",
   "field.open.display": "metin",
@@ -97,6 +100,8 @@
   "field.open.requiredby": "bir hizmet adı",
   "field.open.sddl": "metin",
   "field.open.memory": "birimli bir boyut: <code>500MB</code>, <code>&gt;1GB</code>, <code>100MB-1GB</code>",
+  "field.open.tag": "metin, ör. <code>prod</code>",
+  "field.open.note": "metin",
 
   "reserved.any": "bir değer var, ne olursa olsun",
   "reserved.none": "gerçekten hiç değer yok - öğenin değeri yok",
