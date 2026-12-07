@@ -143,9 +143,20 @@ public static class PreferencesDocument
         try
         {
             tree = JsonNode.Parse(content, documentOptions: OneValueAKey);
+            EveryStringDecodes(tree);
         }
         catch (JsonException problem)
         {
+            return new PreferencesTree { Unreadable = problem.Message };
+        }
+        catch (InvalidOperationException problem)
+        {
+            // AN ESCAPE THAT IS NOT TEXT - a lone surrogate such as a backslash, u, D800 - is valid JSON, and
+            // System.Text.Json throws this when it makes one a string: while parsing for a key, at the first read
+            // for a value. Measured on .NET 10.0.15 for CodeRabbit's review of #149: a key with one took the
+            // window down at every start and ended bws list --saved with an exception. This program never writes
+            // one (its writer puts U+FFFD in its place), so it is somebody else's edit - refused like bytes that
+            // are not UTF-8 (StrictText), so the file goes where every unreadable one goes: moved aside and named.
             return new PreferencesTree { Unreadable = problem.Message };
         }
 
@@ -170,6 +181,40 @@ public static class PreferencesDocument
         }
 
         return new PreferencesTree { Root = root, Version = version };
+    }
+
+    /// <summary>
+    /// Makes every string value of the tree a string once, so one that is not text throws here, inside
+    /// <see cref="Open"/>, rather than in whichever reader asks for it first. Every reader of the file then gets
+    /// a tree in which any string can be read - the alternative was a guard at each of the six places that read
+    /// one, and the seventh would have been written without it. Keys need nothing: parsing has decoded them.
+    /// Recursion is bounded by the parser's depth limit of 64.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">A string value holds an escape that is not text.</exception>
+    private static void EveryStringDecodes(JsonNode? node)
+    {
+        switch (node)
+        {
+            case JsonObject members:
+                foreach (var member in members)
+                {
+                    EveryStringDecodes(member.Value);
+                }
+
+                break;
+
+            case JsonArray elements:
+                foreach (var element in elements)
+                {
+                    EveryStringDecodes(element);
+                }
+
+                break;
+
+            case JsonValue value when value.GetValueKind() == JsonValueKind.String:
+                _ = value.GetValue<string>();
+                break;
+        }
     }
 }
 

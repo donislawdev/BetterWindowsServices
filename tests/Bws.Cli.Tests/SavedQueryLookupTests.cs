@@ -111,6 +111,36 @@ public sealed class SavedQueryLookupTests : IDisposable
 
         // A command line that reads never writes - not even an empty file to say there is nothing.
         Assert.False(File.Exists(Preferences));
+
+        // The profile folder not there at all is the same account that never saved one.
+        var noFolder = SavedQueryLookup.Look(CommandLine.Read(["list", "--saved", "Print"]), Path.Combine(_folder, "never made"));
+
+        Assert.Equal(ExitCode.Usage, noFolder.Refused);
+        Assert.Contains("none saved", noFolder.Said[0], StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// CodeRabbit on #149: the file was asked about with File.Exists first, which answers false for a folder at
+    /// the path, so a folder read as "none saved", code 2. And a key holding an escape that is not text threw out
+    /// of the reader (PreferencesDocument.Open). Both are a file that cannot be read - code 1, the path named.
+    /// </summary>
+    [Fact]
+    public void A_folder_at_the_path_and_an_escape_that_is_not_text_are_code_1_with_the_file_named()
+    {
+        Directory.CreateDirectory(Preferences);
+
+        var folder = Look("list", "--saved", "Print");
+
+        Assert.Equal((null, ExitCode.Runtime), (folder.Query, folder.Refused));
+        Assert.Contains(Preferences, folder.Said.Single(), StringComparison.Ordinal);
+
+        Directory.Delete(Preferences);
+        File.WriteAllText(Preferences, "{ \"" + "\\" + "uD800\": 1, \"columns\": [], \"schemaVersion\": 8 }");
+
+        var lone = Look("list", "--saved", "Print");
+
+        Assert.Equal((null, ExitCode.Runtime), (lone.Query, lone.Refused));
+        Assert.Contains(Preferences, lone.Said.Single(), StringComparison.Ordinal);
     }
 
     [Fact]

@@ -101,16 +101,17 @@ internal static class SavedQueryLookup
 
         try
         {
-            if (!File.Exists(path))
-            {
-                return null;
-            }
-
             text = PreferencesDocument.ReadText(path);
         }
         catch (IOException problem)
         {
-            return Failed(Texts.Of("cli.saved.unread", path, problem.Message));
+            // ABSENT IS DECIDED BY THE OPEN THAT FAILED, NOT BY A QUESTION ASKED BEFORE IT. File.Exists answers
+            // false for a folder standing at the path and for a folder this account may not look into, which
+            // turned both into "no saved searches" with code 2 - CodeRabbit on #149. Only a file or folder that is
+            // not there is the account that never saved one. Anything else at the path is code 1, named.
+            return problem is FileNotFoundException or DirectoryNotFoundException
+                ? null
+                : Failed(Texts.Of("cli.saved.unread", path, problem.Message));
         }
         catch (UnauthorizedAccessException problem)
         {

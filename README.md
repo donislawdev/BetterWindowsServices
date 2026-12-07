@@ -629,7 +629,7 @@ bws --version
 | Switch | What it does |
 |---|---|
 | `--query TEXT` | on `list`, narrow the listing with the query language. On `check`, pick the services to check, in place of a name |
-| `--saved NAME` | on `list` and `check`, in place of `--query`: run the search saved in the window under that name, whatever its case. Saved searches belong to the account that saved them. A name that is not saved ends with code 2 and the nearest name, a preferences file that cannot be read with code 1 |
+| `--saved NAME` | on `list` and `check`, in place of `--query`: run the search saved in the window under that name, whatever its case. Saved searches belong to the account that saved them. A name that is not saved ends with code 2 and the closest saved name, or the list of saved names when none is close. A preferences file that cannot be read ends with code 1 |
 | `--expect TEXT` | on `check`, what every service checked should be like, in the query language - `status:running`, `start:auto`, `signed:yes`. Every word needs a field: a bare word would search names instead |
 | `--dry-run` | print the plan and change nothing. The plan is the same one an execution runs |
 | `--dependents` | put the services that would break into the plan as steps of their own |

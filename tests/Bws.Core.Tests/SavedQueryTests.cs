@@ -120,6 +120,43 @@ public sealed class SavedQueryTests
         Assert.Empty(SavedQueries.From(null));
     }
 
+    /// <summary>
+    /// A lone surrogate written as an escape is valid JSON and is not text: System.Text.Json throws
+    /// InvalidOperationException when it is made a string, and for a KEY it throws while parsing - measured on
+    /// .NET 10.0.15 (CodeRabbit on #149 found the half about values). The file is refused like bytes that are not
+    /// UTF-8, whichever key or value holds it, and never throws. A correct pair is text and is read.
+    /// </summary>
+    [Fact]
+    public void A_file_holding_an_escape_that_is_not_text_is_refused_wherever_it_stands_and_never_throws()
+    {
+        const string Escape = "\\";
+        const string Lone = Escape + "uD800";
+        const string LoneLow = Escape + "uDC00";
+
+        string[] broken =
+        [
+            "{ \"" + Lone + "\": 1, \"columns\": [], \"schemaVersion\": 8 }",
+            "{ \"columns\": [], \"schemaVersion\": 8, \"language\": \"" + Lone + "\" }",
+            "{ \"columns\": [{ \"id\": \"name" + LoneLow + "\" }], \"schemaVersion\": 8 }",
+            "{ \"columns\": [], \"schemaVersion\": 8, \"recentQueries\": [\"name:" + Lone + "\"] }",
+            "{ \"columns\": [], \"schemaVersion\": 8, \"savedQueries\": [{ \"name\": \"" + LoneLow + "\", \"query\": \"type:driver\" }] }"
+        ];
+
+        Assert.All(broken, content =>
+        {
+            var opened = PreferencesDocument.Open(content);
+
+            Assert.Null(opened.Root);
+            Assert.Null(opened.OtherSchemaVersion);
+            Assert.False(string.IsNullOrWhiteSpace(opened.Unreadable));
+        });
+
+        var paired = PreferencesDocument.Open(
+            "{ \"columns\": [], \"schemaVersion\": 8, \"savedQueries\": [{ \"name\": \"Pair " + Escape + "uD83D" + Escape + "uDE00\", \"query\": \"type:driver\" }] }");
+
+        Assert.Equal(["Pair " + char.ConvertFromUtf32(0x1F600)], SavedQueries.From(paired.Root![SavedQueries.Key]).Select(one => one.Name));
+    }
+
     [Fact]
     public void Reading_stops_at_the_most_kept()
     {
