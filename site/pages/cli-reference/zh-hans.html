@@ -1,7 +1,7 @@
 <meta name="title" content="命令行参考 - bws 的所有选项和退出代码">
 <meta name="description" content="bws 的所有命令、选项和退出代码，从 list 和 show 到 recovery 和 account，以及每个选项在哪里可用、每个代码是什么意思。">
 <meta name="nav" content="CLI 参考">
-<meta name="translated-from" content="1794f29eb8c5">
+<meta name="translated-from" content="ee3bb7101111">
 
 <!--
   本页的表格是生成的，而不是手写的。选项来自解析器自己的表 src/Bws.Cli/OptionSurface.cs，
@@ -21,10 +21,11 @@
   <div class="wrap">
     <h2>命令</h2>
     <p>共十八个命令。<code>snapshot</code> 是名词，后面要跟一个词。<code>tool</code> 也是名词，单独使用时会列出各个工具。</p>
-<pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
+<pre><code><span class="k">bws list</span> [--query TEXT | --saved NAME] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
 <span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
 <span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --saved NAME --expect TEXT [--follow-network] [--json] [--timing]
 <span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]

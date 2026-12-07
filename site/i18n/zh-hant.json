@@ -1,5 +1,5 @@
 {
-  "_translated_from": "30cd3843622d",
+  "_translated_from": "0d9a747f2a25",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "跳到內容",
@@ -37,6 +37,7 @@
   "exit.notasexpected": "檢查已執行，答案是否：某個服務不符合 <code>--expect</code> 所說，其答案無法讀取，或者沒有可檢查的對象（不存在的名稱，或什麼都沒選中的查詢）。僅由 <code>bws check</code> 傳回。",
 
   "switch.query": "用於 <code>list</code> 時，用查詢語言縮小清單範圍。用於 <code>check</code> 時，代替名稱選出要檢查的服務。",
+  "switch.saved": "用於 <code>list</code> 和 <code>check</code>，取代 <code>--query</code>：執行在視窗中以該名稱儲存的搜尋，不區分大小寫。已儲存的搜尋屬於儲存它們的帳戶，因此以其他帳戶執行的指令碼看不到它們。",
   "switch.expect": "用於 <code>check</code>，以查詢語言寫出每個被檢查的服務應當是什麼樣，例如 <code>status:running</code>、<code>start:auto</code>、<code>signed:yes</code>。每個詞都需要一個欄位，因為不帶欄位的詞會改為搜尋名稱和描述。",
   "switch.signatures": "讀取誰替每個可執行檔簽章，以及 Windows 是否信任它。在整台電腦上需要幾秒鐘，所以除非被要求，否則是關閉的，而關於簽章的查詢會自動把它開啟。",
   "switch.memory": "讀取每個執行中項目的處理程序正在使用什麼。預設關閉，因為它是一次測量而不是一項設定：一秒鐘之後它就不同了。",

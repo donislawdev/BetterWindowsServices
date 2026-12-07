@@ -244,6 +244,11 @@ internal static class OptionSurface
         // On check as well since 2026-12-01, where it picks the entries the check is about - in place of a name.
         ("--query", [CommandKind.List, CommandKind.Check]),
 
+        // A search saved in the window, by its name - wherever --query is taken and in its place (since 2026-12-07,
+        // backlog 556 b). Refused beside --query rather than combined with it: either reading would drop half of
+        // what was typed.
+        ("--saved", [CommandKind.List, CommandKind.Check]),
+
         // What every entry a check is about should be like, in the query language. On check alone: it is the
         // question that verb exists to answer, and nowhere else is there anything to hold an entry against.
         ("--expect", [CommandKind.Check]),

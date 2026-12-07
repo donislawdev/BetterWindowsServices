@@ -122,6 +122,24 @@
         <Setter Property="Height" Value="{StaticResource HeightNoteBox}" />
     </Style>
 
+    <!--
+        THE SHEET THAT SAVES THE SEARCH IN THE BOX, 2026-12-07 (backlog 556 b, D14) - SaveSearchSheet.xaml. On the
+        surface the list under the box stands on, because it opens in the same place and goes away the same way,
+        with a panel's padding, because it holds a form rather than rows. WidthSaveSheet wide from the box's left
+        edge: the box spans the window, and a name box that wide asks for a paragraph where a few words are wanted.
+    -->
+    <Style x:Key="SaveSheetPanel" TargetType="Border" BasedOn="{StaticResource SuggestionPanel}">
+        <Setter Property="Padding" Value="{StaticResource PadPanel}" />
+        <Setter Property="Width" Value="{StaticResource WidthSaveSheet}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+
+    <!-- What a row of a sheet is called, in a column of its own and level with what it names - GUI rule 13. -->
+    <Style x:Key="SheetLabel" TargetType="TextBlock" BasedOn="{StaticResource BodySubduedText}">
+        <Setter Property="Margin" Value="{StaticResource MarginSheetLabel}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
     <!-- Takes one failure off the list. The sheet's own close mark, saying what it closes. -->
     <Style x:Key="RecoveryRemove" TargetType="Button" BasedOn="{StaticResource PlanClose}">
         <Setter Property="ToolTip" Value="{DynamicResource gui.recovery.form.remove}" />

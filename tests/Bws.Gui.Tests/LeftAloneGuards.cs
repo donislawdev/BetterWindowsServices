@@ -111,6 +111,10 @@ public sealed class LeftAloneGuards : IDisposable
         WpfHost.On(() => kept.KeepNow(new DataGrid(), new Says()));
         kept.TheFiltersWere(folded: true, new Says());
         kept.TheOverviewWasSeen(new Says());
+
+        // A saved search holds in this window only, and the answer says so, for the window to say (SavedSearches).
+        Assert.False(kept.Save(new Bws.Core.Querying.SavedQuery("Running", "status:running"), new Says()));
+        Assert.False(kept.Writes);
     }
 
     private PreferencesFile Fresh()

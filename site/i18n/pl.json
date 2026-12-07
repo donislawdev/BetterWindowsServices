@@ -1,5 +1,5 @@
 {
-  "_translated_from": "30cd3843622d",
+  "_translated_from": "0d9a747f2a25",
   "_note": "Polska wersja chromu strony i zdan przy tabelach, ktore generator buduje z programu. Klucze musza byc dokladnie te same co w en.json - brakujacy klucz wywala budowanie, zamiast po cichu spasc do angielskiego.",
 
   "chrome.skip": "Przejdź do treści",
@@ -37,6 +37,7 @@
   "exit.notasexpected": "Sprawdzenie się wykonało, a odpowiedź brzmi: nie. Usługa nie jest taka, jak mówi <code>--expect</code>, jej odpowiedzi nie dało się odczytać albo nie było czego sprawdzić - nazwy nie ma albo zapytanie nic nie wybiera. Tylko z <code>bws check</code>.",
 
   "switch.query": "Przy <code>list</code> zawęża listę językiem zapytań. Przy <code>check</code> wybiera usługi do sprawdzenia, zamiast nazwy.",
+  "switch.saved": "Przy <code>list</code> i <code>check</code>, zamiast <code>--query</code>: uruchamia wyszukiwanie zapisane w oknie pod tą nazwą, bez względu na wielkość liter. Zapisane wyszukiwania należą do konta, które je zapisało, więc skrypt uruchomiony na innym koncie ich nie widzi.",
   "switch.expect": "Przy <code>check</code>: jaka ma być każda sprawdzana usługa, w języku zapytań - <code>status:running</code>, <code>start:auto</code>, <code>signed:yes</code>. Każde słowo potrzebuje pola, bo gołe słowo przeszukiwałoby nazwy i opisy.",
   "switch.signatures": "Czyta, kto podpisał każdy plik i czy Windows temu podpisowi ufa. Kilka sekund na całej maszynie, więc jest wyłączone, dopóki nie poprosisz - a zapytanie o podpisy włącza to samo.",
   "switch.memory": "Czyta, ile pamięci zajmuje proces każdego działającego wpisu. Domyślnie wyłączone, bo to pomiar, a nie ustawienie: sekundę później jest inny.",

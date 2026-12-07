@@ -80,6 +80,9 @@ public partial class MainWindow
         // The searches made lately live in the same file, so they are wired where the file is - 2026-11-17.
         RecentSearches.Watch(this, Search.Box, _model, kept);
 
+        // And the searches saved under a name, in the same file and the same field - SavedSearches.cs.
+        SavedSearches.Watch(this, Search, _model, kept);
+
         // And the settings page, which shows that file and changes what is in it - SettingsDoor.cs.
         SettingsDoor.Watch(this, _model, kept, preferences, () => HandOverNow().Encode());
 

@@ -128,7 +128,7 @@ public sealed class CommandLinePropertyTests
     private static readonly Gen<string> Switch = Gen.Frequency(
         (8, Gen.OneOf([.. OptionSurface.Surface.Select(entry => entry.Option)])),
         (2, Gen.OneOf("--help", "-h", "--version", "--", "-", "--=", "-json", (char)0x2014 + "json", "--JSON")),
-        (2, Gen.OneOf("--query=", "--expect=", "--note=", "--timeout=", "--reset=", "--program=", "--on-error-stops=", "--remove-logon-right=")
+        (2, Gen.OneOf("--query=", "--expect=", "--saved=", "--note=","--timeout=", "--reset=", "--program=", "--on-error-stops=", "--remove-logon-right=")
             .SelectMany(option => Value.Select(value => option + value))),
         (1, Gen.OneOf([.. OptionSurface.Surface.Select(entry => entry.Option)]).Select(option => option[..^1])));
 

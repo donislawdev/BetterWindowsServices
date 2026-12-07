@@ -1,5 +1,5 @@
 {
-  "_translated_from": "30cd3843622d",
+  "_translated_from": "0d9a747f2a25",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Salt la conținut",
@@ -37,6 +37,7 @@
   "exit.notasexpected": "O verificare a rulat și răspunsul este nu: un serviciu nu este așa cum spune <code>--expect</code>, răspunsul lui nu a putut fi citit sau nu a fost nimic de verificat - un nume care nu există sau o interogare care nu alege nimic. Doar de la <code>bws check</code>.",
 
   "switch.query": "La <code>list</code>, restrânge lista cu limbajul de interogare. La <code>check</code>, alege serviciile de verificat, în locul unui nume.",
+  "switch.saved": "La <code>list</code> și <code>check</code>, în locul <code>--query</code>: rulează căutarea salvată în fereastră sub acel nume, indiferent de majuscule. Căutările salvate aparțin contului care le-a salvat, așa că un script rulat sub alt cont nu le vede.",
   "switch.expect": "La <code>check</code>, cum trebuie să fie fiecare serviciu verificat, în limbajul de interogare - <code>status:running</code>, <code>start:auto</code>, <code>signed:yes</code>. Fiecare cuvânt are nevoie de un câmp, pentru că un cuvânt singur ar căuta în schimb în nume și descrieri.",
   "switch.signatures": "Citește cine a semnat fiecare executabil și dacă Windows are încredere în el. Câteva secunde pe o mașină întreagă, deci este dezactivat dacă nu se cere - iar o interogare despre semnături îl pornește singură.",
   "switch.memory": "Citește ce folosește procesul fiecărei intrări care rulează. Dezactivat implicit pentru că este o măsurătoare și nu o setare: o secundă mai târziu este altceva.",

@@ -81,7 +81,7 @@ public sealed class SettingsGuards
 
         Assert.DoesNotContain("\"language\"", plain, StringComparison.Ordinal);
         Assert.DoesNotContain("rememberRecentQueries", plain, StringComparison.Ordinal);
-        Assert.Contains("\"schemaVersion\": 7", plain, StringComparison.Ordinal);
+        Assert.Contains("\"schemaVersion\": 8", plain, StringComparison.Ordinal);
 
         var both = (ColumnLayouts.Default with { FiltersFolded = true, OverviewSeen = true, RecentQueries = ["a"] })
             .WithChoices(new KeptChoices("pl", RememberRecent: true)).Render();

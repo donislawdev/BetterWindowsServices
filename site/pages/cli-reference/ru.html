@@ -1,7 +1,7 @@
 <meta name="title" content="Справочник командной строки - каждый параметр и код завершения bws">
 <meta name="description" content="Каждая команда, параметр и код завершения bws, от list и show до recovery и account, где работает каждый ключ и что значит каждый код.">
 <meta name="nav" content="Справочник CLI">
-<meta name="translated-from" content="1794f29eb8c5">
+<meta name="translated-from" content="ee3bb7101111">
 
 <!--
   Таблицы на этой странице СТРОЯТСЯ, а не пишутся. Параметры берутся из собственной таблицы
@@ -23,10 +23,11 @@
   <div class="wrap">
     <h2>Команды</h2>
     <p>Восемнадцать команд. <code>snapshot</code> - существительное и принимает после себя слово. <code>tool</code> тоже существительное, и само по себе оно перечисляет инструменты.</p>
-<pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
+<pre><code><span class="k">bws list</span> [--query TEXT | --saved NAME] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
 <span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
 <span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --saved NAME --expect TEXT [--follow-network] [--json] [--timing]
 <span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]

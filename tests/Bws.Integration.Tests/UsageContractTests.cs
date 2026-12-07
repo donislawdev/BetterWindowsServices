@@ -47,6 +47,9 @@ public sealed class UsageContractTests
         "--query", "--signatures", "--memory", "--json", "--timing",
         "--dry-run", "--dependents", "--timeout", "--note",
 
+        // Added 2026-12-07 with saved searches (backlog 556 b).
+        "--saved",
+
         // Added 2026-09-06 with the forcing verb, and they were added BY HAND after a guard in
         // Bws.Cli.Tests went red about them - which is the repair this list needed. The comment
         // above promises that adding a switch without adding it here fails, and until that day

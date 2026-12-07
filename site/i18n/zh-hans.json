@@ -1,5 +1,5 @@
 {
-  "_translated_from": "30cd3843622d",
+  "_translated_from": "0d9a747f2a25",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "跳到内容",
@@ -37,6 +37,7 @@
   "exit.notasexpected": "检查已运行，答案是否：某个服务不符合 <code>--expect</code> 所说，其答案无法读取，或者没有可检查的对象（不存在的名称，或什么都没选中的查询）。仅由 <code>bws check</code> 返回。",
 
   "switch.query": "用于 <code>list</code> 时，用查询语言缩小列表范围。用于 <code>check</code> 时，代替名称选出要检查的服务。",
+  "switch.saved": "用于 <code>list</code> 和 <code>check</code>，代替 <code>--query</code>：运行在窗口中以该名称保存的搜索，不区分大小写。已保存的搜索属于保存它们的账户，因此以其他账户运行的脚本看不到它们。",
   "switch.expect": "用于 <code>check</code>，以查询语言写出每个被检查的服务应当是什么样，例如 <code>status:running</code>、<code>start:auto</code>、<code>signed:yes</code>。每个词都需要一个字段，因为不带字段的词会改为搜索名称和描述。",
   "switch.signatures": "读取谁给每个可执行文件签了名，以及 Windows 是否信任它。在整台计算机上需要几秒钟，所以除非被要求，否则是关闭的，而关于签名的查询会自动把它打开。",
   "switch.memory": "读取每个运行中条目的进程正在使用什么。默认关闭，因为它是一次测量而不是一项设置：一秒钟之后它就不同了。",

@@ -1,0 +1,95 @@
+using Bws.Core.Querying;
+using Bws.Gui.ViewModels;
+
+namespace Bws.Gui;
+
+/// <summary>
+/// What another window wrote, merged into this one's layout before every write - the settings page's two
+/// choices (decision E3) and the searches saved under a name (schema 8, decision D14) - and the saved list
+/// itself. A file of its own because KeptColumns.cs stood near the length the size ratchet counts
+/// (tools/margin.ps1), and this is one subject: the part of the file that is not one window's word.
+/// </summary>
+internal sealed partial class KeptColumns
+{
+    /// <summary>
+    /// What this window saved (a query) or deleted (none) since its last write that reached the disk, in the
+    /// order it happened - replayed on the list read from the file at every write, then cleared. A write the
+    /// file refused leaves it standing, so the next write tries again, the way the settings page's two marks do.
+    /// </summary>
+    private readonly List<(string Name, string? Query)> _savedSince = [];
+
+    /// <summary>The searches saved under a name, in the order they were saved - schema 8.</summary>
+    internal IReadOnlyList<SavedQuery> SavedQueries => _layouts.SavedQueries;
+
+    /// <summary>
+    /// Saves a search under its name, in the place of the one under the same name, and writes it at once - the
+    /// reason <see cref="TheOverviewWasSeen"/> gives. Bws.Core.Querying.SavedQueries holds what may be saved.
+    /// </summary>
+    /// <returns>
+    /// Whether the search is on disk now. False when the file refused the write - said by then - and false
+    /// without a word when the file is one this window promised at startup to leave alone, which the caller
+    /// says, because only it knows a search was being saved.
+    /// </returns>
+    internal bool Save(SavedQuery search, Says says)
+    {
+        ArgumentNullException.ThrowIfNull(search);
+
+        return KeepTheSaved(search.Name, search.Query, says);
+    }
+
+    /// <summary>Takes the search saved under this name off the list and writes it - Delete on its row.</summary>
+    /// <returns>Whether the list on disk is without it now - the same three answers as <see cref="Save"/>.</returns>
+    internal bool Unsave(string name, Says says) => KeepTheSaved(name, null, says);
+
+    /// <summary>Whether a write from here would reach the file - false once it is left alone or handed over.</summary>
+    internal bool Writes => !_reading.LeftAlone && !_left;
+
+    private bool KeepTheSaved(string name, string? query, Says says)
+    {
+        ArgumentNullException.ThrowIfNull(says);
+
+        var changed = query is null
+            ? Bws.Core.Querying.SavedQueries.Without(SavedQueries, name)
+            : Bws.Core.Querying.SavedQueries.With(SavedQueries, name, query);
+
+        _savedSince.Add((name, query));
+        _layouts = _layouts with { SavedQueries = changed };
+
+        return Write(says) && Writes;
+    }
+
+    /// <summary>
+    /// This window's layout with what the file holds now taken in: a choice of the settings page this window has
+    /// not made is the file's (E3), and the saved searches are the file's with this window's changes replayed.
+    /// </summary>
+    private ColumnLayouts Merged(System.Text.Json.Nodes.JsonObject onDisk)
+    {
+        var choices = KeptChoices.From(onDisk);
+
+        return _layouts.WithChoices(new KeptChoices(
+            _languageChosen ? _layouts.Language : choices.Language,
+            _rememberChosen ? _layouts.RememberRecent : choices.RememberRecent)) with
+        {
+            SavedQueries = Replayed(Bws.Core.Querying.SavedQueries.From(onDisk[Bws.Core.Querying.SavedQueries.Key])),
+        };
+    }
+    /// <summary>
+    /// The saved searches on disk with what this window did since replayed on top. A search saved here onto a
+    /// list another window has filled to the limit in the meantime is not added (With refuses it the way it
+    /// refuses a full list here) - the price of not holding the file open, stated rather than hidden, and the
+    /// one way a save can fail to stay. The sheet had room when it was confirmed.
+    /// </summary>
+    private IReadOnlyList<SavedQuery> Replayed(IReadOnlyList<SavedQuery> onDisk)
+    {
+        var list = onDisk;
+
+        foreach (var (name, query) in _savedSince)
+        {
+            list = query is null
+                ? Bws.Core.Querying.SavedQueries.Without(list, name)
+                : Bws.Core.Querying.SavedQueries.With(list, name, query);
+        }
+
+        return list;
+    }
+}

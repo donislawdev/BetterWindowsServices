@@ -1,0 +1,83 @@
+<UserControl x:Class="Bws.Gui.SaveSearchSheet"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False"
+             IsTabStop="False"
+             KeyboardNavigation.TabNavigation="Cycle">
+
+    <!--
+        THE SHEET THAT SAVES THE SEARCH IN THE BOX UNDER A NAME - backlog 556 (b), the owner's decision D14 of
+        2026-12-07. Bound to a ViewModels.SavingSearch. The bookmark at the end of the search box and Ctrl+S open
+        it, under the box, where the list of searches opens - and saved, the search stands in that list from then on.
+
+        PART OF THE WINDOW, NOT A POPUP. It stands in the panel under the search box (SearchRow.xaml, UnderField),
+        which draws over the filters and moves nothing: a popup is a window of its own that stays behind when this
+        one moves, and a photograph taken through PrintWindow never sees it.
+
+        THE KEYBOARD STAYS INSIDE while it is open - Tab walks the name box and the two buttons and comes round
+        again - because the filters it covers are still in the window behind it, and Tab reaching them would put
+        the keyboard on a control nobody can see. Enter in the name box saves, Escape and Cancel put it away.
+
+        THE MAIN ACTION IS SAVE, the one button in the accent colour - GUI rule 17 - and it says Replace when the
+        name is taken, so the word on the button says what pressing it does.
+
+        IT SHOWS ITSELF WHILE IT IS OPEN (IsOpen), rather than the row around it deciding - the row stands near the
+        length the size ratchet counts for markup, and whether a sheet is up is the sheet's own state.
+    -->
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="WhenTrue" />
+    </UserControl.Resources>
+
+    <Border AutomationProperties.AutomationId="saveSheet" Style="{StaticResource SaveSheetPanel}"
+            Visibility="{Binding IsOpen, Converter={StaticResource WhenTrue}}">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.ColumnSpan="2" AutomationProperties.AutomationId="saveTitle"
+                       Text="{DynamicResource gui.save.title}" Style="{StaticResource PlanTitleText}" />
+
+            <!-- What saving does and where the search will be - the sentence a person reads once and then skips. -->
+            <TextBlock Grid.Row="1" Grid.ColumnSpan="2" AutomationProperties.AutomationId="saveWhere"
+                       Text="{DynamicResource gui.save.where}" TextWrapping="Wrap"
+                       Margin="{StaticResource MarginAboveStatus}" Style="{StaticResource SubduedText}" />
+
+            <TextBlock Grid.Row="2" Text="{DynamicResource gui.save.query}" Style="{StaticResource SheetLabel}" />
+            <TextBlock Grid.Row="2" Grid.Column="1" AutomationProperties.AutomationId="saveQuery"
+                       Text="{Binding Query}" TextWrapping="Wrap" VerticalAlignment="Center"
+                       Margin="{StaticResource MarginAboveStatus}" Style="{StaticResource FixedText}" />
+
+            <TextBlock Grid.Row="3" Text="{DynamicResource gui.save.name}" Style="{StaticResource SheetLabel}" />
+            <TextBox Grid.Row="3" Grid.Column="1" x:Name="NameBox" AutomationProperties.AutomationId="saveName"
+                     AutomationProperties.Name="{DynamicResource gui.save.name}"
+                     Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                     ToolTip="{DynamicResource gui.save.name.hint}"
+                     Margin="{StaticResource MarginAboveStatus}" Style="{StaticResource FormText}" />
+
+            <!-- That the name is taken and what saving does to the search under it - or why nothing can be saved. -->
+            <TextBlock Grid.Row="4" Grid.Column="1" AutomationProperties.AutomationId="saveReplacing"
+                       Text="{Binding Replacing}" Style="{StaticResource FormNote}" />
+            <TextBlock Grid.Row="5" Grid.Column="1" AutomationProperties.AutomationId="saveProblem"
+                       Text="{Binding Problem}" Style="{StaticResource FormProblem}" />
+
+            <StackPanel Grid.Row="6" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right"
+                        Margin="{StaticResource MarginTileParts}">
+                <Button AutomationProperties.AutomationId="saveConfirm" Content="{Binding Action}"
+                        IsEnabled="{Binding CanSave}" Margin="{StaticResource MarginBetweenControls}"
+                        Style="{StaticResource PrimaryAction}" Click="Save" />
+                <Button AutomationProperties.AutomationId="saveCancel" Content="{DynamicResource gui.save.cancel}" Click="Cancel" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

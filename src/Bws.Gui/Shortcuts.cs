@@ -30,25 +30,27 @@ internal static class Shortcuts
         // Exactly Control, rather than Control among others. Ctrl+Shift+F and Ctrl+Alt+F belong
         // to whatever else claims them, and swallowing every combination that happens to contain
         // Control is how a program breaks a shortcut it never heard of.
-        if (key == Key.F && modifiers == ModifierKeys.Control)
-        {
-            return Shortcut.FocusQuery;
-        }
-
+        //
         // Ctrl+C means copy everywhere in Windows, and over a list of things it means copy the
         // thing - owner's request, 2026-08-13. Which row, and whether the press belongs to this
         // window at all, is decided where the keyboard is known.
-        if (key == Key.C && modifiers == ModifierKeys.Control)
-        {
-            return Shortcut.CopyRow;
-        }
-
+        //
         // Ctrl+comma opens the settings, which is what it does in Visual Studio Code and in the browsers
         // built on Chromium - a habit, not a Windows rule, said so in `docs/PROJEKT-USTAWIENIA-20261117.md`.
         // OemComma is the key that types a comma on the US layout and on the Polish one alike.
-        if (key == Key.OemComma && modifiers == ModifierKeys.Control)
+        //
+        // Ctrl+S saves the search in the box under a name - decision D14 of 2026-12-01. The key every
+        // program saves with, and the one thing this window keeps that somebody names is a search.
+        if (modifiers == ModifierKeys.Control)
         {
-            return Shortcut.Settings;
+            return key switch
+            {
+                Key.F => Shortcut.FocusQuery,
+                Key.C => Shortcut.CopyRow,
+                Key.OemComma => Shortcut.Settings,
+                Key.S => Shortcut.SaveSearch,
+                _ => Shortcut.None
+            };
         }
 
         // The rest carry no modifier at all, for the same reason.
@@ -130,6 +132,12 @@ internal enum Shortcut
     /// MainWindow.Act, which hands it on - SettingsDoor says why.
     /// </summary>
     Settings,
+
+    /// <summary>
+    /// Save the search in the box under a name - Ctrl+S, since 2026-12-07. Answered by SavedSearches rather
+    /// than by MainWindow.Act, which hands it on, for the reason SettingsDoor gives.
+    /// </summary>
+    SaveSearch,
 
     /// <summary>
     /// Back out of the innermost thing that can be backed out of.

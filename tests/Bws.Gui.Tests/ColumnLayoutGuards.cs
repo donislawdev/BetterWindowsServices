@@ -30,7 +30,7 @@ public sealed class ColumnLayoutGuards
     {
         var text = ColumnLayouts.Default.Render();
 
-        Assert.Contains("\"schemaVersion\": 7", text, StringComparison.Ordinal);
+        Assert.Contains("\"schemaVersion\": 8", text, StringComparison.Ordinal);
         Assert.EndsWith("\n", text, StringComparison.Ordinal);
 
         foreach (var column in Columns.All)
@@ -282,10 +282,10 @@ public sealed class ColumnLayoutGuards
         // THE CURRENT VERSION, WHATEVER IT IS TODAY, and the number moves with the schema for a
         // reason: this test is about an empty list of columns and nothing else. It said 1 until
         // 2026-08-19, 2 until the morning of 2026-08-25, 3 until that afternoon and 4 until
-        // 2026-09-24 and 5 until 2026-11-17, and each time an older number turned it into a test
+        // 2026-09-24, 5 until 2026-11-17 and 7 until 2026-12-07, and each time an older number turned it into a test
         // about carrying a file forward - which is true, useful, and somebody else's subject. A
         // fixture asserting silence has to be silent for the reason it names.
-        var read = ColumnLayouts.Read("""{ "columns": [], "schemaVersion": 7 }""");
+        var read = ColumnLayouts.Read("""{ "columns": [], "schemaVersion": 8 }""");
 
         // The three facts KeptColumns speaks about, asked one by one - the way the window asks
         // them. A single summary of the three stood here until 2026-09-23, read by nothing but
@@ -314,14 +314,16 @@ public sealed class ColumnLayoutGuards
     [Fact]
     public void A_layout_from_another_schema_is_refused_by_number_rather_than_by_damage()
     {
+        // THE NEXT SCHEMA, WHATEVER IT IS TODAY - it said 8 until 2026-12-07, when 8 became this build's own.
+        var next = ColumnLayout.CurrentSchemaVersion + 1;
         var read = ColumnLayouts.Read(
-            """
-            { "columns": [ { "id": "serviceName", "shown": true } ], "schemaVersion": 8 }
+            $$"""
+            { "columns": [ { "id": "serviceName", "shown": true } ], "schemaVersion": {{next}} }
             """);
 
         Assert.Null(read.Layouts);
         Assert.Null(read.Unreadable);
-        Assert.Equal(8, read.OtherSchemaVersion);
+        Assert.Equal(next, read.OtherSchemaVersion);
     }
 
     /// <summary>

@@ -1,7 +1,7 @@
 <meta name="title" content="Naslag van de opdrachtregel - elke optie en afsluitcode van bws">
 <meta name="description" content="Elke opdracht, optie en afsluitcode van bws, van list en show tot recovery en account, met waar elke optie werkt en wat elke code betekent.">
 <meta name="nav" content="CLI-naslag">
-<meta name="translated-from" content="1794f29eb8c5">
+<meta name="translated-from" content="ee3bb7101111">
 
 <!--
   De tabellen op deze pagina worden GEBOUWD, niet geschreven. De opties komen uit de eigen tabel van
@@ -23,10 +23,11 @@
   <div class="wrap">
     <h2>De opdrachten</h2>
     <p>Achttien opdrachten. <code>snapshot</code> is een zelfstandig naamwoord en neemt een woord erna. <code>tool</code> is ook een zelfstandig naamwoord, en op zichzelf toont het de tools.</p>
-<pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
+<pre><code><span class="k">bws list</span> [--query TEXT | --saved NAME] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
 <span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
 <span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --saved NAME --expect TEXT [--follow-network] [--json] [--timing]
 <span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]

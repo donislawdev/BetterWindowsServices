@@ -37,7 +37,7 @@
         person is looking for the thing they started typing. A question - one of the examples on an
         empty box - leads with the sentence, because the person has not typed anything and does not
         know the language yet: the sentence is what they can read, and the syntax follows it and
-        teaches itself. The row model says which is which (Lead and Trail) and these two styles
+        teaches itself. A saved search leads with its name for the same reason. The row model says which is which (Lead, Trail and SentenceLeads) and these two styles
         swap the face to match, so syntax is always in the fixed face and a sentence always in the
         reading face, whichever column it stands in. ONE SIZE FOR BOTH: the owner's photograph had
         a white 13 word with a grey 12 sentence glued to it, and the two sizes in one line were
@@ -45,7 +45,7 @@
     -->
     <Style x:Key="SuggestionLeadText" TargetType="TextBlock" BasedOn="{StaticResource FixedText}">
         <Style.Triggers>
-            <DataTrigger Binding="{Binding IsQuestion}" Value="True">
+            <DataTrigger Binding="{Binding SentenceLeads}" Value="True">
                 <Setter Property="FontFamily" Value="{StaticResource TextFace}" />
             </DataTrigger>
         </Style.Triggers>
@@ -53,7 +53,7 @@
 
     <Style x:Key="SuggestionTrailText" TargetType="TextBlock" BasedOn="{StaticResource BodySubduedText}">
         <Style.Triggers>
-            <DataTrigger Binding="{Binding IsQuestion}" Value="True">
+            <DataTrigger Binding="{Binding SentenceLeads}" Value="True">
                 <Setter Property="FontFamily" Value="{StaticResource TextFaceFixed}" />
             </DataTrigger>
         </Style.Triggers>
@@ -95,11 +95,32 @@
                 <Path DockPanel.Dock="Left" Style="{StaticResource RecentMark}" />
                 <TextBlock Text="{Binding Word}" Style="{StaticResource FixedText}" TextTrimming="CharacterEllipsis" />
             </DockPanel>
+            <!--
+                A SAVED SEARCH, 2026-12-07: the bookmark, the name in the reading face, the query after it in the
+                fixed one - out of the shared lead column, since a name is as long as somebody typed it. A query
+                this build cannot read says so at the right end in the colour of a mistake, DOCKED BEFORE THE NAME,
+                so a long name is trimmed rather than pushing that sentence out of the row (photographed 2026-12-07).
+            -->
+            <DockPanel x:Name="Saved" Visibility="Collapsed">
+                <Path DockPanel.Dock="Left" Style="{StaticResource SavedMark}" />
+                <TextBlock x:Name="Broken" DockPanel.Dock="Right" Visibility="Collapsed" Text="{DynamicResource gui.suggest.saved.broken}"
+                           Margin="{StaticResource MarginSuggestionTrail}" Style="{StaticResource ProblemText}" />
+                <TextBlock DockPanel.Dock="Left" Text="{Binding Lead}" Style="{StaticResource SuggestionLeadText}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding Trail}" Margin="{StaticResource MarginSuggestionTrail}" Style="{StaticResource SuggestionTrailText}"
+                           TextTrimming="CharacterEllipsis" />
+            </DockPanel>
         </Grid>
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding IsRecent}" Value="True">
                 <Setter TargetName="Pair" Property="Visibility" Value="Collapsed" />
                 <Setter TargetName="Recent" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsSaved}" Value="True">
+                <Setter TargetName="Pair" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="Saved" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding DoesNotRead}" Value="True">
+                <Setter TargetName="Broken" Property="Visibility" Value="Visible" />
             </DataTrigger>
         </DataTemplate.Triggers>
     </DataTemplate>

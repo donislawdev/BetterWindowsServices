@@ -157,13 +157,6 @@ public partial class MainWindow
 
                 return true;
 
-            case Shortcut.NextSuggestion:
-            case Shortcut.PreviousSuggestion:
-            case Shortcut.TakeSuggestion:
-                // The list under the search box, in its own file - MainWindow.Suggesting.cs - with
-                // the events that open and close it. One line here, because this method counts its
-                // comments against the analyser's ceiling and the three branches have reasons.
-                return Suggest(shortcut);
 
             case Shortcut.OpenDetails:
                 // The grid's own selection rather than the model's, because the model is only told
@@ -215,13 +208,18 @@ public partial class MainWindow
                 Comparison.Choices.Commit();
 
                 return _model.Suggesting.Close()
+                    || _model.Saving.Close()
                     || _model.Planned.Busy
                     || _model.Planned.Hide()
                     || _model.PutAwayAView()
                     || _model.ClearQuery();
 
             default:
-                return false;
+                // NEXT, PREVIOUS AND TAKE: the list under the search box, in its own file -
+                // MainWindow.Suggesting.cs - with the events that open and close it. Suggest answers
+                // false to every other press, so it is the default rather than three labels, which
+                // keeps this method under the crowd line of forks (tools/margin.ps1).
+                return Suggest(shortcut);
         }
     }
 

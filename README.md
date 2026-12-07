@@ -31,7 +31,8 @@ next administrator finds out it exists.
 **What it can do**
 
 - **Ask, instead of scroll** - `start:auto !status:running` is *what should be up and is not*. One
-  language, in the search box and in `bws list --query`, with the fields offered as you type.
+  language, in the search box and in `bws list --query`, with the fields offered as you type. Save
+  a search under a name and ask it again from the window or with `bws list --saved`.
 - **Show the plan before anything happens** - every stop, start, restart, pause, resume, start type,
   recovery and account change is previewed first, with the services a stop takes down along with it
   and the ones a pause leaves running. The preview is what runs.
@@ -448,6 +449,12 @@ A mistyped value is an error with the nearest valid value suggested, never an em
 looks like an answer. And a query that would narrow nothing is refused on the command line, so a
 script does not silently operate on the whole machine because of a typo.
 
+**Keep a question you ask often.** The bookmark at the end of the search box, or Ctrl+S, saves the
+search in the box under a name. Saved searches stand first in the list under the empty box, Delete
+removes one, and `bws list --saved NAME` or `bws check --saved NAME` asks the same question from a
+script. They are kept in your profile, so they belong to your account: a script running as another
+account, SYSTEM for example, does not see them.
+
 ---
 
 ## Honest limits
@@ -500,8 +507,8 @@ A tool that quietly fails to cover something is worse than one that says what it
   off from inside a .NET program, so with administrator rights both halves list any they find.
   Startup hooks are switched off outright.
 - **An elevated window saves its settings into your profile, like any other window.** That is the
-  column layout, your recent searches and the language chosen under *Settings*. The account itself
-  decides where that folder is, so a program already running in your account without administrator
+  column layout, your recent and saved searches and the language chosen under *Settings*. The
+  account itself decides where that folder is, so a program already running in your account without administrator
   rights could point the save somewhere else, or edit the file. The save writes only those settings,
   and a window started as administrator opens only in a language built into the program, so the
   worst such a program can do is make the window write its settings over another file or open in
@@ -593,10 +600,11 @@ The short version of `bws --help`, which is the authoritative one and is longer.
 ## Commands
 
 ```
-bws list [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
+bws list [--query TEXT | --saved NAME] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 bws show NAME [--full] [--follow-network] [--json] [--timing]
 bws check NAME --expect TEXT [--follow-network] [--json] [--timing]
 bws check --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
+bws check --saved NAME --expect TEXT [--follow-network] [--json] [--timing]
 bws stop|start|restart NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 bws pause|resume NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 bws kill NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
@@ -621,6 +629,7 @@ bws --version
 | Switch | What it does |
 |---|---|
 | `--query TEXT` | on `list`, narrow the listing with the query language. On `check`, pick the services to check, in place of a name |
+| `--saved NAME` | on `list` and `check`, in place of `--query`: run the search saved in the window under that name, whatever its case. Saved searches belong to the account that saved them. A name that is not saved ends with code 2 and the nearest name, a preferences file that cannot be read with code 1 |
 | `--expect TEXT` | on `check`, what every service checked should be like, in the query language - `status:running`, `start:auto`, `signed:yes`. Every word needs a field: a bare word would search names instead |
 | `--dry-run` | print the plan and change nothing. The plan is the same one an execution runs |
 | `--dependents` | put the services that would break into the plan as steps of their own |

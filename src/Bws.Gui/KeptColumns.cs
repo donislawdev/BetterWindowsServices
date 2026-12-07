@@ -30,8 +30,14 @@ namespace Bws.Gui;
 /// (<see cref="Leave"/>), and an administrator window writes like any other since 2026-11-16.
 /// Merging would mean reading the file again before each write and keeping, list by list, only
 /// what this window changed - backlog 640 holds that design until somebody asks for it.
+///
+/// <b>THE SAVED SEARCHES ARE THE EXCEPTION, and the design of backlog 640 is built for them alone
+/// (decision D14, 2026-12-01).</b> A column width lost to another window is dragged again in a
+/// second - a search somebody named and saved is work they would not know they had lost. So the
+/// list is not this window's word: every write reads it from the file first and replays on top
+/// only what this window saved and deleted since its last write that reached the disk.
 /// </summary>
-internal sealed class KeptColumns
+internal sealed partial class KeptColumns
 {
     private readonly PreferencesFile _file;
     private readonly LayoutReading _reading;
@@ -220,12 +226,12 @@ internal sealed class KeptColumns
 
         // A CHOICE OF THE SETTINGS PAGE THIS WINDOW HAS NOT PUT ON DISK YET IS THE ONLY ONE IT WRITES, decision
         // E3 - every other comes from the file, because another window may have changed it since this one last
-        // wrote, and this write must not undo that in silence. A file that cannot be read now changes nothing.
-        if ((!_languageChosen || !_rememberChosen) && _file.PeekChoices() is { } onDisk)
+        // wrote, and this write must not undo that in silence. THE SAVED SEARCHES THE SAME WAY, list by list
+        // rather than whole (Replayed). One reading of the file for both, and a file that cannot be read now
+        // changes nothing - this window's own word is written.
+        if (_file.PeekRoot() is { } onDisk)
         {
-            _layouts = _layouts.WithChoices(new KeptChoices(
-                _languageChosen ? _layouts.Language : onDisk.Language,
-                _rememberChosen ? _layouts.RememberRecent : onDisk.RememberRecent));
+            _layouts = Merged(onDisk);
         }
 
         if (_file.Write(_layouts) is { } trouble)
@@ -234,8 +240,10 @@ internal sealed class KeptColumns
             return false;
         }
 
-        // On disk now, so the file holds this window's word on both choices until the page changes one again.
+        // On disk now, so the file holds this window's word on both choices until the page changes one again,
+        // and the saved searches on disk hold everything this window did to them.
         _languageChosen = _rememberChosen = false;
+        _savedSince.Clear();
 
         return true;
     }

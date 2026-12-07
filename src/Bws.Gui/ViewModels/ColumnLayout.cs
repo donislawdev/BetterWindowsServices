@@ -1,5 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Bws.Core;
+using Bws.Core.Querying;
 
 namespace Bws.Gui.ViewModels;
 
@@ -107,10 +109,16 @@ internal sealed record ColumnLayout(IReadOnlyList<KeptColumn> Columns, KeptSort?
     /// file that says nothing about them, and saying nothing means "same as Windows" and "remember",
     /// which is what the window did before the page existed.
     /// </summary>
-    internal const int CurrentSchemaVersion = 7;
+    /// <summary>
+    /// EIGHT SINCE 2026-12-07, AND ONE MORE SIBLING - the searches somebody saved under a name (SavedQueries in
+    /// the core, backlog 556 b). A version 7 file IS a version 8 file that says nothing about them, and saying
+    /// nothing means none saved yet. <b>The number lives in the core now</b> (PreferencesDocument), because the
+    /// command line reads that key too and has to refuse a newer file by the same number the window does.
+    /// </summary>
+    internal const int CurrentSchemaVersion = PreferencesDocument.CurrentSchemaVersion;
 
     /// <summary>The oldest schema this build reads and carries forward. See <see cref="ColumnLayouts.Read"/>.</summary>
-    internal const int OldestSchemaVersionRead = 1;
+    internal const int OldestSchemaVersionRead = PreferencesDocument.OldestSchemaVersionRead;
 
     /// <summary>
     /// What a scope shows before anybody has ever chosen anything.
@@ -278,6 +286,14 @@ internal sealed record ColumnLayouts(ColumnLayout Services, ColumnLayout Drivers
     /// <summary>Whether recent searches are remembered - schema 7, true for every file this build did not write.</summary>
     internal bool RememberRecent { get; init; } = true;
 
+    /// <summary>
+    /// The searches saved under a name, in the order they were saved - schema 8. Init-only for the reason
+    /// <see cref="OverviewSeen"/> is, and empty for every file this build did not write. The rules are the
+    /// core's (SavedQueries), because the command line reads the same list. Not touched by
+    /// <see cref="RememberRecent"/>: a search somebody named is kept because they asked for it.
+    /// </summary>
+    internal IReadOnlyList<SavedQuery> SavedQueries { get; init; } = [];
+
     /// <summary>The two choices of the settings page, as one value - what KeptColumns compares and merges (E3).</summary>
     internal KeptChoices Choices => new(Language, RememberRecent);
 
@@ -366,6 +382,9 @@ internal sealed record ColumnLayouts(ColumnLayout Services, ColumnLayout Drivers
         // Schema 7, written only as false - rem after rec and before s.
         KeptChoices.RenderRemember(tree, RememberRecent);
 
+        // Schema 8, written only when somebody saved one - sa after rem and before sc.
+        Bws.Core.Querying.SavedQueries.Render(tree, SavedQueries);
+
         tree["schemaVersion"] = ColumnLayout.CurrentSchemaVersion;
 
         Sorted(tree, "sort", Services.Sort);
@@ -396,36 +415,24 @@ internal sealed record ColumnLayouts(ColumnLayout Services, ColumnLayout Drivers
     /// </summary>
     internal static LayoutReading Read(string content)
     {
-        JsonNode? tree;
+        // WHETHER THESE BYTES ARE A FILE OF OURS IN A SCHEMA WE READ IS THE CORE'S QUESTION SINCE 2026-12-07,
+        // because the command line asks it of the same file for --saved and must answer it the same way - a file
+        // this window moves aside must not hand the command line a search (PreferencesDocument.Open).
+        var opened = PreferencesDocument.Open(content);
 
-        try
+        if (opened.Unreadable is { } why)
         {
-            tree = JsonNode.Parse(content, documentOptions: OneValueAKey);
-        }
-        catch (JsonException problem)
-        {
-            return new LayoutReading { Unreadable = problem.Message };
-        }
-
-        if (tree is not JsonObject root)
-        {
-            return new LayoutReading { Unreadable = "The file does not hold a layout." };
+            return new LayoutReading { Unreadable = why };
         }
 
-        if (root["schemaVersion"] is not JsonValue stated || !stated.TryGetValue<int>(out var version))
+        if (opened.OtherSchemaVersion is { } other)
         {
-            return new LayoutReading { Unreadable = "The file does not say which schema it uses." };
+            return new LayoutReading { OtherSchemaVersion = other };
         }
 
-        if (version > ColumnLayout.CurrentSchemaVersion || version < ColumnLayout.OldestSchemaVersionRead)
-        {
-            return new LayoutReading { OtherSchemaVersion = version };
-        }
-
-        if (root["columns"] is not JsonArray listed)
-        {
-            return new LayoutReading { Unreadable = "The file names no columns." };
-        }
+        var root = opened.Root!;
+        var version = opened.Version;
+        var listed = (JsonArray)root["columns"]!;
 
         var services = ColumnLayout.From(listed) with { Sort = SortFrom(root["sort"]) };
 
@@ -453,11 +460,17 @@ internal sealed record ColumnLayouts(ColumnLayout Services, ColumnLayout Drivers
         // Schema 6 - anything in that key that is not a search is passed over, never the file.
         var recent = ViewModels.RecentQueries.From(root["recentQueries"]);
 
+        // Schema 8, through the reader the command line uses - the same rule, an element at a time.
+        var saved = Bws.Core.Querying.SavedQueries.From(root[Bws.Core.Querying.SavedQueries.Key]);
+
         // Schema 7 goes through the reader the early read uses (KeptChoices.From) - a value of the wrong
         // shape is the key missing, never the file refused.
         return new LayoutReading
         {
-            Layouts = new ColumnLayouts(services, drivers, everything) { OverviewSeen = overviewSeen, FiltersFolded = filtersFolded, RecentQueries = recent }
+            Layouts = new ColumnLayouts(services, drivers, everything)
+            {
+                OverviewSeen = overviewSeen, FiltersFolded = filtersFolded, RecentQueries = recent, SavedQueries = saved
+            }
                 .WithChoices(KeptChoices.From(root)),
             CarriedForwardFrom = version < ColumnLayout.CurrentSchemaVersion ? version : null
         };
@@ -502,23 +515,6 @@ internal sealed record ColumnLayouts(ColumnLayout Services, ColumnLayout Drivers
 
         return new KeptSort(id, descending);
     }
-
-    /// <summary>
-    /// A key named twice is refused while parsing, as JSON this reader cannot take - backlog 591,
-    /// owner's decision 2026-10-17.
-    ///
-    /// <b>Until then a repeated key took the window down at every start.</b> JsonNode accepts the
-    /// repeat and throws ArgumentException at the first look inside the object, which the catch in
-    /// Read was never written for, so the file was not even moved aside. Found by the weekly
-    /// properties over this file on the day they were written, by a real layout with a piece of it
-    /// written twice - the way a merge that kept both sides or a copy pasted once too often leaves it.
-    ///
-    /// <b>Refused rather than read with one of the two values winning.</b> This program never writes
-    /// a key twice, so a second value is somebody else's edit, and choosing either would be guessing
-    /// which they meant. Refused, the file goes the way every other unreadable one goes: moved aside
-    /// and named.
-    /// </summary>
-    private static readonly JsonDocumentOptions OneValueAKey = new() { AllowDuplicateProperties = false };
 
     private static readonly JsonSerializerOptions Shape = new()
     {

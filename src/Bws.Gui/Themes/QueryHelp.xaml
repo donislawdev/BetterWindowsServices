@@ -35,6 +35,22 @@
     </Style>
 
     <!--
+        THE BOOKMARK BESIDE A SAVED SEARCH, 2026-12-07 (backlog 556 b) - the clock's size, colour and place,
+        so the two kinds of kept search read as one family and differ by the sign alone. The sign is the one
+        the button that saves them wears (SearchSaveButton below). In the colour of a mistake when the saved
+        query no longer reads in this build: the row stays, because a person named it, and says it is broken.
+    -->
+    <Style x:Key="SavedMark" TargetType="Path" BasedOn="{StaticResource RecentMark}">
+        <Setter Property="StrokeLineJoin" Value="Round" />
+        <Setter Property="Data" Value="{StaticResource ShapeBookmark}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding DoesNotRead}" Value="True">
+                <Setter Property="Stroke" Value="{StaticResource MeaningRejected}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!--
         THE NAME OF A GROUP OF ROWS THAT DOES NOT OPEN THE LIST - "Questions to start from" under the
         searches made lately. Over its row, outside the part of the row that lights up, and it takes
         no clicks, so pointing at it lights nothing and pressing it writes nothing. The rule above it
@@ -57,6 +73,12 @@
         part of the field. It never takes the keyboard: the guide is the list under the box, and that
         list closes the moment the box loses the keyboard - so the button puts the keyboard in the box
         and asks for the guide, and F1 in the box does the same. Named for automation in the view.
+
+        THE BUTTON OF THE FIELD, NOT ONLY OF THE GUIDE, since 2026-12-07: the mark it draws is its Tag,
+        the question mark unless a style based on this one names another - the bookmark that saves the
+        search (SearchSaveButton, below) is the second. Greyed, the mark takes the panel's
+        edge, the step fainter the plan's close mark takes: an inactive control is outside the WCAG
+        contrast rule, and its tooltip says why it is off.
     -->
     <Style x:Key="SearchGuideButton" TargetType="Button">
         <Setter Property="Focusable" Value="False" />
@@ -65,6 +87,11 @@
         <Setter Property="Padding" Value="{StaticResource PadSearchGuideButton}" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
+        <Setter Property="Tag">
+            <Setter.Value>
+                <StreamGeometry>M 7,1 A 6,6 0 1 1 6.99,1 M 5.1,5.4 A 1.9,1.9 0 1 1 7.6,7.2 C 7.1,7.5 7,7.9 7,8.6 M 7,10.6 L 7,10.7</StreamGeometry>
+            </Setter.Value>
+        </Setter>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
@@ -77,19 +104,33 @@
                               StrokeThickness="{StaticResource ShapeOutline}"
                               StrokeStartLineCap="Round"
                               StrokeEndLineCap="Round"
+                              StrokeLineJoin="Round"
                               Width="{StaticResource SizeQueryHelpMark}"
                               Height="{StaticResource SizeQueryHelpMark}"
-                              Data="M 7,1 A 6,6 0 1 1 6.99,1 M 5.1,5.4 A 1.9,1.9 0 1 1 7.6,7.2 C 7.1,7.5 7,7.9 7,8.6 M 7,10.6 L 7,10.7" />
+                              Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Face" Property="Background" Value="{StaticResource SurfaceHover}" />
                             <Setter TargetName="Mark" Property="Stroke" Value="{StaticResource TextOnSurface}" />
                         </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Mark" Property="Stroke" Value="{StaticResource SurfacePanelEdge}" />
+                        </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+
+    <!--
+        THE BOOKMARK AT THE END OF THE BOX, before the question mark - backlog 556 (b), D14 of 2026-12-07. It opens
+        the sheet that saves the search in the box under a name, and Ctrl+S does the same. It never takes the
+        keyboard either: the sheet puts it in its own name box. Greyed while the box holds nothing that can be
+        saved, with the tooltip still showing, so the button says what it is for before there is anything to save.
+    -->
+    <Style x:Key="SearchSaveButton" TargetType="Button" BasedOn="{StaticResource SearchGuideButton}">
+        <Setter Property="Tag" Value="{StaticResource ShapeBookmark}" />
     </Style>
 
     <!--

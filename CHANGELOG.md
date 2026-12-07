@@ -81,6 +81,14 @@ is not part of this repository.
   press Enter in it, and only if it can be read. They are kept in the same file as the column
   layout, so a version older than this one leaves that file alone and saves no layout until it is
   gone.
+- Saved searches: the button in the search box, just before the *?*, or Ctrl+S, saves the search in
+  the box under a name you choose. The button stays greyed out while the box holds no search that can
+  be read. Saved searches are listed under the empty search box, above your recent ones, name first,
+  and choosing one puts its search in the box. Saving under a name that is already kept replaces that
+  search, and Delete on its row deletes it. `bws list --saved NAME` and `bws check --saved NAME` ask
+  the same question from the command line, whatever the case of the name. Saved searches belong to the
+  account that saved them, so a script running as another account does not see them. A saved search
+  that this version can no longer read stays in the list with a mark, instead of disappearing.
 - *How to search*: the *?* at the end of the search box, F1 while you type in it, or the new item
   under *Help*. It lists one example of each way to write a value, from a plain word to `trigger:any`,
   and a click or Enter adds the example to the end of your query. Under them every field of the query

@@ -4,14 +4,33 @@ namespace Bws.Cli;
 
 /// <summary>
 /// What is wrong with a check ask, before the manager is opened - since 2026-12-01, backlog 556 part (c). A
-/// file of its own because the class stood near the length ceiling.
+/// file of its own because the class stood near the length ceiling. Since 2026-12-07 also a saved search asked
+/// for beside a query, on check and on list (part b).
 /// </summary>
 internal static partial class Refusals
 {
     /// <summary>
+    /// A saved search and a query on one line, or nothing - refused rather than combined, because either
+    /// reading would quietly drop half of what was typed (decision D12). What the name stands for is read
+    /// later, beside the query (SavedQueryLookup): it needs the preferences file, and nothing here reads one.
+    /// </summary>
+    private static int? AboutTheSaved(CommandLine options)
+    {
+        if (options.Saved is null || options.Query is null)
+        {
+            return null;
+        }
+
+        Console.Error.WriteLine(Texts.Of("cli.saved.andQuery"));
+
+        return ExitCode.Usage;
+    }
+
+    /// <summary>
     /// What is wrong with a check ask, or nothing: a name and a query together, neither of them, or no
     /// <c>--expect</c>. The expectation itself is read after these, beside the query, because reading it is
-    /// the query parser's work (CheckCommand.Expected).
+    /// the query parser's work (CheckCommand.Expected). A saved search is a query here - it picks entries the
+    /// way --query does.
     /// </summary>
     /// <remarks>
     /// <b>A name and a query together is refused rather than resolved.</b> Either reading - the name inside
@@ -20,7 +39,7 @@ internal static partial class Refusals
     /// </remarks>
     private static int? AboutTheCheck(CommandLine options)
     {
-        var key = (options.ServiceName.Length > 0, options.Query is not null) switch
+        var key = (options.ServiceName.Length > 0, (options.Query ?? options.Saved) is not null) switch
         {
             (true, true) => "cli.check.nameAndQuery",
             (false, false) => "cli.check.nothingToCheck",

@@ -1,5 +1,5 @@
 {
-  "_translated_from": "30cd3843622d",
+  "_translated_from": "0d9a747f2a25",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "ข้ามไปที่เนื้อหา",
@@ -37,6 +37,7 @@
   "exit.notasexpected": "การตรวจรันแล้วและคำตอบคือไม่ใช่: มีบริการที่ไม่เป็นอย่างที่ <code>--expect</code> บอก อ่านคำตอบของมันไม่ได้ หรือไม่มีอะไรให้ตรวจ (ชื่อที่ไม่มีอยู่ หรือคิวรีที่ไม่เลือกอะไรเลย) เฉพาะจาก <code>bws check</code>",
 
   "switch.query": "ที่ <code>list</code> จำกัดรายชื่อให้แคบลงด้วยภาษาคิวรี ที่ <code>check</code> เลือกบริการที่จะตรวจแทนชื่อ",
+  "switch.saved": "ที่ <code>list</code> และ <code>check</code> ใช้แทน <code>--query</code>: เรียกใช้การค้นหาที่บันทึกไว้ในหน้าต่างภายใต้ชื่อนั้น โดยไม่สนตัวพิมพ์เล็กหรือใหญ่ การค้นหาที่บันทึกไว้เป็นของบัญชีที่บันทึก สคริปต์ที่ทำงานด้วยบัญชีอื่นจึงมองไม่เห็น",
   "switch.expect": "ที่ <code>check</code> บริการแต่ละตัวที่ตรวจควรเป็นอย่างไร ในภาษาคิวรี เช่น <code>status:running</code>, <code>start:auto</code>, <code>signed:yes</code> ทุกคำต้องมีฟิลด์ เพราะคำที่ไม่มีฟิลด์จะไปค้นในชื่อและคำอธิบายแทน",
   "switch.signatures": "อ่านว่าใครลงลายเซ็นไฟล์ปฏิบัติการแต่ละไฟล์และ Windows เชื่อถือหรือไม่ ใช้เวลาหลายวินาทีทั้งเครื่อง จึงปิดไว้เว้นแต่จะขอ และคิวรีเกี่ยวกับลายเซ็นจะเปิดมันเอง",
   "switch.memory": "อ่านว่ากระบวนการของแต่ละรายการที่กำลังทำงานใช้อะไรอยู่ ปิดไว้เป็นค่าเริ่มต้นเพราะเป็นการวัดไม่ใช่การตั้งค่า อีกวินาทีเดียวก็ต่างไปแล้ว",

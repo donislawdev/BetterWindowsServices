@@ -1,5 +1,5 @@
 {
-  "_translated_from": "30cd3843622d",
+  "_translated_from": "0d9a747f2a25",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Aller au contenu",
@@ -37,6 +37,7 @@
   "exit.notasexpected": "Une vérification s'est exécutée et la réponse est non : un service n'est pas tel que le dit <code>--expect</code>, sa réponse n'a pas pu être lue, ou il n'y avait rien à vérifier - un nom qui n'existe pas, ou une requête qui ne choisit rien. Uniquement avec <code>bws check</code>.",
 
   "switch.query": "Sur <code>list</code>, affiner la liste avec le langage de requête. Sur <code>check</code>, choisir les services à vérifier, à la place d'un nom.",
+  "switch.saved": "Sur <code>list</code> et <code>check</code>, à la place de <code>--query</code> : exécuter la recherche enregistrée dans la fenêtre sous ce nom, sans tenir compte de la casse. Les recherches enregistrées appartiennent au compte qui les a enregistrées, donc un script exécuté sous un autre compte ne les voit pas.",
   "switch.expect": "Sur <code>check</code>, ce que doit être chaque service vérifié, dans le langage de requête - <code>status:running</code>, <code>start:auto</code>, <code>signed:yes</code>. Chaque mot a besoin d'un champ, car un mot seul chercherait plutôt dans les noms et les descriptions.",
   "switch.signatures": "Lire qui a signé chaque exécutable et si Windows lui fait confiance. Plusieurs secondes sur toute une machine, donc désactivé sauf demande - et une requête sur les signatures l'active d'elle-même.",
   "switch.memory": "Lire ce que consomme le processus de chaque entrée en marche. Désactivé par défaut parce que c'est une mesure et non un réglage&nbsp;: elle est différente une seconde plus tard.",

@@ -17,19 +17,26 @@ namespace Bws.Gui.ViewModels;
 /// <param name="IsQuestion">One of the questions to start from: it leads with its sentence.</param>
 /// <param name="IsRecent">A search made lately (RecentQueries): it leads with the query, a mark beside it says so, and Delete forgets it.</param>
 /// <param name="Heading">The name of the group this row opens, drawn over it - only on the first row of a group that does not open the list.</param>
+/// <param name="IsSaved">A search saved under a name (SavedQueries): its <see cref="Meaning"/> is the name and leads, the query follows, and Delete deletes it.</param>
+/// <param name="DoesNotRead">A saved search this build cannot read - kept and offered all the same, with a mark, because a person named it.</param>
 public sealed record Suggestion(
-    string Word, string Meaning, Range Replaces, string Written, bool IsQuestion = false, bool IsRecent = false, string? Heading = null)
+    string Word, string Meaning, Range Replaces, string Written, bool IsQuestion = false, bool IsRecent = false, string? Heading = null,
+    bool IsSaved = false, bool DoesNotRead = false)
 {
     /// <summary>
     /// What the row leads with: the sentence for a question, the word for a completion. A person
     /// completing a word is looking for the word they started - a person who has typed nothing is
     /// looking for something to read, and the syntax teaches itself in the second column. The
-    /// owner's fifth remark of 2026-09-16, decision D1 of the packet.
+    /// owner's fifth remark of 2026-09-16, decision D1 of the packet. A saved search leads with its
+    /// name, for the same reason: it is the word the person chose to find it by.
     /// </summary>
-    public string Lead => IsQuestion ? Meaning : Word;
+    public string Lead => SentenceLeads ? Meaning : Word;
 
     /// <summary>What follows the lead - the other of the two.</summary>
-    public string Trail => IsQuestion ? Word : Meaning;
+    public string Trail => SentenceLeads ? Word : Meaning;
+
+    /// <summary>Whether the words lead and the syntax follows - a question or a saved search. The row's two faces swap on it.</summary>
+    public bool SentenceLeads => IsQuestion || IsSaved;
 }
 
 /// <summary>
@@ -75,11 +82,15 @@ public sealed class Suggesting : Observable
     private const string QuestionsCaption = "gui.suggest.caption.questions";
     private const string WordsCaption = "gui.suggest.caption.words";
     private const string RecentCaption = "gui.suggest.caption.recent";
+    private const string SavedCaption = "gui.suggest.caption.saved";
     private const string GuideCaption = "gui.suggest.caption.guide";
     private const string QuestionsKeys = "gui.suggest.keys";
     private const string WordsKeys = "gui.suggest.keys.words";
     private const string RecentKeys = "gui.suggest.keys.recent";
+    private const string SavedKeys = "gui.suggest.keys.saved";
     private const string GuideKeys = "gui.suggest.keys.guide";
+    private const string SavedSpoken = "gui.suggest.spoken.saved";
+    private const string SavedBrokenSpoken = "gui.suggest.spoken.savedBroken";
 
     /// <summary>
     /// The chips are read rather than copied, because their labels are read in whatever language
@@ -102,6 +113,12 @@ public sealed class Suggesting : Observable
     /// </summary>
     public Func<IReadOnlyList<string>>? RecentQueries { get; set; }
 
+    /// <summary>
+    /// The searches saved under a name, in the order they were saved - asked each time the list opens on an
+    /// empty box, and offered over the searches made lately. Handed in by the window (SavedSearches.Watch).
+    /// </summary>
+    public Func<IReadOnlyList<SavedQuery>>? SavedQueries { get; set; }
+
     /// <summary>What the list holds. Replaced whole, never changed in place.</summary>
     public IReadOnlyList<Suggestion> Offered
     {
@@ -122,12 +139,12 @@ public sealed class Suggesting : Observable
         get => _chosen;
         set
         {
-            var wasRecent = _chosen is { IsRecent: true };
+            var was = DeleteDoes(_chosen);
 
-            // THE KEYS FOLLOW THE ROW ONLY AS FAR AS DELETE: a search made lately can be forgotten and
-            // nothing else can. A list changing kind is said by Offer, so each of the two raises says
-            // one thing - with this one raising on every row, Offer's went unchecked by any test.
-            if (Set(ref _chosen, value) && wasRecent != value is { IsRecent: true })
+            // THE KEYS FOLLOW THE ROW ONLY AS FAR AS DELETE: a search made lately can be forgotten, a saved
+            // one deleted, and nothing else either. A list changing kind is said by Offer, so each of the two
+            // raises says one thing - with this one raising on every row, Offer's went unchecked by any test.
+            if (Set(ref _chosen, value) && was != DeleteDoes(value))
             {
                 Raise(nameof(Keys));
             }
@@ -148,6 +165,7 @@ public sealed class Suggesting : Observable
     public string Keys => Texts.Of(
         _guiding ? GuideKeys
         : !_questions ? WordsKeys
+        : _chosen is { IsSaved: true } ? SavedKeys
         : _chosen is { IsRecent: true } ? RecentKeys
         : QuestionsKeys);
 
@@ -200,6 +218,7 @@ public sealed class Suggesting : Observable
         : Texts.Of(
             _guiding ? GuideCaption
             : !_questions ? WordsCaption
+            : _offered[0].IsSaved ? SavedCaption
             : _offered[0].IsRecent ? RecentCaption
             : QuestionsCaption);
 
@@ -232,6 +251,12 @@ public sealed class Suggesting : Observable
             }
 
             var position = IndexOf(_chosen) + 1;
+
+            // A saved search is told by its name first, and as broken when it is - the mark on screen says so.
+            if (_chosen.IsSaved)
+            {
+                return Texts.Of(_chosen.DoesNotRead ? SavedBrokenSpoken : SavedSpoken, _chosen.Meaning, _chosen.Word, position, _offered.Count);
+            }
 
             return string.IsNullOrEmpty(_chosen.Meaning)
                 ? Texts.Of("gui.suggest.spoken.bare", _chosen.Word, position, _offered.Count)
@@ -511,22 +536,41 @@ public sealed class Suggesting : Observable
     }
 
     /// <summary>
-    /// What an empty box offers: the searches made lately, then the questions that fit the list on
-    /// screen, each replacing the whole of the box. A search is left out when it is one of those
-    /// questions - the row is there already - or when it no longer reads, which is how a search
-    /// written in a field a later build took away would otherwise come back as a row that fails.
+    /// What an empty box offers: the searches saved under a name, the searches made lately, then the
+    /// questions that fit the list on screen, each replacing the whole of the box. A search made lately
+    /// is left out when it is one of those questions or one of the saved - the row is there already -
+    /// or when it no longer reads, which is how a search written in a field a later build took away
+    /// would otherwise come back as a row that fails.
+    ///
+    /// <b>A SAVED search that no longer reads stays, with a mark</b> - owner's decision D11 of
+    /// 2026-12-07. A person named it, and a named thing gone without a word is worse than one that
+    /// says it is broken: written into the box, the box says what is wrong with it.
     /// </summary>
     private IReadOnlyList<Suggestion> Examples(string text)
     {
         var questions = _examples();
+        var saved = (SavedQueries?.Invoke() ?? [])
+            .Select(one => new Suggestion(one.Query, one.Name, 0..text.Length, one.Query, IsSaved: true, DoesNotRead: !QueryParser.Parse(one.Query).IsValid))
+            .ToList();
         var recent = (RecentQueries?.Invoke() ?? [])
             .Where(query => !questions.Any(question => string.Equals(question.Query, query, StringComparison.Ordinal))
+                && !saved.Any(row => string.Equals(row.Word, query, StringComparison.Ordinal))
                 && QueryParser.Parse(query).IsValid)
-            .Select(query => new Suggestion(query, Texts.Of("gui.suggest.recent"), 0..text.Length, query, IsRecent: true))
+            .Select((query, at) => new Suggestion(
+                query, Texts.Of("gui.suggest.recent"), 0..text.Length, query, IsRecent: true,
+                Heading: saved.Count > 0 && at == 0 ? Texts.Of(RecentCaption) : null))
             .ToList();
 
-        return [.. recent, .. Questions(text, heading: recent.Count > 0)];
+        return [.. saved, .. recent, .. Questions(text, heading: saved.Count + recent.Count > 0)];
     }
+
+    /// <summary>What Delete does on this row - forget a search made lately, delete a saved one, or nothing.</summary>
+    private static int DeleteDoes(Suggestion? row) => row switch
+    {
+        { IsSaved: true } => 2,
+        { IsRecent: true } => 1,
+        _ => 0
+    };
 
     /// <summary>The questions that fit the list on screen - the first carrying the name of its group when another group stands over it.</summary>
     private IEnumerable<Suggestion> Questions(string text, bool heading) =>

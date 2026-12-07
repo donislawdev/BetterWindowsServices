@@ -1,7 +1,7 @@
 <meta name="title" content="Dokumentacja wiersza poleceń - przełączniki i kody wyjścia bws">
 <meta name="description" content="Każda komenda, przełącznik i kod wyjścia programu bws, od list i show po recovery i account, z tym, gdzie działa każdy przełącznik i co znaczy każdy kod.">
 <meta name="nav" content="Dokumentacja CLI">
-<meta name="translated-from" content="1794f29eb8c5">
+<meta name="translated-from" content="ee3bb7101111">
 
 <section class="band page-title">
   <div class="wrap">
@@ -15,10 +15,11 @@
   <div class="wrap">
     <h2>Komendy</h2>
     <p>Osiemnaście komend. <code>snapshot</code> jest rzeczownikiem i wymaga słowa po sobie. <code>tool</code> też jest rzeczownikiem, a sam wypisuje listę narzędzi.</p>
-<pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
+<pre><code><span class="k">bws list</span> [--query TEXT | --saved NAME] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
 <span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
 <span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --saved NAME --expect TEXT [--follow-network] [--json] [--timing]
 <span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]

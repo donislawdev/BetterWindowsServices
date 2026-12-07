@@ -1,5 +1,5 @@
 {
-  "_translated_from": "30cd3843622d",
+  "_translated_from": "0d9a747f2a25",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Přeskočit na obsah",
@@ -37,6 +37,7 @@
   "exit.notasexpected": "Kontrola proběhla a odpověď zní ne: služba není taková, jak říká <code>--expect</code>, její odpověď se nepodařilo přečíst, nebo nebylo co kontrolovat - název, který neexistuje, nebo dotaz, který nic nevybere. Jen u <code>bws check</code>.",
 
   "switch.query": "U <code>list</code> zúží výpis pomocí dotazovacího jazyka. U <code>check</code> vybere služby ke kontrole, místo názvu.",
+  "switch.saved": "U <code>list</code> a <code>check</code> místo <code>--query</code>: spustí hledání uložené v okně pod tímto názvem, bez ohledu na velikost písmen. Uložená hledání patří účtu, který je uložil, takže skript spuštěný pod jiným účtem je nevidí.",
   "switch.expect": "U <code>check</code>: jaká má být každá kontrolovaná služba, v dotazovacím jazyce - <code>status:running</code>, <code>start:auto</code>, <code>signed:yes</code>. Každé slovo potřebuje pole, protože samotné slovo by místo toho prohledávalo názvy a popisy.",
   "switch.signatures": "Přečte, kdo podepsal každý spustitelný soubor a jestli mu Windows důvěřuje. Na celém stroji několik sekund, takže je vypnuto, pokud se o to nepožádá - a dotaz na podpisy to zapne sám.",
   "switch.memory": "Přečte, co používá proces každé běžící položky. Ve výchozím stavu vypnuto, protože jde o měření, ne o nastavení: o vteřinu později je jiné.",

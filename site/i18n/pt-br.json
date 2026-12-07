@@ -1,5 +1,5 @@
 {
-  "_translated_from": "30cd3843622d",
+  "_translated_from": "0d9a747f2a25",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Ir para o conteúdo",
@@ -37,6 +37,7 @@
   "exit.notasexpected": "Uma verificação rodou e a resposta é não: um serviço não está como diz o <code>--expect</code>, a resposta dele não pôde ser lida, ou não havia nada para verificar - um nome que não existe ou uma consulta que não escolhe nada. Somente com <code>bws check</code>.",
 
   "switch.query": "No <code>list</code>, restringir a listagem com a linguagem de consulta. No <code>check</code>, escolher os serviços a verificar, no lugar de um nome.",
+  "switch.saved": "No <code>list</code> e no <code>check</code>, no lugar de <code>--query</code>: executar a pesquisa salva na janela com esse nome, sem diferenciar maiúsculas de minúsculas. As pesquisas salvas pertencem à conta que as salvou, então um script executado com outra conta não as vê.",
   "switch.expect": "No <code>check</code>, como cada serviço verificado deve estar, na linguagem de consulta - <code>status:running</code>, <code>start:auto</code>, <code>signed:yes</code>. Cada palavra precisa de um campo, porque uma palavra solta buscaria nos nomes e nas descrições.",
   "switch.signatures": "Ler quem assinou cada executável e se o Windows confia nele. Vários segundos em uma máquina inteira, então fica desligado a menos que seja pedido - e uma consulta sobre assinaturas o liga sozinha.",
   "switch.memory": "Ler o que o processo de cada entrada em execução está usando. Desligado por padrão porque é uma medição e não uma configuração: um segundo depois ela é diferente.",

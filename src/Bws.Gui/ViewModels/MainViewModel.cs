@@ -328,6 +328,8 @@ public sealed partial class MainViewModel : Checked
     /// </summary>
     public Suggesting Suggesting { get; }
 
+    /// <summary>The small sheet under the search box that keeps the search in it under a name - SavingSearch.</summary>
+    public SavingSearch Saving { get; } = new();
 
     /// <summary>
     /// Whether somebody is using the list right now - pointing at it, or with the keyboard in it.

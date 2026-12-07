@@ -313,7 +313,8 @@ internal static partial class Refusals
     /// </remarks>
     private static int? AboutTheValues(CommandLine options) => options.Kind switch
     {
-        CommandKind.Check => AboutTheCheck(options),
+        CommandKind.List => AboutTheSaved(options),
+        CommandKind.Check => AboutTheSaved(options) ?? AboutTheCheck(options),
         CommandKind.SetAccount => AboutTheAccount(options),
         CommandKind.SetRecovery => AboutTheRecovery(options),
         CommandKind.Tag or CommandKind.Note => AboutTheNotes(options),

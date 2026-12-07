@@ -292,12 +292,15 @@ public sealed class PreferencesFileGuards : IDisposable
     {
         var file = Fresh();
 
-        File.WriteAllText(file.Where, """{ "columns": [], "schemaVersion": 8 }""");
+        // THE NEXT SCHEMA, WHATEVER IT IS TODAY - it said 8 until 2026-12-07, when 8 became this build's own.
+        var next = (ColumnLayout.CurrentSchemaVersion + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+        File.WriteAllText(file.Where, $$"""{ "columns": [], "schemaVersion": {{next}} }""");
 
         var said = new KeptColumns(file).Trouble([]);
 
         Assert.NotNull(said);
-        Assert.Contains("8", said, StringComparison.Ordinal);
+        Assert.Contains(next, said, StringComparison.Ordinal);
     }
 
     /// <summary>

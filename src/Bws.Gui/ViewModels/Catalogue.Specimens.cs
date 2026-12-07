@@ -194,6 +194,22 @@ public static partial class Catalogue
         };
     }
 
+    /// <summary>
+    /// What a template draws in the "wrong" cell, for the one template with a wrong of its own: a row under the
+    /// search box that is a SAVED search this build cannot read (2026-12-07, decision D11) - the bookmark in the
+    /// colour of a mistake, the longest name a search may have, and a query long enough to be trimmed. Every
+    /// other template has none - wrong is its host control's state there - and gets a dash.
+    ///
+    /// <b>A field holding a factory rather than a method</b>, for the reason Guiding gives.
+    /// </summary>
+    private static readonly Func<string, object?> TemplateWrong = static key => key switch
+    {
+        "SuggestionRow" => new Suggestion(
+            "status:runing " + LongName, LongName[..Bws.Core.Querying.SavedQueries.LongestName], 0..0, "status:runing " + LongName,
+            IsSaved: true, DoesNotRead: true),
+        _ => null
+    };
+
     /// <summary>A row of chips lit by a query, the way the filter row lights them.</summary>
     private static IReadOnlyList<FilterChip> Chips(string query, string field, params (string Key, string Value)[] members)
     {
@@ -255,7 +271,8 @@ public static partial class Catalogue
 
     /// <summary>
     /// One template, drawn over its ordinary specimen and its extreme one. Disabled, wrong and
-    /// chosen are the host control's states, not the template's, so those three cells are a dash.
+    /// chosen are the host control's states, not the template's, so those three cells are a dash -
+    /// apart from a wrong the template draws itself (TemplateWrong).
     /// </summary>
     private static Entry DescribeTemplate(string key, DataTemplate template, Limits limits)
     {
@@ -274,7 +291,7 @@ public static partial class Catalogue
             Target,
             Drawn(template, specimens.Normal, limits),
             Sample.None(NoSuchState),
-            Sample.None(NoSuchState),
+            TemplateWrong(key) is { } wrong ? Drawn(template, wrong, limits) : Sample.None(NoSuchState),
             Sample.None(NoSuchState),
             Drawn(template, specimens.Extreme, limits));
     }

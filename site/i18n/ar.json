@@ -1,5 +1,5 @@
 {
-  "_translated_from": "30cd3843622d",
+  "_translated_from": "0d9a747f2a25",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "انتقل إلى المحتوى",
@@ -37,6 +37,7 @@
   "exit.notasexpected": "جرى فحص والإجابة لا: خدمة ليست كما يقول <code>--expect</code>، أو تعذّرت قراءة إجابتها، أو لم يكن هناك ما يُفحص (اسم غير موجود، أو استعلام لا يختار شيئًا). فقط من <code>bws check</code>.",
 
   "switch.query": "مع <code>list</code>، ضيّق القائمة بلغة الاستعلام. ومع <code>check</code>، اختر الخدمات التي تُفحص بدلًا من اسم.",
+  "switch.saved": "مع <code>list</code> و<code>check</code>، بدلًا من <code>--query</code>: شغّل البحث المحفوظ في النافذة بهذا الاسم، دون تمييز بين الأحرف الكبيرة والصغيرة. البحث المحفوظ يخص الحساب الذي حفظه، لذلك لا يراه برنامج نصي يعمل بحساب آخر.",
   "switch.expect": "مع <code>check</code>، ما يجب أن تكون عليه كل خدمة تُفحص، بلغة الاستعلام، مثل <code>status:running</code> و<code>start:auto</code> و<code>signed:yes</code>. كل كلمة تحتاج إلى حقل، لأن الكلمة المجردة ستبحث بدلًا من ذلك في الأسماء والأوصاف.",
   "switch.signatures": "اقرأ من وقّع كل ملف تنفيذي وهل يثق به Windows. يستغرق ذلك عدة ثوانٍ على جهاز كامل، لذا هو معطّل ما لم يُطلب، والاستعلام عن التوقيعات يشغّله من تلقاء نفسه.",
   "switch.memory": "اقرأ ما تستخدمه عملية كل عنصر يعمل. معطّل افتراضيًا لأنه قياس وليس إعدادًا: فهو يختلف بعد ثانية.",

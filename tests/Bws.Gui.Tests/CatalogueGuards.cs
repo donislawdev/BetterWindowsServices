@@ -198,6 +198,10 @@ public sealed class CatalogueGuards
         Assert.Contains("WaitingBox", canBeWrong);
         Assert.Contains("ReportingBox", canBeWrong);
 
+        // And the template side, since 2026-12-07: the row under the search box is wrong when it is a saved
+        // search this build cannot read.
+        Assert.Contains("SuggestionRow", canBeWrong);
+
         var entries = WpfHost.On(() => Catalogue.Read(WpfHost.Resources))
             .SelectMany(group => group.Entries)
             .ToArray();
@@ -232,6 +236,11 @@ public sealed class CatalogueGuards
     /// the guard has to as well, or the two disagree about a style that inherits its wrong state.
     /// That day the box of seconds became WaitingBox BasedOn ReportingBox, and read only by its own
     /// triggers it stopped being able to be wrong while the window still drew it red.
+    ///
+    /// <b>AND EVERY KEYED DATA TEMPLATE WITH A WRONG OF ITS OWN, SINCE 2026-12-07</b> - one whose own
+    /// triggers reach an element in the problem style (ProblemText). A template has no
+    /// Validation.HasError to trigger on: its wrong is the data it draws, and the only thing the
+    /// markup says about it is that a sentence in the colour of a mistake can come up.
     /// </summary>
     private static HashSet<string> StylesThatCanBeWrong()
     {
@@ -239,10 +248,14 @@ public sealed class CatalogueGuards
         var canBeWrong = new HashSet<string>(StringComparer.Ordinal);
         var basedOn = new Dictionary<string, string>(StringComparer.Ordinal);
 
-        var styles = Directory.EnumerateFiles(Themes, "*.xaml")
+        var roots = Directory.EnumerateFiles(Themes, "*.xaml")
             .Select(file => XDocument.Load(file).Root)
-            .Where(root => root is not null)
-            .SelectMany(root => root!.Elements().Where(element => element.Name.LocalName == "Style"));
+            .OfType<XElement>()
+            .ToArray();
+
+        canBeWrong.UnionWith(TemplatesThatCanBeWrong(roots, x));
+
+        var styles = roots.SelectMany(root => root.Elements().Where(element => element.Name.LocalName == "Style"));
 
         foreach (var style in styles)
         {
@@ -269,6 +282,28 @@ public sealed class CatalogueGuards
         ThroughBasedOn(canBeWrong, basedOn);
 
         return canBeWrong;
+    }
+
+    /// <summary>The keyed data templates whose own triggers reach an element in the problem style.</summary>
+    private static IEnumerable<string> TemplatesThatCanBeWrong(XElement[] roots, XNamespace x)
+    {
+        foreach (var template in roots.SelectMany(root => root.Elements().Where(element => element.Name.LocalName == "DataTemplate")))
+        {
+            var problems = template.Descendants()
+                .Where(element => element.Attribute("Style")?.Value == "{StaticResource ProblemText}")
+                .Select(element => element.Attribute(x + "Name")?.Value)
+                .OfType<string>()
+                .ToHashSet(StringComparer.Ordinal);
+
+            var reached = template.Descendants()
+                .Where(element => element.Name.LocalName == "Setter")
+                .Any(setter => problems.Contains(setter.Attribute("TargetName")?.Value ?? string.Empty));
+
+            if (reached && template.Attribute(x + "Key")?.Value is { } key)
+            {
+                yield return key;
+            }
+        }
     }
 
     /// <summary>

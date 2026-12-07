@@ -1,5 +1,5 @@
 {
-  "_translated_from": "30cd3843622d",
+  "_translated_from": "0d9a747f2a25",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "본문으로 건너뛰기",
@@ -37,6 +37,7 @@
   "exit.notasexpected": "검사가 실행되었고 답은 아니요입니다. <code>--expect</code>가 말하는 대로가 아닌 서비스가 있거나, 답을 읽을 수 없었거나, 검사할 대상이 없었습니다(없는 이름, 또는 아무것도 고르지 않는 쿼리). <code>bws check</code>에서만 나옵니다.",
 
   "switch.query": "<code>list</code>에서는 쿼리 언어로 목록을 좁힙니다. <code>check</code>에서는 이름 대신 검사할 서비스를 고릅니다.",
+  "switch.saved": "<code>list</code>와 <code>check</code>에서 <code>--query</code> 대신 씁니다. 창에서 그 이름으로 저장한 검색을 대소문자 구분 없이 실행합니다. 저장한 검색은 저장한 계정의 것이므로 다른 계정으로 실행되는 스크립트에서는 보이지 않습니다.",
   "switch.expect": "<code>check</code>에서, 검사하는 각 서비스가 어때야 하는지를 쿼리 언어로 씁니다(<code>status:running</code>, <code>start:auto</code>, <code>signed:yes</code> 등). 모든 단어에는 필드가 필요합니다. 필드 없는 단어는 대신 이름과 설명을 검색하기 때문입니다.",
   "switch.signatures": "각 실행 파일에 누가 서명했는지, Windows가 그것을 신뢰하는지 읽습니다. 컴퓨터 전체에서는 몇 초가 걸리므로 요청하지 않으면 꺼져 있으며, 서명에 대한 쿼리는 이를 스스로 켭니다.",
   "switch.memory": "실행 중인 각 항목의 프로세스가 사용하는 것을 읽습니다. 설정이 아니라 측정값이어서 1초 뒤에는 달라지므로 기본값은 꺼짐입니다.",
