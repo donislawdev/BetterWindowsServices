@@ -93,7 +93,7 @@ public sealed class RecoveryPlanTests
         var run = Run(machine, plan);
 
         Assert.True(run.Completed);
-        Assert.Equal("bws recovery Spooler --program \"\"", EquivalentCommand.For(Assert.Single(run.Reversal)));
+        Assert.Equal("bws recovery Spooler --program=", EquivalentCommand.For(Assert.Single(run.Reversal)));
     }
 
     [Fact]

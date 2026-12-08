@@ -8,7 +8,13 @@ namespace Bws.Cli.Tests;
 /// double quotes arrives whole, a word in single quotes arrives whole with each doubled quote mark
 /// made one, and <c>--</c> reaches the program. On pwsh 7.6.7, 2026-10-16: a bare word that looks
 /// like a number - <c>1kb</c>, <c>0x10</c>, <c>1e5</c>, <c>7n</c> - reaches a native program as
-/// written, not as the number PowerShell would read it as. Windows PowerShell 5.1 NOT MEASURED.
+/// written, not as the number PowerShell would read it as.
+///
+/// <b>Windows PowerShell 5.1, one difference measured</b> (<see cref="WindowsPowerShell"/>): on Windows
+/// Server 2025, 2026-12-08, <c>cmd /c echo [--program "" --message ""]</c> printed
+/// <c>[--program  --message ]</c> - an empty word in quotes does not reach the program at all - while
+/// <c>--program=""</c> reached it as <c>--program=</c>. Everything else about 5.1 NOT MEASURED, and the
+/// model reads it the way it reads 7.
 ///
 /// Its own file since 2026-10-16, when a second test began cutting lines with it: the guard that
 /// checks a handful of names, and the property that checks any name.
@@ -23,7 +29,23 @@ internal sealed class PowerShellWords
 {
     private readonly List<string> _words = [];
     private readonly System.Text.StringBuilder _word = new();
+    private readonly bool _dropsEmptyQuoted;
     private char? _quote;
+    private bool _quoted;
+
+    /// <summary>PowerShell 7, as measured above.</summary>
+    internal PowerShellWords()
+        : this(dropsEmptyQuoted: false)
+    {
+    }
+
+    private PowerShellWords(bool dropsEmptyQuoted) => _dropsEmptyQuoted = dropsEmptyQuoted;
+
+    /// <summary>
+    /// Windows PowerShell 5.1: the same, except that a word made of nothing but quotes is gone before the program
+    /// sees it. A new model for each line, like the constructor.
+    /// </summary>
+    internal static PowerShellWords WindowsPowerShell() => new(dropsEmptyQuoted: true);
 
     internal List<string> Of(string line)
     {
@@ -43,20 +65,31 @@ internal sealed class PowerShellWords
             }
         }
 
-        _words.Add(_word.ToString());
+        End();
         return _words;
+    }
+
+    private void End()
+    {
+        if (!(_dropsEmptyQuoted && _quoted && _word.Length == 0))
+        {
+            _words.Add(_word.ToString());
+        }
+
+        _word.Clear();
+        _quoted = false;
     }
 
     private void Outside(char character)
     {
         if (character == ' ')
         {
-            _words.Add(_word.ToString());
-            _word.Clear();
+            End();
         }
         else if (character == '"' || SingleMark(character))
         {
             _quote = character;
+            _quoted = true;
         }
         else if (Bare(character))
         {
