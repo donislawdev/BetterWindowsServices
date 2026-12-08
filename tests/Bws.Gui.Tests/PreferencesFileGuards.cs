@@ -195,11 +195,14 @@ public sealed class PreferencesFileGuards : IDisposable
     public void A_file_from_another_schema_is_left_exactly_where_it_was()
     {
         var file = Fresh();
-        var content = """{ "columns": [], "schemaVersion": 9 }""";
+
+        // The next schema, whatever it is today - a fixed number turns into this build's own schema one day.
+        var next = ColumnLayout.CurrentSchemaVersion + 1;
+        var content = $$"""{ "columns": [], "schemaVersion": {{next.ToString(System.Globalization.CultureInfo.InvariantCulture)}} }""";
 
         File.WriteAllText(file.Where, content);
 
-        Assert.Equal(9, file.Read().OtherSchemaVersion);
+        Assert.Equal(next, file.Read().OtherSchemaVersion);
         Assert.Equal(content, File.ReadAllText(file.Where));
     }
 

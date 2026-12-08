@@ -81,7 +81,8 @@ the executable, the licence and the notices for the borrowed code - run
 `BetterWindowsServices.exe`, or `bws.exe` from a terminal. The archives need no installer, write
 nothing to the registry, and need no administrator rights to look. Changing anything needs an
 elevated session, and both halves say so instead of failing quietly - the window offers *Restart as
-admin*.
+admin*, and with *Ask for administrator rights when the window opens* ticked under *Settings* it asks
+Windows for them every time it opens.
 
 The `.msi` is the other way in, and it installs exactly what the two archives hold. It puts both
 programs into `Program Files\Better Windows Services` for every account on the machine, a Start menu
@@ -483,9 +484,10 @@ A tool that quietly fails to cover something is worse than one that says what it
 - **Windows only, 64-bit only**, Windows 10 1809 or Windows Server 2019 and later.
 - **Operations on drivers are refused rather than attempted**, because stopping a kernel driver is
   often not reversible without a restart.
-- **The tool does not raise its own privileges.** When the manager refuses, it says so and ends
-  with exit code 3. The window offers to restart itself as administrator, and does nothing else
-  about it.
+- **The tool does not raise its own privileges without asking you.** When the manager refuses, it
+  says so and ends with exit code 3. The window offers to restart itself as administrator, and it
+  asks for the rights when it opens only if you tick that box under *Settings* - Windows then shows
+  its usual prompt, and *No* opens the window without them. The command line never asks.
 - **The window is dark, and it stays dark whatever Windows is set to** - including a high contrast
   theme. Checked rather than assumed: it keeps its own colours and stays readable, and it does not
   follow that setting.
@@ -507,12 +509,15 @@ A tool that quietly fails to cover something is worse than one that says what it
   off from inside a .NET program, so with administrator rights both halves list any they find.
   Startup hooks are switched off outright.
 - **An elevated window saves its settings into your profile, like any other window.** That is the
-  column layout, your recent and saved searches and the language chosen under *Settings*. The
+  column layout, your recent and saved searches, the language chosen under *Settings* and whether the
+  window asks for administrator rights when it opens. The
   account itself decides where that folder is, so a program already running in your account without administrator
   rights could point the save somewhere else, or edit the file. The save writes only those settings,
   and a window started as administrator opens only in a language built into the program, so the
-  worst such a program can do is make the window write its settings over another file or open in
-  another built-in language - it cannot make the window run anything. Keeping such a program out of
+  worst such a program can do is make the window write its settings over another file, open in
+  another built-in language, or have Windows ask you for administrator rights for this program when
+  the window opens - which that program could ask for on its own. It cannot make the window run
+  anything. Keeping such a program out of
   the account is the real protection, which is also why Windows does not treat User Account Control
   as a security boundary.
 

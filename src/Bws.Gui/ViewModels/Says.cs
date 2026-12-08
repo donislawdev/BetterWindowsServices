@@ -385,8 +385,9 @@ public sealed class Says : Observable
 
     /// <summary>
     /// What a window restarted with administrator rights could not bring back from the one it
-    /// replaced - UX-GUI-004 (c). News from before the first look, so it stands where the layout note
-    /// does and goes when that one goes.
+    /// replaced - UX-GUI-004 (c) - and, since 2026-12-08, what became of the request for those rights
+    /// when the window opened (StartupRights). News from before the first look, so it stands where the
+    /// layout note does and goes when that one goes.
     ///
     /// <b>Added to the layout note rather than written over it</b>: both are said at startup, and the
     /// one written second would otherwise silence the first - rule 8, in the one line meant for it.

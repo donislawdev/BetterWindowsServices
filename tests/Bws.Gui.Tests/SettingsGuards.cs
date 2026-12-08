@@ -50,7 +50,7 @@ public sealed class SettingsGuards
         var early = KeptChoices.FromText(file);
 
         Assert.NotNull(early);
-        Assert.Equal(new KeptChoices(language, remember), early);
+        Assert.Equal(new KeptChoices(language, remember, StartAsAdministrator: false), early);
 
         // The window's own reader agrees with the early one - one reader per key for both roads.
         var layouts = ColumnLayouts.Read(file).Layouts;
@@ -81,11 +81,11 @@ public sealed class SettingsGuards
 
         Assert.DoesNotContain("\"language\"", plain, StringComparison.Ordinal);
         Assert.DoesNotContain("rememberRecentQueries", plain, StringComparison.Ordinal);
-        Assert.Contains("\"schemaVersion\": 8", plain, StringComparison.Ordinal);
+        Assert.Contains("\"schemaVersion\": 9", plain, StringComparison.Ordinal);
 
         var both = (ColumnLayouts.Default with { FiltersFolded = true, OverviewSeen = true, RecentQueries = ["a"] })
-            .WithChoices(new KeptChoices("pl", RememberRecent: true)).Render();
-        var off = ColumnLayouts.Default.WithChoices(new KeptChoices(null, RememberRecent: false)).Render();
+            .WithChoices(new KeptChoices("pl", RememberRecent: true, StartAsAdministrator: false)).Render();
+        var off = ColumnLayouts.Default.WithChoices(new KeptChoices(null, RememberRecent: false, StartAsAdministrator: false)).Render();
 
         Assert.True(Before(both, "filtersFolded", "\"language\""), both);
         Assert.True(Before(both, "\"language\"", "overviewSeen"), both);
@@ -99,8 +99,8 @@ public sealed class SettingsGuards
     {
         var with = ColumnLayouts.Default with { RecentQueries = ["status:running"] };
 
-        Assert.Empty(with.WithChoices(new KeptChoices(null, RememberRecent: false)).RecentQueries);
-        Assert.Single(with.WithChoices(new KeptChoices(null, RememberRecent: true)).RecentQueries);
+        Assert.Empty(with.WithChoices(new KeptChoices(null, RememberRecent: false, StartAsAdministrator: false)).RecentQueries);
+        Assert.Single(with.WithChoices(new KeptChoices(null, RememberRecent: true, StartAsAdministrator: false)).RecentQueries);
     }
 
     /// <summary>
@@ -167,7 +167,7 @@ public sealed class SettingsGuards
 
         var read = new KeptColumns(file);
 
-        Assert.Equal(new KeptChoices("pl", RememberRecent: false), read.Choices);
+        Assert.Equal(new KeptChoices("pl", RememberRecent: false, StartAsAdministrator: false), read.Choices);
         Assert.Empty(read.RecentQueries);
         Assert.True(read.FiltersFolded);
     }
@@ -381,11 +381,11 @@ public sealed class SettingsGuards
 
 
     /// <summary>A session with English only, Windows asking for English, nothing kept, and a file somewhere.</summary>
-    private static readonly SettingsFacts English =
-        new(["en"], "en", "en", null, RememberRecent: true, @"C:\nowhere\BetterWindowsServices\bws-preferences.json");
+    internal static readonly SettingsFacts English =
+        new(["en"], "en", "en", null, RememberRecent: true, @"C:\nowhere\BetterWindowsServices\bws-preferences.json", StartAsAdministrator: false, Elevated: true);
 
     /// <summary>Nothing kept, no plan running, and every change going nowhere.</summary>
-    private static readonly SettingsHands Quiet = new(() => [], () => false, _ => { }, _ => { }, () => (true, true));
+    internal static readonly SettingsHands Quiet = new(() => [], () => false, _ => { }, _ => { }, () => (true, true), _ => { });
 
     private static bool Before(string text, string first, string second) =>
         text.IndexOf(first, StringComparison.Ordinal) is >= 0 and var at

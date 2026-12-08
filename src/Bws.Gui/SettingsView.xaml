@@ -98,6 +98,36 @@
                 </StackPanel>
             </Border>
 
+            <!-- ADMINISTRATOR RIGHTS - `docs/PROJEKT-START-I-ADMIN-20261208.md`, owner's decisions D2 and D3 of 2026-12-08. -->
+            <Border Style="{StaticResource SettingsCard}">
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource gui.settings.admin.title}" Style="{StaticResource SettingTitleText}" />
+
+                    <TextBlock Text="{DynamicResource gui.settings.admin.what}" Style="{StaticResource SettingWhatText}" />
+
+                    <CheckBox AutomationProperties.AutomationId="settingsStartAsAdministrator"
+                              Style="{StaticResource SettingCheck}"
+                              Content="{DynamicResource gui.settings.admin.ask}"
+                              IsChecked="{Binding StartAsAdministrator, Mode=TwoWay}" />
+
+                    <!-- What each answer to the Windows prompt opens - said beside the box, before anybody ticks it. -->
+                    <TextBlock Text="{DynamicResource gui.settings.admin.answers}" Style="{StaticResource SettingWhatText}" />
+
+                    <!-- Ticked in a window without the rights: when they come, and the way to have them now. -->
+                    <StackPanel Visibility="{Binding SaysRightsPending, Converter={StaticResource WhenTrue}}">
+                        <TextBlock AutomationProperties.AutomationId="settingsRightsPending"
+                                   Text="{DynamicResource gui.settings.admin.pending}"
+                                   Style="{StaticResource SettingNoteText}" />
+
+                        <Button x:Name="ElevateButton"
+                                AutomationProperties.AutomationId="settingsElevate"
+                                Style="{StaticResource SettingButton}"
+                                Content="{DynamicResource gui.action.elevate}"
+                                ToolTip="{DynamicResource gui.action.elevate.hint}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
             <!-- RECENT SEARCHES - D4. -->
             <Border Style="{StaticResource SettingsCard}">
                 <StackPanel>

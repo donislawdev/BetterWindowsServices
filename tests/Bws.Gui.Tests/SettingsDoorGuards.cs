@@ -74,8 +74,8 @@ public sealed class SettingsDoorGuards
             var view = new SettingsView
             {
                 DataContext = new SettingsPage(
-                    new SettingsFacts(["en", "pl"], "en", "en", kept, RememberRecent: true, File: null),
-                    new SettingsHands(() => [], () => false, _ => { }, _ => { }, () => (false, false)))
+                    new SettingsFacts(["en", "pl"], "en", "en", kept, RememberRecent: true, File: null, StartAsAdministrator: false, Elevated: true),
+                    new SettingsHands(() => [], () => false, _ => { }, _ => { }, () => (false, false), _ => { }))
             };
 
             view.Measure(new Size(900, 900));

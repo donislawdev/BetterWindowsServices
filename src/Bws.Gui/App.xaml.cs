@@ -34,11 +34,19 @@ public partial class App : Application
     internal (HandOver? Carried, bool Refused) HandedOver { get; private set; }
 
     /// <summary>
-    /// The argument that opens the catalogue. Since 2026-09-23 there is a second one,
-    /// <see cref="HandOver.Argument"/>, and it is not an interface either - it is how a window
-    /// without rights hands its screen to its own replacement.
+    /// What became of the request for administrator rights when the window opened, or nothing - set by
+    /// Program.Main, which asked before this application existed, and said by SettingsDoor (StartupRights).
     /// </summary>
-    private const string CatalogueAsked = "--catalogue";
+    internal string? RightsAtStart { get; init; }
+
+    /// <summary>
+    /// The argument that opens the catalogue. Since 2026-09-23 there is a second one,
+    /// <see cref="HandOver.Argument"/>, and since 2026-12-08 a third, <see cref="StartupRights.Argument"/>.
+    /// Neither is an interface - they are how a window hands its screen to its own replacement, and how a
+    /// start that asked for rights keeps the next one from asking again. Internal for StartupRights, which
+    /// never asks in the catalogue.
+    /// </summary>
+    internal const string CatalogueAsked = "--catalogue";
 
     /// <summary>
     /// Opens the component catalogue instead of the window, when asked.

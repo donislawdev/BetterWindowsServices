@@ -106,7 +106,7 @@ public sealed class SettingsFileGuards
 
         var read = new KeptColumns(file);
 
-        Assert.Equal(new KeptChoices("de", RememberRecent: false), read.Choices);
+        Assert.Equal(new KeptChoices("de", RememberRecent: false, StartAsAdministrator: false), read.Choices);
         Assert.Empty(read.RecentQueries);
         Assert.True(read.FiltersFolded);
     }
@@ -182,8 +182,8 @@ public sealed class SettingsFileGuards
     {
         var asked = 0;
         var there = (File: false, Folder: false);
-        var hands = new SettingsHands(() => [], () => false, _ => { }, _ => { }, () => { asked++; return there; });
-        var page = new SettingsPage(new SettingsFacts(["en", "pl"], "en", "en", null, RememberRecent: true, @"C:\nowhere\bws-preferences.json"), hands);
+        var hands = new SettingsHands(() => [], () => false, _ => { }, _ => { }, () => { asked++; return there; }, _ => { });
+        var page = new SettingsPage(new SettingsFacts(["en", "pl"], "en", "en", null, RememberRecent: true, @"C:\nowhere\bws-preferences.json", false, true), hands);
 
         _ = (page.SaysFileNotYet, page.CanOpenFolder, page.OpenFolderHint, page.SaysFileNotYet);
 
@@ -203,7 +203,7 @@ public sealed class SettingsFileGuards
 
         Assert.Equal(4, asked);
 
-        new SettingsPage(new SettingsFacts(["en"], "en", "en", null, RememberRecent: true, File: null), hands).Rethink();
+        new SettingsPage(new SettingsFacts(["en"], "en", "en", null, RememberRecent: true, File: null, false, true), hands).Rethink();
 
         Assert.Equal(4, asked);
     }
