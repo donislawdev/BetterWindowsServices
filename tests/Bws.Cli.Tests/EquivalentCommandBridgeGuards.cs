@@ -95,10 +95,13 @@ public sealed class EquivalentCommandBridgeGuards
             var rendered = EquivalentCommand.For(Asking(kind, withDependents: true));
             var verb = Verb(kind);
 
-            foreach (var option in rendered.Split(' ').Where(word => word.StartsWith("--", StringComparison.Ordinal)))
+            foreach (var word in rendered.Split(' ').Where(word => word.StartsWith("--", StringComparison.Ordinal)))
             {
                 seen++;
 
+                // --program= is the core's spelling of an empty value, and the switch is the part
+                // before the equals sign - the same cut the parser makes.
+                var option = word.Split('=', 2)[0];
                 var entry = OptionSurface.Surface.Where(one => one.Option == option).ToArray();
 
                 Assert.True(
@@ -218,6 +221,10 @@ public sealed class EquivalentCommandBridgeGuards
     /// <b>The bridge the way back stands on</b>: a line that pastes and reads back as a different list puts
     /// back something nobody had. Cut the way PowerShell cuts it, as the quoting test above does, and with a
     /// name that begins with a dash, so the items after <c>--</c> are checked too.
+    ///
+    /// <b>In both PowerShells since 2026-12-08</b>, when the release rehearsal pasted the way back to "no program,
+    /// no message" into Windows PowerShell 5.1 and it ended with code 2: 5.1 drops the empty quoted word the line
+    /// then carried (<see cref="PowerShellWords"/>). The canary below holds that this loop can see it.
     /// </summary>
     [Theory]
     [InlineData("Spooler")]
@@ -229,24 +236,48 @@ public sealed class EquivalentCommandBridgeGuards
             EveryPart,
             EveryPart with { Parts = RecoveryParts.Actions | RecoveryParts.ResetPeriod, To = EveryPart.To with { List = new RecoveryList([], TimeSpan.Zero) } },
             EveryPart with { Parts = RecoveryParts.Command | RecoveryParts.RebootMessage, To = EveryPart.To with { List = EveryPart.To.List with { Command = "-dash", RebootMessage = "it's \"done\"" } } },
+            EveryPart with { Parts = RecoveryParts.Command | RecoveryParts.RebootMessage, To = EveryPart.To with { List = EveryPart.To.List with { Command = null, RebootMessage = null } } },
             EveryPart with { Parts = RecoveryParts.OnNonCrashFailures, To = EveryPart.To with { OnNonCrashFailures = false } }
         ];
 
         foreach (var change in changes)
         {
             var line = EquivalentCommand.For(new ServiceAction(ActionKind.SetRecovery, name, Recovery: change));
-            var read = CommandLine.Read([.. new PowerShellWords().Of(line).Skip(1)]);
-            var back = RecoveryAsks.Change(read.Recovery);
 
-            Assert.True(read.Kind == CommandKind.SetRecovery && read.ServiceName == name, $"'{line}' read as {read.Kind} {read.ServiceName}.");
-            Assert.True(read.NothingWrong, $"'{line}' left something this tool refuses.");
-            Assert.True(back is not null, $"'{line}' did not read back as a change.");
+            foreach (var (shell, cut) in Shells)
+            {
+                var read = CommandLine.Read([.. cut().Of(line).Skip(1)]);
+                var back = RecoveryAsks.Change(read.Recovery);
 
-            // The reader names only the parts on the line - the empty list writes its period of zero by itself.
-            Assert.Equal(change.Parts & ~(change.To.List.Items.Count == 0 ? RecoveryParts.ResetPeriod : RecoveryParts.None), back!.Parts);
-            Assert.True(change.Agrees(change.To, back.To), $"'{line}' read back other values.");
+                Assert.True(read.Kind == CommandKind.SetRecovery && read.ServiceName == name, $"'{line}' read in {shell} as {read.Kind} {read.ServiceName}.");
+                Assert.True(read.NothingWrong, $"'{line}' left something this tool refuses in {shell}.");
+                Assert.True(back is not null, $"'{line}' did not read back as a change in {shell}.");
+
+                // The reader names only the parts on the line - the empty list writes its period of zero by itself.
+                Assert.Equal(change.Parts & ~(change.To.List.Items.Count == 0 ? RecoveryParts.ResetPeriod : RecoveryParts.None), back!.Parts);
+                Assert.True(change.Agrees(change.To, back.To), $"'{line}' read back other values in {shell}.");
+            }
         }
     }
+
+    /// <summary>
+    /// The canary of the loop above: the spelling the core wrote for a removed program and message until
+    /// 2026-12-08, read the way Windows PowerShell 5.1 hands it over, is a line this tool refuses - while
+    /// PowerShell 7 reads the same line as the removal it was written for. Were the 5.1 model to stop dropping
+    /// the empty word, the loop above would hold on any spelling, and this would fail first.
+    /// </summary>
+    [Fact]
+    public void An_empty_value_in_quotes_is_lost_in_Windows_PowerShell_and_kept_in_PowerShell_7()
+    {
+        const string Line = "bws recovery Spooler --program \"\" --message \"\"";
+
+        Assert.False(CommandLine.Read([.. PowerShellWords.WindowsPowerShell().Of(Line).Skip(1)]).NothingWrong);
+        Assert.True(CommandLine.Read([.. new PowerShellWords().Of(Line).Skip(1)]).NothingWrong);
+    }
+
+    /// <summary>The two PowerShells a pasted line meets, each with a fresh model per line.</summary>
+    private static readonly (string Name, Func<PowerShellWords> Cut)[] Shells =
+        [("PowerShell 7", () => new PowerShellWords()), ("Windows PowerShell 5.1", PowerShellWords.WindowsPowerShell)];
 
     /// <summary>
     /// The verb an ask is checked against: the command of the same name, and kill for both forcing asks.

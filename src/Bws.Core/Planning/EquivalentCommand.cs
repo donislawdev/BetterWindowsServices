@@ -181,6 +181,14 @@ public static partial class EquivalentCommand
     /// The recovery line: the items after the name, then each switch with its value - the program and the
     /// message quoted the way a name is (<see cref="Typed"/>), and one that begins with a dash joined to its
     /// switch by <c>=</c>, so the command line does not read it as a switch nobody has.
+    ///
+    /// <b>An empty value - a program or a message taken away - is written <c>--program=</c>, never
+    /// <c>--program ""</c></b>. Windows PowerShell 5.1 drops an empty quoted word before the program sees it:
+    /// measured 2026-12-08 on Windows Server 2025, <c>cmd /c echo [--program "" --message ""]</c> printed
+    /// <c>[--program  --message ]</c>, and the release rehearsal's way back
+    /// <c>bws recovery ... --program "" --message ""</c> pasted there ended with code 2 and left the list it
+    /// was to put back. <c>--program=</c> reaches the tool as written in cmd, Windows PowerShell and
+    /// PowerShell 7 alike, and the command line reads an empty value after <c>=</c> as a removal.
     /// </summary>
     private static string Recovery(string serviceName, RecoveryChange change)
     {
@@ -198,6 +206,10 @@ public static partial class EquivalentCommand
             if (!isValue)
             {
                 switches.Add(word);
+            }
+            else if (word.Length == 0)
+            {
+                switches[^1] = string.Concat(switches[^1], "=");
             }
             else if (word.StartsWith('-'))
             {
