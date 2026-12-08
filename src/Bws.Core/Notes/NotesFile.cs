@@ -1,7 +1,6 @@
 using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Text;
-using Bws.Core.Snapshots;
 
 namespace Bws.Core.Notes;
 
@@ -177,13 +176,14 @@ public static partial class NotesFile
             return new NotesWriting(null, null, NotesFault.Unwritable, refused.Message);
         }
 
+        var clock = System.Diagnostics.Stopwatch.StartNew();
         using var turn = Turn(home, patience, out var waited);
 
-        return turn is null ? waited : Rewrite(home, serviceName, change);
+        return turn is null ? waited : Rewrite(home, serviceName, change, patience - clock.Elapsed);
     }
 
     /// <summary>The read and the write of one change, made while the change holds its turn.</summary>
-    private static NotesWriting Rewrite(string home, string serviceName, Func<ServiceNotes, ServiceNotes> change)
+    private static NotesWriting Rewrite(string home, string serviceName, Func<ServiceNotes, ServiceNotes> change, TimeSpan patience)
     {
         var current = Read(home);
 
@@ -202,16 +202,9 @@ public static partial class NotesFile
             return new NotesWriting(before, null, NotesFault.TooBig, PathIn(home));
         }
 
-        try
-        {
-            AtomicFile.Write(PathIn(home), text, UsersMayRead);
-        }
-        catch (Exception refused) when (refused is IOException or UnauthorizedAccessException)
-        {
-            return new NotesWriting(before, null, NotesFault.Unwritable, refused.Message);
-        }
-
-        return new NotesWriting(before, after, null, string.Empty);
+        return Land(PathIn(home), text, patience) is { } refused
+            ? new NotesWriting(before, null, NotesFault.Unwritable, refused.Message)
+            : new NotesWriting(before, after, null, string.Empty);
     }
 
     /// <summary>The file opened for reading, or null with what that means: nothing there, or a refusal.</summary>
