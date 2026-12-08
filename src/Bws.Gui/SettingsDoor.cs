@@ -43,7 +43,8 @@ internal static class SettingsDoor
                 code => kept.ChooseLanguage(code, model.Says),
                 remember => kept.RememberRecentIs(remember, model.Says),
                 file.OnDisk,
-                ask => kept.StartAsAdministratorIs(ask, model.Says)));
+                ask => kept.StartAsAdministratorIs(ask, model.Says),
+                () => kept.Writes));
 
         window.Preferences.DataContext = page;
 

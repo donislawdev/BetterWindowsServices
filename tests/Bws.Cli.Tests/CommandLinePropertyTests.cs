@@ -83,8 +83,9 @@ public sealed class CommandLinePropertyTests
         CommandKind.SetRecovery => RecoveryAsks.Change(read.Recovery) is not null,
         CommandKind.SetAccount => read.Account.Word.Length > 0,
 
-        // An expectation, and exactly one of a name and a query - Program.cs reads the expectation as there.
-        CommandKind.Check => read.Expect is not null && (read.ServiceName.Length > 0) != (read.Query is not null),
+        // An expectation, and exactly one of a name and a query - Program.cs reads the expectation as there. A
+        // search saved under a name stands for a query (--saved, since 2026-12-07), as Refusals.Check counts it.
+        CommandKind.Check => read.Expect is not null && (read.ServiceName.Length > 0) != ((read.Query ?? read.Saved) is not null),
 
         // A name, and words that make a whole ask - NotesCommand reads the first word as the note.
         CommandKind.Tag or CommandKind.Note => read.ServiceName.Length > 0 && read.Notes.Mistake(read.Kind) is null,

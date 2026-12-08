@@ -219,6 +219,7 @@
   "gui.settings.hint": "The language of this window, administrator rights, your recent searches, and where this window keeps what it remembers.",
   "gui.settings.title": "Settings",
   "gui.settings.what": "These settings are for this window only and are kept in your Windows profile. bws on the command line does not use them.",
+  "gui.settings.notSaved": "Changes made here are not saved. When this window opened, it found a file with your settings that it could not use, and it leaves that file as it is.",
   "gui.settings.language.title": "Language",
   "gui.settings.language.what": "Changes the words in this window. Numbers and dates keep the format set in Windows. bws on the command line always uses English.",
   "gui.settings.language.windows": "Same as Windows ({0})",

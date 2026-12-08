@@ -219,6 +219,7 @@
   "gui.settings.hint": "Język tego okna, uprawnienia administratora, ostatnie wyszukiwania i miejsce, w którym okno trzyma to, co zapamiętuje.",
   "gui.settings.title": "Ustawienia",
   "gui.settings.what": "Te ustawienia dotyczą tylko tego okna i są trzymane w profilu Windows tego konta. bws w wierszu poleceń z nich nie korzysta.",
+  "gui.settings.notSaved": "Zmiany wprowadzone tutaj nie są zapisywane. Przy otwieraniu to okno znalazło plik z ustawieniami, którego nie mogło użyć, i zostawia go bez zmian.",
   "gui.settings.language.title": "Język",
   "gui.settings.language.what": "Zmienia słowa w tym oknie. Liczby i daty zachowują format ustawiony w systemie Windows. bws w wierszu poleceń zawsze używa angielskiego.",
   "gui.settings.language.windows": "Jak w systemie Windows ({0})",

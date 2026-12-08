@@ -18,7 +18,9 @@ is not part of this repository.
   remembering your recent searches or forget them, and see where the file with your settings is,
   with a button that opens its folder. A new language is used the next time the window starts, and
   *Restart now* opens it again at once. Turning off recent searches forgets the ones already kept.
-  With two windows open, a setting changed in one is no longer undone when the other closes.
+  With two windows open, a setting changed in one is no longer undone when the other closes. When the
+  window found a file with your settings it could not use and leaves it as it is, the page says that
+  changes made on it are not saved.
 - *Ask for administrator rights when the window opens*, a box in *Settings*. With it ticked, Windows
   asks for administrator rights every time you open the window, so you no longer have to right-click
   the program and choose *Run as administrator*. If you answer *No*, the window opens without them and

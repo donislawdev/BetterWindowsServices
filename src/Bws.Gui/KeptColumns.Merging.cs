@@ -13,11 +13,16 @@ internal sealed partial class KeptColumns
 {
     /// <summary>
     /// Whether THIS window holds a choice of the settings page that is not on disk yet - the language, the
-    /// switch over recent searches, or the request for rights at start. Raised when the page changes the value,
-    /// lowered by the write that puts it there. From then on the file is the newer word: every write takes the
-    /// choices from it first, so a choice made later in another window is not undone when this one writes again
-    /// or closes - decision E3, KeptChoices says why. A write the file refused leaves the mark up, and the next
-    /// write tries again.
+    /// switch over recent searches, or the request for rights at start. Raised whenever the page hands a change
+    /// out, lowered by the write that puts it there. From then on the file is the newer word: every write takes
+    /// the choices from it first, so a choice made later in another window is not undone when this one writes
+    /// again or closes - decision E3, KeptChoices says why. A write the file refused leaves the mark up, and the
+    /// next write tries again.
+    ///
+    /// <b>Raised even when this window's copy already holds the value - CodeRabbit on #150.</b> The copy takes
+    /// another window's choices in at every write while the page goes on showing this window's own, so the two
+    /// can differ, and a change equal to the copy is still the person's newest word. The page hands a change out
+    /// only when what it shows changes, so this marks nothing that nobody chose.
     /// </summary>
     private bool _languageChosen;
 
@@ -80,8 +85,8 @@ internal sealed partial class KeptColumns
     /// </summary>
     internal void StartAsAdministratorIs(bool ask, Says says)
     {
-        _startAsAdministratorChosen |= ask != _layouts.StartAsAdministrator;
-        KeepTheProfile(_layouts with { StartAsAdministrator = ask }, says);
+        _startAsAdministratorChosen = true;
+        KeepTheChoice(_layouts with { StartAsAdministrator = ask }, says);
     }
 
     /// <summary>
@@ -90,10 +95,8 @@ internal sealed partial class KeptColumns
     /// </summary>
     internal void ChooseLanguage(string? language, Says says)
     {
-        var code = KeptChoices.Shaped(language);
-
-        _languageChosen |= !string.Equals(code, _layouts.Language, StringComparison.Ordinal);
-        KeepTheProfile(_layouts with { Language = code }, says);
+        _languageChosen = true;
+        KeepTheChoice(_layouts with { Language = KeptChoices.Shaped(language) }, says);
     }
 
     /// <summary>
@@ -102,8 +105,22 @@ internal sealed partial class KeptColumns
     /// </summary>
     internal void RememberRecentIs(bool remember, Says says)
     {
-        _rememberChosen |= remember != _layouts.RememberRecent;
-        KeepTheProfile(_layouts.WithChoices(_layouts.Choices with { RememberRecent = remember }), says);
+        _rememberChosen = true;
+        KeepTheChoice(_layouts.WithChoices(_layouts.Choices with { RememberRecent = remember }), says);
+    }
+
+    /// <summary>
+    /// Writes a choice of the settings page every time, even one this window's copy already holds - the file may
+    /// not hold it (the mark's summary says how the two part), and KeepTheProfile would find nothing to write.
+    /// The page hands a change out only when what it shows changes, so this is a write per click, not per render.
+    /// </summary>
+    private void KeepTheChoice(ColumnLayouts changed, Says says)
+    {
+        ArgumentNullException.ThrowIfNull(says);
+
+        _layouts = changed;
+
+        Write(says);
     }
 
     private bool KeepTheSaved(string name, string? query, Says says)

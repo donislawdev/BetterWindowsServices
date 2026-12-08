@@ -112,6 +112,68 @@ public sealed class SettingsFileGuards
     }
 
     /// <summary>
+    /// A change on the page is a choice even when this window's copy already holds the same value - CodeRabbit on
+    /// #150. Another window's choices reach this copy through a merge while the page still shows this window's
+    /// own, and once that window changes them back, the copy and the file disagree: the change the person makes
+    /// here is the newest word, and it has to reach the file.
+    /// </summary>
+    [Fact]
+    public void A_change_on_the_page_is_kept_even_when_this_window_had_merged_the_same_value()
+    {
+        var file = WpfHost.Nowhere();
+        var says = new Says();
+        var first = new KeptColumns(file);
+        var second = new KeptColumns(file);
+
+        second.ChooseLanguage("pl", says);
+        second.RememberRecentIs(remember: false, says);
+        second.StartAsAdministratorIs(ask: true, says);
+        first.TheFiltersWere(folded: true, says);
+
+        second.ChooseLanguage("de", says);
+        second.RememberRecentIs(remember: true, says);
+        second.StartAsAdministratorIs(ask: false, says);
+
+        first.ChooseLanguage("pl", says);
+        first.RememberRecentIs(remember: false, says);
+        first.StartAsAdministratorIs(ask: true, says);
+
+        Assert.Equal(new KeptChoices("pl", RememberRecent: false, StartAsAdministrator: true), file.PeekChoices());
+    }
+
+    /// <summary>
+    /// A window that leaves the file alone promises nothing for the next start - CodeRabbit on #150. It says that
+    /// changes here are not saved, and neither the language nor the request for rights says what the next start
+    /// will do, because the next start reads a file nothing here wrote.
+    /// </summary>
+    [Fact]
+    public void A_page_whose_changes_are_not_saved_says_so_and_promises_nothing()
+    {
+        var saves = false;
+        var hands = SettingsGuards.Quiet with { Saves = () => saves };
+        var facts = new SettingsFacts(["en", "pl"], "en", "en", null, RememberRecent: true, @"C:\nowhere\bws-preferences.json", false, false);
+        var page = new SettingsPage(facts, hands);
+
+        page.StartAsAdministrator = true;
+        page.Languages[^1].IsOn = true;
+
+        Assert.True(page.SaysNotSaved);
+        Assert.False(page.SaysRightsPending);
+        Assert.False(page.SaysPending);
+
+        // The canary: the same page over a file that is written promises both.
+        saves = true;
+        var written = new SettingsPage(facts, hands);
+
+        written.StartAsAdministrator = true;
+        written.Languages[^1].IsOn = true;
+
+        Assert.False(written.SaysNotSaved);
+        Assert.True(written.SaysRightsPending);
+        Assert.True(written.SaysPending);
+    }
+
+    /// <summary>
     /// A choice the file refused stays this window's, and the next write that goes through puts it there -
     /// over what another window wrote before it, because this one is the newer word.
     /// </summary>
@@ -182,7 +244,7 @@ public sealed class SettingsFileGuards
     {
         var asked = 0;
         var there = (File: false, Folder: false);
-        var hands = new SettingsHands(() => [], () => false, _ => { }, _ => { }, () => { asked++; return there; }, _ => { });
+        var hands = new SettingsHands(() => [], () => false, _ => { }, _ => { }, () => { asked++; return there; }, _ => { }, () => true);
         var page = new SettingsPage(new SettingsFacts(["en", "pl"], "en", "en", null, RememberRecent: true, @"C:\nowhere\bws-preferences.json", false, true), hands);
 
         _ = (page.SaysFileNotYet, page.CanOpenFolder, page.OpenFolderHint, page.SaysFileNotYet);

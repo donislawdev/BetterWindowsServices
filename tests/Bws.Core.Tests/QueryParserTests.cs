@@ -252,11 +252,17 @@ public sealed class QueryParserTests
     /// passed through <c>status:r</c> and <c>status:ru</c>, and each of them put "status has no value
     /// r" on the screen while the list under the box was offering <c>running</c> as the next word. A
     /// warning that is wrong on almost every keystroke is the one people learn to skip.
+    ///
+    /// <b>The start of a shorthand counts, since 2026-12-08.</b> "It accepts:" stopped offering
+    /// <c>yes</c> beside <c>trusted</c>, and the tolerance asked that list - so <c>signed:y</c> on the way
+    /// to <c>signed:yes</c>, a word that still works, said "no value y" until the last key.
     /// </summary>
     [Theory]
     [InlineData("status:r")]
     [InlineData("status:RU")]
     [InlineData("!status:runn")]
+    [InlineData("signed:y")]
+    [InlineData("signed:YE")]
     public void The_start_of_a_value_in_the_member_being_typed_is_not_an_error(string text)
     {
         var parsed = QueryParser.Parse(text, input: QueryInput.BeingTyped);
@@ -296,6 +302,7 @@ public sealed class QueryParserTests
     [InlineData("status:\"r\"", QueryInput.BeingTyped)]
     [InlineData("!status:\"runn\"", QueryInput.BeingTyped)]
     [InlineData("status:r", QueryInput.Finished)]
+    [InlineData("signed:y", QueryInput.Finished)]
     public void The_start_of_a_value_is_still_a_mistake_everywhere_else(string text, QueryInput input)
     {
         var problem = Assert.Single(QueryParser.Parse(text, input: input).Problems);

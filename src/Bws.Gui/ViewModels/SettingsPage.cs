@@ -22,6 +22,7 @@ public sealed class SettingsPage : Observable
     private readonly Action<bool> _remember;
     private readonly Action<bool> _askAtStart;
     private readonly Func<(bool File, bool Folder)> _onDisk;
+    private readonly Func<bool> _saves;
 
     /// <summary>Whether this window has administrator rights - it cannot change while the window is open.</summary>
     private readonly bool _elevated;
@@ -58,6 +59,7 @@ public sealed class SettingsPage : Observable
         _remember = hands.Remember;
         _askAtStart = hands.StartAsAdministrator;
         _onDisk = hands.OnDisk;
+        _saves = hands.Saves;
         _showing = facts.Showing;
         _rememberRecent = facts.RememberRecent;
         _startAsAdministrator = facts.StartAsAdministrator;
@@ -147,9 +149,18 @@ public sealed class SettingsPage : Observable
 
     /// <summary>
     /// Whether the page says that the next start asks for the rights, and offers them now - only while the box
-    /// is ticked in a window that does not have them. A window that has them has nothing to wait for.
+    /// is ticked in a window that does not have them, and whose changes reach the file. A window that has them
+    /// has nothing to wait for, and one that leaves the file alone cannot promise what the next start reads.
     /// </summary>
-    public bool SaysRightsPending => _startAsAdministrator && !_elevated;
+    public bool SaysRightsPending => _startAsAdministrator && !_elevated && _saves();
+
+    /// <summary>
+    /// Whether the page says that nothing changed on it is saved - a window that found a file with the settings
+    /// it could not use leaves that file as it is for as long as it is open (LayoutReading.LeftAlone), and the
+    /// next start reads that file, not this page. CodeRabbit on #150: until then the page promised a language
+    /// and a request for rights that never reached the disk.
+    /// </summary>
+    public bool SaysNotSaved => !_saves();
 
     /// <summary>Whether there is anything to forget.</summary>
     public bool CanForget => _rememberRecent && _recent().Count > 0;
@@ -213,7 +224,8 @@ public sealed class SettingsPage : Observable
 
         var same = string.Equals(option.Opens, _showing, StringComparison.OrdinalIgnoreCase);
 
-        Pending = same ? null : Texts.Of("gui.settings.language.pending", option.Name);
+        // Nothing to promise for the next start when the choice never reaches the file it reads (SaysNotSaved).
+        Pending = same || !_saves() ? null : Texts.Of("gui.settings.language.pending", option.Name);
         Raise(nameof(Pending));
         Raise(nameof(SaysPending));
         Raise(nameof(CanRestart));
@@ -252,11 +264,12 @@ internal sealed record SettingsFacts(
 /// What the settings page asks while it is up - the searches kept now, whether a plan is being carried out,
 /// whether the file and its folder are there (PreferencesFile.OnDisk, asked only when the page looks again) -
 /// and where its three changes go: a language (a code, or null for "same as Windows"), the switch over recent
-/// searches, and the request for administrator rights at start.
+/// searches, and the request for administrator rights at start. Saves: whether those changes reach the file at
+/// all (KeptColumns.Writes), false in a window that leaves the file alone.
 /// </summary>
 internal sealed record SettingsHands(
     Func<IReadOnlyList<string>> Recent, Func<bool> Busy, Action<string?> Choose, Action<bool> Remember, Func<(bool File, bool Folder)> OnDisk,
-    Action<bool> StartAsAdministrator);
+    Action<bool> StartAsAdministrator, Func<bool> Saves);
 
 /// <summary>
 /// One line of the language list: a code (null for "same as Windows"), the code it opens the window in,

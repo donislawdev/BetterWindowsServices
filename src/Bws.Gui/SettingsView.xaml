@@ -31,10 +31,12 @@
                        Text="{DynamicResource gui.settings.title}"
                        Style="{StaticResource HeadingText}" />
 
-            <TextBlock Text="{DynamicResource gui.settings.what}"
-                       TextWrapping="Wrap"
-                       Margin="{StaticResource MarginAboveStatus}"
-                       Style="{StaticResource BodyText}" />
+            <TextBlock Text="{DynamicResource gui.settings.what}" Style="{StaticResource SettingNoteText}" />
+
+            <!-- A window that leaves the file alone saves nothing from this page - said before anybody changes anything. -->
+            <TextBlock AutomationProperties.AutomationId="settingsNotSaved" Style="{StaticResource SettingNoteText}"
+                       Text="{DynamicResource gui.settings.notSaved}"
+                       Visibility="{Binding SaysNotSaved, Converter={StaticResource WhenTrue}}" />
 
             <!--
                 ONE CARD PER SETTING AND NO SECTION HEADINGS OVER THEM - the first picture of 2026-11-17 had both,

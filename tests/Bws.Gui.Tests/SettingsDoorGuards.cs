@@ -31,6 +31,9 @@ public sealed class SettingsDoorGuards
         var told = new List<string?>();
         var started = new List<string>();
 
+        // A file this window writes, so the page promises what the next start does.
+        Assert.False(WpfHost.On(() => page.SaysNotSaved));
+
         WpfHost.On(() => window.Preferences.ForgetRecent.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)));
 
         Assert.Empty(new KeptColumns(file).RecentQueries);
@@ -75,7 +78,7 @@ public sealed class SettingsDoorGuards
             {
                 DataContext = new SettingsPage(
                     new SettingsFacts(["en", "pl"], "en", "en", kept, RememberRecent: true, File: null, StartAsAdministrator: false, Elevated: true),
-                    new SettingsHands(() => [], () => false, _ => { }, _ => { }, () => (false, false), _ => { }))
+                    new SettingsHands(() => [], () => false, _ => { }, _ => { }, () => (false, false), _ => { }, () => true))
             };
 
             view.Measure(new Size(900, 900));
@@ -89,6 +92,27 @@ public sealed class SettingsDoorGuards
         // NOT VACUOUS: a list that was never drawn has no line to land on, and would fail here.
         Assert.NotNull(landed);
         Assert.Equal(landing, landed.Code);
+    }
+
+    /// <summary>
+    /// A window over a file from a newer schema leaves the file alone, and its page says that changes made there
+    /// are not saved - CodeRabbit on #150. The page is told by the window's own kept layout, not by a guess.
+    /// </summary>
+    [Fact]
+    public void A_window_that_leaves_the_file_alone_tells_its_page()
+    {
+        var file = WpfHost.Nowhere();
+        var next = (ColumnLayout.CurrentSchemaVersion + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+        File.WriteAllText(file.Where, $$"""{ "columns": [], "schemaVersion": {{next}} }""");
+
+        _ = WpfHost.Resources;
+        var window = WpfHost.On(() => new MainWindow(file));
+        var page = WpfHost.On(() => (SettingsPage)window.Preferences.DataContext);
+
+        Assert.True(WpfHost.On(() => page.SaysNotSaved));
+
+        WpfHost.On(window.Close);
     }
 
     /// <summary>

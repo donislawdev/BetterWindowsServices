@@ -385,7 +385,7 @@ public sealed class SettingsGuards
         new(["en"], "en", "en", null, RememberRecent: true, @"C:\nowhere\BetterWindowsServices\bws-preferences.json", StartAsAdministrator: false, Elevated: true);
 
     /// <summary>Nothing kept, no plan running, and every change going nowhere.</summary>
-    internal static readonly SettingsHands Quiet = new(() => [], () => false, _ => { }, _ => { }, () => (true, true), _ => { });
+    internal static readonly SettingsHands Quiet = new(() => [], () => false, _ => { }, _ => { }, () => (true, true), _ => { }, () => true);
 
     private static bool Before(string text, string first, string second) =>
         text.IndexOf(first, StringComparison.Ordinal) is >= 0 and var at
