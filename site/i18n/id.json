@@ -1,5 +1,5 @@
 {
-  "_translated_from": "30cd3843622d",
+  "_translated_from": "0d9a747f2a25",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Lompat ke konten",
@@ -37,6 +37,7 @@
   "exit.notasexpected": "Pemeriksaan dijalankan dan jawabannya tidak: sebuah layanan tidak sesuai dengan yang dikatakan <code>--expect</code>, jawabannya tidak dapat dibaca, atau tidak ada yang bisa diperiksa - nama yang tidak ada, atau kueri yang tidak memilih apa pun. Hanya dari <code>bws check</code>.",
 
   "switch.query": "Pada <code>list</code>, mempersempit daftar dengan bahasa kueri. Pada <code>check</code>, memilih layanan yang diperiksa, sebagai ganti nama.",
+  "switch.saved": "Pada <code>list</code> dan <code>check</code>, sebagai ganti <code>--query</code>: menjalankan pencarian yang disimpan di jendela dengan nama itu, tanpa membedakan huruf besar dan kecil. Pencarian tersimpan milik akun yang menyimpannya, jadi skrip yang berjalan dengan akun lain tidak melihatnya.",
   "switch.expect": "Pada <code>check</code>, seperti apa setiap layanan yang diperiksa seharusnya, dalam bahasa kueri - <code>status:running</code>, <code>start:auto</code>, <code>signed:yes</code>. Setiap kata memerlukan bidang, karena kata tanpa bidang justru akan mencari di nama dan deskripsi.",
   "switch.signatures": "Membaca siapa yang menandatangani setiap berkas eksekusi dan apakah Windows memercayainya. Beberapa detik pada seluruh mesin, jadi nonaktif kecuali diminta - dan kueri tentang tanda tangan mengaktifkannya sendiri.",
   "switch.memory": "Membaca apa yang dipakai proses setiap entri yang berjalan. Nonaktif secara bawaan karena ini pengukuran, bukan pengaturan: sedetik kemudian sudah berbeda.",

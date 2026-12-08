@@ -328,6 +328,8 @@ public sealed partial class MainViewModel : Checked
     /// </summary>
     public Suggesting Suggesting { get; }
 
+    /// <summary>The small sheet under the search box that keeps the search in it under a name - SavingSearch.</summary>
+    public SavingSearch Saving { get; } = new();
 
     /// <summary>
     /// Whether somebody is using the list right now - pointing at it, or with the keyboard in it.
@@ -450,11 +452,18 @@ public sealed partial class MainViewModel : Checked
     /// <b>KEPT BY THE TEXT, NOT BY THE MOMENT</b>, which is what keeps it from being a second copy of
     /// the query: it is made again whenever the text differs from the one it was made from, and it
     /// does not matter who asks first or whether anybody remembered to refresh it.
+    ///
+    /// <b>Read finished while the box holds exactly a saved search taken from the list</b> (Suggesting.TakenWhole,
+    /// QueryAsTyped.Finished says why) - by the same rule, so the first key after it brings the typing rules
+    /// back. Asked of the list rather than kept here: this class stands at the edge of two crowd counts
+    /// (ShapeCeilings), and the list is what knows a row was taken whole.
     /// </summary>
     internal QueryAsTyped AsTyped() =>
         string.Equals(_asTyped.Text, _queryText, StringComparison.Ordinal)
             ? _asTyped
-            : _asTyped = QueryAsTyped.Of(_queryText);
+            : _asTyped = _queryText.Length > 0 && string.Equals(_queryText, Suggesting.TakenWhole, StringComparison.Ordinal)
+                ? QueryAsTyped.Finished(_queryText)
+                : QueryAsTyped.Of(_queryText);
 
     /// <summary>
     /// The sentence about the answer on screen, said from the last answer <see cref="Apply"/> drew.

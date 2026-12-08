@@ -124,8 +124,13 @@ internal static class ShapeCeilings
     /// </summary>
     internal const int MostStateInType = 32;
 
-    /// <summary>Three at 23 or more: CommandLine, EntryDocument, ScmEntry.</summary>
-    internal const int TypesNearMostState = 3;
+    /// <summary>
+    /// Four at 23 or more: CommandLine, EntryDocument, ScmEntry, and MainViewModel since 2026-12-07, when
+    /// the sheet that saves a search became its 23rd field (backlog 556 b). Raised from three on the
+    /// owner's decision rather than dodged by hosting the sheet in another model - the window's view model
+    /// stands nine below the ceiling, and the next field there is the moment to give the search its own.
+    /// </summary>
+    internal const int TypesNearMostState = 4;
 
     /// <summary>63 lines of code, OutboundGuards.The_registers_catch_every_shape_they_exist_to_catch.</summary>
     internal const int LongestTestMethod = 63;

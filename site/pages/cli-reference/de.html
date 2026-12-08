@@ -1,7 +1,7 @@
 <meta name="title" content="Referenz der Befehlszeile - jeder Schalter und Exit-Code von bws">
 <meta name="description" content="Jeder Befehl, Schalter und Exit-Code von bws, von list und show bis recovery und account, mit Angabe, wo jeder Schalter wirkt und was jeder Code bedeutet.">
 <meta name="nav" content="CLI-Referenz">
-<meta name="translated-from" content="1794f29eb8c5">
+<meta name="translated-from" content="ee3bb7101111">
 
 <!--
   Die Tabellen auf dieser Seite werden GEBAUT, nicht geschrieben. Die Schalter stammen aus der
@@ -23,10 +23,11 @@
   <div class="wrap">
     <h2>Die Befehle</h2>
     <p>Achtzehn Befehle. <code>snapshot</code> ist ein Substantiv und nimmt ein Wort danach. <code>tool</code> ist ebenfalls ein Substantiv und listet für sich allein die Tools auf.</p>
-<pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
+<pre><code><span class="k">bws list</span> [--query TEXT | --saved NAME] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
 <span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
 <span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --saved NAME --expect TEXT [--follow-network] [--json] [--timing]
 <span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]

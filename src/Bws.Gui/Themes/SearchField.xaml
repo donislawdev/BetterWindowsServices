@@ -146,8 +146,14 @@
             <DataTrigger Binding="{Binding Says.AnswerLine}" Value="">
                 <Setter Property="Visibility" Value="Collapsed" />
             </DataTrigger>
-            <!-- The keyboard in the search row is the keyboard in the field: nothing else in the row takes it. -->
+            <!--
+                The keyboard in the search row is the keyboard in the field - apart from the sheet that saves a search,
+                which takes it into its name box and stands where this panel stands, so the panel goes while it is open.
+            -->
             <DataTrigger Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="False">
+                <Setter Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Saving.IsOpen}" Value="True">
                 <Setter Property="Visibility" Value="Collapsed" />
             </DataTrigger>
         </Style.Triggers>

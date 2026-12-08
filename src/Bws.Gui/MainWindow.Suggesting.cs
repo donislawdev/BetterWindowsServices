@@ -300,6 +300,14 @@ public partial class MainWindow
         // values that belong after a field just written. Suggesting.Wrote says it in full.
         _model.Suggesting.Wrote(box.Text, box.CaretIndex);
 
+        // A SAVED SEARCH IS TAKEN WHOLE, SO IT IS READ FINISHED - the way bws list --saved reads it, and with its
+        // mistake on screen when it has one (CodeRabbit on #149, MainViewModel.AsTyped). The text goes to the
+        // model now rather than after the box's pause, so the answer and the mistake come with the row.
+        if (taken.IsSaved)
+        {
+            Search.Commit();
+        }
+
         return true;
     }
 }

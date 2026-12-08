@@ -1,4 +1,5 @@
 using System.IO;
+using Bws.Core;
 using Bws.Gui.ViewModels;
 
 namespace Bws.Gui.Tests;
@@ -46,11 +47,11 @@ public sealed class SettingsFileGuards
     {
         var path = Path.Combine(Folder(), PreferencesFile.Name);
 
-        File.WriteAllText(path, new string(' ', (int)KeptChoices.Biggest));
-        Assert.Equal((int)KeptChoices.Biggest, KeptChoices.ReadText(path)?.Length);
+        File.WriteAllText(path, new string(' ', (int)PreferencesDocument.Biggest));
+        Assert.Equal((int)PreferencesDocument.Biggest, PreferencesDocument.ReadText(path)?.Length);
 
         File.AppendAllText(path, " ");
-        Assert.Null(KeptChoices.ReadText(path));
+        Assert.Null(PreferencesDocument.ReadText(path));
         Assert.Null(KeptChoices.Peek(path));
 
         var reading = new PreferencesFile(Path.GetDirectoryName(path)!).Read();

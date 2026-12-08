@@ -1,5 +1,5 @@
 {
-  "_translated_from": "30cd3843622d",
+  "_translated_from": "0d9a747f2a25",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "सामग्री पर जाएँ",
@@ -37,6 +37,7 @@
   "exit.notasexpected": "एक जाँच चली और उत्तर नहीं है: कोई सेवा वैसी नहीं है जैसा <code>--expect</code> कहता है, उसका उत्तर पढ़ा नहीं जा सका, या जाँचने को कुछ नहीं था (ऐसा नाम जो मौजूद नहीं, या ऐसी क्वेरी जो कुछ नहीं चुनती)। केवल <code>bws check</code> से।",
 
   "switch.query": "<code>list</code> पर, क्वेरी भाषा से सूची को सीमित करें। <code>check</code> पर, नाम की जगह जाँचने वाली सेवाएँ चुनें।",
+  "switch.saved": "<code>list</code> और <code>check</code> पर, <code>--query</code> की जगह: विंडो में उस नाम से सहेजी गई खोज चलाएँ, बड़े-छोटे अक्षरों का भेद किए बिना। सहेजी गई खोजें उसी खाते की होती हैं जिसने उन्हें सहेजा, इसलिए किसी दूसरे खाते से चलने वाली स्क्रिप्ट उन्हें नहीं देखती।",
   "switch.expect": "<code>check</code> पर, जाँची गई हर सेवा को कैसा होना चाहिए, क्वेरी भाषा में, जैसे <code>status:running</code>, <code>start:auto</code>, <code>signed:yes</code>। हर शब्द को एक फ़ील्ड चाहिए, क्योंकि बिना फ़ील्ड का शब्द इसके बजाय नामों और विवरणों में खोजेगा।",
   "switch.signatures": "पढ़ें कि हर निष्पादन योग्य फ़ाइल पर किसने हस्ताक्षर किए और Windows उस पर भरोसा करता है या नहीं। पूरी मशीन पर इसमें कई सेकंड लगते हैं, इसलिए माँगे बिना यह बंद रहता है, और हस्ताक्षरों के बारे में क्वेरी इसे अपने आप चालू कर देती है।",
   "switch.memory": "पढ़ें कि हर चल रही प्रविष्टि की प्रक्रिया क्या इस्तेमाल कर रही है। यह डिफ़ॉल्ट रूप से बंद है क्योंकि यह सेटिंग नहीं, एक माप है: एक सेकंड बाद यह अलग होता है।",

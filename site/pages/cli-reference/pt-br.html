@@ -1,7 +1,7 @@
 <meta name="title" content="Referência da linha de comando - opções e códigos do bws">
 <meta name="description" content="Cada comando, opção e código de saída do bws, de list e show a recovery e account, com onde cada opção atua e o que cada código significa.">
 <meta name="nav" content="Referência da CLI">
-<meta name="translated-from" content="1794f29eb8c5">
+<meta name="translated-from" content="ee3bb7101111">
 
 <!--
   As tabelas desta página são CONSTRUÍDAS, não escritas. As opções vêm da própria tabela do
@@ -23,10 +23,11 @@
   <div class="wrap">
     <h2>Os comandos</h2>
     <p>Dezoito comandos. O <code>snapshot</code> é um substantivo e recebe uma palavra depois dele. O <code>tool</code> também é, e sozinho lista as ferramentas.</p>
-<pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
+<pre><code><span class="k">bws list</span> [--query TEXT | --saved NAME] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
 <span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
 <span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --saved NAME --expect TEXT [--follow-network] [--json] [--timing]
 <span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]

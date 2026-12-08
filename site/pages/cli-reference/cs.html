@@ -1,7 +1,7 @@
 <meta name="title" content="Reference příkazového řádku - každý přepínač a návratový kód bws">
 <meta name="description" content="Každý příkaz, přepínač a návratový kód bws, od list a show po recovery a account, s tím, kde který přepínač funguje a co který kód znamená.">
 <meta name="nav" content="Reference CLI">
-<meta name="translated-from" content="1794f29eb8c5">
+<meta name="translated-from" content="ee3bb7101111">
 
 <!--
   Tabulky na této stránce se SESTAVUJÍ, nepíší. Přepínače pocházejí z vlastní tabulky parseru
@@ -22,10 +22,11 @@
   <div class="wrap">
     <h2>Příkazy</h2>
     <p>Osmnáct příkazů. <code>snapshot</code> je podstatné jméno a za sebou bere slovo. <code>tool</code> je také podstatné jméno a samotné vypíše nástroje.</p>
-<pre><code><span class="k">bws list</span> [--query TEXT] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
+<pre><code><span class="k">bws list</span> [--query TEXT | --saved NAME] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
 <span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
 <span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
 <span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --saved NAME --expect TEXT [--follow-network] [--json] [--timing]
 <span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 <span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]

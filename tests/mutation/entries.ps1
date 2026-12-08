@@ -995,10 +995,12 @@ $mutations = @(
         # OUR OWN PAST IS NOT ANOTHER BUILD. The mutation restores the rule exactly as it read until
         # 2026-08-19 - any version but the current one is left alone - which on the day the schema
         # went to 2 would have thrown away the column widths of everybody who had ever dragged one.
+        # RE-ANCHORED 2026-12-07 (saved searches): the schema gate moved into the core, which the
+        # command line reads this file through as well. The test still goes through the window's reader.
         Name = 'layout: a file from the previous schema is carried forward rather than left behind'
-        File = 'src\Bws.Gui\ViewModels\ColumnLayout.cs'
-        From = 'if (version > ColumnLayout.CurrentSchemaVersion || version < ColumnLayout.OldestSchemaVersionRead)'
-        To = 'if (version != ColumnLayout.CurrentSchemaVersion)'
+        File = 'src\Bws.Core\PreferencesDocument.cs'
+        From = 'if (version > CurrentSchemaVersion || version < OldestSchemaVersionRead)'
+        To = 'if (version != CurrentSchemaVersion)'
         Test = 'ColumnLayoutGuards.A_layout_from_the_previous_schema_is_carried_forward_rather_than_left_behind'
     },
     @{
@@ -1131,11 +1133,13 @@ $mutations = @(
         # RE-ANCHORED 2026-10-14: a comparison with a snapshot joined the queue beside the panel, and
         # the two went behind one question to the model, PutAwayAView. What is asserted is unchanged.
         From = '                return _model.Suggesting.Close()
+                    || _model.Saving.Close()
                     || _model.Planned.Busy
                     || _model.Planned.Hide()
                     || _model.PutAwayAView()
                     || _model.ClearQuery();'
         To = '                return _model.Suggesting.Close()
+                    || _model.Saving.Close()
                     || _model.ClearQuery()
                     || _model.Planned.Busy
                     || _model.Planned.Hide()
@@ -1408,11 +1412,13 @@ $mutations = @(
         # RE-ANCHORED 2026-10-14: a comparison with a snapshot joined the queue beside the panel, and
         # the two went behind one question to the model, PutAwayAView. What is asserted is unchanged.
         From = '                return _model.Suggesting.Close()
+                    || _model.Saving.Close()
                     || _model.Planned.Busy
                     || _model.Planned.Hide()
                     || _model.PutAwayAView()
                     || _model.ClearQuery();'
         To = '                return _model.Suggesting.Close()
+                    || _model.Saving.Close()
                     || _model.ClearQuery()
                     || _model.Planned.Busy
                     || _model.Planned.Hide()
@@ -2056,8 +2062,10 @@ $mutations = @(
         # KeptChoices.ReadText, which counts the bytes as they arrive instead of asking the size
         # first - a file replaced after that question could get round it. The test still goes
         # through PreferencesFile.Read.
+        # RE-ANCHORED 2026-12-07 (saved searches): the reader moved into the core as
+        # PreferencesDocument.ReadText, so the command line reads the bytes the same way.
         Name = 'layout: a file too big to be one is never read past its ceiling'
-        File = 'src\Bws.Gui\ViewModels\KeptChoices.cs'
+        File = 'src\Bws.Core\PreferencesDocument.cs'
         From = '            if (held.Length > Biggest)'
         To = '            if (held.Length > long.MaxValue)'
         Test = 'PreferencesFileGuards.A_file_too_big_to_be_a_layout_is_refused_rather_than_read_into_memory'
@@ -2078,9 +2086,9 @@ $mutations = @(
         # on disk at each write. Taking its own instead puts back what it read at its start, which undoes
         # a choice somebody made later in another window - quietly, at the next column drag or close.
         Name = 'settings: a choice made in another window is not undone by this one writing'
-        File = 'src\Bws.Gui\KeptColumns.cs'
-        From = '                _languageChosen ? _layouts.Language : onDisk.Language,'
-        To = '                _layouts.Language,'
+        File = 'src\Bws.Gui\KeptColumns.Merging.cs'
+        From = '            _languageChosen ? _layouts.Language : choices.Language,'
+        To = '            _layouts.Language,'
         Test = 'SettingsGuards.A_choice_made_in_one_window_is_not_undone_by_another'
     },
     @{
@@ -4097,11 +4105,13 @@ $mutations = @(
         # RE-ANCHORED 2026-10-14: a comparison with a snapshot joined the queue beside the panel, and
         # the two went behind one question to the model, PutAwayAView. What is asserted is unchanged.
         From = '                return _model.Suggesting.Close()
+                    || _model.Saving.Close()
                     || _model.Planned.Busy
                     || _model.Planned.Hide()
                     || _model.PutAwayAView()
                     || _model.ClearQuery();'
         To = '                return _model.Suggesting.Close()
+                    || _model.Saving.Close()
                     || _model.ClearQuery()
                     || _model.Planned.Busy
                     || _model.Planned.Hide()
@@ -4423,8 +4433,8 @@ $mutations = @(
         # every combination merely CONTAINING Control breaks shortcuts it never heard of.
         Name = 'keyboard: only the exact modifier claims a key'
         File = 'src\Bws.Gui\Shortcuts.cs'
-        From = 'if (key == Key.F && modifiers == ModifierKeys.Control)'
-        To = 'if (key == Key.F && modifiers.HasFlag(ModifierKeys.Control))'
+        From = 'if (modifiers == ModifierKeys.Control)'
+        To = 'if (modifiers.HasFlag(ModifierKeys.Control))'
         Test = 'KeyboardTests.Anything_else_is_left_alone'
     },
     @{
@@ -5082,10 +5092,11 @@ $mutations = @(
         Test = 'ColumnLayoutGuards.A_layout_with_every_column_hidden_gets_the_usual_columns_back_and_says_so'
     },
     @{
+        # RE-ANCHORED 2026-12-07 (saved searches): the schema gate moved into the core.
         Name = 'layout: a schema this build does not read is refused rather than guessed at'
-        File = 'src\Bws.Gui\ViewModels\ColumnLayout.cs'
-        From = '        if (version > ColumnLayout.CurrentSchemaVersion || version < ColumnLayout.OldestSchemaVersionRead)'
-        To = '        if (version > ColumnLayout.CurrentSchemaVersion + 1000)'
+        File = 'src\Bws.Core\PreferencesDocument.cs'
+        From = '        if (version > CurrentSchemaVersion || version < OldestSchemaVersionRead)'
+        To = '        if (version > CurrentSchemaVersion + 1000)'
         Test = 'ColumnLayoutGuards.A_layout_from_another_schema_is_refused_by_number_rather_than_by_damage'
     },
     @{
@@ -6244,8 +6255,9 @@ $mutations = @(
         # by accident until 2026-08-26, while its neighbour had measured the cost of it.
         # RE-ANCHORED 2026-11-17 (review of #124): the decoder moved with the read into
         # KeptChoices.ReadText, the one reader of this file's bytes for both roads.
+        # RE-ANCHORED 2026-12-07 (saved searches): and with it into the core, PreferencesDocument.
         Name = 'layout: bytes that are not text are refused rather than guessed at'
-        File = 'src\Bws.Gui\ViewModels\KeptChoices.cs'
+        File = 'src\Bws.Core\PreferencesDocument.cs'
         From = 'StrictText = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);'
         To = 'StrictText = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: false);'
         Test = 'PreferencesFileGuards.Bytes_that_are_not_text_this_build_reads_are_refused_rather_than_guessed_at'
@@ -8111,10 +8123,12 @@ $mutations = @(
         # list stays open over it, offering the same row again.
         Name = 'suggesting: taking a row closes the list'
         File = 'src\Bws.Gui\ViewModels\Suggesting.cs'
-        From = '        var taken = _chosen ?? _offered[0];
+        From = '            TakenWhole = taken.Written;
+        }
 
         Close();'
-        To = '        var taken = _chosen ?? _offered[0];'
+        To = '            TakenWhole = taken.Written;
+        }'
         Test = 'SuggestingTests.Taking_returns_the_chosen_row_and_closes_the_list'
     }
     @{
@@ -8243,11 +8257,13 @@ $mutations = @(
         # RE-ANCHORED 2026-10-14: a comparison with a snapshot joined the queue beside the panel, and
         # the two went behind one question to the model, PutAwayAView. What is asserted is unchanged.
         From = '                return _model.Suggesting.Close()
+                    || _model.Saving.Close()
                     || _model.Planned.Busy
                     || _model.Planned.Hide()
                     || _model.PutAwayAView()
                     || _model.ClearQuery();'
-        To = '                return _model.Planned.Busy
+        To = '                return _model.Saving.Close()
+                    || _model.Planned.Busy
                     || _model.Planned.Hide()
                     || _model.PutAwayAView()
                     || _model.ClearQuery()
@@ -9832,11 +9848,11 @@ $mutations = @(
         File = 'src\Bws.Gui\ViewModels\MainViewModel.cs'
         From = @'
             ? _asTyped
-            : _asTyped = QueryAsTyped.Of(_queryText);
+            : _asTyped = _queryText.Length > 0
 '@
         To = @'
             ? QueryAsTyped.Of(_queryText)
-            : _asTyped = QueryAsTyped.Of(_queryText);
+            : _asTyped = _queryText.Length > 0
 '@
         Test = 'QueryParsedOnceGuards.One_keystroke_parses_the_query_once_and_a_tick_does_not_parse_it_again'
     },
@@ -13676,8 +13692,9 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
         # Backlog 591, step 3b of the fuzzing project: a layout file naming a key twice threw
         # ArgumentException out of the reader and kept the window from opening. Duplicates allowed
         # again is the fault back, and the property damaging a real file found it by a piece written twice.
+        # RE-ANCHORED 2026-12-07 (saved searches): the parse moved into the core, PreferencesDocument.Open.
         Name = 'search: a layout file naming a key twice is refused while reading'
-        File = 'src\Bws.Gui\ViewModels\ColumnLayout.cs'
+        File = 'src\Bws.Core\PreferencesDocument.cs'
         From = 'new() { AllowDuplicateProperties = false };'
         To = 'new() { AllowDuplicateProperties = true };'
         Test = 'LayoutFilePropertyTests.A_damaged_layout_file_is_read_or_named_and_what_is_read_is_whole'
@@ -13686,8 +13703,9 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
         # The same fault as a person meets it, and the entry that measures what the changelog says of it:
         # a real window over such a file. With the repeat allowed again the constructor throws, and the
         # file is never moved aside, so every start after that one fails the same way.
+        # RE-ANCHORED 2026-12-07 (saved searches): the parse moved into the core, PreferencesDocument.Open.
         Name = 'layout: a window whose file names a key twice still opens'
-        File = 'src\Bws.Gui\ViewModels\ColumnLayout.cs'
+        File = 'src\Bws.Core\PreferencesDocument.cs'
         From = 'new() { AllowDuplicateProperties = false };'
         To = 'new() { AllowDuplicateProperties = true };'
         Test = 'LayoutFilePropertyTests.A_window_whose_layout_file_names_a_key_twice_opens_and_moves_the_file_aside'
@@ -15513,6 +15531,15 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
         From = '        Array.Clear(_characters);'
         To = ''
         Test = 'AccountRunTests.A_password_is_wiped_when_it_is_let_go'
+    }
+    @{
+        # A person's named searches, written by two windows at once - decision D14. Without the merge the window
+        # that writes last puts its own stale list back, and a search deleted or saved elsewhere is undone.
+        Name = 'saved searches: a write takes in what another window saved and deleted'
+        File = 'src\Bws.Gui\KeptColumns.Merging.cs'
+        From = 'SavedQueries = Replayed(Bws.Core.Querying.SavedQueries.From(onDisk[Bws.Core.Querying.SavedQueries.Key])),'
+        To = 'SavedQueries = _layouts.SavedQueries,'
+        Test = 'SavedSearchFileGuards.Two_windows_keep_each_others_saved_searches'
     }
 )
 

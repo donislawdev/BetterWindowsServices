@@ -1,5 +1,5 @@
 {
-  "_translated_from": "30cd3843622d",
+  "_translated_from": "0d9a747f2a25",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Перейти до вмісту",
@@ -37,6 +37,7 @@
   "exit.notasexpected": "Перевірка виконалася, і відповідь - ні: служба не така, як каже <code>--expect</code>, відповідь про неї не вдалося прочитати, або не було чого перевіряти - імені немає або запит нічого не вибирає. Лише у <code>bws check</code>.",
 
   "switch.query": "У <code>list</code> звужує список за допомогою мови запитів. У <code>check</code> вибирає служби для перевірки замість імені.",
+  "switch.saved": "У <code>list</code> і <code>check</code> замість <code>--query</code>: виконує пошук, збережений у вікні під цією назвою, без урахування регістру. Збережені пошуки належать обліковому запису, який їх зберіг, тому скрипт, запущений від іншого облікового запису, їх не бачить.",
   "switch.expect": "У <code>check</code>: якою має бути кожна перевірювана служба, мовою запитів - <code>status:running</code>, <code>start:auto</code>, <code>signed:yes</code>. Кожному слову потрібне поле, бо слово без поля шукало б в іменах і описах.",
   "switch.signatures": "Читає, хто підписав кожен виконуваний файл і чи довіряє йому Windows. На всій машині займає кілька секунд, тому вимкнено, доки не попросять, - а запит про підписи вмикає це сам.",
   "switch.memory": "Читає, що використовує процес кожного працюючого запису. За замовчуванням вимкнено, бо це вимірювання, а не налаштування: секундою пізніше воно вже інше.",

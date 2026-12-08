@@ -34,16 +34,13 @@ namespace Bws.Gui;
 internal sealed class PreferencesFile
 {
     /// <summary>
-    /// What the file is called, in both of the places section H can put it.
-    ///
-    /// One name rather than a short one in the profile and a qualified one beside the program:
-    /// a person moving to portable mode copies the file across and it works, which is the whole
-    /// promise of "the admin who copies the executable to the twentieth server".
+    /// What the file is called, in both of the places section H can put it - the core's name, because the
+    /// command line reads this file too (<c>--saved</c>) and both have to look in one place.
     /// </summary>
-    internal const string Name = "bws-preferences.json";
+    internal const string Name = PreferencesDocument.Name;
 
     /// <summary>The folder in the profile, which is the product's name and nothing else.</summary>
-    internal const string Folder = "BetterWindowsServices";
+    internal const string Folder = PreferencesDocument.Folder;
 
     private readonly string _directory;
 
@@ -61,11 +58,11 @@ internal sealed class PreferencesFile
     /// this tool is meant to be used. Microsoft does not treat User Account Control as a security
     /// boundary, SECURITY.md says the project does not either, and the README names this one under its
     /// honest limits. The file is read as hostile input either way - the megabyte ceiling and the
-    /// strict decoder of KeptChoices.ReadText.
+    /// strict decoder of PreferencesDocument.ReadText in the core.
     /// </para>
     /// </summary>
     internal PreferencesFile()
-        : this(InTheProfile())
+        : this(PreferencesDocument.InTheProfile())
     {
     }
 
@@ -106,17 +103,17 @@ internal sealed class PreferencesFile
 
             // NEVER READ PAST A MEGABYTE - backlog 308(c). A reader building one string out of every
             // byte at a path that points at something enormous is a window that will not open, with
-            // an out of memory failure in place of a sentence. KeptChoices.ReadText counts the bytes
-            // as they arrive, so a file replaced after any question about its size cannot get round
-            // it. This file is twenty short lines, so the ceiling is a thousandfold allowance rather
-            // than a limit anybody could meet by using the program - and a file past it is
+            // an out of memory failure in place of a sentence. PreferencesDocument.ReadText counts the
+            // bytes as they arrive, so a file replaced after any question about its size cannot get
+            // round it. This file is twenty short lines, so the ceiling is a thousandfold allowance
+            // rather than a limit anybody could meet by using the program - and a file past it is
             // quarantined like any other that turns out not to be a layout, which is also what lets
             // the next write succeed.
-            if (KeptChoices.ReadText(Where) is not { } text)
+            if (PreferencesDocument.ReadText(Where) is not { } text)
             {
                 return new LayoutReading
                 {
-                    Unreadable = Texts.Of("gui.layout.tooBig", KeptChoices.Biggest / 1024),
+                    Unreadable = Texts.Of("gui.layout.tooBig", PreferencesDocument.Biggest / 1024),
                     MovedAside = Aside()
                 };
             }
@@ -163,7 +160,7 @@ internal sealed class PreferencesFile
     /// The folder in the profile, or an empty name - for the settings page's "Open folder", which hands
     /// the shell nothing it did not work out itself (ExternalLinks.SettingsFolder).
     /// </summary>
-    internal static string FolderInTheProfile => InTheProfile();
+    internal static string FolderInTheProfile => PreferencesDocument.InTheProfile();
 
     /// <summary>
     /// The two choices of the settings page as the file holds them NOW, or nothing - read without moving
@@ -171,6 +168,9 @@ internal sealed class PreferencesFile
     /// before every write (KeptChoices).
     /// </summary>
     internal KeptChoices? PeekChoices() => HasAPlace ? KeptChoices.Peek(Where) : null;
+
+    /// <summary>The top object of the file as it is on disk now, or nothing - KeptChoices.PeekRoot says which files.</summary>
+    internal System.Text.Json.Nodes.JsonObject? PeekRoot() => HasAPlace ? KeptChoices.PeekRoot(Where) : null;
 
     /// <summary>
     /// Whether the file and its folder are there now - for the settings page, which asks when it comes on
@@ -237,20 +237,5 @@ internal sealed class PreferencesFile
         {
             return null;
         }
-    }
-
-    /// <summary>
-    /// The folder in the roaming profile, or nothing when Windows names none.
-    ///
-    /// An account can genuinely have no application data folder - a service account without a
-    /// loaded profile is the ordinary way to meet one - and the answer is to say so rather than to
-    /// fall back on the current directory, which is wherever somebody happened to start the
-    /// program from.
-    /// </summary>
-    private static string InTheProfile()
-    {
-        var roaming = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-
-        return roaming.Length == 0 ? string.Empty : Path.Combine(roaming, Folder);
     }
 }

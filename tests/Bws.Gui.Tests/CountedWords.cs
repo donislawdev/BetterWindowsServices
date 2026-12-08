@@ -143,7 +143,12 @@ internal static class CountedWords
         // long", "{0} of {1} characters". Plural nouns, listed here rather than above because no count before them
         // can be one - each is a ceiling the core holds (ServiceNotes.MostTags, LongestTag, LongestNote) - and the
         // list above would ask each sentence for a singular half no machine can reach.
-        "characters", "tags"
+        "characters", "tags",
+        // Two more on 2026-12-07, from saved searches. "{0} searches are saved, the most this window keeps" - a
+        // plural noun, and here for the reason "tags" is: the count is always SavedQueries.MostKept, a ceiling
+        // the core holds that is never one. And "version {1} of its format" - "its" is a determiner after a
+        // version number, never a noun.
+        "searches", "its"
     ];
 
     /// <summary>

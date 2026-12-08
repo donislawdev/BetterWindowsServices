@@ -63,9 +63,16 @@ try
     // The same for the recovery verb: Refusals has turned back an ask that does not read, so this is a change.
     var recovering = options.Kind == CommandKind.SetRecovery ? RecoveryAsks.Change(options.Recovery) : null;
 
+    // A saved search is a query too, read out of the account's preferences file, and before the manager for
+    // the reason below. SavedQueryLookup says which of its answers is 1 and which is 2.
+    if (SavedQueryLookup.Read(options, out var query) is { } unsaved)
+    {
+        return unsaved;
+    }
+
     // Read the query before touching the system. A typo costs nothing this way, and the
     // alternative is enumerating hundreds of entries in order to throw them away.
-    var parsed = QueryParser.Parse(options.Query);
+    var parsed = QueryParser.Parse(query);
 
     if (!parsed.IsValid)
     {

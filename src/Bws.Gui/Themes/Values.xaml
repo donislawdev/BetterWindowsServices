@@ -175,6 +175,20 @@
     <system:Double x:Key="SizeResultMark">16</system:Double>
 
     <!--
+        The bookmark of a saved search, 2026-12-07 (backlog 556 b) - on the button that saves one and beside every
+        row of them under the empty search box, so one sign means one thing. Drawn on SizeQueryHelpMark's fourteen
+        unit square, as the clock and the question mark beside it are.
+    -->
+    <Geometry x:Key="ShapeBookmark">M 3.5,1.5 L 10.5,1.5 L 10.5,12.5 L 7,9.6 L 3.5,12.5 Z</Geometry>
+
+    <!--
+        The widest the sheet that saves a search grows under the search box. The box is as wide as the window, and
+        a name box that wide asks for a paragraph where a few words are wanted. An estimate, not a measurement:
+        room for a name of sixty characters at body size, and a long query on two or three lines.
+    -->
+    <system:Double x:Key="WidthSaveSheet">560</system:Double>
+
+    <!--
         One pixel, and the outline is an OVERLAY rather than the row's own border. A border on
         the row takes layout space, and two pixels per row over 810 rows is about a tenth of
         the list - a price this window has twice refused to pay for looks, and refuses again

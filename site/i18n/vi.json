@@ -1,5 +1,5 @@
 {
-  "_translated_from": "30cd3843622d",
+  "_translated_from": "0d9a747f2a25",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Chuyển đến nội dung",
@@ -37,6 +37,7 @@
   "exit.notasexpected": "Một lần kiểm tra đã chạy và câu trả lời là không: một dịch vụ không như <code>--expect</code> nói, không đọc được câu trả lời của nó, hoặc không có gì để kiểm tra - một tên không tồn tại, hoặc một truy vấn không chọn được gì. Chỉ từ <code>bws check</code>.",
 
   "switch.query": "Trên <code>list</code>, thu hẹp danh sách bằng ngôn ngữ truy vấn. Trên <code>check</code>, chọn các dịch vụ cần kiểm tra, thay cho một tên.",
+  "switch.saved": "Trên <code>list</code> và <code>check</code>, thay cho <code>--query</code>: chạy tìm kiếm đã lưu trong cửa sổ dưới tên đó, không phân biệt chữ hoa chữ thường. Các tìm kiếm đã lưu thuộc về tài khoản đã lưu chúng, nên một script chạy bằng tài khoản khác sẽ không thấy chúng.",
   "switch.expect": "Trên <code>check</code>, mỗi dịch vụ được kiểm tra phải như thế nào, bằng ngôn ngữ truy vấn - <code>status:running</code>, <code>start:auto</code>, <code>signed:yes</code>. Mỗi từ cần một trường, vì một từ trần sẽ tìm trong tên và mô tả thay vào đó.",
   "switch.signatures": "Đọc ai đã ký mỗi tệp thực thi và Windows có tin nó không. Mất vài giây trên cả máy, nên tắt trừ khi được yêu cầu - và một truy vấn về chữ ký tự bật nó.",
   "switch.memory": "Đọc tiến trình của mỗi mục đang chạy đang dùng gì. Mặc định tắt vì đây là một phép đo chứ không phải một thiết lập: một giây sau nó đã khác.",

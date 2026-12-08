@@ -193,6 +193,12 @@ internal sealed partial record CommandLine
     internal string? Expect => Text.Expect;
 
     /// <summary>
+    /// The name of a search saved in the window, as typed, to be used in place of <see cref="Query"/>. Null when
+    /// nobody said. SavedQueryLookup reads what it stands for.
+    /// </summary>
+    internal string? Saved => Text.Saved;
+
+    /// <summary>
     /// The longest to watch any one step.
     ///
     /// A minute by default, which is the number E1 of the specification already uses in its

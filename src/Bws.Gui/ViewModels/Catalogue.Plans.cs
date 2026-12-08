@@ -58,6 +58,16 @@ public static partial class Catalogue
             data: NotesFormSpecimens.Edited(), empty: NotesFormSpecimens.Nothing(), wrong: NotesFormSpecimens.Unreadable(),
             loading: NotesFormSpecimens.Saving(), extreme: NotesFormSpecimens.Longest(LongDescription)),
 
-        View(() => new NotesFormView(), key: nameof(NotesFormView) + " over boxes typed wrong", wrong: NotesFormSpecimens.Mistyped())
+        View(() => new NotesFormView(), key: nameof(NotesFormView) + " over boxes typed wrong", wrong: NotesFormSpecimens.Mistyped()),
+
+        // THE SHEET THAT SAVES A SEARCH, 2026-12-07 (backlog 556 b) - a form like the three above, and here rather
+        // than in Views because Catalogue.Views.cs stands at its ceiling of length. Its second row is the two
+        // states where the main button is off for a reason the name cannot fix: saved already, and a full list.
+        View(() => new SaveSearchSheet(),
+            data: SavingSearchSpecimens.Typed(), empty: SavingSearchSpecimens.Opened(),
+            wrong: SavingSearchSpecimens.TooLong(), extreme: SavingSearchSpecimens.Longest()),
+
+        View(() => new SaveSearchSheet(), key: nameof(SaveSearchSheet) + " when the button cannot help",
+            data: SavingSearchSpecimens.Already(), wrong: SavingSearchSpecimens.Full())
     ];
 }
