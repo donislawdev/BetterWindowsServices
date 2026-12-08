@@ -8123,10 +8123,12 @@ $mutations = @(
         # list stays open over it, offering the same row again.
         Name = 'suggesting: taking a row closes the list'
         File = 'src\Bws.Gui\ViewModels\Suggesting.cs'
-        From = '        var taken = _chosen ?? _offered[0];
+        From = '            TakenWhole = taken.Written;
+        }
 
         Close();'
-        To = '        var taken = _chosen ?? _offered[0];'
+        To = '            TakenWhole = taken.Written;
+        }'
         Test = 'SuggestingTests.Taking_returns_the_chosen_row_and_closes_the_list'
     }
     @{
@@ -9846,11 +9848,11 @@ $mutations = @(
         File = 'src\Bws.Gui\ViewModels\MainViewModel.cs'
         From = @'
             ? _asTyped
-            : _asTyped = QueryAsTyped.Of(_queryText);
+            : _asTyped = _queryText.Length > 0
 '@
         To = @'
             ? QueryAsTyped.Of(_queryText)
-            : _asTyped = QueryAsTyped.Of(_queryText);
+            : _asTyped = _queryText.Length > 0
 '@
         Test = 'QueryParsedOnceGuards.One_keystroke_parses_the_query_once_and_a_tick_does_not_parse_it_again'
     },
@@ -15537,7 +15539,7 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
         File = 'src\Bws.Gui\KeptColumns.Merging.cs'
         From = 'SavedQueries = Replayed(Bws.Core.Querying.SavedQueries.From(onDisk[Bws.Core.Querying.SavedQueries.Key])),'
         To = 'SavedQueries = _layouts.SavedQueries,'
-        Test = 'SavedSearchGuards.Two_windows_keep_each_others_saved_searches'
+        Test = 'SavedSearchFileGuards.Two_windows_keep_each_others_saved_searches'
     }
 )
 

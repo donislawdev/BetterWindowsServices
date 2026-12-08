@@ -43,6 +43,15 @@ public sealed class QueryAsTyped
         new(text ?? string.Empty, QueryParser.Parse(text, QueryInput.BeingTyped));
 
     /// <summary>
+    /// Parses the text once as a FINISHED query - for a line the box took whole rather than watched being typed:
+    /// a saved search written in from its row. Read as being typed, <c>status:</c> saved by hand would drop its
+    /// empty member and the rest would run without a word (CodeRabbit on #149). Read finished, it says every
+    /// mistake, as <c>bws list --saved</c> does with the same text.
+    /// </summary>
+    public static QueryAsTyped Finished(string? text) =>
+        new(text ?? string.Empty, QueryParser.Parse(text, QueryInput.Finished));
+
+    /// <summary>
     /// Whether the text already carries this member, on this side.
     ///
     /// <b>MEMBER BY MEMBER WHEN THE WHOLE LINE DOES NOT PARSE - UX-GUI-002, 2026-09-23.</b> Until

@@ -88,6 +88,16 @@ public sealed class SavingSearch : Checked
     /// <summary>The word on the main button: Replace over a name that is taken, Save otherwise.</summary>
     public string Action => Texts.Of(SavedQueries.Named(_kept, _name) is null ? SaveKey : ReplaceKey);
 
+    /// <summary>
+    /// The hint on the button at the end of the box, with the longest search it saves. The number comes from the
+    /// core, so the hint says the limit the button obeys - CodeRabbit on #149: a long search turned the button
+    /// off and nothing on screen said why.
+    /// </summary>
+    public string ButtonHint => Texts.Of("gui.save.button.hint", SavedQueries.LongestQuery);
+
+    /// <summary>The hint on the name box, with the longest name - from the core, for the reason above.</summary>
+    public string NameHint => Texts.Of("gui.save.name.hint", SavedQueries.LongestName);
+
     /// <summary>Whether the main button does anything - a name that will do, and a change to make.</summary>
     public bool CanSave => SavedQueries.WhyNot(_kept, _name, _query) is null
         && !(SavedQueries.Named(_kept, _name) is { } before && Same(before));

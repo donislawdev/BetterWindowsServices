@@ -62,7 +62,7 @@
             <TextBox Grid.Row="3" Grid.Column="1" x:Name="NameBox" AutomationProperties.AutomationId="saveName"
                      AutomationProperties.Name="{DynamicResource gui.save.name}"
                      Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
-                     ToolTip="{DynamicResource gui.save.name.hint}"
+                     ToolTip="{Binding NameHint}"
                      Margin="{StaticResource MarginAboveStatus}" Style="{StaticResource FormText}" />
 
             <!-- That the name is taken and what saving does to the search under it - or why nothing can be saved. -->

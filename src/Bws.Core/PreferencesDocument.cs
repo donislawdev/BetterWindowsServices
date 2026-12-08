@@ -193,27 +193,21 @@ public static class PreferencesDocument
     /// <exception cref="InvalidOperationException">A string value holds an escape that is not text.</exception>
     private static void EveryStringDecodes(JsonNode? node)
     {
-        switch (node)
+        if (node is JsonValue value && value.GetValueKind() == JsonValueKind.String)
         {
-            case JsonObject members:
-                foreach (var member in members)
-                {
-                    EveryStringDecodes(member.Value);
-                }
+            _ = value.GetValue<string>();
+        }
 
-                break;
+        IEnumerable<JsonNode?> inside = node switch
+        {
+            JsonObject members => members.Select(member => member.Value),
+            JsonArray elements => elements,
+            _ => []
+        };
 
-            case JsonArray elements:
-                foreach (var element in elements)
-                {
-                    EveryStringDecodes(element);
-                }
-
-                break;
-
-            case JsonValue value when value.GetValueKind() == JsonValueKind.String:
-                _ = value.GetValue<string>();
-                break;
+        foreach (var child in inside)
+        {
+            EveryStringDecodes(child);
         }
     }
 }

@@ -1,4 +1,3 @@
-using System.IO;
 using System.Windows.Input;
 using Bws.Core.Querying;
 using Bws.Gui.ViewModels;
@@ -26,8 +25,6 @@ public sealed class SavedSearchGuards
 
         return suggesting;
     }
-
-    private static string[] Names(PreferencesFile file) => [.. new KeptColumns(file).SavedQueries.Select(one => one.Name)];
 
     /// <summary>The sheet opens over a search that reads and is not empty, and over nothing else.</summary>
     [Theory]
@@ -194,57 +191,59 @@ public sealed class SavedSearchGuards
     }
 
     /// <summary>
-    /// Two windows open at once keep each other's saved searches - decision D14. Each saves one, the first
-    /// writes something unrelated, the second deletes the first one's search, and the first closing does not
-    /// bring it back. CANARY: the same file written the way every other list in it is written - the last
-    /// window's whole word - fails the same check, so the check can tell a merge from an overwrite.
+    /// A saved search taken from its row is read finished, the way bws list --saved reads it - CodeRabbit on #149.
+    /// <c>status:</c> saved by hand says its mistake instead of running the rest of the line without a word, and
+    /// the first key after it brings the typing rules back. CANARY: the same text TYPED reads, so the check can
+    /// tell the two readings apart.
     /// </summary>
     [Fact]
-    public void Two_windows_keep_each_others_saved_searches()
+    public void A_saved_search_taken_from_its_row_is_read_finished_and_says_its_mistake()
     {
-        var file = WpfHost.Nowhere();
-        var says = new Says();
-        var first = new KeptColumns(file);
-        var second = new KeptColumns(file);
+        var window = WpfHost.Window();
+        var model = WpfHost.On(() => (MainViewModel)window.DataContext);
 
-        Assert.True(first.Save(new("Running", "status:running"), says));
-        Assert.True(second.Save(new("Drivers", "type:driver"), says));
+        WpfHost.On(() => model.QueryText = "status:");
+        Assert.True(WpfHost.On(() => model.AsTyped().Parsed.IsValid));
+        Assert.Empty(model.Says.QueryProblem);
 
-        first.TheFiltersWere(folded: true, says);
-        Assert.Equal(["Running", "Drivers"], Names(file));
+        WpfHost.On(() =>
+        {
+            model.QueryText = string.Empty;
+            window.Search.Box.Text = string.Empty;
+            model.Suggesting.SavedQueries = () => [new("Print", "name:spooler"), new("Broken", "status:")];
+            model.Suggesting.Arrived(string.Empty);
 
-        Assert.True(second.Unsave("Running", says));
-        first.TheFiltersWere(folded: false, says);
-        Assert.Equal(["Drivers"], Names(file));
-        Assert.Empty(says.Problem);
+            for (var step = 0; step < model.Suggesting.Offered.Count && model.Suggesting.Chosen is not { IsSaved: true, Meaning: "Broken" }; step++)
+            {
+                model.Suggesting.Next();
+            }
+        });
 
-        Assert.Null(file.Write(ColumnLayouts.Default with { SavedQueries = [new("Running", "status:running")] }));
-        Assert.NotEqual(["Drivers"], Names(file));
+        Assert.Equal("Broken", model.Suggesting.Chosen?.Meaning);
+        Assert.True(WpfHost.On(() => window.Act(Shortcut.TakeSuggestion, out _)));
+
+        Assert.Equal("status:", WpfHost.On(() => model.QueryText));
+        Assert.False(WpfHost.On(() => model.AsTyped().Parsed.IsValid));
+        Assert.NotEmpty(model.Says.QueryProblem);
+
+        WpfHost.On(() => model.QueryText = "status:r");
+        Assert.True(WpfHost.On(() => model.AsTyped().Parsed.IsValid));
+
+        WpfHost.On(window.Close);
     }
 
-    /// <summary>A save the file refused is said, stays in the window, and goes on disk with the next write.</summary>
+    /// <summary>
+    /// The hints say the limits the core holds, from the core - CodeRabbit on #149: a search longer than the limit
+    /// turned the save button off and nothing on screen said why.
+    /// </summary>
     [Fact]
-    public void A_save_the_file_refused_is_written_by_the_next_write()
+    public void The_hints_say_the_limits_the_core_holds()
     {
-        var file = WpfHost.Nowhere();
-        var says = new Says();
-        var kept = new KeptColumns(file);
+        var saving = new SavingSearch();
 
-        kept.TheFiltersWere(folded: true, says);
-
-        // Held open the way another program can hold it: readable, but not to be replaced.
-        using (new FileStream(file.Where, FileMode.Open, FileAccess.Read, FileShare.Read))
-        {
-            Assert.False(kept.Save(new("Running", "status:running"), says));
-        }
-
-        Assert.NotEmpty(says.Problem);
-        Assert.Empty(Names(file));
-        Assert.Equal("Running", Assert.Single(kept.SavedQueries).Name);
-
-        kept.TheFiltersWere(folded: false, says);
-
-        Assert.Equal(["Running"], Names(file));
+        Assert.Contains(SavedQueries.LongestQuery.ToString(System.Globalization.CultureInfo.InvariantCulture), saving.ButtonHint, StringComparison.Ordinal);
+        Assert.Contains(SavedQueries.LongestName.ToString(System.Globalization.CultureInfo.InvariantCulture), saving.NameHint, StringComparison.Ordinal);
+        Assert.DoesNotContain("{0}", saving.ButtonHint, StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -290,17 +289,17 @@ public sealed class SavedSearchGuards
         var search = WpfHost.On(() => new SearchRow { DataContext = model });
 
         WpfHost.Settled();
-        Assert.True(kept.Save(new("Print", "name:spooler"), model.Says));
-        Assert.True(kept.Save(new("Stopped", "status:stopped"), model.Says));
+        Assert.Equal(SaveAnswer.Saved, kept.Save(new("Print", "name:spooler"), model.Says));
+        Assert.Equal(SaveAnswer.Saved, kept.Save(new("Stopped", "status:stopped"), model.Says));
         model.Suggesting.SavedQueries = () => kept.SavedQueries;
         model.Suggesting.RecentQueries = () => ["start:auto"];
         WpfHost.On(() => model.Suggesting.Arrived(string.Empty));
 
         Assert.False(WpfHost.On(() => SavedSearches.Delete(Key.Back, search, model, kept)));
-        Assert.Equal(["Print", "Stopped"], Names(file));
+        Assert.Equal(["Print", "Stopped"], SavedSearchFileGuards.Names(file));
 
         Assert.True(WpfHost.On(() => SavedSearches.Delete(Key.Delete, search, model, kept)));
-        Assert.Equal(["Stopped"], Names(file));
+        Assert.Equal(["Stopped"], SavedSearchFileGuards.Names(file));
         Assert.Equal(Texts.Of("gui.save.deleted", "Print", "name:spooler"), model.Says.Done);
 
         WpfHost.On(() =>
@@ -313,7 +312,7 @@ public sealed class SavedSearchGuards
 
         Assert.True(model.Suggesting.Chosen?.IsRecent);
         Assert.False(WpfHost.On(() => SavedSearches.Delete(Key.Delete, search, model, kept)));
-        Assert.Equal(["Stopped"], Names(file));
+        Assert.Equal(["Stopped"], SavedSearchFileGuards.Names(file));
     }
 
     /// <summary>
@@ -347,7 +346,7 @@ public sealed class SavedSearchGuards
 
         Assert.True(WpfHost.On(() => SavedSearches.Heard(Shortcut.SaveSearch, search, model, kept)));
         Assert.False(model.Saving.IsOpen);
-        Assert.Equal(["Running"], Names(file));
+        Assert.Equal(["Running"], SavedSearchFileGuards.Names(file));
         Assert.Equal(Texts.Of("gui.save.saved", "Running"), model.Says.Done);
         Assert.False(WpfHost.On(() => SavedSearches.Heard(Shortcut.Settings, search, model, kept)));
     }

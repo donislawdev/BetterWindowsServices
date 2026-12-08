@@ -159,7 +159,7 @@
                     <!-- SAVE THIS SEARCH, before the guide since 2026-12-07 (backlog 556 b, D14) - SavedSearches.Watch wires it, QueryHelp.xaml says why it is greyed and not hidden. -->
                     <Button Grid.Column="3" x:Name="SaveButton" Style="{StaticResource SearchSaveButton}" IsEnabled="{Binding Saving.CanStart}"
                             AutomationProperties.AutomationId="saveSearch"
-                            AutomationProperties.Name="{DynamicResource gui.save.button.name}" ToolTip="{DynamicResource gui.save.button.hint}" />
+                            AutomationProperties.Name="{DynamicResource gui.save.button.name}" ToolTip="{Binding Saving.ButtonHint}" />
 
                     <!-- HOW TO SEARCH, at the end of the field since 2026-11-17 - the owner's second choice. QueryHelp.xaml says why it never takes the keyboard. -->
                     <Button Grid.Column="4" x:Name="GuideButton" Style="{StaticResource SearchGuideButton}" Click="GuideRequested"

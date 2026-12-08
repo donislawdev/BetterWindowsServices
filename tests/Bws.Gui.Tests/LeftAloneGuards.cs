@@ -113,7 +113,7 @@ public sealed class LeftAloneGuards : IDisposable
         kept.TheOverviewWasSeen(new Says());
 
         // A saved search holds in this window only, and the answer says so, for the window to say (SavedSearches).
-        Assert.False(kept.Save(new Bws.Core.Querying.SavedQuery("Running", "status:running"), new Says()));
+        Assert.Equal(SaveAnswer.NotOnDisk, kept.Save(new Bws.Core.Querying.SavedQuery("Running", "status:running"), new Says()));
         Assert.False(kept.Writes);
     }
 

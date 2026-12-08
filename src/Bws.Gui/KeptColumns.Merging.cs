@@ -18,6 +18,13 @@ internal sealed partial class KeptColumns
     /// </summary>
     private readonly List<(string Name, string? Query)> _savedSince = [];
 
+    /// <summary>
+    /// The list the newest save or delete was applied to at the last write: the file's list with this window's
+    /// earlier changes replayed (<see cref="Replayed"/>), or this window's own list when the file was not read.
+    /// What "replaced" is judged against - this window's list can be older than the file.
+    /// </summary>
+    private IReadOnlyList<SavedQuery> _landedOn = [];
+
     /// <summary>The searches saved under a name, in the order they were saved - schema 8.</summary>
     internal IReadOnlyList<SavedQuery> SavedQueries => _layouts.SavedQueries;
 
@@ -26,15 +33,24 @@ internal sealed partial class KeptColumns
     /// reason <see cref="TheOverviewWasSeen"/> gives. Bws.Core.Querying.SavedQueries holds what may be saved.
     /// </summary>
     /// <returns>
-    /// Whether the search is on disk now. False when the file refused the write - said by then - and false
-    /// without a word when the file is one this window promised at startup to leave alone, which the caller
-    /// says, because only it knows a search was being saved.
+    /// <b>Judged against the list that was written, not the one this window held</b> - CodeRabbit on #149. Another
+    /// window may have saved the same name since (then this replaced it), deleted it (then this added it), or
+    /// filled the list (then this was not kept: With refuses a new name on a full list, and the sheet had room
+    /// when it was confirmed). <see cref="SaveAnswer.NotOnDisk"/> when the file refused the write - said by then -
+    /// or when the file is one this window promised at startup to leave alone, which the caller says.
     /// </returns>
-    internal bool Save(SavedQuery search, Says says)
+    internal SaveAnswer Save(SavedQuery search, Says says)
     {
         ArgumentNullException.ThrowIfNull(search);
 
-        return KeepTheSaved(search.Name, search.Query, says);
+        if (!KeepTheSaved(search.Name, search.Query, says))
+        {
+            return SaveAnswer.NotOnDisk;
+        }
+
+        return Bws.Core.Querying.SavedQueries.Named(SavedQueries, search.Name) is null ? SaveAnswer.Full
+            : Bws.Core.Querying.SavedQueries.Named(_landedOn, search.Name) is null ? SaveAnswer.Saved
+            : SaveAnswer.Replaced;
     }
 
     /// <summary>Takes the search saved under this name off the list and writes it - Delete on its row.</summary>
@@ -52,6 +68,8 @@ internal sealed partial class KeptColumns
             ? Bws.Core.Querying.SavedQueries.Without(SavedQueries, name)
             : Bws.Core.Querying.SavedQueries.With(SavedQueries, name, query);
 
+        // This window's list, until the write reads the file and Replayed says what the change landed on there.
+        _landedOn = SavedQueries;
         _savedSince.Add((name, query));
         _layouts = _layouts with { SavedQueries = changed };
 
@@ -83,8 +101,13 @@ internal sealed partial class KeptColumns
     {
         var list = onDisk;
 
-        foreach (var (name, query) in _savedSince)
+        for (var at = 0; at < _savedSince.Count; at++)
         {
+            var (name, query) = _savedSince[at];
+
+            // The newest change is the one the caller of Save is about to describe.
+            _landedOn = at == _savedSince.Count - 1 ? list : _landedOn;
+
             list = query is null
                 ? Bws.Core.Querying.SavedQueries.Without(list, name)
                 : Bws.Core.Querying.SavedQueries.With(list, name, query);
@@ -92,4 +115,20 @@ internal sealed partial class KeptColumns
 
         return list;
     }
+}
+
+/// <summary>What became of a search saved from the sheet, judged against the list that was written.</summary>
+internal enum SaveAnswer
+{
+    /// <summary>Not on disk: the file refused the write, or it is one this window leaves alone.</summary>
+    NotOnDisk,
+
+    /// <summary>On disk under a name no search had.</summary>
+    Saved,
+
+    /// <summary>On disk in the place of the search saved under the same name.</summary>
+    Replaced,
+
+    /// <summary>Not kept: another window filled the list before this write reached it.</summary>
+    Full
 }

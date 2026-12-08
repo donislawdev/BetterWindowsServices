@@ -156,15 +156,23 @@ internal static class SavedSearches
             return;
         }
 
-        var replaces = SavedQueries.Named(kept.SavedQueries, taken.Name) is not null;
+        switch (kept.Save(taken, model.Says))
+        {
+            case SaveAnswer.Saved:
+                model.Says.Did(Texts.Of("gui.save.saved", taken.Name));
+                break;
 
-        if (kept.Save(taken, model.Says))
-        {
-            model.Says.Did(replaces ? Texts.Of("gui.save.replaced", taken.Name) : Texts.Of("gui.save.saved", taken.Name));
-        }
-        else
-        {
-            NotOnDisk(model, kept);
+            case SaveAnswer.Replaced:
+                model.Says.Did(Texts.Of("gui.save.replaced", taken.Name));
+                break;
+
+            case SaveAnswer.Full:
+                model.Says.CouldNotDo(Texts.Of("gui.save.mistake.full", SavedQueries.MostKept));
+                break;
+
+            default:
+                NotOnDisk(model, kept);
+                break;
         }
 
         search.Box.Focus();
