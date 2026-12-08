@@ -118,7 +118,7 @@ public static class QueryMembers
             var (start, length) = spans[index].GetOffsetAndLength(text.Length);
             var whole = new Cut(start, start + length, Whole: true);
 
-            cuts.AddRange(ValuesOut(members[index], start + length, value) ?? [whole]);
+            cuts.AddRange(ValuesOut(members[index], start + length, field, value) ?? [whole]);
         }
 
         // Backwards, so that cutting one span does not move the ones not yet cut. The cuts come
@@ -142,21 +142,26 @@ public static class QueryMembers
     /// a trailing comma, and two neighbours leaving together would both claim the comma between
     /// them. Read through <see cref="QueryValueList"/>, the same cut the parser makes, so a comma
     /// inside a pattern is never mistaken for one between values.
+    ///
+    /// <b>A value goes when it MEANS the one asked about</b> (<see cref="QueryField.Meant"/>), so
+    /// unticking "automatic" takes a typed <c>auto</c> out as well - the tick was lit by it.
     /// </summary>
-    private static List<Cut>? ValuesOut(ScannedText member, int end, string value)
+    private static List<Cut>? ValuesOut(ScannedText member, int end, string field, string value)
     {
         var body = member.StartsWithSpecial('!') ? member.Slice(1) : member;
         var colon = body.IndexOfSpecial(':');
 
-        if (colon <= 0)
+        // Is() has already parsed this member against the field, so an unknown field is not reached -
+        // and would mean the member goes whole, which is what null says.
+        if (colon <= 0 || QueryFields.Find(field) is not { } known)
         {
             return null;
         }
 
         var list = body.Slice(colon + 1);
         var parts = QueryValueList.Of(list);
-        var spelling = QuerySpelling.Normalise(value);
-        var going = parts.Select(part => QuerySpelling.Normalise(list.Slice(part).Text) == spelling).ToArray();
+        var spelling = known.Meant(value);
+        var going = parts.Select(part => known.Meant(list.Slice(part).Text) == spelling).ToArray();
 
         if (!parts.Where((part, at) => !going[at]).Any(part => part.End.Value > part.Start.Value))
         {

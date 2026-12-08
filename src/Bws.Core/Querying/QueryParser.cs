@@ -255,8 +255,12 @@ public static class QueryParser
 
         var typed = QuerySpelling.Normalise(problem.Text);
 
-        return problem.Alternatives.Any(
-            accepted => QuerySpelling.Normalise(accepted).StartsWith(typed, StringComparison.Ordinal));
+        // Every spelling the field accepts, shorthands included. The problem's own list is what a
+        // person is offered, and it leaves "yes" out beside "trusted" - but signed:ye is on its way to
+        // a word that works, and saying "no value ye" on that keystroke is the warning people learn
+        // to skip.
+        return (QueryFields.Find(problem.Field ?? string.Empty)?.Values.Select(value => value.Text) ?? problem.Alternatives)
+            .Any(spelling => QuerySpelling.Normalise(spelling).StartsWith(typed, StringComparison.Ordinal));
     }
 
     /// <summary>

@@ -425,9 +425,10 @@ public sealed class KeyboardTests
         Assert.Equal(12, WpfHost.On(() => window.Search.Box.CaretIndex));
         Assert.Equal(0, WpfHost.On(() => window.Search.Box.SelectionLength));
 
-        // Followed at once by what can go after the colon - eight start types and three words.
+        // Followed at once by what can go after the colon - seven start types and three words. The
+        // shorthand "auto" is a second word for "automatic" and is not offered beside it.
         Assert.True(model.Suggesting.IsOpen);
-        Assert.Equal(11, model.Suggesting.Offered.Count);
+        Assert.Equal(10, model.Suggesting.Offered.Count);
 
         WpfHost.On(window.Close);
     }

@@ -18,7 +18,15 @@ is not part of this repository.
   remembering your recent searches or forget them, and see where the file with your settings is,
   with a button that opens its folder. A new language is used the next time the window starts, and
   *Restart now* opens it again at once. Turning off recent searches forgets the ones already kept.
-  With two windows open, a setting changed in one is no longer undone when the other closes.
+  With two windows open, a setting changed in one is no longer undone when the other closes. When the
+  window found a file with your settings it could not use and leaves it as it is, the page says that
+  changes made on it are not saved.
+- *Ask for administrator rights when the window opens*, a box in *Settings*. With it ticked, Windows
+  asks for administrator rights every time you open the window, so you no longer have to right-click
+  the program and choose *Run as administrator*. If you answer *No*, the window opens without them and
+  says so in the line under the list. If Windows asks for another administrator's password and you give
+  it, the window opens as that account, with that account's settings. The box is off until you tick it,
+  and the command line never asks.
 - The window in Polish. On a Windows set to Polish it opens in Polish, with the words Windows itself
   uses for startup types, states and accounts, and *Settings* switches between Polish and English.
   The command line stays in English. Where the Polish words do not fit on one line, the row of
@@ -120,8 +128,9 @@ is not part of this repository.
 - A copied entry puts an apostrophe in front of a value that starts with `=`, `+`, `-` or `@`, the
   way the export already does, so a spreadsheet you paste it into reads the value as text and does
   not run it as a formula. The window itself still shows the value as Windows reports it.
-- The file with your column layout now also keeps your recent searches and the language you choose,
-  and the window's messages about it speak of your settings. A version older than this one leaves
+- The file with your column layout now also keeps your recent searches, the language you choose and
+  whether the window asks for administrator rights, and the window's messages about it speak of your
+  settings. A version older than this one leaves
   that file alone and saves nothing over it until it is gone.
 - A window started as administrator now keeps the column layout you arrange in it, the same way a
   window without administrator rights does. Until now it saved nothing, and switching to *All* or
@@ -137,6 +146,11 @@ is not part of this repository.
 - The tooltip of the search box is one sentence pointing at *How to search*, instead of the whole
   query syntax. F1 in the search box opens *How to search*, and anywhere else it still opens the
   *Help* menu.
+- Each value is offered once. The menu of the *Startup type* heading, the suggestions under the search
+  box and the "It accepts:" line no longer list `auto` beside `automatic`, or `yes` beside `trusted`
+  for signatures, because each pair means the same thing. Typing `start:auto` or `signed:yes` still
+  works. A filter chip or a tick in a heading menu now lights up for a search that means its value,
+  however it was typed, so `start:auto` lights `automatic`, and unticking it takes `start:auto` out.
 
 ### Fixed
 

@@ -115,6 +115,11 @@ internal sealed record ColumnLayout(IReadOnlyList<KeptColumn> Columns, KeptSort?
     /// nothing means none saved yet. <b>The number lives in the core now</b> (PreferencesDocument), because the
     /// command line reads that key too and has to refuse a newer file by the same number the window does.
     /// </summary>
+    /// <summary>
+    /// NINE SINCE 2026-12-08, AND ONE MORE SIBLING - whether the window asks for administrator rights when it
+    /// opens (KeptChoices, owner's decision D3). A version 8 file IS a version 9 file that says nothing about it,
+    /// and saying nothing means the window opens without asking, which is what it always did.
+    /// </summary>
     internal const int CurrentSchemaVersion = PreferencesDocument.CurrentSchemaVersion;
 
     /// <summary>The oldest schema this build reads and carries forward. See <see cref="ColumnLayouts.Read"/>.</summary>
@@ -294,14 +299,21 @@ internal sealed record ColumnLayouts(ColumnLayout Services, ColumnLayout Drivers
     /// </summary>
     internal IReadOnlyList<SavedQuery> SavedQueries { get; init; } = [];
 
-    /// <summary>The two choices of the settings page, as one value - what KeptColumns compares and merges (E3).</summary>
-    internal KeptChoices Choices => new(Language, RememberRecent);
+    /// <summary>
+    /// Whether the window asks for administrator rights when it opens - schema 9, false for every file this
+    /// build did not write. Read by Program.Main through KeptChoices.Peek before the window exists.
+    /// </summary>
+    internal bool StartAsAdministrator { get; init; }
 
-    /// <summary>The same layouts with both choices of the settings page taken from somewhere else.</summary>
+    /// <summary>The choices of the settings page, as one value - what KeptColumns compares and merges (E3).</summary>
+    internal KeptChoices Choices => new(Language, RememberRecent, StartAsAdministrator);
+
+    /// <summary>The same layouts with every choice of the settings page taken from somewhere else.</summary>
     internal ColumnLayouts WithChoices(KeptChoices choices) => this with
     {
         Language = choices.Language,
         RememberRecent = choices.RememberRecent,
+        StartAsAdministrator = choices.StartAsAdministrator,
 
         // OFF MEANS NONE KEPT, decision E4 - a window that learns from the file that another one turned the
         // switch off must not write its own searches back under it.
@@ -389,6 +401,9 @@ internal sealed record ColumnLayouts(ColumnLayout Services, ColumnLayout Drivers
 
         Sorted(tree, "sort", Services.Sort);
 
+        // Schema 9, written only when on - st after so, the last key of the file.
+        KeptChoices.RenderStartAsAdministrator(tree, StartAsAdministrator);
+
         return tree.ToJsonString(Shape) + "\n";
     }
 
@@ -463,7 +478,7 @@ internal sealed record ColumnLayouts(ColumnLayout Services, ColumnLayout Drivers
         // Schema 8, through the reader the command line uses - the same rule, an element at a time.
         var saved = Bws.Core.Querying.SavedQueries.From(root[Bws.Core.Querying.SavedQueries.Key]);
 
-        // Schema 7 goes through the reader the early read uses (KeptChoices.From) - a value of the wrong
+        // Schemas 7 and 9 go through the reader the early reads use (KeptChoices.From) - a value of the wrong
         // shape is the key missing, never the file refused.
         return new LayoutReading
         {

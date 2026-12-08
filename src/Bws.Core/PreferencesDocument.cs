@@ -41,10 +41,10 @@ public static class PreferencesDocument
     public const long Biggest = 1024 * 1024;
 
     /// <summary>
-    /// The schema this build writes - 8 since 2026-12-07, when saved searches arrived (<c>docs/02</c>, the
-    /// format of the user configuration, says what each version added).
+    /// The schema this build writes - 9 since 2026-12-08, when the window's request for administrator rights at
+    /// start arrived (<c>docs/02</c>, the format of the user configuration, says what each version added).
     /// </summary>
-    public const int CurrentSchemaVersion = 8;
+    public const int CurrentSchemaVersion = 9;
 
     /// <summary>
     /// The oldest schema this build reads. Every one of them was written by this product, so an older file is

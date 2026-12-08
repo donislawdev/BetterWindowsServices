@@ -84,7 +84,7 @@ public partial class MainWindow
         SavedSearches.Watch(this, Search, _model, kept);
 
         // And the settings page, which shows that file and changes what is in it - SettingsDoor.cs.
-        SettingsDoor.Watch(this, _model, kept, preferences, () => HandOverNow().Encode());
+        SettingsDoor.Watch(this, _model, kept, preferences, () => HandOverNow().Encode(), RestartAsAdministrator);
 
         // THE PANEL TAKES THE PROSE COLUMNS OFF THE LIST WHILE IT IS OPEN - UX-GUI-012, owner's
         // decision of 2026-09-24. Told here because this is the one place holding the bar and the

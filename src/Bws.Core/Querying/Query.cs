@@ -130,6 +130,11 @@ public sealed class Query
     /// the word that was clicked, so a chip labelled "drivers" would answer to an exclusion of
     /// one driver kind. Spelling is folded the way the language folds it everywhere else, so
     /// <c>!TYPE:Driver</c> answers yes to <c>("type", "driver", true)</c>.
+    ///
+    /// <b>A shorthand is folded to the word it stands for, since 2026-12-08</b> - <c>start:auto</c>
+    /// answers yes to <c>("start", "automatic", false)</c>. Before, the "automatic" chip stayed dark
+    /// over a list filtered to exactly that, and clicking it wrote <c>start:auto,automatic</c>.
+    /// <see cref="QueryField.Meant"/> folds only words of equal meaning, so the point above holds.
     /// </remarks>
     public bool Carries(string field, string value, bool negated)
     {
@@ -140,7 +145,7 @@ public sealed class Query
             return false;
         }
 
-        var spelling = QuerySpelling.Normalise(value);
+        var spelling = wanted.Meant(value);
 
         foreach (var term in _terms)
         {
@@ -151,7 +156,7 @@ public sealed class Query
 
             foreach (var written in term.Written)
             {
-                if (QuerySpelling.Normalise(written) == spelling)
+                if (wanted.Meant(written) == spelling)
                 {
                     return true;
                 }

@@ -170,9 +170,10 @@ public sealed class SavedQueryTests
     }
 
     [Theory]
+    [InlineData("""{ "columns": [], "schemaVersion": 9 }""", 9, null)]
     [InlineData("""{ "columns": [], "schemaVersion": 8 }""", 8, null)]
     [InlineData("""{ "columns": [], "schemaVersion": 1 }""", 1, null)]
-    [InlineData("""{ "columns": [], "schemaVersion": 9 }""", null, 9)]
+    [InlineData("""{ "columns": [], "schemaVersion": 10 }""", null, 10)]
     [InlineData("""{ "columns": [], "schemaVersion": 0 }""", null, 0)]
     public void The_file_is_read_by_its_schema_number(string content, int? read, int? other)
     {

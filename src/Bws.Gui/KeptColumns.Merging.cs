@@ -4,17 +4,36 @@ using Bws.Gui.ViewModels;
 namespace Bws.Gui;
 
 /// <summary>
-/// What another window wrote, merged into this one's layout before every write - the settings page's two
-/// choices (decision E3) and the searches saved under a name (schema 8, decision D14) - and the saved list
-/// itself. A file of its own because KeptColumns.cs stood near the length the size ratchet counts
-/// (tools/margin.ps1), and this is one subject: the part of the file that is not one window's word.
+/// What another window wrote, merged into this one's layout before every write - the settings page's
+/// choices (decision E3) and the searches saved under a name (schema 8, decision D14) - and the choices and
+/// the saved list themselves. A file of its own because KeptColumns.cs stood near the length the size ratchet
+/// counts (tools/margin.ps1), and this is one subject: the part of the file that is not one window's word.
 /// </summary>
 internal sealed partial class KeptColumns
 {
     /// <summary>
+    /// Whether THIS window holds a choice of the settings page that is not on disk yet - the language, the
+    /// switch over recent searches, or the request for rights at start. Raised whenever the page hands a change
+    /// out, lowered by the write that puts it there. From then on the file is the newer word: every write takes
+    /// the choices from it first, so a choice made later in another window is not undone when this one writes
+    /// again or closes - decision E3, KeptChoices says why. A write the file refused leaves the mark up, and the
+    /// next write tries again.
+    ///
+    /// <b>Raised even when this window's copy already holds the value - CodeRabbit on #150.</b> The copy takes
+    /// another window's choices in at every write while the page goes on showing this window's own, so the two
+    /// can differ, and a change equal to the copy is still the person's newest word. The page hands a change out
+    /// only when what it shows changes, so this marks nothing that nobody chose.
+    /// </summary>
+    private bool _languageChosen;
+
+    private bool _rememberChosen;
+
+    private bool _startAsAdministratorChosen;
+
+    /// <summary>
     /// What this window saved (a query) or deleted (none) since its last write that reached the disk, in the
     /// order it happened - replayed on the list read from the file at every write, then cleared. A write the
-    /// file refused leaves it standing, so the next write tries again, the way the settings page's two marks do.
+    /// file refused leaves it standing, so the next write tries again, the way the settings page's marks do.
     /// </summary>
     private readonly List<(string Name, string? Query)> _savedSince = [];
 
@@ -60,6 +79,50 @@ internal sealed partial class KeptColumns
     /// <summary>Whether a write from here would reach the file - false once it is left alone or handed over.</summary>
     internal bool Writes => !_reading.LeftAlone && !_left;
 
+    /// <summary>
+    /// Turns the request for administrator rights at start on or off. It takes effect the next time the window
+    /// opens - Program.Main reads it before anything else, and this window already has whatever rights it has.
+    /// </summary>
+    internal void StartAsAdministratorIs(bool ask, Says says)
+    {
+        _startAsAdministratorChosen = true;
+        KeepTheChoice(_layouts with { StartAsAdministrator = ask }, says);
+    }
+
+    /// <summary>
+    /// Keeps the language chosen on the settings page - a code, or nothing for "same as Windows". It takes
+    /// effect at the next start (decision D2): the words of this window were read when it opened.
+    /// </summary>
+    internal void ChooseLanguage(string? language, Says says)
+    {
+        _languageChosen = true;
+        KeepTheChoice(_layouts with { Language = KeptChoices.Shaped(language) }, says);
+    }
+
+    /// <summary>
+    /// Turns remembering recent searches on or off. Off forgets the ones kept so far in the same write -
+    /// decision E4: somebody who turns it off does not want them left on the disk.
+    /// </summary>
+    internal void RememberRecentIs(bool remember, Says says)
+    {
+        _rememberChosen = true;
+        KeepTheChoice(_layouts.WithChoices(_layouts.Choices with { RememberRecent = remember }), says);
+    }
+
+    /// <summary>
+    /// Writes a choice of the settings page every time, even one this window's copy already holds - the file may
+    /// not hold it (the mark's summary says how the two part), and KeepTheProfile would find nothing to write.
+    /// The page hands a change out only when what it shows changes, so this is a write per click, not per render.
+    /// </summary>
+    private void KeepTheChoice(ColumnLayouts changed, Says says)
+    {
+        ArgumentNullException.ThrowIfNull(says);
+
+        _layouts = changed;
+
+        Write(says);
+    }
+
     private bool KeepTheSaved(string name, string? query, Says says)
     {
         ArgumentNullException.ThrowIfNull(says);
@@ -86,11 +149,13 @@ internal sealed partial class KeptColumns
 
         return _layouts.WithChoices(new KeptChoices(
             _languageChosen ? _layouts.Language : choices.Language,
-            _rememberChosen ? _layouts.RememberRecent : choices.RememberRecent)) with
+            _rememberChosen ? _layouts.RememberRecent : choices.RememberRecent,
+            _startAsAdministratorChosen ? _layouts.StartAsAdministrator : choices.StartAsAdministrator)) with
         {
             SavedQueries = Replayed(Bws.Core.Querying.SavedQueries.From(onDisk[Bws.Core.Querying.SavedQueries.Key])),
         };
     }
+
     /// <summary>
     /// The saved searches on disk with what this window did since replayed on top. A search saved here onto a
     /// list another window has filled to the limit in the meantime is not added (With refuses it the way it

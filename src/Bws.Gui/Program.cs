@@ -22,6 +22,12 @@ namespace Bws.Gui;
 /// (<see cref="Elevation.Refuse"/>). That a type merely mentioning a WPF parameter loads nothing native
 /// when it is loaded is a conclusion from the measurement above, not a measurement of its own.
 /// </para>
+/// <para>
+/// <b>SINCE 2026-12-08 A SECOND DECISION COMES FIRST: whether to ask Windows for administrator rights</b>, when
+/// the box on the settings page says so (<see cref="StartupRights"/>). The box is read through
+/// <c>PreferencesFile.PeekChoices</c>, the same reading <see cref="Texts"/> makes for the language before any
+/// window exists, so this adds no new kind of work before WPF - one more read of a file already read there.
+/// </para>
 /// </summary>
 internal static class Program
 {
@@ -29,6 +35,25 @@ internal static class Program
     private static int Main(string[] args)
     {
         var facts = Facts();
+
+        // THE REQUEST FOR RIGHTS AT START, BEFORE S-1 - the box on the settings page, owner's decisions D2 and D3
+        // of 2026-12-08 (StartupRights). A process without rights is never moved by S-1, so the order costs it
+        // nothing, and a start that asks ends here before examining a folder it will not use. The file is read
+        // only when nothing else has already said no.
+        string? rights = null;
+
+        if (StartupRights.Asks(facts.Elevated, args, () => new PreferencesFile().PeekChoices()?.StartAsAdministrator == true))
+        {
+            if (Elevation.Ask(StartupRights.Marked(args)) is not { } unanswered)
+            {
+                return 0;
+            }
+
+            rights = unanswered;
+        }
+
+        rights ??= StartupRights.Unanswered(facts.Elevated, args);
+
         var decision = Unpacking.Decide(facts, AdministratorsFolder.Prepare, AdministratorsFolder.Examine);
 
         if (decision is { Verdict: UnpackingVerdict.Elsewhere, Check: { } home })
@@ -51,7 +76,7 @@ internal static class Program
             Environment.SetEnvironmentVariable(Unpacking.BaseVariable, null);
         }
 
-        var application = new App();
+        var application = new App { RightsAtStart = rights };
         application.InitializeComponent();
 
         return application.Run();

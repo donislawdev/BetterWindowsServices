@@ -83,13 +83,19 @@ public sealed class CommandLinePropertyTests
         CommandKind.SetRecovery => RecoveryAsks.Change(read.Recovery) is not null,
         CommandKind.SetAccount => read.Account.Word.Length > 0,
 
-        // An expectation, and exactly one of a name and a query - Program.cs reads the expectation as there.
-        CommandKind.Check => read.Expect is not null && (read.ServiceName.Length > 0) != (read.Query is not null),
+        CommandKind.Check => CheckIsWhole(read),
 
         // A name, and words that make a whole ask - NotesCommand reads the first word as the note.
         CommandKind.Tag or CommandKind.Note => read.ServiceName.Length > 0 && read.Notes.Mistake(read.Kind) is null,
         _ => !WriteCommands.NeedsAStartType(read.Kind) || WriteCommands.Named(read.Setting.Word) is not null
     };
+
+    /// <summary>
+    /// An expectation, and exactly one of a name and a query - Program.cs reads the expectation as there. A
+    /// search saved under a name stands for a query (--saved, since 2026-12-07), as Refusals.Check counts it.
+    /// </summary>
+    private static bool CheckIsWhole(CommandLine read) =>
+        read.Expect is not null && (read.ServiceName.Length > 0) != ((read.Query ?? read.Saved) is not null);
 
     private static bool WithTheConsoleCaught(Func<StringWriter, StringWriter, bool> check)
     {

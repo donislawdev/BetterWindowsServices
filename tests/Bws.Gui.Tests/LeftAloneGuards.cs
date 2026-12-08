@@ -26,13 +26,16 @@ public sealed class LeftAloneGuards : IDisposable
     public void A_file_from_another_schema_is_not_written_over_by_anything_the_window_does()
     {
         var file = Fresh();
-        const string Newer = """{ "columns": [], "schemaVersion": 9 }""";
 
-        File.WriteAllText(file.Where, Newer);
+        // The next schema, whatever it is today - a fixed number turns into this build's own schema one day.
+        var next = (ColumnLayout.CurrentSchemaVersion + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var newer = $$"""{ "columns": [], "schemaVersion": {{next}} }""";
+
+        File.WriteAllText(file.Where, newer);
 
         EveryWrite(new KeptColumns(file));
 
-        Assert.Equal(Newer, File.ReadAllText(file.Where));
+        Assert.Equal(newer, File.ReadAllText(file.Where));
     }
 
     [Fact]

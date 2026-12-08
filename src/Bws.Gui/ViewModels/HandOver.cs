@@ -33,7 +33,7 @@ namespace Bws.Gui.ViewModels;
 /// </summary>
 internal sealed record HandOver
 {
-    /// <summary>The argument that carries it. The only other one this program takes is --catalogue.</summary>
+    /// <summary>The argument that carries it. The others this program takes are --catalogue and StartupRights.Argument.</summary>
     internal const string Argument = "--carry";
 
     /// <summary>Longer than this and the argument is not one this program wrote. Also the budget the writer keeps under.</summary>

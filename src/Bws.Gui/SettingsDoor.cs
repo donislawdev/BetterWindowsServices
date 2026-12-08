@@ -1,3 +1,4 @@
+using System.Windows;
 using System.Windows.Threading;
 using Bws.Gui.ViewModels;
 
@@ -20,21 +21,30 @@ internal static class SettingsDoor
     /// <param name="kept">The kept layout, which writes every change.</param>
     /// <param name="file">The preferences file, for where it is.</param>
     /// <param name="handOver">What the window is showing, encoded for the window that replaces it.</param>
-    internal static void Watch(MainWindow window, MainViewModel model, KeptColumns kept, PreferencesFile file, Func<string> handOver)
+    /// <param name="elevate">
+    /// The window's restart with administrator rights - the same one as on the status line and the plan sheet,
+    /// offered under the box that asks for the rights at start.
+    /// </param>
+    internal static void Watch(MainWindow window, MainViewModel model, KeptColumns kept, PreferencesFile file, Func<string> handOver, RoutedEventHandler elevate)
     {
         ArgumentNullException.ThrowIfNull(window);
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(kept);
         ArgumentNullException.ThrowIfNull(file);
 
+        var choices = kept.Choices;
         var page = new SettingsPage(
-            new SettingsFacts(Languages.Found(), Languages.WindowsAsks, Texts.Showing, kept.Choices.Language, kept.Choices.RememberRecent, file.HasAPlace ? file.Where : null),
+            new SettingsFacts(
+                Languages.Found(), Languages.WindowsAsks, Texts.Showing, choices.Language, choices.RememberRecent, file.HasAPlace ? file.Where : null,
+                choices.StartAsAdministrator, !model.Says.NotElevated),
             new SettingsHands(
                 () => kept.RecentQueries,
                 () => model.Planned.Busy,
                 code => kept.ChooseLanguage(code, model.Says),
                 remember => kept.RememberRecentIs(remember, model.Says),
-                file.OnDisk));
+                file.OnDisk,
+                ask => kept.StartAsAdministratorIs(ask, model.Says),
+                () => kept.Writes));
 
         window.Preferences.DataContext = page;
 
@@ -45,8 +55,17 @@ internal static class SettingsDoor
             model.Says.AboutTheLayout(Texts.Of("gui.settings.language.missing", SettingsPage.NativeName(missing)));
         }
 
+        // AND WHAT BECAME OF THE REQUEST FOR RIGHTS AT START, for the same reason: the window opened without the
+        // rights somebody asked for, and only Program.Main saw why (StartupRights). Added to the line rather than
+        // written over it, so neither sentence silences the other.
+        if (Application.Current is App { RightsAtStart: { } rights })
+        {
+            model.Says.AboutTheHandOver(rights);
+        }
+
         OpenedBy(window, model, page);
         Buttons(window, model, kept, page, handOver);
+        window.Preferences.Elevate.Click += elevate;
     }
 
     /// <summary>The button, Ctrl+comma, and what the page does when it comes up.</summary>

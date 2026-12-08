@@ -114,6 +114,35 @@ public sealed class ColumnMenuGuards
     }
 
     /// <summary>
+    /// The start type heading offers "automatic" once, and a typed <c>start:auto</c> lights it.
+    ///
+    /// <b>The owner's finding of 2026-12-08:</b> the menu listed "auto" under "automatic", two ticks
+    /// for one meaning. The shorthand is still a word of the language (QueryShorthandTests), so a
+    /// query typed with it - the README's own example - has to light the tick the menu does offer,
+    /// and unticking it has to take the typed word out.
+    /// </summary>
+    [Fact]
+    public void The_start_type_heading_offers_one_word_for_automatic_and_a_typed_shorthand_lights_it()
+    {
+        var text = "start:auto !status:running";
+        var menu = new ColumnMenu("startType", null, () => QueryAsTyped.Of(text), written => text = written);
+
+        var labels = menu.Values.Select(value => value.Label).ToList();
+
+        Assert.Contains("automatic", labels);
+        Assert.DoesNotContain("auto", labels);
+
+        var automatic = menu.Values.Single(value => value.Label == "automatic");
+
+        Assert.True(automatic.IsOn, "A typed start:auto left the automatic tick dark.");
+
+        automatic.IsOn = false;
+
+        Assert.Equal("!status:running", text);
+        Assert.False(automatic.IsOn);
+    }
+
+    /// <summary>
     /// A column the language cannot narrow to a set of words still opens a menu.
     ///
     /// <b>MY DECISION, on the owner's instruction to choose - the reasoning is at ColumnMenu.</b>

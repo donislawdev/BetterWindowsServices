@@ -62,17 +62,6 @@ internal sealed partial class KeptColumns
     /// <summary>Whether <see cref="Leave"/> has been called - nothing more is written.</summary>
     private bool _left;
 
-    /// <summary>
-    /// Whether THIS window holds a choice of the settings page that is not on disk yet - the language, or the
-    /// switch over recent searches. Raised when the page changes the value, lowered by the write that puts it
-    /// there. From then on the file is the newer word: every write takes both choices from it first, so a
-    /// choice made later in another window is not undone when this one writes again or closes - decision E3,
-    /// KeptChoices says why. A write the file refused leaves the mark up, and the next write tries again.
-    /// </summary>
-    private bool _languageChosen;
-
-    private bool _rememberChosen;
-
     internal KeptColumns(PreferencesFile file)
     {
         _file = file;
@@ -153,30 +142,8 @@ internal sealed partial class KeptColumns
     /// <summary>Takes every search off the list and writes it - "Forget recent searches" on the settings page.</summary>
     internal void ForgetAll(Says says) => KeepTheRecent([], says);
 
-    /// <summary>The two choices of the settings page as this window holds them.</summary>
+    /// <summary>The choices of the settings page as this window holds them.</summary>
     internal KeptChoices Choices => _layouts.Choices;
-
-    /// <summary>
-    /// Keeps the language chosen on the settings page - a code, or nothing for "same as Windows". It takes
-    /// effect at the next start (decision D2): the words of this window were read when it opened.
-    /// </summary>
-    internal void ChooseLanguage(string? language, Says says)
-    {
-        var code = KeptChoices.Shaped(language);
-
-        _languageChosen |= !string.Equals(code, _layouts.Language, StringComparison.Ordinal);
-        KeepTheProfile(_layouts with { Language = code }, says);
-    }
-
-    /// <summary>
-    /// Turns remembering recent searches on or off. Off forgets the ones kept so far in the same write -
-    /// decision E4: somebody who turns it off does not want them left on the disk.
-    /// </summary>
-    internal void RememberRecentIs(bool remember, Says says)
-    {
-        _rememberChosen |= remember != _layouts.RememberRecent;
-        KeepTheProfile(_layouts.WithChoices(_layouts.Choices with { RememberRecent = remember }), says);
-    }
 
     private void KeepTheRecent(IReadOnlyList<string> recent, Says says)
     {
@@ -240,9 +207,9 @@ internal sealed partial class KeptColumns
             return false;
         }
 
-        // On disk now, so the file holds this window's word on both choices until the page changes one again,
+        // On disk now, so the file holds this window's word on every choice until the page changes one again,
         // and the saved searches on disk hold everything this window did to them.
-        _languageChosen = _rememberChosen = false;
+        _languageChosen = _rememberChosen = _startAsAdministratorChosen = false;
         _savedSince.Clear();
 
         return true;

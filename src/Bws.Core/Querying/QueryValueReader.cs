@@ -189,19 +189,21 @@ internal static class QueryValueReader
             }
         }
 
-        var alternatives = field.Values.Select(accepted => accepted.Text).ToArray();
-
         problems.Add(new QueryProblem
         {
             Kind = QueryProblemKind.UnknownValue,
             Text = value.Text,
             Field = field.Name,
-            Alternatives = alternatives,
+
+            // "It accepts:" is a list offered to a person, so it leaves the shorthands out the way
+            // the heading menu does (QueryValueName.Shorthand).
+            Alternatives = [.. QueryFields.Offered(field).Select(accepted => accepted.Text)],
 
             // A typo in an enumeration must never come back as an empty list. An empty list
             // reads as an answer, and "there are no running services" is a very different
-            // sentence from "you wrote runing".
-            Nearest = QuerySpelling.Nearest(wanted, alternatives)
+            // sentence from "you wrote runing". Every spelling is searched, so "atuo" still
+            // gets "auto" - a word that works is a fair answer even where it is not offered.
+            Nearest = QuerySpelling.Nearest(wanted, [.. field.Values.Select(accepted => accepted.Text)])
         });
 
         return null;

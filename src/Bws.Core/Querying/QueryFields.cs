@@ -83,6 +83,11 @@ public static class QueryFields
     /// public as constants of their own - folding them in would make each field look as if it owned
     /// them, and a caller drawing a list of values would draw the same three under all nine.
     ///
+    /// <b>Nor is a shorthand, since 2026-12-08</b> - <c>auto</c> beside <c>automatic</c>, <c>yes</c>
+    /// beside <c>trusted</c> (<see cref="QueryValueName.Shorthand"/>). This list is what a menu offers,
+    /// and a menu offering two words for one meaning is what the owner found under the start type
+    /// heading. Both are still accepted when typed.
+    ///
     /// An unknown field name answers with nothing rather than throwing, for the same reason
     /// <see cref="Find"/> returns null: not knowing a name is an ordinary answer here.
     /// </summary>
@@ -93,8 +98,15 @@ public static class QueryFields
         // and QuerySpelling.Normalise would meet it as a null reference three frames down.
         ArgumentNullException.ThrowIfNull(field);
 
-        return Find(field) is { } found ? [.. found.Values.Select(value => value.Text)] : [];
+        return Find(field) is { } found ? [.. Offered(found).Select(value => value.Text)] : [];
     }
+
+    /// <summary>
+    /// The values of a field a person is offered, in the order the table holds them - every value but
+    /// the shorthands. One answer for the heading menu and the suggestions under the box alike.
+    /// </summary>
+    internal static IEnumerable<QueryValueName> Offered(QueryField field) =>
+        field.Values.Where(value => !value.Shorthand);
 
     private static readonly Dictionary<string, QueryField> ByName = BuildIndex();
 

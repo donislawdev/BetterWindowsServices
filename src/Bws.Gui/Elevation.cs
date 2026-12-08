@@ -110,6 +110,44 @@ internal static class Elevation
     }
 
     /// <summary>
+    /// Starts this program with administrator rights at the very start, before this process has a window -
+    /// the box on the settings page (<see cref="StartupRights"/>). Null means it started, and the caller ends.
+    ///
+    /// <b>The arguments word for word, through the argument list rather than one string</b>, so a word with a
+    /// space or a quote in it arrives as the word it was - measured 2026-12-08 through the shell on .NET 10.0.15,
+    /// the runtime this ships on: six words, with a space, with a quote, ending in a backslash and empty, all
+    /// arriving whole (tools/gui-probe/shell-arguments.cs). Everything else is <see cref="Restart"/>: the shell's
+    /// runas verb, and an answer of no is a sentence rather than a failure - here one the new window says,
+    /// because there is no window yet.
+    /// </summary>
+    internal static string? Ask(IReadOnlyList<string> arguments)
+    {
+        if (Environment.ProcessPath is not { } program)
+        {
+            return Texts.Of("gui.rights.failed", Texts.Of("gui.elevate.noPath"));
+        }
+
+        try
+        {
+            var start = new ProcessStartInfo(program) { UseShellExecute = true, Verb = "runas" };
+
+            foreach (var argument in arguments)
+            {
+                start.ArgumentList.Add(argument);
+            }
+
+            using var started = Process.Start(start);
+
+            return started is null ? Texts.Of("gui.rights.refused") : null;
+        }
+        catch (Win32Exception failed)
+        {
+            // No on the prompt is somebody's answer, not a failure, and has nothing more to say than that.
+            return failed.NativeErrorCode == Cancelled ? Texts.Of("gui.rights.refused") : Texts.Of("gui.rights.failed", failed.Message);
+        }
+    }
+
+    /// <summary>
     /// Starts this program again with the rights this session already has, or says why it did not - the
     /// settings page's "Restart now", decision D2 of `docs/PROJEKT-USTAWIENIA-20261117.md`: a language is
     /// read once, when the window starts.
