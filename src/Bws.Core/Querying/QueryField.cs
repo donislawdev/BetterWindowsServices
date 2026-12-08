@@ -83,7 +83,25 @@ internal readonly record struct FieldSymbols(IReadOnlyList<string> Symbols, bool
 /// both driver kinds. That grouping is part of the contract, not a convenience: the query
 /// language document uses it in its own examples.
 /// </summary>
-internal sealed record QueryValueName(string Text, params string[] Symbols);
+internal sealed record QueryValueName(string Text, params string[] Symbols)
+{
+    /// <summary>
+    /// Whether this spelling is a second word for another value of the same field - <c>auto</c> for
+    /// <c>automatic</c>, <c>yes</c> for <c>trusted</c>. Accepted wherever the language reads a value,
+    /// and left out of every list that OFFERS values to a person.
+    ///
+    /// <b>Why a list must not offer both:</b> the owner, 2026-12-08, right clicking the start type
+    /// heading: "auto and automatic are both there, and they are the same thing". Two ticks for one
+    /// meaning invite ticking both, and a person cannot tell from the list that one changes nothing.
+    /// The word kept on offer is the one the list's cells and the JSON say. The other stays in the
+    /// language, because it is a frozen contract that scripts and the README use.
+    ///
+    /// <b>Marked by hand rather than found by comparing symbols</b>, because only a person can say
+    /// which of two equal spellings is the one to keep. QueryShorthandTests holds the two in step:
+    /// every shorthand has a twin, and no value left unmarked has one.
+    /// </summary>
+    internal bool Shorthand { get; init; }
+}
 
 /// <summary>
 /// A field the query language can ask about.
@@ -149,6 +167,46 @@ internal sealed class QueryField
 
     /// <summary>Enumeration fields only. Ordered, because it is also the list shown when a value is wrong.</summary>
     internal IReadOnlyList<QueryValueName> Values { get; init; } = [];
+
+    private Dictionary<string, string>? _shorthands;
+
+    /// <summary>
+    /// A written value folded to the word it means: a shorthand becomes the value it is a second word
+    /// for (<c>auto</c> becomes <c>automatic</c>), and anything else is only folded the way the
+    /// language folds every spelling. So two writings compare equal exactly when they mean the same.
+    ///
+    /// <b>Equal meaning, never overlap</b>: <c>driver</c> stays <c>driver</c> rather than becoming the
+    /// two kinds it covers, because a chip labelled "drivers" must not light over a query naming one
+    /// kind. Only a shorthand has a twin with the same symbols, and QueryShorthandTests holds that.
+    /// </summary>
+    internal string Meant(string written)
+    {
+        var spelling = QuerySpelling.Normalise(written);
+
+        // Built on first use and never changed after, so two threads building it at once build the
+        // same thing and either copy is right.
+        _shorthands ??= Shorthands();
+
+        return _shorthands.GetValueOrDefault(spelling, spelling);
+    }
+
+    private Dictionary<string, string> Shorthands()
+    {
+        var twins = new Dictionary<string, string>(StringComparer.Ordinal);
+
+        foreach (var shorthand in Values.Where(value => value.Shorthand))
+        {
+            var twin = Values.FirstOrDefault(value =>
+                !value.Shorthand && value.Symbols.Order(StringComparer.Ordinal).SequenceEqual(shorthand.Symbols.Order(StringComparer.Ordinal)));
+
+            if (twin is not null)
+            {
+                twins[QuerySpelling.Normalise(shorthand.Text)] = QuerySpelling.Normalise(twin.Text);
+            }
+        }
+
+        return twins;
+    }
 
     /// <summary>Number fields only. Null when the value is absent or was refused.</summary>
     internal Func<ScmEntry, int?>? NumberOf { get; init; }

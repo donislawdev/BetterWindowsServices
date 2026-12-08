@@ -17,7 +17,7 @@ namespace Bws.Core.Tests;
 /// or refused" was being checked mostly on text refused at the first member.
 ///
 /// <b>Built from the language's own lists, never from a copy.</b> Field names, their aliases and
-/// their kinds come from QueryFields, the values of an enumeration from QueryFields.ValuesOf, the
+/// their kinds come from QueryFields, the values of an enumeration from the field's own table, the
 /// three reserved words from QueryFields.ReservedWords. A field added tomorrow is generated
 /// tomorrow without an edit here, and a list written out in this file would be the second copy of
 /// a frozen contract that this project has paid for before.
@@ -54,7 +54,9 @@ internal static class Queries
 
     private static Gen<string> Enumerated(QueryField field)
     {
-        var values = QueryFields.ValuesOf(field.Name);
+        // Every spelling the parser takes, shorthands included - ValuesOf is what a person is
+        // OFFERED, and since 2026-12-08 it leaves "auto" and "signed:yes" out.
+        var values = field.Values.Select(value => value.Text).ToList();
 
         if (values.Count == 0)
         {

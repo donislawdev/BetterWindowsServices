@@ -100,7 +100,9 @@ public sealed class QueryCompletionTests
     {
         Assert.Equal(["running"], Typing("status:r"));
         Assert.Equal(["running"], Asking("status:r"));
-        Assert.Equal(["automatic", "auto", "any"], Typing("start:a"));
+        // No "auto" since 2026-12-08: it is a second word for "automatic", and a list offering both
+        // is what the owner found under the start type heading (QueryShorthandTests).
+        Assert.Equal(["automatic", "any"], Typing("start:a"));
     }
 
     /// <summary>

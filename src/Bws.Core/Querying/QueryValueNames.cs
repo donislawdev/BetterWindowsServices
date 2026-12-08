@@ -85,7 +85,8 @@ internal static class QueryValueNames
         // covers delayed entries too, because "automatic" does. Somebody who wants
         // the distinction asks for "delayed", and somebody who wants automatic
         // without delayed writes: start:auto !start:delayed
-        new QueryValueName("auto", "automatic"),
+        // A shorthand, so a list offering values shows "automatic" alone.
+        new QueryValueName("auto", "automatic") { Shorthand = true },
 
         // Not a start type Windows reports. The manager returns the same number, 2,
         // for both, and the delay is a separate piece of configuration. It is a
@@ -143,7 +144,9 @@ internal static class QueryValueNames
     /// <summary>The spellings <c>signed:</c> accepts.</summary>
     internal static IReadOnlyList<QueryValueName> Signed { get; } =
     [
-        new QueryValueName("yes", "trusted"),
+        // One symbol, so "yes" is a second word for "trusted" rather than a group like "no" -
+        // a shorthand, and a list offering values shows "trusted", which is what the cell says.
+        new QueryValueName("yes", "trusted") { Shorthand = true },
         new QueryValueName("no", "notsigned", "untrustedroot", "expired", "revoked", "tampered"),
         new QueryValueName("trusted", "trusted"),
         new QueryValueName("notSigned", "notsigned"),

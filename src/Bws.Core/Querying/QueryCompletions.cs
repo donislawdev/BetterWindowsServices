@@ -324,7 +324,8 @@ public static class QueryCompletions
 
     /// <summary>
     /// Everything that can follow the colon of one field, in the order it is offered: the field's
-    /// own spellings, then the three words every field takes.
+    /// own spellings but its shorthands (<c>auto</c> is typed to reach <c>automatic</c>, so the list
+    /// offers the word it stands for), then the three words every field takes.
     ///
     /// <b>THE ONE PLACE TO EXTEND, and it is named rather than built.</b> A field whose values
     /// come from the machine - names for <c>name:</c>, accounts for <c>account:</c> - is a
@@ -333,7 +334,7 @@ public static class QueryCompletions
     /// section 8 says what this list deliberately does not offer.
     /// </summary>
     private static IEnumerable<(string Word, QueryCompletionKind Kind)> CandidatesFor(QueryField field) =>
-        field.Values
+        QueryFields.Offered(field)
             .Select(value => (value.Text, QueryCompletionKind.Value))
             .Concat(QueryFields.ReservedWords.Select(word => (word, QueryCompletionKind.Word)));
 }
