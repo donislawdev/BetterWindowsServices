@@ -90,8 +90,8 @@ is not part of this repository.
 - Clicking the empty search box shows your last five searches above the questions to start from,
   with a clock beside each. Delete forgets the chosen one. A search is kept when you leave the box or
   press Enter in it, and only if it can be read. They are kept in the same file as the column
-  layout, so a version older than this one leaves that file alone and saves no layout until the file
-  is deleted.
+  layout, so a version older than this one leaves that file alone and saves no layout while the file
+  is there.
 - Saved searches: the button in the search box, just before the *?*, or Ctrl+S, saves the search in
   the box under a name you choose. The button stays greyed out while the box holds no search that can
   be read, or one longer than 500 characters, and its tooltip says so. Saved searches are listed
@@ -133,8 +133,8 @@ is not part of this repository.
   not run it as a formula. The window itself still shows the value as Windows reports it.
 - The file with your column layout now also keeps your recent searches, the language you choose and
   whether the window asks for administrator rights, and the window's messages about it speak of your
-  settings. A version older than this one leaves that file alone and saves nothing over it until the
-  file is deleted.
+  settings. A version older than this one leaves that file alone and saves nothing over it while it is
+  there.
 - A window started as administrator now keeps the column layout you arrange in it, the same way a
   window without administrator rights does. Until now it saved nothing, and switching to *All* or
   *Drivers* said "The column layout was not saved" every time. The README's *Honest limits* says what
