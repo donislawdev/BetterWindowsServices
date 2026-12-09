@@ -11,6 +11,8 @@ is not part of this repository.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-09
+
 ### Added
 
 - *Settings*, at the top right beside *Help*, or Ctrl+comma: a page where you choose the language
@@ -30,7 +32,9 @@ is not part of this repository.
 - The window in Polish. On a Windows set to Polish it opens in Polish, with the words Windows itself
   uses for startup types, states and accounts, and *Settings* switches between Polish and English.
   The command line stays in English. Where the Polish words do not fit on one line, the row of
-  buttons above the list breaks onto a second one instead of running off the edge of the window.
+  buttons above the list breaks onto a second one instead of running off the edge of the window. The
+  items of a list in a cell (dependencies, privileges, tags) are separated by a comma and a space, as
+  Polish writes them.
 - What Windows does when a service fails - the *Recovery* tab of services.msc - is shown: in
   `bws show`, in `--json`, and in the window under *When it fails*, as five columns you can turn on
   and in the details of every service. `recovery:` finds it in a query, and `recovery:none` finds the
@@ -83,12 +87,11 @@ is not part of this repository.
   service that is not as expected is named with the reason. A service whose answer could not be read,
   a name that is not there and a query that picks nothing all end with `6`, so `0` always means
   checked and fine. `--json` gives the same answer for a script to read.
-
 - Clicking the empty search box shows your last five searches above the questions to start from,
   with a clock beside each. Delete forgets the chosen one. A search is kept when you leave the box or
   press Enter in it, and only if it can be read. They are kept in the same file as the column
-  layout, so a version older than this one leaves that file alone and saves no layout until it is
-  gone.
+  layout, so a version older than this one leaves that file alone and saves no layout while the file
+  is there.
 - Saved searches: the button in the search box, just before the *?*, or Ctrl+S, saves the search in
   the box under a name you choose. The button stays greyed out while the box holds no search that can
   be read, or one longer than 500 characters, and its tooltip says so. Saved searches are listed
@@ -130,8 +133,8 @@ is not part of this repository.
   not run it as a formula. The window itself still shows the value as Windows reports it.
 - The file with your column layout now also keeps your recent searches, the language you choose and
   whether the window asks for administrator rights, and the window's messages about it speak of your
-  settings. A version older than this one leaves
-  that file alone and saves nothing over it until it is gone.
+  settings. A version older than this one leaves that file alone and saves nothing over it while it is
+  there.
 - A window started as administrator now keeps the column layout you arrange in it, the same way a
   window without administrator rights does. Until now it saved nothing, and switching to *All* or
   *Drivers* said "The column layout was not saved" every time. The README's *Honest limits* says what
@@ -154,8 +157,6 @@ is not part of this repository.
 
 ### Fixed
 
-- In Polish, the items of a list in a cell (dependencies, privileges, tags) are now separated by a
-  comma and a space, not by a comma alone.
 - The window started as administrator now refuses to start when the folder
   `ProgramData\BetterWindowsServices` on the Windows drive belongs to somebody other than SYSTEM, the
   Administrators group or TrustedInstaller, and says so. Anybody can make a folder in ProgramData, and
