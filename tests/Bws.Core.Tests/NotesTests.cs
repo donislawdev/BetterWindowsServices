@@ -217,6 +217,116 @@ public sealed class NotesTests : IDisposable
     }
 
     [Fact]
+    public async Task A_change_waits_for_a_reader_holding_the_file_and_lands_once_it_lets_go()
+    {
+        var home = Path.Combine(_parent, "BetterWindowsServices");
+
+        if (!Session.IsElevated())
+        {
+            Assert.Equal(NotesFault.Unwritable, NotesFile.Change(home, "Spooler", notes => notes.WithTags(["prod"])).Fault);
+            return;
+        }
+
+        Assert.Null(NotesFile.Change(home, "Spooler", notes => notes.WithTags(["prod"])).Fault);
+
+        // A reader opens the file the way NotesFile.Read does, and Windows refuses a move over a file held
+        // that way - measured 2026-12-09 (tools/vm-service/notes-race-probe.ps1), where it turned one of two
+        // bws tag started together into "nothing was changed" in 3 rounds of 20.
+        Task<NotesWriting> change;
+        var heldUp = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        using (new FileStream(NotesFile.PathIn(home), FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            change = Task.Run(() => NotesFile.Change(home, "Spooler", notes => notes.WithNote("after 22:00"), NotesFile.Patience, heldUp.SetResult));
+
+            // Canary: the reader lets go only once the change has met it. A change that did not wait would end
+            // first, refused - and a change that merely started late, after a time picked here, could not tell
+            // the two apart.
+            Assert.Same(heldUp.Task, await Task.WhenAny(heldUp.Task, change));
+            Assert.False(change.IsCompleted);
+        }
+
+        Assert.Null((await change).Fault);
+        Assert.Equal("after 22:00", NotesFile.Read(home).Book!.For("Spooler").Note);
+        Assert.Equal(["prod"], NotesFile.Read(home).Book!.For("Spooler").Tags);
+    }
+
+    [Fact]
+    public void The_patience_counts_the_change_from_its_start_so_its_own_work_leaves_no_wait_for_a_reader()
+    {
+        var home = Path.Combine(_parent, "BetterWindowsServices");
+
+        if (!Session.IsElevated())
+        {
+            Assert.Equal(NotesFault.Unwritable, NotesFile.Change(home, "Spooler", notes => notes.WithTags(["prod"])).Fault);
+            return;
+        }
+
+        Assert.Null(NotesFile.Change(home, "Spooler", notes => notes.WithTags(["prod"])).Fault);
+
+        using (new FileStream(NotesFile.PathIn(home), FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            // Canary: with its patience still ahead of it, the change is held up by this very reader - so the
+            // second half is not true merely because the reader never got in the way.
+            var heldUpInTime = false;
+            var waited = NotesFile.Change(home, "Spooler", notes => notes.WithNote("after 22:00"), TimeSpan.FromMilliseconds(300), () => heldUpInTime = true);
+
+            Assert.Equal(NotesFault.Unwritable, waited.Fault);
+            Assert.True(heldUpInTime);
+
+            // Its own work - the read, the change and the text - takes longer than the whole patience, so the
+            // one try it always makes is also its last. A clock started again for the replacing would wait.
+            var heldUpLate = false;
+            var spent = NotesFile.Change(
+                home,
+                "Spooler",
+                notes =>
+                {
+                    Thread.Sleep(TimeSpan.FromMilliseconds(400));
+                    return notes.WithNote("after 22:00");
+                },
+                TimeSpan.FromMilliseconds(200),
+                () => heldUpLate = true);
+
+            Assert.Equal(NotesFault.Unwritable, spent.Fault);
+            Assert.False(heldUpLate);
+        }
+
+        Assert.Null(NotesFile.Read(home).Book!.For("Spooler").Note);
+    }
+
+    [Fact]
+    public async Task A_reader_that_never_lets_go_ends_the_wait_with_what_Windows_said_and_nothing_written()
+    {
+        var home = Path.Combine(_parent, "BetterWindowsServices");
+
+        if (!Session.IsElevated())
+        {
+            Assert.Equal(NotesFault.Unwritable, NotesFile.Change(home, "Spooler", notes => notes.WithTags(["prod"])).Fault);
+            return;
+        }
+
+        Assert.Null(NotesFile.Change(home, "Spooler", notes => notes.WithTags(["prod"])).Fault);
+
+        using (new FileStream(NotesFile.PathIn(home), FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            var change = Task.Run(() => NotesFile.Change(home, "Spooler", notes => notes.WithNote("after 22:00"), TimeSpan.FromMilliseconds(300)));
+
+            // The wait has an end: a change that waited for this reader for ever would hang the run rather than
+            // fail it, so it is given far more than its 300 ms and has to be done by then.
+            Assert.Same(change, await Task.WhenAny(change, Task.Delay(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken)));
+
+            var refused = await change;
+
+            Assert.Equal(NotesFault.Unwritable, refused.Fault);
+            Assert.NotEmpty(refused.Detail);
+        }
+
+        Assert.Null(NotesFile.Read(home).Book!.For("Spooler").Note);
+        Assert.Empty(Directory.GetFiles(home, "*.tmp"));
+    }
+
+    [Fact]
     public void Changes_made_at_once_to_different_entries_all_land()
     {
         var home = Path.Combine(_parent, "BetterWindowsServices");
