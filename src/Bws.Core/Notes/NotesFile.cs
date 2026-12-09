@@ -155,8 +155,13 @@ public static partial class NotesFile
     public static NotesWriting Change(string home, string serviceName, Func<ServiceNotes, ServiceNotes> change) =>
         Change(home, serviceName, change, Patience);
 
-    /// <summary>The same, waiting for another change at most <paramref name="patience"/> - a test's own wait.</summary>
-    internal static NotesWriting Change(string home, string serviceName, Func<ServiceNotes, ServiceNotes> change, TimeSpan patience)
+    /// <summary>The same, waiting for others at most <paramref name="patience"/> - a test's own wait.</summary>
+    /// <param name="heldUp">
+    /// What happens the first time a reader holds the replacing up - nothing, everywhere but in a test, which
+    /// lets its reader go only then. Without it the test could not tell a change that waited for the reader
+    /// from one that simply started after the reader was gone.
+    /// </param>
+    internal static NotesWriting Change(string home, string serviceName, Func<ServiceNotes, ServiceNotes> change, TimeSpan patience, Action? heldUp = null)
     {
         ArgumentNullException.ThrowIfNull(home);
         ArgumentNullException.ThrowIfNull(serviceName);
@@ -176,14 +181,17 @@ public static partial class NotesFile
             return new NotesWriting(null, null, NotesFault.Unwritable, refused.Message);
         }
 
+        // ONE CLOCK FOR THE WHOLE CHANGE, handed down rather than a remainder taken here: the read, the change
+        // and the text made in between count against the same patience as the turn and the replacing.
         var clock = System.Diagnostics.Stopwatch.StartNew();
         using var turn = Turn(home, patience, out var waited);
 
-        return turn is null ? waited : Rewrite(home, serviceName, change, patience - clock.Elapsed);
+        return turn is null ? waited : Rewrite(home, serviceName, change, clock, patience, heldUp);
     }
 
     /// <summary>The read and the write of one change, made while the change holds its turn.</summary>
-    private static NotesWriting Rewrite(string home, string serviceName, Func<ServiceNotes, ServiceNotes> change, TimeSpan patience)
+    private static NotesWriting Rewrite(
+        string home, string serviceName, Func<ServiceNotes, ServiceNotes> change, System.Diagnostics.Stopwatch clock, TimeSpan patience, Action? heldUp)
     {
         var current = Read(home);
 
@@ -202,7 +210,7 @@ public static partial class NotesFile
             return new NotesWriting(before, null, NotesFault.TooBig, PathIn(home));
         }
 
-        return Land(PathIn(home), text, patience) is { } refused
+        return Land(PathIn(home), text, clock, patience, heldUp) is { } refused
             ? new NotesWriting(before, null, NotesFault.Unwritable, refused.Message)
             : new NotesWriting(before, after, null, string.Empty);
     }

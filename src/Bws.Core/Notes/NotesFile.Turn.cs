@@ -68,21 +68,32 @@ public static partial class NotesFile
     ///
     /// <b>Only inside the turn</b>, so no other change can be the one holding the file, and only for the two
     /// refusals an open file gives. A file that refuses for longer is reported as Windows put it.
+    ///
+    /// <b>On the change's own clock</b>, started before it waited for its turn, so the patience is spent once
+    /// for the whole change rather than started again here. One try is always made, and the pauses between
+    /// tries end where the patience does, so the answer comes at most one try after it.
     /// </summary>
-    private static Exception? Land(string path, string text, TimeSpan patience)
+    private static Exception? Land(string path, string text, Stopwatch clock, TimeSpan patience, Action? heldUp)
     {
-        var clock = Stopwatch.StartNew();
+        var first = true;
 
         while (true)
         {
             var refused = Write(path, text);
+            var left = patience - clock.Elapsed;
 
-            if (refused is null || !HeldOpen(refused) || clock.Elapsed >= patience)
+            if (refused is null || !HeldOpen(refused) || left <= TimeSpan.Zero)
             {
                 return refused;
             }
 
-            Thread.Sleep(Pause);
+            if (first)
+            {
+                heldUp?.Invoke();
+                first = false;
+            }
+
+            Thread.Sleep(left < Pause ? left : Pause);
         }
     }
 

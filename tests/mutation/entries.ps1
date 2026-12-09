@@ -12479,6 +12479,25 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
         Test = 'Bws.Core.Tests.NotesTests.A_file_in_a_folder_somebody_else_can_change_is_not_trusted'
     },
     @{
+        # 2026-12-09, rule 28 (b) - a change refused because somebody was reading the file at that moment
+        # told the person nothing was changed (3 of 20 rounds of two bws tag at once). The retry is what
+        # makes it land, so without it the change has to end before the reader lets go.
+        Name = 'notes: a change waits for a reader holding the file'
+        File = 'src\Bws.Core\Notes\NotesFile.Turn.cs'
+        From = '            if (refused is null || !HeldOpen(refused) || left <= TimeSpan.Zero)'
+        To = '            if (refused is null || refused is not null || left <= TimeSpan.Zero)'
+        Test = 'Bws.Core.Tests.NotesTests.A_change_waits_for_a_reader_holding_the_file_and_lands_once_it_lets_go'
+    },
+    @{
+        # The same wait has an end: a reader that never lets go is answered as Windows put it once the
+        # patience is spent, rather than holding the change - and its turn - for ever.
+        Name = 'notes: the wait for a reader ends with the patience'
+        File = 'src\Bws.Core\Notes\NotesFile.Turn.cs'
+        From = '            if (refused is null || !HeldOpen(refused) || left <= TimeSpan.Zero)'
+        To = '            if (refused is null || !HeldOpen(refused))'
+        Test = 'Bws.Core.Tests.NotesTests.A_reader_that_never_lets_go_ends_the_wait_with_what_Windows_said_and_nothing_written'
+    },
+    @{
         Name = 'admins folder: everything inside the libraries is examined'
         File = 'src\Bws.Core\AdministratorsFolder.cs'
         From = '        return Contents(folder);'
