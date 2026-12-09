@@ -133,7 +133,14 @@
             </Button>
         </Grid>
 
-        <TextBlock Text="{Binding Says.Problem}" TextWrapping="Wrap">
+        <!--
+            WHAT DID NOT HAPPEN, Says.CouldNotDo. Its own automation id like the two lines beside it, so a
+            tool reading the window finds a refusal by the line it stands on rather than by its first words,
+            which change with the language.
+        -->
+        <TextBlock AutomationProperties.AutomationId="problemLine"
+                   Text="{Binding Says.Problem}"
+                   TextWrapping="Wrap">
             <TextBlock.Style>
                 <Style TargetType="TextBlock" BasedOn="{StaticResource ProblemText}">
                     <Style.Triggers>
