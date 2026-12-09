@@ -133,6 +133,35 @@ public sealed class AnswerLineGuards
         WpfHost.On(window.Close);
     }
 
+    /// <summary>
+    /// What did not happen stands at the foot of the window on a line with an automation id of its own,
+    /// as the two lines beside it do, so a tool finds a refusal without matching its words.
+    /// </summary>
+    [Fact]
+    public async Task What_did_not_happen_is_found_at_the_foot_of_the_window_by_its_automation_id()
+    {
+        var (window, model) = await Opened();
+
+        // Canary: nothing refused yet, so the line is there and folded away - the id is on the line that
+        // follows Says.Problem, not on one that is always shown.
+        Assert.Equal(Visibility.Collapsed, WpfHost.On(() => Line(window, "problemLine").Visibility));
+
+        WpfHost.On(() => model.Says.CouldNotDo("the file is locked"));
+        WpfHost.Settled();
+
+        var (shown, said) = WpfHost.On(() =>
+        {
+            var line = Line(window, "problemLine");
+
+            return (line.Visibility, line.Text);
+        });
+
+        Assert.Equal(Visibility.Visible, shown);
+        Assert.Equal(Texts.Of("gui.status.couldNotDo", "the file is locked"), said);
+
+        WpfHost.On(window.Close);
+    }
+
     private static async Task<(MainWindow Window, MainViewModel Model)> Opened()
     {
         var model = new MainViewModel(new LiveMachine(Rows.Entry("Spooler"), Rows.Driver("disk")), new SteppedClock());
