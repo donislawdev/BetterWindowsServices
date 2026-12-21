@@ -193,6 +193,8 @@ public sealed class WorkflowGuards
         Assert.Equal([Unstated], GivenToEveryJob(["on: push", "jobs:", "  one:", "    permissions:", "      contents: read"]));
         Assert.Empty(GivenToEveryJob(["permissions:", "  contents: read # never write", "jobs:", "  one:", "    permissions:", "      pages: write"]));
 
+        Assert.All(["a.yml", "a.yaml"], name => Assert.True(IsWorkflow(name), name));
+
         var read = Workflows().ToList();
         var loose = read
             .SelectMany(file => GivenToEveryJob(File.ReadAllLines(file)).Select(given => $"  {Path.GetFileName(file)}  {given}"))
@@ -225,7 +227,10 @@ public sealed class WorkflowGuards
     }
 
     private static IEnumerable<string> Workflows() =>
-        Directory.EnumerateFiles(Path.Combine(SourceTree.Root(), ".github", "workflows"), "*.yml").Order(StringComparer.Ordinal);
+        Directory.EnumerateFiles(Path.Combine(SourceTree.Root(), ".github", "workflows")).Where(IsWorkflow).Order(StringComparer.Ordinal);
+
+    /// <summary>GitHub runs a workflow under either spelling, so a guard that knew one would miss the other.</summary>
+    private static bool IsWorkflow(string path) => Path.GetExtension(path) is ".yml" or ".yaml";
 
     /// <summary>Every `uses:` line in every workflow, with where it was found.</summary>
     private static IEnumerable<(string File, int Line, string Action, string Trailing)> Uses()
