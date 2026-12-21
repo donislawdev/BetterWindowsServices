@@ -1,20 +1,13 @@
-# Mutation testing: every guard broken on purpose, to see that it notices.
+# Mutation testing: guards broken on purpose, to see that they notice.
 #
 # A green suite says the code does what the tests check. It does not say the tests check anything -
-# that needs each guard broken on purpose and watched going red, and tests/mutation/entries.ps1
-# holds one entry per break. Until 2026-10-16 the entries lived outside the repository and ran on
-# one machine, where the whole list took hours and the last full pass before the move was
-# 2026-09-25, at 767 entries of what had become 1228.
+# that needs a guard broken on purpose and watched going red, and tests/mutation/entries.ps1 holds one
+# entry per break, for the guards whose silence would cost a person something. Its header says which.
 #
-# Two kinds of run, one path through the same jobs:
-#
-#   - weekly, and by hand from the Actions tab: every entry, cut into sixteen parts that run side by
-#     side. Red when an entry is not caught or a part does not finish. This is what catches a guard
-#     that stopped reaching its code through a change in a third file, which no selection by file
-#     can see.
-#   - on a pull request: only the entries the change reaches - the file an entry mutates, the file
-#     declaring its test, or the entry itself. Reported and never red, a decision of 2026-10-16,
-#     until the runner has earned trust on these machines.
+# ONCE A WEEK, AND BY HAND FROM THE ACTIONS TAB. NEVER ON A PULL REQUEST, a decision of 2026-12-21: it
+# held up to sixteen machines for every push and was never allowed to stop a merge. Every entry runs
+# each time, cut into sixteen parts side by side, and the run is red when an entry is not caught or a
+# part does not finish. Before a release somebody starts it by hand.
 #
 # Windows, because the tests target net10.0-windows and do not build anywhere else. Standard
 # runners are free for a public repository. The plan job decides how many entries and parts there
@@ -24,7 +17,6 @@
 name: mutation
 
 on:
-  pull_request:
   schedule:
     # Saturday night, away from Monday morning's OSV scan and Dependabot, and away from other
     # scheduled runs sharing the twenty jobs a free plan runs at once - this run takes sixteen.
@@ -34,11 +26,10 @@ on:
 permissions:
   contents: read
 
-# A newer push to the same pull request makes the older run worthless, so it is cancelled rather
-# than left holding machines. A weekly or hand-started run is never cancelled by another one.
+# Two runs at once would hold every machine there is, so a second one waits for the first.
 concurrency:
-  group: mutation-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: mutation
+  cancel-in-progress: false
 
 jobs:
   plan:
@@ -50,15 +41,13 @@ jobs:
       parts: ${{ steps.plan.outputs.parts }}
       shards: ${{ steps.plan.outputs.shards }}
     steps:
-      # The whole history, because a pull request is compared with its base and the base has to be
-      # here to be compared with. Nothing here pushes, so no token stays in .git/config.
+      # Nothing here pushes, so no token stays in .git/config.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 0
 
-      # Builds nothing. Proves the selection, the cut into parts and the reading of the
-      # runs=anywhere trait on cases whose answer is known, before the plan below trusts them.
+      # Builds nothing. Proves the cut into parts and the reading of the runs=anywhere trait on cases
+      # whose answer is known, before the plan below trusts them.
       - name: the runner's own canaries
         shell: pwsh
         run: ./tests/mutation/mutate.ps1 -SelfTest
@@ -66,22 +55,11 @@ jobs:
       - name: the plan
         id: plan
         shell: pwsh
-        env:
-          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
-        # A HASHTABLE TO SPLAT, NEVER AN ARRAY. Measured 2026-10-16 before the first push: an array
-        # @('-Base', $sha) splatted into a script binds POSITIONALLY - '-Base' landed in -Root and the
-        # commit in -Only - and the runner would have started from a folder named "-Base".
-        run: |
-          $reached = if ($env:BASE) { @{ Base = $env:BASE } } else { @{} }
-          ./tests/mutation/mutate.ps1 @reached -PlanTo $env:GITHUB_OUTPUT
-          if (Select-String -LiteralPath $env:GITHUB_OUTPUT -Pattern '^entries=0$' -Quiet) {
-            'No mutation entry is reached by this change, so none was run.' >> $env:GITHUB_STEP_SUMMARY
-          }
+        run: ./tests/mutation/mutate.ps1 -PlanTo $env:GITHUB_OUTPUT
 
   run:
     name: part ${{ matrix.shard }}
     needs: plan
-    if: needs.plan.outputs.entries != '0'
     runs-on: windows-latest
     # The first run is the measurement - a guess of 20 to 50 minutes a weekly part, written down
     # before it, in the project's notes. This ceiling is far above that so that a hang ends as a
@@ -95,7 +73,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 0
 
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
@@ -124,12 +101,10 @@ jobs:
         continue-on-error: true
         shell: pwsh
         env:
-          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
           SHARD: ${{ matrix.shard }}
           PARTS: ${{ needs.plan.outputs.parts }}
-        run: |
-          $reached = if ($env:BASE) { @{ Base = $env:BASE } } else { @{} }
-          ./tests/mutation/mutate.ps1 @reached -Shard "$($env:SHARD)/$($env:PARTS)" -CiScope -NoClosingBuild -Json "result-$($env:SHARD).json"
+        run: >
+          ./tests/mutation/mutate.ps1 -Shard "$($env:SHARD)/$($env:PARTS)" -CiScope -NoClosingBuild -Json "result-$($env:SHARD).json"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
@@ -142,7 +117,7 @@ jobs:
   report:
     name: what the run found
     needs: [plan, run]
-    if: always() && needs.plan.result == 'success' && needs.plan.outputs.entries != '0'
+    if: always() && needs.plan.result == 'success'
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
@@ -163,11 +138,9 @@ jobs:
         shell: pwsh
         run: ./tests/mutation/report.ps1 -SelfTest
 
-      # Red on the weekly run and on a run by hand. On a pull request the same findings are warnings.
       - name: the verdict
         shell: pwsh
         env:
           ENTRIES: ${{ needs.plan.outputs.entries }}
           PARTS: ${{ needs.plan.outputs.parts }}
-          GATE: ${{ github.event_name != 'pull_request' }}
-        run: ./tests/mutation/report.ps1 -Folder results -Entries $env:ENTRIES -Parts $env:PARTS -Gate:($env:GATE -eq 'true')
+        run: ./tests/mutation/report.ps1 -Folder results -Entries $env:ENTRIES -Parts $env:PARTS
