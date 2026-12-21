@@ -64,6 +64,9 @@ jobs:
       # COVERAGE IS LEFT OUT, not forgotten: build.yml holds it to a floor of its own, and a scan
       # that is told nothing about coverage reports every new line as untested.
       #
+      # ONLY SONAR'S OWN RULES. By default it also imports what every other analyser in the build
+      # says, down to the rules .editorconfig leaves as hints. build.yml already holds those.
+      #
       # S6640 IS OFF IN THE ENGINE. It reports every unsafe block, and the engine calls Windows
       # through pointers because that is what these functions take. What stands in those blocks is
       # still read by every other rule.
@@ -73,6 +76,7 @@ jobs:
           "/k:donislawdev_BetterWindowsServices"
           "/o:donislawdev"
           "/d:sonar.coverage.exclusions=**/*"
+          "/d:sonar.cs.roslyn.ignoreIssues=true"
           "/d:sonar.issue.ignore.multicriteria=interop"
           "/d:sonar.issue.ignore.multicriteria.interop.ruleKey=csharpsquid:S6640"
           "/d:sonar.issue.ignore.multicriteria.interop.resourceKey=src/Bws.Core/**/*"
