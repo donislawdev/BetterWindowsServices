@@ -111,8 +111,9 @@ jobs:
       - name: What pip would install for semgrep
         # --dry-run installs nothing, and --report says what it would have installed. The gate
         # turns that into the list the scan reads, and refuses an answer that has no semgrep in it.
+        # Ready-made packages only, as in security.yml, or the two could settle on different versions.
         run: |
-          python -m pip install --dry-run --ignore-installed --quiet \
+          python -m pip install --dry-run --ignore-installed --quiet --only-binary :all: \
             --report "$RUNNER_TEMP/pip-report.json" -r .github/requirements-semgrep.txt
           python .github/scripts/osv_gate.py pins "$RUNNER_TEMP/pip-report.json" .github/semgrep.installed.txt
 

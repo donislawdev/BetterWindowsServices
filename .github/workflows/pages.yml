@@ -36,10 +36,10 @@ on:
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
+# Read only for the whole workflow. The build job runs the generator and restores packages, and none
+# of that has any use for the right to publish. The job named publish asks for that right itself.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # One deployment at a time, and a queued one is not cancelled: the last push to main is the
 # one that should be on the air, and cancelling it in favour of an earlier one would leave the
@@ -122,6 +122,11 @@ jobs:
     name: publish
     needs: build
     runs-on: ubuntu-latest
+
+    # The two the deployment action asks for, on the one job that deploys and runs nothing else.
+    permissions:
+      pages: write # to create the deployment
+      id-token: write # to prove to Pages which branch and workflow it comes from
 
     environment:
       name: github-pages
