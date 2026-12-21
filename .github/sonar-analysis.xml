@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  What the scan in workflows/sonar.yml is told, one reason beside each line.
+
+  A RULE GOES HERE WHEN IT IS WRONG FOR THIS CODE AS A WHOLE. A rule that is right in general and
+  missed once is answered on SonarQube Cloud, on the one remark, with a comment there.
+
+  Counted on 2026-12-21, on the first scan that read the C#: 299 remarks, 251 of them from the rules
+  below. The project key and the organisation cannot stand in this file, so the workflow passes them.
+-->
+<SonarQubeAnalysisProperties xmlns="http://www.sonarsource.com/msbuild/integration/2015/1">
+
+  <!-- Coverage is held by build.yml to a floor of its own. A scan that is told nothing about it
+       reports every new line as untested. -->
+  <Property Name="sonar.coverage.exclusions">**/*</Property>
+
+  <!-- Only Sonar's own rules. By default it also imports what every other analyser in the build says,
+       down to the rules .editorconfig leaves as hints, and build.yml already holds those. -->
+  <Property Name="sonar.cs.roslyn.ignoreIssues">true</Property>
+
+  <!-- Each name in this list has its rule and its place below. -->
+  <Property Name="sonar.issue.ignore.multicriteria">unsafe,ternary,literal,complexity,parameters,shadow,static,copy,order,eventargs,linq,console,property</Property>
+
+  <!-- Every unsafe block. Windows is called through pointers because that is what its functions take.
+       What stands inside those blocks is still read by every other rule. -->
+  <Property Name="sonar.issue.ignore.multicriteria.unsafe.ruleKey">csharpsquid:S6640</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.unsafe.resourceKey">src/**/*</Property>
+
+  <!-- A condition inside a condition. Written here one case to a line, as a table that ends in a
+       value, which is how this code says which sentence belongs to which state. -->
+  <Property Name="sonar.issue.ignore.multicriteria.ternary.ruleKey">csharpsquid:S3358</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.ternary.resourceKey">**/*</Property>
+
+  <!-- The same text more than three times. Here that is a translation key or a word of the query
+       language, and a constant would only hide which one. -->
+  <Property Name="sonar.issue.ignore.multicriteria.literal.ruleKey">csharpsquid:S1192</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.literal.resourceKey">**/*</Property>
+
+  <!-- How complex a method is and how many parameters it takes. ShapeCeilings in the architecture
+       tests holds both, and stops the build instead of leaving a remark. -->
+  <Property Name="sonar.issue.ignore.multicriteria.complexity.ruleKey">csharpsquid:S3776</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.complexity.resourceKey">**/*</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.parameters.ruleKey">csharpsquid:S107</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.parameters.resourceKey">**/*</Property>
+
+  <!-- A nested type naming a member as its outer type does. Most of these are the shapes of
+       documents, where the name is the field a script reads. -->
+  <Property Name="sonar.issue.ignore.multicriteria.shadow.ruleKey">csharpsquid:S3218</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.shadow.resourceKey">**/*</Property>
+
+  <!-- A property that could be static. Nearly all of these are what the window binds to,
+       and a binding asks an object. -->
+  <Property Name="sonar.issue.ignore.multicriteria.static.ruleKey">csharpsquid:S2325</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.static.resourceKey">src/**/*</Property>
+
+  <!-- A property that builds a list each time. That is the promise and not an oversight: what is handed
+       out cannot change under its reader, and ConcurrencyGuards rests on it. -->
+  <Property Name="sonar.issue.ignore.multicriteria.copy.ruleKey">csharpsquid:S2365</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.copy.resourceKey">src/**/*</Property>
+
+  <!-- Three matters of taste this code answers the other way: overloads stand beside what they serve,
+       an event is named by what was asked, and a loop is a loop where it reads better than a query. -->
+  <Property Name="sonar.issue.ignore.multicriteria.order.ruleKey">csharpsquid:S4136</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.order.resourceKey">**/*</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.eventargs.ruleKey">csharpsquid:S3376</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.eventargs.resourceKey">**/*</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.linq.ruleKey">csharpsquid:S3267</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.linq.resourceKey">**/*</Property>
+
+  <!-- Writing to the console without await, in the command line's own file. Nothing else is waiting
+       there for the thread. Everywhere else the rule stays on. -->
+  <Property Name="sonar.issue.ignore.multicriteria.console.ruleKey">csharpsquid:S6966</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.console.resourceKey">src/Bws.Cli/Program.cs</Property>
+
+  <!-- A test without an assertion. A property test hands its condition to CsCheck, which this rule
+       does not know. In every other test the rule stays on. -->
+  <Property Name="sonar.issue.ignore.multicriteria.property.ruleKey">csharpsquid:S2699</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.property.resourceKey">tests/**/*PropertyTests.cs</Property>
+
+</SonarQubeAnalysisProperties>

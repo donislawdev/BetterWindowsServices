@@ -298,11 +298,11 @@ public static partial class EquivalentCommand
 
     /// <summary>The dollar, the backtick, the percent sign and the four double quote marks of PowerShell.</summary>
     private static readonly SearchValues<char> ReadInsideDoubleQuotes =
-        SearchValues.Create(['$', '`', '%', '"', (char)0x201C, (char)0x201D, (char)0x201E]);
+        SearchValues.Create('$', '`', '%', '"', (char)0x201C, (char)0x201D, (char)0x201E);
 
     /// <summary>The five single quote marks of PowerShell, each of which a single quoted word doubles.</summary>
     private static readonly SearchValues<char> SingleQuoteMarks =
-        SearchValues.Create(['\'', (char)0x2018, (char)0x2019, (char)0x201A, (char)0x201B]);
+        SearchValues.Create('\'', (char)0x2018, (char)0x2019, (char)0x201A, (char)0x201B);
 
     /// <summary>
     /// Whether there is a line to hand somebody for this ask at all.

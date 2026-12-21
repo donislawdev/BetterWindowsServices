@@ -32,13 +32,7 @@ public sealed partial class Planned
     /// answer is the one a person gets, and a test asserting how a waiting line reads after twelve
     /// seconds cannot be asked to spend twelve seconds proving it.
     /// </summary>
-    internal IClock Clock
-    {
-        get => _clock;
-        init => _clock = value;
-    }
-
-    private IClock _clock = new SystemClock();
+    internal IClock Clock { get; init; } = new SystemClock();
 
     /// <summary>
     /// What is in the box, exactly as typed.

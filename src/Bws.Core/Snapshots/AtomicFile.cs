@@ -194,6 +194,7 @@ public static class AtomicFile
         }
         catch (UnauthorizedAccessException)
         {
+            // The same answer when Windows says no instead: what went wrong first is what is reported.
         }
     }
 }

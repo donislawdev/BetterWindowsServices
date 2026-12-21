@@ -147,7 +147,7 @@ internal static partial class ScmDetailReader
             return Reading<RecoverySettings>.Absent();
         }
 
-        return WithFlag(service, list.Value!);
+        return WithFlag(service, list.Value);
     }
 
     /// <summary>

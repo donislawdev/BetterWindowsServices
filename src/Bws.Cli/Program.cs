@@ -454,7 +454,7 @@ try
         // Over the machine, a check reads only what choosing its entries asks about - nothing for a name. What
         // its expectation alone asks about is read after the choice, over the entries it may judge
         // (CheckCommand.Candidates says why).
-        var overAll = options.Kind == CommandKind.Check ? CheckCommand.ChoosingNeeds(options, parsed.Query!) : needs;
+        var overAll = options.Kind == CommandKind.Check ? CheckCommand.ChoosingNeeds(options, parsed.Query) : needs;
 
         if (options.Signatures || overAll.HasFlag(ExtraRead.Signatures))
         {
@@ -503,7 +503,7 @@ try
         {
             // Memory was read over the machine above, because it counts who shares a process. The other two
             // families are read here, over what the check may judge, and only if choosing did not read them.
-            var judged = CheckCommand.Candidates(entries, options, parsed.Query!);
+            var judged = CheckCommand.Candidates(entries, options, parsed.Query);
             var after = needs & ~overAll;
 
             if (after.HasFlag(ExtraRead.Signatures))
@@ -520,7 +520,7 @@ try
                 asked += stopwatch.ElapsedMilliseconds - before;
             }
 
-            var check = CheckCommand.Run(judged, options, parsed.Query!, expected!);
+            var check = CheckCommand.Run(judged, options, parsed.Query, expected!);
             stopwatch.Stop();
 
             data = options.Json ? CheckCommand.Json(check) : CheckCommand.Text(check, options);
@@ -528,7 +528,7 @@ try
         }
         else
         {
-            result = parsed.Query!.Filter(entries);
+            result = parsed.Query.Filter(entries);
             stopwatch.Stop();
 
             data = options.Json

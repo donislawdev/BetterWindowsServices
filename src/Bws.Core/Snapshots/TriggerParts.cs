@@ -81,7 +81,7 @@ public static class TriggerParts
     /// <b>Written out rather than built from the two constants</b>, so a separator changed without this
     /// changing with it stops the tests that pin a value holding each of them.
     /// </summary>
-    private static readonly SearchValues<char> Mistakable = SearchValues.Create([',', '|', '"']);
+    private static readonly SearchValues<char> Mistakable = SearchValues.Create(',', '|', '"');
 
     /// <summary>
     /// Which documented subtype the trigger points at, or null - for a GUID the documentation does not
