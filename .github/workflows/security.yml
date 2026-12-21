@@ -71,7 +71,7 @@ jobs:
         # 2026-12-21 on Python 3.14: all 67 packages semgrep needs come ready-made, so this changes
         # nothing today and refuses the first one that would not. osv-scanner.yml asks pip the same
         # question with the same option, so that what it scans is what this line installs.
-        run: pip install --only-binary :all: -r .github/requirements-semgrep.txt
+        run: "pip install --only-binary :all: -r .github/requirements-semgrep.txt"
 
       - name: Scan
         # No account and no token. p/default is fetched anonymously from the registry, used
