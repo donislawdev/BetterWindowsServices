@@ -83,6 +83,10 @@ updates:
   # pull requests went to ONE of the three - the quota was eaten before the other two were
   # reached. The limit here is ten for the same reason.
   #
+  # .config/dotnet-tools.json at the root, which holds the scanner sonar.yml runs, belongs to this
+  # entry too: for each directory the updater looks for that file there and then in every parent
+  # (DotNetToolsJsonDiscovery in dependabot-core, read 2026-12-21). No proposal has shown it yet.
+  #
   # Minor and patch only in the group. A major bump falls outside it and arrives on its own,
   # which is intended: WPF-UI is what the window is drawn with, docs/10 carries thirty-one
   # traps paid for one at a time, and a major version of it is an afternoon of looking at the

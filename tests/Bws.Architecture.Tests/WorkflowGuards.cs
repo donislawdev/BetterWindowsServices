@@ -5,7 +5,8 @@ using System.Text.RegularExpressions;
 namespace Bws.Architecture.Tests;
 
 /// <summary>
-/// Every action a workflow runs is named by a commit, not by a tag.
+/// Every action a workflow runs is named by a commit, not by a tag, and no workflow hands a permission
+/// to write to every job it has.
 ///
 /// <b>What the difference is, because it does not look like much in a diff.</b>
 /// <c>uses: actions/checkout@v4</c> and <c>uses: actions/checkout@11d5960...</c> read almost the
@@ -179,12 +180,62 @@ public sealed class WorkflowGuards
             + Environment.NewLine + string.Join(Environment.NewLine, silent));
     }
 
+    /// <summary>
+    /// What a workflow gives all its jobs is reading. A job that has to write asks for it itself, so the
+    /// jobs beside it - the ones that restore packages and run code that is not ours - never hold it.
+    /// </summary>
+    [Fact]
+    public void No_workflow_gives_every_job_it_has_a_permission_to_write()
+    {
+        // Canaries: each way of giving too much is seen, and a job's own permission is left alone.
+        Assert.Equal(["pages: write"], GivenToEveryJob(["permissions:", "  contents: read", "", "  pages: write # why", "jobs:"]));
+        Assert.Equal(["permissions: write-all"], GivenToEveryJob(["permissions: write-all", "jobs:"]));
+        Assert.Equal([Unstated], GivenToEveryJob(["on: push", "jobs:", "  one:", "    permissions:", "      contents: read"]));
+        Assert.Empty(GivenToEveryJob(["permissions:", "  contents: read # never write", "jobs:", "  one:", "    permissions:", "      pages: write"]));
+
+        Assert.All(["a.yml", "a.yaml"], name => Assert.True(IsWorkflow(name), name));
+
+        var read = Workflows().ToList();
+        var loose = read
+            .SelectMany(file => GivenToEveryJob(File.ReadAllLines(file)).Select(given => $"  {Path.GetFileName(file)}  {given}"))
+            .ToList();
+
+        Assert.True(read.Count >= 5, $"This guard read only {read.Count} workflow(s), and this repository has more than that.");
+        Assert.True(
+            loose.Count == 0,
+            "These workflows give every job more than reading. State `permissions: contents: read` at the top "
+            + "and put a permission to write under the one job that needs it:"
+            + Environment.NewLine + string.Join(Environment.NewLine, loose));
+    }
+
+    private const string Unstated = "no permissions stated, so its jobs get whatever the repository's setting gives";
+
+    /// <summary>The permissions to write in the block every job inherits - or that there is no such block.</summary>
+    private static List<string> GivenToEveryJob(string[] lines)
+    {
+        var block = Array.FindIndex(lines, line => line.StartsWith("permissions:", StringComparison.Ordinal));
+
+        return block < 0
+            ? [Unstated]
+            : lines
+                .Skip(block + 1)
+                .TakeWhile(line => line.Length == 0 || line[0] is ' ' or '#')
+                .Prepend(lines[block])
+                .Select(line => line.Split('#')[0].Trim())
+                .Where(line => line.Contains("write", StringComparison.Ordinal))
+                .ToList();
+    }
+
+    private static IEnumerable<string> Workflows() =>
+        Directory.EnumerateFiles(Path.Combine(SourceTree.Root(), ".github", "workflows")).Where(IsWorkflow).Order(StringComparer.Ordinal);
+
+    /// <summary>GitHub runs a workflow under either spelling, so a guard that knew one would miss the other.</summary>
+    private static bool IsWorkflow(string path) => Path.GetExtension(path) is ".yml" or ".yaml";
+
     /// <summary>Every `uses:` line in every workflow, with where it was found.</summary>
     private static IEnumerable<(string File, int Line, string Action, string Trailing)> Uses()
     {
-        var workflows = Path.Combine(SourceTree.Root(), ".github", "workflows");
-
-        foreach (var file in Directory.EnumerateFiles(workflows, "*.yml").Order(StringComparer.Ordinal))
+        foreach (var file in Workflows())
         {
             var lines = File.ReadAllLines(file);
 
