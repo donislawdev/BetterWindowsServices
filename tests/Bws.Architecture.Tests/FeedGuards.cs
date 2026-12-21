@@ -20,23 +20,10 @@ namespace Bws.Architecture.Tests;
 /// two lists of signed binaries agree: here the signing, the release check and the packages all read one
 /// register, packaging/components.json.
 /// </summary>
-public sealed class FeedGuards
+public sealed partial class FeedGuards
 {
     /// <summary>The installer's stand-in: a file validly signed by somebody else's certificate.</summary>
     private static readonly Lazy<string> SignedBySomebodyElse = new(() => Path.Combine(PwshScript.Home(), "pwsh.exe"));
-
-    /// <summary>
-    /// The size an archive's headers declare for its program, where a change has it lie: far past what the
-    /// script copies out of an archive, or less than the program it holds - stored, as these archives store
-    /// it. What the .NET reader does with that lie depends on the runtime that runs the script, so the
-    /// sentence held is the part both answers share: on .NET 10 the reader returned every byte and the
-    /// script's own count refused it, on .NET 11 the reader refuses it first (tools/feeds/zip-bound-probe.ps1).
-    /// </summary>
-    private static readonly Dictionary<string, uint> Declared = new(StringComparer.Ordinal)
-    {
-        ["declares-huge:cli"] = 0xF0000000,
-        ["declares-less:cli"] = 1000,
-    };
 
     [Fact]
     public void The_window_installs_the_installer_first_and_the_archive_second()
@@ -186,7 +173,7 @@ public sealed class FeedGuards
     [InlineData("as-text:gui", "BetterWindowsServices/BetterWindowsServices.exe in BetterWindowsServices-win-x64.zip is version ''")]
     [InlineData("foreign:gui", "BetterWindowsServices/BetterWindowsServices.exe in BetterWindowsServices-win-x64.zip is version '7.")]
     [InlineData("declares-huge:cli", "bws-cli-win-x64.zip declares bws/bws.exe at 4026531840 bytes")]
-    [InlineData("declares-less:cli", "bws-cli-win-x64.zip does not hold bws/bws.exe the way its header declares it - ")]
+    [InlineData("declares-less:cli", "bws-cli-win-x64.zip does not hold bws/bws.exe the way its header declares it - it stores ")]
     public void A_folder_that_is_not_a_published_release_is_refused_and_leaves_nothing(string change, string says)
     {
         var dir = Case();
@@ -196,14 +183,6 @@ public sealed class FeedGuards
             Change(release, change);
             var (code, said) = BuildFeeds(Tag(), release, Path.Combine(dir, "out"));
             Assert.True(code == 1 && said.Contains(says, StringComparison.Ordinal), $"{change}: exited {code} and said:{Environment.NewLine}{said}{Environment.NewLine}want exit 1 and \"{says}\"");
-
-            // A refusal ending in a dash promises its cause after it. The cause differs by runtime
-            // (the script's own count on .NET 10, the reader's InvalidDataException on .NET 11), so
-            // only that one is there is held - a sentence that dropped it would still match above.
-            if (says.EndsWith(" - ", StringComparison.Ordinal))
-            {
-                Assert.Matches(Regex.Escape(says) + @"\S", said);
-            }
 
             Assert.DoesNotContain(Left(dir), name => name != "release");
         }
@@ -263,17 +242,26 @@ public sealed class FeedGuards
             }
 
             var source = change == "foreign:" + half ? SignedBySomebodyElse.Value : change == "as-text:" + half ? null : typeof(FeedGuards).Assembly.Location;
-            var licence = (program[..program.IndexOf('/', StringComparison.Ordinal)] + "/LICENSE", (string?)null);
-            ReleaseArchive.Write(path, change == "without:" + half ? [licence] : [(program, source), licence]);
+            ReleaseArchive.Write(path, change == "without:" + half ? [Licence(program)] : [(program, source), Licence(program)]);
             if (Declared.TryGetValue(change, out var declared) && change.EndsWith(":" + half, StringComparison.Ordinal))
             {
                 ReleaseArchive.Declare(path, program, declared);
             }
         }
 
+        WriteSums(release);
+        return release;
+    }
+
+    /// <summary>The licence entry of a program's archive, in the folder the program sits in.</summary>
+    private static (string Name, string? Source) Licence(string program) =>
+        (program[..program.IndexOf('/', StringComparison.Ordinal)] + "/LICENSE", null);
+
+    /// <summary>A SHA256SUMS listing the installer and both archives of a release folder as they are now.</summary>
+    private static void WriteSums(string release)
+    {
         var names = new[] { Installer() }.Concat(Programs().Select(p => p.Zip));
         File.WriteAllText(Path.Combine(release, "SHA256SUMS"), string.Concat(names.Select(name => $"{Sha256(Path.Combine(release, name))}  {name}\n")));
-        return release;
     }
 
     /// <summary>The changes made to a release folder once it is built, each one thing a published one never is.</summary>

@@ -209,14 +209,24 @@ function Expand-Checked([string] $zip, [string] $program, [string] $version, [st
         $entry = $archive.GetEntry($program)
         if ($null -eq $entry) { Stop-Render "$zipName holds no $program, which its package starts and the release signs" }
         if ($entry.Length -gt $ProgramCap) { Stop-Render "$zipName declares $program at $($entry.Length) bytes, and no program of ours comes near $ProgramCap" }
-        $copy = Join-Path $scratch ([guid]::NewGuid().ToString('N') + [System.IO.Path]::GetExtension($program))
-        # Copied by hand and counted, not by ExtractToFile, because what the .NET reader does with an entry
-        # whose header lies depends on the runtime (tools/feeds/zip-bound-probe.ps1). On .NET 10.0.14
-        # (2026-11-03) it stopped a compressed entry at the declared size and read a stored one to the end
-        # of its data whatever the header said - so the count is what bounds the bytes written. On .NET
-        # 11.0.0 (pwsh 7.7.0, 2026-11-17) it refuses both before the first byte, with InvalidDataException.
-        # Either way the archive is refused with one sentence, and the cause after the dash says which.
         $lied = "$zipName does not hold $program the way its header declares it"
+        # What the .NET reader does with an entry whose header declares fewer bytes than it holds changes
+        # from one runtime to the next. Measured with a 4 MiB entry declared as 1000 bytes
+        # (tools/feeds/zip-bound-probe.ps1, and zip-bound-probe.cs beside it for .NET 10):
+        #   .NET 10.0.14 (2026-11-03)          stored read to the end of its data, deflated stopped at 1000
+        #   .NET 10.0.16 (2026-12-21)          both stop at 1000 and say nothing - its fix for CVE-2026-133285
+        #   .NET 11.0.0 and 11.0.1 (pwsh 7.7)  both refused before the first byte, InvalidDataException
+        # On 10.0.16 the reader alone hands back the first 1000 bytes as if they were the whole program, so
+        # the lie is asked here, of the header, before a byte is written: deflate adds a few bytes for each
+        # block it has to store as it is and never grows data by one part in a thousand, and stored data
+        # does not grow at all, so compressed data past that bound comes from more bytes than declared. A
+        # smaller lie that fits the bound is still refused, by the version or the signature of the short
+        # copy, in their words rather than this one.
+        $bound = $entry.Length + [Math]::Floor($entry.Length / 1000) + 1024
+        if ($entry.CompressedLength -gt $bound) { Stop-Render "$lied - it stores $($entry.CompressedLength) bytes, more than $($entry.Length) bytes take in any compression" }
+        $copy = Join-Path $scratch ([guid]::NewGuid().ToString('N') + [System.IO.Path]::GetExtension($program))
+        # Copied by hand and counted, not by ExtractToFile, so that the bytes written stay within what the
+        # header declares on every runtime above, whichever way its reader answers.
         $from = $null
         $into = $null
         try {
