@@ -15,15 +15,14 @@
 #
 # THE LIST IS IN entries.ps1 BESIDE THIS FILE, and both have been in version control since
 # 2026-10-16 so that GitHub can run them - .github/workflows/mutation.yml, every entry once a week
-# in sixteen parts and the entries a change reaches on every pull request. Until that day this
+# and whenever somebody starts it, in sixteen parts. Until that day this
 # file held the list as well, outside the repository, and a full pass ran on one machine, rarely:
 # the last one before the move was 2026-09-25, at 767 entries of what had become 1228.
 #
-# HOW CI USES THIS FILE. The plan job asks -PlanTo how many entries a change reaches and how many
-# parts to cut them into, and builds nothing. Each part runs -Shard i/k with -CiScope and writes
-# -Json, and tests/mutation/report.ps1 puts the parts together. On a pull request the whole thing
-# is a report and never red - a decision of 2026-10-16, until the runner has earned trust on those
-# machines - and the weekly run is the gate.
+# HOW CI USES THIS FILE. The plan job asks -PlanTo how many entries there are and how many parts to
+# cut them into, and builds nothing. Each part runs -Shard i/k with -CiScope and writes -Json, and
+# tests/mutation/report.ps1 puts the parts together. Nothing here runs on a pull request, a decision
+# of 2026-12-21: it cost every change up to sixteen machines and never stopped one.
 #
 # KILLING THIS RUN LEAVES ONE MUTATED FILE ON DISK, and it is in a file your session probably
 # never opened. Measured 2026-09-23: a full gate was stopped part way through this step and
@@ -122,14 +121,9 @@ param(
 
     # Proves the baseline check can fail, without building anything: a planted xUnit output with
     # a red test in it has to turn the entry naming that test into BASELINE RED. Backlog 477.
-    # Since 2026-10-16 it also proves the selection a pull request gets, the cut into parts and
-    # the reading of the runs=anywhere trait, on cases whose answer is known before the run.
+    # Since 2026-10-16 it also proves the cut into parts and the reading of the runs=anywhere
+    # trait, on cases whose answer is known before the run.
     [switch] $SelfTest,
-
-    # THE ENTRIES A CHANGE REACHES, compared with this base - anything git understands, and the
-    # workflow passes the base commit of the pull request. Select-Reached below says which three
-    # ways an entry is reached, and why anything unclear selects every entry. Since 2026-10-16.
-    [string] $Base = '',
 
     # ONE PART OF THE SELECTION, written i/k: part i of k, counted from zero. Entry n of the
     # selection goes to part n mod k, so every part works out its own share from the same commit
@@ -140,19 +134,11 @@ param(
     # selected and why, and stops. Builds nothing.
     [string] $PlanTo = '',
 
-    # How many parts a run of every entry is cut into, the most a pull request gets, and how many
-    # entries make one part of a pull request. Sixteen weekly is a decision of 2026-10-16: it leaves
-    # four of the twenty jobs a free plan runs at once. A pull request had eight parts of forty
-    # entries that day and sixteen of twenty from the same evening, read off the first run on
-    # GitHub (run 38826929149, eight parts of about 154 entries each): a part pays about 47 s for
-    # the machine before this script starts and 113 to 173 s in it outside the entries, and an entry
-    # takes 14.2 s at the median. The whole registry, which a change to this runner selects, took 37
-    # to 41 minutes in eight parts and should take about 21 in sixteen, and a pull request reaching
-    # a hundred entries gets five parts of about eight minutes. The price is said: sixteen parts and
-    # the other checks of a pull request ask for more than twenty jobs, so some parts wait a turn.
+    # How many parts a run is cut into. Sixteen is a decision of 2026-10-16: it leaves four of the
+    # twenty jobs a free plan runs at once. A part pays about 47 s for the machine before this script
+    # starts and 113 to 173 s in it outside the entries, and an entry takes 14.2 s at the median -
+    # read off the first run on GitHub (run 38826929149).
     [int] $FullParts = 16,
-    [int] $MostPartsOnAPullRequest = 16,
-    [int] $EntriesPerPart = 20,
 
     # JUDGES ONLY WHAT CI RUNS. build.yml takes the integration project through the runs=anywhere
     # trait and nothing else, on purpose, so an entry naming an integration test without that
@@ -178,10 +164,9 @@ if ([string]::IsNullOrWhiteSpace($Root)) {
 # writes is an entry.
 $mutations = @(& (Join-Path $PSScriptRoot 'entries.ps1'))
 
-# WHAT A PULL REQUEST IS COMPARED BY, CHECKED BEFORE ANYTHING USES IT. Select-Reached finds an
-# entry in the base list by its name, so two entries with one name would make one of them
-# invisible to that comparison - and a re-anchoring written as a second entry under the old name
-# is a mistake this registry has already made once. A missing field would make an entry that
+# ONE NAME IS ONE ENTRY, CHECKED BEFORE ANYTHING USES THE LIST. The report speaks of an entry by its
+# name, and a re-anchoring written as a second entry under the old name is a mistake this registry
+# has already made once. A missing field would make an entry that
 # matches nothing and reads as STALE, which looks like moved code rather than a typo.
 $problems = @()
 foreach ($duplicate in ($mutations | Group-Object { $_.Name } | Where-Object Count -gt 1)) {
@@ -429,60 +414,11 @@ function Test-NotHere($Entry, $Index, [string] $Root) {
     return $true
 }
 
-# Whether an entry differs from the one under its name in the base. Line endings are taken out, for
-# the reason Test-Mutation gives - a checkout with core.autocrlf hands the same entry over with
-# other newlines, and that is not a change to what it breaks.
-function Test-EntryDiffers($Now, $Then) {
-    foreach ($field in 'File', 'From', 'To', 'Test') {
-        if (([string] $Now[$field]).Replace("`r`n", "`n") -cne ([string] $Then[$field]).Replace("`r`n", "`n")) { return $true }
-    }
-    return $false
-}
-
-# THE ENTRIES A CHANGE REACHES, three ways, and the reason travels with each one:
-#
-#   its file     the change edits the file the entry mutates
-#   its guard    the change edits a file declaring the class of the entry's test
-#   itself       the entry is new, or its file, its two texts or its test differ from the base
-#
-# WHAT NONE OF THE THREE CAN SEE is a change in a THIRD file that stops a guard reaching its code -
-# a helper both share, a base class, a style the test reads. That is what the weekly run of every
-# entry is for, and it is why the pull request run reports rather than gates.
-#
-# The caller decides "everything" before this is asked: a changed runner, a base git cannot find,
-# a base whose list cannot be read. Selecting nothing in those cases would read exactly like a
-# change no guard covers.
-function Select-Reached($Entries, $Previous, [string[]] $ChangedFiles, $Index) {
-    $changedSet = @{}
-    foreach ($one in $ChangedFiles) { if ($one) { $changedSet[($one -replace '/', '\').Trim()] = $true } }
-
-    $before = @{}
-    foreach ($one in $Previous) { $before[$one.Name] = $one }
-
-    foreach ($entry in $Entries) {
-        $why = ''
-
-        if ($changedSet.ContainsKey(($entry.File -replace '/', '\').Trim())) {
-            $why = 'its file'
-        } elseif (@((Find-TestClass $entry.Test $Index).Places | Where-Object { $changedSet.ContainsKey($_.File) }).Count -gt 0) {
-            $why = 'its guard'
-        } elseif (-not $before.ContainsKey($entry.Name)) {
-            $why = 'a new entry'
-        } elseif (Test-EntryDiffers $entry $before[$entry.Name]) {
-            $why = 'a changed entry'
-        }
-
-        if ($why) { [pscustomobject]@{ Entry = $entry; Why = $why } }
-    }
-}
-
-# How many parts: a run of every entry gets the full count, a pull request one part per twenty
-# entries and never more than its ceiling, and never more parts than entries. None for none - an
-# empty matrix is an error on GitHub, so the workflow asks this number before it starts one.
-function Get-PartCount([int] $Count, [bool] $PullRequest) {
+# How many parts: the full count, and never more parts than entries. None for none - an empty matrix
+# is an error on GitHub, so the workflow asks this number before it starts one.
+function Get-PartCount([int] $Count) {
     if ($Count -le 0) { return 0 }
-    $parts = if ($PullRequest) { [Math]::Min($MostPartsOnAPullRequest, [int] [Math]::Ceiling($Count / $EntriesPerPart)) } else { $FullParts }
-    return [Math]::Max(1, [Math]::Min($parts, $Count))
+    return [Math]::Max(1, [Math]::Min($FullParts, $Count))
 }
 
 # The matrix GitHub expands, as JSON. Spelled out for zero because 0..-1 in PowerShell is the two
@@ -590,84 +526,18 @@ if ($Touched) {
 }
 
 # ---------------------------------------------------------------------------------------
-# -Base, -PlanTo, -Shard and -CiScope: how CI cuts the work - 2026-10-16
+# -PlanTo, -Shard and -CiScope: how CI cuts the work - 2026-10-16
 # ---------------------------------------------------------------------------------------
-
-# The files that make every verdict, so a change to any of them selects every entry. The workflow
-# is one of them because it decides how the runner is called - a pull request changing it with no
-# entry selected would never run the thing it changed.
-$runnerFiles = @('tests/mutation/mutate.ps1', 'tests/mutation/report.ps1', '.github/workflows/mutation.yml')
 
 # Always a list from here on, whatever the blocks above did. A bare hashtable - one entry matched
 # without @() around it - answers .Count with the number of its KEYS, five for an entry, not one.
 $selected = @($selected)
 
 $classIndex = $null
-if ($Base.Length -gt 0 -or $CiScope) { $classIndex = Get-ClassIndex $Root }
-
-$selectedWhy = @{}
-
-if ($Base.Length -gt 0) {
-    $everything = ''
-    $previous = @()
-    $changedFiles = @()
-
-    Push-Location $Root
-    try {
-        # Three dots: what the pull request changed against the point it left the base, which is
-        # what a reviewer sees, and not what the base gained since.
-        $changedFiles = @(git diff --name-only "$Base...HEAD" 2>$null)
-        if ($LASTEXITCODE -ne 0) { $everything = "git could not compare with $Base" }
-
-        if (-not $everything -and @($changedFiles | Where-Object { $_ -in $runnerFiles }).Count -gt 0) {
-            $everything = 'the runner, the report or the workflow changed'
-        }
-
-        if (-not $everything) {
-            $baseText = @(git show "${Base}:tests/mutation/entries.ps1" 2>$null)
-            if ($LASTEXITCODE -ne 0) {
-                $everything = 'the base has no tests/mutation/entries.ps1'
-            } else {
-                # The base list is RUN, not parsed - the same way this script reads its own list, so the
-                # two cannot disagree about what an entry is. It comes from a commit of this repository.
-                $baseFile = Join-Path ([IO.Path]::GetTempPath()) ("bws-mutation-base-{0}.ps1" -f $PID)
-                [IO.File]::WriteAllText($baseFile, ($baseText -join "`n") + "`n", (New-Object Text.UTF8Encoding $false))
-                try {
-                    $previous = @(& $baseFile)
-                } catch {
-                    $everything = "the list in the base could not be read: $($_.Exception.Message)"
-                } finally {
-                    [IO.File]::Delete($baseFile)
-                }
-            }
-        }
-    }
-    finally {
-        Pop-Location
-    }
-
-    $before = $selected.Count
-
-    if ($everything) {
-        $selected = @($selected)
-        foreach ($entry in $selected) { $selectedWhy[$entry.Name] = 'everything' }
-        Write-Output ("-Base {0}: every entry, because {1}." -f $Base, $everything)
-    } else {
-        $reached = @(Select-Reached $selected $previous $changedFiles $classIndex)
-        $selected = @($reached | ForEach-Object { $_.Entry })
-        foreach ($one in $reached) { $selectedWhy[$one.Entry.Name] = $one.Why }
-        Write-Output ("-Base {0}: {1} changed file(s), {2} of {3} entries reached." -f $Base, $changedFiles.Count, $selected.Count, $before)
-        foreach ($group in ($reached | Group-Object Why | Sort-Object Name)) {
-            Write-Output ("  {0,5}  through {1}" -f $group.Count, $group.Name)
-        }
-    }
-
-    # Silence is forbidden here too: what was not run is said, not left to subtraction.
-    Write-Output ("{0} entries were NOT selected. The weekly run of every entry is what judges them." -f ($before - $selected.Count))
-}
+if ($CiScope) { $classIndex = Get-ClassIndex $Root }
 
 if ($PlanTo.Length -gt 0) {
-    $parts = Get-PartCount $selected.Count ($Base.Length -gt 0)
+    $parts = Get-PartCount $selected.Count
     $lines = @("entries=$($selected.Count)", "parts=$parts", "shards=$(Get-ShardList $parts)")
 
     # Appended with a bare newline. GitHub reads this file line by line, and Add-Content would
@@ -731,7 +601,7 @@ function Write-PartState {
 }
 
 foreach ($entry in $notHere) {
-    $partState.results.Add([ordered]@{ verdict = 'NOT HERE'; name = $entry.Name; test = $entry.Test; file = $entry.File; why = $selectedWhy[$entry.Name]; seconds = 0 })
+    $partState.results.Add([ordered]@{ verdict = 'NOT HERE'; name = $entry.Name; test = $entry.Test; file = $entry.File; seconds = 0 })
 }
 
 # ---------------------------------------------------------------------------------------
@@ -830,32 +700,11 @@ if ($SelfTest) {
     $long = @(Get-RedOutput ($planted + "`n" + ((1..300 | ForEach-Object { "stack line $_" }) -join "`n")))
     if ($long.Count -ne 121 -or $long[-1] -ne '... and 184 more lines') { $problems += "a long red run kept $($long.Count) lines ending '$($long | Select-Object -Last 1)', expected 121 ending with 184 more" }
 
-    # THE SELECTION A PULL REQUEST GETS, 2026-10-16: one entry per way of being reached, one entry
-    # nothing reaches, and an entry whose only difference from the base is its line endings - which
-    # must NOT count, or every checkout with core.autocrlf would select it. A synthetic index, so
-    # nothing here reads the tree.
+    # A synthetic index, so nothing here reads the tree.
     $index = @{
         'AlphaTests' = @([pscustomobject]@{ File = 'tests\Bws.Core.Tests\AlphaTests.cs'; Project = 'Bws.Core.Tests' })
         'BetaContractTests' = @([pscustomobject]@{ File = 'tests\Bws.Integration.Tests\BetaContractTests.cs'; Project = 'Bws.Integration.Tests' })
     }
-    $now = @(
-        @{ Name = 'reached through its file'; File = 'src\Bws.Core\A.cs'; From = 'a'; To = 'b'; Test = 'AlphaTests.One' }
-        @{ Name = 'reached through its guard'; File = 'src\Bws.Core\B.cs'; From = 'a'; To = 'b'; Test = 'Bws.Integration.Tests.BetaContractTests.Two' }
-        @{ Name = 'new'; File = 'src\Bws.Core\C.cs'; From = 'a'; To = 'b'; Test = 'AlphaTests.Three' }
-        @{ Name = 'changed'; File = 'src\Bws.Core\D.cs'; From = 'a'; To = 'c'; Test = 'AlphaTests.Four' }
-        @{ Name = 'untouched'; File = 'src\Bws.Core\E.cs'; From = "x`r`ny"; To = 'b'; Test = 'AlphaTests.Five' }
-    )
-    $then = @(
-        @{ Name = 'reached through its file'; File = 'src\Bws.Core\A.cs'; From = 'a'; To = 'b'; Test = 'AlphaTests.One' }
-        @{ Name = 'reached through its guard'; File = 'src\Bws.Core\B.cs'; From = 'a'; To = 'b'; Test = 'Bws.Integration.Tests.BetaContractTests.Two' }
-        @{ Name = 'changed'; File = 'src\Bws.Core\D.cs'; From = 'a'; To = 'b'; Test = 'AlphaTests.Four' }
-        @{ Name = 'untouched'; File = 'src\Bws.Core\E.cs'; From = "x`ny"; To = 'b'; Test = 'AlphaTests.Five' }
-    )
-    $reached = @(Select-Reached $now $then @('src/Bws.Core/A.cs', 'tests/Bws.Integration.Tests/BetaContractTests.cs') $index)
-    $said = ($reached | ForEach-Object { "$($_.Entry.Name)=$($_.Why)" }) -join ' / '
-    $expected = 'reached through its file=its file / reached through its guard=its guard / new=a new entry / changed=a changed entry'
-    if ($said -ne $expected) { $problems += "the selection said '$said', expected '$expected'" }
-    if (@(Select-Reached $now $now @() $index).Count -ne 0) { $problems += 'an unchanged list with no changed file selected something' }
 
     # A whole class named, and a namespace in front.
     if ((Find-TestClass 'BetaContractTests' $index).Class -ne 'BetaContractTests') { $problems += 'a test naming a whole class did not find it' }
@@ -874,17 +723,8 @@ if ($SelfTest) {
     $cut = @(0..2 | ForEach-Object { @(Select-Part (1..7) $_ 3) })
     if ((($cut | Sort-Object) -join ',') -ne '1,2,3,4,5,6,7') { $problems += "three parts of seven gave $($cut -join ',')" }
     if (@(Select-Part (1..7) 0 3).Count -ne 3) { $problems += 'part 0 of 3 over seven entries did not hold three' }
-    $counts = @((Get-PartCount 0 $true), (Get-PartCount 1 $true), (Get-PartCount 41 $true), (Get-PartCount 100 $true), (Get-PartCount 400 $true), (Get-PartCount 1228 $true), (Get-PartCount 1228 $false), (Get-PartCount 10 $false)) -join ','
-    if ($counts -ne '0,1,3,5,16,16,16,10') { $problems += "the part counts were $counts, expected 0,1,3,5,16,16,16,10" }
-
-    # The pull request ceiling and the weekly count are both sixteen since 2026-10-16, so a count
-    # that took one for the other passes on the numbers above. Here the weekly count is set apart,
-    # as -FullParts 24 would set it, and the question is asked again.
-    $weekly = $FullParts
-    $FullParts = 24
-    $apart = @((Get-PartCount 1228 $true), (Get-PartCount 1228 $false)) -join ','
-    $FullParts = $weekly
-    if ($apart -ne '16,24') { $problems += "with the weekly count at 24 the parts were $apart, expected 16,24" }
+    $counts = @((Get-PartCount 0), (Get-PartCount 1), (Get-PartCount 10), (Get-PartCount 16), (Get-PartCount 694)) -join ','
+    if ($counts -ne '0,1,10,16,16') { $problems += "the part counts were $counts, expected 0,1,10,16,16" }
     if ((Get-ShardList 0) -ne '[]' -or (Get-ShardList 3) -ne '[0,1,2]') { $problems += 'the matrix for zero or three parts came out wrong' }
 
     if ($problems.Count) {
@@ -893,7 +733,7 @@ if ($SelfTest) {
     }
 
     Write-Output 'self test passed: a planted red test and a red theory come out BASELINE RED, a green one does not'
-    Write-Output 'self test passed: the selection, the trait, the cut into parts and the part counts answer as known in advance'
+    Write-Output 'self test passed: the trait, the cut into parts and the part counts answer as known in advance'
     exit 0
 }
 
@@ -959,7 +799,7 @@ foreach ($mutation in $selected) {
 
     $partState.results.Add([ordered]@{
         verdict = $verdict; name = $mutation.Name; test = $mutation.Test; file = $mutation.File
-        why = $selectedWhy[$mutation.Name]; seconds = [Math]::Round($entryClock.Elapsed.TotalSeconds, 1)
+        seconds = [Math]::Round($entryClock.Elapsed.TotalSeconds, 1)
     })
     Write-PartState
 

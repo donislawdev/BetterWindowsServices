@@ -11,15 +11,14 @@
 #      to have built, and it has to have selected the same entries the plan counted.
 #   3. Which entries were not caught?
 #
-# With -Gate, used weekly and by hand from the Actions tab, any of that is red. Without it, on a
-# pull request, the same findings are warnings and the job is green. Decision of 2026-10-16: a
-# report first, and a gate only once the runner has earned trust on those machines.
+# Any of that is red. The run stands on its own, once a week and by hand, so there is nothing it
+# could hold up by saying so.
 #
-#     pwsh -File tests/mutation/report.ps1 -Folder results -Entries 1228 -Parts 16 -Gate
+#     pwsh -File tests/mutation/report.ps1 -Folder results -Entries 692 -Parts 16
 #     pwsh -File tests/mutation/report.ps1 -SelfTest
 #
 # A FILE OF THE WRONG SHAPE IS A PART THAT CANNOT BE READ, NEVER A CRASH. A crash ends with code 1,
-# which under -Gate reads exactly like "found something" - so every part is read inside its own
+# which reads exactly like "found something" - so every part is read inside its own
 # try, and what went wrong is said as a problem with that part. The self test plants such a file.
 
 [CmdletBinding()]
@@ -27,7 +26,6 @@ param(
     [string] $Folder = 'results',
     [int] $Entries = 0,
     [int] $Parts = 0,
-    [switch] $Gate,
     [switch] $SelfTest
 )
 
@@ -131,22 +129,21 @@ if ($SelfTest) {
         $state = [ordered]@{
             shard = $Shard; parts = 2; selected = $Selected; entries = $Verdicts.Count; started = '2026-10-16T00:00:00Z'
             seconds = 60; canary = 'BROKEN'; built = $true; baselineRed = @(); finished = $true
-            results = @($Verdicts | ForEach-Object -Begin { $n = 0 } -Process { $n++; [ordered]@{ verdict = $_; name = "entry $Shard-$n"; test = 'SomeTests.Some_test'; file = 'src\Bws.Core\A.cs'; why = 'its file'; seconds = 10 } })
+            results = @($Verdicts | ForEach-Object -Begin { $n = 0 } -Process { $n++; [ordered]@{ verdict = $_; name = "entry $Shard-$n"; test = 'SomeTests.Some_test'; file = 'src\Bws.Core\A.cs'; seconds = 10 } })
         }
         if ($Change) { foreach ($key in $Change.Keys) { $state[$key] = $Change[$key] } }
         [IO.File]::WriteAllText((Join-Path $Folder "result-$Shard.json"), ($state | ConvertTo-Json -Depth 5), (New-Object Text.UTF8Encoding $false))
     }
 
     $cases = @(
-        @{ Name = 'every entry caught'; Gate = $true; Expect = 0; Build = { param($f) New-Part $f 0 4 @('caught', 'caught') $null; New-Part $f 1 4 @('caught', 'caught') $null } }
-        @{ Name = 'a MISSED entry under the gate'; Gate = $true; Expect = 1; Build = { param($f) New-Part $f 0 4 @('caught', 'MISSED') $null; New-Part $f 1 4 @('caught', 'caught') $null } }
-        @{ Name = 'a MISSED entry as a report'; Gate = $false; Expect = 0; Said = 'MISSED'; Build = { param($f) New-Part $f 0 4 @('caught', 'MISSED') $null; New-Part $f 1 4 @('caught', 'caught') $null } }
-        @{ Name = 'a part that did not report'; Gate = $true; Expect = 1; Said = 'did not report'; Build = { param($f) New-Part $f 0 4 @('caught', 'caught') $null } }
-        @{ Name = 'a part stopped half way'; Gate = $true; Expect = 1; Said = 'stopped after'; Build = { param($f) New-Part $f 0 4 @('caught', 'caught') $null; New-Part $f 1 4 @('caught') @{ finished = $false; entries = 2 } } }
-        @{ Name = 'a canary that came back caught'; Gate = $true; Expect = 1; Said = 'canary'; Build = { param($f) New-Part $f 0 4 @('caught', 'caught') $null; New-Part $f 1 4 @('caught', 'caught') @{ canary = 'caught' } } }
-        @{ Name = 'NOT HERE is not a failure'; Gate = $true; Expect = 0; Build = { param($f) New-Part $f 0 4 @('caught', 'NOT HERE') $null; New-Part $f 1 4 @('caught', 'caught') $null } }
-        @{ Name = 'a part that selected other entries'; Gate = $true; Expect = 1; Said = 'did not agree'; Build = { param($f) New-Part $f 0 4 @('caught', 'caught') $null; New-Part $f 1 5 @('caught', 'caught') $null } }
-        @{ Name = 'a file of the wrong shape'; Gate = $true; Expect = 1; Said = 'does not have the shape'; Build = { param($f) New-Part $f 0 4 @('caught', 'caught') $null; [IO.File]::WriteAllText((Join-Path $f 'result-1.json'), '{"results": "not a list", "entries": 2}') } }
+        @{ Name = 'every entry caught'; Expect = 0; Build = { param($f) New-Part $f 0 4 @('caught', 'caught') $null; New-Part $f 1 4 @('caught', 'caught') $null } }
+        @{ Name = 'a MISSED entry'; Expect = 1; Said = 'MISSED'; Build = { param($f) New-Part $f 0 4 @('caught', 'MISSED') $null; New-Part $f 1 4 @('caught', 'caught') $null } }
+        @{ Name = 'a part that did not report'; Expect = 1; Said = 'did not report'; Build = { param($f) New-Part $f 0 4 @('caught', 'caught') $null } }
+        @{ Name = 'a part stopped half way'; Expect = 1; Said = 'stopped after'; Build = { param($f) New-Part $f 0 4 @('caught', 'caught') $null; New-Part $f 1 4 @('caught') @{ finished = $false; entries = 2 } } }
+        @{ Name = 'a canary that came back caught'; Expect = 1; Said = 'canary'; Build = { param($f) New-Part $f 0 4 @('caught', 'caught') $null; New-Part $f 1 4 @('caught', 'caught') @{ canary = 'caught' } } }
+        @{ Name = 'NOT HERE is not a failure'; Expect = 0; Build = { param($f) New-Part $f 0 4 @('caught', 'NOT HERE') $null; New-Part $f 1 4 @('caught', 'caught') $null } }
+        @{ Name = 'a part that selected other entries'; Expect = 1; Said = 'did not agree'; Build = { param($f) New-Part $f 0 4 @('caught', 'caught') $null; New-Part $f 1 5 @('caught', 'caught') $null } }
+        @{ Name = 'a file of the wrong shape'; Expect = 1; Said = 'does not have the shape'; Build = { param($f) New-Part $f 0 4 @('caught', 'caught') $null; [IO.File]::WriteAllText((Join-Path $f 'result-1.json'), '{"results": "not a list", "entries": 2}') } }
     )
 
     $failed = @()
@@ -156,7 +153,6 @@ if ($SelfTest) {
         & $case.Build $caseFolder
 
         $arguments = @('-NoProfile', '-File', $PSCommandPath, '-Folder', $caseFolder, '-Entries', '4', '-Parts', '2')
-        if ($case.Gate) { $arguments += '-Gate' }
         $said = (& pwsh @arguments) -join "`n"
         $code = $LASTEXITCODE
 
@@ -183,7 +179,6 @@ if ($Parts -le 0) {
 }
 
 $run = Read-Run $Folder $Entries $Parts
-$level = if ($Gate) { 'error' } else { 'warning' }
 
 $tally = [ordered]@{}
 foreach ($group in ($run.Results | Group-Object { $_.verdict } | Sort-Object Name)) { $tally[$group.Name] = $group.Count }
@@ -194,9 +189,8 @@ $caught = @($run.Results | Where-Object { $_.verdict -eq 'caught' }).Count
 $entrySeconds = [double[]] @($run.Results | Where-Object { $_.verdict -ne 'NOT HERE' } | ForEach-Object { [double] $_.seconds })
 $slowest = $run.Results | Sort-Object { [double] $_.seconds } -Descending | Select-Object -First 1
 
-$mode = if ($Gate) { 'gate' } else { 'report - never red on a pull request' }
 $lines = [Collections.Generic.List[string]]::new()
-$lines.Add("## Mutation run ($mode)")
+$lines.Add('## Mutation run')
 $lines.Add('')
 $lines.Add(("{0} entries planned in {1} part(s). {2} caught, {3} not caught, {4} NOT HERE." -f $Entries, $Parts, $caught, $notCaught.Count, $notHere.Count))
 $lines.Add('')
@@ -245,8 +239,8 @@ if ($env:GITHUB_STEP_SUMMARY) {
     [IO.File]::AppendAllText($env:GITHUB_STEP_SUMMARY, (($lines -join "`n") + "`n"), (New-Object Text.UTF8Encoding $false))
 }
 
-foreach ($problem in $run.Problems) { Write-Output (Format-Annotation $level $problem) }
-foreach ($one in $notCaught) { Write-Output (Format-Annotation $level ("{0}: {1} -> {2}" -f $one.verdict, $one.name, $one.test)) }
+foreach ($problem in $run.Problems) { Write-Output (Format-Annotation 'error' $problem) }
+foreach ($one in $notCaught) { Write-Output (Format-Annotation 'error' ("{0}: {1} -> {2}" -f $one.verdict, $one.name, $one.test)) }
 
-if ($Gate -and ($run.Problems.Count -gt 0 -or $notCaught.Count -gt 0)) { exit 1 }
+if ($run.Problems.Count -gt 0 -or $notCaught.Count -gt 0) { exit 1 }
 exit 0
