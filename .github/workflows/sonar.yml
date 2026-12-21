@@ -1,0 +1,86 @@
+# SonarQube Cloud, run from here so that it reads the C#.
+#
+# WHY NOT ITS AUTOMATIC ANALYSIS, which needs no file at all. It never opened a .cs file of this
+# repository: read on 2026-12-21 from the scanner context of each analysis it had made, it had put
+# **/*.cs among its own exclusions, and the quality gate was green all the same. The .NET scanner
+# below reads what the compiler reads.
+#
+# THE TWO EXCLUDE EACH OTHER. While Automatic Analysis is on in the project's Administration >
+# Analysis Method, the last step here fails and says so.
+#
+# NO KEY IS STORED. The job proves to SonarQube Cloud which repository it runs in, and gets a token
+# for this one project that is dead after 30 minutes. "Enable secretless analysis for GitHub
+# Actions" in the organisation's settings is what allows it.
+name: Sonar
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sonar-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  scan:
+    name: Sonar scan
+    # A pull request from a fork cannot sign in, by the design of the sign-in, and a job that can
+    # only fail there would say nothing about the change. CodeQL and Semgrep read those.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    permissions:
+      contents: read
+      # Asks GitHub for the statement of which repository this is. It writes to nothing here.
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The whole history: which lines are new is read from it.
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+
+      # The version stands in .config/dotnet-tools.json, where Dependabot can read it.
+      - name: Install the scanner
+        run: dotnet tool restore
+
+      - name: Restore
+        run: dotnet restore BetterWindowsServices.slnx
+
+      - name: Sign in
+        uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2.0
+
+      # COVERAGE IS LEFT OUT, not forgotten: build.yml holds it to a floor of its own, and a scan
+      # that is told nothing about coverage reports every new line as untested.
+      #
+      # S6640 IS OFF IN THE ENGINE. It reports every unsafe block, and the engine calls Windows
+      # through pointers because that is what these functions take. What stands in those blocks is
+      # still read by every other rule.
+      - name: Begin
+        run: >
+          dotnet sonarscanner begin
+          "/k:donislawdev_BetterWindowsServices"
+          "/o:donislawdev"
+          "/d:sonar.coverage.exclusions=**/*"
+          "/d:sonar.issue.ignore.multicriteria=interop"
+          "/d:sonar.issue.ignore.multicriteria.interop.ruleKey=csharpsquid:S6640"
+          "/d:sonar.issue.ignore.multicriteria.interop.resourceKey=src/Bws.Core/**/*"
+
+      # The scanner turns warnings back into warnings for this one build, so what its rules find is
+      # reported rather than fatal. build.yml is where a warning stops a change.
+      - name: Build
+        run: dotnet build BetterWindowsServices.slnx -c Release --no-restore
+
+      - name: Send what was found
+        run: dotnet sonarscanner end
