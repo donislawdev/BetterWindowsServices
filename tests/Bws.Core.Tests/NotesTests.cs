@@ -217,7 +217,7 @@ public sealed class NotesTests : IDisposable
     }
 
     [Fact]
-    public async Task A_change_waits_for_a_reader_holding_the_file_and_lands_once_it_lets_go()
+    public void A_change_waits_for_a_reader_holding_the_file_and_lands_once_it_lets_go()
     {
         var home = Path.Combine(_parent, "BetterWindowsServices");
 
@@ -232,21 +232,24 @@ public sealed class NotesTests : IDisposable
         // A reader opens the file the way NotesFile.Read does, and Windows refuses a move over a file held
         // that way - measured 2026-12-09 (tools/vm-service/notes-race-probe.ps1), where it turned one of two
         // bws tag started together into "nothing was changed" in 3 rounds of 20.
-        Task<NotesWriting> change;
-        var heldUp = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var heldUp = false;
 
-        using (new FileStream(NotesFile.PathIn(home), FileMode.Open, FileAccess.Read, FileShare.Read))
+        using (var reader = new FileStream(NotesFile.PathIn(home), FileMode.Open, FileAccess.Read, FileShare.Read))
         {
-            change = Task.Run(() => NotesFile.Change(home, "Spooler", notes => notes.WithNote("after 22:00"), NotesFile.Patience, heldUp.SetResult));
+            // The reader lets go from inside the wait, on the thread of the change itself. Told through a task
+            // instead, this test would hear of the wait only when the thread pool has a thread free, and on a
+            // busy runner that comes after the whole patience is spent.
+            var change = NotesFile.Change(home, "Spooler", notes => notes.WithNote("after 22:00"), NotesFile.Patience, () =>
+            {
+                heldUp = true;
+                reader.Dispose();
+            });
 
-            // Canary: the reader lets go only once the change has met it. A change that did not wait would end
-            // first, refused - and a change that merely started late, after a time picked here, could not tell
-            // the two apart.
-            Assert.Same(heldUp.Task, await Task.WhenAny(heldUp.Task, change));
-            Assert.False(change.IsCompleted);
+            // Canary: the change met the reader. One that did not wait would end refused, and never say so.
+            Assert.True(heldUp);
+            Assert.Null(change.Fault);
         }
 
-        Assert.Null((await change).Fault);
         Assert.Equal("after 22:00", NotesFile.Read(home).Book!.For("Spooler").Note);
         Assert.Equal(["prod"], NotesFile.Read(home).Book!.For("Spooler").Tags);
     }
@@ -310,7 +313,12 @@ public sealed class NotesTests : IDisposable
 
         using (new FileStream(NotesFile.PathIn(home), FileMode.Open, FileAccess.Read, FileShare.Read))
         {
-            var change = Task.Run(() => NotesFile.Change(home, "Spooler", notes => notes.WithNote("after 22:00"), TimeSpan.FromMilliseconds(300)));
+            // On a thread of its own, so the ten seconds below are not spent waiting for the pool to have one free.
+            var change = Task.Factory.StartNew(
+                () => NotesFile.Change(home, "Spooler", notes => notes.WithNote("after 22:00"), TimeSpan.FromMilliseconds(300)),
+                TestContext.Current.CancellationToken,
+                TaskCreationOptions.LongRunning,
+                TaskScheduler.Default);
 
             // The wait has an end: a change that waited for this reader for ever would hang the run rather than
             // fail it, so it is given far more than its 300 ms and has to be done by then.
