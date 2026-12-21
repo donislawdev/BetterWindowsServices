@@ -51,8 +51,10 @@ internal static class ReleaseArchive
         File.WriteAllBytes(path, bytes);
     }
 
-    // Stored, not compressed: the .NET reader returns every byte of a stored entry whatever its header
-    // declares, which is what the lying archives of FeedGuards rely on.
+    // Stored, not compressed, so the compressed size Declare leaves alone is the whole program and the
+    // lie is as plain as it gets: the header declares fewer bytes than the archive stores. What the .NET
+    // reader then hands back changes with the runtime (tools/feeds/zip-bound-probe.ps1), which is why
+    // build-feeds.ps1 asks the header before it reads.
     private static void Pack(ZipArchive archive, string name, string? source)
     {
         if (source is not null)
