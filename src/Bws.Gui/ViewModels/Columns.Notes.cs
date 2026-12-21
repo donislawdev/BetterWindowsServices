@@ -73,7 +73,7 @@ internal static partial class Columns
                 text.Split(LineEnds, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
 
     /// <summary>What a text block breaks a line at: line feed, carriage return, and the line and paragraph separators.</summary>
-    private static readonly SearchValues<char> LineBreaks = SearchValues.Create(['\n', '\r', (char)0x2028, (char)0x2029]);
+    private static readonly SearchValues<char> LineBreaks = SearchValues.Create('\n', '\r', (char)0x2028, (char)0x2029);
 
     /// <summary>The same as split points, the pair first so a Windows line end is one break and not two.</summary>
     private static readonly string[] LineEnds = ["\r\n", "\n", "\r", ((char)0x2028).ToString(), ((char)0x2029).ToString()];

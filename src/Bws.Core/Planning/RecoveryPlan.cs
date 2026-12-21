@@ -151,7 +151,7 @@ internal static class RecoveryPlan
             warnings.Add(new PlanWarning(
                 PlanWarningKind.ProgramRunsAs,
                 target.ServiceName,
-                target.Account.IsPresent && !string.IsNullOrEmpty(target.Account.Value) ? [target.Account.Value!] : []));
+                target.Account.IsPresent && !string.IsNullOrEmpty(target.Account.Value) ? [target.Account.Value] : []));
         }
     }
 

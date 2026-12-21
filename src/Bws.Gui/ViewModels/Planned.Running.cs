@@ -62,7 +62,7 @@ public sealed partial class Planned
     /// <see cref="Clock"/> is set by an initialiser that runs after any field initialiser would. The
     /// clock is handed over as a question rather than a value for the same reason.
     /// </summary>
-    public Underway Underway => _underway ??= new Underway(() => _clock, () => Raise(nameof(Notice)));
+    public Underway Underway => _underway ??= new Underway(() => Clock, () => Raise(nameof(Notice)));
 
     /// <summary>
     /// A run has begun.

@@ -455,13 +455,13 @@ public sealed partial class Planned : Checked
         Showing = true;
 
         // The plan catches up with the form that asked for it, and any other plan takes the form away.
-        if (plan.Action.Kind != _question?.Asking.Kind)
-        {
-            _question = null;
-        }
-        else if (_question is not null)
+        if (_question?.Asking.Kind == plan.Action.Kind)
         {
             _question.Outdated = false;
+        }
+        else
+        {
+            _question = null;
         }
 
         RaiseTheSheet();

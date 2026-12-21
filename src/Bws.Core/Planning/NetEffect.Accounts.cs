@@ -55,7 +55,7 @@ public static partial class NetEffect
 
             lines.Add((
                 entry.Key,
-                new AccountChange(from, RemoveLogonRightFrom: granted ? grant.result!.Step.Account!.Account.Name : null),
+                new AccountChange(from, RemoveLogonRightFrom: granted ? grant.result!.Step.Account.Account.Name : null),
                 landed ? write.at : grant.at));
         }
 

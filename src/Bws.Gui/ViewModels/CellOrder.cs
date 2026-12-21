@@ -33,9 +33,9 @@ internal sealed class CellOrder(Column column, bool ascending) : System.Collecti
     /// </summary>
     private readonly Dictionary<EntryRow, (int Version, IComparable? Key)> _keys = [];
 
-    public int Compare(object? left, object? right)
+    public int Compare(object? x, object? y)
     {
-        var order = Order(Key(left), Key(right));
+        var order = Order(Key(x), Key(y));
 
         return ascending ? order : -order;
     }
