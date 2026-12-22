@@ -9,8 +9,8 @@ namespace Bws.Cli;
 /// section is a frozen contract: people put these lines in runbooks, so inventing a
 /// shorter spelling later costs somebody a broken document.
 ///
-/// Still hand rolled rather than done with a framework. The OptionSurface.Surface is four verbs, and
-/// it stays in this one place so that swapping it later is mechanical.
+/// Still hand rolled rather than done with a framework: the commands are one table (<see cref="Verbs"/>), the
+/// switches are another (<see cref="OptionSurface"/>), and reading a line is two small classes over the two.
 /// </summary>
 internal sealed partial record CommandLine
 {
@@ -175,8 +175,8 @@ internal sealed partial record CommandLine
     internal bool Live { get; private init; }
 
     /// <summary>
-    /// The free text the line carried, one property for both switches that take some - this record stands at
-    /// the ceiling for state, the reason <see cref="Values"/> gives (see <see cref="TextSwitches"/>).
+    /// The free text the line carried, one property for the switches that take some - this record stands at
+    /// the ceiling for state, the reason <see cref="Values"/> gives.
     /// </summary>
     internal TextValues Text { get; private init; } = TextValues.None;
 
@@ -245,7 +245,7 @@ internal sealed partial record CommandLine
     /// <see cref="Incomplete"/> already have theirs: the honest sentence differs.</b> An option
     /// nobody knows is a spelling to check. This is a word spelled perfectly that the verb has no
     /// room for, and the useful answer is how many names the verb takes - which is what
-    /// <c>OptionSurface.TakesWhat</c> exists to say.
+    /// <c>Verbs.TakesWhat</c> exists to say.
     ///
     /// <b>The fault is OLDER than the verb that made it easy to meet.</b> <c>bws stop A B</c> has
     /// answered "unknown option" since the day stop was built. <c>start-type</c> only raised how
@@ -317,7 +317,7 @@ internal sealed partial record CommandLine
     /// tool where a wrapper script sets a default somebody overrides. This one has no wrappers
     /// and a rule against silent acceptance, so it says so instead. Owner's decision, 2026-08-03.
     ///
-    /// Only the three that carry a value. A flag given twice means exactly what it meant once.
+    /// Only the ones that carry a value. A flag given twice means exactly what it meant once.
     /// </summary>
     internal IReadOnlyList<string> Repeated { get; private init; } = [];
 

@@ -7,8 +7,8 @@ namespace Bws.Site.Tests;
 ///
 /// <b>Written on 2026-11-25, when the page was found printing "setrecovery"</b> - a word nobody can type -
 /// on all 22 languages for a day: the recovery verb arrived and the page's own spelling table did not
-/// learn it. The page reads the switch table out of OptionSurface.cs as text, so this reads the verb list
-/// out of the same file the same way, and the two cannot be checked by a compiler.
+/// learn it. The page reads the switch table out of OptionSurface.cs as text, so this reads the table of verbs
+/// out of Verbs.cs the same way, and the two cannot be checked by a compiler.
 /// </summary>
 public sealed class VerbSpellingGuards
 {
@@ -33,12 +33,12 @@ public sealed class VerbSpellingGuards
 
     private static HashSet<string> Verbs()
     {
-        var text = File.ReadAllText(Path.Combine(Repository.Root(), "src", "Bws.Cli", "OptionSurface.cs"));
-        var list = Regex.Match(text, @"IReadOnlyList<string> Verbs =>\s*\[(?<words>[^\]]*)\]", RegexOptions.None, TimeSpan.FromSeconds(1));
+        var text = File.ReadAllText(Path.Combine(Repository.Root(), "src", "Bws.Cli", "Verbs.cs"));
+        var rows = Regex.Matches(text, @"new\(CommandKind\.\w+, ""(?<word>[a-z-]+)", RegexOptions.None, TimeSpan.FromSeconds(1));
 
-        Assert.True(list.Success, "The verb list was not found in OptionSurface.cs - its declaration changed shape.");
+        Assert.True(rows.Count > 0, "No row of the table of verbs was found in Verbs.cs - its shape changed.");
 
-        var words = Regex.Matches(list.Groups["words"].Value, "\"(?<word>[a-z-]+)\"", RegexOptions.None, TimeSpan.FromSeconds(1))
+        var words = rows
             .Select(match => match.Groups["word"].Value)
             .ToHashSet(StringComparer.Ordinal);
 

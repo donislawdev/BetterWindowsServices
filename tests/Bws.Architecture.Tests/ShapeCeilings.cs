@@ -59,7 +59,8 @@ internal static class ShapeCeilings
     /// <summary>
     /// 23 forks, EntryDocument.From. Catalogue.Make is next at 22 - measured 2026-10-05, when this
     /// sentence still named PlanBuilder.AddWarnings at 23 and Execution.Report at 21, and the guard's
-    /// own list said 20 and nothing. CommandLine.Read stands far above and is a named exemption.
+    /// own list said 20 and nothing. No method is exempt on this axis since 2026-12-22, when CommandLine.Read
+    /// (50 forks) became two small readers over two tables (backlog 24).
     /// </summary>
     internal const int MostComplexMethod = 23;
 
@@ -189,26 +190,9 @@ internal static class ShapeCeilings
     /// so far above everything else on an axis that setting the ceiling on it would hold nothing
     /// for the other thousand units. It is taken out by name, with its reason, and the guard refuses
     /// the entry the day it stops being needed.
-    ///
-    /// <b>ONE ENTRY DOES NOT MEET THAT RULE ON ITS OWN, AND IT IS SAID RATHER THAN HIDDEN</b> - found by
-    /// review on 2026-09-23, after the reason written here claimed "three times the next method on
-    /// every axis", which was true of length only. CommandLine.Read is one level over the depth
-    /// ceiling, not far over it. It is exempt on depth because it is ALREADY exempt on length and
-    /// branching and backlog 24 will split it as a whole: without the entry the depth ceiling would
-    /// be 5 for everybody, handing a level to the other thousand units to spare one method a
-    /// sentence it is already under.
     /// </summary>
     internal static readonly ShapeExemption[] Exemptions =
     [
-        new("Bws.Cli.CommandLine.Read", ShippedLength,
-            "221 lines of code when this entry was written and a few more since 2026-10-05 (`--` and the verb after " +
-            "snapshot, stability report C-4), over three times the length ceiling of 68. Backlog 24 has asked for it to be split since " +
-            "2026-08-02, and the analyser before this said so too. Split, not exempted for ever."),
-        new("Bws.Cli.CommandLine.Read", ShippedBranching,
-            "50 forks, over twice the branching ceiling of 23. The same method, the same backlog row."),
-        new("Bws.Cli.CommandLine.Read", ShippedDepth,
-            "5 levels, ONE over the depth ceiling of 4 - exempt because it is exempt on the two axes above and will be " +
-            "split as a whole, not because it is far over this one. See the summary of this list."),
         new("Bws.Core.Querying.QueryFields.BuildAll", ShippedLength,
             "166 lines of code and no branching: a table, one declaration per field of the query language. Splitting " +
             "it would put the list of fields in several places, which is the drift QueryFields.cs exists to prevent."),

@@ -39,7 +39,7 @@ public sealed class ToolCommandTests
     {
         foreach (var tool in ToolCatalog.All)
         {
-            Assert.True(Arguments.TryTool(tool.Name, out _), $"bws tool {tool.Name} is not a command.");
+            Assert.True(Verbs.AfterTool(tool.Name) != CommandKind.None, $"bws tool {tool.Name} is not a command.");
         }
 
         var (code, output) = Answered(["tool"]);

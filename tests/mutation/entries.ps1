@@ -2534,9 +2534,9 @@ $mutations = @(
         # Lets an empty value through as a value, which is the fourth spelling of "a script with a
         # typo gets the whole machine and a green light".
         Name = 'command line: an option given nothing is incomplete rather than empty'
-        File = 'src\Bws.Cli\CommandLine.Reading.cs'
-        From = 'if (!string.IsNullOrWhiteSpace(value))'
-        To = 'if (value is not null)'
+        File = 'src\Bws.Cli\TypedSwitches.cs'
+        From = 'if (value is null || (!mayBeEmpty && string.IsNullOrWhiteSpace(value)))'
+        To = 'if (value is null)'
         Test = 'ArgumentRefusalTests.An_empty_query_written_as_a_separate_word_is_incomplete'
     },
     @{
@@ -6017,9 +6017,9 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     @{
         # The reader turns a fix into restart --dependents at once, so the rest of the run cannot differ.
         Name = 'tools cli: a fix is read with its dependants'
-        File = 'src\Bws.Cli\CommandLine.Reading.cs'
-        From = '                    dependents = true;'
-        To = '                    dependents = false;'
+        File = 'src\Bws.Cli\TypedWords.cs'
+        From = '        WithDependents = true;'
+        To = '        WithDependents = false;'
         Test = 'ToolCommandTests.Every_fix_reads_as_a_restart_of_its_service_with_its_dependants'
     },
     @{
