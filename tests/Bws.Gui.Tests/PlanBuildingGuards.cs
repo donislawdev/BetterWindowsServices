@@ -40,7 +40,7 @@ public sealed class PlanBuildingGuards
 
         var theWindowThread = WpfHost.On(() => Environment.CurrentManagedThreadId);
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
 
         Assert.NotEmpty(machine.CascadeAskedOn);
         Assert.DoesNotContain(theWindowThread, machine.CascadeAskedOn);
@@ -70,8 +70,8 @@ public sealed class PlanBuildingGuards
 
         machine.HoldCascade();
 
-        var first = WpfHost.On(() => window.Preview(ActionKind.Stop));
-        var second = WpfHost.On(() => window.Preview(ActionKind.Stop));
+        var first = WpfHost.On(() => window.Plans.Preview(ActionKind.Stop));
+        var second = WpfHost.On(() => window.Plans.Preview(ActionKind.Stop));
 
         machine.ReleaseCascade();
 

@@ -21,10 +21,10 @@ public sealed class InTheWayGuards
     {
         var (window, panel) = await Picked("Spooler");
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
         Assert.Equal([Texts.Of("gui.plan.offer.inTheWay.many", 2)], WpfHost.On(() => window.PlanPanel.SentenceOffers.ToList()));
 
-        Assert.True(await WpfHost.On(() => window.TakeTheOffer(PlanOffer.InTheWay)));
+        Assert.True(await WpfHost.On(() => window.Plans.TakeTheOffer(PlanOffer.InTheWay)));
         WpfHost.Settled();
 
         var names = panel.Plan!.Steps.Select(step => step.ServiceName).ToList();
@@ -39,7 +39,7 @@ public sealed class InTheWayGuards
         Assert.True(WpfHost.On(() => window.HandOverNow().Dependents));
 
         // Asked for once, so offered no more.
-        Assert.False(await WpfHost.On(() => window.TakeTheOffer(PlanOffer.InTheWay)));
+        Assert.False(await WpfHost.On(() => window.Plans.TakeTheOffer(PlanOffer.InTheWay)));
 
         WpfHost.On(window.Close);
     }
@@ -53,12 +53,12 @@ public sealed class InTheWayGuards
     {
         var (window, panel) = await Picked("Spooler");
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.ForceStop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.ForceStop)));
         Assert.True(WpfHost.On(() => window.PlanPanel.ProblemsShown));
         Assert.False(panel.Plan!.IsRunnable);
         Assert.Equal([Texts.Of("gui.plan.offer.inTheWay.many", 2)], WpfHost.On(() => window.PlanPanel.SentenceOffers.ToList()));
 
-        Assert.True(await WpfHost.On(() => window.TakeTheOffer(PlanOffer.InTheWay)));
+        Assert.True(await WpfHost.On(() => window.Plans.TakeTheOffer(PlanOffer.InTheWay)));
         WpfHost.Settled();
 
         Assert.True(panel.Plan!.IsRunnable);
@@ -78,12 +78,12 @@ public sealed class InTheWayGuards
     {
         var (window, _) = await Picked("Spooler");
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.SetStartType, StartSetting.Disabled, alsoStop: true)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.SetStartType, StartSetting.Disabled, alsoStop: true)));
         Assert.Contains(
             WpfHost.On(() => window.PlanPanel.WarningLines.ToList()),
             line => line.Contains("W32Time", StringComparison.Ordinal));
         Assert.Empty(WpfHost.On(() => window.PlanPanel.SentenceOffers.ToList()));
-        Assert.False(await WpfHost.On(() => window.TakeTheOffer(PlanOffer.InTheWay)));
+        Assert.False(await WpfHost.On(() => window.Plans.TakeTheOffer(PlanOffer.InTheWay)));
 
         WpfHost.On(window.Close);
     }
@@ -99,7 +99,7 @@ public sealed class InTheWayGuards
     {
         var (window, panel) = await Picked("Spooler");
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
 
         WpfHost.On(() =>
         {
@@ -109,7 +109,7 @@ public sealed class InTheWayGuards
             window.Entries.SelectedItem = model.Rows.First(row => row.ServiceName == "Dnscache");
         });
 
-        Assert.True(await WpfHost.On(() => window.TakeTheOffer(PlanOffer.InTheWay)));
+        Assert.True(await WpfHost.On(() => window.Plans.TakeTheOffer(PlanOffer.InTheWay)));
 
         Assert.Equal(["Spooler"], panel.Plan!.Action.ServiceNames);
 

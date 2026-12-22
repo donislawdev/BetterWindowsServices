@@ -290,7 +290,7 @@ public sealed class WaitingGuards
 
         var panel = WpfHost.On(() => (Planned)window.PlanPanel.DataContext);
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
 
         WpfHost.On(() => panel.WaitingText = "90");
 
@@ -316,7 +316,7 @@ public sealed class WaitingGuards
 
         var panel = WpfHost.On(() => (Planned)window.PlanPanel.DataContext);
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
 
         WpfHost.On(() => panel.WaitingText = "abc");
 

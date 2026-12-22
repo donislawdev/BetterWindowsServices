@@ -27,7 +27,7 @@ public sealed class AccountWindowGuards
         Assert.False(WpfHost.On(() => window.Actions.Account.IsEnabled));
         Assert.Equal(Texts.Of("gui.action.account.onlyOne"), WpfHost.On(() => window.Actions.Account.ToolTip as string));
 
-        Assert.False(WpfHost.On(() => window.AskForm(ActionKind.SetAccount)));
+        Assert.False(WpfHost.On(() => window.Plans.AskForm(ActionKind.SetAccount)));
         Assert.Null(WpfHost.On(() => model.Planned.Question));
         Assert.Contains(Texts.Of("gui.action.account.onlyOne"), WpfHost.On(() => model.Says.Problem), StringComparison.Ordinal);
 

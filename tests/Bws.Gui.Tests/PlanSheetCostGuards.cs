@@ -31,7 +31,7 @@ public sealed class PlanSheetCostGuards
     {
         var window = await Ready();
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
         WpfHost.Settled();
 
         var (effect, shadowed, hit, under, same) = WpfHost.On(() =>

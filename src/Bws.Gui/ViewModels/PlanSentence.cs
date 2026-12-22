@@ -128,7 +128,7 @@ public sealed class PlanSentence
         ArgumentNullException.ThrowIfNull(problems);
 
         // ONE SUCH REFUSAL AT MOST - the window refuses to force more than one entry at a time
-        // (MainWindow.Preview), and only a forcing plan refuses for this. Gathering leaves it as its
+        // (PlanDoors.Preview), and only a forcing plan refuses for this. Gathering leaves it as its
         // own sentence, because it names the dependants, so its words are found in the gathered list.
         var inTheWay = offering
             ? problems.FirstOrDefault(problem => problem.Kind == PlanProblemKind.DependentsInTheWay)

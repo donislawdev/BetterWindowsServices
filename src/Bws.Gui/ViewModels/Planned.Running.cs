@@ -96,7 +96,7 @@ public sealed partial class Planned
         // AND THE OFFERS UNDER A SENTENCE, THE SAME FAULT A THIRD TIME, found by review of PR #17.
         // Both lists offer only while nothing runs, but they were told to look again only when the
         // run ended - so "Also stop it" stayed live for the whole run, and pressing it rebuilt the
-        // plan under a run still going. MainWindow.TakeTheOffer refuses on the same answer.
+        // plan under a run still going. PlanDoors.TakeTheOffer refuses on the same answer.
         Raise(nameof(Warnings));
         Raise(nameof(Problems));
     }

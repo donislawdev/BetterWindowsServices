@@ -104,18 +104,19 @@ internal static class ShapeCeilings
     internal const int SignaturesNearWidest = 3;
 
     /// <summary>
-    /// 77 members with code in them, MainWindow across fourteen partial files. Lowered from 79 on
-    /// 2026-09-28, when the plan's view model Planned - the largest until then - lost one (its
-    /// commands became a value set once per plan, G-7 of the external performance report) and the
-    /// window's own count stood at 78. Lowered to 77 on 2026-10-14, when the Donate button's own
-    /// method went and its press joined the OpenPage the other two pages take (backlog 568).
-    /// Neither was ever near a file ceiling, which is the point of measuring the type rather than
-    /// the file.
+    /// 73 members with code in them, the plan sheet's view model Planned across eight partial files. The window
+    /// itself was the largest until 2026-12-22, when the preview of a plan and the middle of the window became
+    /// classes of their own (PlanDoors, Middle). Neither type was ever near a file ceiling, which is the point of
+    /// measuring the type rather than the file.
     /// </summary>
-    internal const int MostMethodsInType = 77;
+    internal const int MostMethodsInType = 73;
 
-    /// <summary>Two at 56 or more: Planned and MainWindow.</summary>
-    internal const int TypesNearMostMethods = 2;
+    /// <summary>
+    /// Three: Planned (73), MainWindow (72) and the component catalogue (53). The catalogue grew by nothing - it
+    /// came into the band on 2026-12-22, when the ceiling above came down from 77 and the band followed it. The
+    /// same case as the file length band in SizeCeilings, counted the same way.
+    /// </summary>
+    internal const int TypesNearMostMethods = 3;
 
     /// <summary>
     /// 32 fields, CommandLine - one per option the command line can carry. EntryDocument (27) and

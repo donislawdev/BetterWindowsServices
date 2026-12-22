@@ -9,7 +9,7 @@ namespace Bws.Gui.ViewModels;
 /// <see cref="SheetQuestion"/>, and this is only how the sheet holds it.
 ///
 /// <b>The form goes once a run begins</b>: the sheet is a record of a run then, and a record may not grow a
-/// second question - the argument at <c>MainWindow.TakeTheOffer</c>.
+/// second question - the argument at <c>PlanDoors.TakeTheOffer</c>.
 /// </summary>
 public sealed partial class Planned
 {

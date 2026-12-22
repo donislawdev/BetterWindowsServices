@@ -159,7 +159,7 @@ public sealed class AbandonGuards
             clock: clock);
         var panel = WpfHost.On(() => ((MainViewModel)window.DataContext).Planned);
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
 
         var carrying = WpfHost.On(() => window.CarryOut());
         WpfHost.Settled();

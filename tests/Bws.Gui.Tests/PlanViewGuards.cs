@@ -29,7 +29,7 @@ public sealed class PlanViewGuards
 
         Assert.Equal(Visibility.Collapsed, WpfHost.On(() => window.PlanPanel.Visibility));
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
         WpfHost.Settled();
 
         Assert.Equal(Visibility.Visible, WpfHost.On(() => window.PlanPanel.Visibility));
@@ -53,7 +53,7 @@ public sealed class PlanViewGuards
     {
         var window = await Ready();
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
         WpfHost.Settled();
 
         var heading = WpfHost.Drawn(window.PlanPanel.Heading);
@@ -100,7 +100,7 @@ public sealed class PlanViewGuards
 
         WpfHost.Settled();
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
         WpfHost.Settled();
 
         Assert.Contains(
@@ -115,7 +115,7 @@ public sealed class PlanViewGuards
         WpfHost.On(() =>
             window.Entries.SelectedItems.Add(model.Rows.First(row => row.ServiceName == "W32Time")));
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
         WpfHost.Settled();
 
         Assert.Equal(Visibility.Collapsed, WpfHost.On(() => window.PlanPanel.Subtitle.Visibility));
@@ -136,7 +136,7 @@ public sealed class PlanViewGuards
     {
         var window = await Ready();
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Restart)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Restart)));
         WpfHost.Settled();
 
         var shown = WpfHost.On(() => window.PlanPanel.CommandLines);
@@ -166,7 +166,7 @@ public sealed class PlanViewGuards
 
         Assert.Equal(Visibility.Visible, WpfHost.On(() => window.DetailsPanel.Visibility));
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
         WpfHost.Settled();
 
         Assert.Equal(Visibility.Visible, WpfHost.On(() => window.PlanPanel.Visibility));
@@ -197,7 +197,7 @@ public sealed class PlanViewGuards
         var model = WpfHost.On(() => (MainViewModel)window.DataContext);
 
         WpfHost.On(() => model.QueryText = "name:Spooler");
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
         WpfHost.Settled();
 
         Assert.True(WpfHost.On(() => window.Act(Shortcut.Back, out _)));
@@ -225,7 +225,7 @@ public sealed class PlanViewGuards
         WpfHost.On(() => window.Entries.UnselectAll());
         WpfHost.Settled();
 
-        Assert.False(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.False(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
         Assert.Equal(Visibility.Collapsed, WpfHost.On(() => window.PlanPanel.Visibility));
 
         WpfHost.On(window.Close);
@@ -271,7 +271,7 @@ public sealed class PlanViewGuards
 
         WpfHost.Settled();
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
         WpfHost.Settled();
 
         var problems = WpfHost.On(() => window.PlanPanel.ProblemLines);
@@ -338,7 +338,7 @@ public sealed class PlanViewGuards
         var window = await Ready(withTheDriver: true);
         var model = WpfHost.On(() => (MainViewModel)window.DataContext);
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
         WpfHost.Settled();
 
         var (thin, read) = WpfHost.On(() =>
@@ -429,7 +429,7 @@ public sealed class PlanViewGuards
         var window = await Ready();
         var model = WpfHost.On(() => (MainViewModel)window.DataContext);
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
         WpfHost.Settled();
 
         var (shown, carried, lines) = WpfHost.On(() => (
@@ -449,7 +449,7 @@ public sealed class PlanViewGuards
             window.Entries.SelectedItem = model.Rows.First(row => row.ServiceName == "Spooler");
         });
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
         WpfHost.Settled();
 
         Assert.Single(WpfHost.On(() => window.PlanPanel.CommandLines));

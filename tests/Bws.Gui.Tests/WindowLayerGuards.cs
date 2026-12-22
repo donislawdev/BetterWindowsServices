@@ -32,7 +32,7 @@ public sealed class WindowLayerGuards
     {
         var window = await WithOnePicked();
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
         WpfHost.Settled();
 
         var (hit, onThePlan) = WpfHost.On(() =>

@@ -132,34 +132,34 @@ internal static class RowMenu
             new RowMenuEntry("gui.menu.copyAll", "gui.menu.copyAll.gesture", () => Task.FromResult(window.Copy(Copying.Everything)))
         ],
         [
-            new RowMenuEntry("gui.action.stop", null, () => window.Preview(ActionKind.Stop)),
-            new RowMenuEntry("gui.action.start", null, () => window.Preview(ActionKind.Start)),
-            new RowMenuEntry("gui.action.restart", null, () => window.Preview(ActionKind.Restart)),
+            new RowMenuEntry("gui.action.stop", null, () => window.Plans.Preview(ActionKind.Stop)),
+            new RowMenuEntry("gui.action.start", null, () => window.Plans.Preview(ActionKind.Start)),
+            new RowMenuEntry("gui.action.restart", null, () => window.Plans.Preview(ActionKind.Restart)),
 
             // Pause and resume, 2026-11-25 - in the order services.msc's own row menu has them, and the
             // same order as the action bar.
-            new RowMenuEntry("gui.action.pause", null, () => window.Preview(ActionKind.Pause)),
-            new RowMenuEntry("gui.action.resume", null, () => window.Preview(ActionKind.Resume)),
+            new RowMenuEntry("gui.action.pause", null, () => window.Plans.Preview(ActionKind.Pause)),
+            new RowMenuEntry("gui.action.resume", null, () => window.Plans.Preview(ActionKind.Resume)),
 
             // THE TWO VERBS THAT CAN END A PROCESS, 2026-09-16 - backlog 374, the same order
             // as the action bar. The same plan as `bws kill` builds. They stay live over any
             // selection, because the reason the bar puts on its button has nowhere to stand on
             // an item - the refusal for more than one entry lives in Preview and reaches the
             // status line, which is how every item here reports doing nothing.
-            new RowMenuEntry("gui.action.forceStop", null, () => window.Preview(ActionKind.ForceStop)),
-            new RowMenuEntry("gui.action.forceRestart", null, () => window.Preview(ActionKind.ForceRestart)),
+            new RowMenuEntry("gui.action.forceStop", null, () => window.Plans.Preview(ActionKind.ForceStop)),
+            new RowMenuEntry("gui.action.forceRestart", null, () => window.Plans.Preview(ActionKind.ForceRestart)),
 
             // THE SIXTH, SINCE 2026-09-24 - UX-GUI-018. The same four settings as the bar's menu,
             // put there by the same method, each one asking Preview the way the bar's does - so a
             // driver or a load order group is refused here exactly as it is there.
             new RowMenuEntry("gui.menu.startType", setting =>
-                window.Preview(ActionKind.SetStartType, setting)),
+                window.Plans.Preview(ActionKind.SetStartType, setting)),
 
             // THE TWO FORMS, 2026-11-30 - the ones under the bar's "Edit..." (named so since 2026-12-02), the owner's decision
             // to have both here. The account form stays live over any selection for the reason the two forcing
             // verbs are: more than one entry is refused by the form's own door and said on the status line.
-            new RowMenuEntry("gui.action.recovery", null, () => Task.FromResult(window.AskForm(ActionKind.SetRecovery))),
-            new RowMenuEntry("gui.action.account", null, () => Task.FromResult(window.AskForm(ActionKind.SetAccount))),
+            new RowMenuEntry("gui.action.recovery", null, () => Task.FromResult(window.Plans.AskForm(ActionKind.SetRecovery))),
+            new RowMenuEntry("gui.action.account", null, () => Task.FromResult(window.Plans.AskForm(ActionKind.SetAccount))),
 
             // THE THIRD FORM, 2026-12-02 (backlog 556) - the one under the bar's "Edit..." beside the two above. Through
             // the bar's own event, so both doors arrive at NotesDoors the same way and the window needs no method

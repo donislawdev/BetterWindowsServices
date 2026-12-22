@@ -194,8 +194,8 @@ public sealed class ForcingVerbGuards
         // Ready leaves two rows picked.
         Assert.Equal(2, WpfHost.On(() => window.Entries.SelectedItems.Count));
 
-        Assert.False(await WpfHost.On(() => window.Preview(ActionKind.ForceStop)));
-        Assert.False(await WpfHost.On(() => window.Preview(ActionKind.ForceRestart)));
+        Assert.False(await WpfHost.On(() => window.Plans.Preview(ActionKind.ForceStop)));
+        Assert.False(await WpfHost.On(() => window.Plans.Preview(ActionKind.ForceRestart)));
         WpfHost.Settled();
 
         var model = WpfHost.On(() => (MainViewModel)window.DataContext);
@@ -208,7 +208,7 @@ public sealed class ForcingVerbGuards
 
         // AND THE ORDINARY VERB OVER THE SAME TWO IS NOT REFUSED - the rule is about ending a
         // process, not about selections of two.
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
 
         WpfHost.On(window.Close);
     }

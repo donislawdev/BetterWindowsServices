@@ -31,7 +31,7 @@ public sealed class PlanBodyGuards
     {
         var window = await Ready();
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
         WpfHost.Settled();
 
         var (all, line) = WpfHost.On(() =>
@@ -70,7 +70,7 @@ public sealed class PlanBodyGuards
     {
         var window = await Ready();
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
         WpfHost.Settled();
 
         var (scrollable, before, after) = WpfHost.On(() =>
