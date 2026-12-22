@@ -169,11 +169,12 @@ public sealed partial class MainViewModel : Checked
         // one has a panel of fields alone, as it had before J2, rather than a fifth section apologising.
         Chosen = new Chosen(_readings, history is null ? null : History);
         Snapshotting = new Snapshotting(catalog, inspector, clock, () => Says);
+        Checking = new Checking(catalog, inspector, reader, clock, () => Says);
         OverviewScreen = new OverviewScreen(() => _index.Ordered, () => _readings.EverRead);
 
         // BEFORE ANYBODY OUTSIDE CAN LISTEN TO THE VIEWS, which is why it is made here: whoever hears of a view
         // after this finds the others gone and the window arranged for it, and may give it the keyboard.
-        Middle = new Middle([Snapshotting, History, Notes, OverviewScreen], SayTheAnswer);
+        Middle = new Middle([Snapshotting, History, Notes, Checking, OverviewScreen], SayTheAnswer);
 
         // Reading the field and writing the property, which is deliberate and is the difference
         // between a chip that filters and a chip that only edits text: the setter is what parses
@@ -365,12 +366,13 @@ public sealed partial class MainViewModel : Checked
 
     /// <summary>
     /// Reads the machine in full and fills the list. The first reading, and whatever F5 asks for - and,
-    /// once somebody has asked for the change history, the System log again with it (J2).
+    /// once somebody has asked for the change history, the System log again with it (J2), and a check that has
+    /// been answered again (backlog 669).
     ///
     /// Handed straight on, because the window binds to this class and the state machine behind it
     /// is not something a window should have to know the name of.
     /// </summary>
-    public Task LoadAsync() => Task.WhenAll(ReadMachineAsync(Relisting.Afresh), History.Fresh());
+    public Task LoadAsync() => Task.WhenAll(ReadMachineAsync(Relisting.Afresh), History.Fresh(), Checking.Fresh());
 
     /// <summary>
     /// Reads the machine in full after a plan, keeping what the window already knows about files.

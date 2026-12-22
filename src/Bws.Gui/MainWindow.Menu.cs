@@ -250,7 +250,7 @@ public partial class MainWindow
     }
 
     /// <summary>
-    /// Puts one string on the clipboard, or says why it could not.
+    /// Puts one string on the clipboard, or says why it could not - and answers whether it is there.
     ///
     /// <b>Apart from the method above since 2026-09-02, and the reason is a second caller rather
     /// than tidiness.</b> The plan sheet grew a copy button under each terminal command, and that
@@ -262,17 +262,21 @@ public partial class MainWindow
     /// so this genuinely fails on a working machine - and a copy that quietly did nothing leaves
     /// somebody pasting the previous thing they copied into a command that stops a service.
     /// </summary>
-    internal void Put(string text)
+    internal bool Put(string text)
     {
         try
         {
             // The flushing overload, so the text outlives this process. Copying a service name
             // and closing the window is an ordinary thing to do.
             Clipboard.SetDataObject(text, copy: true);
+
+            return true;
         }
         catch (System.Runtime.InteropServices.ExternalException refusal)
         {
             _model.Says.CouldNotDo(refusal.Message);
+
+            return false;
         }
     }
 }

@@ -1,0 +1,113 @@
+<UserControl x:Class="Bws.Gui.CheckView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Bws.Gui"
+             Focusable="False"
+             IsTabStop="False">
+
+    <!--
+        WHETHER EVERY ENTRY ON THE LIST IS AS IT SHOULD BE - `bws check` in the window, 2026-12-22, backlog 669. Bound
+        to a ViewModels.CheckForm. "Check this list..." under "Audit..." opens this in place of the list, the way the
+        comparison and the change history stand there: title and the way back on one line, then the question, then the
+        answer under it.
+
+        ONE BOX TO FILL (the owner's decision CK-1). Which entries is what the list shows, said in words and not asked
+        for a second time - the list is where somebody searches, with its filters and its suggestions. What they should
+        be is the box, in the language of the search box, and the common answers under it write into it with one press.
+
+        THE MAIN ACTION IS CHECK, the one button in the accent colour - GUI rule 17, and Enter in the box is the same
+        press. Beside it stands why it is off, or that the machine is being read.
+
+        A FORM IS A GRID WITH A COLUMN OF LABELS - GUI rule 13. The question keeps its place while the answer comes and
+        goes under it, so nothing moves under the hand of somebody trying one expectation after another.
+
+        Focusable and IsTabStop are off because a UserControl is both by default - `docs/10` trap 8.
+    -->
+    <Grid Margin="{StaticResource PadPanel}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Grid.Column="0" AutomationProperties.AutomationId="checkTitle" Text="{DynamicResource gui.check.title}"
+                       TextWrapping="Wrap" VerticalAlignment="Center" Style="{StaticResource HeadingText}" />
+
+            <Button Grid.Column="1" AutomationProperties.AutomationId="checkBack" Content="{DynamicResource gui.diff.back}"
+                    ToolTip="{DynamicResource gui.check.back.hint}" VerticalAlignment="Center" Click="Back" />
+        </Grid>
+
+        <!-- What this does, for somebody who sees it for the first time - and that it changes nothing. -->
+        <TextBlock Grid.Row="1" Text="{DynamicResource gui.check.about}" TextWrapping="Wrap" MaxWidth="{StaticResource WidthOverview}"
+                   HorizontalAlignment="Left" Margin="{StaticResource MarginAboveStatus}" Style="{StaticResource BodyText}" />
+
+        <Grid Grid.Row="2" Margin="{StaticResource MarginAboveStatus}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="{DynamicResource gui.check.which}" Style="{StaticResource SheetLabel}" />
+            <TextBlock Grid.Row="0" Grid.Column="1" AutomationProperties.AutomationId="checkWhich" Text="{Binding Which}"
+                       ToolTip="{Binding Which}" TextTrimming="CharacterEllipsis" Margin="{StaticResource MarginAboveStatus}"
+                       Style="{StaticResource BodyText}" />
+
+            <StackPanel Grid.Row="1" Grid.Column="1" MaxWidth="{StaticResource WidthOverview}" HorizontalAlignment="Left">
+                <TextBlock Text="{DynamicResource gui.check.which.note}" Style="{StaticResource FormNote}" />
+                <TextBlock AutomationProperties.AutomationId="checkWhichProblem" Text="{Binding WhichProblem}" Style="{StaticResource FormProblem}" />
+            </StackPanel>
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="{DynamicResource gui.check.expected}" Style="{StaticResource SheetLabel}" />
+            <!-- As wide as the sentences read and from the left: a widest width alone would centre it, as SnapshotFormView says. -->
+            <TextBox Grid.Row="2" Grid.Column="1" x:Name="ExpectedBox" AutomationProperties.AutomationId="checkExpected"
+                     AutomationProperties.Name="{DynamicResource gui.check.expected}"
+                     Text="{Binding Expected, UpdateSourceTrigger=PropertyChanged}" ToolTip="{DynamicResource gui.check.expected.hint}"
+                     Width="{StaticResource WidthOverview}" HorizontalAlignment="Left" Margin="{StaticResource MarginAboveStatus}"
+                     Style="{StaticResource ReportingBox}" />
+
+            <!-- What is wrong with it, and the common answers - the search row's own chips (Themes/Chips.xaml). -->
+            <StackPanel Grid.Row="3" Grid.Column="1" MaxWidth="{StaticResource WidthOverview}" HorizontalAlignment="Left">
+                <TextBlock AutomationProperties.AutomationId="checkExpectedProblem" Text="{Binding ExpectedProblem}" Style="{StaticResource FormProblem}" />
+
+                <ItemsControl AutomationProperties.AutomationId="checkReady" ItemsSource="{Binding Ready}"
+                              ItemTemplate="{StaticResource FilterChipTemplate}" Margin="{StaticResource MarginAboveStatus}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+            </StackPanel>
+        </Grid>
+
+        <!--
+            A DockPanel, not a row of controls side by side: the sentence beside the button wraps at the width that is
+            left, and a horizontal StackPanel would measure it without end (`docs/10` trap 18).
+        -->
+        <DockPanel Grid.Row="3" Margin="{StaticResource MarginAboveStatus}">
+            <Button DockPanel.Dock="Left" x:Name="CheckButton" AutomationProperties.AutomationId="checkRun" Content="{DynamicResource gui.check.run}"
+                    ToolTip="{DynamicResource gui.check.run.hint}" IsEnabled="{Binding CanCheck}" IsDefault="True" VerticalAlignment="Center"
+                    Margin="{StaticResource MarginBetweenControls}" Style="{StaticResource PrimaryAction}" Click="Check" />
+
+            <TextBlock AutomationProperties.AutomationId="checkWithheld" Text="{Binding Withheld}" TextWrapping="Wrap"
+                       VerticalAlignment="Center" Style="{StaticResource SubduedText}" />
+        </DockPanel>
+
+        <!-- The answer, or nothing until there is one - CheckAnswerView.xaml. -->
+        <local:CheckAnswerView Grid.Row="4" x:Name="Given" DataContext="{Binding Answer}" Margin="{StaticResource MarginTileParts}" />
+    </Grid>
+</UserControl>

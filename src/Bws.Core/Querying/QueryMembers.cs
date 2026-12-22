@@ -70,9 +70,23 @@ public static class QueryMembers
             return member;
         }
 
-        var backslashes = trimmed.Length - trimmed.AsSpan().TrimEnd('\\').Length;
+        return trimmed + (QueryScanner.EndsInALoneBackslash(trimmed) ? "\\ " : " ") + member;
+    }
 
-        return trimmed + (backslashes % 2 == 1 ? "\\ " : " ") + member;
+    /// <summary>
+    /// The text without the gaps around it. A space or a tab with a backslash in front of it belongs to its word, so
+    /// one at the very end stays: <c>display:Print\ </c> asks for a name with a space after "Print".
+    /// </summary>
+    public static string Trimmed(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+
+        var started = text.TrimStart();
+        var kept = started.TrimEnd();
+
+        return kept.Length < started.Length && QueryScanner.EndsInALoneBackslash(kept) && QueryScanner.IsSpecial(started[kept.Length])
+            ? started[..(kept.Length + 1)]
+            : kept;
     }
 
     /// <summary>
@@ -231,6 +245,22 @@ public static class QueryMembers
     /// </summary>
     public static bool Carries(string? text, string field, string value, bool negated) =>
         QueryAsTyped.Of(text).Carries(field, value, negated);
+
+    /// <summary>
+    /// The member that picks exactly these entries, by internal name - <c>name:=Spooler,=Themes</c>. In quotes, a
+    /// name with a space or a comma in it stays one name, and a mark inside it stays a mark.
+    /// </summary>
+    public static string Exactly(IEnumerable<string> serviceNames)
+    {
+        ArgumentNullException.ThrowIfNull(serviceNames);
+
+        return Member("name", string.Join(',', serviceNames.Select(name => "=" + Quoted(name))), negated: false);
+    }
+
+    private static string Quoted(string name) =>
+        name.Any(character => QueryScanner.IsSpecial(character) || char.IsWhiteSpace(character))
+            ? "\"" + name.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal) + "\""
+            : name;
 
     /// <summary>How this member is written when a chip puts it there.</summary>
     public static string Member(string field, string value, bool negated) =>

@@ -15,7 +15,8 @@ public sealed class MiddleTests
         [MiddleView.Overview] = model => model.OverviewScreen.Showing = true,
         [MiddleView.SnapshotForm] = model => model.Snapshotting.Prepare(),
         [MiddleView.History] = model => _ = model.History.Open(),
-        [MiddleView.Notes] = model => Assert.True(model.OpenNotes([model.Rows[0]]))
+        [MiddleView.Notes] = model => Assert.True(model.OpenNotes([model.Rows[0]])),
+        [MiddleView.Check] = model => model.OpenTheCheck()
     };
 
     public static TheoryData<MiddleView, MiddleView> EveryPair()
@@ -75,6 +76,7 @@ public sealed class MiddleTests
     [InlineData(MiddleView.SnapshotForm, true)]
     [InlineData(MiddleView.History, true)]
     [InlineData(MiddleView.Notes, true)]
+    [InlineData(MiddleView.Check, true)]
     public async Task Escape_takes_a_view_away_and_leaves_the_overview(MiddleView view, bool goes)
     {
         var model = await Ready();
@@ -91,6 +93,7 @@ public sealed class MiddleTests
     [InlineData(MiddleView.SnapshotForm)]
     [InlineData(MiddleView.History)]
     [InlineData(MiddleView.Notes)]
+    [InlineData(MiddleView.Check)]
     public async Task A_page_arriving_clears_the_middle(MiddleView view)
     {
         var model = await Ready();
@@ -132,7 +135,7 @@ public sealed class MiddleTests
 
     private static MiddleView[] Standing(MainViewModel model) =>
     [
-        .. new IMiddleView[] { model.Snapshotting, model.History, model.Notes, model.OverviewScreen }
+        .. new IMiddleView[] { model.Snapshotting, model.History, model.Notes, model.Checking, model.OverviewScreen }
             .Select(view => view.Stands)
             .Where(stands => stands != MiddleView.List)
     ];

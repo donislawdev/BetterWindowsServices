@@ -21,7 +21,10 @@ public enum MiddleView
     History,
 
     /// <summary>The tags and note of one entry.</summary>
-    Notes
+    Notes,
+
+    /// <summary>The check of what the list shows.</summary>
+    Check
 }
 
 /// <summary>

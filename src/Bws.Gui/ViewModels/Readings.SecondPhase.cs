@@ -45,7 +45,7 @@ internal sealed partial class Readings
     /// trade this shape makes in exchange for not having a second concurrency mechanism, and it is
     /// the number to measure before deciding this should run on every F5.
     ///
-    /// <b>One pass, but only the families that were asked for - see <see cref="Fill"/>.</b> They
+    /// <b>One pass, but only the families that were asked for - see <see cref="ExtraPasses.Fill"/>.</b> They
     /// come off the same list and go into the same records, so running them together costs one
     /// rebuild rather than two. What they do NOT share is a price: seconds against under a
     /// millisecond, which is why the command line has always asked for them separately and why
@@ -63,8 +63,8 @@ internal sealed partial class Readings
         // answer - so asking twice would let this run mark as READ a family it never touched, and
         // the row would then hold "unknown" with nothing left to go and fetch it.
         //
-        // NARROWED TO WHAT THIS WINDOW CAN ACTUALLY READ, which is what makes the bang safe in
-        // Fill below: a family only survives this line when the thing that reads it is there.
+        // NARROWED TO WHAT THIS WINDOW CAN ACTUALLY READ: a family only survives this line when the
+        // thing that reads it is there, so what is marked as read below was read.
         var wanted = _wanted() & Available;
 
         // Marked as attempted before the work rather than after it, so a pass that throws is not
@@ -86,7 +86,7 @@ internal sealed partial class Readings
             // handed them here narrowed and showed them (G-11, _announce).
             _announce();
 
-            filled = await Task.Run(() => Fill(entries, wanted)).ConfigureAwait(true);
+            filled = await Task.Run(() => ExtraPasses.Fill(entries, wanted, _catalog, _inspector, _reader)).ConfigureAwait(true);
         }
 #pragma warning disable CA1031
         // Broad, and for a narrower reason than the reading above. Every file this opens answers
@@ -127,7 +127,7 @@ internal sealed partial class Readings
         // column would have had the memory family marked as read without a process ever being
         // asked.
         //
-        // THE TRAP THIS REPLACES IS STILL LIVE AND HAS MOVED INTO Fill BELOW. Until 2026-08-26
+        // THE TRAP THIS REPLACES IS STILL LIVE. Until 2026-08-26
         // only the ASKED family was marked tried while both were read, so the second question
         // paid for both again: signed:no runs the pass, then memory:>500MB is a family not in
         // _tried, so the next tick re-reads the whole manager and verifies all 544 signatures a
@@ -138,55 +138,6 @@ internal sealed partial class Readings
         _index.Absorb(filled);
         TookAWholeList();
         _settled();
-    }
-
-    /// <summary>
-    /// The two families, each read only if it was asked for.
-    ///
-    /// <b>SPLIT ON 2026-09-05, AND THE NUMBER IS THE WHOLE ARGUMENT.</b> One expression filled
-    /// both, on the reasoning that a window which has decided to pay for one has no reason to
-    /// decide again about the other. The two costs are not comparable: the file reading is
-    /// measured at 7.5 s of processor and 18 MB over about 810 entries, and asking 110 processes
-    /// what they are using is under a millisecond. So "no reason to decide again" meant the cheap
-    /// answer could only ever be had at the expensive one's price - and the tick is suppressed for
-    /// the whole of it, so the list stops moving too.
-    ///
-    /// <b>That was affordable while only a typed member could ask.</b> It stopped being
-    /// affordable the moment a shown column could: turning on the memory column would have frozen
-    /// the list for nine seconds to fetch a number that costs nothing, every time the layout was
-    /// restored and on every F5 after.
-    ///
-    /// <b>Order matters and is not alphabetical.</b> The signature pass resolves the binary and
-    /// writes three fields into new records, and the memory pass takes whatever list it is handed
-    /// - so signatures first means one rebuild rather than two when both are wanted. Memory must
-    /// still see the WHOLE listing, which it does: nothing here filters.
-    /// </summary>
-    private IReadOnlyList<ScmEntry> Fill(IReadOnlyList<ScmEntry> entries, ExtraRead wanted)
-    {
-        var filled = entries;
-
-        if (wanted.HasFlag(ExtraRead.Signatures))
-        {
-            filled = SecondPass.Fill(filled, _inspector!);
-        }
-
-        if (wanted.HasFlag(ExtraRead.Memory))
-        {
-            filled = MemoryPass.Fill(filled, _reader!);
-        }
-
-        // THE THIRD FAMILY, 2026-09-06, and it sits between the other two in price: 19-40 ms over
-        // 797 entries since it asks several at once (2026-09-29, 155-167 ms one at a time before),
-        // against under a millisecond for memory and about twelve seconds of processor for
-        // signatures (2026-09-28). Last because it is the only one that goes back to the manager,
-        // so a run that wants all three has already finished with the files and the processes by
-        // the time it starts asking about services.
-        if (wanted.HasFlag(ExtraRead.RequiredBy))
-        {
-            filled = RequiredByPass.Fill(filled, _catalog);
-        }
-
-        return filled;
     }
 
     /// <summary>

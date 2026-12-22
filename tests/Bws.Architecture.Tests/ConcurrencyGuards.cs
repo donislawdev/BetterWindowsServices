@@ -180,6 +180,15 @@ public sealed class ConcurrencyGuards
             "the interface thread from what it shows, and only AtomicFile.Write goes to the pool, " +
             "because the folder somebody chose may be a share on the network.",
 
+        ["Checking.cs"] =
+            "The check of the list reading the machine off the interface thread, added 2026-12-22 (backlog " +
+            "669). Half a second when only states are asked about and up to four when signatures are, over " +
+            "801 entries, measured through bws check that day. One Task.Run around the reading and the " +
+            "judging, which is the core's CheckReading. Nothing crosses back but the result and the time of " +
+            "the reading, through an await, and the form is touched on the interface thread only. One reading " +
+            "at a time is held by the form: while it is busy there is nothing to ask (CheckForm.Asked). " +
+            "CheckingTests drives a text changed while the reading is out.",
+
         ["NotesEditing.cs"] =
             "Writing the tags and notes file off the interface thread, added 2026-12-02 (backlog 556 C). " +
             "The write waits for another change to the same file for up to NotesFile.Patience - ten " +

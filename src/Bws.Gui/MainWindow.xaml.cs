@@ -219,6 +219,9 @@ public partial class MainWindow : Window
         // that stands on its ceiling of methods, and the status row's way to rights for the form's own button.
         NotesDoors.Open(Actions, NotesPage, _model, (PickedRows, RestartAsAdministrator));
 
+        // AND THE CHECK OF WHAT THE LIST SHOWS, 2026-12-22 (backlog 669) - from "Audit...", into the same middle.
+        CheckDoors.Open(Actions, CheckPage, _model, (Search, Put));
+
         // A card on the Tools tab opens the ordinary plan sheet for its entry, through the door a plan for
         // one named entry comes through - OpenFresh says why one door rather than two.
         Toolbox.CardRequest += async (_, asked) => await Plans.OpenFresh(asked.Card.Ask).ConfigureAwait(true);
@@ -329,7 +332,7 @@ public partial class MainWindow : Window
 
         // The clipboard rather than the panel, for the reason beside CopyRequest over there: only
         // the window can say a copy was refused, because only the window owns the status line.
-        PlanPanel.CopyRequest += (_, asked) => Put(asked.Command);
+        PlanPanel.CopyRequest += (_, asked) => asked.Copied = Put(asked.Command);
 
         // THE WAY OUT FROM UNDER A FAILURE, AND IT OPENS A PLAN RATHER THAN CARRYING ONE OUT. The
         // same shape as the first - an async lambda awaiting the work - because working a plan out

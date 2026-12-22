@@ -58,10 +58,10 @@ internal static class SizeCeilings
     internal const int LongestShippedMarkupFile = 176;
 
     /// <summary>
-    /// Five at 124 or more (70% of 176 is 123.2): Controls, PlanView, Catalogue, OverviewView and
-    /// Chips. PlanFooter.xaml stands one line under, at 123.
+    /// Four at 124 or more (70% of 176 is 123.2): Controls, PlanView, Catalogue and OverviewView.
+    /// PlanFooter.xaml stands one line under, at 123.
     /// </summary>
-    internal const int MarkupFilesNearLongest = 5;
+    internal const int MarkupFilesNearLongest = 4;
 
     /// <summary>
     /// 406 lines of code, Gui.Tests/MainViewModelTests.cs. Held to the same rule as the product on

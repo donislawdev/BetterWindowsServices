@@ -450,6 +450,11 @@ A mistyped value is an error with the nearest valid value suggested, never an em
 looks like an answer. And a query that would narrow nothing is refused on the command line, so a
 script does not silently operate on the whole machine because of a typo.
 
+**Ask whether they are all as they should be.** *Audit...* and then *Check this list...* checks every
+entry the list shows against what you say it should be, `status:running` for example, and answers yes
+or no with the ones that did not pass. An entry that could not be read does not count as passed. Under
+the answer stands the same question as a `bws check` command for a script.
+
 **Keep a question you ask often.** The bookmark at the end of the search box, or Ctrl+S, saves the
 search in the box under a name. Saved searches stand first in the list under the empty box, Delete
 removes one, and `bws list --saved NAME` or `bws check --saved NAME` asks the same question from a

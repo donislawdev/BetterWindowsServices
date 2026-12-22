@@ -81,11 +81,12 @@ public partial class ActionBar : UserControl
     internal event EventHandler? NotesRequest;
 
     /// <summary>
-    /// The four things under "Audit...", one item each, built from a list the way the startup settings
+    /// The five things under "Audit...", one item each, built from a list the way the startup settings
     /// are - GUI rule 8, and the same reason: each item a real MenuItem with its own automation peer,
     /// present before the menu has ever opened (`docs/10` traps 7 and 19). "Compare two snapshots" joined
-    /// this list on 2026-10-15 (W2), "Change history" on 2026-10-20 (J2-a) - last, because the three
-    /// above it are one family and it is another.
+    /// this list on 2026-10-15 (W2), "Change history" on 2026-10-20 (J2-a) - after the three, because they
+    /// are one family and it is another - and "Check this list..." on 2026-12-22 (backlog 669), the one that
+    /// asks about what the list shows.
     /// </summary>
     private void OfferTheAudit()
     {
@@ -96,7 +97,8 @@ public partial class ActionBar : UserControl
             (Texts.Of("gui.snapshot.take"), "snapshotTake", () => TakeSnapshotRequest?.Invoke(this, EventArgs.Empty)),
             (Texts.Of("gui.snapshot.compare"), "snapshotCompare", () => CompareRequest?.Invoke(this, EventArgs.Empty)),
             (Texts.Of("gui.snapshot.compareTwo"), "snapshotCompareTwo", () => CompareTwoRequest?.Invoke(this, EventArgs.Empty)),
-            (Texts.Of("gui.history.open"), "historyOpen", () => HistoryRequest?.Invoke(this, EventArgs.Empty))
+            (Texts.Of("gui.history.open"), "historyOpen", () => HistoryRequest?.Invoke(this, EventArgs.Empty)),
+            (Texts.Of("gui.check.open"), "checkOpen", () => CheckRequest?.Invoke(this, EventArgs.Empty))
         ];
 
         foreach (var (words, id, asked) in items)
@@ -133,7 +135,10 @@ public partial class ActionBar : UserControl
     /// <summary>Somebody asked who changed what on this machine.</summary>
     internal event EventHandler? HistoryRequest;
 
-    /// <summary>Opens the four items under the button, the way the startup settings open - ButtonMenu says why a left click.</summary>
+    /// <summary>Somebody asked whether every entry on the list is as it should be.</summary>
+    internal event EventHandler? CheckRequest;
+
+    /// <summary>Opens the five items under the button, the way the startup settings open - ButtonMenu says why a left click.</summary>
     private void AuditAsked(object sender, RoutedEventArgs e) => ButtonMenu.OpenUnder(AuditButton);
 
     /// <summary>

@@ -192,16 +192,7 @@ public partial class PlanView : UserControl
         });
     }
 
-    private void CopyCommandRequested(object sender, RoutedEventArgs e)
-    {
-        if (e.OriginalSource is not Button pressed || pressed.Tag is not string command)
-        {
-            return;
-        }
-
-        CopyRequest?.Invoke(this, new CommandAsked(command));
-        SaySoFor(pressed);
-    }
+    private void CopyCommandRequested(object sender, RoutedEventArgs e) => CopiedWord.Ask(this, e, CopyRequest);
 
     /// <summary>
     /// Which command was asked for.
@@ -213,52 +204,9 @@ public partial class PlanView : UserControl
     internal sealed class CommandAsked(string command) : EventArgs
     {
         internal string Command { get; } = command;
-    }
 
-    /// <summary>
-    /// Turns one copy button into "Copied" and back again.
-    ///
-    /// <b>The clipboard says nothing when it works, so the button has to.</b> Without a word,
-    /// somebody who is not sure whether the press landed presses it again - which is harmless here
-    /// and is exactly the doubt this removes.
-    ///
-    /// <b>It is said even when the copy failed, and that is deliberate rather than sloppy.</b> A
-    /// refusal puts a sentence in the status line, which is louder than this and says more - two
-    /// reports of one failure in two places would read as two failures.
-    /// </summary>
-    private void SaySoFor(Button pressed)
-    {
-        // THE WORD IT HAD, NOT A FIXED KEY, since 2026-09-16: the button over a whole section says
-        // "Copy all" and the one beside a line says "Copy", and both come here.
-        var settled = pressed.Content;
-
-        // AND THE WIDTH IT HAD. The style floors the width at the wider of the two short words, and
-        // "Copy all" is wider than "Copied" - so without this the button would shrink under the
-        // pointer when its word changed, which is GUI rule 3 broken by a press. Frozen at what it
-        // measured rather than at a token per button, because the next copy button would need a
-        // token of its own and the rule is one for all of them.
-        pressed.MinWidth = Math.Max(pressed.MinWidth, pressed.ActualWidth);
-        pressed.Content = TryFindResource("gui.plan.copied");
-
-        var clock = new System.Windows.Threading.DispatcherTimer
-        {
-            Interval = TimeSpan.FromSeconds(2)
-        };
-
-        clock.Tick += (_, _) =>
-        {
-            clock.Stop();
-
-            // ONLY IF NOTHING ELSE HAS TOUCHED IT. An ItemsControl recycles nothing here, but the
-            // panel can close and reopen inside two seconds, and putting a word back onto a button
-            // that now belongs to a different command is the kind of fault nobody would look for.
-            if (ReferenceEquals(pressed.Content, TryFindResource("gui.plan.copied")))
-            {
-                pressed.Content = settled;
-            }
-        };
-
-        clock.Start();
+        /// <summary>Whether it is on the clipboard - said by whoever owns the clipboard, so the button can say it.</summary>
+        internal bool Copied { get; set; }
     }
 
     /// <summary>

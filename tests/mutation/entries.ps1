@@ -3590,8 +3590,8 @@ $mutations = @(
         # The other half: whatever went stale since the last F5 goes away at the next one.
         Name = 'kept files: F5 keeps nothing'
         File = 'src\Bws.Gui\ViewModels\MainViewModel.cs'
-        From = 'Task.WhenAll(ReadMachineAsync(Relisting.Afresh), History.Fresh());'
-        To = 'Task.WhenAll(ReadMachineAsync(Relisting.Keeping), History.Fresh());'
+        From = 'Task.WhenAll(ReadMachineAsync(Relisting.Afresh), History.Fresh(), Checking.Fresh());'
+        To = 'Task.WhenAll(ReadMachineAsync(Relisting.Keeping), History.Fresh(), Checking.Fresh());'
         Test = 'KeptFileAnswersTests.F5_verifies_every_file_again'
     },
     @{

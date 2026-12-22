@@ -83,4 +83,23 @@ internal static partial class Columns
 
     /// <summary>The query field this column is about, or nothing when it is about none.</summary>
     internal static string? FieldOf(string id) => Fields.GetValueOrDefault(id);
+
+    /// <summary>
+    /// The column that shows what a field of the query language is about, or nothing for <c>mismatch</c>, which two
+    /// columns show between them - for a check that says what an entry has instead of what was expected of it.
+    ///
+    /// <b>The map above read backwards, and the four it cannot answer.</b> A path has two columns, and the field
+    /// searches the whole of it rather than the file name. The recovery, the tags and the note have a column and no
+    /// row above, because a heading menu over them would have no values to offer. A guard holds that every field of
+    /// the language has an answer here.
+    /// </summary>
+    internal static string? ShowsField(string field) => field switch
+    {
+        "mismatch" => null,
+        "path" => "binaryPath",
+        "recovery" => "recovery",
+        "tag" => "tags",
+        "note" => "note",
+        _ => Fields.FirstOrDefault(pair => string.Equals(pair.Value, field, StringComparison.Ordinal)).Key
+    };
 }

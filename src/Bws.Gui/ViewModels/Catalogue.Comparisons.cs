@@ -83,12 +83,12 @@ public static partial class Catalogue
     }
 
     /// <summary>
-    /// Everything "Audit..." opens - the comparison, the form before a snapshot and the change history -
-    /// as one group of cells. One subject under one button, and since 2026-10-20 one call in the list of
+    /// Everything "Audit..." opens - the comparison, the form before a snapshot, the change history and the
+    /// check - as one group of cells. One subject under one button, and since 2026-10-20 one call in the list of
     /// everything, which stood at the share of its ceiling the shape guard counts as near.
     /// </summary>
     private static Built[] AuditViews((DiffSheet Data, DiffSheet Empty, DiffSheet Extreme) compared) =>
-        [.. DiffViews(compared), .. SnapshotFormViews(), .. HistoryViews()];
+        [.. DiffViews(compared), .. SnapshotFormViews(), .. HistoryViews(), .. CheckViews()];
 
     /// <summary>
     /// The comparison view and the table inside it, each over the three comparisons above.

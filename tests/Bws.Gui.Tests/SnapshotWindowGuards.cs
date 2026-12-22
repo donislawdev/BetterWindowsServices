@@ -22,12 +22,12 @@ public sealed class SnapshotWindowGuards : IDisposable
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 
     [Fact]
-    public void The_bar_offers_taking_comparing_comparing_two_and_the_history_under_one_button()
+    public void The_bar_offers_taking_comparing_comparing_two_the_history_and_the_check_under_one_button()
     {
         var window = WpfHost.Window();
 
         Assert.Equal(
-            ["snapshotTake", "snapshotCompare", "snapshotCompareTwo", "historyOpen"],
+            ["snapshotTake", "snapshotCompare", "snapshotCompareTwo", "historyOpen", "checkOpen"],
             WpfHost.On(() => window.Actions.AuditMenu.Items.OfType<System.Windows.Controls.MenuItem>().Select(AutomationProperties.GetAutomationId).ToList()));
         Assert.True(WpfHost.On(() => window.Actions.AuditButton.IsEnabled));
     }

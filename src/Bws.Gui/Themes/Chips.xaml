@@ -167,6 +167,18 @@
     </Style>
 
     <!--
+        ONE CHIP OVER A FilterChip OF THE MODEL: its word, the member it writes in its tooltip, and lit while the text it
+        writes into carries that member. The filters row draws its groups with it, and the check its ready answers.
+    -->
+    <DataTemplate x:Key="FilterChipTemplate">
+        <ToggleButton Margin="{StaticResource MarginChip}"
+                      Style="{StaticResource FilterChip}"
+                      Content="{Binding Label}"
+                      ToolTip="{Binding Member}"
+                      IsChecked="{Binding IsOn, Mode=TwoWay}" />
+    </DataTemplate>
+
+    <!--
         ONE FACET: ITS NAME, THEN ITS CHIPS. Here rather than inside MainWindow.xaml because what a
         chip looks like is decided four lines above, and a template drawing chips is the same
         subject - the window was carrying a nested ItemsControl whose only job was to apply the
@@ -237,22 +249,12 @@
                        VerticalAlignment="Center"
                        Style="{StaticResource SubduedText}" />
 
-            <ItemsControl Grid.Column="1" ItemsSource="{Binding Chips}">
+            <ItemsControl Grid.Column="1" ItemsSource="{Binding Chips}" ItemTemplate="{StaticResource FilterChipTemplate}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <WrapPanel />
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
-
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <ToggleButton Margin="{StaticResource MarginChip}"
-                                      Style="{StaticResource FilterChip}"
-                                      Content="{Binding Label}"
-                                      ToolTip="{Binding Member}"
-                                      IsChecked="{Binding IsOn, Mode=TwoWay}" />
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
             </ItemsControl>
         </Grid>
     </DataTemplate>
