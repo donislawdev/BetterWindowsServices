@@ -11,8 +11,8 @@ namespace Bws.Cli.Tests;
 /// <b>The same three steps Program.cs takes, in the same order, and nothing after them.</b> The
 /// reader, the answers that need no machine (version, help, the licence), and the refusals. What a
 /// run does next needs a machine and is not asked here. The claim about what passes is the one
-/// Program.cs makes in a comment and nothing held until now: a start type is never missing where
-/// the verb needs one, because a refusal has already turned that back.
+/// PlanCommand.Asked relies on: a start type is never missing where the verb needs one, because a
+/// refusal has already turned that back.
 ///
 /// <b>Why help may win over a mistake.</b> Help and version are read before the line is judged, on
 /// purpose (Immediate.cs) - so the property does not ask that every mistake is refused, only that
@@ -70,7 +70,7 @@ public sealed class CommandLinePropertyTests
 
     private static bool Said(StringWriter channel) => !string.IsNullOrWhiteSpace(channel.ToString());
 
-    /// <summary>What Program.cs goes on to rely on once nothing has answered or refused.</summary>
+    /// <summary>What the commands go on to rely on once nothing has answered or refused.</summary>
     private static bool WholeEnoughToRun(CommandLine read) =>
         read.NothingWrong
         && read.Kind != CommandKind.None
@@ -91,7 +91,7 @@ public sealed class CommandLinePropertyTests
     };
 
     /// <summary>
-    /// An expectation, and exactly one of a name and a query - Program.cs reads the expectation as there. A
+    /// An expectation, and exactly one of a name and a query - CheckCommand reads the expectation as there. A
     /// search saved under a name stands for a query (--saved, since 2026-12-07), as Refusals.Check counts it.
     /// </summary>
     private static bool CheckIsWhole(CommandLine read) =>

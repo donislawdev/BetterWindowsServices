@@ -160,7 +160,7 @@ public sealed class CheckCommandTests
         var options = CommandLine.Read(["check", "SPOOLER", "--expect", "status:running"]);
         var entries = new[] { Entries.Plain("Spooler", "Print Spooler"), Entries.Plain("SpoolerHelper", "Helper") };
 
-        var result = CheckCommand.Run(entries, options, QueryParser.Parse(null).Query!, CheckCommand.Expected(options, out _)!);
+        var result = CheckCommand.Judge(entries, options, QueryParser.Parse(null).Query!, CheckCommand.Expected(options, out _)!);
 
         // One, not two: the internal name, whole, case-insensitively - never a part of it.
         Assert.Equal(1, result.Checked);

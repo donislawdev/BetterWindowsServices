@@ -39,15 +39,16 @@ internal static class SizeCeilings
     internal const int LongestShippedFile = 275;
 
     /// <summary>
-    /// Fifteen at 193 or more (70% of 275 is 192.5): Catalogue.Views, PlanBuilder, CommandLine.Reading,
-    /// Suggesting, Columns, Program, QueryFields, PlanRunner, WindowsBinaryInspector, ColumnLayout,
-    /// WindowsScmControl, ForcedStop, ListColumns, QueryValueReader and Planned. Seven until 2026-11-25, when the
+    /// Fourteen at 193 or more (70% of 275 is 192.5): Catalogue.Views, Suggesting, PlanBuilder,
+    /// CommandLine.Reading, Columns, QueryFields, PlanRunner, WindowsBinaryInspector, WindowsScmControl,
+    /// ForcedStop, ColumnLayout, ListColumns, QueryValueReader and Planned. Fifteen until 2026-12-22, when the
+    /// command line's Program became one class per command and left the band. Seven until 2026-11-25, when the
     /// ceiling came down ten lines and the band followed it - no file grew, and the owner's decision that day was
     /// to count what the band now holds (`docs/PROJEKT-LUKI-SERVICES-MSC-20261123.md` section 8, P5). Fourteen
     /// until 2026-12-01, when the ceiling came down three more and Planned.cs, at 194 and untouched, was inside
     /// the band that followed it - the same case, counted the same way.
     /// </summary>
-    internal const int ShippedFilesNearLongest = 15;
+    internal const int ShippedFilesNearLongest = 14;
 
     /// <summary>
     /// 176 lines of markup, Themes/Controls.xaml, since 2026-09-29 - PlanView.xaml stood on 178 and

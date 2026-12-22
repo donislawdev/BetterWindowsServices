@@ -7,9 +7,6 @@ namespace Bws.Cli;
 /// <c>bws history [NAME]</c>: who changed the configuration of an entry, and when, out of the
 /// System log.
 ///
-/// <b>Its own type rather than a branch written out in Program</b>, which stands close to the size
-/// ceiling the ratchet holds it to. Program asks this for an answer and prints it like every other.
-///
 /// <b>The service manager is not read unless it has to be.</b> The history is the System log alone,
 /// so the whole machine's history never opens the manager - and the one question that needs it is
 /// asked last: a NAME with no change behind it, which is either an entry nobody has touched or a

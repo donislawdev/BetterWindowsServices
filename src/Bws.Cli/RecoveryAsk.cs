@@ -35,7 +35,7 @@ internal sealed record WriteValues(StartTypeAsk Setting, RecoveryAsk Recovery, A
 
 /// <summary>
 /// Turns a <see cref="RecoveryAsk"/> into the change the core plans, or into the sentence saying what is wrong
-/// with it - asked by <see cref="Refusals"/> before the manager is opened, and again by the entry point for the
+/// with it - asked by <see cref="Refusals"/> before the manager is opened, and again by <see cref="PlanCommand"/> for the
 /// value, the way a start type word is read twice.
 /// </summary>
 internal static class RecoveryAsks

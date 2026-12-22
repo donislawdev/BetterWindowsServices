@@ -669,13 +669,9 @@ $mutations = @(
         # comparison still reports nothing changed. The guard had to be strengthened before
         # this entry could catch anything, which is the point of writing the entry.
         Name = 'diff: the live side reads what the file holds'
-        File = 'src\Bws.Cli\Program.cs'
-        # Anchor re-cut 2026-08-02: the constructor gained an argument and this entry went
-        # STALE, which is the tool reporting that the sentence above had stopped being proved.
-        # RE-ANCHORED 2026-10-14: the live side reads through SnapshotPasses, shared with snapshot
-        # create and the window. The mutant still reads nothing on top of the listing.
-        From = '            entries = SnapshotPasses.Fill(entries, catalog!, new WindowsBinaryInspector(networkPaths), out inspected, out asked);'
-        To = '            inspected = asked = 0;'
+        File = 'src\Bws.Cli\SnapshotDiffCommand.cs'
+        From = '            after = Snapshot.Of(machine.FillForSnapshot(), note: null, new SystemClock());'
+        To = '            after = Snapshot.Of(machine.Entries, note: null, new SystemClock());'
         Test = 'DiffContractTests.A_snapshot_taken_now_has_no_configuration_differences_against_the_machine_it_came_from'
     },
     @{
@@ -1777,9 +1773,9 @@ $mutations = @(
         # A discard rather than an unused local, because this build treats warnings as errors and a
         # mutation that fails to compile reports itself as uncaught while proving nothing.
         Name = 'plan: a second place building the writer is refused'
-        File = 'src\Bws.Cli\Program.cs'
-        From = '        var needs = parsed.Query!.Needs | (expected?.Needs ?? ExtraRead.None);'
-        To = '        _ = new WindowsScmControl();' + [char]13 + [char]10 + '        var needs = parsed.Query!.Needs | (expected?.Needs ?? ExtraRead.None);'
+        File = 'src\Bws.Cli\SnapshotCreateCommand.cs'
+        From = '        var target = SnapshotFiles.Target(options.Path, snapshot.Metadata);'
+        To = '        _ = new WindowsScmControl();' + [char]13 + [char]10 + '        var target = SnapshotFiles.Target(options.Path, snapshot.Metadata);'
         Test = 'PlanOnlyGuards.The_writer_is_only_ever_built_where_a_plan_will_carry_it'
     },
     @{
@@ -4261,9 +4257,9 @@ $mutations = @(
         # Nothing in the suite ran exit code 5 before this package, so the change of its meaning
         # had nothing to redden. The integration test edits one field of a real snapshot.
         Name = 'diff: exit code 5 answers drift'
-        File = 'src\Bws.Cli\Program.cs'
-        From = 'exit = options.ExitCodeOnDifference && difference.Drifted ? ExitCode.Differences : ExitCode.Ok;'
-        To = 'exit = options.ExitCodeOnDifference && difference.Reported ? ExitCode.Differences : ExitCode.Ok;'
+        File = 'src\Bws.Cli\SnapshotDiffCommand.cs'
+        From = 'options.ExitCodeOnDifference && difference.Drifted ? ExitCode.Differences : ExitCode.Ok'
+        To = 'options.ExitCodeOnDifference && difference.Reported ? ExitCode.Differences : ExitCode.Ok'
         Test = 'DiffContractTests.The_exit_code_answers_about_configuration_and_never_about_running_state_alone'
     },
     @{
@@ -4653,10 +4649,10 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     },
     @{
         Name = 'refusal: no such entry still says what the reading admits'
-        File = 'src\Bws.Cli\Program.cs'
+        File = 'src\Bws.Cli\ShowCommand.cs'
         From = @'
             Console.Error.WriteLine(Texts.Of("cli.show.noSuchEntry", options.ServiceName));
-            Execution.Report(entries, result: null, options, new Spent(read, stopwatch.ElapsedMilliseconds));
+            machine.Report();
 '@
         To = @'
             Console.Error.WriteLine(Texts.Of("cli.show.noSuchEntry", options.ServiceName));
@@ -4665,12 +4661,12 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     },
     @{
         Name = 'refusal: a refused plan still says what the reading admits'
-        File = 'src\Bws.Cli\Program.cs'
+        File = 'src\Bws.Cli\PlanCommand.cs'
         From = @'
                 Console.Error.WriteLine(PlanText.Describe(problem));
             }
 
-            Execution.Report(entries, result: null, options, new Spent(read, stopwatch.ElapsedMilliseconds));
+            machine.Report();
 '@
         To = @'
                 Console.Error.WriteLine(PlanText.Describe(problem));
