@@ -5570,9 +5570,9 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
         Test = 'FeedGuards.A_folder_that_is_not_a_published_release_is_refused_and_leaves_nothing'
     },
     @{
-        Name = 'feeds: the copy out of an archive stops at the size the archive declares'
+        Name = 'feeds: an archive that declares less than it holds is refused before a byte is copied'
         File = 'packaging\build-feeds.ps1'
-        From = 'if ($written -gt $entry.Length) {'
+        From = 'if ($entry.CompressedLength -gt $bound) {'
         To = 'if ($false) {'
         Test = 'FeedGuards.A_folder_that_is_not_a_published_release_is_refused_and_leaves_nothing'
     },
