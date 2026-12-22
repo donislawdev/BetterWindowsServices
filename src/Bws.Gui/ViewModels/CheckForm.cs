@@ -130,17 +130,22 @@ public sealed class CheckForm : Checked
     }
 
     /// <summary>
-    /// The answer to what was asked - unless somebody has written something else meanwhile, and then it answers
-    /// nothing on this screen.
+    /// The answer to what was asked, and whether it is shown. It is not when the box says something else by now, because
+    /// it would answer a question nobody can read on the screen. A text written over and put back is the same question,
+    /// and this is its answer.
     /// </summary>
-    internal void Take(CheckAsked asked, CheckAnswer answer)
+    internal bool Take(CheckAsked asked, CheckAnswer answer)
     {
         ArgumentNullException.ThrowIfNull(asked);
 
-        if (string.Equals(asked.Text, Expected, StringComparison.Ordinal))
+        if (!string.Equals(asked.Text, Expected, StringComparison.Ordinal))
         {
-            Answer = answer;
+            return false;
         }
+
+        Answer = answer;
+
+        return true;
     }
 
     /// <inheritdoc />
@@ -161,4 +166,4 @@ public sealed class CheckForm : Checked
 }
 
 /// <summary>One press of "Check": the text it was asked with, the two queries, and the line for a script.</summary>
-internal sealed record CheckAsked(string Text, Query Selection, Query Expected, string Command);
+internal sealed record CheckAsked(string Text, Query Selection, Query Expected, CheckLine Command);

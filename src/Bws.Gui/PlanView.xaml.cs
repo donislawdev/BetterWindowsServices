@@ -192,16 +192,7 @@ public partial class PlanView : UserControl
         });
     }
 
-    private void CopyCommandRequested(object sender, RoutedEventArgs e)
-    {
-        if (e.OriginalSource is not Button pressed || pressed.Tag is not string command)
-        {
-            return;
-        }
-
-        CopyRequest?.Invoke(this, new CommandAsked(command));
-        CopiedWord.SaySoOn(pressed);
-    }
+    private void CopyCommandRequested(object sender, RoutedEventArgs e) => CopiedWord.Ask(this, e, CopyRequest);
 
     /// <summary>
     /// Which command was asked for.
@@ -213,6 +204,9 @@ public partial class PlanView : UserControl
     internal sealed class CommandAsked(string command) : EventArgs
     {
         internal string Command { get; } = command;
+
+        /// <summary>Whether it is on the clipboard - said by whoever owns the clipboard, so the button can say it.</summary>
+        internal bool Copied { get; set; }
     }
 
     /// <summary>

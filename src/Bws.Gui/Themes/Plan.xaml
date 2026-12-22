@@ -324,6 +324,7 @@
     <!-- The heading of a section of commands, centred on the line it shares with "Copy all". -->
     <Style x:Key="PlanCommandsHeading" TargetType="TextBlock" BasedOn="{StaticResource SectionHeadingText}">
         <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
     <!--

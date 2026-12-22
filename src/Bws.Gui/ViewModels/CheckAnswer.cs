@@ -1,4 +1,6 @@
 using System.Globalization;
+using Bws.Core;
+using Bws.Core.Planning;
 using Bws.Core.Querying;
 
 namespace Bws.Gui.ViewModels;
@@ -40,6 +42,9 @@ public sealed class CheckAnswer
     /// <summary>The <c>bws check</c> line that asks the same question, or nothing when the check could not be made.</summary>
     public string Command { get; private init; } = string.Empty;
 
+    /// <summary>What the line is for and what its codes say - and which PowerShell it needs, when it matters.</summary>
+    public string CommandHeading { get; private init; } = string.Empty;
+
     /// <summary>Whether there is such a line.</summary>
     public bool HasCommand => Command.Length > 0;
 
@@ -49,7 +54,7 @@ public sealed class CheckAnswer
     /// <param name="read">When the machine was read.</param>
     /// <param name="elevated">Whether it was read with administrator rights.</param>
     /// <param name="command">The same check for a script.</param>
-    internal static CheckAnswer Of(CheckResult result, IReadOnlyList<string> fields, DateTimeOffset read, bool elevated, string command)
+    internal static CheckAnswer Of(CheckResult result, IReadOnlyList<string> fields, DateTimeOffset read, bool elevated, CheckLine command)
     {
         ArgumentNullException.ThrowIfNull(result);
 
@@ -59,7 +64,8 @@ public sealed class CheckAnswer
         {
             Notes = elevated ? when : when + " " + Texts.Of("gui.check.unelevated"),
             Rows = [.. result.Failures.Select(failure => CheckRow.Of(failure, fields))],
-            Command = command
+            Command = command.Text,
+            CommandHeading = command.PowerShell7Only ? Texts.Of("gui.check.command.powershell7") : Texts.Of("gui.check.command")
         };
     }
 
@@ -73,7 +79,7 @@ public sealed class CheckAnswer
         (1, 0) => Texts.Of("gui.check.yes.one"),
         (1, _) => Texts.Of("gui.check.no.one"),
         (var all, 0) => Texts.Of("gui.check.yes.many", all),
-        var (all, failed) => Texts.Of("gui.check.no.many", failed, all)
+        _ => Texts.Of("gui.check.no.many", result.Failures.Count, result.Checked)
     };
 }
 
@@ -92,7 +98,7 @@ public sealed record CheckRow(string DisplayName, string ServiceName, string Now
         var held = ShownFor(fields).Select(column => Texts.Of("gui.check.now", Texts.Of(column.LabelKey), Columns.OneLine(column.Reads(entry))));
 
         return new CheckRow(
-            entry.DisplayName,
+            ServiceDisplayName.Of(entry.DisplayName, entry.ServiceName),
             entry.ServiceName,
             string.Join(Texts.Of("gui.cell.list.separator"), held),
             Said(failure.Finding));

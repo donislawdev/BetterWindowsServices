@@ -24,6 +24,8 @@ is not part of this repository.
 
 ### Fixed
 
+- The *Copy* button beside a command says *Not copied* when another program is holding the clipboard.
+  It used to say *Copied* either way, so the next paste could put something else into your terminal.
 - `bws snapshot diff FILE --live` in a terminal without administrator rights now says that Windows
   shows such a session fewer services, so *No differences.* is not an answer about the whole
   machine. It used to say nothing about it. `bws history`, `bws tag` and `bws note` say the same

@@ -40,7 +40,9 @@ internal sealed class CheckedList
     {
         ArgumentNullException.ThrowIfNull(search);
 
-        return new CheckedList(Joined(scope, search), Said(scope, search.Trim()));
+        var asked = QueryMembers.Trimmed(search);
+
+        return new CheckedList(Joined(scope, asked), Said(scope, asked));
     }
 
     /// <summary>
@@ -52,23 +54,29 @@ internal sealed class CheckedList
     /// list shows, measured 2026-12-22. Turning a value away narrows whatever else is there, so beside a search that
     /// asks for a type the tab is written as everything it is not.
     /// </remarks>
-    private static string Joined(EntryScope scope, string search)
+    private static string Joined(EntryScope scope, string asked)
     {
-        if (string.IsNullOrWhiteSpace(search))
+        if (asked.Length == 0)
         {
             return Scopes.QueryFor(scope) is { Length: > 0 } scoping ? scoping : EveryEntry;
         }
-
-        var asked = search.TrimStart();
 
         return scope switch
         {
             EntryScope.Everything => asked,
             EntryScope.Drivers when QueryParser.Parse(asked).Query?.AsksFor(Scopes.DriverField) == true =>
-                QueryMembers.With(asked, Scopes.DriverField, NotADriver, negated: true),
-            _ => QueryMembers.With(asked, Scopes.DriverField, Scopes.DriverValue, negated: scope == EntryScope.Services)
+                Narrowed(asked, NotADriver, negated: true),
+            _ => Narrowed(asked, Scopes.DriverValue, negated: scope == EntryScope.Services)
         };
     }
+
+    /// <summary>
+    /// The search with the tab after it. A search that still ends in a space ends in one that belongs to its word, and
+    /// a chip's way of adding a member takes such a space for a gap - so there the tab is written after it as it stands.
+    /// </summary>
+    private static string Narrowed(string asked, string kinds, bool negated) => char.IsWhiteSpace(asked[^1])
+        ? asked + " " + QueryMembers.Member(Scopes.DriverField, kinds, negated)
+        : QueryMembers.With(asked, Scopes.DriverField, kinds, negated);
 
     private static string Said(EntryScope scope, string search) => (scope, search.Length) switch
     {

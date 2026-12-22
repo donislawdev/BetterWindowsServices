@@ -81,21 +81,23 @@ public sealed class CheckWindowGuards
         var entries = Enumerable.Range(1, 40).Select(number => Rows.Stopped("Service" + number)).Append(Rows.Entry("Spooler")).ToArray();
         var (window, model) = await Opened(entries);
 
-        WpfHost.On(() => model.Checking.Form!.Expected = "status:running");
+        // With a quote mark that has to stay, so the line under the answer wears the longer of its two captions.
+        WpfHost.On(() => model.Checking.Form!.Expected = "status:running !tag:\"none\"");
         await WpfHost.On(() => model.Checking.RunAsync());
         LaidOut(window, width, height);
 
         foreach (var id in new[] { "checkBack", "checkRun", "checkVerdict", "checkShowThese", "checkCommand" })
         {
-            var (bottom, right, floor, wall) = WpfHost.On(() =>
+            var (place, page) = WpfHost.On(() =>
             {
                 var element = Find<FrameworkElement>(window, id);
-                var end = element.TransformToAncestor(window.CheckPage).Transform(new Point(element.ActualWidth, element.ActualHeight));
 
-                return (end.Y, end.X, window.CheckPage.ActualHeight, window.CheckPage.ActualWidth);
+                return (
+                    element.TransformToAncestor(window.CheckPage).TransformBounds(new Rect(element.RenderSize)),
+                    new Rect(window.CheckPage.RenderSize));
             });
 
-            Assert.True(bottom > 0 && bottom <= floor && right <= wall, $"{id} ends at {right:0},{bottom:0} in a view of {wall:0} by {floor:0}");
+            Assert.True(place.Width > 0 && place.Height > 0 && page.Contains(place), $"{id} stands at {place} in a view of {page}");
         }
 
         // What is asked and what it is asked about start on one line - a box with only a widest width stands centred.
@@ -105,9 +107,54 @@ public sealed class CheckWindowGuards
 
         Assert.True(starts.Max() - starts.Min() <= 1, "the question, the box and the ready answers start at " + string.Join(", ", starts));
 
+        // The caption is as tall as its words need in the place it was given - its own width says nothing, because words
+        // that do not wrap are as wide as they like and are cut at the edge.
+        var (tall, needed) = WpfHost.On(() =>
+        {
+            var caption = Beneath(window.CheckPage).OfType<TextBlock>().Single(text => text.Text == Texts.Of("gui.check.command.powershell7"));
+            var onOneLine = new TextBlock { Text = caption.Text, Style = caption.Style, TextWrapping = TextWrapping.NoWrap };
+
+            onOneLine.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+
+            var given = ((FrameworkElement)VisualTreeHelper.GetParent(caption)).ActualWidth;
+
+            return (caption.ActualHeight, onOneLine.DesiredSize.Height * Math.Ceiling(onOneLine.DesiredSize.Width / given));
+        });
+
+        Assert.True(tall + 1 >= needed, $"the caption over the command is {tall:0} tall at {width} by {height} and needs {needed:0}");
+
         var rows = WpfHost.On(() => Find<DataGrid>(window, "checkLines").ActualHeight);
 
         Assert.True(rows >= 90, $"the table is {rows:0} tall at {width} by {height}, which is not three lines of it");
+    }
+
+    /// <summary>
+    /// The button says what became of the copy, because an open plan covers the line that would say it - and "Copied"
+    /// over a clipboard that still holds something else is how the wrong command gets pasted.
+    /// </summary>
+    [Theory]
+    [InlineData(true, "gui.plan.copied")]
+    [InlineData(false, "gui.plan.notCopied")]
+    public void A_copy_button_says_whether_the_command_was_copied(bool reached, string word)
+    {
+        // The words live in the application's resources, which the host puts there on its first use.
+        _ = WpfHost.Resources;
+
+        var said = WpfHost.On(() =>
+        {
+            var button = new Button { Tag = "bws check", Content = "before" };
+            string? handed = null;
+
+            CopiedWord.Ask(this, new RoutedEventArgs(ButtonBase.ClickEvent, button), (_, asked) =>
+            {
+                handed = asked.Command;
+                asked.Copied = reached;
+            });
+
+            return (handed, button.Content as string);
+        });
+
+        Assert.Equal(("bws check", Texts.Of(word)), said);
     }
 
     private static T Find<T>(MainWindow window, string id) where T : FrameworkElement =>

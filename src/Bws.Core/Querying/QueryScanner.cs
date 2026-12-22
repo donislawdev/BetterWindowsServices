@@ -169,6 +169,12 @@ internal static class QueryScanner
     internal static bool IsSpecial(char character) => Special.Contains(character, StringComparison.Ordinal);
 
     /// <summary>
+    /// Whether the text ends in a backslash with nothing left to pair it with. Backslashes pair from the left, so an
+    /// odd run ends in one - and it would disarm whatever is written after it.
+    /// </summary>
+    internal static bool EndsInALoneBackslash(string text) => (text.Length - text.AsSpan().TrimEnd('\\').Length) % 2 == 1;
+
+    /// <summary>
     /// Splits into members on unquoted whitespace. Returns false and points at the opening
     /// quote when one never closes.
     /// </summary>

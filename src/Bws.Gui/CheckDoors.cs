@@ -19,7 +19,7 @@ internal static class CheckDoors
     /// What only the window has: the search box, which holds its last keys back for a moment and has to be asked for
     /// them before the list is taken at its word, and the clipboard.
     /// </param>
-    internal static void Open(ActionBar actions, CheckView view, MainViewModel model, (SearchRow Search, Action<string> Copy) window)
+    internal static void Open(ActionBar actions, CheckView view, MainViewModel model, (SearchRow Search, Func<string, bool> Copy) window)
     {
         var (search, copy) = window;
 
@@ -32,7 +32,7 @@ internal static class CheckDoors
         view.Finished += (_, _) => model.Checking.PutAway();
         view.CheckRequest += async (_, _) => await Run(view, model.Checking).ConfigureAwait(true);
         view.Answer.ShowRequest += (_, _) => model.ShowWhatDidNotPass();
-        view.Answer.CopyRequest += (_, asked) => copy(asked.Command);
+        view.Answer.CopyRequest += (_, asked) => asked.Copied = copy(asked.Command);
 
         model.Checking.PropertyChanged += (_, changed) =>
         {
@@ -48,9 +48,7 @@ internal static class CheckDoors
     {
         var held = view.HoldsTheKeyboard;
 
-        await checking.RunAsync().ConfigureAwait(true);
-
-        if (checking.Form?.Answer is { } answer)
+        if (await checking.RunAsync().ConfigureAwait(true) is { } answer)
         {
             view.Answered(answer.Verdict, held);
         }

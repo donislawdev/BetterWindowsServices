@@ -6,98 +6,11 @@ using Bws.Gui.ViewModels;
 namespace Bws.Gui.Tests;
 
 /// <summary>
-/// The check of the list on screen (backlog 669): that it is about exactly what the list shows, that it says yes and
-/// no the way the core does, and that nothing on screen ever answers a question nobody asked.
+/// The check of the list on screen (backlog 669): that it says yes and no the way the core does, and that nothing on
+/// screen ever answers a question nobody asked. What it is about is CheckedListTests.
 /// </summary>
 public sealed class CheckingTests
 {
-    private static readonly string[] Kinds = ["driver", "kernelDriver", "fileSystemDriver", "ownProcess", "sharedProcess", "unknown"];
-
-    /// <summary>
-    /// The tab and the search as one query pick what the list shows - for every tab, and every search that asks for up
-    /// to two kinds and turns up to two away. The language joins values of one field, so this is where the two could
-    /// part: <c>type:driver</c> beside <c>type:kernelDriver</c> picks every driver.
-    /// </summary>
-    [Fact]
-    public async Task A_check_is_about_exactly_what_the_list_shows()
-    {
-        var entries = Enum.GetValues<EntryType>()
-            .SelectMany(type => new[]
-            {
-                Rows.Entry(type + "Up") with { EntryType = type },
-                Rows.Stopped(type + "Down") with { EntryType = type }
-            })
-            .ToArray();
-
-        var model = new MainViewModel(new LiveMachine(entries), new SteppedClock());
-        var counts = new HashSet<int>();
-
-        await model.LoadAsync();
-
-        var sets = new List<string[]> { Array.Empty<string>() };
-        sets.AddRange(Kinds.Select(kind => new[] { kind }));
-        sets.AddRange(Kinds.SelectMany((first, at) => Kinds.Skip(at + 1).Select(second => new[] { first, second })));
-
-        var searches = sets.SelectMany(asked => sets.Select(refused => Search(asked, refused)))
-            .Concat(["status:running", "Up", "name:Up\\ ", "  type:driver  ", "TYPE:Kernel-Driver status:stopped"])
-            .ToList();
-
-        foreach (var scope in Enum.GetValues<EntryScope>())
-        {
-            model.Scope = scope;
-
-            foreach (var search in searches)
-            {
-                model.QueryText = search;
-
-                var list = CheckedList.Of(scope, model.QueryText);
-
-                Assert.True(list.Parsed.IsValid, $"{scope} and <{search}> became <{list.Query}>, which does not read");
-
-                var picked = QueryCheck.Run(entries, list.Parsed.Query!, QueryParser.Parse("name:nobody-at-all").Query!);
-
-                Assert.True(
-                    model.Rows.Select(row => row.ServiceName).Order(StringComparer.Ordinal)
-                        .SequenceEqual(picked.Failures.Select(failure => failure.Entry.ServiceName).Order(StringComparer.Ordinal), StringComparer.Ordinal),
-                    $"{scope} and <{search}> show {model.Rows.Count} and <{list.Query}> checks {picked.Checked}");
-
-                counts.Add(picked.Checked);
-            }
-        }
-
-        // The canary: searches that all picked everything, or nothing, would agree whatever the joining did.
-        Assert.True(counts.Count > 5, "the searches here pick too few different sets to tell two queries apart");
-    }
-
-    private static string Search(string[] asked, string[] refused) => string.Join(
-        ' ',
-        new[]
-        {
-            asked.Length > 0 ? "type:" + string.Join(',', asked) : string.Empty,
-            refused.Length > 0 ? "!type:" + string.Join(',', refused) : string.Empty
-        }.Where(member => member.Length > 0));
-
-    [Fact]
-    public void Which_entries_is_said_in_words_and_asked_in_one_query()
-    {
-        (EntryScope Scope, string Search, string Words, string Query)[] lists =
-        [
-            (EntryScope.Services, "", "All services", "!type:driver"),
-            (EntryScope.Drivers, " ", "All drivers", "type:driver"),
-            (EntryScope.Everything, "", "All services and drivers", "name:any"),
-            (EntryScope.Services, " start:auto ", "Services matching start:auto", "start:auto !type:driver"),
-            (EntryScope.Drivers, "start:auto", "Drivers matching start:auto", "start:auto type:driver"),
-            (EntryScope.Everything, "start:auto", "Services and drivers matching start:auto", "start:auto")
-        ];
-
-        foreach (var (scope, search, words, query) in lists)
-        {
-            var list = CheckedList.Of(scope, search);
-
-            Assert.Equal((words, query), (list.Words, list.Query));
-        }
-    }
-
     [Fact]
     public async Task A_no_names_every_entry_and_says_what_it_is_instead()
     {
@@ -110,6 +23,21 @@ public sealed class CheckingTests
 
         // The tab is part of the question, so it is part of the line that asks it from a script.
         Assert.Equal("bws check --query \"!type:driver\" --expect \"status:running\"", answer.Command);
+        Assert.Equal(Texts.Of("gui.check.command"), answer.CommandHeading);
+    }
+
+    [Fact]
+    public async Task A_row_calls_an_entry_what_the_list_calls_it_and_a_line_only_PowerShell_7_carries_says_so()
+    {
+        var model = await Asked(
+            new LiveMachine(Rows.Stopped("Tcpip6") with { DisplayName = "@todo.dll,-100;Microsoft IPv6 Protocol Driver" }),
+            "status:running tag:\"none\"");
+
+        var answer = model.Checking.Form!.Answer!;
+
+        Assert.Equal(model.Rows.Single().DisplayName, Assert.Single(answer.Rows).DisplayName);
+        Assert.Equal("Microsoft IPv6 Protocol Driver", answer.Rows[0].DisplayName);
+        Assert.Equal(Texts.Of("gui.check.command.powershell7"), answer.CommandHeading);
     }
 
     [Theory]
@@ -234,11 +162,50 @@ public sealed class CheckingTests
             machine.ReleaseReadings();
         }
 
-        await running.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
-
         // It answered "stopped", and the box says "disabled" now.
+        Assert.Null(await running.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
         Assert.Null(form.Answer);
         Assert.True(form.CanCheck);
+    }
+
+    /// <summary>
+    /// What a check gives back is what a screen reader is told, so it is only ever the answer on the screen: none for a
+    /// check that was closed while the machine was read, and one for a text that was written over and put back.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task An_answer_is_told_only_where_its_question_still_stands(bool closed)
+    {
+        var machine = new LiveMachine(Rows.Entry("Spooler"));
+        var model = await Asked(machine, "status:running");
+
+        machine.HoldReadings();
+
+        var running = model.Checking.RunAsync();
+
+        try
+        {
+            if (closed)
+            {
+                model.Checking.PutAway();
+                model.OpenTheCheck();
+            }
+            else
+            {
+                model.Checking.Form!.Expected = "status:";
+                model.Checking.Form.Expected = "status:running";
+            }
+        }
+        finally
+        {
+            machine.ReleaseReadings();
+        }
+
+        var told = await running.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+
+        Assert.Equal(closed, told is null);
+        Assert.Same(told, model.Checking.Form!.Answer);
     }
 
     [Fact]

@@ -70,9 +70,23 @@ public static class QueryMembers
             return member;
         }
 
-        var backslashes = trimmed.Length - trimmed.AsSpan().TrimEnd('\\').Length;
+        return trimmed + (QueryScanner.EndsInALoneBackslash(trimmed) ? "\\ " : " ") + member;
+    }
 
-        return trimmed + (backslashes % 2 == 1 ? "\\ " : " ") + member;
+    /// <summary>
+    /// The text without the gaps around it. A space or a tab with a backslash in front of it belongs to its word, so
+    /// one at the very end stays: <c>display:Print\ </c> asks for a name with a space after "Print".
+    /// </summary>
+    public static string Trimmed(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+
+        var started = text.TrimStart();
+        var kept = started.TrimEnd();
+
+        return kept.Length < started.Length && QueryScanner.EndsInALoneBackslash(kept) && QueryScanner.IsSpecial(started[kept.Length])
+            ? started[..(kept.Length + 1)]
+            : kept;
     }
 
     /// <summary>

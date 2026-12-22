@@ -332,7 +332,7 @@ public partial class MainWindow : Window
 
         // The clipboard rather than the panel, for the reason beside CopyRequest over there: only
         // the window can say a copy was refused, because only the window owns the status line.
-        PlanPanel.CopyRequest += (_, asked) => Put(asked.Command);
+        PlanPanel.CopyRequest += (_, asked) => asked.Copied = Put(asked.Command);
 
         // THE WAY OUT FROM UNDER A FAILURE, AND IT OPENS A PLAN RATHER THAN CARRYING ONE OUT. The
         // same shape as the first - an async lambda awaiting the work - because working a plan out

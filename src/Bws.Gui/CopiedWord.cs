@@ -1,25 +1,42 @@
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
 
 namespace Bws.Gui;
 
 /// <summary>
-/// Turns one copy button into "Copied" and back again - the plan sheet's commands, and since 2026-12-22 the command
-/// under a check.
+/// Carries one copy button's command to the clipboard, and turns the button into "Copied" or "Not copied" for a
+/// moment - the plan sheet's commands, and the command under a check.
 ///
 /// <b>The clipboard says nothing when it works, so the button has to.</b> Without a word,
 /// somebody who is not sure whether the press landed presses it again - which is harmless here
 /// and is exactly the doubt this removes.
 ///
-/// <b>It is said even when the copy failed, and that is deliberate rather than sloppy.</b> A
-/// refusal puts a sentence in the status line, which is louder than this and says more - two
-/// reports of one failure in two places would read as two failures.
+/// <b>And when it does not work, the button says that.</b> Why it did not is in the status line, but an open plan
+/// covers that line, and a button saying "Copied" over a clipboard that still holds the last thing is how the wrong
+/// command gets pasted into a terminal.
 /// </summary>
 internal static class CopiedWord
 {
-    internal static void SaySoOn(Button pressed)
+    /// <param name="sheet">The view the button stands in.</param>
+    /// <param name="e">The press, bubbled up from the button with the command on it.</param>
+    /// <param name="request">Whoever owns the clipboard.</param>
+    internal static void Ask(object sheet, RoutedEventArgs e, EventHandler<PlanView.CommandAsked>? request)
     {
-        ArgumentNullException.ThrowIfNull(pressed);
+        if (e.OriginalSource is not Button { Tag: string command } pressed)
+        {
+            return;
+        }
+
+        var asked = new PlanView.CommandAsked(command);
+
+        request?.Invoke(sheet, asked);
+        SaySoOn(pressed, asked.Copied);
+    }
+
+    private static void SaySoOn(Button pressed, bool copied)
+    {
+        var word = copied ? pressed.TryFindResource("gui.plan.copied") : pressed.TryFindResource("gui.plan.notCopied");
 
         // THE WORD IT HAD, NOT A FIXED KEY, since 2026-09-16: the button over a whole section says
         // "Copy all" and the one beside a line says "Copy", and both come here.
@@ -31,7 +48,7 @@ internal static class CopiedWord
         // measured rather than at a token per button, because the next copy button would need a
         // token of its own and the rule is one for all of them.
         pressed.MinWidth = Math.Max(pressed.MinWidth, pressed.ActualWidth);
-        pressed.Content = pressed.TryFindResource("gui.plan.copied");
+        pressed.Content = word;
 
         var clock = new DispatcherTimer
         {
@@ -45,7 +62,7 @@ internal static class CopiedWord
             // ONLY IF NOTHING ELSE HAS TOUCHED IT. An ItemsControl recycles nothing here, but the
             // panel can close and reopen inside two seconds, and putting a word back onto a button
             // that now belongs to a different command is the kind of fault nobody would look for.
-            if (ReferenceEquals(pressed.Content, pressed.TryFindResource("gui.plan.copied")))
+            if (ReferenceEquals(pressed.Content, word))
             {
                 pressed.Content = settled;
             }

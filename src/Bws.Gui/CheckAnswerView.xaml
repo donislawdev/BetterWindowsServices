@@ -73,7 +73,7 @@
         -->
         <StackPanel Grid.Row="2" Margin="{StaticResource MarginAboveStatus}" Button.Click="CopyCommandRequested"
                     Visibility="{Binding HasCommand, Converter={StaticResource WhenTrue}}">
-            <TextBlock Text="{DynamicResource gui.check.command}" Style="{StaticResource PlanCommandsHeading}" />
+            <TextBlock Text="{Binding CommandHeading}" Style="{StaticResource PlanCommandsHeading}" />
             <ContentControl AutomationProperties.AutomationId="checkCommand" Focusable="False" Content="{Binding Command}"
                             ContentTemplate="{StaticResource PlanCommandTemplate}" />
         </StackPanel>

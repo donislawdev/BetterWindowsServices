@@ -38,9 +38,9 @@ internal static class CheckFormSpecimens
     internal static CheckForm Yes(IReadOnlyList<ScmEntry> entries) =>
         Answered(EntryScope.Everything, string.Empty, "name:any", entries, elevated: true);
 
-    /// <summary>A search that picks nothing on this machine, which is a no.</summary>
+    /// <summary>A search that picks nothing on this machine, which is a no - and whose quote marks only PowerShell 7 carries.</summary>
     internal static CheckForm Nothing(IReadOnlyList<ScmEntry> entries) =>
-        Answered(EntryScope.Services, "name:nothing-on-this-machine-is-called-this", "status:running", entries, elevated: true);
+        Answered(EntryScope.Services, "name:=\"any\"", "status:running", entries, elevated: true);
 
     /// <summary>The manager did not answer.</summary>
     internal static CheckForm Failed()

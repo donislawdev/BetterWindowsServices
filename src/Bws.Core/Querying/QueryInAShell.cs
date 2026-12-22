@@ -32,9 +32,7 @@ internal static class QueryInAShell
         // A backslash at the very end would swallow the quote mark the command line puts after it, everywhere but
         // in PowerShell 7. Doubled, it means the same single backslash to the query language and to a shell that
         // halves it - so it is doubled whenever the text ends in an odd number of them.
-        var ending = written.Length - written.AsSpan().TrimEnd('\\').Length;
-
-        return ending % 2 == 1 ? written + '\\' : written;
+        return QueryScanner.EndsInALoneBackslash(written) ? written + '\\' : written;
     }
 
     /// <summary>The query with its quotes gone, or null when that could change what it asks.</summary>

@@ -24,14 +24,5 @@ public partial class CheckAnswerView : UserControl
 
     private void ShowThese(object sender, RoutedEventArgs e) => ShowRequest?.Invoke(this, EventArgs.Empty);
 
-    private void CopyCommandRequested(object sender, RoutedEventArgs e)
-    {
-        if (e.OriginalSource is not Button pressed || pressed.Tag is not string command)
-        {
-            return;
-        }
-
-        CopyRequest?.Invoke(this, new PlanView.CommandAsked(command));
-        CopiedWord.SaySoOn(pressed);
-    }
+    private void CopyCommandRequested(object sender, RoutedEventArgs e) => CopiedWord.Ask(this, e, CopyRequest);
 }

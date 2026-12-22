@@ -78,15 +78,18 @@ public sealed class Checking : Observable, IMiddleView
     internal Task Fresh() => Form?.Answer is null ? Task.CompletedTask : RunAsync();
 
     /// <summary>
-    /// Reads the machine, judges, and hands the answer to the form it was asked on. A form put away meanwhile takes it
-    /// where nobody looks, and one opened since is another form.
+    /// Reads the machine, judges, and hands the answer to the form it was asked on. Gives back the answer that is on
+    /// screen now, or nothing: a form put away meanwhile takes it where nobody looks, and one opened since is another
+    /// form, with an answer of its own that has been said already.
     /// </summary>
-    internal async Task RunAsync()
+    internal async Task<CheckAnswer?> RunAsync()
     {
         if (Form is not { Asked: { } asked } form)
         {
-            return;
+            return null;
         }
+
+        CheckAnswer answer;
 
         form.Reading(busy: true);
 
@@ -96,16 +99,18 @@ public sealed class Checking : Observable, IMiddleView
 
             // Built here, on the window's thread, because a time is written in the culture of the thread a window
             // runs on.
-            form.Take(asked, CheckAnswer.Of(result, asked.Expected.Fields, read, _says().Elevated, asked.Command));
+            answer = CheckAnswer.Of(result, asked.Expected.Fields, read, _says().Elevated, asked.Command);
         }
         catch (Win32Exception failure)
         {
-            form.Take(asked, CheckAnswer.Failed(failure.Message));
+            answer = CheckAnswer.Failed(failure.Message);
         }
         finally
         {
             form.Reading(busy: false);
         }
+
+        return form.Take(asked, answer) && ReferenceEquals(form, Form) ? answer : null;
     }
 
     private (CheckResult Result, DateTimeOffset Read) Checked(CheckAsked asked)
