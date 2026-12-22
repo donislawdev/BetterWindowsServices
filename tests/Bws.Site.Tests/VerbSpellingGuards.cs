@@ -31,18 +31,27 @@ public sealed class VerbSpellingGuards
         Assert.DoesNotContain(ProductFacts.Spelling("SetSomethingNew"), Verbs());
     }
 
+    [Fact]
+    public void A_verb_is_read_to_the_end_of_its_word_and_no_further()
+    {
+        // Read only as far as its letters go, "recovery2" would pass for "recovery" and leave the page out of date.
+        var words = WordsOf("new(CommandKind.One, \"recovery2\", OneName), new(CommandKind.Two, \"snapshot diff\", OneName)");
+
+        Assert.Equal(["recovery2", "snapshot"], words.Order(StringComparer.Ordinal));
+    }
+
     private static HashSet<string> Verbs()
     {
-        var text = File.ReadAllText(Path.Combine(Repository.Root(), "src", "Bws.Cli", "Verbs.cs"));
-        var rows = Regex.Matches(text, @"new\(CommandKind\.\w+, ""(?<word>[a-z-]+)", RegexOptions.None, TimeSpan.FromSeconds(1));
+        var words = WordsOf(File.ReadAllText(Path.Combine(Repository.Root(), "src", "Bws.Cli", "Verbs.cs")));
 
-        Assert.True(rows.Count > 0, "No row of the table of verbs was found in Verbs.cs - its shape changed.");
-
-        var words = rows
-            .Select(match => match.Groups["word"].Value)
-            .ToHashSet(StringComparer.Ordinal);
-
+        Assert.True(words.Count > 0, "No row of the table of verbs was found in Verbs.cs - its shape changed.");
         Assert.Contains("stop", words);
         return words;
     }
+
+    /// <summary>The first word of every spelling in a table of verbs written the way Verbs.cs writes it.</summary>
+    private static HashSet<string> WordsOf(string table) =>
+        Regex.Matches(table, @"new\(CommandKind\.\w+, ""(?<spelling>[^""]+)""", RegexOptions.None, TimeSpan.FromSeconds(1))
+            .Select(match => match.Groups["spelling"].Value.Split(' ')[0])
+            .ToHashSet(StringComparer.Ordinal);
 }
