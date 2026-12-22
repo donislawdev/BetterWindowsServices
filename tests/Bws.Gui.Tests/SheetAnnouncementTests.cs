@@ -125,24 +125,29 @@ public sealed class SheetAnnouncementTests
 
     /// <summary>
     /// A run whose report has one sentence that cannot be written still reports: the sheet is a record with a button
-    /// that closes it, the failure reaches the window's own net, and nothing says that the run did nothing.
+    /// that closes it, the failure reaches the window's own net, and nothing says that the run did nothing. The list is
+    /// read again too, because the services changed whether or not it could be put into words.
     /// </summary>
     [Fact]
     public async Task A_report_with_a_sentence_that_cannot_be_written_is_still_a_report()
     {
-        Planned? panel = null;
+        var panel = new Planned { Elevated = true };
+        var machine = new LiveMachine(Rows.Entry("Spooler", "Print Spooler"), Rows.Entry("W32Time", "Windows Time"));
 
         // A run of the plan on the sheet, except that it says it set a start type and names none, which no builder
         // makes. The sentence about how it went throws the kind of exception a run refused before it began does.
-        var window = await Ready(carriedOutBy: (plan, _, _, _, _) => Task.FromResult(Ran(panel!) with
+        var window = await LookingAt(machine, panel, (plan, _, _, _, _) => Task.FromResult(Ran(panel) with
         {
             Plan = plan with { Action = new BulkAction(ActionKind.SetStartType, ["Spooler", "W32Time"]) }
         }));
-        panel = WpfHost.On(() => (Planned)window.PlanPanel.DataContext);
 
         Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
+
+        var before = machine.FullReads;
         await Assert.ThrowsAsync<InvalidOperationException>(() => WpfHost.On(() => window.CarryOut()));
         WpfHost.Settled();
+
+        Assert.Equal(before + 1, machine.FullReads);
 
         // Read off the window: the button that asks is gone, and the one that closes a report stands in its place.
         Assert.Equal(Visibility.Visible, WpfHost.On(() => window.PlanPanel.Done.Visibility));

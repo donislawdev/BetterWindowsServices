@@ -73,7 +73,7 @@ internal static class PlanFixture
     /// second way of stopping a run, since 2026-09-30. Without one the sheet keeps the real clock it
     /// always had, so no older guard reads a different progress line.
     /// </param>
-    internal static async Task<MainWindow> Ready(
+    internal static Task<MainWindow> Ready(
         bool elevated = true,
         Func<BulkPlan, TimeSpan, CancellationToken, CancellationToken, Action<PlanStep, int>, Task<BulkRun>>? carriedOutBy = null,
         SteppedClock? clock = null)
@@ -86,10 +86,21 @@ internal static class PlanFixture
         // ELEVATION IS HANDED OVER RATHER THAN INHERITED FROM WHOEVER RAN THE SUITE, and that is
         // the difference between a test and a coincidence: on an elevated session the default
         // would be true and every assertion below would pass without the code doing anything.
-        var model = new MainViewModel(machine, new SteppedClock())
-        {
-            Planned = clock is null ? new Planned { Elevated = elevated } : new Planned { Elevated = elevated, Clock = clock }
-        };
+        var sheet = clock is null ? new Planned { Elevated = elevated } : new Planned { Elevated = elevated, Clock = clock };
+
+        return LookingAt(machine, sheet, carriedOutBy);
+    }
+
+    /// <summary>
+    /// The same window over a machine of the guard's own, for one that asks what was read from it. It has to hold
+    /// Spooler and W32Time, which are the two that get picked.
+    /// </summary>
+    internal static async Task<MainWindow> LookingAt(
+        LiveMachine machine,
+        Planned sheet,
+        Func<BulkPlan, TimeSpan, CancellationToken, CancellationToken, Action<PlanStep, int>, Task<BulkRun>>? carriedOutBy)
+    {
+        var model = new MainViewModel(machine, new SteppedClock()) { Planned = sheet };
 
         await model.LoadAsync();
 

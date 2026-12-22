@@ -130,6 +130,9 @@ public partial class MainWindow
         // The same tick moves the clock on the line and offers the second level once it is due.
         watching.Tick += (_, _) => _model.Planned.Underway.Tick();
 
+        // What the run came back with, and nothing for as long as it has not.
+        BulkRun? ran = null;
+
         try
         {
             // INSIDE THE TRY RATHER THAN ABOVE IT, so that the finally covers every line that has
@@ -168,13 +171,13 @@ public partial class MainWindow
 
             _running = running;
 
-            _model.Planned.Finished(await running.ConfigureAwait(true));
+            ran = await running.ConfigureAwait(true);
+            _model.Planned.Finished(ran);
         }
-        catch (InvalidOperationException refusal) when (_model.Planned.Busy)
+        catch (InvalidOperationException refusal) when (ran is null)
         {
-            // ONLY WHILE THE RUN IS STILL UNDER WAY. Once the sheet has taken the report, what throws is a
-            // sentence of that report, and answering it with an empty run would say nothing was done to
-            // services that were stopped a moment ago.
+            // ONLY WHILE THERE IS NO RUN TO REPORT. Once there is, what throws is a sentence of its report, and
+            // answering it with an empty run would say nothing was done to services that were stopped a moment ago.
             //
             // The one this path documents: a plan with problems, which CanCarryOut should already
             // have refused. Said out loud rather than swallowed - and rather than left to end the
@@ -212,19 +215,21 @@ public partial class MainWindow
             {
                 PlanPanel.TakeTheKeyboard();
             }
-        }
 
-        // Whatever moved, moved. Asking now rather than waiting up to a second means the list
-        // agrees with the panel by the time somebody looks up from it. KEEPING what is known about
-        // files since 2026-09-29 - the plan wrote none, `ADR-13`.
-        //
-        // OUTSIDE THE TRY SINCE 2026-09-29 - G-2 of the external stability report. Inside it, an
-        // InvalidOperationException from refreshing the LIST landed in the catch meant for a refused
-        // PLAN, which recorded an empty run over the real one - so a run that had changed the
-        // machine was reported as "Done" over nothing, and its failures and way back were gone. A
-        // refresh that throws now goes to the window's own net and the report stays. It also runs
-        // after the fields above are cleared, so the run is over before the list is asked again.
-        await _model.LoadKeepingAsync().ConfigureAwait(true);
+            // Whatever moved, moved. Asking now rather than waiting up to a second means the list
+            // agrees with the panel by the time somebody looks up from it. KEEPING what is known about
+            // files since 2026-09-29 - the plan wrote none, `ADR-13`.
+            //
+            // HERE BECAUSE IT FOLLOWS FROM THE RUN, not from its report: a sentence that could not be written
+            // leaves the services just as changed. And here rather than in the try, where an exception from
+            // refreshing the list would land in the catch meant for a refused plan. One thrown here goes to
+            // the window's own net and the report stays. The fields above are cleared first, so the run is
+            // over before the list is asked again.
+            if (ran is not null)
+            {
+                await _model.LoadKeepingAsync().ConfigureAwait(true);
+            }
+        }
 
         return true;
     }
