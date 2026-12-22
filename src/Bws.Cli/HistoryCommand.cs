@@ -21,8 +21,9 @@ internal static class HistoryCommand
     /// <param name="options">What was typed.</param>
     /// <param name="reader">Where the history comes from.</param>
     /// <param name="entryNames">The names of the entries on this machine, asked only when needed.</param>
+    /// <param name="elevated">Whether this session is an administrator's, and so shown every entry there is.</param>
     internal static (string? Data, int Exit) Run(
-        CommandLine options, IChangeHistoryReader reader, Func<IEnumerable<string>> entryNames)
+        CommandLine options, IChangeHistoryReader reader, Func<IEnumerable<string>> entryNames, bool elevated)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(reader);
@@ -43,6 +44,7 @@ internal static class HistoryCommand
             && !entryNames().Contains(name, StringComparer.OrdinalIgnoreCase))
         {
             Console.Error.WriteLine(Texts.Of("cli.history.noSuchEntry", name));
+            Execution.AdmitNotElevated(elevated, options.Kind);
 
             return (null, ExitCode.Usage);
         }

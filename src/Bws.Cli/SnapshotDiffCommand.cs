@@ -47,6 +47,11 @@ internal static class SnapshotDiffCommand
 
         var data = options.Json ? DiffJson.Render(difference) : DiffText.Render(difference);
 
+        if (machine is not null && OwesTheRights(difference, after!.Metadata.Elevated))
+        {
+            Console.Error.WriteLine(Texts.Of("cli.warning.notElevated"));
+        }
+
         if (options.Timing)
         {
             Timing(machine, clock.ElapsedMilliseconds);
@@ -56,6 +61,21 @@ internal static class SnapshotDiffCommand
         // place where a code can also answer "what did it find" - a different question, and a script has to
         // opt into being told that way. What it finds is DRIFT: configuration, never running state alone.
         return (data, options.ExitCodeOnDifference && difference.Drifted ? ExitCode.Differences : ExitCode.Ok);
+    }
+
+    /// <summary>
+    /// Whether a comparison with this machine still has to say that this session is not shown everything.
+    ///
+    /// <b>Every field nobody could read is named in the comparison itself.</b> What no document can carry is
+    /// the entries the manager never handed over, so "No differences." from a session without administrator
+    /// rights needs the sentence every other command says. Not when the two sides differ in rights: the
+    /// comparison says that one itself, and says what it costs.
+    /// </summary>
+    internal static bool OwesTheRights(SnapshotDiff difference, bool elevated)
+    {
+        ArgumentNullException.ThrowIfNull(difference);
+
+        return !elevated && !difference.Caveats.ElevationDiffers;
     }
 
     /// <summary>

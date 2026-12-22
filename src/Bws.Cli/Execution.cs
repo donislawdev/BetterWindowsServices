@@ -155,6 +155,18 @@ internal static class Execution
         !elevated && kind != CommandKind.SnapshotCreate;
 
     /// <summary>
+    /// The sentence itself, where the command owes it. For the commands that report nothing else of the
+    /// reading and still say something about it - "there is no entry called X" above all.
+    /// </summary>
+    internal static void AdmitNotElevated(bool elevated, CommandKind kind)
+    {
+        if (AdmitsNotElevated(elevated, kind))
+        {
+            Console.Error.WriteLine(Texts.Of("cli.warning.notElevated"));
+        }
+    }
+
+    /// <summary>
     /// Says on the error channel which .NET settings in the environment can load code into this
     /// process or make it write files, when it runs with administrator rights - security report S-2.
     /// Nothing is said otherwise, and the exit code is never touched: this is an admission, not a
@@ -206,10 +218,7 @@ internal static class Execution
         //
         // NOT ON `snapshot create`, WHICH ALREADY SAYS IT BETTER - the whole of that argument is at
         // AdmitsNotElevated, together with the reason the decision is a method rather than a line.
-        if (AdmitsNotElevated(Session.IsElevated(), options.Kind))
-        {
-            Console.Error.WriteLine(Texts.Of("cli.warning.notElevated"));
-        }
+        AdmitNotElevated(Session.IsElevated(), options.Kind);
 
         var refused = entries.Count(entry => entry.StartType.Outcome == ReadOutcome.Denied);
 

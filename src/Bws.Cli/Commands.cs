@@ -30,7 +30,8 @@ internal static class Commands
             CommandKind.History => HistoryCommand.Run(
                 options,
                 new WindowsChangeHistoryReader(),
-                () => new WindowsScmCatalog(MachineRun.Followed(options)).ReadStatuses().Select(entry => entry.ServiceName)),
+                () => new WindowsScmCatalog(MachineRun.Followed(options)).ReadStatuses().Select(entry => entry.ServiceName),
+                Session.IsElevated()),
 
             // Comparing two files never opens the service manager, and it matters that it does not. A
             // pipeline step comparing two snapshots on a build agent has no business needing rights over

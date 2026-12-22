@@ -1,3 +1,6 @@
+using Bws.Core;
+using Bws.Core.Snapshots;
+
 namespace Bws.Cli.Tests;
 
 /// <summary>
@@ -65,6 +68,37 @@ public sealed class ElevationNoticeGuards
     [Fact]
     public void The_one_command_that_says_it_better_is_left_to_say_it() =>
         Assert.False(Execution.AdmitsNotElevated(elevated: false, CommandKind.SnapshotCreate));
+
+    /// <summary>
+    /// A comparison with this machine says it too, unless the comparison already says that its two sides
+    /// were read with different rights. Until 2026-12-22 it said nothing at all: "No differences." from a
+    /// session that is not shown every entry read as an answer about the whole machine.
+    /// </summary>
+    [Fact]
+    public void A_live_comparison_without_rights_says_so_unless_the_comparison_already_does()
+    {
+        var alike = Between(elevatedBefore: false, elevatedNow: false);
+        var apart = Between(elevatedBefore: true, elevatedNow: false);
+
+        Assert.True(SnapshotDiffCommand.OwesTheRights(alike, elevated: false));
+        Assert.True(apart.Caveats.ElevationDiffers);
+        Assert.False(SnapshotDiffCommand.OwesTheRights(apart, elevated: false));
+        Assert.False(SnapshotDiffCommand.OwesTheRights(Between(elevatedBefore: true, elevatedNow: true), elevated: true));
+    }
+
+    private static SnapshotDiff Between(bool elevatedBefore, bool elevatedNow)
+    {
+        Assert.True(SnapshotDiff.TryBetween(Taken(elevatedBefore), Taken(elevatedNow), out var difference, out var failure), failure);
+
+        return difference;
+    }
+
+    private static Snapshot Taken(bool elevated)
+    {
+        var snapshot = Snapshot.Of([Entries.Plain("Spooler", "Print Spooler")], note: null, new SystemClock());
+
+        return snapshot with { Metadata = snapshot.Metadata with { Elevated = elevated } };
+    }
 
     /// <summary>
     /// Security report S-2: with administrator rights, the .NET settings in the environment that

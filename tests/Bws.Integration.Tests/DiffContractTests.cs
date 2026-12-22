@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Bws.Core;
 
 namespace Bws.Integration.Tests;
 
@@ -74,6 +75,10 @@ public sealed class DiffContractTests
             var run = CommandLineTool.Run("snapshot", "diff", file, "--live", "--json");
 
             Assert.Equal(0, run.ExitCode);
+
+            // "No differences" from a session the manager shows fewer entries to is not an answer about the
+            // whole machine, and it says so. Beside the document, never in it: both sides had the same rights.
+            Assert.Equal(!Session.IsElevated(), run.StandardError.Contains("does not have administrator rights", StringComparison.Ordinal));
 
             var document = JsonDocument.Parse(run.StandardOutput).RootElement;
 

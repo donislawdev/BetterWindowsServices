@@ -36,6 +36,7 @@ internal static class NotesCommand
         if (found is null)
         {
             Console.Error.WriteLine(Texts.Of("cli.show.noSuchEntry", options.ServiceName));
+            Execution.AdmitNotElevated(elevated, options.Kind);
 
             return (null, ExitCode.Usage);
         }
