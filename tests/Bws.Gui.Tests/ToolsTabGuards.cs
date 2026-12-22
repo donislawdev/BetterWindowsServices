@@ -90,7 +90,7 @@ public sealed class ToolsTabGuards
         // T-e: the bar went with the list's controls from 2026-09-01, and by then it held Help as well.
         var (window, model) = await Ready();
 
-        WpfHost.On(() => model.ShowingOverview = true);
+        WpfHost.On(() => model.OverviewScreen.Showing = true);
 
         Assert.Equal(Visibility.Visible, WpfHost.On(() => window.Scope.Visibility));
         Assert.Equal(Visibility.Collapsed, WpfHost.On(() => window.Search.Visibility));
@@ -103,7 +103,7 @@ public sealed class ToolsTabGuards
 
         WpfHost.On(() => services.IsOn = true);
 
-        Assert.False(WpfHost.On(() => model.ShowingOverview));
+        Assert.False(WpfHost.On(() => model.OverviewScreen.Showing));
         Assert.Equal(Visibility.Visible, WpfHost.On(() => window.Entries.Visibility));
     }
 
@@ -118,10 +118,10 @@ public sealed class ToolsTabGuards
 
         WpfHost.On(() =>
         {
-            model.ShowingOverview = true;
-            model.PropertyChanged += (_, changed) =>
+            model.OverviewScreen.Showing = true;
+            model.OverviewScreen.PropertyChanged += (_, changed) =>
             {
-                if (changed.PropertyName == nameof(MainViewModel.ShowingOverview))
+                if (changed.PropertyName == nameof(OverviewScreen.Showing))
                 {
                     seen.Add(model.ListOnScreen);
                 }
@@ -147,14 +147,14 @@ public sealed class ToolsTabGuards
         _ = WpfHost.Resources;
         var window = WpfHost.On(() => new MainWindow(file, model));
 
-        Assert.True(WpfHost.On(() => model.ShowingOverview));
+        Assert.True(WpfHost.On(() => model.OverviewScreen.Showing));
         Assert.False(new KeptColumns(file).OverviewSeen);
 
         // Through the model rather than the tab's mark: this window was built without waiting for its
         // bindings to attach (WpfHost.Attached), so a mark set now could reach nothing.
         WpfHost.On(() => model.Tabs.ToolsTabOn = true);
 
-        Assert.False(WpfHost.On(() => model.ShowingOverview));
+        Assert.False(WpfHost.On(() => model.OverviewScreen.Showing));
         Assert.True(new KeptColumns(file).OverviewSeen);
         GC.KeepAlive(window);
     }

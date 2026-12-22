@@ -151,7 +151,7 @@ public sealed class PanelBesideTheListGuards
 
         WpfHost.On(() => model.Chosen.Row = EntryRow.Of(Rows.Entry("Spooler")));
         WpfHost.On(() => model.Chosen.Show());
-        WpfHost.On(() => model.ShowingOverview = true);
+        WpfHost.On(() => model.OverviewScreen.Showing = true);
         WpfHost.Settled();
 
         Assert.False(model.Chosen.Showing, "The panel stayed open over the machine overview.");

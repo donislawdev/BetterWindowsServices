@@ -1,5 +1,4 @@
 using System.Windows;
-using Bws.Core.Planning;
 using Bws.Gui.ViewModels;
 
 namespace Bws.Gui;
@@ -14,17 +13,6 @@ namespace Bws.Gui;
 /// </summary>
 public partial class MainWindow
 {
-    /// <summary>
-    /// The plan that is open, as it was asked for - remembered at the moment it opens, because the
-    /// sheet itself keeps the answer and not the question.
-    ///
-    /// <b>Over is the entry the plan is about when that is NOT the picked rows</b> - a forcing sheet
-    /// opened from a failure, which can be about a dependant of the row somebody picked. Backlog
-    /// 504, owner's decision 2026-10-05: the hand-over carries that name, so the window after a
-    /// restart asks the same question rather than the same kind of question about another entry.
-    /// </summary>
-    private (ActionKind Kind, StartSetting? To, bool AlsoStop, bool Dependents, IReadOnlyList<string>? Over)? _asked;
-
     /// <summary>
     /// The first reading, and everything that has to wait for it. Out of the constructor since
     /// 2026-09-23, when the hand-over joined it and the shape guard counted the constructor among
@@ -69,17 +57,17 @@ public partial class MainWindow
         // pressed straight after typing would carry the query from before the last few characters.
         Search.Commit();
 
-        var showing = _model.Planned.Showing;
+        var open = _model.Planned.Showing ? Plans.Behind : null;
 
         return new()
         {
             Scope = _model.Scope,
             Query = _model.QueryText,
-            Picked = showing && _asked?.Over is { } over ? [.. over] : [.. PickedRows().Select(row => row.ServiceName)],
-            Asked = showing ? _asked?.Kind : null,
-            To = showing ? _asked?.To : null,
-            AlsoStop = showing && _asked?.AlsoStop == true,
-            Dependents = showing && _asked?.Dependents == true
+            Picked = open is { ByName: true } ? [.. open.Action.ServiceNames] : [.. PickedRows().Select(row => row.ServiceName)],
+            Asked = open?.Action.Kind,
+            To = open?.Action.To,
+            AlsoStop = open?.Action.AlsoStop == true,
+            Dependents = open?.Action.IncludeDependents == true
         };
     }
 
@@ -115,7 +103,7 @@ public partial class MainWindow
         // first content rather than a list moving under somebody's hand, which is what the hold is for.
         _model.Interacting = false;
 
-        _model.ShowingOverview = false;
+        _model.OverviewScreen.Showing = false;
         _model.Scope = carried.Scope;
         _model.QueryText = carried.Query;
 
@@ -145,7 +133,7 @@ public partial class MainWindow
 
         if (found > 0 && carried.Asked is { } kind)
         {
-            await Preview(kind, carried.To, carried.AlsoStop, carried.Dependents).ConfigureAwait(true);
+            await Plans.Preview(kind, carried.To, carried.AlsoStop, carried.Dependents).ConfigureAwait(true);
         }
     }
 

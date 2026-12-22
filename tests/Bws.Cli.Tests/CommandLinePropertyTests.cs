@@ -29,16 +29,15 @@ public sealed class CommandLinePropertyTests
     }
 
     /// <summary>
-    /// The verbs below are a list in this file, because the command line reads them in a switch that
-    /// nothing can enumerate. This keeps the copy honest the only way it can be: a verb added to the
-    /// tool and not here would leave a kind of command nobody draws, and that kind turns this red.
+    /// The words drawn are the ones the command line reads, out of its own table. A kind of command with no
+    /// row there is a kind nobody can type, and it turns this red.
     /// </summary>
     [Fact]
     public void The_words_drawn_above_reach_every_kind_of_command()
     {
         // "snapshot" is a noun and reaches nothing alone - the two words after it are what it reaches.
         // "tool" reaches its list alone, and the list of fixes and one fix by the words after it.
-        var reached = Verbs
+        var reached = Verbs.Words
             .Select(verb => CommandLine.Read([verb]).Kind)
             .Concat(new[] { "create", "diff" }.Select(word => CommandLine.Read(["snapshot", word]).Kind))
             .Append(CommandLine.Read(["tool", "fix"]).Kind)
@@ -117,10 +116,7 @@ public sealed class CommandLinePropertyTests
         }
     }
 
-    private static readonly string[] Verbs =
-        ["list", "show", "check", "stop", "start", "restart", "pause", "resume", "start-type", "recovery", "account", "kill", "history", "tag", "note", "license", "snapshot", "tool"];
-
-    private static readonly Gen<string> Cased = Gen.OneOf(Verbs).SelectMany(verb =>
+    private static readonly Gen<string> Cased = Gen.OneOf([.. Verbs.Words]).SelectMany(verb =>
         Gen.OneOf(verb, verb.ToUpperInvariant(), char.ToUpperInvariant(verb[0]) + verb[1..]));
 
     private static readonly Gen<string> Value = Gen.Frequency(

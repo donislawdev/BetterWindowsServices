@@ -29,7 +29,7 @@ public sealed class HandOverGuards
         await WpfHost.On(() => window.TakeOverAsync(carried, refused: false));
         WpfHost.Until(() => window.PlanPanel.Visibility == Visibility.Visible, "the plan the old window had open came back");
 
-        Assert.False(WpfHost.On(() => model.ShowingOverview));
+        Assert.False(WpfHost.On(() => model.OverviewScreen.Showing));
         Assert.Equal(EntryScope.Everything, WpfHost.On(() => model.Scope));
         Assert.Equal("Spool", WpfHost.On(() => model.QueryText));
 
@@ -69,7 +69,7 @@ public sealed class HandOverGuards
         Assert.Equal(["W32Time"], closed.Picked);
         Assert.Null(closed.Asked);
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Restart)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Restart)));
         WpfHost.Until(() => window.PlanPanel.Visibility == Visibility.Visible, "the restart plan opened");
 
         Assert.Equal(ActionKind.Restart, WpfHost.On(() => window.HandOverNow()).Asked);
@@ -161,7 +161,7 @@ public sealed class HandOverGuards
         var window = await PlanFixture.Ready();
         var failure = new PlanFailure("the stop gave up", new NamedAsk(ActionKind.ForceStop, "Dnscache", "End its process", "It did not stop."));
 
-        Assert.True(await WpfHost.On(() => window.OpenFresh(failure.Offer!)));
+        Assert.True(await WpfHost.On(() => window.Plans.OpenFresh(failure.Offer!)));
         WpfHost.Settled();
 
         var handed = WpfHost.On(() => window.HandOverNow());

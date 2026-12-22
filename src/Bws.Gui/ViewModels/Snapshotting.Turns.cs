@@ -55,4 +55,33 @@ public sealed partial class Snapshotting
 
         return true;
     }
+
+    /// <summary>
+    /// Takes the comparison, or the form before a snapshot, out of the middle of the window. True when
+    /// there was one to take - the window's Escape asks this in line with everything else Escape backs
+    /// out of. The two never stand there together (<see cref="Prepare"/> puts a comparison away), so
+    /// one answer covers both.
+    ///
+    /// <b>The form goes even while the machine is read for it</b> - the reading finishes and says what
+    /// it wrote at the foot of the window, which is where that sentence goes whether or not the form
+    /// is still up.
+    ///
+    /// <b>Counted even when there was nothing to take</b>, because that is what going to another tab
+    /// looks like while a comparison is still being read: nothing stands in the middle yet, and the
+    /// comparison must not arrive there afterwards (<see cref="_turn"/>).
+    /// </summary>
+    public bool PutAway()
+    {
+        _turn++;
+
+        if (Shown is null && Form is null)
+        {
+            return false;
+        }
+
+        Shown = null;
+        Form = null;
+
+        return true;
+    }
 }

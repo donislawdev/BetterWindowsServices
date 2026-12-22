@@ -25,7 +25,7 @@ public sealed class HandOverPropertyTests
     /// <summary>
     /// Every plan the window can have open when somebody restarts: none, a start, a stop or a restart
     /// (forced or not, with or without the dependants first), or a startup setting - with the stop riding
-    /// on it only beside Disabled, which is the one offer MainWindow.Menu makes.
+    /// on it only beside Disabled, which is the one offer PlanDoors makes.
     /// </summary>
     private static readonly HashSet<(ActionKind? Asked, StartSetting? To, bool AlsoStop, bool Dependents)> WriterShapes =
     [

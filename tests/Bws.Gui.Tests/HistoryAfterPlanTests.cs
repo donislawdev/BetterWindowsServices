@@ -17,7 +17,7 @@ public sealed class HistoryAfterPlanTests
         var clock = new SteppedClock();
         var model = new MainViewModel(new LiveMachine(Rows.Entry("Spooler"), Rows.Entry("BITS")), clock, history: log);
 
-        await model.OpenHistory();
+        await model.History.Open();
 
         // THE LOG HOLDS THE CHANGE ONLY ONCE THE TIME HAS PASSED, since the review of PR #96. The first
         // version put it there before the plan, so a reading that read first and waited after would have
@@ -55,7 +55,7 @@ public sealed class HistoryAfterPlanTests
         var log = new HistoryLog(HistoryLog.Ordinary());
         var model = Model(log);
 
-        await model.OpenHistory();
+        await model.History.Open();
 
         log.Hold();
 

@@ -498,12 +498,12 @@ public sealed class KeyboardTests
         var window = WpfHost.Window();
         var model = WpfHost.On(() => (MainViewModel)window.DataContext);
 
-        WpfHost.On(() => model.ShowingOverview = true);
+        WpfHost.On(() => model.OverviewScreen.Showing = true);
 
         Assert.True(WpfHost.On(() => window.Act(Shortcut.FocusQuery, out _)));
         Assert.False(model.Suggesting.IsOpen);
 
-        WpfHost.On(() => model.ShowingOverview = false);
+        WpfHost.On(() => model.OverviewScreen.Showing = false);
 
         Assert.True(WpfHost.On(() => window.Act(Shortcut.FocusQuery, out _)));
         Assert.True(model.Suggesting.IsOpen);

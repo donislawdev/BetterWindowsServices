@@ -297,7 +297,7 @@
                 <ItemsControl AutomationProperties.AutomationId="overviewNumbers"
                               AutomationProperties.Name="{DynamicResource gui.overview.hint}"
                               Margin="{StaticResource MarginTileParts}"
-                              ItemsSource="{Binding OverviewFindings}"
+                              ItemsSource="{Binding OverviewScreen.Findings}"
                               ItemTemplate="{StaticResource OverviewTile}">
                     <!--
                         THE ROW WRAPS SINCE 2026-09-02 - backlog 277, and it is the half of 269 that
@@ -348,7 +348,7 @@
                         BorderThickness="{StaticResource BorderFooterRule}"
                         Margin="{StaticResource MarginTileParts}">
                     <TextBlock AutomationProperties.AutomationId="overviewNotYet"
-                               Text="{Binding OverviewMissing}"
+                               Text="{Binding OverviewScreen.Missing}"
                                TextWrapping="Wrap"
                                MaxWidth="{StaticResource WidthOverview}"
                                HorizontalAlignment="Left"

@@ -63,7 +63,7 @@ public sealed class EquivalentCommandPropertyTests
     ///
     /// Stopping as well rides only on a start type of disabled: the command line refuses --stop on any
     /// other type (Refusals, cli.stopNeedsDisabled) and the window offers it on disabled alone
-    /// (MainWindow.Menu.cs). And an ending forced straight away never takes the dependants with it: the
+    /// (PlanDoors.cs). And an ending forced straight away never takes the dependants with it: the
     /// command line refuses --force beside --dependents (Refusals.AboutTheForcing), the core refuses the
     /// same shape (ForcedStop), and the window never asks for the forcing at all.
     /// </summary>

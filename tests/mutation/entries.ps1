@@ -1253,9 +1253,9 @@ $mutations = @(
         # handler: two asks can now be in flight, and the one that finishes second is not
         # necessarily the one that was asked second.
         Name = 'plan: an overtaken preview does not land on top of a later one'
-        File = 'src\Bws.Gui\MainWindow.Menu.cs'
-        From = '        if (asked != _previews)'
-        To = '        if (asked != _previews && false)'
+        File = 'src\Bws.Gui\PlanDoors.cs'
+        From = 'return ticket == _asks ? plan : null;'
+        To = 'return ticket != 0 ? plan : null;'
         Test = 'PlanBuildingGuards.A_preview_overtaken_by_a_later_one_does_not_land_on_top_of_it'
     },
     @{
@@ -2534,9 +2534,9 @@ $mutations = @(
         # Lets an empty value through as a value, which is the fourth spelling of "a script with a
         # typo gets the whole machine and a green light".
         Name = 'command line: an option given nothing is incomplete rather than empty'
-        File = 'src\Bws.Cli\CommandLine.Reading.cs'
-        From = 'if (!string.IsNullOrWhiteSpace(value))'
-        To = 'if (value is not null)'
+        File = 'src\Bws.Cli\TypedSwitches.cs'
+        From = 'if (value is null || (!mayBeEmpty && string.IsNullOrWhiteSpace(value)))'
+        To = 'if (value is null)'
         Test = 'ArgumentRefusalTests.An_empty_query_written_as_a_separate_word_is_incomplete'
     },
     @{
@@ -2978,9 +2978,9 @@ $mutations = @(
         # has no button to grey, so a Preview that built the plan anyway would open the door the
         # bar shut, one right click away.
         Name = 'forcing verbs: an ask over several entries is refused before a plan exists'
-        File = 'src\Bws.Gui\MainWindow.Menu.cs'
-        From = 'if (kind is ActionKind.ForceStop or ActionKind.ForceRestart && names.Count > 1)'
-        To = 'if (kind is ActionKind.ForceStop or ActionKind.ForceRestart && names.Count > 1000)'
+        File = 'src\Bws.Gui\PlanDoors.cs'
+        From = 'if (names.Count > 1 && OneAtATime(kind) is { } reason)'
+        To = 'if (names.Count > 1000 && OneAtATime(kind) is { } reason)'
         Test = 'ForcingVerbGuards.A_forcing_ask_over_two_entries_is_refused_before_a_plan_exists'
     },
     @{
@@ -2996,8 +2996,8 @@ $mutations = @(
         # The same fault on the other door. The shape test sees the key and nothing behind it.
         Name = 'row menu: the force stop item asks for a forced stop'
         File = 'src\Bws.Gui\RowMenu.cs'
-        From = '() => window.Preview(ActionKind.ForceStop))'
-        To = '() => window.Preview(ActionKind.Stop))'
+        From = '() => window.Plans.Preview(ActionKind.ForceStop))'
+        To = '() => window.Plans.Preview(ActionKind.Stop))'
         Test = 'RowMenuGuards.The_forcing_items_open_their_own_plan_over_one_row_and_refuse_over_two'
     },
     @{
@@ -3026,8 +3026,8 @@ $mutations = @(
         # The door the row menu shares with the bar. The mutation asks about nothing, so a right
         # click over a driver opens the plan of nothing the bar no longer offers.
         Name = 'drivers: a plan over drivers alone is refused before it exists'
-        File = 'src\Bws.Gui\MainWindow.Menu.cs'
-        From = '        if (Picking.OnlyDrivers(picked))'
+        File = 'src\Bws.Gui\PlanDoors.cs'
+        From = '        if (Picking.OnlyDrivers(rows))'
         To = '        if (Picking.OnlyDrivers([]))'
         Test = 'DriverPickGuards.Asking_for_a_plan_over_drivers_alone_opens_none_and_says_why'
     },
@@ -3402,7 +3402,7 @@ $mutations = @(
     },
     @{
         Name = 'offer: the door refuses while the sheet offers nothing'
-        File = 'src\Bws.Gui\MainWindow.Menu.cs'
+        File = 'src\Bws.Gui\PlanDoors.cs'
         # Re-anchored 2026-09-30: one door for both offers, TakeTheOffer, asking both lists (W-4).
         # AND ITS TEST MOVED THE SAME DAY, BECAUSE IT WAS MISSED: during a run Preview refuses the
         # press by itself (G-1, 2026-09-29), so the running sheet no longer tests this condition at
@@ -3417,8 +3417,8 @@ $mutations = @(
         # plan and never asked WHICH setting, so any one of the four passed.
         Name = 'row menu: the setting chosen is the setting planned'
         File = 'src\Bws.Gui\RowMenu.cs'
-        From = 'window.Preview(ActionKind.SetStartType, setting))'
-        To = 'window.Preview(ActionKind.SetStartType, StartSetting.AutomaticDelayed))'
+        From = 'window.Plans.Preview(ActionKind.SetStartType, setting))'
+        To = 'window.Plans.Preview(ActionKind.SetStartType, StartSetting.AutomaticDelayed))'
         Test = 'RowMenuGuards.The_start_type_item_holds_the_bar_s_four_settings_and_one_opens_its_plan'
     },
     @{
@@ -3994,14 +3994,14 @@ $mutations = @(
         # The plan on the sheet, not the picked rows - a forcing sheet opened from a failure is about
         # the entry that failed. The mutant asks over the picked rows.
         Name = 'in the way: asked over the plan on the sheet, not over the picked rows'
-        File = 'src\Bws.Gui\MainWindow.Menu.cs'
+        File = 'src\Bws.Gui\PlanDoors.cs'
         From = '        var again = shown.Action with { IncludeDependents = true };'
-        To = '        var again = shown.Action with { IncludeDependents = true, ServiceNames = Picking.Names(PickedRows()) };'
+        To = '        var again = shown.Action with { IncludeDependents = true, ServiceNames = Picking.Names(_picked()) };'
         Test = 'InTheWayGuards.The_offer_asks_over_the_plan_on_the_sheet_not_over_the_picked_rows'
     },
     @{
         Name = 'in the way: the plan is asked again with the dependants'
-        File = 'src\Bws.Gui\MainWindow.Menu.cs'
+        File = 'src\Bws.Gui\PlanDoors.cs'
         From = '        var again = shown.Action with { IncludeDependents = true };'
         To = '        var again = shown.Action with { IncludeDependents = false };'
         Test = 'InTheWayGuards.A_stop_offers_to_stop_them_first_and_rebuilds_the_same_sheet'
@@ -4010,7 +4010,7 @@ $mutations = @(
         Name = 'hand-over: the window hands the dependants over'
         File = 'src\Bws.Gui\MainWindow.HandOver.cs'
         # Re-anchored 2026-10-05: HandOverNow became a block that commits the box first (G-9).
-        From = '            Dependents = showing && _asked?.Dependents == true'
+        From = '            Dependents = open?.Action.IncludeDependents == true'
         To = '            Dependents = false'
         Test = 'InTheWayGuards.A_stop_offers_to_stop_them_first_and_rebuilds_the_same_sheet'
     },
@@ -4728,19 +4728,19 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
         From = @'
         _model.Interacting = false;
 
-        _model.ShowingOverview = false;
+        _model.OverviewScreen.Showing = false;
 '@
         To = @'
-        _model.ShowingOverview = false;
+        _model.OverviewScreen.Showing = false;
 '@
         Test = 'HandOverGuards.The_hand_over_lands_even_with_the_pointer_resting_on_the_list'
     },
     @{
         Name = 'hand-over: a sheet from a failure hands over the entry it is about'
-        File = 'src\Bws.Gui\MainWindow.Menu.cs'
+        File = 'src\Bws.Gui\PlanDoors.cs'
         # Re-anchored 2026-10-20: the dependants ride along since a quick fix's card came through the same door.
-        From = '_asked = (offer.Kind, null, false, offer.Dependents, [offer.ServiceName]);'
-        To = '_asked = (offer.Kind, null, false, offer.Dependents, null);'
+        From = 'IncludeDependents: offer.Dependents), ByName: true),'
+        To = 'IncludeDependents: offer.Dependents)),'
         Test = 'HandOverGuards.A_sheet_opened_from_a_failure_hands_over_the_entry_it_is_about'
     },
     @{
@@ -4758,9 +4758,9 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     },
     @{
         Name = 'overview: counts only once a reading has arrived'
-        File = 'src\Bws.Gui\ViewModels\MainViewModel.Overview.cs'
-        From = 'counted: _readings.EverRead'
-        To = 'counted: !_readings.FirstLook'
+        File = 'src\Bws.Gui\ViewModels\MainViewModel.cs'
+        From = 'new OverviewScreen(() => _index.Ordered, () => _readings.EverRead)'
+        To = 'new OverviewScreen(() => _index.Ordered, () => !_readings.FirstLook)'
         Test = 'OverviewEdgeGuards.A_first_reading_that_failed_counts_nothing_rather_than_zero'
     },
     @{
@@ -6017,17 +6017,17 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     @{
         # The reader turns a fix into restart --dependents at once, so the rest of the run cannot differ.
         Name = 'tools cli: a fix is read with its dependants'
-        File = 'src\Bws.Cli\CommandLine.Reading.cs'
-        From = '                    dependents = true;'
-        To = '                    dependents = false;'
+        File = 'src\Bws.Cli\TypedWords.cs'
+        From = '        WithDependents = true;'
+        To = '        WithDependents = false;'
         Test = 'ToolCommandTests.Every_fix_reads_as_a_restart_of_its_service_with_its_dependants'
     },
     @{
         # A card opens a restart WITH dependants, through the door a failure's offer uses.
         Name = 'window tools: a card opens the plan with its dependants'
-        File = 'src\Bws.Gui\MainWindow.Menu.cs'
-        From = '            .PlanAsync(new BulkAction(offer.Kind, [offer.ServiceName], IncludeDependents: offer.Dependents))'
-        To = '            .PlanAsync(new BulkAction(offer.Kind, [offer.ServiceName]))'
+        File = 'src\Bws.Gui\PlanDoors.cs'
+        From = 'new BulkAction(offer.Kind, [offer.ServiceName], IncludeDependents: offer.Dependents)'
+        To = 'new BulkAction(offer.Kind, [offer.ServiceName])'
         Test = 'ToolsTabGuards.Pressing_a_card_opens_the_restart_with_its_dependants_and_says_where_it_came_from'
     },
     # ---- Logic report, package L1 (running a plan), 2026-10-27 - docs/ANALIZA-RAPORTU-LOGIKI-20261026.md ----

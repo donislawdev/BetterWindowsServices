@@ -38,7 +38,7 @@ public sealed class WaitingBoxGuards
         var window = await Ready();
         var panel = WpfHost.On(() => (Planned)window.PlanPanel.DataContext);
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
         WpfHost.Settled();
 
         var fine = RedInsideTheBox(window);
@@ -78,7 +78,7 @@ public sealed class WaitingBoxGuards
         var window = await Ready();
         var panel = WpfHost.On(() => (Planned)window.PlanPanel.DataContext);
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
         WpfHost.Settled();
 
         var (fineHeight, fineText) = FooterMeasured(window);
@@ -106,7 +106,7 @@ public sealed class WaitingBoxGuards
     {
         var window = await Ready();
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
         WpfHost.Settled();
 
         var width = WpfHost.On(() => window.PlanPanel.Footer.WaitingBox.Width);
@@ -138,7 +138,7 @@ public sealed class WaitingBoxGuards
     {
         var window = await Ready();
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
         WpfHost.Settled();
 
         var (hit, box) = WpfHost.On(() =>
@@ -224,7 +224,7 @@ public sealed class WaitingBoxGuards
         var window = await Ready();
         var panel = WpfHost.On(() => (Planned)window.PlanPanel.DataContext);
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
         WpfHost.Settled();
 
         // LAID OUT BEFORE THE ERROR IS RAISED. An adorner is attached when the error fires, only

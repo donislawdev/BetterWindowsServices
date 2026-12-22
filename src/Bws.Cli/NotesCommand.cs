@@ -43,7 +43,7 @@ internal static class NotesCommand
 
         if (!elevated)
         {
-            Console.Error.WriteLine(Texts.Of("cli.notes.notElevated", OptionSurface.Spelling(options.Kind)));
+            Console.Error.WriteLine(Texts.Of("cli.notes.notElevated", Verbs.Spelling(options.Kind)));
 
             return (null, ExitCode.Runtime);
         }

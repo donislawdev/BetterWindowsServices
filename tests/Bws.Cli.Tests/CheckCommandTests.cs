@@ -51,7 +51,7 @@ public sealed class CheckCommandTests
     [Fact]
     public void A_note_reads_exactly_as_it_did_before_it_moved_beside_the_expectation()
     {
-        // --note moved out of CommandLine.Read on 2026-12-01. An empty note is a note, which is not none.
+        // An empty note is a note, which is not none.
         Assert.Equal(string.Empty, CommandLine.Read(["snapshot", "create", "--note="]).Note);
         Assert.Equal(string.Empty, CommandLine.Read(["snapshot", "create", "--note", ""]).Note);
         Assert.Equal("-before the upgrade", CommandLine.Read(["snapshot", "create", "--note", "-before the upgrade"]).Note);

@@ -19,7 +19,7 @@ namespace Bws.Gui.ViewModels;
 /// (NotesFile.Turn), so the comparison and the write are one step - and otherwise starts the form again from
 /// what the file holds now and says so. The same rule as R05 for a recovery: read again right before the write.
 /// </summary>
-public sealed class NotesEditing : Observable
+public sealed class NotesEditing : Observable, IMiddleView
 {
     /// <summary>
     /// What a model built for a test writes with: nothing - every save is refused and says so, so no test reaches
@@ -28,43 +28,40 @@ public sealed class NotesEditing : Observable
     internal static readonly Func<string, Func<ServiceNotes, ServiceNotes>, NotesWriting> NoFile =
         (_, _) => new NotesWriting(null, null, NotesFault.Unwritable, "no tags and notes file in a test");
 
-    private readonly Func<string, Func<ServiceNotes, ServiceNotes>, NotesWriting> _write;
+    private Func<string, Func<ServiceNotes, ServiceNotes>, NotesWriting> _write;
     private readonly Func<Says> _says;
     private readonly Func<Task> _reread;
-    private readonly Action _moved;
     private NotesForm? _form;
 
     /// <param name="write">Changes one entry's notes in the file - <see cref="ThisMachine"/> in the window.</param>
     /// <param name="says">The line at the foot of the window, fetched for the reason Snapshotting gives.</param>
     /// <param name="reread">Lists the machine again, so the rows carry what was written.</param>
-    /// <param name="moved">Told when the form comes or goes - the list's model says its sentence again then.</param>
-    internal NotesEditing(Func<string, Func<ServiceNotes, ServiceNotes>, NotesWriting> write, Func<Says> says, Func<Task> reread, Action? moved = null)
+    internal NotesEditing(Func<string, Func<ServiceNotes, ServiceNotes>, NotesWriting> write, Func<Says> says, Func<Task> reread)
     {
         _write = write;
         _says = says;
         _reread = reread;
-        _moved = moved ?? (() => { });
     }
 
     /// <summary>The form where the list was, or nothing while the list is there.</summary>
     public NotesForm? Form
     {
         get => _form;
-        private set
-        {
-            if (Set(ref _form, value))
-            {
-                _moved();
-            }
-        }
+        private set => Set(ref _form, value);
     }
 
     /// <summary>The window's own writer: the tags and notes file in the administrators' folder of this machine.</summary>
-    internal static NotesWriting ThisMachine(string serviceName, Func<ServiceNotes, ServiceNotes> change) =>
+    private static NotesWriting ThisMachine(string serviceName, Func<ServiceNotes, ServiceNotes> change) =>
         NotesFile.Change(Bws.Core.AdministratorsFolder.Home, serviceName, change);
 
-    /// <summary>Whether the form stands where the list was - what ListOnScreen and the window's arrangement ask.</summary>
-    internal bool InTheMiddle => Form is not null;
+    /// <inheritdoc />
+    MiddleView IMiddleView.Stands => Form is null ? MiddleView.List : MiddleView.Notes;
+
+    /// <summary>
+    /// Writes with the file of this machine from now on. The window's own model asks for it - every other one is a
+    /// test's, and keeps the writer that refuses (<see cref="NoFile"/>).
+    /// </summary>
+    internal void WriteToThisMachine() => _write = ThisMachine;
 
     /// <summary>
     /// Opens the form over one entry, starting from what the listing read for it - the rows carry it already, so
@@ -78,7 +75,7 @@ public sealed class NotesEditing : Observable
     }
 
     /// <summary>Takes the form away - true when there was one. Escape asks this in line with everything else it backs out of.</summary>
-    internal bool PutAway()
+    public bool PutAway()
     {
         if (Form is null)
         {

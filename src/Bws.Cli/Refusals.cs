@@ -49,11 +49,11 @@ internal static partial class Refusals
             // under, since 2026-10-20. Every tool sits under one word (owner's decision T-c), and the
             // ideas report wrote `bws fix`, so this is the mistake somebody reading it will make.
             var nearest = ToolCatalog.Named(options.BadVerb) is { } tool
-                ? OptionSurface.Spelling(CommandKind.Tool) + " " + tool.Name
-                : Suggestions.Nearest(options.BadVerb, OptionSurface.Verbs);
+                ? Verbs.Spelling(CommandKind.Tool) + " " + tool.Name
+                : Suggestions.Nearest(options.BadVerb, Verbs.Words);
 
             Console.Error.WriteLine(nearest is null
-                ? Texts.Of("cli.unknownCommand", options.BadVerb, string.Join(", ", OptionSurface.Verbs))
+                ? Texts.Of("cli.unknownCommand", options.BadVerb, string.Join(", ", Verbs.Words))
                 : Texts.Of("cli.unknownCommandDidYouMean", options.BadVerb, nearest));
 
             Console.Error.WriteLine(Texts.Of("cli.usage"));
@@ -115,8 +115,8 @@ internal static partial class Refusals
             // answer because it is the sharper mistake of the two.
             Console.Error.WriteLine(Texts.Of(
                 "cli.wordsNotTaken",
-                OptionSurface.Spelling(options.Kind),
-                Texts.Of(OptionSurface.TakesWhat(options.Kind)),
+                Verbs.Spelling(options.Kind),
+                Texts.Of(Verbs.TakesWhat(options.Kind)),
                 string.Join(", ", options.Extra)));
 
             Console.Error.WriteLine(Texts.Of("cli.usage"));
@@ -133,7 +133,7 @@ internal static partial class Refusals
                 Console.Error.WriteLine(Texts.Of(
                     "cli.optionNotForCommand",
                     option,
-                    OptionSurface.Spelling(options.Kind),
+                    Verbs.Spelling(options.Kind),
                     string.Join(", ", OptionSurface.Accepts(option))));
             }
 
@@ -171,7 +171,7 @@ internal static partial class Refusals
                 : Texts.Of("cli.fix.unknown", typed, string.Join(", ", fixes));
         }
 
-        var available = string.Join(", ", OptionSurface.Subcommands);
+        var available = string.Join(", ", Verbs.Subcommands);
 
         return typed.Length == 0
             ? Texts.Of("cli.subcommandMissing", available)
@@ -199,12 +199,12 @@ internal static partial class Refusals
             // lower-cased. That worked for exactly as long as every verb was one word: the fourth
             // is SetStartType, which reads "setstarttype" - a word nobody can type, going out in
             // the sentence that teaches somebody how to type it. The same mistake
-            // OptionSurface.Spelling exists for, met again one file over.
+            // Verbs.Spelling exists for, met again one file over.
             //
             // Two keys, because the example has to be a line that works. The shared sentence ends
             // "bws {0} Spooler --dry-run", which for this verb is itself an incomplete command - so
             // answering a missing name would have handed somebody their next mistake.
-            Console.Error.WriteLine(Texts.Of(MissingName(options.Kind), OptionSurface.Spelling(options.Kind)));
+            Console.Error.WriteLine(Texts.Of(MissingName(options.Kind), Verbs.Spelling(options.Kind)));
 
             return ExitCode.Usage;
         }
@@ -221,7 +221,7 @@ internal static partial class Refusals
         if (options.Kind == CommandKind.Show && options.ServiceName.Length == 0)
         {
             // The name is required, and its absence is a usage mistake rather than an empty answer -
-            // OptionSurface.TakesAName carries the whole of that argument.
+            // Verbs.TakesAName carries the whole of that argument.
             Console.Error.WriteLine(Texts.Of("cli.show.nameMissing"));
 
             return ExitCode.Usage;

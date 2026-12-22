@@ -28,7 +28,7 @@ public sealed class RunHoldsTheSheetGuards
         var model = WpfHost.On(() => (MainViewModel)window.DataContext);
         var panel = model.Planned;
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
         var plan = panel.Plan;
 
         var carrying = WpfHost.On(() => window.CarryOut());
@@ -80,7 +80,7 @@ public sealed class RunHoldsTheSheetGuards
         var model = WpfHost.On(() => (MainViewModel)window.DataContext);
         var panel = model.Planned;
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
         var plan = panel.Plan;
 
         var carrying = WpfHost.On(() => window.CarryOut());
@@ -90,7 +90,7 @@ public sealed class RunHoldsTheSheetGuards
 
         // A new preview, said in the one line a menu item can use - asked straight after, because
         // the sheet itself refuses the plan too, and would do it without a word.
-        Assert.False(await WpfHost.On(() => window.Preview(ActionKind.Start)));
+        Assert.False(await WpfHost.On(() => window.Plans.Preview(ActionKind.Start)));
         Assert.Equal(refusal, WpfHost.On(() => model.Says.Problem));
 
         // The details of a row, and a second press of the button.
@@ -141,7 +141,7 @@ public sealed class RunHoldsTheSheetGuards
             return Task.FromResult(new BulkRun { Plan = plan, Runs = [] });
         });
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
         WpfHost.On(() => window.TakeThisAsARun(gate.Task, stopping));
 
         Assert.False(await WpfHost.On(() => window.CarryOut()));
@@ -159,7 +159,7 @@ public sealed class RunHoldsTheSheetGuards
 
         var panel = WpfHost.On(() => ((MainViewModel)window.DataContext).Planned);
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
         Assert.False(await WpfHost.On(() => window.CarryOut()));
         WpfHost.Settled();
 

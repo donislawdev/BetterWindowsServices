@@ -33,7 +33,7 @@ public sealed class ForcedStopViewGuards
     {
         var window = await Ready(carriedOutBy: GaveUp);
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
         WpfHost.Settled();
 
         Assert.True(await WpfHost.On(window.CarryOut));
@@ -75,7 +75,7 @@ public sealed class ForcedStopViewGuards
     {
         var window = await Ready(carriedOutBy: GaveUp);
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
         WpfHost.Settled();
 
         Assert.True(await WpfHost.On(window.CarryOut));
@@ -83,7 +83,7 @@ public sealed class ForcedStopViewGuards
 
         var offered = WpfHost.On(() => Sheeted(window).Failures.First(one => one.HasOffer));
 
-        Assert.True(await WpfHost.On(() => window.OpenFresh(offered.Offer!)));
+        Assert.True(await WpfHost.On(() => window.Plans.OpenFresh(offered.Offer!)));
         WpfHost.Settled();
 
         var plan = WpfHost.On(() => Sheeted(window).Plan!);
@@ -213,7 +213,7 @@ public sealed class ForcedStopViewGuards
     {
         var window = await Ready();
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
         WpfHost.Settled();
 
         Assert.False(WpfHost.On(() => window.PlanPanel.ConfirmShown));

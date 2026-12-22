@@ -56,7 +56,7 @@ public sealed class DriverPickGuards
 
         Pick(window, model, "disk");
 
-        Assert.False(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.False(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
         Assert.Equal(Visibility.Collapsed, WpfHost.On(() => window.PlanPanel.Visibility));
         Assert.Contains(Texts.Of("gui.action.onlyDrivers"), WpfHost.On(() => model.Says.Problem), StringComparison.Ordinal);
 
@@ -74,13 +74,13 @@ public sealed class DriverPickGuards
 
         Pick(window, model, "disk");
 
-        Assert.False(WpfHost.On(() => window.AskForm(ActionKind.SetRecovery)));
+        Assert.False(WpfHost.On(() => window.Plans.AskForm(ActionKind.SetRecovery)));
         Assert.Null(WpfHost.On(() => model.Planned.Question));
         Assert.Contains(Texts.Of("gui.action.onlyDrivers"), WpfHost.On(() => model.Says.Problem), StringComparison.Ordinal);
 
         WpfHost.On(() => window.Entries.UnselectAll());
 
-        Assert.False(WpfHost.On(() => window.AskForm(ActionKind.SetRecovery)));
+        Assert.False(WpfHost.On(() => window.Plans.AskForm(ActionKind.SetRecovery)));
         Assert.Null(WpfHost.On(() => model.Planned.Question));
 
         WpfHost.On(window.Close);

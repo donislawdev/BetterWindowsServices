@@ -146,7 +146,7 @@ public sealed class HistoryExportingTests : IDisposable
     {
         var model = new MainViewModel(new LiveMachine(Rows.Entry("Spooler")), new SteppedClock(), history: new HistoryLog(HistoryLog.Ordinary()));
 
-        await model.OpenHistory();
+        await model.History.Open();
 
         return model;
     }

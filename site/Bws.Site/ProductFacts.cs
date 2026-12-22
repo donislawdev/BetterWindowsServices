@@ -107,7 +107,7 @@ internal sealed class ProductFacts
     /// <summary>
     /// The verb as somebody types it. Six are not the enumeration name lower-cased, and printing
     /// "setstarttype" on a page would be printing a word nobody can type. The two under
-    /// <c>bws tool fix</c> arrived 2026-10-20 and mirror OptionSurface.Spelling, which gives the one
+    /// <c>bws tool fix</c> arrived 2026-10-20 and mirror the table in Verbs.cs, which gives the one
     /// that runs a fix its NAME so a page saying where a switch works names a line that runs.
     ///
     /// <b>"recovery" arrived on 2026-11-25, a day late</b>: the verb came on 2026-11-24 and every

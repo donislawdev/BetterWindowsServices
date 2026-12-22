@@ -133,7 +133,7 @@ public sealed partial class MainViewModel : Checked
         _planAsks = (_planAsks.Catalog, _planAsks.Processes, new WindowsRecoveryReader(), new WindowsAccountReader());
 
         // And the tags and notes file of this machine, written by the form where the list was (backlog 556 part C).
-        Notes = new NotesEditing(NotesEditing.ThisMachine, () => Says, () => ReadMachineAsync(Relisting.Keeping), SayTheAnswer);
+        Notes.WriteToThisMachine();
     }
 
     /// <summary>
@@ -151,11 +151,10 @@ public sealed partial class MainViewModel : Checked
     {
         _index = new RowIndex(clock);
         _planAsks = (catalog, processes, null, null);
-        History = HistoryOf(history, clock);
+        History = new HistoryReading(history, clock, () => Says);
 
-        // A model built for a test writes no tags and notes file - NotesEditing.NoFile. When the form comes or goes,
-        // the sentence about the list is said again, because whether it may speak has just changed.
-        Notes = new NotesEditing(NotesEditing.NoFile, () => Says, () => ReadMachineAsync(Relisting.Keeping), SayTheAnswer);
+        // A model built for a test writes no tags and notes file - NotesEditing.NoFile.
+        Notes = new NotesEditing(NotesEditing.NoFile, () => Says, () => ReadMachineAsync(Relisting.Keeping));
 
         // Says is fetched rather than handed over, because a caller may replace it after this
         // constructor has run - see the argument on Readings._look. The last argument is fetched
@@ -169,7 +168,12 @@ public sealed partial class MainViewModel : Checked
         // The history section only when there is a log to read it from. A model built for a test without
         // one has a panel of fields alone, as it had before J2, rather than a fifth section apologising.
         Chosen = new Chosen(_readings, history is null ? null : History);
-        Snapshotting = Comparing(catalog, inspector, clock);
+        Snapshotting = new Snapshotting(catalog, inspector, clock, () => Says);
+        OverviewScreen = new OverviewScreen(() => _index.Ordered, () => _readings.EverRead);
+
+        // BEFORE ANYBODY OUTSIDE CAN LISTEN TO THE VIEWS, which is why it is made here: whoever hears of a view
+        // after this finds the others gone and the window arranged for it, and may give it the keyboard.
+        Middle = new Middle([Snapshotting, History, Notes, OverviewScreen], SayTheAnswer);
 
         // Reading the field and writing the property, which is deliberate and is the difference
         // between a chip that filters and a chip that only edits text: the setter is what parses
@@ -390,22 +394,8 @@ public sealed partial class MainViewModel : Checked
     {
         await _readings.LoadAsync(how).ConfigureAwait(true);
 
-        // THE MACHINE OVERVIEW IS COUNTED FROM THE LISTING, AND THE LISTING ARRIVES AFTER THE WINDOW
-        // DOES. Without this line every number on that screen is zero and stays zero: it is worked
-        // out when the screen is asked for, the window asks for it in its constructor, and the first
-        // reading is still out at that point. Found by opening the window rather than by reasoning -
-        // six zeroes on a machine with 798 entries.
-        //
-        // ON A FULL READING RATHER THAN ON EVERY TICK, which is the same restraint `A10` puts on the
-        // list itself. The cheap reading moves a status once a second, and rebuilding six buttons
-        // under somebody's pointer to change one of them is the shape that rule exists to prevent.
-        // This screen is what the machine looked like when it was asked - startup, F5, and after a
-        // plan has been carried out, which are the three moments this method runs.
-        if (_showingOverview)
-        {
-            Raise(nameof(Overview));
-            Raise(nameof(OverviewFindings));
-        }
+        // Startup, F5 and after a plan has been carried out - the three moments this method runs.
+        OverviewScreen.CountAgain();
     }
 
     /// <summary>

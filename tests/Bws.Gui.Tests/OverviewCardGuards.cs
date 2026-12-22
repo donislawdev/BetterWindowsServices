@@ -112,7 +112,7 @@ public sealed class OverviewCardGuards
     {
         var model = await Looking(Rows.Entry("Spooler"));
 
-        var findings = model.OverviewFindings;
+        var findings = model.OverviewScreen.Findings;
 
         // Three findings out of six lines, which is the whole point of the grouping.
         Assert.Equal(3, findings.Count);
@@ -183,7 +183,7 @@ public sealed class OverviewCardGuards
 
         await model.LoadAsync();
 
-        model.ShowingOverview = true;
+        model.OverviewScreen.Showing = true;
 
         return model;
     }

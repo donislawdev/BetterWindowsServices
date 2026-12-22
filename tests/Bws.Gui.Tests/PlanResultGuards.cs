@@ -124,7 +124,7 @@ public sealed class PlanResultGuards
         var window = await Ready();
         var panel = WpfHost.On(() => (Planned)window.PlanPanel.DataContext);
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
         WpfHost.Settled();
 
         Assert.Equal(Visibility.Visible, WpfHost.On(() => window.PlanPanel.CarryOut.Visibility));
@@ -140,7 +140,7 @@ public sealed class PlanResultGuards
         Assert.Same(WpfHost.Resources["MeaningArrived"], WpfHost.On(() => Rule(window)));
         Assert.Equal(Visibility.Collapsed, WpfHost.On(() => window.PlanPanel.Waiting.Visibility));
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
         WpfHost.On(() => panel.Finished(Ran(panel, refusing: "Spooler")));
         WpfHost.Settled();
 

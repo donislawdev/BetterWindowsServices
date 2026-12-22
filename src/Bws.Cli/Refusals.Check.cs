@@ -65,7 +65,7 @@ internal static partial class Refusals
     private static int? AboutTheNotes(CommandLine options)
     {
         var key = options.ServiceName.Length == 0
-            ? "cli.notes.nameMissing." + OptionSurface.Spelling(options.Kind)
+            ? "cli.notes.nameMissing." + Verbs.Spelling(options.Kind)
             : options.Notes.Mistake(options.Kind);
 
         if (key is null)

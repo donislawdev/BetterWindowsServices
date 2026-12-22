@@ -5,8 +5,7 @@ namespace Bws.Gui;
 
 /// <summary>
 /// The window's half of the change history (J2, 2026-10-20): "Change history" under "Audit..." opens it,
-/// "Back to the list" puts it away, "Export..." writes it to a file (AS-c, the same day), and the middle of
-/// the window is rearranged whenever it comes or goes.
+/// "Back to the list" puts it away, and "Export..." writes it to a file (AS-c, the same day).
 ///
 /// <b>A type of its own rather than more lines in SnapshotDoors</b>, whose name would stop being true,
 /// or in MainWindow, which stands on its ceiling of methods. One dialog here, the export's save dialog,
@@ -15,23 +14,11 @@ namespace Bws.Gui;
 internal static class HistoryDoors
 {
     /// <param name="owner">The window the save dialog belongs to.</param>
-    /// <param name="arrange">
-    /// What the window does to give the middle to whatever should have it now - the window owns that cell,
-    /// so it is asked rather than reached into. The same delegate the snapshots' doors are handed.
-    /// </param>
-    internal static void Open(Window owner, ActionBar actions, HistoryView view, MainViewModel model, Action arrange)
+    internal static void Open(Window owner, ActionBar actions, HistoryView view, MainViewModel model)
     {
-        actions.HistoryRequest += async (_, _) => await model.OpenHistory().ConfigureAwait(true);
+        actions.HistoryRequest += async (_, _) => await model.History.Open().ConfigureAwait(true);
         view.Finished += (_, _) => model.History.PutAway();
         view.ExportRequest += async (_, _) => await Export(owner, view, model).ConfigureAwait(true);
-
-        model.History.PropertyChanged += (_, changed) =>
-        {
-            if (changed.PropertyName == nameof(HistoryReading.Shown))
-            {
-                arrange();
-            }
-        };
     }
 
     /// <summary>

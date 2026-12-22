@@ -47,7 +47,7 @@ public sealed class AlsoStopGuards
     {
         var window = await Opened(onlySpooler: true);
 
-        Assert.True(await WpfHost.On(() => window.TakeTheOffer(PlanOffer.AlsoStop)));
+        Assert.True(await WpfHost.On(() => window.Plans.TakeTheOffer(PlanOffer.AlsoStop)));
         WpfHost.Settled();
 
         var model = WpfHost.On(() => (MainViewModel)window.DataContext);
@@ -66,7 +66,7 @@ public sealed class AlsoStopGuards
         Assert.Empty(WpfHost.On(() => window.PlanPanel.SentenceOffers.ToList()));
 
         // And a second press has nothing to take: the sheet already stops.
-        Assert.False(await WpfHost.On(() => window.TakeTheOffer(PlanOffer.AlsoStop)));
+        Assert.False(await WpfHost.On(() => window.Plans.TakeTheOffer(PlanOffer.AlsoStop)));
 
         WpfHost.On(window.Close);
     }
@@ -90,7 +90,7 @@ public sealed class AlsoStopGuards
         Assert.Empty(WpfHost.On(() => window.PlanPanel.SentenceOffers.ToList()));
 
         // And no door behind the button either - a record takes no second question.
-        Assert.False(await WpfHost.On(() => window.TakeTheOffer(PlanOffer.AlsoStop)));
+        Assert.False(await WpfHost.On(() => window.Plans.TakeTheOffer(PlanOffer.AlsoStop)));
 
         WpfHost.On(window.Close);
     }
@@ -114,7 +114,7 @@ public sealed class AlsoStopGuards
         WpfHost.Settled();
 
         Assert.Empty(WpfHost.On(() => window.PlanPanel.SentenceOffers.ToList()));
-        Assert.False(await WpfHost.On(() => window.TakeTheOffer(PlanOffer.AlsoStop)));
+        Assert.False(await WpfHost.On(() => window.Plans.TakeTheOffer(PlanOffer.AlsoStop)));
         Assert.Single(WpfHost.On(() => panel.Plan!.Plans.Single().Steps.ToList()));
 
         WpfHost.On(panel.NoLongerRunning);
@@ -134,7 +134,7 @@ public sealed class AlsoStopGuards
     {
         var window = await Opened(onlySpooler: true);
 
-        await WpfHost.On(() => window.TakeTheOffer(PlanOffer.AlsoStop));
+        await WpfHost.On(() => window.Plans.TakeTheOffer(PlanOffer.AlsoStop));
         WpfHost.Settled();
 
         var handed = WpfHost.On(window.HandOverNow);
@@ -161,7 +161,7 @@ public sealed class AlsoStopGuards
             WpfHost.Settled();
         }
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.SetStartType, StartSetting.Disabled)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.SetStartType, StartSetting.Disabled)));
         WpfHost.Until(
             () => window.PlanPanel.Visibility == Visibility.Visible,
             "the plan panel opened for the startup type");

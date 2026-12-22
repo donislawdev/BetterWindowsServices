@@ -39,9 +39,9 @@ internal static class Finding
     {
         var leftTheTools = model.Tabs.LeaveThePage();
 
-        if (model.MiddleChoices is { Offered: true })
+        if (model.Middle.Choices is { Offered: true })
         {
-            var box = model.History.InTheMiddle ? history.Box : comparison.Box;
+            var box = model.Middle.Stands == MiddleView.History ? history.Box : comparison.Box;
 
             box.Focus();
             box.SelectAll();

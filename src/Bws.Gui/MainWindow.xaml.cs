@@ -120,6 +120,9 @@ public partial class MainWindow : Window
     /// </summary>
     internal Button ElevateButton => Status.Elevate;
 
+    /// <summary>Every way a plan gets onto the sheet - the menu, the bar, an offer, a card and a form ask here.</summary>
+    internal PlanDoors Plans { get; }
+
     public MainWindow()
         : this(new PreferencesFile())
     {
@@ -156,6 +159,10 @@ public partial class MainWindow : Window
         InitializeComponent();
 
         DataContext = _model;
+
+        // BEFORE ANYTHING THAT OPENS A SHEET IS WIRED. The rows are read from the grid at the moment somebody
+        // asks, so nothing has to be picked yet.
+        Plans = new PlanDoors(_model, PickedRows, PlanPanel.TakeTheKeyboard);
 
         Arrange(preferences);
 
@@ -201,39 +208,31 @@ public partial class MainWindow : Window
         IntroduceTheHelp();
 
         // SNAPSHOTS, 2026-10-14 - taking one and comparing one with this machine, and since 2026-10-15
-        // two files, the export and the form with a note (W2). SnapshotDoors.cs, and the window is asked
-        // to rearrange its middle the way the overview asks it.
-        Action rearrange = () =>
-        {
-            ArrangeTheMiddle();
-            ArrangeTheChrome();
-            GiveTheBoxTheKeyboard();
-        };
-
-        SnapshotDoors.Open(this, Actions, new SnapshotDoors.Middle(Comparison, TakeForm), _model, rearrange);
+        // two files, the export and the form with a note (W2). SnapshotDoors.cs.
+        SnapshotDoors.Open(this, Actions, new SnapshotDoors.Views(Comparison, TakeForm), _model);
 
         // AND THE CHANGE HISTORY, 2026-10-20 (J2) - from the same menu, into the same middle, the same way.
-        HistoryDoors.Open(this, Actions, ChangeHistory, _model, rearrange);
+        HistoryDoors.Open(this, Actions, ChangeHistory, _model);
 
         // AND THE TAGS AND NOTE OF ONE ENTRY, 2026-12-02 (backlog 556) - from "Edit..." and the row's menu, into the
         // same middle. Handed the window's own way of reading the picked rows, so NotesDoors asks no method of a type
         // that stands on its ceiling of methods, and the status row's way to rights for the form's own button.
-        NotesDoors.Open(Actions, NotesPage, _model, (rearrange, PickedRows, RestartAsAdministrator));
+        NotesDoors.Open(Actions, NotesPage, _model, (PickedRows, RestartAsAdministrator));
 
         // A card on the Tools tab opens the ordinary plan sheet for its entry, through the door a plan for
         // one named entry comes through - OpenFresh says why one door rather than two.
-        Toolbox.CardRequest += async (_, asked) => await OpenFresh(asked.Card.Ask).ConfigureAwait(true);
+        Toolbox.CardRequest += async (_, asked) => await Plans.OpenFresh(asked.Card.Ask).ConfigureAwait(true);
 
         // THE BAR OVER THE LIST, 2026-08-25. It asks and the window answers, which is the same
         // arrangement the plan panel uses for its own two buttons - a part of the window that
         // reaches into the model would be a second road to everything the model owns.
-        Actions.PreviewRequest += async (_, asked) => await Preview(asked.Kind).ConfigureAwait(true);
+        Actions.PreviewRequest += async (_, asked) => await Plans.Preview(asked.Kind).ConfigureAwait(true);
         Actions.RefreshRequest += async (_, _) => await Refreshing().ConfigureAwait(true);
         Actions.ExportRequest += (_, _) => ExportWhatIsShown();
 
         Actions.StartTypeRequest += async (_, asked) =>
-            await Preview(ActionKind.SetStartType, asked.Setting).ConfigureAwait(true);
-        Actions.FormRequest += (_, asked) => AskForm(asked.Kind);
+            await Plans.Preview(ActionKind.SetStartType, asked.Setting).ConfigureAwait(true);
+        Actions.FormRequest += (_, asked) => Plans.AskForm(asked.Kind);
 
         // TOLD WHEN A PERSON CHANGES THE SELECTION, rather than binding to it. A binding into a
         // list that reconciles itself once a second is another party in the middle of `A10`, and
@@ -341,7 +340,7 @@ public partial class MainWindow : Window
             // without an offer is not something a person can make. Asked rather than assumed anyway.
             if (asked.Failure.Offer is { } offer)
             {
-                await OpenFresh(offer).ConfigureAwait(true);
+                await Plans.OpenFresh(offer).ConfigureAwait(true);
             }
         };
 
@@ -349,7 +348,7 @@ public partial class MainWindow : Window
         // of 2026-09-24) and dependants in the way (W-4, 2026-09-30). The same question asked again
         // with one word changed, so the sheet that answers is this one rather than a second sheet
         // somebody has to remember to open.
-        PlanPanel.OfferRequest += async (_, asked) => await TakeTheOffer(asked.Offer).ConfigureAwait(true);
+        PlanPanel.OfferRequest += async (_, asked) => await Plans.TakeTheOffer(asked.Offer).ConfigureAwait(true);
     }
 
     /// <summary>

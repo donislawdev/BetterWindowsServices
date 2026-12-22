@@ -74,7 +74,7 @@ public sealed class PlanNameGuards
         });
         WpfHost.Settled();
 
-        Assert.True(await WpfHost.On(() => window.Preview(ActionKind.Stop)));
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
 
         var (title, step) = WpfHost.On(() =>
         {

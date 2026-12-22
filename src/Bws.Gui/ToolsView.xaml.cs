@@ -8,7 +8,7 @@ namespace Bws.Gui;
 /// The Tools tab - `docs/PROJEKT-TOOLS-20261020.md`.
 ///
 /// <b>It decides nothing.</b> Which sections and cards there are is <see cref="ToolsPage"/>, whether a card
-/// can be pressed is the card's, and what a press opens is the window's (MainWindow.OpenFresh, the door a
+/// can be pressed is the card's, and what a press opens is the window's (PlanDoors.OpenFresh, the door a
 /// plan for one named entry comes through). This forwards the press, the shape ActionBar gives its buttons.
 /// </summary>
 public partial class ToolsView : UserControl

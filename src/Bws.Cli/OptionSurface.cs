@@ -7,8 +7,7 @@ namespace Bws.Cli;
 /// which was the longest shipped file in the product at exactly its ceiling - so the fourth write
 /// verb could not be added anywhere in that file until something came out of it. The seam was found
 /// rather than invented: everything left there reads what somebody typed, and the list of commands
-/// belongs beside <see cref="OptionSurface.Spelling"/> and <see cref="OptionSurface.Verbs"/>, which
-/// are the two other places that answer "what is this command called".
+/// belongs beside the table saying which switch each of them takes. How each one is typed is <see cref="Verbs"/>.
 ///
 /// <b>tools/audit/audit.ps1 reads this enumeration out of the source</b> to check that every command
 /// the code knows has a column in the switch table of docs/02, and it was pointed at the old file.
@@ -135,7 +134,7 @@ internal enum CommandKind
     ///
     /// Spelled the way `E1` writes it. It was nearly spelled <c>bws diff</c> instead, on the
     /// strength of a question that offered the choice without mentioning that the
-    /// specification had already made it - and the OptionSurface.Surface of the command line is a frozen
+    /// specification had already made it - and the surface of the command line is a frozen
     /// contract, so that would have been a breaking change bought by accident.
     /// </summary>
     SnapshotDiff,
@@ -194,7 +193,7 @@ internal enum CommandKind
     /// One quick fix carried out - <c>bws tool fix printer</c>.
     ///
     /// <b>Exactly <see cref="Restart"/> with --dependents, and that is the design rather than a shortcut.</b>
-    /// The reader turns the fix into its service and the dependants at once (CommandLine.Reading), so
+    /// The reader turns the fix into its service and the dependants at once (TypedWords), so
     /// from there it runs down the same branch, builds the same plan, prints the same text and JSON and
     /// ends on the same codes. A fix that answered in a shape of its own would be a second contract for
     /// one restart.
@@ -224,7 +223,7 @@ internal enum CommandKind
 }
 
 /// <summary>
-/// Which option belongs to which verb, and how each is spelled on the command line.
+/// Which option belongs to which verb.
 ///
 /// Moved out of CommandLine on 2026-08-02, when adding help and version pushed that file to 639
 /// lines against a ceiling of 583. The ratchet asks for a split rather than a bigger number, and
@@ -266,6 +265,8 @@ internal static class OptionSurface
         // Listing only, and NOT the same switch as --dependents further down. That one is an
         // instruction to a write verb - take the services standing on this one with you. This is
         // a reading, and it costs a call per entry: 19-40 ms over 797 entries, several at once, 2026-09-29.
+        // One word for an action on one verb and a reading on another is a switch somebody has to look up every
+        // time - owner's decision 2026-09-06, and the name is the label the column wears.
         ("--required-by", [CommandKind.List]),
 
         // The two verbs that resolve a launch path against the disk. A plan does not - it
@@ -429,169 +430,6 @@ internal static class OptionSurface
     /// <summary>Where an option does work, for the message that says it does not work here.</summary>
     internal static IReadOnlyList<string> Accepts(string option) =>
     [
-        .. Surface.Single(entry => entry.Option == option).Verbs.Select(Spelling)
-    ];
-
-    /// <summary>
-    /// How a command is written on the command line.
-    ///
-    /// Not the name of the enumeration value. <see cref="CommandKind.SnapshotCreate"/>
-    /// lower-cased reads "snapshotcreate", which is not a thing anybody can type - and it
-    /// was going out in the message telling people where a switch does work, so the answer
-    /// to "then where do I use it" was a word that does not exist. Same family as a switch
-    /// missing its value reporting itself as unknown.
-    /// </summary>
-    internal static string Spelling(CommandKind kind) => kind switch
-    {
-        CommandKind.SnapshotCreate => "snapshot create",
-        CommandKind.SnapshotDiff => "snapshot diff",
-
-        // Spelled rather than lower-cased for the same reason as the two above: the name of the
-        // value reads "setstarttype", which is not a thing anybody can type - and it would go out
-        // in the sentence telling somebody where a switch DOES work, so the answer to "then where"
-        // would be a word that does not exist.
-        CommandKind.SetStartType => "start-type",
-        CommandKind.SetRecovery => "recovery",
-        CommandKind.SetAccount => "account",
-
-        // Two kinds with one spelling would make "--dry-run does not apply to tool fix. It works with:
-        // ..., tool fix" - a sentence refusing a command and then naming it. So the one that runs a fix
-        // carries the word it needs, and the refusal points at it.
-        CommandKind.Fixes => "tool fix",
-        CommandKind.Fix => "tool fix NAME",
-        _ => kind.ToString().ToLowerInvariant()
-    };
-
-    /// <summary>
-    /// The words that can follow <c>snapshot</c>. E1 promises restore as well and it is not
-    /// built, so the message offering these comes from here rather than from a sentence
-    /// somebody has to remember to update.
-    /// </summary>
-    internal static IReadOnlyList<string> Subcommands => ["create", "diff"];
-
-    /// <summary>
-    /// Every command as somebody types it, in the order the usage text lists them.
-    ///
-    /// The order carries meaning: a suggestion for a word that is equally close to two commands
-    /// offers the first, which is the one somebody is likelier to have read.
-    ///
-    /// <b>start-type sits AFTER start, and the order is doing work here rather than reading well.</b>
-    /// A mistyped word equally close to both is offered the earlier one, and "start" is the verb
-    /// somebody is far likelier to have meant - it is three words shorter and it is what people
-    /// come to this tool for.
-    /// </summary>
-    /// <remarks>
-    /// <b>license is LAST, and the order is doing the same work it does for start-type above.</b>
-    /// A mistyped word equally close to two commands is offered the earlier one, and nothing
-    /// somebody types at three in the morning on a server was meant to be this. It is also the
-    /// only verb here that is read far more often than it is typed.
-    ///
-    /// <b>history sits after snapshot and before license</b>, beside the other half of the audit story,
-    /// and ahead of the one verb nothing typed in a hurry was meant to be.
-    ///
-    /// <b>tool sits after history and before license</b> since 2026-10-20, for the second reason license
-    /// is last: a word typed in a hurry was far likelier meant for anything above it.
-    ///
-    /// <b>pause and resume sit after restart</b> since 2026-11-25, where the usage text puts their line -
-    /// right under the three that move an entry, which is what they do too.
-    ///
-    /// <b>check sits after show</b> since 2026-12-01, with the other two that read, ahead of everything that
-    /// writes.
-    /// </remarks>
-    internal static IReadOnlyList<string> Verbs =>
-        ["list", "show", "check", "stop", "start", "restart", "pause", "resume", "start-type", "recovery", "account", "kill", "snapshot", "history", "tag", "note", "tool", "license"];
-
-    /// <summary>
-    /// Whether the command is about ONE entry somebody named, rather than about whatever a query
-    /// selects.
-    ///
-    /// <b>This line, not read against write, is the one the parser and the exit code both need.</b>
-    /// A bare word after a verb belongs to the verb only when the verb takes a name - after "list"
-    /// there is no such word at all, and taking one there would mean `bws list Spooler` quietly
-    /// printed the whole machine. And a name that matches nothing is a mistake worth code 2, while
-    /// a query that matches nothing is an answer worth code 0.
-    ///
-    /// <b>Checked against a second case, as rule 12 asks:</b> `snapshot diff` on a file that is not
-    /// there is not an empty comparison either, and it does not report one.
-    /// </summary>
-    /// <remarks>
-    /// <b>history takes a name it does not require</b>, and is here because both readers of this line
-    /// need it to be: the parser has to give the first bare word to it, and a name nobody can find is a
-    /// mistake there too. That the name may be left out is said in Refusals, which asks for a missing
-    /// one only of show and the write verbs.
-    ///
-    /// <b>check takes one it does not require either</b>, because --query may stand in for it - and is the
-    /// one verb here where a name nobody can find is not code 2 (<see cref="CommandKind.Check"/>).
-    /// </remarks>
-    internal static bool TakesAName(CommandKind kind) =>
-        kind is CommandKind.Show or CommandKind.History or CommandKind.Check or CommandKind.Tag or CommandKind.Note
-        || WriteCommands.Writes(kind);
-
-    /// <summary>
-    /// How many bare words a command has room for, as the key of a sentence saying so.
-    ///
-    /// <b>Built for backlog 233, and the sentence it feeds is the whole repair.</b> A word a verb
-    /// has no room for used to be reported as an unknown option. Saying "there is no such option"
-    /// about <c>Spooler</c> is wrong twice: it is not an option, and it is spelled correctly. What
-    /// somebody needs instead is the shape of the command they are one word away from.
-    ///
-    /// <b>A key rather than a sentence, and a phrase rather than a number.</b> A number would want
-    /// a plural beside it - backlog 207 is that same trap elsewhere in this file's neighbours - and
-    /// the phrase carries what the number could not anyway: that <c>list</c> takes no name because
-    /// it narrows with a query, and that <c>start-type</c> takes two words rather than one.
-    ///
-    /// <b>Written out per value rather than derived.</b> The reason <see cref="Spelling"/> gives
-    /// one screen up holds here too: anything worked out from the name of the value asks for a key
-    /// nobody wrote, and asks for it at the moment somebody is already being told they got
-    /// something wrong.
-    /// </summary>
-    internal static string TakesWhat(CommandKind kind) => kind switch
-    {
-        CommandKind.List => "cli.takes.query",
-        CommandKind.SetStartType => "cli.takes.nameAndStartType",
-        CommandKind.SetRecovery => "cli.takes.nameAndRecovery",
-        CommandKind.SetAccount => "cli.takes.nameAndAccount",
-        CommandKind.SnapshotCreate => "cli.takes.oneFile",
-        CommandKind.SnapshotDiff => "cli.takes.twoFiles",
-
-        // The only verb here that takes no words at all, so the sentence it feeds says that
-        // rather than naming a shape. Somebody typing `bws license GPL` is asking a question the
-        // verb cannot narrow - the answer is the same either way and pretending otherwise would
-        // be worse than saying so.
-        CommandKind.License => "cli.takes.nothing",
-
-        // A name it can do without, and the phrase says so - "one name" would send somebody who
-        // typed two looking for which one is required.
-        CommandKind.History => "cli.takes.oneNameAtMost",
-
-        // One name or a query in its place, and the phrase says both - "one name" would read as required.
-        CommandKind.Check => "cli.takes.nameOrQuery",
-
-        // Every word after the name is a tag, so tag never has a word too many. A note is one text.
-        CommandKind.Tag => "cli.takes.nameAndTags",
-        CommandKind.Note => "cli.takes.nameAndNote",
-
-        // The words after tool and tool fix are names of tools and fixes, not of services - and the
-        // sentence says so, because "one name" there would send somebody to type Spooler.
-        CommandKind.Tool => "cli.takes.oneTool",
-        CommandKind.Fixes or CommandKind.Fix => "cli.takes.oneFix",
-
-        // The verbs that take one name, LISTED in OneName rather than guessed: a new shape must fail
-        // here loudly rather than quietly claim to take one name when it does not.
-        _ when OneName.Contains(kind) => "cli.takes.oneName",
-
-        _ => throw new ArgumentOutOfRangeException(
-            nameof(kind), kind, "This is not a command, so there is nothing it takes.")
-    };
-
-    /// <summary>
-    /// The verbs that take exactly one name and nothing else. A set rather than an arm of alternatives since
-    /// 2026-11-25, when pause and resume took that arm to the length the shape guard calls close to its
-    /// ceiling - it is still a list somebody writes, never worked out from the verb.
-    /// </summary>
-    private static readonly HashSet<CommandKind> OneName =
-    [
-        CommandKind.Show, CommandKind.Stop, CommandKind.Start, CommandKind.Restart,
-        CommandKind.Pause, CommandKind.Resume, CommandKind.Kill
+        .. Surface.Single(entry => entry.Option == option).Verbs.Select(Verbs.Spelling)
     ];
 }

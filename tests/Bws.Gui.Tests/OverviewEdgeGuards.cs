@@ -24,15 +24,17 @@ public sealed class OverviewEdgeGuards
             FailNext = new InvalidOperationException("the manager would not open")
         };
 
-        var model = new MainViewModel(machine, new SteppedClock()) { ShowingOverview = true };
+        var model = new MainViewModel(machine, new SteppedClock());
+
+        model.OverviewScreen.Showing = true;
 
         await model.LoadAsync();
 
-        Assert.All(model.Overview, line => Assert.Equal(Texts.Of("gui.overview.notCounted"), line.CountText));
+        Assert.All(model.OverviewScreen.Lines, line => Assert.Equal(Texts.Of("gui.overview.notCounted"), line.CountText));
 
         await model.LoadAsync();
 
-        Assert.Contains(model.Overview, line => line.CountText == "1");
+        Assert.Contains(model.OverviewScreen.Lines, line => line.CountText == "1");
     }
 
     /// <summary>
@@ -48,9 +50,9 @@ public sealed class OverviewEdgeGuards
         await model.LoadAsync();
 
         model.Scope = EntryScope.Drivers;
-        model.ShowingOverview = true;
+        model.OverviewScreen.Showing = true;
 
-        var running = model.Overview.First(line => line.Query.StartsWith("status:running", StringComparison.Ordinal));
+        var running = model.OverviewScreen.Lines.First(line => line.Query.StartsWith("status:running", StringComparison.Ordinal));
 
         Assert.Equal(1, running.Count);
 
@@ -60,7 +62,7 @@ public sealed class OverviewEdgeGuards
         Assert.Equal(["Spooler"], model.Rows.Select(row => row.ServiceName));
 
         model.Scope = EntryScope.Services;
-        model.ShowingOverview = true;
+        model.OverviewScreen.Showing = true;
         model.Ask(running);
 
         Assert.Equal(EntryScope.Services, model.Scope);

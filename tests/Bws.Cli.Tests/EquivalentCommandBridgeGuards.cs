@@ -134,7 +134,7 @@ public sealed class EquivalentCommandBridgeGuards
     /// CommandKind, which worked for exactly as long as every verb was its member name lower-cased.
     /// The fourth is written "start-type" and its member is SetStartType, so the old check would
     /// have gone red on a verb that is perfectly good - and, worse, it would have stayed green for
-    /// a member whose spelling nobody had taught the parser. Arguments.TryVerb is the thing that
+    /// a member whose spelling nobody had taught the parser. Verbs.Typed is the thing that
     /// really reads what somebody types, so asking it is the stronger question as well as the one
     /// that survives a hyphen.
     /// </summary>
@@ -146,7 +146,7 @@ public sealed class EquivalentCommandBridgeGuards
             var word = EquivalentCommand.For(Asking(kind)).Split(' ')[1];
 
             Assert.True(
-                Arguments.TryVerb(word, out var parsed) && WriteVerbs.Contains(parsed),
+                WriteVerbs.Contains(Verbs.Typed(word)),
                 $"The core renders the verb '{word}' and this tool has no write command by that name.");
         }
     }

@@ -41,7 +41,7 @@ public sealed class PlanFailure
 /// <summary>
 /// An ask about ONE named entry, opened on a sheet of its own with the reason it was opened - the
 /// stronger ask worked out from a step that did not get there, and since 2026-10-20 a quick fix's card
-/// on the Tools tab (MainWindow.OpenFresh takes both).
+/// on the Tools tab (PlanDoors.OpenFresh takes both).
 ///
 /// <b>Everything the next sheet needs and nothing about the one it came from.</b> Pressing the
 /// offer builds a plan from scratch against the machine as it is at that moment - so what travels
@@ -259,7 +259,7 @@ public sealed partial class Planned
     /// getting all of them. For a FORCING ask it is unreachable, since 2026-09-16 by a refusal
     /// rather than by the absence of a door: the offer under a failure carries one name, the command
     /// line takes one name, and the window's own Force stop and Force restart refuse a selection
-    /// standing for more than one entry before any plan is built - MainWindow.Preview, with section
+    /// standing for more than one entry before any plan is built - PlanDoors.Preview, with section
     /// 15.6 of the analysis as the reason.
     ///
     /// <b>For an ordinary stop it became reachable on 2026-09-09 and nobody saw it until backlog

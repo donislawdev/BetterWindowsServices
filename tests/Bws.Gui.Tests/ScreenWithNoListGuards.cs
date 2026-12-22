@@ -43,7 +43,7 @@ public sealed class ScreenWithNoListGuards
 
         try
         {
-            WpfHost.On(() => model.ShowingOverview = true);
+            WpfHost.On(() => model.OverviewScreen.Showing = true);
             WpfHost.Settled();
 
             // THE BAR OF TABS STAYS SINCE 2026-10-20 - owner's decision T-e. It went with the other three
@@ -59,7 +59,7 @@ public sealed class ScreenWithNoListGuards
             // exactly when it matters most.
             Assert.Equal(Visibility.Visible, WpfHost.On(() => window.Status.Visibility));
 
-            WpfHost.On(() => model.ShowingOverview = false);
+            WpfHost.On(() => model.OverviewScreen.Showing = false);
             WpfHost.Settled();
 
             Assert.Equal(Visibility.Visible, WpfHost.On(() => window.Scope.Visibility));
