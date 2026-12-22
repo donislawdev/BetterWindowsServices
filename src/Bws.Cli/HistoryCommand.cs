@@ -7,9 +7,6 @@ namespace Bws.Cli;
 /// <c>bws history [NAME]</c>: who changed the configuration of an entry, and when, out of the
 /// System log.
 ///
-/// <b>Its own type rather than a branch written out in Program</b>, which stands close to the size
-/// ceiling the ratchet holds it to. Program asks this for an answer and prints it like every other.
-///
 /// <b>The service manager is not read unless it has to be.</b> The history is the System log alone,
 /// so the whole machine's history never opens the manager - and the one question that needs it is
 /// asked last: a NAME with no change behind it, which is either an entry nobody has touched or a
@@ -24,8 +21,9 @@ internal static class HistoryCommand
     /// <param name="options">What was typed.</param>
     /// <param name="reader">Where the history comes from.</param>
     /// <param name="entryNames">The names of the entries on this machine, asked only when needed.</param>
+    /// <param name="elevated">Whether this session is an administrator's, and so shown every entry there is.</param>
     internal static (string? Data, int Exit) Run(
-        CommandLine options, IChangeHistoryReader reader, Func<IEnumerable<string>> entryNames)
+        CommandLine options, IChangeHistoryReader reader, Func<IEnumerable<string>> entryNames, bool elevated)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(reader);
@@ -46,6 +44,7 @@ internal static class HistoryCommand
             && !entryNames().Contains(name, StringComparer.OrdinalIgnoreCase))
         {
             Console.Error.WriteLine(Texts.Of("cli.history.noSuchEntry", name));
+            Execution.AdmitNotElevated(elevated, options.Kind);
 
             return (null, ExitCode.Usage);
         }

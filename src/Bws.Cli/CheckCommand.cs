@@ -87,7 +87,7 @@ internal static class CheckCommand
     /// </summary>
     /// <remarks>
     /// What only the expectation asks about is read over these and not over the machine, because the costly
-    /// reading is the signatures - about a second over eight hundred entries (Program says where it was
+    /// reading is the signatures - about a second over eight hundred entries (ListCommand says where it was
     /// measured) - and <c>bws check Spooler --expect signed:yes</c> run every minute by a monitor needs one file
     /// of it, not every file on the machine.
     /// </remarks>
@@ -104,10 +104,38 @@ internal static class CheckCommand
     }
 
     /// <summary>
+    /// Read what the two queries ask about, judge, and answer with code 0 or 6. What could not be settled is
+    /// in the answer itself, an entry at a time, so nothing about the query is reported beside it.
+    /// </summary>
+    internal static (string? Data, int Exit) Run(CommandLine options, MachineRun machine, Query selection, Query expected)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(machine);
+        ArgumentNullException.ThrowIfNull(selection);
+        ArgumentNullException.ThrowIfNull(expected);
+
+        // Expecting signed:yes has asked for signatures just as selecting by it has. Over the machine go the
+        // families that choosing the entries asks about, and memory, which counts who shares a process and so
+        // has no other way to be read. The rest is read over what the check may judge.
+        var needs = selection.Needs | expected.Needs;
+        var overAll = ChoosingNeeds(options, selection) | (needs & ExtraRead.Memory);
+        var entries = machine.Fill(machine.Entries, overAll);
+        var judged = machine.Fill(Candidates(entries, options, selection), needs & ~overAll);
+        var check = Judge(judged, options, selection, expected);
+        machine.Stop();
+
+        var data = options.Json ? Json(check) : Text(check, options);
+
+        machine.Report();
+
+        return (data, check.AsExpected ? ExitCode.Ok : ExitCode.NotAsExpected);
+    }
+
+    /// <summary>
     /// The check, over the entry named or over what the query selects. By name the way the manager compares
     /// names - case-insensitively, and the internal name only, for the reason <c>show</c> gives.
     /// </summary>
-    internal static CheckResult Run(IReadOnlyList<ScmEntry> entries, CommandLine options, Query selection, Query expected) =>
+    internal static CheckResult Judge(IReadOnlyList<ScmEntry> entries, CommandLine options, Query selection, Query expected) =>
         options.ServiceName.Length > 0
             ? QueryCheck.Run([.. entries.Where(entry => Named(entry, options))], selection: null, expected)
             : QueryCheck.Run(entries, selection, expected);

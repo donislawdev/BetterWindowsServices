@@ -11,6 +11,15 @@ is not part of this repository.
 
 ## [Unreleased]
 
+### Fixed
+
+- `bws snapshot diff FILE --live` in a terminal without administrator rights now says that Windows
+  shows such a session fewer services, so *No differences.* is not an answer about the whole
+  machine. It used to say nothing about it. `bws history`, `bws tag` and `bws note` say the same
+  when they cannot find the name you typed, because the service may exist and only be hidden from
+  that session. The sentence also says what to do about it now: run the same command from an
+  elevated prompt.
+
 ## [0.6.0] - 2026-12-09
 
 ### Added

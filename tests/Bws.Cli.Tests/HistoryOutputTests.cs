@@ -184,12 +184,12 @@ public sealed class HistoryOutputTests
 
         var reader = new Fixed(History(Log(), Changed("Spooler")));
 
-        Assert.Equal(ExitCode.Usage, HistoryCommand.Run(CommandLine.Read(["history", "Spoolr"]), reader, Names).Exit);
+        Assert.Equal(ExitCode.Usage, HistoryCommand.Run(CommandLine.Read(["history", "Spoolr"]), reader, Names, elevated: true).Exit);
         Assert.Equal(1, asked);
 
         // An entry with changes, and the whole machine, never open the manager.
-        Assert.Equal(ExitCode.Ok, HistoryCommand.Run(CommandLine.Read(["history", "spooler"]), reader, Names).Exit);
-        Assert.Equal(ExitCode.Ok, HistoryCommand.Run(CommandLine.Read(["history"]), reader, Names).Exit);
+        Assert.Equal(ExitCode.Ok, HistoryCommand.Run(CommandLine.Read(["history", "spooler"]), reader, Names, elevated: true).Exit);
+        Assert.Equal(ExitCode.Ok, HistoryCommand.Run(CommandLine.Read(["history"]), reader, Names, elevated: true).Exit);
         Assert.Equal(1, asked);
     }
 
@@ -197,7 +197,7 @@ public sealed class HistoryOutputTests
     public void An_entry_nobody_ever_changed_is_an_answer_rather_than_a_mistake()
     {
         var (data, exit) = HistoryCommand.Run(
-            CommandLine.Read(["history", "BITS"]), new Fixed(History(Log(), Changed("Spooler"))), () => ["BITS"]);
+            CommandLine.Read(["history", "BITS"]), new Fixed(History(Log(), Changed("Spooler"))), () => ["BITS"], elevated: true);
 
         Assert.Equal(ExitCode.Ok, exit);
         Assert.Equal(string.Empty, data);

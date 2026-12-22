@@ -13,7 +13,7 @@ namespace Bws.Cli.Tests;
 /// the ones nobody thinks of.
 ///
 /// <b>The ask is compared by rendering it again.</b> The words are read by the reader that reads a
-/// real command line, turned into an ask the way Program.cs turns them, and written out once more:
+/// real command line, turned into an ask by the command that builds the plan, and written out once more:
 /// the same line means every switch and the value survived as well as the name. And the line has to
 /// pass every refusal this tool makes before it opens the manager, because a line refused on paste is
 /// the failure this exists to catch.
@@ -92,20 +92,8 @@ public sealed class EquivalentCommandPropertyTests
             && read.ServiceName == action.ServiceName
             && read.NothingWrong
             && Refusals.Answer(read) is null
-            && EquivalentCommand.For(TypedBack(read)) == line;
+            && EquivalentCommand.For(PlanCommand.Asked(read)) == line;
     }
-
-    /// <summary>
-    /// The ask this tool builds out of what it read - Program.cs, where the plan is built, in the same
-    /// words. Copied rather than called, because that is a top level statement nothing can call.
-    /// </summary>
-    private static ServiceAction TypedBack(CommandLine read) =>
-        new(read.Action,
-            read.ServiceName,
-            read.Dependents,
-            WriteCommands.NeedsAStartType(read.Kind) ? WriteCommands.Named(read.Setting.Word) : null,
-            read.Force,
-            read.Setting.AlsoStop);
 
     private static string Said(ServiceAction action) =>
         $"{action} rendered <{(EquivalentCommand.Renders(action) ? EquivalentCommand.For(action) : "nothing")}> - name in code points: "

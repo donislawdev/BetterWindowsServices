@@ -9,10 +9,6 @@ namespace Bws.Cli;
 /// <c>bws note NAME --remove</c> - backlog 556 part (a), owner's decisions D2 and D4 of 2026-12-01.
 ///
 /// <para>
-/// <b>Its own type rather than a branch in Program</b>, which stands at the size ceiling - the way
-/// <see cref="HistoryCommand"/> is. Program asks this for an answer and prints it like every other.
-/// </para>
-/// <para>
 /// <b>Elevation is asked first, by this process, rather than discovered by the write.</b> Without it the
 /// folder refuses - but how it refuses depends on whether it was made before the users of the machine
 /// could read its list, and "the folder cannot be trusted" is the wrong thing to tell somebody whose only
@@ -40,6 +36,7 @@ internal static class NotesCommand
         if (found is null)
         {
             Console.Error.WriteLine(Texts.Of("cli.show.noSuchEntry", options.ServiceName));
+            Execution.AdmitNotElevated(elevated, options.Kind);
 
             return (null, ExitCode.Usage);
         }

@@ -59,8 +59,7 @@ internal static class ShapeCeilings
     /// <summary>
     /// 23 forks, EntryDocument.From. Catalogue.Make is next at 22 - measured 2026-10-05, when this
     /// sentence still named PlanBuilder.AddWarnings at 23 and Execution.Report at 21, and the guard's
-    /// own list said 20 and nothing. The entry point and CommandLine.Read stand far above and are
-    /// named exemptions.
+    /// own list said 20 and nothing. CommandLine.Read stands far above and is a named exemption.
     /// </summary>
     internal const int MostComplexMethod = 23;
 
@@ -197,8 +196,7 @@ internal static class ShapeCeilings
     /// ceiling, not far over it. It is exempt on depth because it is ALREADY exempt on length and
     /// branching and backlog 24 will split it as a whole: without the entry the depth ceiling would
     /// be 5 for everybody, handing a level to the other thousand units to spare one method a
-    /// sentence it is already under. The same reasoning does not reach the entry point, which stands
-    /// ON the depth ceiling rather than over it, and it is not exempt there.
+    /// sentence it is already under.
     /// </summary>
     internal static readonly ShapeExemption[] Exemptions =
     [
@@ -214,10 +212,5 @@ internal static class ShapeCeilings
         new("Bws.Core.Querying.QueryFields.BuildAll", ShippedLength,
             "166 lines of code and no branching: a table, one declaration per field of the query language. Splitting " +
             "it would put the list of fields in several places, which is the drift QueryFields.cs exists to prevent."),
-        new("Bws.Cli.<top-level statements>", ShippedLength,
-            "209 lines of code, the command line's entry point in Program.cs. Found by this guard on the day it was " +
-            "written: the analyser that held method length before does not report top-level statements at all, so " +
-            "the largest unit in the product had never been under any ceiling. Backlog 431."),
-        new("Bws.Cli.<top-level statements>", ShippedBranching, "54 forks, the same entry point, the same backlog row."),
     ];
 }
