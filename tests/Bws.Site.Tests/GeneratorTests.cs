@@ -213,10 +213,10 @@ public sealed class GeneratorTests : SiteTestBase
         Assert.Equal(4, offers.Split("<li>").Length - 1);
 
         // A page that names nobody gets nothing at all, rather than a heading over an empty list.
-        Assert.DoesNotContain(
-            "class=\"related\"",
-            File.ReadAllText(Path.Combine(Output, "download", "index.html")),
-            StringComparison.Ordinal);
+        var alone = File.ReadAllText(Path.Combine(Output, "download", "index.html"));
+        Assert.Contains("<h2>Read next</h2>", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("<h2>Read next</h2>", alone, StringComparison.Ordinal);
+        Assert.DoesNotContain("class=\"related\"", alone, StringComparison.Ordinal);
     }
 
     /// <summary>Both would be silent on the page itself: it builds, and the link is simply not there.</summary>

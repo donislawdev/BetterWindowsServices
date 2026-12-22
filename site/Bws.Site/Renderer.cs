@@ -20,6 +20,7 @@ internal sealed class Renderer
     private readonly SiteConfig _site;
     private readonly Translations _words;
     private readonly Tokens _tokens;
+    private readonly SwitchTables _switches;
     private readonly Problems _problems;
     private readonly IReadOnlyList<PageDefinition> _pages;
     private readonly Dictionary<(string Id, string Language), PageContent> _contents;
@@ -28,6 +29,7 @@ internal sealed class Renderer
         SiteConfig site,
         Translations words,
         Tokens tokens,
+        SwitchTables switches,
         IReadOnlyList<PageDefinition> pages,
         Dictionary<(string Id, string Language), PageContent> contents,
         Problems problems)
@@ -35,6 +37,7 @@ internal sealed class Renderer
         _site = site;
         _words = words;
         _tokens = tokens;
+        _switches = switches;
         _pages = pages;
         _contents = contents;
         _problems = problems;
@@ -47,7 +50,9 @@ internal sealed class Renderer
         var url = _site.Origin + page.Url(language, _site);
         var title = _tokens.Resolve(content.Title, language, $"{page.Id}/{language} title");
         var description = _tokens.Resolve(content.Description, language, $"{page.Id}/{language} description");
-        var body = _tokens.Resolve(content.Body, language, $"{page.Id}/{language}");
+        var where = $"{page.Id}/{language}";
+        var described = _switches.Fill(Outline.Fill(content.Body, _words, language, where, _problems), language, where);
+        var body = _tokens.Resolve(described, language, where);
 
         var html = new StringBuilder();
         html.AppendLine("<!doctype html>");

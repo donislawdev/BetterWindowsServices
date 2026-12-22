@@ -1,169 +1,375 @@
 <meta name="title" content="Komut satırı başvurusu - bws'nin her seçeneği ve çıkış kodu">
 <meta name="description" content="bws'nin her komutu, seçeneği ve çıkış kodu, list ve show'dan recovery ve account'a kadar, her seçeneğin nerede çalıştığı ve her kodun ne anlama geldiğiyle.">
 <meta name="nav" content="CLI başvurusu">
-<meta name="translated-from" content="ee3bb7101111">
+<meta name="translated-from" content="61eba5e5a527">
 
 <!--
-  Bu sayfadaki tablolar YAZILMAZ, ÜRETİLİR. Seçenekler, ayrıştırıcının kendi tablosundan, yani
-  src/Bws.Cli/OptionSurface.cs içinden, kodlar ise src/Bws.Cli/ExitCode.cs içinden gelir; bu yüzden
-  programa eklenen bir seçenek burada görünür ve artık var olmayan bir seçeneği anlatan bir cümle
-  derlemeyi bozar. Her birinin ANLAMI düzyazıdır ve site/i18n içinde yaşar, çünkü düzyazı çevrilir.
+  Built from tools/site/reference-page, one template and one list of sentences per language.
+
+  The contents, the table of commands and the switches are BUILT, not written: the headings of this
+  page make the first two, and the program's own tables (src/Bws.Cli/OptionSurface.cs, Verbs.cs and
+  ExitCode.cs) make the third. A line of syntax that offers a switch the command refuses fails the
+  build. The samples are what bws 0.6.0 printed (tools/site/cli-samples.ps1).
 -->
 
 <section class="band page-title">
   <div class="wrap">
     <span class="eyebrow">Başvuru</span>
     <h1>Komut satırı başvurusu</h1>
-    <p class="lede"><code>bws</code>'nin her komutu, her seçeneği ve her çıkış kodu, sürüm {{version}}. Yetkili olan <code>bws --help</code>'tir ve daha uzundur - bu sayfa aynı yüzeydir, okunmak üzere düzenlenmiş.</p>
+    <p class="lede"><code>bws</code> {{version}} sürümünün her komutu: nasıl yazılır, ne gösterir ve neyi değiştirir. Örnekler Windows Server 2025'ten alınmış gerçek çıktılardır, yalnızca bilgisayarın adı ve bir klasör değiştirildi, <code>...</code> ise atlanan satırları gösterir.</p>
   </div>
 </section>
 
 <section class="band band-tight">
-  <div class="wrap">
-    <h2>Komutlar</h2>
-    <p>On sekiz komut. <code>snapshot</code> bir isimdir ve arkasından bir sözcük alır. <code>tool</code> da bir isimdir ve tek başına araçları listeler.</p>
-<pre><code><span class="k">bws list</span> [--query TEXT | --saved NAME] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
-<span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
-<span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
-<span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
-<span class="k">bws check</span> --saved NAME --expect TEXT [--follow-network] [--json] [--timing]
-<span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]
-<span class="k">bws recovery</span> NAME [ACTION ...] [--reset PERIOD] [--program TEXT] [--message TEXT] [--on-error-stops yes|no] [--dry-run] [--json] [--timing]
-<span class="k">bws account</span> NAME ACCOUNT [--password-stdin] [--restart [--dependents]] [--remove-logon-right ACCOUNT] [--dry-run] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws snapshot create</span> [FILE] [--note TEXT] [--follow-network] [--force] [--json] [--timing]
-<span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
-<span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]
-<span class="k">bws history</span> [NAME] [--json] [--timing]
-<span class="k">bws tag</span> NAME TAG ... [--remove]
-<span class="k">bws note</span> NAME TEXT
-<span class="k">bws note</span> NAME --remove
-<span class="k">bws tool</span>
-<span class="k">bws tool fix</span>
-<span class="k">bws tool fix</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws license</span> [--components]
-<span class="k">bws --help</span>
-<span class="k">bws --version</span></code></pre>
-    <p>Yanlış yazılmış bir komuta büyük olasılıkla kastettiğiniz komut önerilir ve çalıştırma, istediğinize yakın bir şey yapmak yerine <code>2</code> koduyla biter.</p>
-<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws lst</span>
+  <div class="wrap reference">
+{{contents}}
+<div class="reference-body">
+
+<section>
+<h2 id="first-steps">İlk adımlar</h2>
+<p><code>bws</code>'yi <a href="{{url:download}}">indirin</a>, bir terminal açın ve bu üç komutu deneyin. Hiçbiri bir şeyi değiştirmez.</p>
+<p>Yükleyiciyi kullanmak yerine bir arşivi açtıysanız terminali o klasörde açın ve <code>bws</code> yerine <code>.\bws</code> yazın.</p>
+<h3>Çalışması gereken ama çalışmayan hizmetler</h3>
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws list --query "start:auto !status:running"</span>
+NAME            DISPLAY NAME                                TYPE           STATUS   START                            ACCOUNT                    PID
+AppXSvc         AppX Deployment Service (AppXSVC)           SharedProcess  Stopped  Automatic, on trigger            LocalSystem
+CDPUserSvc      Connected Devices Platform User Service     SharedProcess  Stopped  Automatic                        LocalSystem
+edgeupdate      Microsoft Edge Update Service (edgeupdate)  OwnProcess     Stopped  Automatic (delayed), on trigger  LocalSystem
+RemoteRegistry  Remote Registry                             SharedProcess  Stopped  Automatic, on trigger            NT AUTHORITY\LocalService
+<span class="c">...</span></code></pre>
+<h3>Tek bir hizmet hakkında her şey</h3>
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws show Spooler</span>
+BASICS
+  Service name   Spooler
+  Display name   Print Spooler
+  <span class="c">...</span>
+  Status         Running
+  Start type     Automatic
+  Delayed start  no
+  Account        LocalSystem
+  Process        2864
+  Memory         22.7 MB
+<span class="c">...</span>
+WHEN IT FAILS
+  Windows will               on failure 1: restart the service after 5 s
+                             on failure 2: restart the service after 5 s
+                             on failure 3 and later: take no action
+  Failure count resets       after 1 h without a failure</code></pre>
+<h3>Bir değişikliğin ne yapacağı, daha yapılmadan</h3>
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws restart Spooler --dry-run</span>
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)
+  2. start  Spooler   (put back)</code></pre>
+</section>
+
+<section>
+<h2 id="commands">Bütün komutlara bir bakış</h2>
+{{table:commands}}
+</section>
+
+<section>
+<h2 id="rules">Her komut için geçerli olanlar</h2>
+<div class="qa">
+<div>
+<h3><code>NAME</code>, hizmetin adıdır</h3>
+<p>Bu, <code>Spooler</code> gibi kısa addır, <em>Print Spooler</em> gibi görünen ad değildir. Büyük küçük harf fark etmez. Yalnızca görünen adı biliyorsanız <code>bws list --query TEXT</code>, o addan bir iki sözcükle hizmeti bulur.</p>
+</div>
+<div>
+<h3>Bakmak yönetici hakkı istemez, değiştirmek ister</h3>
+<p>Bu haklar olmadan yalnızca okuyan komutlar yine çalışır ve Windows'un neyi göstermeyi reddettiğini söyler. Bir şeyi değiştiren komut, yönetici olarak açılmış bir terminal ister.</p>
+</div>
+<div>
+<h3>Bir şeyi değiştiren komut önce sormaz</h3>
+<p><code>--dry-run</code> planı, yani komutun dokunacağı her hizmeti sırasıyla gösterir ve hiçbir şeyi değiştirmez. Bu seçenek olmadan aynı plan uygulanır. Geri alınacak bir şey varsa yanıt, bunu yapan komutla biter.</p>
+</div>
+<div>
+<h3>Her adıma bir dakika verilir</h3>
+<p>Hizmet her ilerleme bildirdiğinde dakika baştan başlar, bu yüzden yavaş ama çalışmayı sürdüren bir hizmet gerektiği kadar izlenir. Süre dolduğunda rapor hizmetin hangi durumda kaldığını söyler, hizmet yine de kendi başına sonuca varabilir. <code>--timeout</code> saniye sayısını değiştirir.</p>
+</div>
+<div id="network">
+<h3>Siz istemedikçe hiçbir şey bu bilgisayardan çıkmaz</h3>
+<p>İki şey ağa ihtiyaç duyardı: başkasının paylaşımındaki bir program dosyası ve bu bilgisayarda olmayan bir sertifika. Ulaşılamayan tek bir paylaşım 21 saniyeye mal olur ve bağlantı sizin hesabınızla oturum açar, sertifika getirmek ise üçüncü bir tarafla bağlantı kurmaktır. Bu yüzden <code>bws</code> ikisine de dokunmaz ve bakmadığı şeyi okunmadı olarak gösterir, asla kötü bir sonuç olarak değil. <code>--follow-network</code> ikisine de izin verir.</p>
+</div>
+<div>
+<h3>Sonuçlar ve iletiler ayrı yollardan gider</h3>
+<p>Veriler standart çıktıya, geri kalan her şey standart hataya gider, böylece <code>bws list --json | jq</code> çalışır ve bir uyarı asla JSON'unuza düşmez. İki seçenek neredeyse her komutla çalışır:</p>
+{{table:switches:common}}
+</div>
+<div>
+<h3>Yanlış yazılmış bir komut hiçbir şey çalıştırmaz</h3>
+<p><code>2</code> koduyla biter ve büyük olasılıkla kastettiğiniz komutu önerir.</p>
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws lst</span>
 There is no command lst. Did you mean list?</code></pre>
-  </div>
+</div>
+</div>
 </section>
 
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Her komut ne yapar</h2>
-    <div class="qa">
-      <div>
-        <h3><code>list</code> ve <code>show</code></h3>
-        <p><code>list</code> tüm makinedir, <code>--query</code> ile daraltılmış. <code>show</code>, hakkında bilinen her şeyle tek bir öğedir - imza, ayrıcalıklar, güvenlik tanımlayıcısı ve bellek; hepsi her seferinde okunur, çünkü tek bir öğede bu yaklaşık altmış milisaniyeye mal olurken tüm makinede bir saniyeye mal olur. Gerçekten boş olan alanlar, <code>--full</code> vermedikçe bırakılır. Kimsenin okuyamadığı bir alan her durumda yazdırılır, çünkü bırakılması bir yanıt gibi görünürdü.</p>
-      </div>
-      <div>
-        <h3><code>check</code> - izleme için bir yanıt</h3>
-        <p>Çıkış koduyla tek bir soruyu yanıtlar: denetlenen her hizmet <code>--expect</code>'in dediği gibi mi? <code>0</code> evet, <code>6</code> hayır demektir ve öyle olmayan her hizmet, nedeniyle birlikte kendi satırında adlandırılır. Tek bir hizmetin adını verin ya da <code>--query</code> ile birkaçını seçin. <code>--expect</code> aynı sorgu dilini alır, bu yüzden durumun yanı sıra başlangıç türünü, hesabı ya da imzayı da sorabilir - ve içindeki her sözcüğün bir alana ihtiyacı vardır: <code>running</code> değil, <code>status:running</code>.</p>
-        <p class="note"><strong><code>0</code> her zaman denetlendi ve sorun yok demektir.</strong> Yanıtı okunamayan bir hizmet <code>6</code> ile biter. Denetleyecek bir şey bulamayan bir denetim de öyle - var olmayan bir ad ya da hiçbir şey seçmeyen bir sorgu - böylece kaldırılmış bir hizmet asla çalışan bir hizmet yerine geçmez.</p>
-      </div>
-      <div>
-        <h3><code>stop</code>, <code>start</code> ve <code>restart</code></h3>
-        <p>Her biri bir plan kurar ve yürütür. <code>--dry-run</code> planı yazdırır ve hiçbir şeyi değiştirmez, <code>--dependents</code> bozulacak hizmetleri plana kendi başlarına birer adım olarak koyar, <code>--timeout</code> ise bir adımın ilerleme olmadan ne kadar gidebileceğini söyler. Sürücüler denenmez, reddedilir; çünkü bir çekirdek sürücüsünü durdurmak çoğu zaman yeniden başlatma olmadan geri alınamaz.</p>
-      </div>
-      <div>
-        <h3><code>pause</code> ve <code>resume</code></h3>
-        <p><code>pause</code> çalışan bir öğeden duraklamasını, <code>resume</code> ise duraklatılmış bir öğeden devam etmesini ister - <code>services.msc</code> içindeki duraklatma ve sürdürme. Her hizmet duraklatmayı kabul etmez ve kabul etmeyen bir hizmette araç, herhangi bir şey gönderilmeden önce reddeder. Duraklatılmış bir hizmet sürecini korur ve ona bağlı olanlar çalışmaya devam eder - plan bunları adlandırır. <code>resume</code>, durdurulmuş bir hizmeti başlatmaz.</p>
-      </div>
-      <div>
-        <h3><code>kill</code> - durmayan bir hizmet için</h3>
-        <p>Hizmetten durmasını ister ve arkasındaki süreci <em>yalnızca bu işe yaramazsa</em> sonlandırır; yani kendiliğinden duran bir öğe asla sonlandırılmaz. Bir süreci sonlandırmak, o süreçte yaşayan diğer her hizmeti, önce durmuş olsun olmasın, beraberinde götürür ve önizleme bunları ve süreci numarasıyla adlandırır. <code>--force</code> kibar adımı atlar ve önizleme o zaman iki yerine bir adım gösterir. <code>--restart</code> sonrasında her şeyi geri getirir.</p>
-        <p class="note"><strong>Windows bu fikri farklı yazar.</strong> <code>Stop-Service</code> üzerinde <code>--force</code> "ona bağlı bir şey olsa bile" demektir; burada <code>--dependents</code>'in yaptığı budur. Bu yüzden bu, <code>stop</code> üzerinde bir seçenek değil, kendi başına bir komuttur.</p>
-      </div>
-      <div>
-        <h3><code>start-type</code> - bir ayar, bir hareket değil</h3>
-        <p>Yöneticinin bir öğeyle bir sonraki açılışta ne yapacağını söyler ve <code>--stop</code> olmadan hiçbir şeyi taşımaz: çalışan bir öğe çalışmaya devam eder, durmuş olan durmuş kalır ve plan bunu söyler. <code>disabled</code>, üzerinde durulmaya değer olandır; çünkü yöneticinin öğeyi hiç başlatmasını, ona ihtiyaç duyan başka bir şey için isteğe bağlı olarak başlatmasını da dahil, engeller. <code>delayed</code> otomatiktir, diğer otomatik öğelerden biraz sonra başlatılır - bir sorguda <code>start:delayed</code>'in sorduğu sözcük - ve Windows bunu yükleme sırası grubundaki bir öğe için reddeder; bunu plan, bir şey olmadan önce söyler. Dördünün her biri, <code>sc.exe</code>'nin yaptığı gibi, öğenin geç başlayıp başlamadığını yazar. <code>--stop</code>, yalnızca <code>disabled</code> ile birlikte, ayar yazıldıktan sonra öğeyi aynı planda durdurur.</p>
-      </div>
-      <div>
-        <h3><code>recovery</code> - bir hizmet başarısız olduğunda Windows'un yaptığı</h3>
-        <p><code>services.msc</code> içindeki kurtarma sekmesi. Addan sonraki sözcükler eylemlerdir, her hata için bir tane: ilk sözcük ilk hata için, son sözcük de sonraki her hata için. <code>restart:DELAY</code> hizmeti yeniden başlatır, <code>program:DELAY</code> <code>--program</code> ile adlandırılan programı çalıştırır, <code>reboot:DELAY</code> bilgisayarı yeniden başlatır ve <code>nothing</code> hiçbir şey yapmaz. Bir gecikme <code>ms</code>, <code>s</code>, <code>m</code>, <code>h</code> ya da <code>d</code> ile yazılan bir tam sayıdır ve <code>none</code> tüm eylemleri kaldırır. <code>--reset</code>, hatasız ne kadar süre geçtikten sonra sayımın yeniden ilkinden başlayacağını söyler. Belirtmediğiniz şey olduğu gibi kalır ve plan önce öğeyi okur, böylece neyi değiştirdiğini ve nasıl geri alınacağını söyleyebilir.</p>
-        <p class="note"><strong>Kurtarma değiştiğinde Windows hiçbir olay kaydetmez.</strong> <code>bws history</code> onu kimin değiştirdiğini söyleyemez, bu yüzden önceden alınmış bir anlık görüntü, nasıl olduğunun tek kaydıdır.</p>
-      </div>
-      <div>
-        <h3><code>account</code> - bir hizmetin altında çalıştığı hesap</h3>
-        <p><code>services.msc</code> içindeki oturum açma sekmesi. <code>ACCOUNT</code>, <code>LocalSystem</code>, <code>LocalService</code> ya da <code>NetworkService</code>, öğenin kendi sanal hesabı için <code>NT SERVICE\NAME</code>, bu bilgisayarın bir hesabı için <code>.\NAME</code> ya da bir etki alanının hesabı için <code>DOMAIN\NAME</code> olur. Parolası olan bir hesapta önce plan yazdırılır, sonra parola gösterilmeden sorulur - ya da <code>--password-stdin</code> ile standart girdiden okunur, böylece hiçbir zaman komut satırında olmaz. Herhangi bir şey yazılmadan önce bir kez denenir: yanlış bir parola hiçbir şeyi değiştirmez ve her yanlış parola gibi hesabın kilitlenmesine sayılır.</p>
-        <p>Hizmet olarak oturum açma hakkına ihtiyaç duyan bir hesap bu hakkı alır. Çalışan bir öğe yeniden başlayana kadar eski hesabını korur: <code>--restart</code> onu aynı planda yeniden başlatır ve yanındaki <code>--dependents</code> ona bağlı olanları da birlikte götürür. Geri dönüş yolu, öğenin çalıştığı hesabı ve bu çalıştırma hakkı verdiyse <code>--remove-logon-right</code> seçeneğini adlandırır, bu seçenek de o hesapla çalışacak şekilde ayarlı hiçbir hizmet kalmadığında hakkı yeniden geri alır.</p>
-        <p class="note"><strong>Bir etki alanının hesabı, o etki alanının bir etki alanı denetleyicisinde aranır.</strong> Hesaplarını ve parolalarını yalnızca etki alanı bilir, bu yüzden bu komut ona sorar - kendi sunucunuza, istediğiniz değişiklik için.</p>
-      </div>
-      <div>
-        <h3><code>snapshot create</code> ve <code>snapshot diff</code></h3>
-        <p><code>create</code> imzaları ve karmaları her zaman okur; çünkü bir anlık görüntü saklanır ve sonra karşılaştırılır, bunlar olmayan biri, bunlarla birlikte olan biriyle karşılaştırıldığında makine değişmiş gibi görünürdü. <code>diff</code>, ilk dosyadan ikinciye giderken ya da <code>--live</code> ile bir dosyadan bu makineye giderken neyin değiştiğini söyler. <a href="{{url:snapshots-and-drift}}">Anlık görüntü sayfası</a> biçimi ve gerekçeyi içerir.</p>
-      </div>
-      <div>
-        <h3><code>history</code> - kimin değiştirdiği, System günlüğünden</h3>
-        <p>System günlüğünden başlangıç türü değişiklikleri ve kurulumlar; en yeniler önce, Windows'un kaydettiği hesapla birlikte. İlk satır günlüğün ne kadar geriye gittiğini ve temizlenip temizlenmediğini söyler; çünkü bir geçmiş ancak günlük kadar uzundur. Bir adla, o hizmetin başlangıç türü değişiklikleridir - kurulumlar yalnızca adsız listelenir, çünkü Windows bir kurulumu görünen ad altında kaydeder ve asla hizmet adı altında değil. Bir hesap, bu makinenin onu kendi başına adlandırabildiği yerde adlandırılır, aksi halde SID'i olarak gösterilir ve başlangıç türleri Windows'un yazdığı sözcüklerle gelir.</p>
-      </div>
-      <div>
-        <h3><code>tool</code> - yaygın sorunlara hazır yanıtlar</h3>
-        <p>Pencerenin Tools sekmesinde gösterdiği araçların aynısı. <code>bws tool</code> onları listeler, <code>bws tool fix</code> ise hızlı düzeltmeleri listeler: <code>printer</code>, <code>sound</code>, <code>indexing</code> ve <code>search</code>; her biri, Microsoft'un kendi sorun giderme sayfalarının önerdiği için seçilmiş, tek bir Windows hizmetinin ona bağlı olanlarla birlikte yeniden başlatılmasıdır. <code>bws tool fix printer</code> tam olarak <code>bws restart Spooler --dependents</code>'tir - aynı plan, aynı çıktı ve aynı çıkış kodları - ve buradaki bir şeyi değiştiren her komut gibi önce sormaz, bu yüzden çalışmadan önce bakmanın yolu <code>--dry-run</code>'dır.</p>
-      </div>
-      <div>
-        <h3><code>license</code> - indirdiğiniz dosyanın içinde ne var</h3>
-        <p>Hiçbir şey okumaz - hizmet yöneticisi yok, disk yok, ağ yok - ve yürütülebilir dosyaya derlenmiş bir kayıttan yanıt verir. <code>--components</code> bildirimi her bileşene, sürümü, lisansı ve nereden geldiğiyle açar. İndirmenin yanında yayımlanan malzeme listesinin taşıdığı aynı küme, çünkü ikisi de tek bir kayıttan üretilir ve buna değmesinin nedeni de budur: program tek bir bağımsız dosyadır, yani yanında bir tarayıcının okuyabileceği hiçbir şey yoktur.</p>
-      </div>
-    </div>
-  </div>
-</section>
+<section>
+<h2 id="look">Hizmetlere bakmak</h2>
 
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Örnekler</h2>
-    <p class="lede">Aşağıdaki planlar, bu sayfanın anlattığı programa karşı <code>--dry-run</code> ile denetlendi. Bir şeyi değiştiren komut önce sormaz, bu yüzden çalışmadan önce bakmanın yolu <code>--dry-run</code>'dır. <code>Spooler</code> herhangi bir hizmeti temsil eder - yerine kendi hizmetinizin adını koyun.</p>
-    <div class="examples">
-    <h3>Bul ve oku</h3>
+<h3 id="list"><a href="#list"><code>list</code></a></h3>
+<p class="does">Bu bilgisayardaki her hizmeti ve sürücüyü ya da yalnızca sorduklarınızı gösterir.</p>
+<pre class="usage"><code><span class="k">bws list</span> [--query TEXT | --saved NAME] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]</code></pre>
+<p>Bir sorgu, adlarda ve açıklamalarda aranacak sözcüklerden, <code>status:running</code> gibi sorulardan ya da ikisinden oluşur. Sorabileceğiniz her soru <a href="{{url:query-language}}">sorgu dili sayfasında</a> yer alır.</p>
+{{table:switches:list}}
 <pre><code><span class="k">bws list</span>                                       <span class="c">bu makinedeki her hizmet ve sürücü</span>
 <span class="k">bws list --query "start:auto !status:running"</span>  <span class="c">açık olması gereken ve olmayan</span>
-<span class="k">bws list --query "status:running" --memory</span>     <span class="c">çalışan her öğenin işleminin ne kullandığı</span>
-<span class="k">bws show Spooler</span>                               <span class="c">bir öğe hakkında bilinen her şey</span>
-<span class="k">bws show Spooler --full</span>                        <span class="c">gerçekten boş olan alanlar da</span></code></pre>
-    <h3>İzleme</h3>
-<pre><code><span class="k">bws check Spooler --expect status:running</span>                           <span class="c">çalışıyorsa 0, çalışmıyorsa 6</span>
-<span class="k">bws check Spooler --expect "start:auto account:LocalSystem"</span>         <span class="c">hâlâ otomatik ve hâlâ LocalSystem olarak çalışıyor</span>
-<span class="k">bws check --query "name:=Spooler,=Winmgmt" --expect status:running</span>  <span class="c">ikisi de çalışıyor - bir sorgu birkaçını seçer</span>
-<span class="k">bws check Spooler --expect status:running --json</span>                    <span class="c">aynı yanıt, belge olarak</span></code></pre>
-    <h3>Önce bak, sonra değiştir</h3>
-<pre><code><span class="k">bws restart Spooler --dry-run</span>                <span class="c">plan ve başka hiçbir şey</span>
-<span class="k">bws restart Spooler --dependents</span>             <span class="c">onu, ona bağlı olanlarla birlikte yeniden başlat</span>
-<span class="k">bws stop Spooler --dependents --timeout 120</span>  <span class="c">ilerleme olmadan adım başına iki dakikaya izin ver</span>
-<span class="k">bws start-type WSearch delayed --dry-run</span>     <span class="c">diğer otomatik öğelerden biraz sonra başlat</span>
-<span class="k">bws start-type Spooler disabled --stop</span>       <span class="c">devre dışı bırak ve tek planda durdur</span></code></pre>
-    <h3>Durmayan bir hizmet</h3>
-<pre><code><span class="k">bws kill Spooler --dry-run</span>          <span class="c">süreç ve içinde yaşayan her hizmet</span>
-<span class="k">bws kill Spooler --restart</span>          <span class="c">süreci yalnızca durdurma başarısız olursa sonlandır, sonra hepsini geri getir</span>
-<span class="k">bws kill Spooler --force --dry-run</span>  <span class="c">iki yerine bir adım: süreç hemen sonlandırıldı</span></code></pre>
-    <h3>Duraklatma, kurtarma ve hesap</h3>
-<pre><code><span class="k">bws pause Winmgmt --dry-run</span>                           <span class="c">duraklatmayı kabul edip etmediği ve neyin çalışmaya devam ettiği</span>
-<span class="k">bws recovery Spooler restart:1m restart:5m --dry-run</span>  <span class="c">ilk hatadan bir dakika sonra, sonraki her hatadan beş dakika sonra yeniden başlatma</span>
-<span class="k">bws recovery Spooler none --dry-run</span>                   <span class="c">tüm eylemleri kaldırmanın neyi değiştireceği</span>
-<span class="k">bws account Spooler LocalService --restart --dry-run</span>  <span class="c">yeni bir hesap, hemen onunla çalışsın diye aynı planda yeniden başlatılmış</span>
-<span class="k">bws account Spooler "NT SERVICE\Spooler" --dry-run</span>    <span class="c">kendi sanal hesabı, bir sonraki başlatmadan itibaren</span></code></pre>
-    <h3>Anlık görüntüler ve sapma</h3>
-<pre><code><span class="k">bws snapshot create before.json --note "before the patch"</span>  <span class="c">makineyi dondur, içinde saklanan bir notla</span>
-<span class="k">bws snapshot diff before.json after.json</span>                   <span class="c">iki dosya - iki gün ya da iki makine</span>
-<span class="k">bws snapshot diff before.json --live</span>                       <span class="c">dosya, bu makineyle şu anki haliyle</span>
-<span class="k">bws snapshot diff before.json --live --exit-code</span>           <span class="c">aynısı, yapılandırma saptıysa 5 ile biter</span></code></pre>
-    <h3>Kimin değiştirdiği</h3>
-<pre><code><span class="k">bws history</span>          <span class="c">System günlüğünün tuttuğu her başlangıç türü değişikliği ve kurulum</span>
-<span class="k">bws history Spooler</span>  <span class="c">tek bir hizmetin başlangıç türü değişiklikleri</span>
-<span class="k">bws history --json</span>   <span class="c">aynısı bir belge olarak, günlük ve değişikliklerle</span></code></pre>
-    <h3>Hızlı düzeltmeler</h3>
-<pre><code><span class="k">bws tool</span>                      <span class="c">mevcut araçlar</span>
-<span class="k">bws tool fix</span>                  <span class="c">hızlı düzeltmeler ve her birinin arkasındaki hizmet</span>
-<span class="k">bws tool fix sound --dry-run</span>  <span class="c">iki ses hizmetini yeniden başlatma planı</span>
-<span class="k">bws tool fix printer</span>          <span class="c">Print Spooler'ı ona bağlı olanlarla yeniden başlat</span></code></pre>
-    <h3>Dosyanın içinde ne var</h3>
+<span class="k">bws list --query "status:running" --memory</span>     <span class="c">çalışan her hizmetin sürecinin ne kullandığı</span></code></pre>
+
+<h3 id="show"><a href="#show"><code>show</code></a></h3>
+<p class="does">Tek bir hizmet hakkında bilinen her şeyi gösterir.</p>
+<pre class="usage"><code><span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]</code></pre>
+<p>İmzayı, ayrıcalıkları, güvenlik tanımlayıcısını ve belleği her zaman okur, <code>list</code> ise bunları istenmedikçe atlar. Gerçekten boş olan alanlar, <code>--full</code> vermedikçe bırakılır. Kimsenin okuyamadığı bir alan her durumda yazdırılır, çünkü bırakılması bir yanıt gibi görünürdü.</p>
+{{table:switches:show}}
+
+<h3 id="check"><a href="#check"><code>check</code></a></h3>
+<p class="does">Bir hizmetin olması gerektiği gibi olup olmadığını sorar ve çıkış koduyla yanıt verir.</p>
+<pre class="usage"><code><span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --saved NAME --expect TEXT [--follow-network] [--json] [--timing]</code></pre>
+<p><code>0</code> evet, <code>6</code> hayır demektir. Olması gerektiği gibi olmayan her hizmet, nedeniyle birlikte kendi satırında yazılır. Tek bir hizmetin adını verin ya da <code>--query</code> veya <code>--saved</code> ile birkaçını seçin.</p>
+{{table:switches:check}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "name:=Spooler,=W32Time,=Winmgmt" --expect "status:running start:auto"</span>
+As expected: 3 checked, 3 passed.
+
+<span class="c">$</span> <span class="k">bws check Spooler --expect status:stopped</span>
+Not as expected: 1 checked, 1 failed.
+  Spooler (Running) is not as --expect says.</code></pre>
+<p class="note"><strong><code>0</code> her zaman denetlendi ve sorun yok demektir.</strong> Yanıtı okunamayan bir hizmet <code>6</code> ile biter. Denetleyecek bir şey bulamayan bir denetim de öyle - var olmayan bir ad ya da hiçbir şey seçmeyen bir sorgu - böylece kaldırılmış bir hizmet asla çalışan bir hizmet yerine geçmez.</p>
+
+<h3 id="history"><a href="#history"><code>history</code></a></h3>
+<p class="does">Bir başlangıç türünü kimin değiştirdiğini ya da bir hizmeti kimin yüklediğini ve ne zaman olduğunu gösterir.</p>
+<pre class="usage"><code><span class="k">bws history</span> [NAME] [--json] [--timing]</code></pre>
+<p>Sistem günlüğündeki başlangıç türü değişiklikleri ve yüklemeler, en yenisi önce, Windows'un kaydettiği hesapla birlikte. İlk satır günlüğün ne kadar geriye gittiğini ve temizlenip temizlenmediğini söyler, çünkü bir geçmiş ancak günlük kadar uzundur.</p>
+<p>Bir adla yazıldığında o hizmetin başlangıç türü değişikliklerini gösterir. Yüklemeler yalnızca ad verilmeden listelenir, çünkü Windows bir yüklemeyi görünen adla kaydeder, asla hizmet adıyla değil.</p>
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws history Spooler</span>
+The System log reaches back to 2026-11-02 14:15:03.
+<span class="c">...</span>
+WHEN                 BY                   ENTRY    CHANGE
+2026-12-22 10:13:13  WEB01\Administrator  Spooler  start type auto start -&gt; demand start</code></pre>
+</section>
+
+<section>
+<h2 id="change">Bir hizmeti değiştirmek</h2>
+<p>Bu bölümdeki her komut <code>--dry-run</code> kabul eder: bir kez öyle çalıştırın, planı okuyun, sonra o olmadan yeniden çalıştırın. Sürücüler denenmez, reddedilir, çünkü bir çekirdek sürücüsünü durdurmak çoğu zaman yeniden başlatma olmadan geri alınamaz.</p>
+
+<h3 id="stop"><a href="#stop"><code>stop</code></a></h3>
+<p class="does">Bir hizmeti durdurur.</p>
+<pre class="usage"><code><span class="k">bws stop</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Windows, çalışan başka bir hizmetin ihtiyaç duyduğu bir hizmeti durdurmayı reddeder. Plan bunun hangisi olduğunu söyler, <code>--dependents</code> ise önce onu durdurur.</p>
+{{table:switches:stop}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws stop Winmgmt --dependents --dry-run</span>
+Plan: stop Winmgmt  (2 steps)
+  1. stop  UALSVC    (would break otherwise)
+  2. stop  Winmgmt   (asked for)
+
+Warnings:
+  - Stopping Winmgmt also stops one other entry: UALSVC
+  - Winmgmt starts automatically, so it will be back after the next restart.</code></pre>
+
+<h3 id="start"><a href="#start"><code>start</code></a></h3>
+<p class="does">Bir hizmeti başlatır.</p>
+<pre class="usage"><code><span class="k">bws start</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Windows, hizmetin ihtiyaç duyduğu şeyleri kendisi başlatır. Devre dışı bir hizmet, <a href="#start-type"><code>start-type</code></a> onu başlatılabilir yapana kadar başlamaz ve plan bunu söyler.</p>
+{{table:switches:start}}
+
+<h3 id="restart"><a href="#restart"><code>restart</code></a></h3>
+<p class="does">Bir hizmeti durdurur ve yeniden başlatır.</p>
+<pre class="usage"><code><span class="k">bws restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p><code>--dependents</code> ile ona bağlı olan her şey önce durdurulur, sonra yeniden başlatılır.</p>
+{{table:switches:restart}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws restart Spooler</span>
+[1/2] stop Spooler ...
+[2/2] start Spooler ...
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)   done in 192 ms
+  2. start  Spooler   (put back)    done in 3.4 s</code></pre>
+
+<h3 id="kill"><a href="#kill"><code>kill</code></a></h3>
+<p class="does">Durmayan bir hizmetin sürecini sonlandırır.</p>
+<pre class="usage"><code><span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Önce hizmetten durmasını ister ve arkasındaki süreci <em>yalnızca bu işe yaramazsa</em> sonlandırır. Bir süreci sonlandırmak, o süreçte yaşayan diğer her hizmeti de beraberinde götürür. Plan bunları adlarıyla, süreci de numarasıyla yazar.</p>
+{{table:switches:kill}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws kill Spooler --dry-run</span>
+Plan: force stop Spooler  (2 steps)
+  1. stop              Spooler   (asked for)
+  2. end process 1496  Spooler   (if the stop does not work)
+
+Warnings:
+  - Spooler starts automatically, so it will be back after the next restart.
+  <span class="c">...</span></code></pre>
+<p class="note"><strong>Windows bu fikri farklı yazar.</strong> <code>Stop-Service</code> üzerinde <code>--force</code> "ona bağlı bir şey olsa bile" demektir. Burada <code>--dependents</code>'in yaptığı budur. Bu yüzden bu, <code>stop</code> üzerinde bir seçenek değil, kendi başına bir komuttur.</p>
+
+<h3 id="pause"><a href="#pause"><code>pause</code></a></h3>
+<p class="does">Çalışan bir hizmetten duraklamasını ister.</p>
+<pre class="usage"><code><span class="k">bws pause</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Her hizmet duraklatmayı kabul etmez ve kabul etmeyen bir hizmette araç, herhangi bir şey gönderilmeden önce reddeder. Duraklatılmış bir hizmet sürecini korur ve ona bağlı olanlar çalışmaya devam eder - plan bunları adlandırır.</p>
+{{table:switches:pause}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws pause Spooler</span>
+Spooler does not accept pause requests, so Windows would refuse the pause. Not every service can be paused.</code></pre>
+
+<h3 id="resume"><a href="#resume"><code>resume</code></a></h3>
+<p class="does">Duraklatılmış bir hizmetten devam etmesini ister.</p>
+<pre class="usage"><code><span class="k">bws resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p><code>resume</code>, durdurulmuş bir hizmeti başlatmaz.</p>
+{{table:switches:resume}}
+
+<h3 id="start-type"><a href="#start-type"><code>start-type</code></a></h3>
+<p class="does">Windows'un bir hizmeti kendiliğinden başlatıp başlatmayacağını ve ne zaman başlatacağını ayarlar.</p>
+<pre class="usage"><code><span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]</code></pre>
+<div class="table-wrap"><table class="switches"><tbody>
+<tr><td><code>automatic</code></td><td>Bilgisayar her açıldığında başlar.</td></tr>
+<tr><td><code>delayed</code></td><td>Aynısı, diğer otomatik hizmetlerden biraz sonra. Windows bunu yükleme sırası grubundaki bir hizmet için reddeder ve plan bunu önceden söyler.</td></tr>
+<tr><td><code>manual</code></td><td>Biri ya da bir şey istediğinde başlar.</td></tr>
+<tr><td><code>disabled</code></td><td>Hiç başlamaz, başka bir hizmet ona ihtiyaç duysa bile.</td></tr>
+</tbody></table></div>
+<p>Bu bir ayardır ve şu anda hiçbir şeyi oynatmaz: çalışan bir hizmet çalışmaya devam eder, durmuş olan da durmuş kalır.</p>
+{{table:switches:start-type}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws start-type Spooler manual</span>
+[1/1] set to Manual Spooler ...
+Plan: set the start type of Spooler  (1 step)
+  1. set to Manual  Spooler   (asked for)   done in 23 ms
+
+To put the machine back the way this run found it, in this order:
+  bws start-type Spooler automatic</code></pre>
+
+<h3 id="recovery"><a href="#recovery"><code>recovery</code></a></h3>
+<p class="does">Bir hizmet hata verdiğinde Windows'un ne yapacağını ayarlar.</p>
+<pre class="usage"><code><span class="k">bws recovery</span> NAME [ACTION ...] [--reset PERIOD] [--program TEXT] [--message TEXT] [--on-error-stops yes|no] [--dry-run] [--json] [--timing]</code></pre>
+<p><code>services.msc</code> içindeki kurtarma sekmesi. Addan sonraki sözcükler eylemlerdir, her hata için bir tane: ilk sözcük ilk hata için, son sözcük de sonraki her hata için.</p>
+<div class="table-wrap"><table class="switches"><tbody>
+<tr><td><code>restart:DELAY</code></td><td>Hizmeti yeniden başlatır.</td></tr>
+<tr><td><code>program:DELAY</code></td><td><code>--program</code> ile belirtilen programı çalıştırır.</td></tr>
+<tr><td><code>reboot:DELAY</code></td><td>Bilgisayarı yeniden başlatır.</td></tr>
+<tr><td><code>nothing</code></td><td>Hiçbir şey yapmaz.</td></tr>
+<tr><td><code>none</code></td><td>Bütün eylemleri kaldırır. O zaman tek sözcük budur.</td></tr>
+</tbody></table></div>
+<p><code>DELAY</code>, Windows'un önce ne kadar bekleyeceğidir: <code>ms</code>, <code>s</code>, <code>m</code>, <code>h</code> veya <code>d</code> ile bir tam sayı, örneğin <code>1m</code>. Yazmadığınız şey olduğu gibi kalır ve plan önce hizmeti okur, bu yüzden neyi değiştirdiğini ve bunun nasıl geri alınacağını söyleyebilir.</p>
+{{table:switches:recovery}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m --dry-run</span>
+Plan: set what Windows does when a service fails, for Spooler  (1 step)
+  1. set recovery: on failure 1: restart the service after 60 s, on failure 2 and later: restart the service after 300 s, failure count resets after 1 h without a failure  Spooler   (asked for)</code></pre>
+<p class="note"><strong>Kurtarma değiştiğinde Windows hiçbir olay kaydetmez.</strong> <code>bws history</code> onu kimin değiştirdiğini söyleyemez, bu yüzden önceden alınmış bir anlık görüntü, nasıl olduğunun tek kaydıdır.</p>
+
+<h3 id="account"><a href="#account"><code>account</code></a></h3>
+<p class="does">Bir hizmetin hangi hesapla çalışacağını ayarlar.</p>
+<pre class="usage"><code><span class="k">bws account</span> NAME ACCOUNT [--password-stdin] [--restart [--dependents]] [--remove-logon-right ACCOUNT] [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p><code>services.msc</code> içindeki <em>Log On</em> sekmesi. <code>ACCOUNT</code> şunlardan biridir:</p>
+<div class="table-wrap"><table class="switches"><tbody>
+<tr><td><code>LocalSystem</code><br><code>LocalService</code><br><code>NetworkService</code></td><td>Windows'un hizmetler için yerleşik üç hesabı.</td></tr>
+<tr><td><code>NT SERVICE\NAME</code></td><td>Hizmetin kendi sanal hesabı. Saklanacak bir parolası yoktur.</td></tr>
+<tr><td><code>.\NAME</code></td><td>Bu bilgisayardaki bir hesap.</td></tr>
+<tr><td><code>DOMAIN\NAME</code></td><td>Bir etki alanındaki hesap.</td></tr>
+</tbody></table></div>
+<p>Parolası olan bir hesapta önce plan yazdırılır, sonra parola gösterilmeden sorulur - ya da <code>--password-stdin</code> ile standart girdiden okunur, böylece hiçbir zaman komut satırında olmaz. Herhangi bir şey yazılmadan önce bir kez denenir: yanlış bir parola hiçbir şeyi değiştirmez ve her yanlış parola gibi hesabın kilitlenmesine sayılır.</p>
+<p>Hizmet olarak oturum açma hakkına ihtiyaç duyan bir hesap bu hakkı alır. Çalışan bir hizmet yeniden başlayana kadar eski hesabını korur: <code>--restart</code> onu aynı planda yeniden başlatır, yanındaki <code>--dependents</code> ise ona bağlı olanları da birlikte götürür.</p>
+{{table:switches:account}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws account Spooler LocalService --dry-run</span>
+Plan: set the account of Spooler  (1 step)
+  1. run as NT AUTHORITY\LocalService  Spooler   (asked for)
+
+Warnings:
+  - Spooler is running, and it keeps running as its current account until it next starts. Add --restart to restart it as the new account now.
+  <span class="c">...</span></code></pre>
+<p class="note"><strong>Bir etki alanının hesabı, o etki alanının bir etki alanı denetleyicisinde aranır.</strong> Hesaplarını ve parolalarını yalnızca etki alanı bilir, bu yüzden bu komut ona sorar - kendi sunucunuza, istediğiniz değişiklik için.</p>
+
+<h3 id="tool"><a href="#tool"><code>tool</code></a></h3>
+<p class="does">Yaygın bir Windows sorunu için hazır bir düzeltme çalıştırır.</p>
+<pre class="usage"><code><span class="k">bws tool</span>
+<span class="k">bws tool fix</span>
+<span class="k">bws tool fix</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p><code>bws tool</code> araçları, yani pencerenin Tools sekmesinde gösterdiği araçları listeler, <code>bws tool fix</code> ise hızlı düzeltmeleri listeler. <code>bws tool fix printer</code> tam olarak <code>bws restart Spooler --dependents</code> demektir: aynı plan, aynı çıktı ve aynı çıkış kodları.</p>
+{{table:switches:tool-fix-name}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix</span>
+<span class="c">...</span>
+  printer    Spooler                The printer does not print, or jobs are stuck in the queue
+  sound      AudioEndpointBuilder   No sound, and Windows says the audio services are not responding
+  indexing   WSearch                Search does not find files, because indexing is paused
+  search     FontCache              The search box does not respond
+
+Example: bws tool fix printer --dry-run</code></pre>
+</section>
+
+<section>
+<h2 id="compare">Kayıt tutmak ve karşılaştırmak</h2>
+
+<h3 id="snapshot-create"><a href="#snapshot-create"><code>snapshot create</code></a></h3>
+<p class="does">Her hizmetin ve sürücünün nasıl ayarlandığını, sonra karşılaştırmak üzere bir dosyaya kaydeder.</p>
+<pre class="usage"><code><span class="k">bws snapshot create</span> [FILE] [--note TEXT] [--follow-network] [--force] [--json] [--timing]</code></pre>
+<p><code>create</code> imzaları ve karmaları her zaman okur, çünkü bir anlık görüntü saklanır ve sonra karşılaştırılır, bunlar olmayan biri, bunlarla birlikte olan biriyle karşılaştırıldığında makine değişmiş gibi görünürdü. Dosya adı verilmezse anlık görüntü geçerli klasöre kaydedilir.</p>
+{{table:switches:snapshot-create}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot create before.json --note "before the patch"</span>
+Wrote C:\baselines\before.json, holding 667 entries.</code></pre>
+<p class="note"><strong>Dosya bütün bilgisayarı anlatır.</strong> İçinde her başlatma yolu, her hizmetin hangi hesapla çalıştığı ve bilgisayarın adı vardır. Onu yalnızca bunu bilmesi uygun olan kişilerin okuyabileceği bir yerde saklayın.</p>
+
+<h3 id="snapshot-diff"><a href="#snapshot-diff"><code>snapshot diff</code></a></h3>
+<p class="does">İki anlık görüntü arasında ya da biri alındığından beri neyin değiştiğini gösterir.</p>
+<pre class="usage"><code><span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
+<span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]</code></pre>
+<p>Ayarlar ve o anda çalışanlar ayrı ayrı bildirilir, çünkü bir gün arayla alınan iki anlık görüntü çalışanlar bakımından her zaman farklıdır. Biçim ve gerekçeler <a href="{{url:snapshots-and-drift}}">anlık görüntüler sayfasında</a> anlatılır.</p>
+{{table:switches:snapshot-diff}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live</span>
+<span class="c">...</span>
+Changed (2):
+  FileInfo  File Information FS MiniFilter
+    status: Running -&gt; Stopped  (running state, not configuration)
+  Spooler  Print Spooler
+    startType: Automatic -&gt; Manual
+
+Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 1 in running state.</code></pre>
+</section>
+
+<section>
+<h2 id="remember">Etiketler ve notlar</h2>
+<p>Bir hizmet hakkında kendi sözleriniz, bu bilgisayarda saklanır ve aracı burada kullanan herkesle paylaşılır. Bunları değiştirmek yönetici hakkı ister, okumak istemez. <code>show</code> bunları gösterir, anlık görüntü ise dışarıda bırakır, çünkü bunlar hizmetin ayarları değildir.</p>
+
+<h3 id="tag"><a href="#tag"><code>tag</code></a></h3>
+<p class="does">Bir hizmete, onu bulmaya yarayan etiketler koyar.</p>
+<pre class="usage"><code><span class="k">bws tag</span> NAME TAG ... [--remove]</code></pre>
+<p>Birkaç sözcüklü bir etiket tırnak içine yazılır.</p>
+{{table:switches:tag}}
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws tag Spooler prod "do not touch"</span>
+Spooler now has the tags: prod, do not touch
+
+<span class="c">$</span> <span class="k">bws list --query tag:prod</span>
+NAME     DISPLAY NAME   TYPE        STATUS   START      ACCOUNT      PID
+Spooler  Print Spooler  OwnProcess  Running  Automatic  LocalSystem  1496</code></pre>
+
+<h3 id="note"><a href="#note"><code>note</code></a></h3>
+<p class="does">Biri bir hizmete dokunmadan önce bilinmesi gerekeni yazar.</p>
+<pre class="usage"><code><span class="k">bws note</span> NAME TEXT
+<span class="k">bws note</span> NAME --remove</code></pre>
+<p>Bir hizmetin tek bir notu olur ve yenisi eskisinin yerini alır.</p>
+{{table:switches:note}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws note Spooler "Ask the print team before a restart."</span>
+Spooler now has the note: Ask the print team before a restart.</code></pre>
+</section>
+
+<section>
+<h2 id="about">Program hakkında</h2>
+
+<h3 id="license"><a href="#license"><code>license</code></a></h3>
+<p class="does">Bu programın lisansını ve içinde başka neler olduğunu gösterir.</p>
+<pre class="usage"><code><span class="k">bws license</span> [--components]</code></pre>
+<p>Hiçbir şey okumaz, ne hizmet yöneticisini, ne diski, ne de ağı. Yanıtı yürütülebilir dosyanın içine derlenmiş bir kayıttan verir.</p>
+{{table:switches:license}}
 <pre><code><span class="k">bws license --components</span>  <span class="c">her bileşen, sürümü, lisansı ve nereden geldiği</span>
-<span class="k">bws --version</span>             <span class="c">bu yürütülebilir dosyanın sürümü</span></code></pre>
-    <h3>Bir PowerShell betiğinde</h3>
-<pre class="wrap-lines"><code><span class="c"># açık olması gereken ve olmayan öğeler, nesne olarak</span>
+<span class="k">bws --version</span>             <span class="c">bu yürütülebilir dosyanın sürümü</span>
+<span class="k">bws --help</span>                <span class="c">her komut ve her seçenek, terminalde</span></code></pre>
+</section>
+
+<section>
+<h2 id="exit-codes">Çıkış kodları</h2>
+<p>{{exit_code_count}} son ve her biri bir betiğin yapacağı farklı bir şeydir.</p>
+{{table:exit-codes}}
+<p class="note"><strong>Ctrl+C'nin üç düzeyi vardır ve her biri bir sonrakinin neye mal olduğunu söyler.</strong> Birincisi ilerlemeyi bırakır ve alınanı yine geri koyar, ikincisi işleri olduğu gibi bırakır ve raporu yine yazdırır, üçüncüsü süreci sonlandırır. Elle durdurulan bir çalıştırma, her adım yine de ulaşmış olsa bile <code>4</code> ile biter.</p>
+<p class="note"><strong>Konsol penceresini kapatmak ilk Ctrl+C sayılır.</strong> Windows bundan sonra bir programa beş saniye verir ve bu sürede program ilerlemeyi bırakır ve indirdiğini geri koyar. Oturumu kapatmak ve bilgisayarı kapatmak, tepki verebileceği hiçbir uyarı olmadan onu sonlandırır. Kopmuş bir uzak oturum da öyle olabilir.</p>
+</section>
+
+<section>
+<h2 id="scripts">Betiklerde</h2>
+<h3>Bir PowerShell betiğinde</h3>
+<pre class="wrap-lines"><code><span class="c"># çalışması gereken ama çalışmayan hizmetler, nesne olarak</span>
 <span class="k">bws list --query "start:auto !status:running" --json | ConvertFrom-Json | Select-Object serviceName, displayName, status</span>
 
 <span class="c"># imzasız dosyalar, bir elektronik tabloya</span>
@@ -179,55 +385,38 @@ There is no command lst. Did you mean list?</code></pre>
 <span class="k">  5 { 'the configuration drifted' }</span>
 <span class="k">  default { "no clean answer, exit code $LASTEXITCODE" }</span>
 <span class="k">}</span></code></pre>
-    <h3>cmd'de ve bir toplu iş dosyasında</h3>
+<h3>cmd'de ve bir toplu iş dosyasında</h3>
 <pre class="wrap-lines"><code><span class="c">rem ikinci bir komut yalnızca ilki temiz bitmediğinde</span>
 <span class="k">bws restart Spooler || echo the restart did not end cleanly</span>
 
 <span class="c">rem gecikmeli genişletmenin açık olduğu bir toplu iş dosyasında ! için bir şapka işareti gerekir</span>
 <span class="k">bws list --query "start:auto ^!status:running"</span></code></pre>
-    </div>
-  </div>
-</section>
-
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Seçenekler</h2>
-    <p>{{switch_count}} tane. Üçüncü sütun, her birinin ait olduğu komutlardır - işe yaramayacağı bir komuta verilen seçenek, sessizce yok sayılan bir bayrak değil, içinde o liste olan bir hatadır.</p>
-    {{table:switches}}
-  </div>
-</section>
-
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Çıkış kodları</h2>
-    <p>{{exit_code_count}} son ve her biri bir betiğin yapacağı farklı bir şeydir. Veriler standart çıktıya, geri kalan her şey standart hataya gider; böylece <code>bws list --json | jq</code> çalışır ve bir uyarı asla JSON'unuza düşmez.</p>
-    <p>Her JSON belgesi düz ASCII'dir: onun dışındaki bir harf, her JSON okuyucusunun harfe geri çevirdiği altı karakterlik bir kaçış olarak yazılır; bu yüzden <code>bws list --json &gt; file.json</code> geçerli UTF-8'dir ve konsolun hangi kod sayfasına ayarlı olduğundan bağımsız olarak <code>| ConvertFrom-Json</code> onu doğru okur. Bir insanın okuduğu metinde, yazdırılmak yerine terminali oynatacak bir karakter - bir sekme, bir satır sonu, bir kaçış dizisi, bir yön geçersiz kılma - kod noktası olarak gösterilir, <code>&lt;U+001B&gt;</code>.</p>
-    <p><code>--</code> seçenekleri sonlandırır; böylece adı tireyle başlayan bir hizmet yine de adlandırılabilir: <code>bws show -- -odd</code>. Aracın size verdiği komut satırları PowerShell için yazılmıştır: boşluklu bir ad çift tırnağa girer, cmd bunu aynı şekilde okur; PowerShell'in içlerinde genişleteceği bir ad ise, örneğin <code>MSSQL$SQLEXPRESS</code>, tek tırnağa girer.</p>
-    {{table:exit-codes}}
-    <p class="note"><strong>Ctrl+C'nin üç düzeyi vardır; her biri bir sonrakinin neye mal olduğunu söyler.</strong> Birincisi ilerlemeyi bırakır ve alınanı yine geri koyar, ikincisi işleri olduğu gibi bırakır ve raporu yine yazdırır, üçüncüsü süreci sonlandırır. Elle durdurulan bir çalıştırma, her adım yine de ulaşmış olsa bile <code>4</code> ile biter.</p>
-    <p class="note"><strong>Konsol penceresini kapatmak ilk Ctrl+C sayılır.</strong> Windows bundan sonra bir programa beş saniye verir ve bu sürede program ilerlemeyi bırakır ve indirdiğini geri koyar. Oturumu kapatmak ve bilgisayarı kapatmak, tepki verebileceği hiçbir uyarı olmadan onu sonlandırır; kopmuş bir uzak oturum da öyle olabilir.</p>
-  </div>
-</section>
-
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Zamanlanmış bir görevde</h2>
-    <p>Bu aracın üzerine kurulduğu biçim: makine iyi olduğu bilindiğinde dondurun, sonra her gece hâlâ öyle olup olmadığını sorun.</p>
-<pre><code><span class="c"># makinenin hizmete girdiği gün</span>
+<h3>Zamanlanmış bir görevde</h3>
+<p>Bu aracın üzerine kurulduğu biçim: makine iyi olduğu bilindiğinde dondurun, sonra her gece hâlâ öyle olup olmadığını sorun.</p>
+<pre class="wrap-lines"><code><span class="c"># makinenin hizmete girdiği gün</span>
 <span class="k">bws snapshot create C:\baselines\web01.json --note "after the build"</span>
 
 <span class="c"># her gece, zamanlanmış bir görevden</span>
 <span class="k">bws snapshot diff C:\baselines\web01.json --live --exit-code --json &gt; C:\logs\drift.json</span>
-<span class="c">#   0 - yapılandırma sapması yok
-#   5 - yapılandırma saptı ve drift.json neyin olduğunu söyler
-#   3 - çalıştı ve her şeyi okuyamadı, yani yanıt kısmi</span></code></pre>
-    <p>Pencere aynı motorun diğer yarısıdır: <code>{{archive_window}}</code> onu içerir ve <a href="{{url:download}}">indirme sayfası</a> her arşivin ne olduğunu söyler.</p>
-  </div>
+<span class="c">#   0 - yapılandırma değişmedi</span>
+<span class="c">#   5 - yapılandırma saptı ve drift.json neyin değiştiğini söyler</span>
+<span class="c">#   3 - çalıştı ama her şeyi okuyamadı, bu yüzden yanıt eksik</span></code></pre>
+<h3>Dikkat isteyen adlar ve karakterler</h3>
+<p><code>--</code> seçenekleri sonlandırır, böylece adı tireyle başlayan bir hizmet yine de adlandırılabilir: <code>bws show -- -odd</code>. Aracın size verdiği komut satırları PowerShell için yazılmıştır: boşluklu bir ad çift tırnağa girer, cmd bunu aynı şekilde okur. PowerShell'in içlerinde genişleteceği bir ad ise, örneğin <code>MSSQL$SQLEXPRESS</code>, tek tırnağa girer.</p>
+<p>Her JSON belgesi düz ASCII'dir: onun dışındaki bir harf, her JSON okuyucusunun harfe geri çevirdiği altı karakterlik bir kaçış olarak yazılır, bu yüzden <code>bws list --json &gt; file.json</code> geçerli UTF-8'dir ve konsolun hangi kod sayfasına ayarlı olduğundan bağımsız olarak <code>| ConvertFrom-Json</code> onu doğru okur. Bir insanın okuduğu metinde, yazdırılmak yerine terminali oynatacak bir karakter - bir sekme, bir satır sonu, bir kaçış dizisi, bir yön geçersiz kılma - kod noktası olarak gösterilir, <code>&lt;U+001B&gt;</code>.</p>
 </section>
 
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Pencerenin bağımsız değişkeni</h2>
-    <p><code>BetterWindowsServices.exe</code> bir insan için tasarlanmış tek bir bağımsız değişken alır: <code>--catalogue</code>, pencerenin her bileşenini her durumda gösteren bir geliştirici sayfası açar ve makinenizden hiçbir şey okumaz. İkincisi, <code>--carry</code>, bir pencerenin gösterdiği şeyi yönetici olarak yeniden başlattığı kendi kopyasına aktarma yoludur. Kimse onu yazmaz ve içindeki, o pencerenin yazamayacağı her şey reddedilir.</p>
+<section>
+<h2 id="switches">Bütün seçenekler ve nerede çalıştıkları</h2>
+<p>{{switch_count}} tane. İşine yaramayan bir komuttan sonra yazılan seçenek bir hatadır. İleti, seçeneğin çalıştığı komutları sayar ve hiçbir şey çalıştırılmaz.</p>
+{{table:switch-index}}
+</section>
+
+<section>
+<h2 id="window">Pencerenin bağımsız değişkeni</h2>
+<p><code>BetterWindowsServices.exe</code> bir insan için tasarlanmış tek bir bağımsız değişken alır: <code>--catalogue</code>, pencerenin her bileşenini her durumda gösteren bir geliştirici sayfası açar ve makinenizden hiçbir şey okumaz. İkincisi, <code>--carry</code>, bir pencerenin gösterdiği şeyi yönetici olarak yeniden başlattığı kendi kopyasına aktarma yoludur. Kimse onu yazmaz ve içindeki, o pencerenin yazamayacağı her şey reddedilir.</p>
+</section>
+
+</div>
   </div>
 </section>

@@ -31,7 +31,7 @@
     <div class="split">
       <ul class="points points-ok">
         <li><strong><code>--force</code> überspringt den höflichen Schritt</strong> und beendet den Prozess sofort. Es ändert den Plan und nicht dessen Ausführung, sodass die Vorschau einen Schritt statt zwei zeigt und der Unterschied sichtbar ist, bevor etwas geschieht.</li>
-        <li><strong><code>--restart</code> bringt alles zurück</strong>, sobald der Prozess weg ist - den Eintrag, nach dem Sie gefragt haben, und alles, was seinen Prozess teilte. Ohne es bleibt der Rechner mit diesen angehaltenen Diensten zurück, und der Bericht sagt, wie man sie wieder startet.</li>
+        <li><strong><code>--restart</code> bringt alles zurück</strong>, sobald der Prozess weg ist - den Eintrag, nach dem Sie gefragt haben, und alles, was seinen Prozess teilte. Ohne es bleibt der Rechner mit diesen gestoppten Diensten zurück, und der Bericht sagt, wie man sie wieder startet.</li>
       </ul>
       <ul class="points points-ok">
         <li><strong>Die Ablehnung kommt vor der Schaltfläche.</strong> Ein Treiber, ein Prozess, den das System schützt, ein Dienst, für den der Manager kein Beenden annimmt - abgelehnt, wenn der Plan gebaut wird, mit Begründung, statt nach sechzig Sekunden Warten.</li>
@@ -59,7 +59,7 @@
   <div class="wrap">
     <h2>Warum nicht einfach den Task-Manager nehmen</h2>
     <p class="lede">Weil er eine andere Frage beantwortet. Der Task-Manager kennt Prozesse, und dieses Problem betrifft Dienste, und beide entsprechen einander nicht eins zu eins.</p>
-    <p>Ein gemeinsamer <code>svchost.exe</code> kann ein Dutzend Dienste halten. Der Task-Manager beendet ihn, ohne zu sagen, welche zwölf, keiner kommt von selbst zurück, und nichts sagt Ihnen danach, was angehalten wurde. Ein EDR, der einen Prozess meldet, der <code>svchost.exe</code> beendet, macht seine Arbeit, und er kann Ihren Klick nicht von allem anderen unterscheiden.</p>
+    <p>Ein gemeinsamer <code>svchost.exe</code> kann ein Dutzend Dienste halten. Der Task-Manager beendet ihn, ohne zu sagen, welche zwölf, keiner kommt von selbst zurück, und nichts sagt Ihnen danach, was gestoppt wurde. Ein EDR, der einen Prozess meldet, der <code>svchost.exe</code> beendet, macht seine Arbeit, und er kann Ihren Klick nicht von allem anderen unterscheiden.</p>
     <div class="actions">
       <a class="btn btn-primary" href="{{releases}}">Für Windows herunterladen</a>
       <a class="btn btn-secondary" href="{{url:cli-reference}}">Die vollständige Referenz</a>

@@ -50,7 +50,7 @@ Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in runnin
 <section class="band band-tight">
   <div class="wrap">
     <h2>Der Exit-Code ist der Punkt</h2>
-    <p><code>--exit-code</code> endet mit <code>5</code>, wenn sich die Konfiguration unterscheidet - ein Eintrag hinzugefügt oder entfernt, oder einer anders eingerichtet. Ein Dienst, der nur von selbst angehalten oder gestartet wurde, wird gemeldet und zählt nicht, und die Kopien pro Benutzer, die Windows für jede angemeldete Sitzung anlegt, ebenso nicht - sie werden ausgelassen und gezählt. Kein Fehler - Drift zu finden ist wofür dieses Werkzeug da ist, und sie zu finden ist kein Fehler -, weshalb er eine eigene Nummer hat und nicht die ausleiht, die bedeutet, dass etwas schiefging.</p>
+    <p><code>--exit-code</code> endet mit <code>5</code>, wenn sich die Konfiguration unterscheidet - ein Eintrag hinzugefügt oder entfernt, oder einer anders eingerichtet. Ein Dienst, der nur von selbst gestoppt oder gestartet wurde, wird gemeldet und zählt nicht, und die Kopien pro Benutzer, die Windows für jede angemeldete Sitzung anlegt, ebenso nicht - sie werden ausgelassen und gezählt. Kein Fehler - Drift zu finden ist wofür dieses Werkzeug da ist, und sie zu finden ist kein Fehler -, weshalb er eine eigene Nummer hat und nicht die ausleiht, die bedeutet, dass etwas schiefging.</p>
 <pre><code><span class="c"># der Tag, an dem der Rechner in Betrieb geht</span>
 <span class="k">bws snapshot create C:\baselines\web01.json --note "after the build"</span>
 

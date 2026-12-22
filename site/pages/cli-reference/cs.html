@@ -1,169 +1,375 @@
 <meta name="title" content="Reference příkazového řádku - každý přepínač a návratový kód bws">
 <meta name="description" content="Každý příkaz, přepínač a návratový kód bws, od list a show po recovery a account, s tím, kde který přepínač funguje a co který kód znamená.">
 <meta name="nav" content="Reference CLI">
-<meta name="translated-from" content="ee3bb7101111">
+<meta name="translated-from" content="61eba5e5a527">
 
 <!--
-  Tabulky na této stránce se SESTAVUJÍ, nepíší. Přepínače pocházejí z vlastní tabulky parseru
-  v src/Bws.Cli/OptionSurface.cs a kódy ze src/Bws.Cli/ExitCode.cs, takže přepínač přidaný do
-  programu se zde objeví a věta o přepínači, který už neexistuje, shodí sestavení. Co který
-  ZNAMENÁ, je próza a žije v site/i18n, protože próza se překládá.
+  Built from tools/site/reference-page, one template and one list of sentences per language.
+
+  The contents, the table of commands and the switches are BUILT, not written: the headings of this
+  page make the first two, and the program's own tables (src/Bws.Cli/OptionSurface.cs, Verbs.cs and
+  ExitCode.cs) make the third. A line of syntax that offers a switch the command refuses fails the
+  build. The samples are what bws 0.6.0 printed (tools/site/cli-samples.ps1).
 -->
 
 <section class="band page-title">
   <div class="wrap">
     <span class="eyebrow">Reference</span>
     <h1>Reference příkazového řádku</h1>
-    <p class="lede">Každý příkaz, každý přepínač a každý návratový kód <code>bws</code>, verze {{version}}. Směrodatná je <code>bws --help</code> a ta je delší - tato stránka je tentýž povrch, rozložený tak, aby se dal číst.</p>
+    <p class="lede">Každý příkaz <code>bws</code> {{version}}: jak ho napsat, co vypíše a co změní. Ukázky jsou skutečný výstup z Windows Server 2025, se změněným názvem počítače a jedné složky, a <code>...</code> stojí tam, kde byly řádky vynechány.</p>
   </div>
 </section>
 
 <section class="band band-tight">
-  <div class="wrap">
-    <h2>Příkazy</h2>
-    <p>Osmnáct příkazů. <code>snapshot</code> je podstatné jméno a za sebou bere slovo. <code>tool</code> je také podstatné jméno a samotné vypíše nástroje.</p>
-<pre><code><span class="k">bws list</span> [--query TEXT | --saved NAME] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
-<span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
-<span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
-<span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
-<span class="k">bws check</span> --saved NAME --expect TEXT [--follow-network] [--json] [--timing]
-<span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]
-<span class="k">bws recovery</span> NAME [ACTION ...] [--reset PERIOD] [--program TEXT] [--message TEXT] [--on-error-stops yes|no] [--dry-run] [--json] [--timing]
-<span class="k">bws account</span> NAME ACCOUNT [--password-stdin] [--restart [--dependents]] [--remove-logon-right ACCOUNT] [--dry-run] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws snapshot create</span> [FILE] [--note TEXT] [--follow-network] [--force] [--json] [--timing]
-<span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
-<span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]
-<span class="k">bws history</span> [NAME] [--json] [--timing]
-<span class="k">bws tag</span> NAME TAG ... [--remove]
-<span class="k">bws note</span> NAME TEXT
-<span class="k">bws note</span> NAME --remove
-<span class="k">bws tool</span>
-<span class="k">bws tool fix</span>
-<span class="k">bws tool fix</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws license</span> [--components]
-<span class="k">bws --help</span>
-<span class="k">bws --version</span></code></pre>
-    <p>Špatně napsaný příkaz dostane nabídku toho, který jste pravděpodobně měli na mysli, a běh skončí kódem <code>2</code>, místo aby udělal něco blízkého tomu, co jste chtěli.</p>
-<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws lst</span>
+  <div class="wrap reference">
+{{contents}}
+<div class="reference-body">
+
+<section>
+<h2 id="first-steps">První kroky</h2>
+<p><a href="{{url:download}}">Stáhněte</a> si <code>bws</code>, otevřete terminál a vyzkoušejte tyto tři příkazy. Žádný z nich nic nemění.</p>
+<p>Pokud jste místo instalátoru rozbalili archiv, otevřete terminál v té složce a místo <code>bws</code> pište <code>.\bws</code>.</p>
+<h3>Co má běžet a neběží</h3>
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws list --query "start:auto !status:running"</span>
+NAME            DISPLAY NAME                                TYPE           STATUS   START                            ACCOUNT                    PID
+AppXSvc         AppX Deployment Service (AppXSVC)           SharedProcess  Stopped  Automatic, on trigger            LocalSystem
+CDPUserSvc      Connected Devices Platform User Service     SharedProcess  Stopped  Automatic                        LocalSystem
+edgeupdate      Microsoft Edge Update Service (edgeupdate)  OwnProcess     Stopped  Automatic (delayed), on trigger  LocalSystem
+RemoteRegistry  Remote Registry                             SharedProcess  Stopped  Automatic, on trigger            NT AUTHORITY\LocalService
+<span class="c">...</span></code></pre>
+<h3>Všechno o jedné službě</h3>
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws show Spooler</span>
+BASICS
+  Service name   Spooler
+  Display name   Print Spooler
+  <span class="c">...</span>
+  Status         Running
+  Start type     Automatic
+  Delayed start  no
+  Account        LocalSystem
+  Process        2864
+  Memory         22.7 MB
+<span class="c">...</span>
+WHEN IT FAILS
+  Windows will               on failure 1: restart the service after 5 s
+                             on failure 2: restart the service after 5 s
+                             on failure 3 and later: take no action
+  Failure count resets       after 1 h without a failure</code></pre>
+<h3>Co by změna udělala, než se provede</h3>
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws restart Spooler --dry-run</span>
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)
+  2. start  Spooler   (put back)</code></pre>
+</section>
+
+<section>
+<h2 id="commands">Všechny příkazy v kostce</h2>
+{{table:commands}}
+</section>
+
+<section>
+<h2 id="rules">Co platí pro každý příkaz</h2>
+<div class="qa">
+<div>
+<h3><code>NAME</code> je název služby</h3>
+<p>Myslí se krátký název, jako <code>Spooler</code>, a ne zobrazovaný název, jako <em>Print Spooler</em>. Na velikosti písmen nezáleží. Když znáte jen zobrazovaný název, službu najde <code>bws list --query TEXT</code> s jedním nebo dvěma slovy z něj.</p>
+</div>
+<div>
+<h3>Prohlížení nepotřebuje práva správce, změny ano</h3>
+<p>Bez nich příkazy, které jen čtou, fungují dál a řeknou, co jim Windows odmítl ukázat. Příkaz, který něco mění, potřebuje terminál otevřený jako správce.</p>
+</div>
+<div>
+<h3>Příkaz, který něco mění, se předem neptá</h3>
+<p><code>--dry-run</code> vypíše plán, tedy každou službu, které by se příkaz dotkl, v pořadí, a nic nezmění. Bez něj se provede stejný plán. Když je co vrátit zpět, odpověď končí příkazem, který to udělá.</p>
+</div>
+<div>
+<h3>Každý krok má minutu</h3>
+<p>Minuta začíná znovu pokaždé, když služba ohlásí pokrok, takže pomalá služba, která dál pracuje, je sledována, jak dlouho je potřeba. Když čas vyprší, hlášení řekne, v jakém stavu služba zůstala, a ta to ještě může zvládnout sama. <code>--timeout</code> mění počet sekund.</p>
+</div>
+<div id="network">
+<h3>Nic neopustí tento počítač, dokud o to nepožádáte</h3>
+<p>Síť by potřebovaly dvě věci: soubor programu na cizí sdílené složce a certifikát, který tento počítač nemá. Jedna nedostupná sdílená složka stojí 21 sekund a připojení se přihlašuje pod vaším účtem, a stažení certifikátu znamená kontaktovat třetí stranu. Proto <code>bws</code> nechává obojí být a to, na co se nepodíval, ukazuje jako nepřečtené, nikdy jako špatný výsledek. <code>--follow-network</code> povolí obojí.</p>
+</div>
+<div>
+<h3>Výsledky a hlášení jdou odděleně</h3>
+<p>Data jdou na standardní výstup a všechno ostatní na standardní chybový výstup, takže <code>bws list --json | jq</code> funguje a varování nikdy nepřistane ve vašem JSONu. Dva přepínače fungují skoro s každým příkazem:</p>
+{{table:switches:common}}
+</div>
+<div>
+<h3>Příkaz s překlepem nic nespustí</h3>
+<p>Skončí s kódem <code>2</code> a nabídne příkaz, který jste nejspíš měli na mysli.</p>
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws lst</span>
 There is no command lst. Did you mean list?</code></pre>
-  </div>
+</div>
+</div>
 </section>
 
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Co dělá který příkaz</h2>
-    <div class="qa">
-      <div>
-        <h3><code>list</code> a <code>show</code></h3>
-        <p><code>list</code> je celý stroj, zúžený pomocí <code>--query</code>. <code>show</code> je jedna položka se vším, co je o ní známo - podpis, privilegia, popisovač zabezpečení a paměť, vše čtené pokaždé, protože u jedné položky to stojí asi šedesát milisekund, zatímco u celého stroje vteřinu. Pole, která jsou opravdu prázdná, se vynechají, pokud nezadáte <code>--full</code>. Pole, které nikdo nemohl přečíst, se vypíše vždy, protože jeho vynechání by vypadalo jako odpověď.</p>
-      </div>
-      <div>
-        <h3><code>check</code> - odpověď pro monitorování</h3>
-        <p>Odpovídá svým návratovým kódem na jedinou otázku: je každá kontrolovaná služba taková, jak říká <code>--expect</code>? <code>0</code> znamená ano a <code>6</code> znamená ne, a každá služba, která taková není, dostane vlastní řádek s důvodem. Zadejte název jedné služby, nebo jich vyberte několik pomocí <code>--query</code>. <code>--expect</code> bere stejný dotazovací jazyk, takže se kromě stavu může ptát i na typ spouštění, účet nebo podpis - a každé slovo v něm potřebuje pole: <code>status:running</code>, ne <code>running</code>.</p>
-        <p class="note"><strong><code>0</code> vždy znamená: zkontrolováno a v pořádku.</strong> Služba, jejíž odpověď se nepodařilo přečíst, skončí kódem <code>6</code>, stejně jako kontrola, která neměla co kontrolovat - název, který neexistuje, nebo dotaz, který nic nevybere - takže odinstalovaná služba se nikdy nevydává za běžící.</p>
-      </div>
-      <div>
-        <h3><code>stop</code>, <code>start</code> a <code>restart</code></h3>
-        <p>Každý sestaví plán a provede ho. <code>--dry-run</code> vypíše plán a nic nezmění, <code>--dependents</code> do něj zařadí služby, které by se rozbily, jako samostatné kroky a <code>--timeout</code> říká, jak dlouho smí jeden krok zůstat bez pokroku. Ovladače se odmítají, ne zkoušejí, protože zastavení ovladače jádra často nelze vrátit bez restartu.</p>
-      </div>
-      <div>
-        <h3><code>pause</code> a <code>resume</code></h3>
-        <p><code>pause</code> požádá běžící položku o pozastavení a <code>resume</code> požádá pozastavenou, aby pokračovala - pozastavení a pokračování ze <code>services.msc</code>. Ne každá služba pozastavení přijímá, a u té, která ho nepřijímá, nástroj odmítne dřív, než cokoli odešle. Pozastavená služba si ponechá svůj proces a to, co na ní závisí, běží dál - plán tyto služby jmenuje. <code>resume</code> nespustí službu, která je zastavená.</p>
-      </div>
-      <div>
-        <h3><code>kill</code> - pro službu, která se nechce zastavit</h3>
-        <p>Požádá službu o zastavení a proces za ní ukončí, <em>jen když to nezabere</em>, takže položka, která se zastaví sama, se nikdy neukončí. Ukončení procesu vezme s sebou každou další službu žijící v tomto procesu, ať se předtím zastavila, nebo ne, a náhled je pojmenuje a pojmenuje proces číslem. <code>--force</code> přeskočí zdvořilý krok a náhled pak ukazuje jeden krok místo dvou. <code>--restart</code> potom všechno vrátí.</p>
-        <p class="note"><strong>Windows tuto myšlenku píše jinak.</strong> <code>--force</code> u <code>Stop-Service</code> znamená "i když na tom něco závisí", což je to, co zde dělá <code>--dependents</code>. Proto je tohle samostatný příkaz, a ne přepínač u <code>stop</code>.</p>
-      </div>
-      <div>
-        <h3><code>start-type</code> - nastavení, ne pohyb</h3>
-        <p>Říká, co správce udělá s položkou při příštím startu, a bez <code>--stop</code> nic nepřesouvá: běžící položka běží dál, zastavená zůstane zastavená a plán to říká. <code>disabled</code> je ten, u kterého se vyplatí zastavit, protože správci zabrání položku vůbec spustit, včetně spuštění na vyžádání kvůli něčemu jinému, co ji potřebuje. <code>delayed</code> je automatické, spuštěné o něco později než ostatní automatické položky - slovo, na které se v dotazu ptá <code>start:delayed</code> - a Windows je odmítne u položky ve skupině pořadí načítání, což plán řekne dřív, než se cokoli stane. Každý ze čtyř zapíše, zda položka startuje pozdě, stejně jako <code>sc.exe</code>. <code>--stop</code>, jen vedle <code>disabled</code>, zastaví položku ve stejném plánu, jakmile je nastavení zapsáno.</p>
-      </div>
-      <div>
-        <h3><code>recovery</code> - co Windows udělá, když služba selže</h3>
-        <p>Karta obnovení ve <code>services.msc</code>. Slova za názvem jsou akce, jedna na každé selhání: první slovo pro první selhání, poslední pro každé další. <code>restart:DELAY</code> službu restartuje, <code>program:DELAY</code> spustí program, který jmenuje <code>--program</code>, <code>reboot:DELAY</code> restartuje počítač a <code>nothing</code> neudělá nic. Prodleva je celé číslo s <code>ms</code>, <code>s</code>, <code>m</code>, <code>h</code> nebo <code>d</code> a <code>none</code> odstraní všechny akce. <code>--reset</code> říká, po jak dlouhé době bez selhání se počítá znovu od prvního. Co vynecháte, zůstane, jak je, a plán nejprve položku přečte, aby uměl říct, co mění a jak to vrátit.</p>
-        <p class="note"><strong>Windows při změně obnovení nezapisuje žádnou událost.</strong> <code>bws history</code> nedokáže říct, kdo ho změnil, takže snímek pořízený předem je jediný záznam toho, jak bylo nastavené.</p>
-      </div>
-      <div>
-        <h3><code>account</code> - účet, pod kterým služba běží</h3>
-        <p>Karta přihlášení ve <code>services.msc</code>. <code>ACCOUNT</code> je <code>LocalSystem</code>, <code>LocalService</code> nebo <code>NetworkService</code>, <code>NT SERVICE\NAME</code> pro vlastní virtuální účet položky, <code>.\NAME</code> pro účet tohoto počítače nebo <code>DOMAIN\NAME</code> pro účet domény. U účtu s heslem se nejprve vypíše plán a pak se nástroj na heslo zeptá, aniž by ho ukázal - nebo ho s <code>--password-stdin</code> načte ze standardního vstupu, takže nikdy není na příkazovém řádku. Heslo se jednou vyzkouší dřív, než se cokoli zapíše: špatné nic nezmění a počítá se do uzamčení účtu jako každé špatné heslo.</p>
-        <p>Účet, který potřebuje právo přihlásit se jako služba, ho dostane. Běžící položka si ponechá starý účet, dokud se nerestartuje: <code>--restart</code> ji restartuje ve stejném plánu a <code>--dependents</code> vedle něj vezme s sebou to, co na ní závisí. Cesta zpět jmenuje účet, pod kterým položka běžela, a když tento běh právo udělil, také <code>--remove-logon-right</code>, který právo zase odebere, jakmile na tento účet není nastavená žádná služba.</p>
-        <p class="note"><strong>Účet domény se vyhledá na řadiči této domény.</strong> Jen doména zná své účty a jejich hesla, takže se jí tento příkaz zeptá - vašeho vlastního serveru, kvůli změně, o kterou jste požádali.</p>
-      </div>
-      <div>
-        <h3><code>snapshot create</code> a <code>snapshot diff</code></h3>
-        <p><code>create</code> vždy čte podpisy a hashe, protože snímek se uchovává a porovnává později a snímek bez nich by se při porovnání se snímkem s nimi tvářil, jako by se stroj změnil. <code>diff</code> říká, co se změnilo od prvního souboru ke druhému, nebo od souboru k tomuto stroji s <code>--live</code>. <a href="{{url:snapshots-and-drift}}">Stránka o snímcích</a> má formát a úvahy za ním.</p>
-      </div>
-      <div>
-        <h3><code>history</code> - kdo to změnil, ze systémového protokolu</h3>
-        <p>Změny typu spouštění a instalace ze systémového protokolu, nejnovější první, s účtem, který Windows zaznamenal. První řádek říká, jak daleko protokol sahá a zda byl vymazán, protože historie je tak dlouhá jako protokol. S názvem jde o změny typu spouštění dané služby - instalace se vypisují jen bez názvu, protože Windows zaznamenává instalaci pod zobrazovaným názvem a nikdy pod názvem služby. Účet se jmenuje tam, kde ho tento stroj umí pojmenovat sám, a jinak se ukáže jako jeho SID, a typy spouštění přicházejí slovy, jak je Windows zapsal.</p>
-      </div>
-      <div>
-        <h3><code>tool</code> - hotové odpovědi na běžné problémy</h3>
-        <p>Tytéž nástroje, které okno ukazuje na kartě Tools. <code>bws tool</code> je vypíše a <code>bws tool fix</code> vypíše rychlé opravy: <code>printer</code>, <code>sound</code>, <code>indexing</code> a <code>search</code>, každá je restart jedné služby Windows spolu s tím, co na ní závisí, zvolená proto, že ji navrhují vlastní stránky Microsoftu k řešení potíží. <code>bws tool fix printer</code> je přesně <code>bws restart Spooler --dependents</code> - týž plán, týž výstup a tytéž návratové kódy - a jako každý zdejší příkaz, který něco mění, se předem neptá, takže <code>--dry-run</code> je způsob, jak se podívat, než se spustí.</p>
-      </div>
-      <div>
-        <h3><code>license</code> - co je uvnitř staženého souboru</h3>
-        <p>Nečte vůbec nic - žádného správce služeb, žádný disk, žádnou síť - a odpovídá z registru zkompilovaného do spustitelného souboru. <code>--components</code> změní upozornění na každou součást s její verzí, licencí a původem. Stejná sada, jakou nese soupis součástí zveřejněný vedle stažení, protože oba vznikají z jednoho registru, a důvod, proč za to stojí: program je jeden samostatný soubor, takže vedle něj není nic, co by mohl skener číst.</p>
-      </div>
-    </div>
-  </div>
-</section>
+<section>
+<h2 id="look">Prohlížení služeb</h2>
 
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Příklady</h2>
-    <p class="lede">Níže uvedené plány byly ověřeny pomocí <code>--dry-run</code> proti programu, který tato stránka popisuje. Příkaz, který něco mění, se předem neptá, takže <code>--dry-run</code> je způsob, jak se podívat, než se spustí. <code>Spooler</code> zastupuje libovolnou službu - dosaďte název té své.</p>
-    <div class="examples">
-    <h3>Najít a přečíst</h3>
+<h3 id="list"><a href="#list"><code>list</code></a></h3>
+<p class="does">Ukáže každou službu a každý ovladač v tomto počítači, nebo jen ty, na které se zeptáte.</p>
+<pre class="usage"><code><span class="k">bws list</span> [--query TEXT | --saved NAME] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]</code></pre>
+<p>Dotaz tvoří slova, která se hledají v názvech a popisech, otázky jako <code>status:running</code>, nebo obojí. <a href="{{url:query-language}}">Stránka o dotazovacím jazyce</a> obsahuje každou otázku, kterou lze položit.</p>
+{{table:switches:list}}
 <pre><code><span class="k">bws list</span>                                       <span class="c">každá služba a ovladač na tomto stroji</span>
 <span class="k">bws list --query "start:auto !status:running"</span>  <span class="c">co by mělo běžet a neběží</span>
-<span class="k">bws list --query "status:running" --memory</span>     <span class="c">co používá proces každé běžící položky</span>
-<span class="k">bws show Spooler</span>                               <span class="c">všechno, co je o jedné položce známo</span>
-<span class="k">bws show Spooler --full</span>                        <span class="c">i pole, která jsou opravdu prázdná</span></code></pre>
-    <h3>Monitorování</h3>
-<pre><code><span class="k">bws check Spooler --expect status:running</span>                           <span class="c">0, když běží, 6, když ne</span>
-<span class="k">bws check Spooler --expect "start:auto account:LocalSystem"</span>         <span class="c">pořád automatická a pořád běží jako LocalSystem</span>
-<span class="k">bws check --query "name:=Spooler,=Winmgmt" --expect status:running</span>  <span class="c">obě běží - dotaz jich vybere několik</span>
-<span class="k">bws check Spooler --expect status:running --json</span>                    <span class="c">stejná odpověď jako dokument</span></code></pre>
-    <h3>Nejdřív se podívat, potom změnit</h3>
-<pre><code><span class="k">bws restart Spooler --dry-run</span>                <span class="c">plán a nic jiného</span>
-<span class="k">bws restart Spooler --dependents</span>             <span class="c">restartovat spolu s tím, co na ní závisí</span>
-<span class="k">bws stop Spooler --dependents --timeout 120</span>  <span class="c">povolit dvě minuty na krok bez pokroku</span>
-<span class="k">bws start-type WSearch delayed --dry-run</span>     <span class="c">spustit o něco později než ostatní automatické položky</span>
-<span class="k">bws start-type Spooler disabled --stop</span>       <span class="c">zakázat a zastavit v jednom plánu</span></code></pre>
-    <h3>Služba, která se nechce zastavit</h3>
-<pre><code><span class="k">bws kill Spooler --dry-run</span>          <span class="c">proces a každá služba, která v něm žije</span>
-<span class="k">bws kill Spooler --restart</span>          <span class="c">ukončit proces, jen když zastavení selže, potom vše vrátit</span>
-<span class="k">bws kill Spooler --force --dry-run</span>  <span class="c">jeden krok místo dvou: proces ukončen hned</span></code></pre>
-    <h3>Pozastavení, obnovení a účet</h3>
-<pre><code><span class="k">bws pause Winmgmt --dry-run</span>                           <span class="c">zda přijímá pozastavení a co běží dál</span>
-<span class="k">bws recovery Spooler restart:1m restart:5m --dry-run</span>  <span class="c">restart minutu po prvním selhání, pět minut po každém dalším</span>
-<span class="k">bws recovery Spooler none --dry-run</span>                   <span class="c">co by změnilo odstranění všech akcí</span>
-<span class="k">bws account Spooler LocalService --restart --dry-run</span>  <span class="c">nový účet a restart ve stejném plánu, aby pod ním běžela hned</span>
-<span class="k">bws account Spooler "NT SERVICE\Spooler" --dry-run</span>    <span class="c">její vlastní virtuální účet, od příštího spuštění</span></code></pre>
-    <h3>Snímky a drift</h3>
-<pre><code><span class="k">bws snapshot create before.json --note "before the patch"</span>  <span class="c">zmrazit stroj s poznámkou uloženou uvnitř</span>
-<span class="k">bws snapshot diff before.json after.json</span>                   <span class="c">dva soubory - dva dny, nebo dva stroje</span>
-<span class="k">bws snapshot diff before.json --live</span>                       <span class="c">soubor proti tomuto stroji, jaký je teď</span>
-<span class="k">bws snapshot diff before.json --live --exit-code</span>           <span class="c">totéž, skončí kódem 5, pokud se konfigurace odchýlila</span></code></pre>
-    <h3>Kdo to změnil</h3>
-<pre><code><span class="k">bws history</span>          <span class="c">každá změna typu spouštění a instalace, kterou systémový protokol obsahuje</span>
-<span class="k">bws history Spooler</span>  <span class="c">změny typu spouštění jedné služby</span>
-<span class="k">bws history --json</span>   <span class="c">totéž jako dokument, s protokolem a změnami</span></code></pre>
-    <h3>Rychlé opravy</h3>
-<pre><code><span class="k">bws tool</span>                      <span class="c">nástroje, které existují</span>
-<span class="k">bws tool fix</span>                  <span class="c">rychlé opravy a služba za každou z nich</span>
-<span class="k">bws tool fix sound --dry-run</span>  <span class="c">plán restartu dvou zvukových služeb</span>
-<span class="k">bws tool fix printer</span>          <span class="c">restartovat Print Spooler s tím, co na něm závisí</span></code></pre>
-    <h3>Co je uvnitř souboru</h3>
+<span class="k">bws list --query "status:running" --memory</span>     <span class="c">co používá proces každé běžící služby</span></code></pre>
+
+<h3 id="show"><a href="#show"><code>show</code></a></h3>
+<p class="does">Ukáže všechno, co je o jedné službě známo.</p>
+<pre class="usage"><code><span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]</code></pre>
+<p>Vždy čte podpis, privilegia, popisovač zabezpečení a paměť, které <code>list</code> vynechává, dokud o ně nepožádáte. Pole, která jsou opravdu prázdná, se vynechají, pokud nezadáte <code>--full</code>. Pole, které nikdo nemohl přečíst, se vypíše vždy, protože jeho vynechání by vypadalo jako odpověď.</p>
+{{table:switches:show}}
+
+<h3 id="check"><a href="#check"><code>check</code></a></h3>
+<p class="does">Zjistí, zda je služba taková, jaká má být, a odpoví návratovým kódem.</p>
+<pre class="usage"><code><span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --saved NAME --expect TEXT [--follow-network] [--json] [--timing]</code></pre>
+<p><code>0</code> znamená ano a <code>6</code> znamená ne. Každá služba, která není taková, jaká má být, dostane vlastní řádek s důvodem. Zadejte název jedné služby, nebo jich vyberte několik pomocí <code>--query</code> nebo <code>--saved</code>.</p>
+{{table:switches:check}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "name:=Spooler,=W32Time,=Winmgmt" --expect "status:running start:auto"</span>
+As expected: 3 checked, 3 passed.
+
+<span class="c">$</span> <span class="k">bws check Spooler --expect status:stopped</span>
+Not as expected: 1 checked, 1 failed.
+  Spooler (Running) is not as --expect says.</code></pre>
+<p class="note"><strong><code>0</code> vždy znamená: zkontrolováno a v pořádku.</strong> Služba, jejíž odpověď se nepodařilo přečíst, skončí kódem <code>6</code>, stejně jako kontrola, která neměla co kontrolovat - název, který neexistuje, nebo dotaz, který nic nevybere - takže odinstalovaná služba se nikdy nevydává za běžící.</p>
+
+<h3 id="history"><a href="#history"><code>history</code></a></h3>
+<p class="does">Ukáže, kdo a kdy změnil typ spouštění nebo nainstaloval službu.</p>
+<pre class="usage"><code><span class="k">bws history</span> [NAME] [--json] [--timing]</code></pre>
+<p>Změny typu spouštění a instalace z protokolu Systém, od nejnovějších, s účtem, který Windows zaznamenal. První řádek říká, jak daleko do minulosti protokol sahá a zda byl vymazán, protože historie je jen tak dlouhá jako protokol.</p>
+<p>S názvem jsou to změny typu spouštění této služby. Instalace se vypisují jen bez názvu, protože Windows zaznamenává instalaci pod zobrazovaným názvem a nikdy pod názvem služby.</p>
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws history Spooler</span>
+The System log reaches back to 2026-11-02 14:15:03.
+<span class="c">...</span>
+WHEN                 BY                   ENTRY    CHANGE
+2026-12-22 10:13:13  WEB01\Administrator  Spooler  start type auto start -&gt; demand start</code></pre>
+</section>
+
+<section>
+<h2 id="change">Změna služby</h2>
+<p>Každý příkaz v této části přijímá <code>--dry-run</code>: spusťte ho jednou takto, přečtěte si plán a pak ho spusťte znovu bez něj. Ovladače se odmítají, ne zkoušejí, protože zastavení ovladače jádra často nelze vrátit bez restartu.</p>
+
+<h3 id="stop"><a href="#stop"><code>stop</code></a></h3>
+<p class="does">Zastaví službu.</p>
+<pre class="usage"><code><span class="k">bws stop</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Windows odmítne zastavit službu, kterou potřebuje jiná běžící služba. Plán řekne, která to je, a <code>--dependents</code> ji zastaví jako první.</p>
+{{table:switches:stop}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws stop Winmgmt --dependents --dry-run</span>
+Plan: stop Winmgmt  (2 steps)
+  1. stop  UALSVC    (would break otherwise)
+  2. stop  Winmgmt   (asked for)
+
+Warnings:
+  - Stopping Winmgmt also stops one other entry: UALSVC
+  - Winmgmt starts automatically, so it will be back after the next restart.</code></pre>
+
+<h3 id="start"><a href="#start"><code>start</code></a></h3>
+<p class="does">Spustí službu.</p>
+<pre class="usage"><code><span class="k">bws start</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>To, co služba potřebuje, spustí Windows sám. Zakázaná služba se nespustí, dokud ji <a href="#start-type"><code>start-type</code></a> neumožní spustit, a plán to řekne.</p>
+{{table:switches:start}}
+
+<h3 id="restart"><a href="#restart"><code>restart</code></a></h3>
+<p class="does">Zastaví službu a znovu ji spustí.</p>
+<pre class="usage"><code><span class="k">bws restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>S <code>--dependents</code> se všechno, co na ní závisí, nejdřív zastaví a potom zase spustí.</p>
+{{table:switches:restart}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws restart Spooler</span>
+[1/2] stop Spooler ...
+[2/2] start Spooler ...
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)   done in 192 ms
+  2. start  Spooler   (put back)    done in 3.4 s</code></pre>
+
+<h3 id="kill"><a href="#kill"><code>kill</code></a></h3>
+<p class="does">Ukončí proces služby, která se nechce zastavit.</p>
+<pre class="usage"><code><span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Nejdřív požádá službu o zastavení a proces za ní ukončí, <em>jen když to nezabere</em>. Ukončení procesu vezme s sebou každou další službu, která v něm žije. Plán je pojmenuje a uvede číslo procesu.</p>
+{{table:switches:kill}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws kill Spooler --dry-run</span>
+Plan: force stop Spooler  (2 steps)
+  1. stop              Spooler   (asked for)
+  2. end process 1496  Spooler   (if the stop does not work)
+
+Warnings:
+  - Spooler starts automatically, so it will be back after the next restart.
+  <span class="c">...</span></code></pre>
+<p class="note"><strong>Windows tuto myšlenku píše jinak.</strong> <code>--force</code> u <code>Stop-Service</code> znamená "i když na tom něco závisí", což je to, co zde dělá <code>--dependents</code>. Proto je tohle samostatný příkaz, a ne přepínač u <code>stop</code>.</p>
+
+<h3 id="pause"><a href="#pause"><code>pause</code></a></h3>
+<p class="does">Požádá běžící službu, aby se pozastavila.</p>
+<pre class="usage"><code><span class="k">bws pause</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Ne každá služba pozastavení přijímá, a u té, která ho nepřijímá, nástroj odmítne dřív, než cokoli odešle. Pozastavená služba si ponechá svůj proces a to, co na ní závisí, běží dál - plán tyto služby jmenuje.</p>
+{{table:switches:pause}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws pause Spooler</span>
+Spooler does not accept pause requests, so Windows would refuse the pause. Not every service can be paused.</code></pre>
+
+<h3 id="resume"><a href="#resume"><code>resume</code></a></h3>
+<p class="does">Požádá pozastavenou službu, aby pokračovala.</p>
+<pre class="usage"><code><span class="k">bws resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p><code>resume</code> nespustí službu, která je zastavená.</p>
+{{table:switches:resume}}
+
+<h3 id="start-type"><a href="#start-type"><code>start-type</code></a></h3>
+<p class="does">Nastaví, zda a kdy Windows spouští službu sám.</p>
+<pre class="usage"><code><span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]</code></pre>
+<div class="table-wrap"><table class="switches"><tbody>
+<tr><td><code>automatic</code></td><td>Spustí se při každém startu počítače.</td></tr>
+<tr><td><code>delayed</code></td><td>Totéž, jen o něco později než ostatní automatické služby. Windows to odmítne u služby ve skupině pořadí načítání a plán to řekne předem.</td></tr>
+<tr><td><code>manual</code></td><td>Spustí se, když o to někdo nebo něco požádá.</td></tr>
+<tr><td><code>disabled</code></td><td>Nespustí se nikdy, ani když ji potřebuje jiná služba.</td></tr>
+</tbody></table></div>
+<p>Je to nastavení a teď ničím nehýbe: běžící služba běží dál a zastavená zůstává zastavená.</p>
+{{table:switches:start-type}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws start-type Spooler manual</span>
+[1/1] set to Manual Spooler ...
+Plan: set the start type of Spooler  (1 step)
+  1. set to Manual  Spooler   (asked for)   done in 23 ms
+
+To put the machine back the way this run found it, in this order:
+  bws start-type Spooler automatic</code></pre>
+
+<h3 id="recovery"><a href="#recovery"><code>recovery</code></a></h3>
+<p class="does">Nastaví, co Windows udělá, když služba selže.</p>
+<pre class="usage"><code><span class="k">bws recovery</span> NAME [ACTION ...] [--reset PERIOD] [--program TEXT] [--message TEXT] [--on-error-stops yes|no] [--dry-run] [--json] [--timing]</code></pre>
+<p>Karta obnovení ve <code>services.msc</code>. Slova za názvem jsou akce, jedna na každé selhání: první slovo pro první selhání, poslední pro každé další.</p>
+<div class="table-wrap"><table class="switches"><tbody>
+<tr><td><code>restart:DELAY</code></td><td>Restartovat službu.</td></tr>
+<tr><td><code>program:DELAY</code></td><td>Spustit program, který uvádí <code>--program</code>.</td></tr>
+<tr><td><code>reboot:DELAY</code></td><td>Restartovat počítač.</td></tr>
+<tr><td><code>nothing</code></td><td>Nedělat nic.</td></tr>
+<tr><td><code>none</code></td><td>Odebrat všechny akce. Toto slovo pak stojí samo.</td></tr>
+</tbody></table></div>
+<p><code>DELAY</code> je doba, kterou Windows nejdřív počká: celé číslo s <code>ms</code>, <code>s</code>, <code>m</code>, <code>h</code> nebo <code>d</code>, třeba <code>1m</code>. Co vynecháte, zůstane, jak je, a plán službu nejdřív přečte, takže umí říct, co změní a jak to vrátit zpět.</p>
+{{table:switches:recovery}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m --dry-run</span>
+Plan: set what Windows does when a service fails, for Spooler  (1 step)
+  1. set recovery: on failure 1: restart the service after 60 s, on failure 2 and later: restart the service after 300 s, failure count resets after 1 h without a failure  Spooler   (asked for)</code></pre>
+<p class="note"><strong>Windows při změně obnovení nezapisuje žádnou událost.</strong> <code>bws history</code> nedokáže říct, kdo ho změnil, takže snímek pořízený předem je jediný záznam toho, jak bylo nastavené.</p>
+
+<h3 id="account"><a href="#account"><code>account</code></a></h3>
+<p class="does">Nastaví účet, pod kterým služba běží.</p>
+<pre class="usage"><code><span class="k">bws account</span> NAME ACCOUNT [--password-stdin] [--restart [--dependents]] [--remove-logon-right ACCOUNT] [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Karta <em>Log On</em> v <code>services.msc</code>. <code>ACCOUNT</code> je jeden z těchto:</p>
+<div class="table-wrap"><table class="switches"><tbody>
+<tr><td><code>LocalSystem</code><br><code>LocalService</code><br><code>NetworkService</code></td><td>Tři účty, které má Windows pro služby vestavěné.</td></tr>
+<tr><td><code>NT SERVICE\NAME</code></td><td>Vlastní virtuální účet služby. Nemá heslo, o které by bylo třeba se starat.</td></tr>
+<tr><td><code>.\NAME</code></td><td>Účet v tomto počítači.</td></tr>
+<tr><td><code>DOMAIN\NAME</code></td><td>Účet v doméně.</td></tr>
+</tbody></table></div>
+<p>U účtu s heslem se nejprve vypíše plán a pak se nástroj na heslo zeptá, aniž by ho ukázal - nebo ho s <code>--password-stdin</code> načte ze standardního vstupu, takže nikdy není na příkazovém řádku. Heslo se jednou vyzkouší dřív, než se cokoli zapíše: špatné nic nezmění a počítá se do uzamčení účtu jako každé špatné heslo.</p>
+<p>Účet, který potřebuje právo přihlásit se jako služba, ho dostane. Běžící služba si drží starý účet, dokud se nerestartuje: <code>--restart</code> ji restartuje ve stejném plánu a <code>--dependents</code> vedle něj vezme s sebou to, co na ní závisí.</p>
+{{table:switches:account}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws account Spooler LocalService --dry-run</span>
+Plan: set the account of Spooler  (1 step)
+  1. run as NT AUTHORITY\LocalService  Spooler   (asked for)
+
+Warnings:
+  - Spooler is running, and it keeps running as its current account until it next starts. Add --restart to restart it as the new account now.
+  <span class="c">...</span></code></pre>
+<p class="note"><strong>Účet domény se vyhledá na řadiči této domény.</strong> Jen doména zná své účty a jejich hesla, takže se jí tento příkaz zeptá - vašeho vlastního serveru, kvůli změně, o kterou jste požádali.</p>
+
+<h3 id="tool"><a href="#tool"><code>tool</code></a></h3>
+<p class="does">Spustí hotovou opravu běžného problému ve Windows.</p>
+<pre class="usage"><code><span class="k">bws tool</span>
+<span class="k">bws tool fix</span>
+<span class="k">bws tool fix</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p><code>bws tool</code> vypíše nástroje, tytéž, které okno ukazuje na kartě Tools, a <code>bws tool fix</code> vypíše rychlé opravy. <code>bws tool fix printer</code> je přesně <code>bws restart Spooler --dependents</code>, se stejným plánem, stejným výstupem a stejnými návratovými kódy.</p>
+{{table:switches:tool-fix-name}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix</span>
+<span class="c">...</span>
+  printer    Spooler                The printer does not print, or jobs are stuck in the queue
+  sound      AudioEndpointBuilder   No sound, and Windows says the audio services are not responding
+  indexing   WSearch                Search does not find files, because indexing is paused
+  search     FontCache              The search box does not respond
+
+Example: bws tool fix printer --dry-run</code></pre>
+</section>
+
+<section>
+<h2 id="compare">Zaznamenat stav a porovnat</h2>
+
+<h3 id="snapshot-create"><a href="#snapshot-create"><code>snapshot create</code></a></h3>
+<p class="does">Uloží do souboru, jak je nastavena každá služba a každý ovladač, aby bylo později s čím porovnat.</p>
+<pre class="usage"><code><span class="k">bws snapshot create</span> [FILE] [--note TEXT] [--follow-network] [--force] [--json] [--timing]</code></pre>
+<p><code>create</code> vždy čte podpisy a hashe, protože snímek se uchovává a porovnává později a snímek bez nich by se při porovnání se snímkem s nimi tvářil, jako by se stroj změnil. Bez názvu souboru se snímek uloží do aktuální složky.</p>
+{{table:switches:snapshot-create}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot create before.json --note "before the patch"</span>
+Wrote C:\baselines\before.json, holding 667 entries.</code></pre>
+<p class="note"><strong>Soubor popisuje celý počítač.</strong> Obsahuje každou cestu ke spuštění, účet, pod kterým každá služba běží, a název počítače. Uložte ho tam, kde ho přečtou jen lidé, kteří to smějí vědět.</p>
+
+<h3 id="snapshot-diff"><a href="#snapshot-diff"><code>snapshot diff</code></a></h3>
+<p class="does">Ukáže, co se změnilo mezi dvěma snímky, nebo od doby, kdy byl jeden pořízen.</p>
+<pre class="usage"><code><span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
+<span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]</code></pre>
+<p>Nastavení a to, co běželo, se hlásí odděleně, protože dva snímky s denním odstupem se vždy liší v tom, co běželo. <a href="{{url:snapshots-and-drift}}">Stránka o snímcích</a> popisuje formát a důvody.</p>
+{{table:switches:snapshot-diff}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live</span>
+<span class="c">...</span>
+Changed (2):
+  FileInfo  File Information FS MiniFilter
+    status: Running -&gt; Stopped  (running state, not configuration)
+  Spooler  Print Spooler
+    startType: Automatic -&gt; Manual
+
+Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 1 in running state.</code></pre>
+</section>
+
+<section>
+<h2 id="remember">Štítky a poznámky</h2>
+<p>Vaše vlastní slova o službě, uložená v tomto počítači a společná pro všechny, kdo na něm nástroj používají. Jejich změna vyžaduje práva správce, čtení ne. <code>show</code> je vypíše a snímek je vynechá, protože to nejsou nastavení služby.</p>
+
+<h3 id="tag"><a href="#tag"><code>tag</code></a></h3>
+<p class="does">Dá službě štítky, podle kterých ji najdete.</p>
+<pre class="usage"><code><span class="k">bws tag</span> NAME TAG ... [--remove]</code></pre>
+<p>Štítek z několika slov patří do uvozovek.</p>
+{{table:switches:tag}}
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws tag Spooler prod "do not touch"</span>
+Spooler now has the tags: prod, do not touch
+
+<span class="c">$</span> <span class="k">bws list --query tag:prod</span>
+NAME     DISPLAY NAME   TYPE        STATUS   START      ACCOUNT      PID
+Spooler  Print Spooler  OwnProcess  Running  Automatic  LocalSystem  1496</code></pre>
+
+<h3 id="note"><a href="#note"><code>note</code></a></h3>
+<p class="does">Zapíše, co je dobré vědět, než na službu někdo sáhne.</p>
+<pre class="usage"><code><span class="k">bws note</span> NAME TEXT
+<span class="k">bws note</span> NAME --remove</code></pre>
+<p>Služba má jednu poznámku a nová nahradí předchozí.</p>
+{{table:switches:note}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws note Spooler "Ask the print team before a restart."</span>
+Spooler now has the note: Ask the print team before a restart.</code></pre>
+</section>
+
+<section>
+<h2 id="about">O programu</h2>
+
+<h3 id="license"><a href="#license"><code>license</code></a></h3>
+<p class="does">Ukáže licenci tohoto programu a co dalšího je v něm.</p>
+<pre class="usage"><code><span class="k">bws license</span> [--components]</code></pre>
+<p>Nečte vůbec nic, ani správce služeb, ani disk, ani síť. Odpovídá z registru zkompilovaného do spustitelného souboru.</p>
+{{table:switches:license}}
 <pre><code><span class="k">bws license --components</span>  <span class="c">každá součást, její verze, licence a původ</span>
-<span class="k">bws --version</span>             <span class="c">verze tohoto spustitelného souboru</span></code></pre>
-    <h3>Ve skriptu PowerShellu</h3>
-<pre class="wrap-lines"><code><span class="c"># položky, které by měly běžet a neběží, jako objekty</span>
+<span class="k">bws --version</span>             <span class="c">verze tohoto spustitelného souboru</span>
+<span class="k">bws --help</span>                <span class="c">každý příkaz a každý přepínač, v terminálu</span></code></pre>
+</section>
+
+<section>
+<h2 id="exit-codes">Návratové kódy</h2>
+<p>{{exit_code_count}} konců a každý je pro skript jiná věc, kterou udělat.</p>
+{{table:exit-codes}}
+<p class="note"><strong>Ctrl+C má tři úrovně, každá říká, co stojí ta další.</strong> První přestane postupovat vpřed a stále vrátí, co bylo odebráno, druhá nechá věci tak, jak jsou, a stále vytiskne zprávu, třetí proces ukončí. Běh zastavený ručně končí kódem <code>4</code>, i když každý krok ještě dorazil.</p>
+<p class="note"><strong>Zavření okna konzole se počítá jako první Ctrl+C.</strong> Windows pak programu dává pět sekund a v nich tento přestane postupovat vpřed a vrátí, co shodil. Odhlášení a vypnutí ho ukončí bez jakéhokoli varování, na které by mohl reagovat, a přerušená vzdálená relace možná také.</p>
+</section>
+
+<section>
+<h2 id="scripts">Ve skriptech</h2>
+<h3>Ve skriptu PowerShellu</h3>
+<pre class="wrap-lines"><code><span class="c"># služby, které mají běžet a neběží, jako objekty</span>
 <span class="k">bws list --query "start:auto !status:running" --json | ConvertFrom-Json | Select-Object serviceName, displayName, status</span>
 
 <span class="c"># nepodepsané soubory do tabulky</span>
@@ -179,55 +385,38 @@ There is no command lst. Did you mean list?</code></pre>
 <span class="k">  5 { 'the configuration drifted' }</span>
 <span class="k">  default { "no clean answer, exit code $LASTEXITCODE" }</span>
 <span class="k">}</span></code></pre>
-    <h3>V cmd a dávkovém souboru</h3>
+<h3>V cmd a dávkovém souboru</h3>
 <pre class="wrap-lines"><code><span class="c">rem druhý příkaz jen když první neskončil čistě</span>
 <span class="k">bws restart Spooler || echo the restart did not end cleanly</span>
 
 <span class="c">rem v dávkovém souboru se zapnutým zpožděným rozvinutím potřebuje ! stříšku</span>
 <span class="k">bws list --query "start:auto ^!status:running"</span></code></pre>
-    </div>
-  </div>
-</section>
-
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Přepínače</h2>
-    <p>{{switch_count}} jich je. Třetí sloupec jsou příkazy, ke kterým každý patří - přepínač předaný příkazu, který pro něj nemá využití, je chyba s tímto seznamem uvnitř, a ne tiše ignorovaný příznak.</p>
-    {{table:switches}}
-  </div>
-</section>
-
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Návratové kódy</h2>
-    <p>{{exit_code_count}} konců a každý je pro skript jiná věc, kterou udělat. Data jdou na standardní výstup a všechno ostatní na standardní chybový výstup, takže <code>bws list --json | jq</code> funguje a varování nikdy nepřistane ve vašem JSONu.</p>
-    <p>Každý dokument JSON je čisté ASCII: písmeno mimo něj se zapíše jako šestiznakový escape, který každý čtecí program JSON převede zpět na písmeno, takže <code>bws list --json &gt; file.json</code> je platné UTF-8 a <code>| ConvertFrom-Json</code> to přečte správně, ať je konzole nastavena na jakoukoli kódovou stránku. V textu, který čte člověk, se znak, který by terminál posunul, místo aby se vytiskl - tabulátor, zalomení řádku, escape sekvence, přepsání směru - ukáže jako svůj kódový bod, <code>&lt;U+001B&gt;</code>.</p>
-    <p><code>--</code> ukončuje přepínače, takže službu, jejíž název začíná pomlčkou, lze přesto pojmenovat: <code>bws show -- -odd</code>. Příkazové řádky, které vám nástroj dává, jsou psané pro PowerShell: název s mezerou jde do dvojitých uvozovek, což cmd čte stejně, a název, který by PowerShell uvnitř nich rozvinul, například <code>MSSQL$SQLEXPRESS</code>, jde do jednoduchých uvozovek.</p>
-    {{table:exit-codes}}
-    <p class="note"><strong>Ctrl+C má tři úrovně, každá říká, co stojí ta další.</strong> První přestane postupovat vpřed a stále vrátí, co bylo odebráno, druhá nechá věci tak, jak jsou, a stále vytiskne zprávu, třetí proces ukončí. Běh zastavený ručně končí kódem <code>4</code>, i když každý krok ještě dorazil.</p>
-    <p class="note"><strong>Zavření okna konzole se počítá jako první Ctrl+C.</strong> Windows pak programu dává pět sekund a v nich tento přestane postupovat vpřed a vrátí, co shodil. Odhlášení a vypnutí ho ukončí bez jakéhokoli varování, na které by mohl reagovat, a přerušená vzdálená relace možná také.</p>
-  </div>
-</section>
-
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>V naplánované úloze</h2>
-    <p>Tvar, pro který byl tento nástroj vytvořen: zmrazit stroj, když je prokazatelně v pořádku, a pak se každou noc ptát, zda stále je.</p>
-<pre><code><span class="c"># den, kdy stroj jde do provozu</span>
+<h3>V naplánované úloze</h3>
+<p>Tvar, pro který byl tento nástroj vytvořen: zmrazit stroj, když je prokazatelně v pořádku, a pak se každou noc ptát, zda stále je.</p>
+<pre class="wrap-lines"><code><span class="c"># den, kdy stroj jde do provozu</span>
 <span class="k">bws snapshot create C:\baselines\web01.json --note "after the build"</span>
 
 <span class="c"># každou noc z naplánované úlohy</span>
 <span class="k">bws snapshot diff C:\baselines\web01.json --live --exit-code --json &gt; C:\logs\drift.json</span>
-<span class="c">#   0 - žádný drift konfigurace
-#   5 - konfigurace se odchýlila a drift.json říká co
-#   3 - proběhlo to a nešlo přečíst všechno, takže odpověď je částečná</span></code></pre>
-    <p>Okno je druhá polovina téhož jádra: <code>{{archive_window}}</code> ho obsahuje a <a href="{{url:download}}">stránka ke stažení</a> říká, co který archiv je.</p>
-  </div>
+<span class="c">#   0 - konfigurace se nezměnila</span>
+<span class="c">#   5 - konfigurace se odchýlila a drift.json říká v čem</span>
+<span class="c">#   3 - proběhlo to, ale nešlo přečíst všechno, takže odpověď je částečná</span></code></pre>
+<h3>Názvy a znaky, na které je třeba dát pozor</h3>
+<p><code>--</code> ukončuje přepínače, takže službu, jejíž název začíná pomlčkou, lze přesto pojmenovat: <code>bws show -- -odd</code>. Příkazové řádky, které vám nástroj dává, jsou psané pro PowerShell: název s mezerou jde do dvojitých uvozovek, což cmd čte stejně, a název, který by PowerShell uvnitř nich rozvinul, například <code>MSSQL$SQLEXPRESS</code>, jde do jednoduchých uvozovek.</p>
+<p>Každý dokument JSON je čisté ASCII: písmeno mimo něj se zapíše jako šestiznakový escape, který každý čtecí program JSON převede zpět na písmeno, takže <code>bws list --json &gt; file.json</code> je platné UTF-8 a <code>| ConvertFrom-Json</code> to přečte správně, ať je konzole nastavena na jakoukoli kódovou stránku. V textu, který čte člověk, se znak, který by terminál posunul, místo aby se vytiskl - tabulátor, zalomení řádku, escape sekvence, přepsání směru - ukáže jako svůj kódový bod, <code>&lt;U+001B&gt;</code>.</p>
 </section>
 
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Argument okna</h2>
-    <p><code>BetterWindowsServices.exe</code> bere jeden argument určený člověku: <code>--catalogue</code> otevře vývojářský list zobrazující každou součást okna v každém stavu a nic nečte z vašeho stroje. Druhý, <code>--carry</code>, je způsob, jak okno předá to, co zobrazovalo, vlastní kopii, kterou restartuje jako správce. Nikdo ho nepíše a cokoli v něm, co by toto okno nemohlo napsat, se odmítne.</p>
+<section>
+<h2 id="switches">Všechny přepínače a kde fungují</h2>
+<p>{{switch_count}} jich je. Přepínač napsaný za příkazem, který pro něj nemá využití, je chyba. Hlášení vyjmenuje příkazy, se kterými funguje, a nic se nespustí.</p>
+{{table:switch-index}}
+</section>
+
+<section>
+<h2 id="window">Argument okna</h2>
+<p><code>BetterWindowsServices.exe</code> bere jeden argument určený člověku: <code>--catalogue</code> otevře vývojářský list zobrazující každou součást okna v každém stavu a nic nečte z vašeho stroje. Druhý, <code>--carry</code>, je způsob, jak okno předá to, co zobrazovalo, vlastní kopii, kterou restartuje jako správce. Nikdo ho nepíše a cokoli v něm, co by toto okno nemohlo napsat, se odmítne.</p>
+</section>
+
+</div>
   </div>
 </section>

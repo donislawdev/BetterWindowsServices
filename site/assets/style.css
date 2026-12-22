@@ -84,6 +84,8 @@
   --page-width: 1120px;
   --gutter: var(--s-5);
   --header-height: 3.5rem;
+  --under-header: 6.75rem;     /* where the page shows below the header. Its menu takes two rows in most languages */
+  --contents-width: 13rem;       /* the list beside a long page                         */
   --control-height: 2.75rem;
   --icon: 1.75rem;
   --dot: 0.625rem;
@@ -728,6 +730,98 @@ figcaption {
 .qa h3 { font-size: var(--fs-3); }
 .qa h3 + p { margin-top: var(--s-2); }
 
+/* ---- Reference ---------------------------------------------------------------------- */
+
+/* A long page to look things up in: the list of its sections stays in view beside it. The list is
+   on the page twice (Outline.cs says why) and one of the two is always hidden, from a screen
+   reader as well. */
+.reference {
+  display: grid;
+  grid-template-columns: var(--contents-width) minmax(0, 1fr);
+  gap: var(--s-7);
+  align-items: start;
+}
+
+.contents-fold { display: none; }
+
+.contents {
+  position: sticky;
+  top: calc(var(--under-header) + var(--s-3));
+  max-height: calc(100vh - var(--under-header) - var(--s-5));
+  overflow-y: auto;
+  padding-inline-end: var(--s-3);
+}
+
+.contents, .reference-body pre { scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
+
+.contents-title {
+  font-size: var(--fs-0);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  margin-bottom: var(--s-3);
+}
+
+.contents ul, .contents-fold ul { list-style: none; padding: 0; margin: 0; }
+.contents li, .contents-fold li { font-size: var(--fs-1); }
+.contents li ul, .contents-fold li ul {
+  padding-inline-start: var(--s-3);
+  border-inline-start: 1px solid var(--edge);
+  margin-block: var(--s-1) var(--s-3);
+}
+
+.contents a, .contents-fold a {
+  display: block;
+  padding-block: calc(var(--s-1) / 2);
+  color: var(--text-2);
+  text-decoration: none;
+}
+
+.contents a:hover, .contents-fold a:hover { color: var(--text); text-decoration: underline; }
+.contents code, .contents-fold code { background: none; padding: 0; font-size: inherit; }
+
+/* Where in the page the visitor is, in a browser that knows - without a script there is no other way to say it. */
+.contents { scroll-target-group: auto; }
+.contents a:target-current { color: var(--text); font-weight: 600; }
+
+/* A place somebody jumped to stands clear of the header that stays on top. */
+.reference-body [id] { scroll-margin-top: calc(var(--under-header) + var(--s-3)); }
+
+.reference-body > section + section { margin-top: var(--s-8); }
+.reference-body h2 { padding-bottom: var(--s-3); border-bottom: 1px solid var(--edge); }
+.reference-body h3 { font-size: var(--fs-3); margin-top: var(--s-6); }
+.reference-body h3[id] { font-size: var(--fs-4); margin-top: var(--s-7); }
+.reference-body h2 + p, .reference-body h2 + .table-wrap, .reference-body h2 + .qa { margin-top: var(--s-5); }
+.reference-body h2 + h3 { margin-top: var(--s-5); }
+.reference-body h2 + h3[id] { margin-top: var(--s-6); }
+.reference-body .qa h3 { margin-top: 0; }
+.reference-body h3 + p, .reference-body h3 + pre { margin-top: var(--s-3); }
+.reference-body h3 a { color: inherit; text-decoration: none; }
+.reference-body h3 a:hover { text-decoration: underline; }
+.reference-body :is(p, pre, .table-wrap) + :is(p, pre, .table-wrap) { margin-top: var(--s-4); }
+
+/* The sentence under a command, and the line saying how it is typed. The line breaks between two
+   switches rather than running out of its box: it is read here and typed with the name filled in. */
+.does { font-size: var(--fs-2); color: var(--text-2); }
+.usage { border-inline-start: 3px solid var(--brand); }
+.usage code { white-space: pre-wrap; }
+.usage .o { white-space: nowrap; }     /* one switch with its value - Outline.cs puts it in    */
+
+.sample, .sample code { font-size: var(--fs-0); }
+
+/* A switch goes to the next line whole, with the comma after it. Left to break where it can, "--saved" broke after
+   its dashes. Under 360 pixels the longest command here is wider than the line, so there it may break. */
+.reference-body p code { white-space: nowrap; }
+@media (max-width: 360px) { .reference-body p code { white-space: normal; } }
+
+.reference-body table { font-size: var(--fs-1); }
+.reference-body th, .reference-body td { padding: var(--s-2) var(--s-4) var(--s-2) 0; }
+.switches td:first-child { width: 14rem; }
+.commands td:first-child { width: 11rem; }
+.commands .group th { padding-top: var(--s-5); color: var(--text); font-size: var(--fs-1); letter-spacing: 0; text-transform: none; }
+.commands code, .switch-index code { background: none; padding: 0; }
+
 /* ---- Notes ------------------------------------------------------------------------ */
 
 .note {
@@ -805,6 +899,21 @@ figcaption {
   */
   .site-nav { width: 100%; flex-basis: 100%; order: 1; }
   .site-header { position: static; }
+
+  /* No room for the list beside the page, so it folds above it. */
+  .reference { grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }
+  .contents { display: none; }
+  .contents-fold {
+    display: block;
+    border: 1px solid var(--edge);
+    border-radius: var(--radius);
+    background: var(--bg-code);
+    padding-inline: var(--s-4);
+  }
+  .contents-fold summary { padding-block: var(--s-3); font-weight: 600; cursor: pointer; }
+  .contents-fold nav { padding-block-end: var(--s-4); }
+  .contents-fold a { padding-block: var(--s-2); }
+  .reference-body [id] { scroll-margin-top: var(--s-4); }
   .lang-list { grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(34rem, calc(100vw - 2 * var(--gutter))); }
 }
 
@@ -826,6 +935,11 @@ figcaption {
   .examples thead { display: none; }
   .examples td { display: block; width: auto; }
   .examples td:first-child { width: auto; border-bottom: 0; padding-bottom: 0; }
+
+  /* The same for the switches and the commands: the name on a line of its own, then what it does. */
+  .switches thead, .commands thead, .switch-index thead { display: none; }
+  .reference-body :is(.switches, .commands, .switch-index) td { display: block; width: auto; padding-inline: 0; }
+  .reference-body :is(.switches, .commands, .switch-index) td:first-child { border-bottom: 0; padding-bottom: 0; white-space: normal; }
 
   .lang-list { grid-template-columns: repeat(2, minmax(0, 1fr)); width: calc(100vw - 2 * var(--gutter)); }
 }

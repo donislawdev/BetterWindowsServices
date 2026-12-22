@@ -1,170 +1,375 @@
 <meta name="title" content="Tham chiếu dòng lệnh - mọi tùy chọn và mã thoát của bws">
 <meta name="description" content="Mọi lệnh, tùy chọn và mã thoát của bws, từ list và show đến recovery và account, cùng nơi mỗi tùy chọn hoạt động và ý nghĩa của mỗi mã.">
 <meta name="nav" content="Tham chiếu CLI">
-<meta name="translated-from" content="ee3bb7101111">
+<meta name="translated-from" content="61eba5e5a527">
 
 <!--
-  Các bảng trên trang này được DỰNG, không phải viết tay. Các tùy chọn đến từ bảng riêng của
-  trình phân tích trong src/Bws.Cli/OptionSurface.cs và các mã đến từ src/Bws.Cli/ExitCode.cs, nên
-  một tùy chọn thêm vào chương trình sẽ xuất hiện ở đây, và một câu về tùy chọn không còn tồn tại
-  sẽ làm hỏng bản dựng. Mỗi cái CÓ NGHĨA là gì là văn xuôi và nằm trong site/i18n, vì văn xuôi
-  được dịch.
+  Built from tools/site/reference-page, one template and one list of sentences per language.
+
+  The contents, the table of commands and the switches are BUILT, not written: the headings of this
+  page make the first two, and the program's own tables (src/Bws.Cli/OptionSurface.cs, Verbs.cs and
+  ExitCode.cs) make the third. A line of syntax that offers a switch the command refuses fails the
+  build. The samples are what bws 0.6.0 printed (tools/site/cli-samples.ps1).
 -->
 
 <section class="band page-title">
   <div class="wrap">
     <span class="eyebrow">Tham chiếu</span>
     <h1>Tham chiếu dòng lệnh</h1>
-    <p class="lede">Mọi lệnh, mọi tùy chọn và mọi mã thoát của <code>bws</code>, phiên bản {{version}}. <code>bws --help</code> là bản có thẩm quyền và dài hơn - trang này là cùng bề mặt đó, được bố trí để dễ đọc.</p>
+    <p class="lede">Mọi lệnh của <code>bws</code> {{version}}: cách gõ, lệnh hiển thị gì và thay đổi gì. Các ví dụ là kết quả thật từ Windows Server 2025, chỉ đổi tên máy tính và một thư mục, còn <code>...</code> nằm ở chỗ các dòng được lược bớt.</p>
   </div>
 </section>
 
 <section class="band band-tight">
-  <div class="wrap">
-    <h2>Các lệnh</h2>
-    <p>Mười tám lệnh. <code>snapshot</code> là một danh từ và theo sau nó là một từ nữa. <code>tool</code> cũng là một danh từ, và đứng một mình nó liệt kê các công cụ.</p>
-<pre><code><span class="k">bws list</span> [--query TEXT | --saved NAME] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
-<span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
-<span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
-<span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
-<span class="k">bws check</span> --saved NAME --expect TEXT [--follow-network] [--json] [--timing]
-<span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]
-<span class="k">bws recovery</span> NAME [ACTION ...] [--reset PERIOD] [--program TEXT] [--message TEXT] [--on-error-stops yes|no] [--dry-run] [--json] [--timing]
-<span class="k">bws account</span> NAME ACCOUNT [--password-stdin] [--restart [--dependents]] [--remove-logon-right ACCOUNT] [--dry-run] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws snapshot create</span> [FILE] [--note TEXT] [--follow-network] [--force] [--json] [--timing]
-<span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
-<span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]
-<span class="k">bws history</span> [NAME] [--json] [--timing]
-<span class="k">bws tag</span> NAME TAG ... [--remove]
-<span class="k">bws note</span> NAME TEXT
-<span class="k">bws note</span> NAME --remove
-<span class="k">bws tool</span>
-<span class="k">bws tool fix</span>
-<span class="k">bws tool fix</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws license</span> [--components]
-<span class="k">bws --help</span>
-<span class="k">bws --version</span></code></pre>
-    <p>Một lệnh gõ nhầm sẽ được đề nghị lệnh mà bạn có khả năng muốn dùng, và lần chạy kết thúc với mã <code>2</code> thay vì làm điều gì đó gần giống điều bạn yêu cầu.</p>
-<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws lst</span>
+  <div class="wrap reference">
+{{contents}}
+<div class="reference-body">
+
+<section>
+<h2 id="first-steps">Những bước đầu tiên</h2>
+<p><a href="{{url:download}}">Tải</a> <code>bws</code>, mở một terminal và thử ba lệnh sau. Không lệnh nào thay đổi bất cứ điều gì.</p>
+<p>Nếu bạn giải nén một tệp lưu trữ thay vì chạy trình cài đặt, hãy mở terminal trong thư mục đó và gõ <code>.\bws</code> thay cho <code>bws</code>.</p>
+<h3>Những gì đáng lẽ phải chạy mà không chạy</h3>
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws list --query "start:auto !status:running"</span>
+NAME            DISPLAY NAME                                TYPE           STATUS   START                            ACCOUNT                    PID
+AppXSvc         AppX Deployment Service (AppXSVC)           SharedProcess  Stopped  Automatic, on trigger            LocalSystem
+CDPUserSvc      Connected Devices Platform User Service     SharedProcess  Stopped  Automatic                        LocalSystem
+edgeupdate      Microsoft Edge Update Service (edgeupdate)  OwnProcess     Stopped  Automatic (delayed), on trigger  LocalSystem
+RemoteRegistry  Remote Registry                             SharedProcess  Stopped  Automatic, on trigger            NT AUTHORITY\LocalService
+<span class="c">...</span></code></pre>
+<h3>Mọi thứ về một dịch vụ</h3>
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws show Spooler</span>
+BASICS
+  Service name   Spooler
+  Display name   Print Spooler
+  <span class="c">...</span>
+  Status         Running
+  Start type     Automatic
+  Delayed start  no
+  Account        LocalSystem
+  Process        2864
+  Memory         22.7 MB
+<span class="c">...</span>
+WHEN IT FAILS
+  Windows will               on failure 1: restart the service after 5 s
+                             on failure 2: restart the service after 5 s
+                             on failure 3 and later: take no action
+  Failure count resets       after 1 h without a failure</code></pre>
+<h3>Một thay đổi sẽ làm gì, trước khi thực hiện</h3>
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws restart Spooler --dry-run</span>
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)
+  2. start  Spooler   (put back)</code></pre>
+</section>
+
+<section>
+<h2 id="commands">Tất cả các lệnh trong một cái nhìn</h2>
+{{table:commands}}
+</section>
+
+<section>
+<h2 id="rules">Những điều đúng với mọi lệnh</h2>
+<div class="qa">
+<div>
+<h3><code>NAME</code> là tên dịch vụ</h3>
+<p>Đó là tên ngắn, chẳng hạn <code>Spooler</code>, chứ không phải tên hiển thị, chẳng hạn <em>Print Spooler</em>. Chữ hoa hay chữ thường đều như nhau. Khi bạn chỉ biết tên hiển thị, <code>bws list --query TEXT</code> với một hai từ trong tên đó sẽ tìm ra dịch vụ.</p>
+</div>
+<div>
+<h3>Xem không cần quyền quản trị viên, thay đổi thì cần</h3>
+<p>Không có quyền này, các lệnh chỉ đọc vẫn hoạt động và cho biết Windows đã từ chối hiển thị những gì. Lệnh thay đổi điều gì đó cần một terminal được mở với tư cách quản trị viên.</p>
+</div>
+<div>
+<h3>Lệnh thay đổi điều gì đó không hỏi trước</h3>
+<p><code>--dry-run</code> hiển thị kế hoạch, tức là từng dịch vụ mà lệnh sẽ động tới, theo thứ tự, và không thay đổi gì. Không có tùy chọn này, chính kế hoạch đó được thực hiện. Khi có điều gì đó để hoàn lại, câu trả lời kết thúc bằng lệnh làm việc đó.</p>
+</div>
+<div>
+<h3>Mỗi bước có một phút</h3>
+<p>Phút này được tính lại mỗi khi dịch vụ báo có tiến triển, nên một dịch vụ chậm nhưng vẫn đang làm việc được theo dõi bao lâu cũng được. Khi hết giờ, báo cáo nói dịch vụ đang ở trạng thái nào, và nó vẫn có thể tự hoàn thành sau đó. <code>--timeout</code> thay đổi số giây.</p>
+</div>
+<div id="network">
+<h3>Không có gì rời khỏi máy tính này nếu bạn không yêu cầu</h3>
+<p>Có hai thứ cần đến mạng: một tệp chương trình nằm trên thư mục chia sẻ của người khác, và một chứng chỉ mà máy tính này không có. Một thư mục chia sẻ không truy cập được tốn 21 giây và kết nối đăng nhập bằng danh tính của bạn, còn lấy chứng chỉ là liên hệ với bên thứ ba. Vì vậy <code>bws</code> không đụng tới cả hai và hiển thị những gì nó không xem là chưa đọc, không bao giờ là kết quả xấu. <code>--follow-network</code> cho phép cả hai.</p>
+</div>
+<div>
+<h3>Kết quả và thông báo đi theo hai đường riêng</h3>
+<p>Dữ liệu đi tới đầu ra chuẩn và mọi thứ khác đi tới lỗi chuẩn, nên <code>bws list --json | jq</code> hoạt động và một cảnh báo không bao giờ rơi vào JSON của bạn. Hai tùy chọn hoạt động với gần như mọi lệnh:</p>
+{{table:switches:common}}
+</div>
+<div>
+<h3>Lệnh gõ sai không chạy gì cả</h3>
+<p>Nó kết thúc với mã <code>2</code> và gợi ý lệnh mà có lẽ bạn muốn gõ.</p>
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws lst</span>
 There is no command lst. Did you mean list?</code></pre>
-  </div>
+</div>
+</div>
 </section>
 
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Mỗi lệnh làm gì</h2>
-    <div class="qa">
-      <div>
-        <h3><code>list</code> và <code>show</code></h3>
-        <p><code>list</code> là cả máy, được thu hẹp bởi <code>--query</code>. <code>show</code> là một mục với mọi thứ đã biết về nó - chữ ký, đặc quyền, bộ mô tả bảo mật và bộ nhớ, tất cả đều được đọc mỗi lần, vì với một mục thì việc đó tốn khoảng sáu mươi mili giây còn với cả máy thì tốn một giây. Các trường thực sự trống bị bỏ ra trừ khi bạn truyền <code>--full</code>. Một trường không ai đọc được thì được in trong cả hai trường hợp, vì bỏ nó đi sẽ trông như một câu trả lời.</p>
-      </div>
-      <div>
-        <h3><code>check</code> - câu trả lời cho việc giám sát</h3>
-        <p>Lệnh này trả lời một câu hỏi bằng mã thoát của nó: mọi dịch vụ được kiểm tra có đúng như <code>--expect</code> nói không? <code>0</code> nghĩa là có, <code>6</code> nghĩa là không, và mỗi dịch vụ không đúng được nêu tên trên một dòng riêng kèm lý do. Hãy nêu tên một dịch vụ, hoặc chọn nhiều dịch vụ bằng <code>--query</code>. <code>--expect</code> dùng cùng ngôn ngữ truy vấn, nên ngoài trạng thái nó còn có thể hỏi về kiểu khởi động, tài khoản hay chữ ký - và mỗi từ trong đó cần một trường: <code>status:running</code>, không phải <code>running</code>.</p>
-        <p class="note"><strong><code>0</code> luôn có nghĩa là đã kiểm tra và ổn.</strong> Một dịch vụ không đọc được câu trả lời sẽ kết thúc bằng <code>6</code>, một lần kiểm tra không có gì để kiểm tra cũng vậy - một tên không tồn tại, hoặc một truy vấn không chọn được gì - nên một dịch vụ đã bị gỡ cài đặt không bao giờ bị coi là đang chạy.</p>
-      </div>
-      <div>
-        <h3><code>stop</code>, <code>start</code> và <code>restart</code></h3>
-        <p>Mỗi lệnh dựng một kế hoạch và thực hiện nó. <code>--dry-run</code> in kế hoạch và không thay đổi gì, <code>--dependents</code> đưa các dịch vụ sẽ hỏng vào đó thành những bước riêng, và <code>--timeout</code> nói một bước được phép trôi qua bao lâu không có tiến triển. Trình điều khiển bị từ chối chứ không thử, vì dừng một trình điều khiển nhân thường không thể hoàn tác nếu không khởi động lại.</p>
-      </div>
-      <div>
-        <h3><code>pause</code> và <code>resume</code></h3>
-        <p><code>pause</code> yêu cầu một mục đang chạy tạm dừng, và <code>resume</code> yêu cầu một mục đang tạm dừng chạy tiếp - tạm dừng và tiếp tục của <code>services.msc</code>. Không phải dịch vụ nào cũng chấp nhận tạm dừng, và với dịch vụ không chấp nhận, công cụ từ chối trước khi gửi bất cứ thứ gì. Dịch vụ đang tạm dừng vẫn giữ tiến trình của nó, và những gì phụ thuộc vào nó vẫn tiếp tục chạy - kế hoạch nêu tên những dịch vụ đó. <code>resume</code> không khởi động một dịch vụ đã dừng.</p>
-      </div>
-      <div>
-        <h3><code>kill</code> - cho một dịch vụ không chịu dừng</h3>
-        <p>Nó yêu cầu dịch vụ dừng và kết thúc tiến trình đằng sau nó <em>chỉ khi điều đó không có tác dụng</em>, nên một mục tự dừng thì không bao giờ bị kết thúc. Kết thúc một tiến trình kéo theo mọi dịch vụ khác sống trong tiến trình đó, dù chúng đã dừng trước hay chưa, và bản xem trước nêu tên chúng và nêu tiến trình bằng số. <code>--force</code> bỏ qua bước lịch sự và bản xem trước khi đó hiển thị một bước thay vì hai. <code>--restart</code> đưa mọi thứ trở lại sau đó.</p>
-        <p class="note"><strong>Windows viết ý tưởng này theo cách khác.</strong> <code>--force</code> trên <code>Stop-Service</code> nghĩa là "ngay cả khi có thứ phụ thuộc vào nó", điều mà <code>--dependents</code> làm ở đây. Đó là lý do đây là một lệnh riêng chứ không phải một tùy chọn của <code>stop</code>.</p>
-      </div>
-      <div>
-        <h3><code>start-type</code> - một thiết lập, không phải một cú di chuyển</h3>
-        <p>Nó nói trình quản lý sẽ làm gì với một mục ở lần khởi động tiếp theo, và không có <code>--stop</code> nó không di chuyển gì: một mục đang chạy vẫn chạy, một mục đã dừng vẫn dừng, và kế hoạch nói điều đó. <code>disabled</code> là cái đáng dừng lại suy nghĩ, vì nó ngăn trình quản lý khởi động mục hoàn toàn, kể cả theo yêu cầu cho thứ khác cần nó. <code>delayed</code> là tự động, được khởi động muộn hơn một chút so với các mục tự động khác - từ mà <code>start:delayed</code> hỏi trong một truy vấn - và Windows từ chối nó với một mục trong nhóm thứ tự tải, điều mà kế hoạch nói trước khi có gì xảy ra. Mỗi trong bốn kiểu ghi việc mục có khởi động muộn hay không, như <code>sc.exe</code> làm. <code>--stop</code>, chỉ bên cạnh <code>disabled</code>, dừng mục trong cùng kế hoạch sau khi thiết lập được ghi.</p>
-      </div>
-      <div>
-        <h3><code>recovery</code> - Windows làm gì khi một dịch vụ gặp lỗi</h3>
-        <p>Thẻ khôi phục của <code>services.msc</code>. Các từ sau tên là các hành động, mỗi hành động cho một lần lỗi: từ đầu tiên cho lần lỗi đầu tiên, từ cuối cùng cho mọi lần lỗi sau đó. <code>restart:DELAY</code> khởi động lại dịch vụ, <code>program:DELAY</code> chạy chương trình mà <code>--program</code> nêu tên, <code>reboot:DELAY</code> khởi động lại máy tính, và <code>nothing</code> không làm gì. Độ trễ là một số nguyên kèm <code>ms</code>, <code>s</code>, <code>m</code>, <code>h</code> hoặc <code>d</code>, và <code>none</code> gỡ bỏ mọi hành động. <code>--reset</code> nói sau bao lâu không có lỗi thì việc đếm bắt đầu lại từ lần đầu. Những gì bạn bỏ qua vẫn giữ nguyên, và kế hoạch đọc mục trước, để có thể nói nó thay đổi gì và cách đưa lại như cũ.</p>
-        <p class="note"><strong>Windows không ghi lại sự kiện nào khi phần khôi phục thay đổi.</strong> <code>bws history</code> không thể nói ai đã thay đổi nó, nên một bản chụp lấy từ trước là bản ghi duy nhất về trạng thái cũ.</p>
-      </div>
-      <div>
-        <h3><code>account</code> - tài khoản mà một dịch vụ chạy dưới đó</h3>
-        <p>Thẻ đăng nhập của <code>services.msc</code>. <code>ACCOUNT</code> là <code>LocalSystem</code>, <code>LocalService</code> hoặc <code>NetworkService</code>, <code>NT SERVICE\NAME</code> cho tài khoản ảo riêng của mục, <code>.\NAME</code> cho một tài khoản của máy tính này, hoặc <code>DOMAIN\NAME</code> cho một tài khoản của miền. Với tài khoản có mật khẩu, kế hoạch được in ra trước, rồi mật khẩu được hỏi mà không hiển thị - hoặc đọc từ đầu vào chuẩn với <code>--password-stdin</code>, nên nó không bao giờ nằm trên dòng lệnh. Mật khẩu được thử một lần trước khi ghi bất cứ thứ gì: mật khẩu sai không thay đổi gì, và nó được tính vào việc khóa tài khoản như mọi mật khẩu sai khác.</p>
-        <p>Tài khoản cần quyền đăng nhập dưới dạng dịch vụ sẽ được cấp quyền đó. Một mục đang chạy vẫn giữ tài khoản cũ cho đến khi khởi động lại: <code>--restart</code> khởi động lại nó trong cùng kế hoạch, và <code>--dependents</code> đi kèm sẽ mang theo những gì phụ thuộc vào nó. Đường quay lại nêu tên tài khoản mà mục đã chạy dưới đó và, khi lần chạy này đã cấp quyền, cả <code>--remove-logon-right</code>, thứ thu hồi lại quyền đó khi không còn dịch vụ nào được đặt để chạy dưới tài khoản ấy.</p>
-        <p class="note"><strong>Tài khoản của một miền được tra cứu trên bộ điều khiển miền của miền đó.</strong> Chỉ miền mới biết các tài khoản và mật khẩu của chúng, nên lệnh này hỏi miền - máy chủ của chính bạn, cho thay đổi mà bạn yêu cầu.</p>
-      </div>
-      <div>
-        <h3><code>snapshot create</code> và <code>snapshot diff</code></h3>
-        <p><code>create</code> luôn đọc chữ ký và mã băm, vì một bản chụp được giữ lại và so sánh sau, và một bản không có chúng, so với một bản có chúng, sẽ trông như thể máy đã thay đổi. <code>diff</code> nói điều gì đã thay đổi đi từ tệp thứ nhất sang tệp thứ hai, hoặc từ một tệp sang máy này với <code>--live</code>. <a href="{{url:snapshots-and-drift}}">Trang về bản chụp</a> có định dạng và lập luận.</p>
-      </div>
-      <div>
-        <h3><code>history</code> - ai đã thay đổi, từ nhật ký System</h3>
-        <p>Các lần đổi kiểu khởi động và cài đặt từ nhật ký System, mới nhất trước, cùng tài khoản mà Windows đã ghi lại. Dòng đầu tiên nói nhật ký lùi xa đến đâu và có bị xóa không, vì một lịch sử chỉ dài bằng nhật ký. Với một tên, đó là các lần đổi kiểu khởi động của dịch vụ đó - các lần cài đặt chỉ được liệt kê khi không có tên, vì Windows ghi một lần cài đặt dưới tên hiển thị và không bao giờ dưới tên dịch vụ. Một tài khoản được nêu tên ở nơi máy này tự nêu được và hiển thị dưới dạng SID của nó nếu không, và các kiểu khởi động đến bằng những từ Windows đã viết.</p>
-      </div>
-      <div>
-        <h3><code>tool</code> - câu trả lời dựng sẵn cho các sự cố phổ biến</h3>
-        <p>Chính những công cụ mà cửa sổ hiển thị trên thẻ Tools. <code>bws tool</code> liệt kê chúng và <code>bws tool fix</code> liệt kê các cách sửa nhanh: <code>printer</code>, <code>sound</code>, <code>indexing</code> và <code>search</code>, mỗi cái là một lần khởi động lại một dịch vụ Windows cùng với những gì phụ thuộc vào nó, được chọn vì chính các trang khắc phục sự cố của Microsoft đề xuất nó. <code>bws tool fix printer</code> chính xác là <code>bws restart Spooler --dependents</code> - cùng kế hoạch, cùng đầu ra và cùng mã thoát - và như mọi lệnh ở đây thay đổi gì đó, nó không hỏi trước, nên <code>--dry-run</code> là cách để xem trước khi nó chạy.</p>
-      </div>
-      <div>
-        <h3><code>license</code> - bên trong tệp bạn đã tải về có gì</h3>
-        <p>Nó không đọc gì cả - không trình quản lý dịch vụ, không đĩa, không mạng - và trả lời từ một sổ đăng ký được biên dịch vào tệp thực thi. <code>--components</code> biến thông báo thành mọi thành phần cùng phiên bản, giấy phép và nguồn gốc của nó. Cùng tập hợp mà bảng kê vật liệu phát hành bên cạnh bản tải xuống mang, vì cả hai được dựng từ một sổ đăng ký, và là lý do nó đáng có: chương trình là một tệp độc lập, nên bên cạnh nó không có gì để một trình quét đọc.</p>
-      </div>
-    </div>
-  </div>
-</section>
+<section>
+<h2 id="look">Xem các dịch vụ</h2>
 
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Ví dụ</h2>
-    <p class="lede">Các kế hoạch dưới đây đã được kiểm tra bằng <code>--dry-run</code> với chương trình mà trang này mô tả. Một lệnh thay đổi gì đó không hỏi trước, nên <code>--dry-run</code> là cách để xem trước khi nó chạy. <code>Spooler</code> đại diện cho bất kỳ dịch vụ nào - hãy đặt tên dịch vụ của bạn vào chỗ đó.</p>
-    <div class="examples">
-    <h3>Tìm và đọc</h3>
+<h3 id="list"><a href="#list"><code>list</code></a></h3>
+<p class="does">Hiển thị mọi dịch vụ và trình điều khiển trên máy tính này, hoặc chỉ những thứ bạn hỏi.</p>
+<pre class="usage"><code><span class="k">bws list</span> [--query TEXT | --saved NAME] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]</code></pre>
+<p>Một truy vấn gồm các từ cần tìm trong tên và mô tả, các câu hỏi như <code>status:running</code>, hoặc cả hai. <a href="{{url:query-language}}">Trang về ngôn ngữ truy vấn</a> có mọi câu hỏi bạn có thể đặt.</p>
+{{table:switches:list}}
 <pre><code><span class="k">bws list</span>                                       <span class="c">mọi dịch vụ và trình điều khiển trên máy này</span>
 <span class="k">bws list --query "start:auto !status:running"</span>  <span class="c">những gì lẽ ra phải chạy mà không chạy</span>
-<span class="k">bws list --query "status:running" --memory</span>     <span class="c">tiến trình của mỗi mục đang chạy đang dùng gì</span>
-<span class="k">bws show Spooler</span>                               <span class="c">mọi thứ đã biết về một mục</span>
-<span class="k">bws show Spooler --full</span>                        <span class="c">cả các trường thực sự trống</span></code></pre>
-    <h3>Giám sát</h3>
-<pre><code><span class="k">bws check Spooler --expect status:running</span>                           <span class="c">0 nếu đang chạy, 6 nếu không</span>
-<span class="k">bws check Spooler --expect "start:auto account:LocalSystem"</span>         <span class="c">vẫn tự động, và vẫn chạy dưới LocalSystem</span>
-<span class="k">bws check --query "name:=Spooler,=Winmgmt" --expect status:running</span>  <span class="c">cả hai đều đang chạy - một truy vấn chọn nhiều dịch vụ</span>
-<span class="k">bws check Spooler --expect status:running --json</span>                    <span class="c">cùng câu trả lời ở dạng tài liệu</span></code></pre>
-    <h3>Xem trước, rồi mới thay đổi</h3>
-<pre><code><span class="k">bws restart Spooler --dry-run</span>                <span class="c">chỉ kế hoạch, không gì khác</span>
-<span class="k">bws restart Spooler --dependents</span>             <span class="c">khởi động lại nó cùng những gì phụ thuộc vào nó</span>
-<span class="k">bws stop Spooler --dependents --timeout 120</span>  <span class="c">cho phép hai phút mỗi bước không có tiến triển</span>
-<span class="k">bws start-type WSearch delayed --dry-run</span>     <span class="c">khởi động muộn hơn một chút so với các mục tự động khác</span>
-<span class="k">bws start-type Spooler disabled --stop</span>       <span class="c">vô hiệu hóa và dừng trong một kế hoạch</span></code></pre>
-    <h3>Một dịch vụ không chịu dừng</h3>
-<pre><code><span class="k">bws kill Spooler --dry-run</span>          <span class="c">tiến trình, và mọi dịch vụ sống trong đó</span>
-<span class="k">bws kill Spooler --restart</span>          <span class="c">chỉ kết thúc tiến trình nếu lệnh dừng thất bại, rồi đưa mọi thứ trở lại</span>
-<span class="k">bws kill Spooler --force --dry-run</span>  <span class="c">một bước thay vì hai: tiến trình bị kết thúc ngay</span></code></pre>
-    <h3>Tạm dừng, khôi phục và tài khoản</h3>
-<pre><code><span class="k">bws pause Winmgmt --dry-run</span>                           <span class="c">nó có chấp nhận tạm dừng không, và những gì vẫn chạy tiếp</span>
-<span class="k">bws recovery Spooler restart:1m restart:5m --dry-run</span>  <span class="c">khởi động lại một phút sau lần lỗi đầu, năm phút sau mỗi lần lỗi tiếp theo</span>
-<span class="k">bws recovery Spooler none --dry-run</span>                   <span class="c">việc gỡ bỏ mọi hành động sẽ thay đổi gì</span>
-<span class="k">bws account Spooler LocalService --restart --dry-run</span>  <span class="c">tài khoản mới, khởi động lại trong cùng kế hoạch để chạy với nó ngay</span>
-<span class="k">bws account Spooler "NT SERVICE\Spooler" --dry-run</span>    <span class="c">tài khoản ảo riêng của nó, từ lần khởi động tiếp theo</span></code></pre>
-    <h3>Bản chụp và sai lệch</h3>
-<pre><code><span class="k">bws snapshot create before.json --note "before the patch"</span>  <span class="c">đóng băng máy, kèm một ghi chú lưu bên trong</span>
-<span class="k">bws snapshot diff before.json after.json</span>                   <span class="c">hai tệp - hai ngày, hoặc hai máy</span>
-<span class="k">bws snapshot diff before.json --live</span>                       <span class="c">tệp so với máy này như hiện giờ</span>
-<span class="k">bws snapshot diff before.json --live --exit-code</span>           <span class="c">như trên, kết thúc bằng 5 nếu cấu hình đã lệch</span></code></pre>
-    <h3>Ai đã thay đổi</h3>
-<pre><code><span class="k">bws history</span>          <span class="c">mọi lần đổi kiểu khởi động và cài đặt mà nhật ký System lưu</span>
-<span class="k">bws history Spooler</span>  <span class="c">các lần đổi kiểu khởi động của một dịch vụ</span>
-<span class="k">bws history --json</span>   <span class="c">như trên dưới dạng tài liệu, kèm nhật ký và thay đổi</span></code></pre>
-    <h3>Sửa nhanh</h3>
-<pre><code><span class="k">bws tool</span>                      <span class="c">các công cụ hiện có</span>
-<span class="k">bws tool fix</span>                  <span class="c">các cách sửa nhanh, và dịch vụ đằng sau mỗi cách</span>
-<span class="k">bws tool fix sound --dry-run</span>  <span class="c">kế hoạch khởi động lại hai dịch vụ âm thanh</span>
-<span class="k">bws tool fix printer</span>          <span class="c">khởi động lại Print Spooler cùng những gì phụ thuộc vào nó</span></code></pre>
-    <h3>Bên trong tệp có gì</h3>
+<span class="k">bws list --query "status:running" --memory</span>     <span class="c">tiến trình của mỗi dịch vụ đang chạy đang dùng bao nhiêu</span></code></pre>
+
+<h3 id="show"><a href="#show"><code>show</code></a></h3>
+<p class="does">Hiển thị mọi điều đã biết về một dịch vụ.</p>
+<pre class="usage"><code><span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]</code></pre>
+<p>Lệnh này luôn đọc chữ ký, các đặc quyền, bộ mô tả bảo mật và bộ nhớ, những thứ mà <code>list</code> bỏ qua nếu không được yêu cầu. Các trường thực sự trống bị bỏ ra trừ khi bạn truyền <code>--full</code>. Một trường không ai đọc được thì được in trong cả hai trường hợp, vì bỏ nó đi sẽ trông như một câu trả lời.</p>
+{{table:switches:show}}
+
+<h3 id="check"><a href="#check"><code>check</code></a></h3>
+<p class="does">Hỏi xem một dịch vụ có đúng như mong muốn không và trả lời bằng mã thoát.</p>
+<pre class="usage"><code><span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --saved NAME --expect TEXT [--follow-network] [--json] [--timing]</code></pre>
+<p><code>0</code> nghĩa là có và <code>6</code> nghĩa là không. Mỗi dịch vụ không đúng như mong muốn được nêu trên một dòng riêng, kèm lý do. Hãy nêu tên một dịch vụ, hoặc chọn nhiều dịch vụ bằng <code>--query</code> hay <code>--saved</code>.</p>
+{{table:switches:check}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "name:=Spooler,=W32Time,=Winmgmt" --expect "status:running start:auto"</span>
+As expected: 3 checked, 3 passed.
+
+<span class="c">$</span> <span class="k">bws check Spooler --expect status:stopped</span>
+Not as expected: 1 checked, 1 failed.
+  Spooler (Running) is not as --expect says.</code></pre>
+<p class="note"><strong><code>0</code> luôn có nghĩa là đã kiểm tra và ổn.</strong> Một dịch vụ không đọc được câu trả lời sẽ kết thúc bằng <code>6</code>, một lần kiểm tra không có gì để kiểm tra cũng vậy - một tên không tồn tại, hoặc một truy vấn không chọn được gì - nên một dịch vụ đã bị gỡ cài đặt không bao giờ bị coi là đang chạy.</p>
+
+<h3 id="history"><a href="#history"><code>history</code></a></h3>
+<p class="does">Hiển thị ai đã thay đổi kiểu khởi động hoặc cài đặt dịch vụ, và vào lúc nào.</p>
+<pre class="usage"><code><span class="k">bws history</span> [NAME] [--json] [--timing]</code></pre>
+<p>Các thay đổi kiểu khởi động và các lần cài đặt lấy từ nhật ký Hệ thống, mới nhất trước, kèm tài khoản mà Windows đã ghi lại. Dòng đầu tiên cho biết nhật ký kéo dài về trước đến đâu và có từng bị xóa hay không, vì lịch sử chỉ dài bằng nhật ký.</p>
+<p>Khi có tên, đó là các thay đổi kiểu khởi động của dịch vụ ấy. Các lần cài đặt chỉ được liệt kê khi không có tên, vì Windows ghi lại một lần cài đặt theo tên hiển thị và không bao giờ theo tên dịch vụ.</p>
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws history Spooler</span>
+The System log reaches back to 2026-11-02 14:15:03.
+<span class="c">...</span>
+WHEN                 BY                   ENTRY    CHANGE
+2026-12-22 10:13:13  WEB01\Administrator  Spooler  start type auto start -&gt; demand start</code></pre>
+</section>
+
+<section>
+<h2 id="change">Thay đổi một dịch vụ</h2>
+<p>Mọi lệnh trong phần này đều nhận <code>--dry-run</code>: chạy như vậy một lần, đọc kế hoạch, rồi chạy lại mà không có nó. Trình điều khiển bị từ chối chứ không thử, vì dừng một trình điều khiển nhân thường không thể hoàn tác nếu không khởi động lại.</p>
+
+<h3 id="stop"><a href="#stop"><code>stop</code></a></h3>
+<p class="does">Dừng một dịch vụ.</p>
+<pre class="usage"><code><span class="k">bws stop</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Windows từ chối dừng một dịch vụ mà một dịch vụ khác đang chạy cần đến. Kế hoạch cho biết đó là dịch vụ nào, và <code>--dependents</code> dừng dịch vụ đó trước.</p>
+{{table:switches:stop}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws stop Winmgmt --dependents --dry-run</span>
+Plan: stop Winmgmt  (2 steps)
+  1. stop  UALSVC    (would break otherwise)
+  2. stop  Winmgmt   (asked for)
+
+Warnings:
+  - Stopping Winmgmt also stops one other entry: UALSVC
+  - Winmgmt starts automatically, so it will be back after the next restart.</code></pre>
+
+<h3 id="start"><a href="#start"><code>start</code></a></h3>
+<p class="does">Khởi động một dịch vụ.</p>
+<pre class="usage"><code><span class="k">bws start</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Windows tự khởi động những gì dịch vụ cần. Một dịch vụ bị vô hiệu hóa sẽ không khởi động cho đến khi <a href="#start-type"><code>start-type</code></a> cho phép, và kế hoạch nói rõ điều đó.</p>
+{{table:switches:start}}
+
+<h3 id="restart"><a href="#restart"><code>restart</code></a></h3>
+<p class="does">Dừng một dịch vụ rồi khởi động lại.</p>
+<pre class="usage"><code><span class="k">bws restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Với <code>--dependents</code>, mọi thứ phụ thuộc vào dịch vụ đó được dừng trước và khởi động lại sau.</p>
+{{table:switches:restart}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws restart Spooler</span>
+[1/2] stop Spooler ...
+[2/2] start Spooler ...
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)   done in 192 ms
+  2. start  Spooler   (put back)    done in 3.4 s</code></pre>
+
+<h3 id="kill"><a href="#kill"><code>kill</code></a></h3>
+<p class="does">Kết thúc tiến trình của một dịch vụ không chịu dừng.</p>
+<pre class="usage"><code><span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Trước hết lệnh yêu cầu dịch vụ dừng, và kết thúc tiến trình đằng sau nó <em>chỉ khi điều đó không có tác dụng</em>. Kết thúc một tiến trình kéo theo mọi dịch vụ khác sống trong tiến trình đó. Kế hoạch nêu tên chúng và nêu số của tiến trình.</p>
+{{table:switches:kill}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws kill Spooler --dry-run</span>
+Plan: force stop Spooler  (2 steps)
+  1. stop              Spooler   (asked for)
+  2. end process 1496  Spooler   (if the stop does not work)
+
+Warnings:
+  - Spooler starts automatically, so it will be back after the next restart.
+  <span class="c">...</span></code></pre>
+<p class="note"><strong>Windows viết ý tưởng này theo cách khác.</strong> <code>--force</code> trên <code>Stop-Service</code> nghĩa là "ngay cả khi có thứ phụ thuộc vào nó", điều mà <code>--dependents</code> làm ở đây. Đó là lý do đây là một lệnh riêng chứ không phải một tùy chọn của <code>stop</code>.</p>
+
+<h3 id="pause"><a href="#pause"><code>pause</code></a></h3>
+<p class="does">Yêu cầu một dịch vụ đang chạy tạm dừng.</p>
+<pre class="usage"><code><span class="k">bws pause</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Không phải dịch vụ nào cũng chấp nhận tạm dừng, và với dịch vụ không chấp nhận, công cụ từ chối trước khi gửi bất cứ thứ gì. Dịch vụ đang tạm dừng vẫn giữ tiến trình của nó, và những gì phụ thuộc vào nó vẫn tiếp tục chạy - kế hoạch nêu tên những dịch vụ đó.</p>
+{{table:switches:pause}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws pause Spooler</span>
+Spooler does not accept pause requests, so Windows would refuse the pause. Not every service can be paused.</code></pre>
+
+<h3 id="resume"><a href="#resume"><code>resume</code></a></h3>
+<p class="does">Yêu cầu một dịch vụ đang tạm dừng tiếp tục.</p>
+<pre class="usage"><code><span class="k">bws resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p><code>resume</code> không khởi động một dịch vụ đã dừng.</p>
+{{table:switches:resume}}
+
+<h3 id="start-type"><a href="#start-type"><code>start-type</code></a></h3>
+<p class="does">Đặt việc Windows có tự khởi động một dịch vụ hay không, và khi nào.</p>
+<pre class="usage"><code><span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]</code></pre>
+<div class="table-wrap"><table class="switches"><tbody>
+<tr><td><code>automatic</code></td><td>Khởi động mỗi khi máy tính khởi động.</td></tr>
+<tr><td><code>delayed</code></td><td>Tương tự, nhưng muộn hơn một chút so với các dịch vụ tự động khác. Windows từ chối điều này với một dịch vụ thuộc nhóm thứ tự nạp, và kế hoạch nói trước điều đó.</td></tr>
+<tr><td><code>manual</code></td><td>Khởi động khi có người hoặc thứ gì đó yêu cầu.</td></tr>
+<tr><td><code>disabled</code></td><td>Không bao giờ khởi động, kể cả khi một dịch vụ khác cần đến nó.</td></tr>
+</tbody></table></div>
+<p>Đây là một thiết lập và không làm thay đổi gì ngay lúc này: dịch vụ đang chạy vẫn chạy, và dịch vụ đã dừng vẫn dừng.</p>
+{{table:switches:start-type}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws start-type Spooler manual</span>
+[1/1] set to Manual Spooler ...
+Plan: set the start type of Spooler  (1 step)
+  1. set to Manual  Spooler   (asked for)   done in 23 ms
+
+To put the machine back the way this run found it, in this order:
+  bws start-type Spooler automatic</code></pre>
+
+<h3 id="recovery"><a href="#recovery"><code>recovery</code></a></h3>
+<p class="does">Đặt việc Windows làm gì khi một dịch vụ gặp lỗi.</p>
+<pre class="usage"><code><span class="k">bws recovery</span> NAME [ACTION ...] [--reset PERIOD] [--program TEXT] [--message TEXT] [--on-error-stops yes|no] [--dry-run] [--json] [--timing]</code></pre>
+<p>Thẻ khôi phục của <code>services.msc</code>. Các từ sau tên là các hành động, mỗi hành động cho một lần lỗi: từ đầu tiên cho lần lỗi đầu tiên, từ cuối cùng cho mọi lần lỗi sau đó.</p>
+<div class="table-wrap"><table class="switches"><tbody>
+<tr><td><code>restart:DELAY</code></td><td>Khởi động lại dịch vụ.</td></tr>
+<tr><td><code>program:DELAY</code></td><td>Chạy chương trình mà <code>--program</code> nêu.</td></tr>
+<tr><td><code>reboot:DELAY</code></td><td>Khởi động lại máy tính.</td></tr>
+<tr><td><code>nothing</code></td><td>Không làm gì.</td></tr>
+<tr><td><code>none</code></td><td>Gỡ mọi hành động. Khi đó đây là từ duy nhất.</td></tr>
+</tbody></table></div>
+<p><code>DELAY</code> là thời gian Windows đợi trước đó: một số nguyên kèm <code>ms</code>, <code>s</code>, <code>m</code>, <code>h</code> hoặc <code>d</code>, chẳng hạn <code>1m</code>. Những gì bạn không ghi vẫn giữ nguyên, và kế hoạch đọc dịch vụ trước nên có thể nói nó thay đổi gì và cách hoàn lại.</p>
+{{table:switches:recovery}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m --dry-run</span>
+Plan: set what Windows does when a service fails, for Spooler  (1 step)
+  1. set recovery: on failure 1: restart the service after 60 s, on failure 2 and later: restart the service after 300 s, failure count resets after 1 h without a failure  Spooler   (asked for)</code></pre>
+<p class="note"><strong>Windows không ghi lại sự kiện nào khi phần khôi phục thay đổi.</strong> <code>bws history</code> không thể nói ai đã thay đổi nó, nên một bản chụp lấy từ trước là bản ghi duy nhất về trạng thái cũ.</p>
+
+<h3 id="account"><a href="#account"><code>account</code></a></h3>
+<p class="does">Đặt tài khoản mà một dịch vụ chạy dưới đó.</p>
+<pre class="usage"><code><span class="k">bws account</span> NAME ACCOUNT [--password-stdin] [--restart [--dependents]] [--remove-logon-right ACCOUNT] [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Tương ứng với thẻ <em>Log On</em> của <code>services.msc</code>. <code>ACCOUNT</code> là một trong các giá trị sau:</p>
+<div class="table-wrap"><table class="switches"><tbody>
+<tr><td><code>LocalSystem</code><br><code>LocalService</code><br><code>NetworkService</code></td><td>Ba tài khoản có sẵn trong Windows dành cho dịch vụ.</td></tr>
+<tr><td><code>NT SERVICE\NAME</code></td><td>Tài khoản ảo của riêng dịch vụ. Tài khoản này không có mật khẩu phải giữ.</td></tr>
+<tr><td><code>.\NAME</code></td><td>Một tài khoản của máy tính này.</td></tr>
+<tr><td><code>DOMAIN\NAME</code></td><td>Một tài khoản của miền.</td></tr>
+</tbody></table></div>
+<p>Với tài khoản có mật khẩu, kế hoạch được in ra trước, rồi mật khẩu được hỏi mà không hiển thị - hoặc đọc từ đầu vào chuẩn với <code>--password-stdin</code>, nên nó không bao giờ nằm trên dòng lệnh. Mật khẩu được thử một lần trước khi ghi bất cứ thứ gì: mật khẩu sai không thay đổi gì, và nó được tính vào việc khóa tài khoản như mọi mật khẩu sai khác.</p>
+<p>Tài khoản cần quyền đăng nhập dưới dạng dịch vụ sẽ được cấp quyền đó. Một dịch vụ đang chạy giữ tài khoản cũ cho đến khi khởi động lại: <code>--restart</code> khởi động lại nó trong cùng kế hoạch, và <code>--dependents</code> đi kèm sẽ mang theo những gì phụ thuộc vào nó.</p>
+{{table:switches:account}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws account Spooler LocalService --dry-run</span>
+Plan: set the account of Spooler  (1 step)
+  1. run as NT AUTHORITY\LocalService  Spooler   (asked for)
+
+Warnings:
+  - Spooler is running, and it keeps running as its current account until it next starts. Add --restart to restart it as the new account now.
+  <span class="c">...</span></code></pre>
+<p class="note"><strong>Tài khoản của một miền được tra cứu trên bộ điều khiển miền của miền đó.</strong> Chỉ miền mới biết các tài khoản và mật khẩu của chúng, nên lệnh này hỏi miền - máy chủ của chính bạn, cho thay đổi mà bạn yêu cầu.</p>
+
+<h3 id="tool"><a href="#tool"><code>tool</code></a></h3>
+<p class="does">Chạy một cách sửa có sẵn cho một sự cố Windows thường gặp.</p>
+<pre class="usage"><code><span class="k">bws tool</span>
+<span class="k">bws tool fix</span>
+<span class="k">bws tool fix</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p><code>bws tool</code> liệt kê các công cụ, cũng là những công cụ mà cửa sổ hiển thị trên thẻ Tools, còn <code>bws tool fix</code> liệt kê các cách sửa nhanh. <code>bws tool fix printer</code> chính là <code>bws restart Spooler --dependents</code>, với cùng kế hoạch, cùng kết quả hiển thị và cùng các mã thoát.</p>
+{{table:switches:tool-fix-name}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix</span>
+<span class="c">...</span>
+  printer    Spooler                The printer does not print, or jobs are stuck in the queue
+  sound      AudioEndpointBuilder   No sound, and Windows says the audio services are not responding
+  indexing   WSearch                Search does not find files, because indexing is paused
+  search     FontCache              The search box does not respond
+
+Example: bws tool fix printer --dry-run</code></pre>
+</section>
+
+<section>
+<h2 id="compare">Giữ một bản ghi và so sánh</h2>
+
+<h3 id="snapshot-create"><a href="#snapshot-create"><code>snapshot create</code></a></h3>
+<p class="does">Lưu cách thiết lập của mọi dịch vụ và trình điều khiển vào một tệp để so sánh về sau.</p>
+<pre class="usage"><code><span class="k">bws snapshot create</span> [FILE] [--note TEXT] [--follow-network] [--force] [--json] [--timing]</code></pre>
+<p><code>create</code> luôn đọc chữ ký và mã băm, vì một bản chụp được giữ lại và so sánh sau, và một bản không có chúng, so với một bản có chúng, sẽ trông như thể máy đã thay đổi. Nếu không có tên tệp, bản chụp được đặt vào thư mục hiện tại.</p>
+{{table:switches:snapshot-create}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot create before.json --note "before the patch"</span>
+Wrote C:\baselines\before.json, holding 667 entries.</code></pre>
+<p class="note"><strong>Tệp này mô tả toàn bộ máy tính.</strong> Nó chứa mọi đường dẫn khởi chạy, tài khoản mà mỗi dịch vụ chạy dưới đó, và tên của máy tính. Hãy giữ nó ở nơi chỉ những người được phép biết điều đó mới đọc được.</p>
+
+<h3 id="snapshot-diff"><a href="#snapshot-diff"><code>snapshot diff</code></a></h3>
+<p class="does">Hiển thị những gì đã thay đổi giữa hai bản chụp, hoặc kể từ khi một bản được tạo.</p>
+<pre class="usage"><code><span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
+<span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]</code></pre>
+<p>Các thiết lập và những gì đang chạy được báo cáo riêng, vì hai bản chụp cách nhau một ngày luôn khác nhau ở những gì đang chạy. <a href="{{url:snapshots-and-drift}}">Trang về bản chụp</a> mô tả định dạng và lý do.</p>
+{{table:switches:snapshot-diff}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live</span>
+<span class="c">...</span>
+Changed (2):
+  FileInfo  File Information FS MiniFilter
+    status: Running -&gt; Stopped  (running state, not configuration)
+  Spooler  Print Spooler
+    startType: Automatic -&gt; Manual
+
+Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 1 in running state.</code></pre>
+</section>
+
+<section>
+<h2 id="remember">Thẻ và ghi chú</h2>
+<p>Những lời của chính bạn về một dịch vụ, được lưu trên máy tính này và dùng chung cho mọi người sử dụng công cụ ở đó. Thay đổi chúng cần quyền quản trị viên, còn đọc thì không. <code>show</code> hiển thị chúng, và bản chụp bỏ chúng ra ngoài, vì chúng không phải là thiết lập của dịch vụ.</p>
+
+<h3 id="tag"><a href="#tag"><code>tag</code></a></h3>
+<p class="does">Gắn thẻ cho một dịch vụ để tìm lại nó bằng thẻ.</p>
+<pre class="usage"><code><span class="k">bws tag</span> NAME TAG ... [--remove]</code></pre>
+<p>Một thẻ gồm nhiều từ được đặt trong dấu ngoặc kép.</p>
+{{table:switches:tag}}
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws tag Spooler prod "do not touch"</span>
+Spooler now has the tags: prod, do not touch
+
+<span class="c">$</span> <span class="k">bws list --query tag:prod</span>
+NAME     DISPLAY NAME   TYPE        STATUS   START      ACCOUNT      PID
+Spooler  Print Spooler  OwnProcess  Running  Automatic  LocalSystem  1496</code></pre>
+
+<h3 id="note"><a href="#note"><code>note</code></a></h3>
+<p class="does">Ghi lại điều đáng biết trước khi ai đó động vào một dịch vụ.</p>
+<pre class="usage"><code><span class="k">bws note</span> NAME TEXT
+<span class="k">bws note</span> NAME --remove</code></pre>
+<p>Mỗi dịch vụ có một ghi chú, và ghi chú mới thay thế ghi chú cũ.</p>
+{{table:switches:note}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws note Spooler "Ask the print team before a restart."</span>
+Spooler now has the note: Ask the print team before a restart.</code></pre>
+</section>
+
+<section>
+<h2 id="about">Về chương trình</h2>
+
+<h3 id="license"><a href="#license"><code>license</code></a></h3>
+<p class="does">Hiển thị giấy phép của chương trình này và những gì khác có bên trong nó.</p>
+<pre class="usage"><code><span class="k">bws license</span> [--components]</code></pre>
+<p>Lệnh này không đọc gì cả, không trình quản lý dịch vụ, không ổ đĩa, không mạng. Câu trả lời lấy từ một danh sách được biên dịch vào tệp thực thi.</p>
+{{table:switches:license}}
 <pre><code><span class="k">bws license --components</span>  <span class="c">mọi thành phần, phiên bản, giấy phép và nguồn gốc của nó</span>
-<span class="k">bws --version</span>             <span class="c">phiên bản của tệp thực thi này</span></code></pre>
-    <h3>Trong một script PowerShell</h3>
-<pre class="wrap-lines"><code><span class="c"># các mục lẽ ra phải chạy mà không chạy, dưới dạng đối tượng</span>
+<span class="k">bws --version</span>             <span class="c">phiên bản của tệp thực thi này</span>
+<span class="k">bws --help</span>                <span class="c">mọi lệnh và tùy chọn, ngay trong terminal</span></code></pre>
+</section>
+
+<section>
+<h2 id="exit-codes">Mã thoát</h2>
+<p>{{exit_code_count}} kết cục, và mỗi kết cục là một việc khác nhau để script làm.</p>
+{{table:exit-codes}}
+<p class="note"><strong>Ctrl+C có ba mức, mỗi mức nói mức tiếp theo tốn gì.</strong> Mức đầu ngừng tiến tới và vẫn trả lại những gì đã lấy, mức hai để mọi thứ như hiện trạng và vẫn in báo cáo, mức ba kết thúc tiến trình. Một lần chạy bị dừng bằng tay kết thúc với <code>4</code> ngay cả khi mọi bước vẫn đã đến nơi.</p>
+<p class="note"><strong>Đóng cửa sổ console được tính là Ctrl+C đầu tiên.</strong> Windows cho một chương trình năm giây sau đó, và trong thời gian ấy nó ngừng tiến tới và trả lại những gì nó đã hạ gục. Đăng xuất và tắt máy kết thúc nó mà không có cảnh báo nào để nó hành động, và một phiên từ xa bị rớt có thể cũng vậy.</p>
+</section>
+
+<section>
+<h2 id="scripts">Trong tập lệnh</h2>
+<h3>Trong một script PowerShell</h3>
+<pre class="wrap-lines"><code><span class="c"># các dịch vụ đáng lẽ phải chạy mà không chạy, dưới dạng đối tượng</span>
 <span class="k">bws list --query "start:auto !status:running" --json | ConvertFrom-Json | Select-Object serviceName, displayName, status</span>
 
 <span class="c"># các tệp chưa ký, vào một bảng tính</span>
@@ -180,55 +385,38 @@ There is no command lst. Did you mean list?</code></pre>
 <span class="k">  5 { 'the configuration drifted' }</span>
 <span class="k">  default { "no clean answer, exit code $LASTEXITCODE" }</span>
 <span class="k">}</span></code></pre>
-    <h3>Trong cmd và tệp batch</h3>
+<h3>Trong cmd và tệp batch</h3>
 <pre class="wrap-lines"><code><span class="c">rem lệnh thứ hai chỉ khi lệnh đầu không kết thúc sạch</span>
 <span class="k">bws restart Spooler || echo the restart did not end cleanly</span>
 
 <span class="c">rem trong tệp batch bật delayed expansion, dấu ! cần dấu ^</span>
 <span class="k">bws list --query "start:auto ^!status:running"</span></code></pre>
-    </div>
-  </div>
-</section>
-
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Tùy chọn</h2>
-    <p>{{switch_count}} tùy chọn. Cột thứ ba là các lệnh mà mỗi tùy chọn thuộc về - một tùy chọn truyền cho lệnh không dùng đến nó là một lỗi có danh sách đó trong đó, chứ không phải một cờ bị lặng lẽ bỏ qua.</p>
-    {{table:switches}}
-  </div>
-</section>
-
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Mã thoát</h2>
-    <p>{{exit_code_count}} kết cục, và mỗi kết cục là một việc khác nhau để script làm. Dữ liệu đi tới đầu ra chuẩn và mọi thứ khác đi tới lỗi chuẩn, nên <code>bws list --json | jq</code> hoạt động và một cảnh báo không bao giờ rơi vào JSON của bạn.</p>
-    <p>Mọi tài liệu JSON là ASCII thuần: một chữ cái ngoài ASCII được viết thành một chuỗi thoát sáu ký tự mà mọi trình đọc JSON biến trở lại thành chữ cái, nên <code>bws list --json &gt; file.json</code> là UTF-8 hợp lệ và <code>| ConvertFrom-Json</code> đọc đúng bất kể bảng mã của bảng điều khiển. Trong văn bản mà con người đọc, một ký tự sẽ di chuyển thiết bị đầu cuối thay vì in ra - một tab, một ngắt dòng, một chuỗi thoát, một ký tự ghi đè hướng - được hiển thị dưới dạng điểm mã của nó, <code>&lt;U+001B&gt;</code>.</p>
-    <p><code>--</code> kết thúc các tùy chọn, nên một dịch vụ có tên bắt đầu bằng dấu gạch ngang vẫn có thể được nêu tên: <code>bws show -- -odd</code>. Các dòng lệnh mà công cụ đưa cho bạn được viết cho PowerShell: một tên có dấu cách đặt trong nháy kép, cmd đọc giống vậy, và một tên mà PowerShell sẽ mở rộng bên trong chúng, như <code>MSSQL$SQLEXPRESS</code>, đặt trong nháy đơn.</p>
-    {{table:exit-codes}}
-    <p class="note"><strong>Ctrl+C có ba mức, mỗi mức nói mức tiếp theo tốn gì.</strong> Mức đầu ngừng tiến tới và vẫn trả lại những gì đã lấy, mức hai để mọi thứ như hiện trạng và vẫn in báo cáo, mức ba kết thúc tiến trình. Một lần chạy bị dừng bằng tay kết thúc với <code>4</code> ngay cả khi mọi bước vẫn đã đến nơi.</p>
-    <p class="note"><strong>Đóng cửa sổ console được tính là Ctrl+C đầu tiên.</strong> Windows cho một chương trình năm giây sau đó, và trong thời gian ấy nó ngừng tiến tới và trả lại những gì nó đã hạ gục. Đăng xuất và tắt máy kết thúc nó mà không có cảnh báo nào để nó hành động, và một phiên từ xa bị rớt có thể cũng vậy.</p>
-  </div>
-</section>
-
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Trong một tác vụ theo lịch</h2>
-    <p>Dạng mà công cụ này được xây dựng cho: đóng băng máy khi biết nó tốt, rồi mỗi đêm hỏi xem nó có còn như vậy không.</p>
-<pre><code><span class="c"># ngày máy bắt đầu đưa vào hoạt động</span>
+<h3>Trong một tác vụ theo lịch</h3>
+<p>Dạng mà công cụ này được xây dựng cho: đóng băng máy khi biết nó tốt, rồi mỗi đêm hỏi xem nó có còn như vậy không.</p>
+<pre class="wrap-lines"><code><span class="c"># ngày máy bắt đầu đưa vào hoạt động</span>
 <span class="k">bws snapshot create C:\baselines\web01.json --note "after the build"</span>
 
 <span class="c"># mỗi đêm, từ một tác vụ theo lịch</span>
 <span class="k">bws snapshot diff C:\baselines\web01.json --live --exit-code --json &gt; C:\logs\drift.json</span>
-<span class="c">#   0 - không có sai lệch cấu hình
-#   5 - cấu hình đã lệch, và drift.json nói là gì
-#   3 - đã chạy và không đọc được hết, nên câu trả lời chỉ là một phần</span></code></pre>
-    <p>Cửa sổ là nửa còn lại của cùng lõi: <code>{{archive_window}}</code> chứa nó, và <a href="{{url:download}}">trang tải xuống</a> nói mỗi bản nén là gì.</p>
-  </div>
+<span class="c">#   0 - cấu hình không thay đổi</span>
+<span class="c">#   5 - cấu hình đã lệch, và drift.json cho biết lệch ở đâu</span>
+<span class="c">#   3 - đã chạy nhưng không đọc được hết, nên câu trả lời chỉ là một phần</span></code></pre>
+<h3>Những tên và ký tự cần lưu ý</h3>
+<p><code>--</code> kết thúc các tùy chọn, nên một dịch vụ có tên bắt đầu bằng dấu gạch ngang vẫn có thể được nêu tên: <code>bws show -- -odd</code>. Các dòng lệnh mà công cụ đưa cho bạn được viết cho PowerShell: một tên có dấu cách đặt trong nháy kép, cmd đọc giống vậy, và một tên mà PowerShell sẽ mở rộng bên trong chúng, như <code>MSSQL$SQLEXPRESS</code>, đặt trong nháy đơn.</p>
+<p>Mọi tài liệu JSON là ASCII thuần: một chữ cái ngoài ASCII được viết thành một chuỗi thoát sáu ký tự mà mọi trình đọc JSON biến trở lại thành chữ cái, nên <code>bws list --json &gt; file.json</code> là UTF-8 hợp lệ và <code>| ConvertFrom-Json</code> đọc đúng bất kể bảng mã của bảng điều khiển. Trong văn bản mà con người đọc, một ký tự sẽ di chuyển thiết bị đầu cuối thay vì in ra - một tab, một ngắt dòng, một chuỗi thoát, một ký tự ghi đè hướng - được hiển thị dưới dạng điểm mã của nó, <code>&lt;U+001B&gt;</code>.</p>
 </section>
 
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Đối số của cửa sổ</h2>
-    <p><code>BetterWindowsServices.exe</code> nhận một đối số dành cho con người: <code>--catalogue</code> mở một tờ dành cho nhà phát triển hiển thị mọi thành phần của cửa sổ ở mọi trạng thái, và không đọc gì từ máy của bạn. Đối số thứ hai, <code>--carry</code>, là cách một cửa sổ chuyển những gì nó đang hiển thị cho bản sao của chính nó mà nó khởi động lại với quyền quản trị. Không ai gõ nó, và bất cứ thứ gì trong đó mà cửa sổ đó không thể đã viết ra đều bị từ chối.</p>
+<section>
+<h2 id="switches">Mọi tùy chọn và nơi chúng hoạt động</h2>
+<p>{{switch_count}} tùy chọn. Một tùy chọn đặt sau lệnh không dùng đến nó là một lỗi. Thông báo nêu tên các lệnh dùng được tùy chọn đó, và không có gì được chạy.</p>
+{{table:switch-index}}
+</section>
+
+<section>
+<h2 id="window">Đối số của cửa sổ</h2>
+<p><code>BetterWindowsServices.exe</code> nhận một đối số dành cho con người: <code>--catalogue</code> mở một tờ dành cho nhà phát triển hiển thị mọi thành phần của cửa sổ ở mọi trạng thái, và không đọc gì từ máy của bạn. Đối số thứ hai, <code>--carry</code>, là cách một cửa sổ chuyển những gì nó đang hiển thị cho bản sao của chính nó mà nó khởi động lại với quyền quản trị. Không ai gõ nó, và bất cứ thứ gì trong đó mà cửa sổ đó không thể đã viết ra đều bị từ chối.</p>
+</section>
+
+</div>
   </div>
 </section>

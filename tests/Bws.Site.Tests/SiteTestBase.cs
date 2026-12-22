@@ -129,9 +129,9 @@ public abstract class SiteTestBase : IDisposable
             }
         }
 
-        // The exit codes and the switches are read out of the shipped source as text, so the
-        // copy needs those two files and nothing else from src.
-        foreach (var relative in new[] { "src/Bws.Cli/ExitCode.cs", "src/Bws.Cli/OptionSurface.cs" })
+        // The exit codes, the commands, the switches and the help are read out of the shipped source
+        // as text, so the copy needs those four files and nothing else from src.
+        foreach (var relative in new[] { "src/Bws.Cli/ExitCode.cs", "src/Bws.Cli/Verbs.cs", "src/Bws.Cli/OptionSurface.cs", "src/Bws.Cli/Resources/cli.en.json" })
         {
             var destination = Path.Combine(target, relative.Replace('/', Path.DirectorySeparatorChar));
             Directory.CreateDirectory(Path.GetDirectoryName(destination)!);

@@ -67,8 +67,9 @@ internal sealed class Build
         CheckReachable(pages, site);
         CheckTranslations(site, pages, contents, words);
         ReadmeCheck.Run(_root, facts, _problems);
+        SyntaxCheck.Run(_root, facts, contents, _problems);
 
-        var renderer = new Renderer(site, words, tokens, pages, contents, _problems);
+        var renderer = new Renderer(site, words, tokens, new SwitchTables(facts, words, _problems), pages, contents, _problems);
 
         Fresh(_output);
         CopyAssets();

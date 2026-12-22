@@ -32,6 +32,7 @@ on:
       - 'Directory.Build.props'
       - 'src/Bws.Cli/ExitCode.cs'
       - 'src/Bws.Cli/OptionSurface.cs'
+      - 'src/Bws.Cli/Verbs.cs'
       - 'src/Bws.Core/Querying/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:

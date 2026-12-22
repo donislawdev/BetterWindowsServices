@@ -1,168 +1,375 @@
 <meta name="title" content="命令列參考 - bws 的所有選項和結束代碼">
 <meta name="description" content="bws 的所有命令、選項和結束代碼，從 list 和 show 到 recovery 和 account，以及每個選項在哪裡可用、每個代碼是什麼意思。">
 <meta name="nav" content="CLI 參考">
-<meta name="translated-from" content="ee3bb7101111">
+<meta name="translated-from" content="61eba5e5a527">
 
 <!--
-  本頁的表格是產生的，而不是手寫的。選項來自剖析器自己的表 src/Bws.Cli/OptionSurface.cs，
-  代碼來自 src/Bws.Cli/ExitCode.cs，所以新增到程式中的選項會出現在這裡，而一句描述已不存在的
-  選項的話會使產生失敗。每一項的含義是文字，位於 site/i18n，因為文字是需要翻譯的。
+  Built from tools/site/reference-page, one template and one list of sentences per language.
+
+  The contents, the table of commands and the switches are BUILT, not written: the headings of this
+  page make the first two, and the program's own tables (src/Bws.Cli/OptionSurface.cs, Verbs.cs and
+  ExitCode.cs) make the third. A line of syntax that offers a switch the command refuses fails the
+  build. The samples are what bws 0.6.0 printed (tools/site/cli-samples.ps1).
 -->
 
 <section class="band page-title">
   <div class="wrap">
     <span class="eyebrow">參考</span>
     <h1>命令列參考</h1>
-    <p class="lede"><code>bws</code> 版本 {{version}} 的每個命令、每個選項和每個結束代碼。<code>bws --help</code> 才是權威的，而且更長：這個頁面是同一套內容，排版成便於閱讀的樣子。</p>
+    <p class="lede"><code>bws</code> {{version}} 的每個命令：怎麼輸入，會輸出什麼，會變更什麼。範例都是 Windows Server 2025 上的真實輸出，只改了電腦名稱和一個資料夾，<code>...</code> 表示省略的行。</p>
   </div>
 </section>
 
 <section class="band band-tight">
-  <div class="wrap">
-    <h2>命令</h2>
-    <p>共十八個命令。<code>snapshot</code> 是名詞，後面要跟一個詞。<code>tool</code> 也是名詞，單獨使用時會列出各個工具。</p>
-<pre><code><span class="k">bws list</span> [--query TEXT | --saved NAME] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
-<span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
-<span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
-<span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
-<span class="k">bws check</span> --saved NAME --expect TEXT [--follow-network] [--json] [--timing]
-<span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]
-<span class="k">bws recovery</span> NAME [ACTION ...] [--reset PERIOD] [--program TEXT] [--message TEXT] [--on-error-stops yes|no] [--dry-run] [--json] [--timing]
-<span class="k">bws account</span> NAME ACCOUNT [--password-stdin] [--restart [--dependents]] [--remove-logon-right ACCOUNT] [--dry-run] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws snapshot create</span> [FILE] [--note TEXT] [--follow-network] [--force] [--json] [--timing]
-<span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
-<span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]
-<span class="k">bws history</span> [NAME] [--json] [--timing]
-<span class="k">bws tag</span> NAME TAG ... [--remove]
-<span class="k">bws note</span> NAME TEXT
-<span class="k">bws note</span> NAME --remove
-<span class="k">bws tool</span>
-<span class="k">bws tool fix</span>
-<span class="k">bws tool fix</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws license</span> [--components]
-<span class="k">bws --help</span>
-<span class="k">bws --version</span></code></pre>
-    <p>拼錯的命令會得到一個你可能想用的命令的提示，並以代碼 <code>2</code> 結束，而不是去做某件與你的要求相近的事。</p>
-<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws lst</span>
+  <div class="wrap reference">
+{{contents}}
+<div class="reference-body">
+
+<section>
+<h2 id="first-steps">第一步</h2>
+<p><a href="{{url:download}}">下載</a> <code>bws</code>，開啟終端機，試試這三個命令。它們都不會變更任何東西。</p>
+<p>如果你是解壓縮封存檔而不是執行安裝程式，請在那個資料夾裡開啟終端機，用 <code>.\bws</code> 代替 <code>bws</code>。</p>
+<h3>應該在執行卻沒有執行的服務</h3>
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws list --query "start:auto !status:running"</span>
+NAME            DISPLAY NAME                                TYPE           STATUS   START                            ACCOUNT                    PID
+AppXSvc         AppX Deployment Service (AppXSVC)           SharedProcess  Stopped  Automatic, on trigger            LocalSystem
+CDPUserSvc      Connected Devices Platform User Service     SharedProcess  Stopped  Automatic                        LocalSystem
+edgeupdate      Microsoft Edge Update Service (edgeupdate)  OwnProcess     Stopped  Automatic (delayed), on trigger  LocalSystem
+RemoteRegistry  Remote Registry                             SharedProcess  Stopped  Automatic, on trigger            NT AUTHORITY\LocalService
+<span class="c">...</span></code></pre>
+<h3>關於一個服務的一切</h3>
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws show Spooler</span>
+BASICS
+  Service name   Spooler
+  Display name   Print Spooler
+  <span class="c">...</span>
+  Status         Running
+  Start type     Automatic
+  Delayed start  no
+  Account        LocalSystem
+  Process        2864
+  Memory         22.7 MB
+<span class="c">...</span>
+WHEN IT FAILS
+  Windows will               on failure 1: restart the service after 5 s
+                             on failure 2: restart the service after 5 s
+                             on failure 3 and later: take no action
+  Failure count resets       after 1 h without a failure</code></pre>
+<h3>在變更之前，先看它會做什麼</h3>
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws restart Spooler --dry-run</span>
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)
+  2. start  Spooler   (put back)</code></pre>
+</section>
+
+<section>
+<h2 id="commands">所有命令一覽</h2>
+{{table:commands}}
+</section>
+
+<section>
+<h2 id="rules">適用於每個命令的規則</h2>
+<div class="qa">
+<div>
+<h3><code>NAME</code> 是服務名稱</h3>
+<p>這裡指的是 <code>Spooler</code> 這樣的短名稱，而不是 <em>Print Spooler</em> 這樣的顯示名稱。不區分大小寫。如果你只知道顯示名稱，用其中的一兩個詞執行 <code>bws list --query TEXT</code> 就能找到該服務。</p>
+</div>
+<div>
+<h3>檢視不需要系統管理員權限，變更需要</h3>
+<p>沒有系統管理員權限時，只讀取的命令仍然可用，並會說明 Windows 拒絕顯示什麼。會變更內容的命令需要以系統管理員身分開啟的終端機。</p>
+</div>
+<div>
+<h3>會變更內容的命令不會事先詢問</h3>
+<p><code>--dry-run</code> 會輸出計畫，也就是依序列出它會觸及的每個服務，並且不做任何變更。不加它，就會執行同一份計畫。如果有內容可以還原，回答的最後就是執行還原的命令。</p>
+</div>
+<div>
+<h3>每個步驟有一分鐘</h3>
+<p>每當服務回報進度，這一分鐘就重新開始計時，所以仍在工作的慢服務需要多久就會被觀察多久。時間用完時，報告會說明服務停在什麼狀態，而它之後仍可能自行完成。<code>--timeout</code> 可以變更秒數。</p>
+</div>
+<div id="network">
+<h3>除非你要求，否則沒有任何內容離開這台電腦</h3>
+<p>有兩件事需要網路：位於他人共用資料夾中的程式檔案，以及這台電腦沒有的憑證。一個無法存取的共用資料夾要花 21 秒，而且連線會以你的身分登入，取得憑證則要連絡第三方。所以 <code>bws</code> 兩者都不碰，並把沒有查看的內容顯示為未讀取，絕不顯示為壞結果。<code>--follow-network</code> 允許這兩件事。</p>
+</div>
+<div>
+<h3>結果和訊息分開輸出</h3>
+<p>資料輸出到標準輸出，其餘所有內容輸出到標準錯誤，因此 <code>bws list --json | jq</code> 可以正常運作，警告也絕不會混進你的 JSON。有兩個選項幾乎適用於每個命令：</p>
+{{table:switches:common}}
+</div>
+<div>
+<h3>打錯的命令不會執行任何東西</h3>
+<p>它以代碼 <code>2</code> 結束，並提出你可能想輸入的命令。</p>
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws lst</span>
 There is no command lst. Did you mean list?</code></pre>
-  </div>
+</div>
+</div>
 </section>
 
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>每個命令做什麼</h2>
-    <div class="qa">
-      <div>
-        <h3><code>list</code> 和 <code>show</code></h3>
-        <p><code>list</code> 是整台電腦，由 <code>--query</code> 縮小範圍。<code>show</code> 是單一項目及其所有已知資訊：簽章、特殊權限、安全性描述元和記憶體，每次都會全部讀取，因為針對一個項目只需約六十毫秒，而針對整台電腦則需要一秒。真正為空的欄位會被省略，除非你傳入 <code>--full</code>。無人能讀取的欄位無論如何都會被列印，因為省略它會看起來像一個答案。</p>
-      </div>
-      <div>
-        <h3><code>check</code>：為監控給出答案</h3>
-        <p>它用結束代碼回答一個問題：檢查的每個服務是否都如 <code>--expect</code> 所說？<code>0</code> 表示是，<code>6</code> 表示否，不符合的每個服務都會單獨佔一行並附上原因。可以指定一個服務的名稱，也可以用 <code>--query</code> 選出多個。<code>--expect</code> 接受同一種查詢語言，所以除了狀態，還能詢問啟動類型、帳戶或簽章，但其中每個詞都需要一個欄位：要寫 <code>status:running</code>，而不是 <code>running</code>。</p>
-        <p class="note"><strong><code>0</code> 永遠表示已檢查且沒有問題。</strong>答案無法讀取的服務以 <code>6</code> 結束，沒有可檢查對象的檢查也是如此（例如不存在的名稱，或什麼都沒選中的查詢），因此已解除安裝的服務絕不會被當成正在執行的服務。</p>
-      </div>
-      <div>
-        <h3><code>stop</code>、<code>start</code> 和 <code>restart</code></h3>
-        <p>每個都會產生計畫並執行。<code>--dry-run</code> 列印計畫而不做任何變更，<code>--dependents</code> 把會受影響的服務作為獨立的步驟放進計畫，<code>--timeout</code> 指定一個步驟可以在沒有進展的情況下持續多久。驅動程式會被拒絕而不是嘗試，因為停止核心驅動程式往往不重新啟動就無法復原。</p>
-      </div>
-      <div>
-        <h3><code>pause</code> 和 <code>resume</code></h3>
-        <p><code>pause</code> 要求正在執行的項目暫停，<code>resume</code> 要求已暫停的項目繼續執行，相當於 <code>services.msc</code> 中的暫停與繼續。並非每個服務都接受暫停，對於不接受的服務，工具會在傳送任何內容之前就拒絕。已暫停的服務會保留它的處理程序，相依於它的服務會繼續執行，計畫會點出這些服務的名稱。<code>resume</code> 不會啟動已停止的服務。</p>
-      </div>
-      <div>
-        <h3><code>kill</code>：用於停不下來的服務</h3>
-        <p>它會要求服務停止，<em>只有在無效時</em>才結束它背後的處理程序，所以自己能停止的項目絕不會被強行結束。結束一個處理程序會帶走該處理程序中的所有其他服務，不論它們是否事先已經停止，預覽會點出它們的名稱，並依編號指出該處理程序。<code>--force</code> 跳過禮貌的那一步，預覽於是顯示一個步驟而不是兩個。<code>--restart</code> 隨後把一切帶回來。</p>
-        <p class="note"><strong>Windows 對這個想法的表述不同。</strong><code>Stop-Service</code> 上的 <code>--force</code> 的意思是「即使有東西依賴它」，這在這裡是 <code>--dependents</code> 的作用。這就是它是一個獨立命令、而不是 <code>stop</code> 上的一個選項的原因。</p>
-      </div>
-      <div>
-        <h3><code>start-type</code>：是一項設定，而不是一次動作</h3>
-        <p>它指明服務管理員在下次啟動時如何處理某個項目，沒有 <code>--stop</code> 時它不會移動任何東西：正在執行的項目繼續執行，已停止的保持停止，計畫會這樣說明。<code>disabled</code> 值得停下來想一想，因為它會讓服務管理員根本不再啟動該項目，包括依需求為其他需要它的東西啟動。<code>delayed</code> 是自動，比其他自動項目稍晚啟動：在查詢中 <code>start:delayed</code> 詢問的就是這個詞。Windows 會拒絕把它用於屬於載入順序群組的項目，計畫會在任何動作發生之前說明這一點。四種類型都會像 <code>sc.exe</code> 那樣記錄該項目是否延遲啟動。<code>--stop</code> 只能與 <code>disabled</code> 搭配，在寫入設定之後，在同一份計畫中停止該項目。</p>
-      </div>
-      <div>
-        <h3><code>recovery</code>：服務失敗時 Windows 做什麼</h3>
-        <p>相當於 <code>services.msc</code> 中的復原索引標籤。名稱後面的詞就是動作，每次失敗對應一個：第一個詞用於第一次失敗，最後一個詞用於之後的每次失敗。<code>restart:DELAY</code> 重新啟動服務，<code>program:DELAY</code> 執行 <code>--program</code> 指定的程式，<code>reboot:DELAY</code> 重新啟動電腦，<code>nothing</code> 不執行任何動作。延遲是帶 <code>ms</code>、<code>s</code>、<code>m</code>、<code>h</code> 或 <code>d</code> 的整數，<code>none</code> 會移除所有動作。<code>--reset</code> 指定在多長時間沒有失敗之後，重新從第一次失敗開始計數。你沒有指定的內容保持不變，而且計畫會先讀取項目，所以能說出它要改什麼，以及如何改回去。</p>
-        <p class="note"><strong>復原設定變更時，Windows 不會記錄任何事件。</strong><code>bws history</code> 無法說出是誰改的，所以事先拍下的快照是它原本樣子的唯一紀錄。</p>
-      </div>
-      <div>
-        <h3><code>account</code>：服務執行所用的帳戶</h3>
-        <p>相當於 <code>services.msc</code> 中的登入索引標籤。<code>ACCOUNT</code> 可以是 <code>LocalSystem</code>、<code>LocalService</code> 或 <code>NetworkService</code>，項目自己的虛擬帳戶用 <code>NT SERVICE\NAME</code>，這台電腦的帳戶用 <code>.\NAME</code>，網域帳戶用 <code>DOMAIN\NAME</code>。對於有密碼的帳戶，會先列印計畫，然後在不顯示密碼的情況下詢問密碼，或者用 <code>--password-stdin</code> 從標準輸入讀取，因此密碼從不出現在命令列上。在寫入任何內容之前，密碼會先試一次：錯誤的密碼不會改變任何東西，並且和任何錯誤的密碼一樣計入帳戶鎖定次數。</p>
-        <p>需要「以服務方式登入」權限的帳戶會獲得該權限。正在執行的項目在重新啟動之前仍使用舊帳戶：<code>--restart</code> 會在同一個計畫中重新啟動它，旁邊加上 <code>--dependents</code> 則會把相依於它的服務一併帶上。撤回的方法會寫出項目原本使用的帳戶，如果這次執行授予了權限，還會寫出 <code>--remove-logon-right</code>，它會在沒有任何服務再設定為使用該帳戶執行時，再次收回這項權限。</p>
-        <p class="note"><strong>網域帳戶會在該網域的網域控制站上查詢。</strong>只有網域知道自己的帳戶和密碼，所以這個命令會去問它：那是你自己的伺服器，為的是你要求的變更。</p>
-      </div>
-      <div>
-        <h3><code>snapshot create</code> 和 <code>snapshot diff</code></h3>
-        <p><code>create</code> 始終會讀取簽章和雜湊，因為快照是要儲存下來、之後再比較的，沒有它們的快照與有它們的快照比較時，會讓人覺得電腦發生了變化。<code>diff</code> 說明從第一個檔案到第二個檔案，或用 <code>--live</code> 從一個檔案到這台電腦，發生了哪些變化。<a href="{{url:snapshots-and-drift}}">快照頁面</a>介紹了格式和理由。</p>
-      </div>
-      <div>
-        <h3><code>history</code>：誰改的，來自 System 記錄檔</h3>
-        <p>從 System 記錄檔中讀取啟動類型變更和安裝記錄，最新的在前，帶有 Windows 記錄的帳戶。第一行說明記錄檔能追溯多遠、是否被清除過，因為歷程記錄的長度只取決於記錄檔。帶上名稱時，顯示的是該服務的啟動類型變更：安裝記錄只在不帶名稱時列出，因為 Windows 記錄安裝時用的是顯示名稱，而從不是服務名稱。帳戶在這台電腦能自行解析其名稱時顯示名稱，否則顯示其 SID，啟動類型則使用 Windows 所寫的詞。</p>
-      </div>
-      <div>
-        <h3><code>tool</code>：針對常見問題的現成答案</h3>
-        <p>與視窗在 Tools 索引標籤上顯示的工具相同。<code>bws tool</code> 列出它們，<code>bws tool fix</code> 列出快速修復：<code>printer</code>、<code>sound</code>、<code>indexing</code> 和 <code>search</code>，每一項都是重新啟動一個 Windows 服務連同依賴它的內容，之所以選它們，是因為 Microsoft 自己的疑難排解頁面就是這樣建議的。<code>bws tool fix printer</code> 就是 <code>bws restart Spooler --dependents</code>：相同的計畫、相同的輸出和相同的結束代碼，而且和這裡每個會變更內容的命令一樣，它不會先詢問，所以想在執行前檢視，請使用 <code>--dry-run</code>。</p>
-      </div>
-      <div>
-        <h3><code>license</code>：你下載的檔案裡有什麼</h3>
-        <p>它什麼也不讀取，既不讀服務管理員，也不讀磁碟和網路，而是從編譯進可執行檔的登記表中回答。<code>--components</code> 會把通知變成每個元件及其版本、授權和來源。這與隨下載一同發行的物料清單所含的集合相同，因為兩者都由同一份登記表產生，這也是值得擁有它的原因：程式是一個獨立式的單一檔案，所以它旁邊沒有任何東西可供掃描程式讀取。</p>
-      </div>
-    </div>
-  </div>
-</section>
+<section>
+<h2 id="look">檢視服務</h2>
 
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>範例</h2>
-    <p class="lede">下面的計畫已針對本頁所描述的程式用 <code>--dry-run</code> 檢查過。會變更內容的命令不會先詢問，所以想在執行前檢視，請使用 <code>--dry-run</code>。<code>Spooler</code> 代表任何服務，請換成你自己的服務名稱。</p>
-    <div class="examples">
-    <h3>尋找與讀取</h3>
+<h3 id="list"><a href="#list"><code>list</code></a></h3>
+<p class="does">顯示這台電腦上的每個服務和驅動程式，或者只顯示你要找的那些。</p>
+<pre class="usage"><code><span class="k">bws list</span> [--query TEXT | --saved NAME] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]</code></pre>
+<p>查詢可以是要在名稱和描述中尋找的詞，也可以是 <code>status:running</code> 這樣的問題，或者兩者都有。<a href="{{url:query-language}}">查詢語言頁面</a>列出了你能提出的所有問題。</p>
+{{table:switches:list}}
 <pre><code><span class="k">bws list</span>                                       <span class="c">這台電腦上的每個服務和驅動程式</span>
 <span class="k">bws list --query "start:auto !status:running"</span>  <span class="c">應該執行卻沒有執行的內容</span>
-<span class="k">bws list --query "status:running" --memory</span>     <span class="c">每個執行中項目的處理程序正在使用什麼</span>
-<span class="k">bws show Spooler</span>                               <span class="c">關於一個項目的所有已知資訊</span>
-<span class="k">bws show Spooler --full</span>                        <span class="c">也包括真正為空的欄位</span></code></pre>
-    <h3>監控</h3>
-<pre><code><span class="k">bws check Spooler --expect status:running</span>                           <span class="c">正在執行時為 0，否則為 6</span>
-<span class="k">bws check Spooler --expect "start:auto account:LocalSystem"</span>         <span class="c">仍是自動啟動，並且仍以 LocalSystem 執行</span>
-<span class="k">bws check --query "name:=Spooler,=Winmgmt" --expect status:running</span>  <span class="c">兩個都在執行，一個查詢可以選出多個</span>
-<span class="k">bws check Spooler --expect status:running --json</span>                    <span class="c">同樣的答案，以文件形式</span></code></pre>
-    <h3>先看，再變更</h3>
-<pre><code><span class="k">bws restart Spooler --dry-run</span>                <span class="c">只顯示計畫，不做別的</span>
-<span class="k">bws restart Spooler --dependents</span>             <span class="c">連同依賴它的內容一起重新啟動</span>
-<span class="k">bws stop Spooler --dependents --timeout 120</span>  <span class="c">允許每個步驟在沒有進展的情況下持續兩分鐘</span>
-<span class="k">bws start-type WSearch delayed --dry-run</span>     <span class="c">比其他自動項目稍晚啟動</span>
-<span class="k">bws start-type Spooler disabled --stop</span>       <span class="c">在一份計畫中停用並停止它</span></code></pre>
-    <h3>停不下來的服務</h3>
-<pre><code><span class="k">bws kill Spooler --dry-run</span>          <span class="c">處理程序，以及同在其中的每個服務</span>
-<span class="k">bws kill Spooler --restart</span>          <span class="c">只有停止失敗時才結束處理程序，然後把一切帶回來</span>
-<span class="k">bws kill Spooler --force --dry-run</span>  <span class="c">一步而不是兩步：立即結束處理程序</span></code></pre>
-    <h3>暫停、復原和帳戶</h3>
-<pre><code><span class="k">bws pause Winmgmt --dry-run</span>                           <span class="c">是否接受暫停，以及哪些會繼續執行</span>
-<span class="k">bws recovery Spooler restart:1m restart:5m --dry-run</span>  <span class="c">第一次失敗後 1 分鐘重新啟動，之後每次失敗後 5 分鐘重新啟動</span>
-<span class="k">bws recovery Spooler none --dry-run</span>                   <span class="c">移除所有動作會改變什麼</span>
-<span class="k">bws account Spooler LocalService --restart --dry-run</span>  <span class="c">換成新帳戶，並在同一個計畫中重新啟動，讓它立即以該帳戶執行</span>
-<span class="k">bws account Spooler "NT SERVICE\Spooler" --dry-run</span>    <span class="c">它自己的虛擬帳戶，從下次啟動開始</span></code></pre>
-    <h3>快照與漂移</h3>
-<pre><code><span class="k">bws snapshot create before.json --note "before the patch"</span>  <span class="c">凍結電腦，並在其中保留一則備註</span>
-<span class="k">bws snapshot diff before.json after.json</span>                   <span class="c">兩個檔案：相隔兩天，或兩台電腦</span>
-<span class="k">bws snapshot diff before.json --live</span>                       <span class="c">把檔案與這台電腦的目前狀態比較</span>
-<span class="k">bws snapshot diff before.json --live --exit-code</span>           <span class="c">同上，若組態發生漂移則以 5 結束</span></code></pre>
-    <h3>誰改的</h3>
-<pre><code><span class="k">bws history</span>          <span class="c">System 記錄檔中保存的每一次啟動類型變更和安裝</span>
-<span class="k">bws history Spooler</span>  <span class="c">某一個服務的啟動類型變更</span>
-<span class="k">bws history --json</span>   <span class="c">同樣的內容，作為文件，含記錄檔和變更</span></code></pre>
-    <h3>快速修復</h3>
-<pre><code><span class="k">bws tool</span>                      <span class="c">現有的工具</span>
-<span class="k">bws tool fix</span>                  <span class="c">快速修復，以及每一項背後的服務</span>
-<span class="k">bws tool fix sound --dry-run</span>  <span class="c">重新啟動兩個音訊服務的計畫</span>
-<span class="k">bws tool fix printer</span>          <span class="c">連同依賴它的內容一起重新啟動 Print Spooler</span></code></pre>
-    <h3>檔案裡有什麼</h3>
+<span class="k">bws list --query "status:running" --memory</span>     <span class="c">每個執行中服務的處理程序使用多少</span></code></pre>
+
+<h3 id="show"><a href="#show"><code>show</code></a></h3>
+<p class="does">顯示關於一個服務的所有已知資訊。</p>
+<pre class="usage"><code><span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]</code></pre>
+<p>它一律讀取簽章、特殊權限、安全性描述元和記憶體，而 <code>list</code> 在你沒有要求時會省略這些內容。真正為空的欄位會被省略，除非你傳入 <code>--full</code>。無人能讀取的欄位無論如何都會被列印，因為省略它會看起來像一個答案。</p>
+{{table:switches:show}}
+
+<h3 id="check"><a href="#check"><code>check</code></a></h3>
+<p class="does">檢查一個服務是否處於應有的狀態，並用結束代碼回答。</p>
+<pre class="usage"><code><span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --saved NAME --expect TEXT [--follow-network] [--json] [--timing]</code></pre>
+<p><code>0</code> 表示是，<code>6</code> 表示否。每個不處於應有狀態的服務都會單獨占一行，並附上原因。你可以指定一個服務，也可以用 <code>--query</code> 或 <code>--saved</code> 選擇多個。</p>
+{{table:switches:check}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "name:=Spooler,=W32Time,=Winmgmt" --expect "status:running start:auto"</span>
+As expected: 3 checked, 3 passed.
+
+<span class="c">$</span> <span class="k">bws check Spooler --expect status:stopped</span>
+Not as expected: 1 checked, 1 failed.
+  Spooler (Running) is not as --expect says.</code></pre>
+<p class="note"><strong><code>0</code> 永遠表示已檢查且沒有問題。</strong>答案無法讀取的服務以 <code>6</code> 結束，沒有可檢查對象的檢查也是如此（例如不存在的名稱，或什麼都沒選中的查詢），因此已解除安裝的服務絕不會被當成正在執行的服務。</p>
+
+<h3 id="history"><a href="#history"><code>history</code></a></h3>
+<p class="does">顯示誰在什麼時候變更了啟動類型或安裝了服務。</p>
+<pre class="usage"><code><span class="k">bws history</span> [NAME] [--json] [--timing]</code></pre>
+<p>列出系統記錄中的啟動類型變更和安裝記錄，最新的在前，並附上 Windows 記錄的帳戶。第一行會說明記錄能追溯到什麼時候，以及是否被清除過，因為歷程記錄最多只有記錄檔那麼長。</p>
+<p>加上名稱後，顯示的是該服務的啟動類型變更。安裝記錄只在不加名稱時列出，因為 Windows 用顯示名稱記錄安裝，從不使用服務名稱。</p>
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws history Spooler</span>
+The System log reaches back to 2026-11-02 14:15:03.
+<span class="c">...</span>
+WHEN                 BY                   ENTRY    CHANGE
+2026-12-22 10:13:13  WEB01\Administrator  Spooler  start type auto start -&gt; demand start</code></pre>
+</section>
+
+<section>
+<h2 id="change">變更服務</h2>
+<p>這一部分的每個命令都接受 <code>--dry-run</code>：先這樣執行一次，閱讀計畫，然後去掉它再執行一次。驅動程式會被拒絕而不是嘗試，因為停止核心驅動程式往往不重新啟動就無法復原。</p>
+
+<h3 id="stop"><a href="#stop"><code>stop</code></a></h3>
+<p class="does">停止一個服務。</p>
+<pre class="usage"><code><span class="k">bws stop</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>如果另一個執行中的服務需要某個服務，Windows 會拒絕停止它。計畫會說明是哪一個，而 <code>--dependents</code> 會先停止那個服務。</p>
+{{table:switches:stop}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws stop Winmgmt --dependents --dry-run</span>
+Plan: stop Winmgmt  (2 steps)
+  1. stop  UALSVC    (would break otherwise)
+  2. stop  Winmgmt   (asked for)
+
+Warnings:
+  - Stopping Winmgmt also stops one other entry: UALSVC
+  - Winmgmt starts automatically, so it will be back after the next restart.</code></pre>
+
+<h3 id="start"><a href="#start"><code>start</code></a></h3>
+<p class="does">啟動一個服務。</p>
+<pre class="usage"><code><span class="k">bws start</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>服務所需的其他內容由 Windows 自動啟動。已停用的服務在用 <a href="#start-type"><code>start-type</code></a> 改為可啟動之前不會啟動，計畫會說明這一點。</p>
+{{table:switches:start}}
+
+<h3 id="restart"><a href="#restart"><code>restart</code></a></h3>
+<p class="does">停止一個服務，然後重新啟動它。</p>
+<pre class="usage"><code><span class="k">bws restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>加上 <code>--dependents</code>，相依於它的所有服務會先被停止，之後再重新啟動。</p>
+{{table:switches:restart}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws restart Spooler</span>
+[1/2] stop Spooler ...
+[2/2] start Spooler ...
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)   done in 192 ms
+  2. start  Spooler   (put back)    done in 3.4 s</code></pre>
+
+<h3 id="kill"><a href="#kill"><code>kill</code></a></h3>
+<p class="does">結束不肯停止的服務的處理程序。</p>
+<pre class="usage"><code><span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>它先要求服務停止，<em>只有在無效時</em>才結束它背後的處理程序。結束一個處理程序會帶走該處理程序中的所有其他服務。計畫會列出它們的名稱和該處理程序的編號。</p>
+{{table:switches:kill}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws kill Spooler --dry-run</span>
+Plan: force stop Spooler  (2 steps)
+  1. stop              Spooler   (asked for)
+  2. end process 1496  Spooler   (if the stop does not work)
+
+Warnings:
+  - Spooler starts automatically, so it will be back after the next restart.
+  <span class="c">...</span></code></pre>
+<p class="note"><strong>Windows 對這個想法的表述不同。</strong><code>Stop-Service</code> 上的 <code>--force</code> 的意思是「即使有東西依賴它」，這在這裡是 <code>--dependents</code> 的作用。這就是它是一個獨立命令、而不是 <code>stop</code> 上的一個選項的原因。</p>
+
+<h3 id="pause"><a href="#pause"><code>pause</code></a></h3>
+<p class="does">要求執行中的服務暫停。</p>
+<pre class="usage"><code><span class="k">bws pause</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>並非每個服務都接受暫停，對於不接受的服務，工具會在傳送任何內容之前就拒絕。已暫停的服務會保留它的處理程序，相依於它的服務會繼續執行，計畫會點出這些服務的名稱。</p>
+{{table:switches:pause}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws pause Spooler</span>
+Spooler does not accept pause requests, so Windows would refuse the pause. Not every service can be paused.</code></pre>
+
+<h3 id="resume"><a href="#resume"><code>resume</code></a></h3>
+<p class="does">要求已暫停的服務繼續執行。</p>
+<pre class="usage"><code><span class="k">bws resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p><code>resume</code> 不會啟動已停止的服務。</p>
+{{table:switches:resume}}
+
+<h3 id="start-type"><a href="#start-type"><code>start-type</code></a></h3>
+<p class="does">設定 Windows 是否自動啟動一個服務，以及何時啟動。</p>
+<pre class="usage"><code><span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]</code></pre>
+<div class="table-wrap"><table class="switches"><tbody>
+<tr><td><code>automatic</code></td><td>每次電腦啟動時都會啟動。</td></tr>
+<tr><td><code>delayed</code></td><td>同上，但比其他自動服務稍晚一些。對於屬於載入順序群組的服務，Windows 會拒絕這項設定，計畫會事先說明。</td></tr>
+<tr><td><code>manual</code></td><td>在有人或有程式要求時啟動。</td></tr>
+<tr><td><code>disabled</code></td><td>從不啟動，即使另一個服務需要它。</td></tr>
+</tbody></table></div>
+<p>這是一項設定，現在不會改變任何執行狀態：執行中的服務繼續執行，已停止的服務保持停止。</p>
+{{table:switches:start-type}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws start-type Spooler manual</span>
+[1/1] set to Manual Spooler ...
+Plan: set the start type of Spooler  (1 step)
+  1. set to Manual  Spooler   (asked for)   done in 23 ms
+
+To put the machine back the way this run found it, in this order:
+  bws start-type Spooler automatic</code></pre>
+
+<h3 id="recovery"><a href="#recovery"><code>recovery</code></a></h3>
+<p class="does">設定服務失敗時 Windows 做什麼。</p>
+<pre class="usage"><code><span class="k">bws recovery</span> NAME [ACTION ...] [--reset PERIOD] [--program TEXT] [--message TEXT] [--on-error-stops yes|no] [--dry-run] [--json] [--timing]</code></pre>
+<p>相當於 <code>services.msc</code> 中的復原索引標籤。名稱後面的詞就是動作，每次失敗對應一個：第一個詞用於第一次失敗，最後一個詞用於之後的每次失敗。</p>
+<div class="table-wrap"><table class="switches"><tbody>
+<tr><td><code>restart:DELAY</code></td><td>重新啟動該服務。</td></tr>
+<tr><td><code>program:DELAY</code></td><td>執行 <code>--program</code> 指定的程式。</td></tr>
+<tr><td><code>reboot:DELAY</code></td><td>重新啟動電腦。</td></tr>
+<tr><td><code>nothing</code></td><td>不採取任何動作。</td></tr>
+<tr><td><code>none</code></td><td>移除所有動作。這時只寫這一個詞。</td></tr>
+</tbody></table></div>
+<p><code>DELAY</code> 是 Windows 事先等待的時間：一個帶 <code>ms</code>、<code>s</code>、<code>m</code>、<code>h</code> 或 <code>d</code> 的整數，例如 <code>1m</code>。你沒有寫的內容保持不變。計畫會先讀取該服務，所以能說明它會變更什麼以及如何還原。</p>
+{{table:switches:recovery}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m --dry-run</span>
+Plan: set what Windows does when a service fails, for Spooler  (1 step)
+  1. set recovery: on failure 1: restart the service after 60 s, on failure 2 and later: restart the service after 300 s, failure count resets after 1 h without a failure  Spooler   (asked for)</code></pre>
+<p class="note"><strong>復原設定變更時，Windows 不會記錄任何事件。</strong><code>bws history</code> 無法說出是誰改的，所以事先拍下的快照是它原本樣子的唯一紀錄。</p>
+
+<h3 id="account"><a href="#account"><code>account</code></a></h3>
+<p class="does">設定服務以哪個帳戶執行。</p>
+<pre class="usage"><code><span class="k">bws account</span> NAME ACCOUNT [--password-stdin] [--restart [--dependents]] [--remove-logon-right ACCOUNT] [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>對應 <code>services.msc</code> 的 <em>Log On</em> 索引標籤。<code>ACCOUNT</code> 是以下其中之一：</p>
+<div class="table-wrap"><table class="switches"><tbody>
+<tr><td><code>LocalSystem</code><br><code>LocalService</code><br><code>NetworkService</code></td><td>Windows 為服務內建的三個帳戶。</td></tr>
+<tr><td><code>NT SERVICE\NAME</code></td><td>該服務自己的虛擬帳戶。沒有需要保管的密碼。</td></tr>
+<tr><td><code>.\NAME</code></td><td>這台電腦上的帳戶。</td></tr>
+<tr><td><code>DOMAIN\NAME</code></td><td>網域中的帳戶。</td></tr>
+</tbody></table></div>
+<p>對於有密碼的帳戶，會先列印計畫，然後在不顯示密碼的情況下詢問密碼，或者用 <code>--password-stdin</code> 從標準輸入讀取，因此密碼從不出現在命令列上。在寫入任何內容之前，密碼會先試一次：錯誤的密碼不會改變任何東西，並且和任何錯誤的密碼一樣計入帳戶鎖定次數。</p>
+<p>需要「以服務方式登入」權限的帳戶會獲得該權限。執行中的服務在重新啟動之前繼續使用舊帳戶：<code>--restart</code> 會在同一份計畫中重新啟動它，旁邊加上 <code>--dependents</code> 則會把相依於它的服務一併帶上。</p>
+{{table:switches:account}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws account Spooler LocalService --dry-run</span>
+Plan: set the account of Spooler  (1 step)
+  1. run as NT AUTHORITY\LocalService  Spooler   (asked for)
+
+Warnings:
+  - Spooler is running, and it keeps running as its current account until it next starts. Add --restart to restart it as the new account now.
+  <span class="c">...</span></code></pre>
+<p class="note"><strong>網域帳戶會在該網域的網域控制站上查詢。</strong>只有網域知道自己的帳戶和密碼，所以這個命令會去問它：那是你自己的伺服器，為的是你要求的變更。</p>
+
+<h3 id="tool"><a href="#tool"><code>tool</code></a></h3>
+<p class="does">針對常見的 Windows 問題執行現成的修復。</p>
+<pre class="usage"><code><span class="k">bws tool</span>
+<span class="k">bws tool fix</span>
+<span class="k">bws tool fix</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p><code>bws tool</code> 列出工具，與視窗的 Tools 索引標籤中顯示的相同，<code>bws tool fix</code> 列出快速修復。<code>bws tool fix printer</code> 就是 <code>bws restart Spooler --dependents</code>，計畫、輸出和結束代碼都相同。</p>
+{{table:switches:tool-fix-name}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix</span>
+<span class="c">...</span>
+  printer    Spooler                The printer does not print, or jobs are stuck in the queue
+  sound      AudioEndpointBuilder   No sound, and Windows says the audio services are not responding
+  indexing   WSearch                Search does not find files, because indexing is paused
+  search     FontCache              The search box does not respond
+
+Example: bws tool fix printer --dry-run</code></pre>
+</section>
+
+<section>
+<h2 id="compare">保留記錄並比較</h2>
+
+<h3 id="snapshot-create"><a href="#snapshot-create"><code>snapshot create</code></a></h3>
+<p class="does">把每個服務和驅動程式的設定儲存到檔案中，供以後比較。</p>
+<pre class="usage"><code><span class="k">bws snapshot create</span> [FILE] [--note TEXT] [--follow-network] [--force] [--json] [--timing]</code></pre>
+<p><code>create</code> 始終會讀取簽章和雜湊，因為快照是要儲存下來、之後再比較的，沒有它們的快照與有它們的快照比較時，會讓人覺得電腦發生了變化。不寫檔案名稱時，快照會儲存到目前的資料夾。</p>
+{{table:switches:snapshot-create}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot create before.json --note "before the patch"</span>
+Wrote C:\baselines\before.json, holding 667 entries.</code></pre>
+<p class="note"><strong>這個檔案描述了整台電腦。</strong> 它包含每個啟動路徑、每個服務執行所用的帳戶，以及電腦的名稱。請把它放在只有可以知道這些資訊的人才能讀取的地方。</p>
+
+<h3 id="snapshot-diff"><a href="#snapshot-diff"><code>snapshot diff</code></a></h3>
+<p class="does">顯示兩個快照之間，或自建立某個快照以來發生了什麼變化。</p>
+<pre class="usage"><code><span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
+<span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]</code></pre>
+<p>設定和當時執行中的內容會分開報告，因為相隔一天的兩個快照在執行內容上總是不同。格式和理由見<a href="{{url:snapshots-and-drift}}">快照頁面</a>。</p>
+{{table:switches:snapshot-diff}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live</span>
+<span class="c">...</span>
+Changed (2):
+  FileInfo  File Information FS MiniFilter
+    status: Running -&gt; Stopped  (running state, not configuration)
+  Spooler  Print Spooler
+    startType: Automatic -&gt; Manual
+
+Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 1 in running state.</code></pre>
+</section>
+
+<section>
+<h2 id="remember">標籤和備註</h2>
+<p>你自己寫下的關於服務的文字，儲存在這台電腦上，由在此使用本工具的所有人共用。變更它們需要系統管理員權限，讀取則不需要。<code>show</code> 會顯示它們，快照則不包含它們，因為它們不是服務的設定。</p>
+
+<h3 id="tag"><a href="#tag"><code>tag</code></a></h3>
+<p class="does">為服務加上標籤，方便以後尋找。</p>
+<pre class="usage"><code><span class="k">bws tag</span> NAME TAG ... [--remove]</code></pre>
+<p>由多個詞組成的標籤要放在引號裡。</p>
+{{table:switches:tag}}
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws tag Spooler prod "do not touch"</span>
+Spooler now has the tags: prod, do not touch
+
+<span class="c">$</span> <span class="k">bws list --query tag:prod</span>
+NAME     DISPLAY NAME   TYPE        STATUS   START      ACCOUNT      PID
+Spooler  Print Spooler  OwnProcess  Running  Automatic  LocalSystem  1496</code></pre>
+
+<h3 id="note"><a href="#note"><code>note</code></a></h3>
+<p class="does">寫下在任何人動這個服務之前值得知道的事。</p>
+<pre class="usage"><code><span class="k">bws note</span> NAME TEXT
+<span class="k">bws note</span> NAME --remove</code></pre>
+<p>每個服務只有一則備註，新的會取代舊的。</p>
+{{table:switches:note}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws note Spooler "Ask the print team before a restart."</span>
+Spooler now has the note: Ask the print team before a restart.</code></pre>
+</section>
+
+<section>
+<h2 id="about">關於本程式</h2>
+
+<h3 id="license"><a href="#license"><code>license</code></a></h3>
+<p class="does">顯示本程式的授權條款，以及其中還包含什麼。</p>
+<pre class="usage"><code><span class="k">bws license</span> [--components]</code></pre>
+<p>它什麼都不讀取，既不讀服務管理員，也不讀磁碟和網路。答案來自編譯進可執行檔的清單。</p>
+{{table:switches:license}}
 <pre><code><span class="k">bws license --components</span>  <span class="c">每個元件、版本、授權和來源</span>
-<span class="k">bws --version</span>             <span class="c">此可執行檔的版本</span></code></pre>
-    <h3>在 PowerShell 指令碼中</h3>
-<pre class="wrap-lines"><code><span class="c"># 應該執行卻沒有執行的項目，作為物件</span>
+<span class="k">bws --version</span>             <span class="c">此可執行檔的版本</span>
+<span class="k">bws --help</span>                <span class="c">在終端機中檢視每個命令和選項</span></code></pre>
+</section>
+
+<section>
+<h2 id="exit-codes">結束代碼</h2>
+<p>共 {{exit_code_count}} 種結束方式，每一種對指令碼來說都是不同的處理。</p>
+{{table:exit-codes}}
+<p class="note"><strong>Ctrl+C 有三個層級，每一級都說明下一級的代價。</strong>第一級停止繼續前進，並仍會把已取走的東西放回去，第二級讓現狀保持原樣，並仍會列印報告，第三級結束處理程序。手動停止的執行即使每個步驟都已完成，也會以 <code>4</code> 結束。</p>
+<p class="note"><strong>關閉主控台視窗算作第一次 Ctrl+C。</strong>此後 Windows 會給程式五秒鐘，在這段時間內它會停止前進，並把它關掉的東西放回去。登出和關機會在沒有任何它能作出反應的警告的情況下結束它，中斷連線的遠端工作階段也可能如此。</p>
+</section>
+
+<section>
+<h2 id="scripts">在指令碼中</h2>
+<h3>在 PowerShell 指令碼中</h3>
+<pre class="wrap-lines"><code><span class="c"># 應該在執行卻沒有執行的服務，以物件形式輸出</span>
 <span class="k">bws list --query "start:auto !status:running" --json | ConvertFrom-Json | Select-Object serviceName, displayName, status</span>
 
 <span class="c"># 未簽章的檔案，寫入試算表</span>
@@ -178,55 +385,38 @@ There is no command lst. Did you mean list?</code></pre>
 <span class="k">  5 { 'the configuration drifted' }</span>
 <span class="k">  default { "no clean answer, exit code $LASTEXITCODE" }</span>
 <span class="k">}</span></code></pre>
-    <h3>在 cmd 和批次檔中</h3>
+<h3>在 cmd 和批次檔中</h3>
 <pre class="wrap-lines"><code><span class="c">rem 僅當第一個命令沒有正常結束時才執行第二個命令</span>
 <span class="k">bws restart Spooler || echo the restart did not end cleanly</span>
 
 <span class="c">rem 在啟用了延遲擴充的批次檔中，! 前面需要插入符號 ^</span>
 <span class="k">bws list --query "start:auto ^!status:running"</span></code></pre>
-    </div>
-  </div>
-</section>
-
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>選項</h2>
-    <p>共 {{switch_count}} 個。第三欄是每個選項所屬的命令：把選項傳給用不上它的命令是一個錯誤，錯誤中會帶有這份清單，而不是一個被悄悄忽略的旗標。</p>
-    {{table:switches}}
-  </div>
-</section>
-
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>結束代碼</h2>
-    <p>共 {{exit_code_count}} 種結束方式，每一種對指令碼來說都是不同的處理。資料輸出到標準輸出，其餘所有內容輸出到標準錯誤，因此 <code>bws list --json | jq</code> 可以正常運作，警告也絕不會混進你的 JSON。</p>
-    <p>每個 JSON 文件都是純 ASCII：ASCII 之外的字元會被寫成六個字元的逸出序列，所有 JSON 讀取器都會把它還原成那個字元，所以 <code>bws list --json &gt; file.json</code> 是有效的 UTF-8，而 <code>| ConvertFrom-Json</code> 無論主控台設定為什麼字碼頁都能正確讀取。在供人閱讀的文字中，會移動終端機而不是被列印出來的字元，例如定位字元、換行、逸出序列和方向覆寫字元，會顯示為它的碼位 <code>&lt;U+001B&gt;</code>。</p>
-    <p><code>--</code> 表示選項到此結束，所以名稱以連字號開頭的服務仍然可以指定：<code>bws show -- -odd</code>。工具交給你的命令列是為 PowerShell 撰寫的：帶空格的名稱放在雙引號中，cmd 對其讀取方式相同，而 PowerShell 會在雙引號內展開的名稱，例如 <code>MSSQL$SQLEXPRESS</code>，則放在單引號中。</p>
-    {{table:exit-codes}}
-    <p class="note"><strong>Ctrl+C 有三個層級，每一級都說明下一級的代價。</strong>第一級停止繼續前進，並仍會把已取走的東西放回去，第二級讓現狀保持原樣，並仍會列印報告，第三級結束處理程序。手動停止的執行即使每個步驟都已完成，也會以 <code>4</code> 結束。</p>
-    <p class="note"><strong>關閉主控台視窗算作第一次 Ctrl+C。</strong>此後 Windows 會給程式五秒鐘，在這段時間內它會停止前進，並把它關掉的東西放回去。登出和關機會在沒有任何它能作出反應的警告的情況下結束它，中斷連線的遠端工作階段也可能如此。</p>
-  </div>
-</section>
-
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>在排程工作中</h2>
-    <p>這個工具為之而生的形態：在電腦已知良好時把它凍結，然後每晚詢問它是否仍然如此。</p>
-<pre><code><span class="c"># 電腦投入使用的那一天</span>
+<h3>在排程工作中</h3>
+<p>這個工具為之而生的形態：在電腦已知良好時把它凍結，然後每晚詢問它是否仍然如此。</p>
+<pre class="wrap-lines"><code><span class="c"># 電腦投入使用的那一天</span>
 <span class="k">bws snapshot create C:\baselines\web01.json --note "after the build"</span>
 
 <span class="c"># 每晚，透過排程工作</span>
 <span class="k">bws snapshot diff C:\baselines\web01.json --live --exit-code --json &gt; C:\logs\drift.json</span>
-<span class="c">#   0 - 沒有組態漂移
-#   5 - 組態發生了漂移，drift.json 會說明具體內容
-#   3 - 已執行但無法讀取全部內容，因此答案是部分的</span></code></pre>
-    <p>視窗是同一引擎的另一半：<code>{{archive_window}}</code> 中包含它，而<a href="{{url:download}}">下載頁面</a>說明了每個壓縮檔是什麼。</p>
-  </div>
+<span class="c">#   0 - 設定沒有變化</span>
+<span class="c">#   5 - 設定發生了漂移，drift.json 說明了具體內容</span>
+<span class="c">#   3 - 已執行，但沒能讀取全部內容，所以答案不完整</span></code></pre>
+<h3>需要留意的名稱和字元</h3>
+<p><code>--</code> 表示選項到此結束，所以名稱以連字號開頭的服務仍然可以指定：<code>bws show -- -odd</code>。工具交給你的命令列是為 PowerShell 撰寫的：帶空格的名稱放在雙引號中，cmd 對其讀取方式相同，而 PowerShell 會在雙引號內展開的名稱，例如 <code>MSSQL$SQLEXPRESS</code>，則放在單引號中。</p>
+<p>每個 JSON 文件都是純 ASCII：ASCII 之外的字元會被寫成六個字元的逸出序列，所有 JSON 讀取器都會把它還原成那個字元，所以 <code>bws list --json &gt; file.json</code> 是有效的 UTF-8，而 <code>| ConvertFrom-Json</code> 無論主控台設定為什麼字碼頁都能正確讀取。在供人閱讀的文字中，會移動終端機而不是被列印出來的字元，例如定位字元、換行、逸出序列和方向覆寫字元，會顯示為它的碼位 <code>&lt;U+001B&gt;</code>。</p>
 </section>
 
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>視窗的參數</h2>
-    <p><code>BetterWindowsServices.exe</code> 接受一個供人使用的參數：<code>--catalogue</code> 會開啟一張開發者用的表，顯示視窗的每個元件在每種狀態下的樣子，並且不會從你的電腦讀取任何內容。第二個參數 <code>--carry</code> 是視窗把它正在顯示的內容交給它以系統管理員身分重新啟動的自己的副本的方式。沒有人會手動輸入它，其中任何該視窗不可能寫出的內容都會被拒絕。</p>
+<section>
+<h2 id="switches">所有選項及其適用位置</h2>
+<p>共 {{switch_count}} 個。在用不到某個選項的命令後面寫上它是錯誤。訊息會指出它適用於哪些命令，並且不會執行任何東西。</p>
+{{table:switch-index}}
+</section>
+
+<section>
+<h2 id="window">視窗的參數</h2>
+<p><code>BetterWindowsServices.exe</code> 接受一個供人使用的參數：<code>--catalogue</code> 會開啟一張開發者用的表，顯示視窗的每個元件在每種狀態下的樣子，並且不會從你的電腦讀取任何內容。第二個參數 <code>--carry</code> 是視窗把它正在顯示的內容交給它以系統管理員身分重新啟動的自己的副本的方式。沒有人會手動輸入它，其中任何該視窗不可能寫出的內容都會被拒絕。</p>
+</section>
+
+</div>
   </div>
 </section>
