@@ -74,8 +74,9 @@ public sealed class Underway : Observable
     /// initialiser that may run after this is made.
     /// </param>
     /// <param name="noticeMoved">
-    /// Told when the sentence at the top of the sheet has something new to say - that sentence
-    /// belongs to Planned, which says the plan's state before and after a run as well as during one.
+    /// Told when the sentence at the top of the sheet has something new to say DURING a run - that sentence
+    /// belongs to Planned, which says the plan's state before and after one as well, and which begins and
+    /// ends the run here itself.
     /// </param>
     internal Underway(Func<IClock> clock, Action noticeMoved)
     {
@@ -307,7 +308,6 @@ public sealed class Underway : Observable
         Progress = string.Empty;
 
         RaiseTheAsks();
-        _noticeMoved();
     }
 
     private void RaiseTheAsks()

@@ -45,30 +45,13 @@ public sealed partial class Planned
 
             // The button follows the question's own mark, which the window sets when the form moves, and the form's
             // own parts - a password typed is what an account's button waits for (AccountForm.Withholds).
-            PropertyChangedEventHandler follow = (_, _) =>
-            {
-                Raise(nameof(CanCarryOut));
-                Raise(nameof(CarryOutTip));
-            };
+            PropertyChangedEventHandler follow = (_, _) => Announce();
 
             question.PropertyChanged += follow;
             form.PropertyChanged += follow;
         }
 
-        _question = question;
-        _shownAs = shownAs ?? string.Empty;
-        _because = string.Empty;
-        _plan = null;
-        _stepsInPlan = 0;
-        _commandBlock = CommandBlock.None;
-        _warnings = null;
-        _wayBack = (null, CommandBlock.None);
-        _run = null;
-        Typed = string.Empty;
-        Underway.End();
-        Showing = true;
-
-        RaiseTheSheet();
+        Put(plan: null, question, shownAs);
 
         return true;
     }

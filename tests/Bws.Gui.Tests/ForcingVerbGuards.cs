@@ -165,7 +165,7 @@ public sealed class ForcingVerbGuards
             WpfHost.On(() => string.Join(" ", window.PlanPanel.StepLines)),
             StringComparison.Ordinal);
         Assert.NotEqual(string.Empty, WpfHost.On(() => window.PlanPanel.Notice.Text));
-        Assert.Empty(WpfHost.On(() => model.Planned.WayBack));
+        Assert.Empty(WpfHost.On(() => model.Planned.WayBackBlock.Lines));
 
         // AND THE SECOND ASKS FOR ITS OWN THING rather than two buttons wired to one kind.
         WpfHost.On(() => window.Actions.ForceRestart.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)));

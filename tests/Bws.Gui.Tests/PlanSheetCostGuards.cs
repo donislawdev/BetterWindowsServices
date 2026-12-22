@@ -96,7 +96,7 @@ public sealed class PlanSheetCostGuards
 
             Assert.Equal(atOnce ? 0 : count, boxes);
             Assert.Equal(atOnce ? Visibility.Visible : Visibility.Collapsed, field);
-            Assert.Equal(WpfHost.On(() => model.Planned.Commands), lines);
+            Assert.Equal(WpfHost.On(() => model.Planned.CommandBlock.Lines), lines);
             Assert.True(readOnly);
             Assert.Equal(string.Join(Environment.NewLine, lines), carried);
         }

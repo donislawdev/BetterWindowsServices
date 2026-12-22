@@ -424,21 +424,21 @@ public sealed record EntryDocument
             // Owner's decision of 2026-09-02 that breaking changes are free while nobody is using
             // the program is what makes that affordable, and it will not be affordable later.
             DisplayName = ServiceDisplayName.Of(entry.DisplayName, entry.ServiceName),
-            Description = entry.Description.IsPresent ? entry.Description.Value : null,
+            Description = entry.Description.ValueOr(null),
             EntryType = entry.EntryType.ToString(),
             PerUserRole = entry.PerUserRole.ToString(),
             Status = entry.Status.ToString(),
             ProcessId = entry.ProcessId.IsPresent ? entry.ProcessId.Value : null,
             StartType = entry.StartType.IsPresent ? entry.StartType.Value.ToString() : null,
             DelayedAuto = entry.DelayedAuto.IsPresent ? entry.DelayedAuto.Value : null,
-            Account = entry.Account.IsPresent ? entry.Account.Value : null,
-            DependsOn = entry.DependsOn.IsPresent ? entry.DependsOn.Value : null,
-            RequiredBy = entry.RequiredBy.IsPresent ? entry.RequiredBy.Value : null,
+            Account = entry.Account.ValueOr(null),
+            DependsOn = entry.DependsOn.ValueOr(null),
+            RequiredBy = entry.RequiredBy.ValueOr(null),
 
             Triggers = entry.Triggers.IsPresent ? [.. entry.Triggers.Value!.Select(TriggerDocument.Of)] : null,
 
-            BinaryPath = entry.BinaryPath.IsPresent ? entry.BinaryPath.Value : null,
-            BinaryFile = entry.BinaryFile.IsPresent ? entry.BinaryFile.Value : null,
+            BinaryPath = entry.BinaryPath.ValueOr(null),
+            BinaryFile = entry.BinaryFile.ValueOr(null),
             BinaryOnDisk = entry.BinaryOnDisk.IsPresent ? entry.BinaryOnDisk.Value : null,
 
             Signature = entry.Signature.IsPresent
@@ -448,15 +448,15 @@ public sealed record EntryDocument
                     entry.Signature.Value.Publisher)
                 : null,
 
-            FileVersion = entry.FileVersion.IsPresent ? entry.FileVersion.Value : null,
-            BinaryHash = entry.BinaryHash.IsPresent ? entry.BinaryHash.Value : null,
+            FileVersion = entry.FileVersion.ValueOr(null),
+            BinaryHash = entry.BinaryHash.ValueOr(null),
 
-            RequiredPrivileges = entry.RequiredPrivileges.IsPresent ? entry.RequiredPrivileges.Value : null,
+            RequiredPrivileges = entry.RequiredPrivileges.ValueOr(null),
             SidType = entry.SidType.IsPresent ? entry.SidType.Value.ToString() : null,
-            SecurityDescriptor = entry.SecurityDescriptor.IsPresent ? entry.SecurityDescriptor.Value : null,
+            SecurityDescriptor = entry.SecurityDescriptor.ValueOr(null),
 
             ErrorControl = entry.ErrorControl.IsPresent ? entry.ErrorControl.Value.ToString() : null,
-            LoadOrderGroup = entry.LoadOrderGroup.IsPresent ? entry.LoadOrderGroup.Value : null,
+            LoadOrderGroup = entry.LoadOrderGroup.ValueOr(null),
             Recovery = RecoveryDocument.Of(entry.Recovery),
 
             Memory = entry.Memory.IsPresent

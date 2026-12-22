@@ -797,8 +797,8 @@ $mutations = @(
         # ternary would then be the same expression, which does not compile here - warnings are
         # errors, and a mutation that does not build proves nothing while looking like it tried.
         # RE-ANCHORED 2026-09-30: the refusals are lines that can carry an offer (W-4).
-        From = ': PlanSentence.Of(plan.Problems, offering: _run is null && !Busy);'
-        To = ': PlanSentence.Of([.. plan.Problems.Take(0)], offering: _run is null && !Busy);'
+        From = '        PlanSentence.Of(on.Plan.Problems, offering: on.Offered));'
+        To = '        PlanSentence.Of([.. on.Plan.Problems.Take(0)], offering: on.Offered));'
         Test = 'PlanViewGuards.An_entry_with_no_plan_is_named_on_screen'
     },
     @{
@@ -1078,16 +1078,10 @@ $mutations = @(
         # not belong together. The mutation is one deleted line, which is how it would arrive.
         Name = 'plan panel: a new plan drops the report of the last run'
         File = 'src\Bws.Gui\ViewModels\Planned.cs'
-        # Re-anchored 2026-09-28: the step count and the commands are set between the plan and the
-        # run now (G-7), so the anchor is the run and what follows it in Show.
-        # Re-anchored 2026-09-30: the progress line moved to Underway (backlog 497).
+        # Re-anchored 2026-12-22: one method puts anything on the sheet, and the run goes there.
         From = '        _run = null;
-        Busy = false;
-        Underway.End();
-        Showing = true;'
-        To = '        Busy = false;
-        Underway.End();
-        Showing = true;'
+        _typed = string.Empty;'
+        To = '        _typed = string.Empty;'
         Test = 'PlanReportGuards.Asking_about_something_else_drops_the_report_of_the_last_run'
     },
     @{
@@ -3381,9 +3375,9 @@ $mutations = @(
     @{
         Name = 'offer: none under a sheet that has already run'
         File = 'src\Bws.Gui\ViewModels\Planned.cs'
-        # Re-anchored 2026-09-28: the offer is worked out once, before the lines are kept (G-7).
-        From = '            var offering = _run is null && !Busy;'
-        To = '            var offering = !Busy;'
+        # Re-anchored 2026-12-22: both lists that offer something ask one property.
+        From = '    private bool StillAQuestion => _run is null && !Busy;'
+        To = '    private bool StillAQuestion => !Busy;'
         Test = 'AlsoStopGuards.A_sheet_that_has_run_offers_nothing'
     },
     @{
@@ -3425,10 +3419,11 @@ $mutations = @(
         # G-7. The commands are rendered when a plan is shown - the risk of keeping them is a new
         # plan still showing the old plan's commands.
         Name = 'plan sheet: a new plan renders its own commands'
-        File = 'src\Bws.Gui\ViewModels\Planned.cs'
-        # Re-anchored 2026-09-29: the commands are held in a CommandBlock since W6.
-        From = '        _commandBlock = new CommandBlock(EquivalentCommand.For(plan));'
-        To = '        _commandBlock = _commandBlock.Any ? _commandBlock : new CommandBlock(EquivalentCommand.For(plan));'
+        # Re-anchored 2026-12-22: every list of the sheet is kept by Once, so this is one plan's lines under
+        # another plan's steps, whichever list it is.
+        File = 'src\Bws.Gui\ViewModels\Once.cs'
+        From = 'if (_kept is not { } kept || !EqualityComparer<TAbout>.Default.Equals(kept.About, about))'
+        To = 'if (_kept is not { } kept)'
         Test = 'PlanSheetListsTests.The_commands_and_the_warnings_are_the_same_lists_however_often_they_are_read'
     },
     # W3 / S-6, 2026-09-29: the pauses between looks at a plan step grow, and these hold what the speed
