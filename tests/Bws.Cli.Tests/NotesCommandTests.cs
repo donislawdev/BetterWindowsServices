@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Bws.Core;
+using Bws.Core.History;
 using Bws.Core.Notes;
 
 namespace Bws.Cli.Tests;
@@ -128,6 +129,37 @@ public sealed class NotesCommandTests : IDisposable
         Assert.Equal(ExitCode.Ok, code);
         Assert.Contains("prod, web", said, StringComparison.Ordinal);
         Assert.Equal(["prod", "web"], NotesFile.Read(_home).Book!.For("Spooler").Tags);
+    }
+
+    /// <summary>
+    /// The verbs that say "no such entry" without the full account of the reading: a session without
+    /// administrator rights may simply not have been shown the entry, so the sentence about that stands
+    /// under the refusal. Asked with rights as well, which is what keeps the first half from being true of a
+    /// line printed always.
+    /// </summary>
+    [Fact]
+    public void A_name_nobody_finds_says_what_this_session_cannot_see_and_only_without_rights()
+    {
+        var entries = new[] { Entries.Plain("Spooler", "Print Spooler") };
+        var hidden = Texts.Of("cli.warning.notElevated");
+
+        foreach (var elevated in new[] { false, true })
+        {
+            var tag = Heard(() => NotesCommand.Run(CommandLine.Read(["tag", "Nobody", "prod"]), entries, _home, elevated).Exit);
+            var history = Heard(() => HistoryCommand.Run(
+                CommandLine.Read(["history", "Nobody"]), new NothingRecorded(), () => ["Spooler"], elevated).Exit);
+
+            Assert.Contains("Nobody", tag, StringComparison.Ordinal);
+            Assert.Contains("Nobody", history, StringComparison.Ordinal);
+            Assert.Equal(!elevated, tag.Contains(hidden, StringComparison.Ordinal));
+            Assert.Equal(!elevated, history.Contains(hidden, StringComparison.Ordinal));
+        }
+    }
+
+    private sealed class NothingRecorded : IChangeHistoryReader
+    {
+        public ChangeHistory Read() =>
+            new(new LogCoverage { Name = "System", ReachesBack = null, Overwritten = false, Full = false, Mode = LogMode.Circular }, []);
     }
 
     /// <summary>What the error channel heard while the answer was given.</summary>
