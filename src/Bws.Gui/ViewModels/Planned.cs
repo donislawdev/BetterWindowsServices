@@ -423,19 +423,16 @@ public sealed partial class Planned : Checked
     /// <b>The one place this sheet speaks from</b>, whatever changed: what it holds, a run, a form, or a key in one
     /// of its two boxes. <see cref="Answers"/> says why nobody lists the names.
     /// </summary>
-    private void Announce()
+    private void Announce() => _answers.Tell(answer =>
     {
-        foreach (var answer in _answers.Moved())
-        {
-            Raise(answer);
+        Raise(answer);
 
-            // The box's own error state is asked for apart from its text - Planned.Waiting.cs.
-            if (answer == nameof(WaitingProblem))
-            {
-                RaiseErrors(nameof(WaitingText));
-            }
+        // The box's own error state is asked for apart from its text - Planned.Waiting.cs.
+        if (answer == nameof(WaitingProblem))
+        {
+            RaiseErrors(nameof(WaitingText));
         }
-    }
+    });
 
     /// <summary>
     /// Puts the panel away, and says whether there was one to put away.

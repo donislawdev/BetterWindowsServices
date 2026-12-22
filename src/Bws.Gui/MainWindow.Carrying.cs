@@ -170,8 +170,12 @@ public partial class MainWindow
 
             _model.Planned.Finished(await running.ConfigureAwait(true));
         }
-        catch (InvalidOperationException refusal)
+        catch (InvalidOperationException refusal) when (_model.Planned.Busy)
         {
+            // ONLY WHILE THE RUN IS STILL UNDER WAY. Once the sheet has taken the report, what throws is a
+            // sentence of that report, and answering it with an empty run would say nothing was done to
+            // services that were stopped a moment ago.
+            //
             // The one this path documents: a plan with problems, which CanCarryOut should already
             // have refused. Said out loud rather than swallowed - and rather than left to end the
             // process, because a tool that changes services and then vanishes is the worst way to

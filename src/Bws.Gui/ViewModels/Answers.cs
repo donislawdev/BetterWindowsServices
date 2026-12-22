@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Runtime.ExceptionServices;
 
 namespace Bws.Gui.ViewModels;
 
@@ -19,7 +20,7 @@ namespace Bws.Gui.ViewModels;
 /// </summary>
 internal sealed class Answers
 {
-    /// <summary>Stands for an answer nobody has been told yet, so the first call names every one of them.</summary>
+    /// <summary>Stands for an answer nobody has been told - none yet, or none that could be given.</summary>
     private static readonly object Untold = new();
 
     private readonly object _model;
@@ -37,28 +38,58 @@ internal sealed class Answers
     }
 
     /// <summary>
-    /// The names of the answers that differ from what was last told, which from here on counts as told.
+    /// Names the answers that differ from what was last told, which from here on counts as told.
     ///
-    /// <b>All of them asked before any counts as told or is named.</b> An answer that throws leaves nothing marked as
-    /// told that the screen never heard. And naming one can move another: a box on the screen that hears about its
-    /// text may write it back, and that lands here again before the first call is done.
+    /// <b>All of them asked before any is named.</b> Naming one can move another: a box on the screen that hears
+    /// about its text may write it back, and that lands here again before the first call is done.
+    ///
+    /// <b>AN ANSWER THAT THROWS COSTS THE SCREEN THAT ONE ANSWER AND NO OTHER.</b> The sheet reports what was done
+    /// to services, and a fault in one sentence must not take the rest of that report with it. It is named like one
+    /// that moved, so the screen drops the old text, and again every time until it can be given. What it threw comes
+    /// out once everything else has been said, to whoever changed the model - a binding would have dropped it into a
+    /// trace nobody reads.
     /// </summary>
-    internal IReadOnlyList<string> Moved()
+    /// <param name="name">Told the name of each answer that moved.</param>
+    internal void Tell(Action<string> name)
     {
-        // Not wrapped, so an answer that cannot be given is reported as what it is, to whoever changed the model.
-        // A binding asking the same question would drop it into a trace nobody reads.
-        object?[] now = [.. _asked.Select(one => one.GetValue(_model, BindingFlags.DoNotWrapExceptions, null, null, null))];
+        ArgumentNullException.ThrowIfNull(name);
+
+        var now = new object?[_asked.Length];
+        ExceptionDispatchInfo? thrown = null;
+
+        for (var at = 0; at < now.Length; at++)
+        {
+            (now[at], var failure) = Ask(_asked[at]);
+            thrown ??= failure;
+        }
+
         var moved = new List<string>();
 
         for (var at = 0; at < now.Length; at++)
         {
-            if (!Equals(now[at], _told[at]))
+            if (ReferenceEquals(now[at], Untold) || !Equals(now[at], _told[at]))
             {
                 _told[at] = now[at];
                 moved.Add(_asked[at].Name);
             }
         }
 
-        return moved;
+        moved.ForEach(name);
+        thrown?.Throw();
+    }
+
+    /// <summary>One answer as it is now, or nothing that was ever told together with what it threw.</summary>
+    private (object? Answer, ExceptionDispatchInfo? Failure) Ask(PropertyInfo answer)
+    {
+        try
+        {
+            return (answer.GetValue(_model, BindingFlags.DoNotWrapExceptions, null, null, null), null);
+        }
+#pragma warning disable CA1031 // Broad because it is thrown again, by Tell, once the other answers are out.
+        catch (Exception failure)
+        {
+            return (Untold, ExceptionDispatchInfo.Capture(failure));
+        }
+#pragma warning restore CA1031
     }
 }

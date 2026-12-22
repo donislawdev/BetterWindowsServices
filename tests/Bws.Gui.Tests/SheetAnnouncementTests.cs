@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Reflection;
+using System.Windows;
 using Bws.Core.Planning;
 using Bws.Gui.ViewModels;
 using static Bws.Gui.Tests.PlanFixture;
@@ -95,21 +96,63 @@ public sealed class SheetAnnouncementTests
     }
 
     /// <summary>
-    /// An answer that throws reaches whoever changed the model, and takes nothing with it: what had already moved is
-    /// still named the next time, rather than counted as told while the screen never heard.
+    /// An answer that throws reaches whoever changed the model, and takes no other answer with it. It is named every
+    /// time until it can be given, so the screen is told when it can.
     /// </summary>
     [Fact]
-    public void An_answer_that_throws_leaves_nothing_counted_as_told()
+    public void An_answer_that_throws_costs_the_screen_that_answer_and_no_other()
     {
         var model = new Refusing { Throws = true };
         var answers = new Answers(model);
+        var named = new List<string>();
 
-        Assert.Throws<InvalidOperationException>(answers.Moved);
+        Assert.Throws<InvalidOperationException>(() => answers.Tell(named.Add));
+        Assert.Equal([nameof(Refusing.First), nameof(Refusing.Second)], named.Order(StringComparer.Ordinal));
 
+        named.Clear();
+        Assert.Throws<InvalidOperationException>(() => answers.Tell(named.Add));
+        Assert.Equal([nameof(Refusing.Second)], named);
+
+        named.Clear();
         model.Throws = false;
+        answers.Tell(named.Add);
+        Assert.Equal([nameof(Refusing.Second)], named);
 
-        Assert.Equal([nameof(Refusing.First), nameof(Refusing.Second)], answers.Moved().Order(StringComparer.Ordinal));
-        Assert.Empty(answers.Moved());
+        named.Clear();
+        answers.Tell(named.Add);
+        Assert.Empty(named);
+    }
+
+    /// <summary>
+    /// A run whose report has one sentence that cannot be written still reports: the sheet is a record with a button
+    /// that closes it, the failure reaches the window's own net, and nothing says that the run did nothing.
+    /// </summary>
+    [Fact]
+    public async Task A_report_with_a_sentence_that_cannot_be_written_is_still_a_report()
+    {
+        Planned? panel = null;
+
+        // A run of the plan on the sheet, except that it says it set a start type and names none, which no builder
+        // makes. The sentence about how it went throws the kind of exception a run refused before it began does.
+        var window = await Ready(carriedOutBy: (plan, _, _, _, _) => Task.FromResult(Ran(panel!) with
+        {
+            Plan = plan with { Action = new BulkAction(ActionKind.SetStartType, ["Spooler", "W32Time"]) }
+        }));
+        panel = WpfHost.On(() => (Planned)window.PlanPanel.DataContext);
+
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => WpfHost.On(() => window.CarryOut()));
+        WpfHost.Settled();
+
+        // Read off the window: the button that asks is gone, and the one that closes a report stands in its place.
+        Assert.Equal(Visibility.Visible, WpfHost.On(() => window.PlanPanel.Done.Visibility));
+        Assert.NotEqual(Visibility.Visible, WpfHost.On(() => window.PlanPanel.CarryOut.Visibility));
+
+        // And both entries that were stopped are still in it, with the way back.
+        Assert.Equal(2, panel.WayBackBlock.Lines.Count);
+        Assert.False(panel.Busy);
+
+        WpfHost.On(window.Close);
     }
 
     /// <summary>The proof that the first test can fail: a model that keeps quiet about one of its two answers.</summary>
