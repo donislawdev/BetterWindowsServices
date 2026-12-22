@@ -33,8 +33,7 @@ internal static class SizeCeilings
 {
     /// <summary>
     /// 275 lines of code, Gui/ViewModels/Catalogue.Views.cs, since 2026-12-01 - when <c>--note</c> left
-    /// Cli/CommandLine.Reading.cs, 278 until then, for TextSwitches.cs beside the new <c>--expect</c> (backlog
-    /// 556 part c). PlanBuilder.cs, named here before that day, stood at 265.
+    /// Cli/CommandLine.Reading.cs, 278 until then. PlanBuilder.cs, named here before that day, stood at 265.
     /// </summary>
     internal const int LongestShippedFile = 275;
 
