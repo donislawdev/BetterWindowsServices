@@ -1,0 +1,69 @@
+<meta name="title" content="Windows-Dienst nach einem Fehler automatisch neu starten">
+<meta name="description" content="Lassen Sie Windows einen abgestürzten Dienst neu starten. Was erster, zweiter und weitere Fehler bedeuten und wie Sie viele Dienste auf einmal einstellen.">
+<meta name="nav" content="Dienst nach Fehler neu starten">
+<meta name="translated-from" content="1a4c7c232ffd">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Leitfaden</span>
+    <h1>Windows startet einen ausgefallenen Dienst neu</h1>
+    <p class="lede">Ein Dienst kann nachts abstürzen und stehen bleiben, bis es jemand merkt. Windows kann ihn selbst wieder starten. Die Einstellung steht in <code>services.msc</code> auf der Registerkarte <em>Wiederherstellung</em>, immer für einen Dienst. Hier stellen Sie mehrere auf einmal ein und sehen vorher, was sich ändert.</p>
+    <p>Diese Seite verwendet <a href="{{url:download}}">Better Windows Services</a>, ein kostenloses Programm zum Verwalten von Windows-Diensten. <code>bws</code> ist seine Befehlszeile.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Was Windows tun kann</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Was passiert</th><th>In der Befehlszeile</th></tr></thead>
+        <tbody>
+          <tr><td>Windows startet den Dienst nach der gewählten Zeit wieder</td><td><code>restart:1m</code></td></tr>
+          <tr><td>Windows führt ein Programm aus, das Sie nennen</td><td><code>program:30s</code></td></tr>
+          <tr><td>Windows startet den Computer neu</td><td><code>reboot:5m</code></td></tr>
+          <tr><td>Windows tut nichts</td><td><code>nothing</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Erster, zweiter und weitere Fehler</h2>
+    <p>Windows zählt, wie oft der Dienst seit dem Start des Computers ausgefallen ist. Die erste Aktion gilt dem ersten Fehler, die zweite dem zweiten, und die letzte jedem weiteren. Nach einer Zeit ohne Fehler, die Sie wählen, beginnt die Zählung wieder bei null.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>So stellen Sie es ein</h2>
+    <p>Dieses Beispiel verlangt einen Neustart nach einer Minute, beim zweiten Mal nach fünf Minuten und danach nichts mehr. Nach einem Tag ohne Fehler beginnt die Zählung neu.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m nothing --reset 1d --dry-run</span></code></pre>
+    <p>Lassen Sie <code>--dry-run</code> weg, um es auszuführen, in einem als Administrator geöffneten Terminal. Was Sie nicht nennen, bleibt, wie es war, und der Bericht enthält den Befehl, der die alten Einstellungen zurückbringt.</p>
+    <p>Wählen Sie im Fenster einen oder mehrere Dienste und dann <em>Edit...</em> und <em>Set recovery...</em>. Der Plan unter dem Formular ändert sich beim Tippen.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Gut zu wissen</h2>
+    <ul class="points">
+      <li><strong>Mit einem Fehler zu stoppen ist kein Absturz.</strong> Windows reagiert normalerweise nur, wenn ein Dienst endet, ohne sein Ende zu melden. <code>--on-error-stops yes</code> schließt auch einen Dienst ein, der stoppt und einen Fehler meldet.</li>
+      <li><strong>Ein Neustart behebt nicht die Ursache.</strong> Fällt ein Dienst immer wieder aus, suchen Sie den Grund im Systemprotokoll. Mit <code>nothing</code> als letzter Aktion gibt Windows auf, statt es endlos zu versuchen.</li>
+      <li><strong>Windows zeichnet diese Änderung nicht auf.</strong> Wenn sich die Wiederherstellung ändert, entsteht kein Ereignis. Nur ein vorher erstellter <a href="{{url:snapshots-and-drift}}">Snapshot</a> kann Ihnen später zeigen, was anders war.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Woher das stammt</h2>
+    <p>Microsofts Beschreibung, <a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_failure_actionsw">was beim Ausfall eines Dienstes passiert</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Für Windows herunterladen</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Die vollständige Referenz</a>
+    </div>
+  </div>
+</section>

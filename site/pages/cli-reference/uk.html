@@ -1,169 +1,375 @@
 <meta name="title" content="Довідник командного рядка - усі параметри й коди завершення bws">
 <meta name="description" content="Усі команди, параметри й коди завершення bws, від list і show до recovery і account - де працює кожен прапорець і що означає кожен код.">
 <meta name="nav" content="Довідник CLI">
-<meta name="translated-from" content="ee3bb7101111">
+<meta name="translated-from" content="61eba5e5a527">
 
 <!--
-  Таблиці на цій сторінці БУДУЮТЬСЯ, а не пишуться. Параметри беруться з власної таблиці
-  розбірника в src/Bws.Cli/OptionSurface.cs, а коди - з src/Bws.Cli/ExitCode.cs, тож параметр,
-  доданий до програми, з'являється тут, а речення про параметр, якого більше немає, ламає
-  збирання. Що кожен із них ОЗНАЧАЄ - це проза, і вона живе в site/i18n, бо прозу перекладають.
+  Built from tools/site/reference-page, one template and one list of sentences per language.
+
+  The contents, the table of commands and the switches are BUILT, not written: the headings of this
+  page make the first two, and the program's own tables (src/Bws.Cli/OptionSurface.cs, Verbs.cs and
+  ExitCode.cs) make the third. A line of syntax that offers a switch the command refuses fails the
+  build. The samples are what bws 0.6.0 printed (tools/site/cli-samples.ps1).
 -->
 
 <section class="band page-title">
   <div class="wrap">
     <span class="eyebrow">Довідник</span>
     <h1>Довідник командного рядка</h1>
-    <p class="lede">Кожна команда, кожен параметр і кожен код завершення <code>bws</code>, версія {{version}}. Найавторитетніша - <code>bws --help</code>, і вона довша: ця сторінка - та сама поверхня, розкладена для читання.</p>
+    <p class="lede">Кожна команда <code>bws</code> {{version}}: як її вводити, що вона виводить і що змінює. Приклади - справжній вивід із Windows Server 2025, де змінено лише ім'я комп'ютера й одну теку, а <code>...</code> стоїть там, де рядки пропущено.</p>
   </div>
 </section>
 
 <section class="band band-tight">
-  <div class="wrap">
-    <h2>Команди</h2>
-    <p>Вісімнадцять команд. <code>snapshot</code> - іменник і приймає після себе слово. <code>tool</code> теж іменник, і сам по собі виводить список інструментів.</p>
-<pre><code><span class="k">bws list</span> [--query TEXT | --saved NAME] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
-<span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
-<span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
-<span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
-<span class="k">bws check</span> --saved NAME --expect TEXT [--follow-network] [--json] [--timing]
-<span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]
-<span class="k">bws recovery</span> NAME [ACTION ...] [--reset PERIOD] [--program TEXT] [--message TEXT] [--on-error-stops yes|no] [--dry-run] [--json] [--timing]
-<span class="k">bws account</span> NAME ACCOUNT [--password-stdin] [--restart [--dependents]] [--remove-logon-right ACCOUNT] [--dry-run] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws snapshot create</span> [FILE] [--note TEXT] [--follow-network] [--force] [--json] [--timing]
-<span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
-<span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]
-<span class="k">bws history</span> [NAME] [--json] [--timing]
-<span class="k">bws tag</span> NAME TAG ... [--remove]
-<span class="k">bws note</span> NAME TEXT
-<span class="k">bws note</span> NAME --remove
-<span class="k">bws tool</span>
-<span class="k">bws tool fix</span>
-<span class="k">bws tool fix</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws license</span> [--components]
-<span class="k">bws --help</span>
-<span class="k">bws --version</span></code></pre>
-    <p>Для помилково набраної команди пропонується та, яку ви, імовірно, мали на увазі, і виконання завершується кодом <code>2</code>, а не робить щось близьке до того, про що ви просили.</p>
-<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws lst</span>
+  <div class="wrap reference">
+{{contents}}
+<div class="reference-body">
+
+<section>
+<h2 id="first-steps">Перші кроки</h2>
+<p><a href="{{url:download}}">Завантажте</a> <code>bws</code>, відкрийте термінал і спробуйте ці три команди. Жодна з них нічого не змінює.</p>
+<p>Якщо ви розпакували архів, а не запускали інсталятор, відкрийте термінал у цій теці й вводьте <code>.\bws</code> замість <code>bws</code>.</p>
+<h3>Що має працювати, але не працює</h3>
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws list --query "start:auto !status:running"</span>
+NAME            DISPLAY NAME                                TYPE           STATUS   START                            ACCOUNT                    PID
+AppXSvc         AppX Deployment Service (AppXSVC)           SharedProcess  Stopped  Automatic, on trigger            LocalSystem
+CDPUserSvc      Connected Devices Platform User Service     SharedProcess  Stopped  Automatic                        LocalSystem
+edgeupdate      Microsoft Edge Update Service (edgeupdate)  OwnProcess     Stopped  Automatic (delayed), on trigger  LocalSystem
+RemoteRegistry  Remote Registry                             SharedProcess  Stopped  Automatic, on trigger            NT AUTHORITY\LocalService
+<span class="c">...</span></code></pre>
+<h3>Усе про одну службу</h3>
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws show Spooler</span>
+BASICS
+  Service name   Spooler
+  Display name   Print Spooler
+  <span class="c">...</span>
+  Status         Running
+  Start type     Automatic
+  Delayed start  no
+  Account        LocalSystem
+  Process        2864
+  Memory         22.7 MB
+<span class="c">...</span>
+WHEN IT FAILS
+  Windows will               on failure 1: restart the service after 5 s
+                             on failure 2: restart the service after 5 s
+                             on failure 3 and later: take no action
+  Failure count resets       after 1 h without a failure</code></pre>
+<h3>Що зробила б зміна, перш ніж її виконати</h3>
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws restart Spooler --dry-run</span>
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)
+  2. start  Spooler   (put back)</code></pre>
+</section>
+
+<section>
+<h2 id="commands">Усі команди коротко</h2>
+{{table:commands}}
+</section>
+
+<section>
+<h2 id="rules">Що стосується кожної команди</h2>
+<div class="qa">
+<div>
+<h3><code>NAME</code> - це ім'я служби</h3>
+<p>Ідеться про коротке ім'я, як-от <code>Spooler</code>, а не про відображуване, як-от <em>Print Spooler</em>. Регістр літер не має значення. Якщо ви знаєте лише відображуване ім'я, службу знайде <code>bws list --query TEXT</code> з одним чи двома словами з нього.</p>
+</div>
+<div>
+<h3>Для перегляду права адміністратора не потрібні, для змін потрібні</h3>
+<p>Без них команди, які лише читають, однаково працюють і кажуть, що Windows відмовилася їм показати. Команді, яка щось змінює, потрібен термінал, відкритий від імені адміністратора.</p>
+</div>
+<div>
+<h3>Команда, яка щось змінює, не питає заздалегідь</h3>
+<p><code>--dry-run</code> виводить план, тобто кожну службу, якої торкнулася б команда, по порядку, і нічого не змінює. Без нього виконується той самий план. Коли є що повернути, відповідь закінчується командою, яка це робить.</p>
+</div>
+<div>
+<h3>На кожен крок дається хвилина</h3>
+<p>Хвилина відлічується заново щоразу, коли служба повідомляє про прогрес, тож за повільною службою, яка й далі працює, спостерігають стільки, скільки потрібно. Коли час вийшов, звіт каже, у якому стані залишилася служба, і вона ще може впоратися сама. <code>--timeout</code> змінює кількість секунд.</p>
+</div>
+<div id="network">
+<h3>Ніщо не залишає цей комп'ютер, доки ви не попросите</h3>
+<p>Мережа знадобилася б для двох речей: для файлу програми на чужому спільному ресурсі й для сертифіката, якого цей комп'ютер не має. Один недоступний спільний ресурс коштує 21 секунди, а підключення входить під вашим обліковим записом, а завантаження сертифіката - це звернення до третьої сторони. Тому <code>bws</code> не чіпає ні того, ні іншого й показує те, чого не перевіряв, як непрочитане, а не як поганий результат. <code>--follow-network</code> дозволяє і те, і інше.</p>
+</div>
+<div>
+<h3>Результати й повідомлення йдуть окремо</h3>
+<p>Дані йдуть у стандартний вивід, а все інше в стандартний потік помилок, тому <code>bws list --json | jq</code> працює, а попередження ніколи не потрапить у ваш JSON. Два параметри працюють майже з кожною командою:</p>
+{{table:switches:common}}
+</div>
+<div>
+<h3>Команда з помилкою в написанні нічого не запускає</h3>
+<p>Вона завершується з кодом <code>2</code> і пропонує команду, яку ви, імовірно, мали на увазі.</p>
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws lst</span>
 There is no command lst. Did you mean list?</code></pre>
-  </div>
+</div>
+</div>
 </section>
 
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Що робить кожна команда</h2>
-    <div class="qa">
-      <div>
-        <h3><code>list</code> і <code>show</code></h3>
-        <p><code>list</code> - це вся машина, звужена за допомогою <code>--query</code>. <code>show</code> - один запис з усім, що про нього відомо: підпис, привілеї, дескриптор безпеки й пам'ять, і все це читається щоразу, бо для одного запису це коштує близько шістдесяти мілісекунд, тоді як для всієї машини - секунду. Поля, які справді порожні, пропускаються, якщо не передати <code>--full</code>. Поле, яке ніхто не зміг прочитати, друкується в будь-якому разі, бо його пропуск виглядав би як відповідь.</p>
-      </div>
-      <div>
-        <h3><code>check</code> - відповідь для моніторингу</h3>
-        <p>Відповідає кодом завершення на одне питання: чи кожна перевірювана служба така, як каже <code>--expect</code>? <code>0</code> означає так, <code>6</code> означає ні, і кожну службу, яка не така, названо в окремому рядку з причиною. Назвіть одну службу або виберіть кілька через <code>--query</code>. <code>--expect</code> приймає ту саму мову запитів, тож може питати не лише про стан, а й про тип запуску, обліковий запис чи підпис - і кожному слову в ньому потрібне поле: <code>status:running</code>, а не <code>running</code>.</p>
-        <p class="note"><strong><code>0</code> завжди означає: перевірено й гаразд.</strong> Служба, відповідь про яку не вдалося прочитати, дає <code>6</code>, як і перевірка, якій не було чого перевіряти - імені немає або запит нічого не вибирає, - тож видалена служба ніколи не видаватиметься за таку, що працює.</p>
-      </div>
-      <div>
-        <h3><code>stop</code>, <code>start</code> і <code>restart</code></h3>
-        <p>Кожна будує план і виконує його. <code>--dry-run</code> друкує план і нічого не змінює, <code>--dependents</code> вносить до нього служби, які б зламалися, окремими кроками, а <code>--timeout</code> каже, скільки один крок може тривати без прогресу. Драйвери відхиляються, а не пробуються, бо зупинка драйвера ядра часто необоротна без перезапуску.</p>
-      </div>
-      <div>
-        <h3><code>pause</code> і <code>resume</code></h3>
-        <p><code>pause</code> просить запис, що працює, призупинитися, а <code>resume</code> просить призупинений продовжити роботу - призупинення й продовження з <code>services.msc</code>. Не кожна служба приймає призупинення, і для тієї, що його не приймає, інструмент відмовляє раніше, ніж щось надішле. Призупинена служба зберігає свій процес, а те, що від неї залежить, працює далі - план називає ці служби. <code>resume</code> не запускає зупинену службу.</p>
-      </div>
-      <div>
-        <h3><code>kill</code> - для служби, яка не зупиняється</h3>
-        <p>Вона просить службу зупинитися й завершує процес за нею <em>лише якщо це не спрацювало</em>, тож запис, який зупиняється сам, ніколи не завершується примусово. Завершення процесу забирає з собою кожну іншу службу, що живе в цьому процесі, незалежно від того, чи зупинилася вона раніше, і попередній перегляд називає їх та називає процес за номером. <code>--force</code> пропускає чемний крок, і тоді попередній перегляд показує один крок замість двох. <code>--restart</code> потім повертає все назад.</p>
-        <p class="note"><strong>Windows пише цю ідею інакше.</strong> <code>--force</code> у <code>Stop-Service</code> означає «навіть якщо від неї щось залежить», а це тут робить <code>--dependents</code>. Саме тому це окрема команда, а не параметр <code>stop</code>.</p>
-      </div>
-      <div>
-        <h3><code>start-type</code> - налаштування, а не дія</h3>
-        <p>Вона каже, що диспетчер робитиме із записом під час наступного завантаження, і без <code>--stop</code> нічого не переміщує: запис, що працює, продовжує працювати, зупинений залишається зупиненим, і план про це каже. <code>disabled</code> - це той, над яким варто замислитися, бо він не дає диспетчеру запускати запис узагалі, зокрема й на вимогу для чогось іншого, що його потребує. <code>delayed</code> - це автоматичний, що запускається трохи пізніше за інші автоматичні записи, - слово, про яке питає <code>start:delayed</code> у запиті, - і Windows відхиляє його для запису в групі порядку завантаження, про що план каже ще до того, як щось станеться. Кожен із чотирьох записує, чи запис запускається пізно, як це робить <code>sc.exe</code>. <code>--stop</code>, лише поруч із <code>disabled</code>, зупиняє запис у тому самому плані після запису налаштування.</p>
-      </div>
-      <div>
-        <h3><code>recovery</code> - що робить Windows, коли служба дає збій</h3>
-        <p>Вкладка відновлення в <code>services.msc</code>. Слова після імені - це дії, по одній на збій: перше слово для першого збою, останнє для кожного наступного. <code>restart:DELAY</code> перезапускає службу, <code>program:DELAY</code> запускає програму, яку називає <code>--program</code>, <code>reboot:DELAY</code> перезапускає комп'ютер, а <code>nothing</code> нічого не робить. Затримка - ціле число з <code>ms</code>, <code>s</code>, <code>m</code>, <code>h</code> або <code>d</code>, а <code>none</code> прибирає всі дії. <code>--reset</code> каже, через скільки часу без збоїв лік знову починається з першого. Те, чого ви не вказали, лишається як є, а план спочатку читає запис, щоб сказати, що він змінює і як повернути назад.</p>
-        <p class="note"><strong>Windows не записує жодної події, коли змінюється відновлення.</strong> <code>bws history</code> не може сказати, хто його змінив, тож знімок, зроблений заздалегідь, - єдиний запис того, яким воно було.</p>
-      </div>
-      <div>
-        <h3><code>account</code> - обліковий запис, під яким працює служба</h3>
-        <p>Вкладка входу в систему в <code>services.msc</code>. <code>ACCOUNT</code> - це <code>LocalSystem</code>, <code>LocalService</code> або <code>NetworkService</code>, <code>NT SERVICE\NAME</code> для власного віртуального облікового запису служби, <code>.\NAME</code> для облікового запису цього комп'ютера або <code>DOMAIN\NAME</code> для облікового запису домену. Для облікового запису з паролем спочатку друкується план, а потім пароль запитується без показу - або читається зі стандартного введення з <code>--password-stdin</code>, тож він ніколи не потрапляє в командний рядок. Його перевіряють один раз, перш ніж щось буде записано: неправильний нічого не змінює і зараховується до блокування облікового запису, як будь-який неправильний пароль.</p>
-        <p>Обліковий запис, якому потрібне право входу як служба, отримує його. Служба, що працює, зберігає старий обліковий запис до перезапуску: <code>--restart</code> перезапускає її в тому самому плані, а <code>--dependents</code> поруч із ним забирає з собою те, що від неї залежить. Шлях назад називає обліковий запис, під яким працювала служба, і, якщо цей запуск надав право, <code>--remove-logon-right</code>, який знову забирає це право, щойно жодна служба не налаштована на цей обліковий запис.</p>
-        <p class="note"><strong>Обліковий запис домену шукають на контролері цього домену.</strong> Лише домен знає свої облікові записи та їхні паролі, тож ця команда питає його - ваш власний сервер, заради зміни, яку ви попросили.</p>
-      </div>
-      <div>
-        <h3><code>snapshot create</code> і <code>snapshot diff</code></h3>
-        <p><code>create</code> завжди читає підписи й хеші, бо знімок зберігається й порівнюється пізніше, а знімок без них порівнювався б зі знімком із ними так, ніби машина змінилася. <code>diff</code> каже, що змінилося під час переходу від першого файлу до другого або від файлу до цієї машини з <code>--live</code>. <a href="{{url:snapshots-and-drift}}">Сторінка про знімки</a> містить формат і міркування.</p>
-      </div>
-      <div>
-        <h3><code>history</code> - хто змінив, із журналу System</h3>
-        <p>Зміни типу запуску й встановлення з журналу System, найновіші першими, з обліковим записом, який записала Windows. Перший рядок каже, як далеко назад сягає журнал і чи його очищали, бо історія лише така довга, як журнал. З іменем це зміни типу запуску цієї служби - встановлення перелічуються лише без імені, бо Windows записує встановлення під відображуваним іменем, а ніколи під іменем служби. Обліковий запис називається там, де ця машина може назвати його сама, а інакше показується як його SID, а типи запуску подаються словами, які написала Windows.</p>
-      </div>
-      <div>
-        <h3><code>tool</code> - готові відповіді на поширені проблеми</h3>
-        <p>Ті самі інструменти, які вікно показує на вкладці Tools. <code>bws tool</code> перелічує їх, а <code>bws tool fix</code> перелічує швидкі виправлення: <code>printer</code>, <code>sound</code>, <code>indexing</code> і <code>search</code>, кожне - це перезапуск однієї служби Windows разом із тим, що від неї залежить, вибраний тому, що його пропонують власні сторінки усунення несправностей Microsoft. <code>bws tool fix printer</code> - це рівно <code>bws restart Spooler --dependents</code>: той самий план, той самий вивід і ті самі коди завершення, - і, як кожна команда тут, що щось змінює, вона не питає наперед, тож <code>--dry-run</code> - спосіб подивитися, перш ніж вона запуститься.</p>
-      </div>
-      <div>
-        <h3><code>license</code> - що всередині завантаженого файлу</h3>
-        <p>Вона не читає взагалі нічого - ні диспетчера служб, ні диска, ні мережі - і відповідає з реєстру, скомпільованого у виконуваний файл. <code>--components</code> перетворює повідомлення на кожен компонент із його версією, ліцензією та походженням. Той самий набір, що несе відомість матеріалів, опублікована поруч із завантаженням, бо обидва будуються з одного реєстру, і саме тому її варто мати: програма - один автономний файл, тож поруч із ним сканеру нічого читати.</p>
-      </div>
-    </div>
-  </div>
-</section>
+<section>
+<h2 id="look">Перегляд служб</h2>
 
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Приклади</h2>
-    <p class="lede">Плани нижче було перевірено через <code>--dry-run</code> на програмі, яку описує ця сторінка. Команда, що щось змінює, не питає наперед, тож <code>--dry-run</code> - спосіб подивитися, перш ніж вона запуститься. <code>Spooler</code> позначає будь-яку службу - підставте ім'я своєї.</p>
-    <div class="examples">
-    <h3>Знайти й прочитати</h3>
+<h3 id="list"><a href="#list"><code>list</code></a></h3>
+<p class="does">Показує кожну службу й драйвер на цьому комп'ютері або лише ті, про які ви запитаєте.</p>
+<pre class="usage"><code><span class="k">bws list</span> [--query TEXT | --saved NAME] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]</code></pre>
+<p>Запит - це слова для пошуку в іменах і описах, запитання на кшталт <code>status:running</code> або і те, і інше. На <a href="{{url:query-language}}">сторінці про мову запитів</a> є всі запитання, які можна поставити.</p>
+{{table:switches:list}}
 <pre><code><span class="k">bws list</span>                                       <span class="c">кожна служба й драйвер на цій машині</span>
 <span class="k">bws list --query "start:auto !status:running"</span>  <span class="c">що має працювати й не працює</span>
-<span class="k">bws list --query "status:running" --memory</span>     <span class="c">що використовує процес кожного працюючого запису</span>
-<span class="k">bws show Spooler</span>                               <span class="c">усе, що відомо про один запис</span>
-<span class="k">bws show Spooler --full</span>                        <span class="c">також поля, які справді порожні</span></code></pre>
-    <h3>Моніторинг</h3>
-<pre><code><span class="k">bws check Spooler --expect status:running</span>                           <span class="c">0, якщо працює, 6, якщо ні</span>
-<span class="k">bws check Spooler --expect "start:auto account:LocalSystem"</span>         <span class="c">досі автоматична й досі працює як LocalSystem</span>
-<span class="k">bws check --query "name:=Spooler,=Winmgmt" --expect status:running</span>  <span class="c">обидві працюють - запит вибирає кілька</span>
-<span class="k">bws check Spooler --expect status:running --json</span>                    <span class="c">та сама відповідь у вигляді документа</span></code></pre>
-    <h3>Спершу подивитися, потім змінити</h3>
-<pre><code><span class="k">bws restart Spooler --dry-run</span>                <span class="c">план і більше нічого</span>
-<span class="k">bws restart Spooler --dependents</span>             <span class="c">перезапустити її разом із тим, що від неї залежить</span>
-<span class="k">bws stop Spooler --dependents --timeout 120</span>  <span class="c">дозволити дві хвилини на крок без прогресу</span>
-<span class="k">bws start-type WSearch delayed --dry-run</span>     <span class="c">запускати її трохи пізніше за інші автоматичні записи</span>
-<span class="k">bws start-type Spooler disabled --stop</span>       <span class="c">вимкнути її й зупинити одним планом</span></code></pre>
-    <h3>Служба, яка не зупиняється</h3>
-<pre><code><span class="k">bws kill Spooler --dry-run</span>          <span class="c">процес і кожна служба, що живе в ньому</span>
-<span class="k">bws kill Spooler --restart</span>          <span class="c">завершити процес, лише якщо зупинка не вдалася, потім повернути все</span>
-<span class="k">bws kill Spooler --force --dry-run</span>  <span class="c">один крок замість двох: процес завершено одразу</span></code></pre>
-    <h3>Призупинення, відновлення й обліковий запис</h3>
-<pre><code><span class="k">bws pause Winmgmt --dry-run</span>                           <span class="c">чи приймає вона призупинення і що працює далі</span>
-<span class="k">bws recovery Spooler restart:1m restart:5m --dry-run</span>  <span class="c">перезапуск через хвилину після першого збою, через п'ять хвилин після кожного наступного</span>
-<span class="k">bws recovery Spooler none --dry-run</span>                   <span class="c">що змінило б прибирання всіх дій</span>
-<span class="k">bws account Spooler LocalService --restart --dry-run</span>  <span class="c">новий обліковий запис і перезапуск у тому самому плані, щоб служба одразу працювала під ним</span>
-<span class="k">bws account Spooler "NT SERVICE\Spooler" --dry-run</span>    <span class="c">її власний віртуальний обліковий запис, з наступного запуску</span></code></pre>
-    <h3>Знімки й дрейф</h3>
-<pre><code><span class="k">bws snapshot create before.json --note "before the patch"</span>  <span class="c">заморозити машину, з нотаткою всередині</span>
-<span class="k">bws snapshot diff before.json after.json</span>                   <span class="c">два файли - два дні або дві машини</span>
-<span class="k">bws snapshot diff before.json --live</span>                       <span class="c">файл проти цієї машини такою, як вона є зараз</span>
-<span class="k">bws snapshot diff before.json --live --exit-code</span>           <span class="c">те саме, із завершенням кодом 5, якщо конфігурація пішла в дрейф</span></code></pre>
-    <h3>Хто це змінив</h3>
-<pre><code><span class="k">bws history</span>          <span class="c">кожна зміна типу запуску й встановлення, що їх містить журнал System</span>
-<span class="k">bws history Spooler</span>  <span class="c">зміни типу запуску однієї служби</span>
-<span class="k">bws history --json</span>   <span class="c">те саме як документ, із журналом і змінами</span></code></pre>
-    <h3>Швидкі виправлення</h3>
-<pre><code><span class="k">bws tool</span>                      <span class="c">які є інструменти</span>
-<span class="k">bws tool fix</span>                  <span class="c">швидкі виправлення і служба за кожним із них</span>
-<span class="k">bws tool fix sound --dry-run</span>  <span class="c">план перезапуску двох аудіослужб</span>
-<span class="k">bws tool fix printer</span>          <span class="c">перезапустити Print Spooler разом із тим, що від нього залежить</span></code></pre>
-    <h3>Що всередині файлу</h3>
+<span class="k">bws list --query "status:running" --memory</span>     <span class="c">що використовує процес кожної служби, що працює</span></code></pre>
+
+<h3 id="show"><a href="#show"><code>show</code></a></h3>
+<p class="does">Показує все, що відомо про одну службу.</p>
+<pre class="usage"><code><span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]</code></pre>
+<p>Завжди читає підпис, привілеї, дескриптор безпеки й пам'ять, які <code>list</code> пропускає, доки про них не попросять. Поля, які справді порожні, пропускаються, якщо не передати <code>--full</code>. Поле, яке ніхто не зміг прочитати, друкується в будь-якому разі, бо його пропуск виглядав би як відповідь.</p>
+{{table:switches:show}}
+
+<h3 id="check"><a href="#check"><code>check</code></a></h3>
+<p class="does">Перевіряє, чи служба така, якою має бути, і відповідає кодом завершення.</p>
+<pre class="usage"><code><span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --saved NAME --expect TEXT [--follow-network] [--json] [--timing]</code></pre>
+<p><code>0</code> означає так, а <code>6</code> означає ні. Кожну службу, яка не така, якою має бути, названо в окремому рядку з причиною. Вкажіть одну службу або виберіть кілька через <code>--query</code> чи <code>--saved</code>.</p>
+{{table:switches:check}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "name:=Spooler,=W32Time,=Winmgmt" --expect "status:running start:auto"</span>
+As expected: 3 checked, 3 passed.
+
+<span class="c">$</span> <span class="k">bws check Spooler --expect status:stopped</span>
+Not as expected: 1 checked, 1 failed.
+  Spooler (Running) is not as --expect says.</code></pre>
+<p class="note"><strong><code>0</code> завжди означає: перевірено й гаразд.</strong> Служба, відповідь про яку не вдалося прочитати, дає <code>6</code>, як і перевірка, якій не було чого перевіряти - імені немає або запит нічого не вибирає, - тож видалена служба ніколи не видаватиметься за таку, що працює.</p>
+
+<h3 id="history"><a href="#history"><code>history</code></a></h3>
+<p class="does">Показує, хто й коли змінив тип запуску або встановив службу.</p>
+<pre class="usage"><code><span class="k">bws history</span> [NAME] [--json] [--timing]</code></pre>
+<p>Зміни типу запуску та встановлення з журналу «Система», починаючи з найновіших, з обліковим записом, який записала Windows. Перший рядок каже, як далеко в минуле сягає журнал і чи його очищали, бо історія не довша за журнал.</p>
+<p>З іменем це зміни типу запуску цієї служби. Встановлення перелічуються лише без імені, бо Windows записує встановлення під відображуваним іменем і ніколи під іменем служби.</p>
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws history Spooler</span>
+The System log reaches back to 2026-11-02 14:15:03.
+<span class="c">...</span>
+WHEN                 BY                   ENTRY    CHANGE
+2026-12-22 10:13:13  WEB01\Administrator  Spooler  start type auto start -&gt; demand start</code></pre>
+</section>
+
+<section>
+<h2 id="change">Зміна служби</h2>
+<p>Кожна команда в цій частині приймає <code>--dry-run</code>: запустіть її так один раз, прочитайте план, а потім запустіть знову без нього. Драйвери відхиляються, а не пробуються, бо зупинка драйвера ядра часто необоротна без перезапуску.</p>
+
+<h3 id="stop"><a href="#stop"><code>stop</code></a></h3>
+<p class="does">Зупиняє службу.</p>
+<pre class="usage"><code><span class="k">bws stop</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Windows відмовляється зупиняти службу, яка потрібна іншій службі, що працює. План каже, якій саме, а <code>--dependents</code> спершу зупиняє її.</p>
+{{table:switches:stop}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws stop Winmgmt --dependents --dry-run</span>
+Plan: stop Winmgmt  (2 steps)
+  1. stop  UALSVC    (would break otherwise)
+  2. stop  Winmgmt   (asked for)
+
+Warnings:
+  - Stopping Winmgmt also stops one other entry: UALSVC
+  - Winmgmt starts automatically, so it will be back after the next restart.</code></pre>
+
+<h3 id="start"><a href="#start"><code>start</code></a></h3>
+<p class="does">Запускає службу.</p>
+<pre class="usage"><code><span class="k">bws start</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Те, що потрібно службі, Windows запускає сама. Вимкнена служба не запуститься, доки <a href="#start-type"><code>start-type</code></a> не дозволить їй запуск, і план про це каже.</p>
+{{table:switches:start}}
+
+<h3 id="restart"><a href="#restart"><code>restart</code></a></h3>
+<p class="does">Зупиняє службу й запускає її знову.</p>
+<pre class="usage"><code><span class="k">bws restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>З <code>--dependents</code> усе, що від неї залежить, спершу зупиняється, а потім запускається знову.</p>
+{{table:switches:restart}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws restart Spooler</span>
+[1/2] stop Spooler ...
+[2/2] start Spooler ...
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)   done in 192 ms
+  2. start  Spooler   (put back)    done in 3.4 s</code></pre>
+
+<h3 id="kill"><a href="#kill"><code>kill</code></a></h3>
+<p class="does">Завершує процес служби, яка не хоче зупинятися.</p>
+<pre class="usage"><code><span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Спершу просить службу зупинитися й завершує процес за нею, <em>лише якщо це не спрацювало</em>. Завершення процесу забирає з собою всі інші служби, що живуть у ньому. План називає їх і вказує номер процесу.</p>
+{{table:switches:kill}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws kill Spooler --dry-run</span>
+Plan: force stop Spooler  (2 steps)
+  1. stop              Spooler   (asked for)
+  2. end process 1496  Spooler   (if the stop does not work)
+
+Warnings:
+  - Spooler starts automatically, so it will be back after the next restart.
+  <span class="c">...</span></code></pre>
+<p class="note"><strong>Windows пише цю ідею інакше.</strong> <code>--force</code> у <code>Stop-Service</code> означає «навіть якщо від неї щось залежить», а це тут робить <code>--dependents</code>. Саме тому це окрема команда, а не параметр <code>stop</code>.</p>
+
+<h3 id="pause"><a href="#pause"><code>pause</code></a></h3>
+<p class="does">Просить службу, що працює, призупинитися.</p>
+<pre class="usage"><code><span class="k">bws pause</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Не кожна служба приймає призупинення, і для тієї, що його не приймає, інструмент відмовляє раніше, ніж щось надішле. Призупинена служба зберігає свій процес, а те, що від неї залежить, працює далі - план називає ці служби.</p>
+{{table:switches:pause}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws pause Spooler</span>
+Spooler does not accept pause requests, so Windows would refuse the pause. Not every service can be paused.</code></pre>
+
+<h3 id="resume"><a href="#resume"><code>resume</code></a></h3>
+<p class="does">Просить призупинену службу продовжити роботу.</p>
+<pre class="usage"><code><span class="k">bws resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p><code>resume</code> не запускає зупинену службу.</p>
+{{table:switches:resume}}
+
+<h3 id="start-type"><a href="#start-type"><code>start-type</code></a></h3>
+<p class="does">Визначає, чи запускає Windows службу сама і коли.</p>
+<pre class="usage"><code><span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]</code></pre>
+<div class="table-wrap"><table class="switches"><tbody>
+<tr><td><code>automatic</code></td><td>Запускається під час кожного запуску комп'ютера.</td></tr>
+<tr><td><code>delayed</code></td><td>Те саме, але трохи пізніше за інші автоматичні служби. Windows відмовляє в цьому службі з групи порядку завантаження, і план каже про це заздалегідь.</td></tr>
+<tr><td><code>manual</code></td><td>Запускається, коли про це просить хтось або щось.</td></tr>
+<tr><td><code>disabled</code></td><td>Не запускається ніколи, навіть якщо вона потрібна іншій службі.</td></tr>
+</tbody></table></div>
+<p>Це налаштування, і зараз воно нічого не зрушує: служба, що працює, працює далі, а зупинена лишається зупиненою.</p>
+{{table:switches:start-type}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws start-type Spooler manual</span>
+[1/1] set to Manual Spooler ...
+Plan: set the start type of Spooler  (1 step)
+  1. set to Manual  Spooler   (asked for)   done in 23 ms
+
+To put the machine back the way this run found it, in this order:
+  bws start-type Spooler automatic</code></pre>
+
+<h3 id="recovery"><a href="#recovery"><code>recovery</code></a></h3>
+<p class="does">Визначає, що робить Windows у разі збою служби.</p>
+<pre class="usage"><code><span class="k">bws recovery</span> NAME [ACTION ...] [--reset PERIOD] [--program TEXT] [--message TEXT] [--on-error-stops yes|no] [--dry-run] [--json] [--timing]</code></pre>
+<p>Вкладка відновлення в <code>services.msc</code>. Слова після імені - це дії, по одній на збій: перше слово для першого збою, останнє для кожного наступного.</p>
+<div class="table-wrap"><table class="switches"><tbody>
+<tr><td><code>restart:DELAY</code></td><td>Перезапустити службу.</td></tr>
+<tr><td><code>program:DELAY</code></td><td>Запустити програму, указану в <code>--program</code>.</td></tr>
+<tr><td><code>reboot:DELAY</code></td><td>Перезавантажити комп'ютер.</td></tr>
+<tr><td><code>nothing</code></td><td>Нічого не робити.</td></tr>
+<tr><td><code>none</code></td><td>Прибрати всі дії. Тоді це слово стоїть одне.</td></tr>
+</tbody></table></div>
+<p><code>DELAY</code> - скільки Windows спершу чекає: ціле число з <code>ms</code>, <code>s</code>, <code>m</code>, <code>h</code> або <code>d</code>, наприклад <code>1m</code>. Те, чого ви не вказали, лишається як є, а план спершу читає службу, тож може сказати, що він змінює і як це повернути.</p>
+{{table:switches:recovery}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m --dry-run</span>
+Plan: set what Windows does when a service fails, for Spooler  (1 step)
+  1. set recovery: on failure 1: restart the service after 60 s, on failure 2 and later: restart the service after 300 s, failure count resets after 1 h without a failure  Spooler   (asked for)</code></pre>
+<p class="note"><strong>Windows не записує жодної події, коли змінюється відновлення.</strong> <code>bws history</code> не може сказати, хто його змінив, тож знімок, зроблений заздалегідь, - єдиний запис того, яким воно було.</p>
+
+<h3 id="account"><a href="#account"><code>account</code></a></h3>
+<p class="does">Визначає обліковий запис, під яким працює служба.</p>
+<pre class="usage"><code><span class="k">bws account</span> NAME ACCOUNT [--password-stdin] [--restart [--dependents]] [--remove-logon-right ACCOUNT] [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Вкладка <em>Log On</em> у <code>services.msc</code>. <code>ACCOUNT</code> - одне з цих:</p>
+<div class="table-wrap"><table class="switches"><tbody>
+<tr><td><code>LocalSystem</code><br><code>LocalService</code><br><code>NetworkService</code></td><td>Три облікові записи, вбудовані у Windows для служб.</td></tr>
+<tr><td><code>NT SERVICE\NAME</code></td><td>Власний віртуальний обліковий запис служби. Він не має пароля, який треба зберігати.</td></tr>
+<tr><td><code>.\NAME</code></td><td>Обліковий запис цього комп'ютера.</td></tr>
+<tr><td><code>DOMAIN\NAME</code></td><td>Обліковий запис домену.</td></tr>
+</tbody></table></div>
+<p>Для облікового запису з паролем спочатку друкується план, а потім пароль запитується без показу - або читається зі стандартного введення з <code>--password-stdin</code>, тож він ніколи не потрапляє в командний рядок. Його перевіряють один раз, перш ніж щось буде записано: неправильний нічого не змінює і зараховується до блокування облікового запису, як будь-який неправильний пароль.</p>
+<p>Обліковий запис, якому потрібне право входу як служба, отримує його. Служба, що працює, зберігає старий обліковий запис до перезапуску: <code>--restart</code> перезапускає її в тому самому плані, а <code>--dependents</code> поруч із ним забирає з собою те, що від неї залежить.</p>
+{{table:switches:account}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws account Spooler LocalService --dry-run</span>
+Plan: set the account of Spooler  (1 step)
+  1. run as NT AUTHORITY\LocalService  Spooler   (asked for)
+
+Warnings:
+  - Spooler is running, and it keeps running as its current account until it next starts. Add --restart to restart it as the new account now.
+  <span class="c">...</span></code></pre>
+<p class="note"><strong>Обліковий запис домену шукають на контролері цього домену.</strong> Лише домен знає свої облікові записи та їхні паролі, тож ця команда питає його - ваш власний сервер, заради зміни, яку ви попросили.</p>
+
+<h3 id="tool"><a href="#tool"><code>tool</code></a></h3>
+<p class="does">Запускає готове виправлення поширеної проблеми Windows.</p>
+<pre class="usage"><code><span class="k">bws tool</span>
+<span class="k">bws tool fix</span>
+<span class="k">bws tool fix</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p><code>bws tool</code> перелічує інструменти, ті самі, що їх вікно показує на вкладці Tools, а <code>bws tool fix</code> перелічує швидкі виправлення. <code>bws tool fix printer</code> - це точно <code>bws restart Spooler --dependents</code>, з тим самим планом, тим самим виводом і тими самими кодами завершення.</p>
+{{table:switches:tool-fix-name}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix</span>
+<span class="c">...</span>
+  printer    Spooler                The printer does not print, or jobs are stuck in the queue
+  sound      AudioEndpointBuilder   No sound, and Windows says the audio services are not responding
+  indexing   WSearch                Search does not find files, because indexing is paused
+  search     FontCache              The search box does not respond
+
+Example: bws tool fix printer --dry-run</code></pre>
+</section>
+
+<section>
+<h2 id="compare">Зберегти стан і порівняти</h2>
+
+<h3 id="snapshot-create"><a href="#snapshot-create"><code>snapshot create</code></a></h3>
+<p class="does">Зберігає у файл, як налаштовано кожну службу й кожен драйвер, щоб порівняти пізніше.</p>
+<pre class="usage"><code><span class="k">bws snapshot create</span> [FILE] [--note TEXT] [--follow-network] [--force] [--json] [--timing]</code></pre>
+<p><code>create</code> завжди читає підписи й хеші, бо знімок зберігається й порівнюється пізніше, а знімок без них порівнювався б зі знімком із ними так, ніби машина змінилася. Без імені файлу знімок потрапляє в поточну теку.</p>
+{{table:switches:snapshot-create}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot create before.json --note "before the patch"</span>
+Wrote C:\baselines\before.json, holding 667 entries.</code></pre>
+<p class="note"><strong>Файл описує весь комп'ютер.</strong> У ньому кожен шлях запуску, обліковий запис кожної служби та ім'я комп'ютера. Зберігайте його там, де його можуть прочитати лише ті, кому можна це знати.</p>
+
+<h3 id="snapshot-diff"><a href="#snapshot-diff"><code>snapshot diff</code></a></h3>
+<p class="does">Показує, що змінилося між двома знімками або відтоді, як було зроблено один із них.</p>
+<pre class="usage"><code><span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
+<span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]</code></pre>
+<p>Налаштування і те, що працювало, показано окремо, бо два знімки з різницею в день завжди відрізняються тим, що працювало. На <a href="{{url:snapshots-and-drift}}">сторінці про знімки</a> описано формат і причини таких рішень.</p>
+{{table:switches:snapshot-diff}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live</span>
+<span class="c">...</span>
+Changed (2):
+  FileInfo  File Information FS MiniFilter
+    status: Running -&gt; Stopped  (running state, not configuration)
+  Spooler  Print Spooler
+    startType: Automatic -&gt; Manual
+
+Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 1 in running state.</code></pre>
+</section>
+
+<section>
+<h2 id="remember">Теги й нотатки</h2>
+<p>Ваші власні слова про службу, що зберігаються на цьому комп'ютері й спільні для всіх, хто користується на ньому інструментом. Щоб їх змінювати, потрібні права адміністратора, щоб читати - ні. <code>show</code> їх виводить, а знімок пропускає, бо це не налаштування служби.</p>
+
+<h3 id="tag"><a href="#tag"><code>tag</code></a></h3>
+<p class="does">Ставить на службу теги, за якими її можна знайти.</p>
+<pre class="usage"><code><span class="k">bws tag</span> NAME TAG ... [--remove]</code></pre>
+<p>Тег із кількох слів береться в лапки.</p>
+{{table:switches:tag}}
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws tag Spooler prod "do not touch"</span>
+Spooler now has the tags: prod, do not touch
+
+<span class="c">$</span> <span class="k">bws list --query tag:prod</span>
+NAME     DISPLAY NAME   TYPE        STATUS   START      ACCOUNT      PID
+Spooler  Print Spooler  OwnProcess  Running  Automatic  LocalSystem  1496</code></pre>
+
+<h3 id="note"><a href="#note"><code>note</code></a></h3>
+<p class="does">Записує те, що варто знати, перш ніж хтось торкнеться служби.</p>
+<pre class="usage"><code><span class="k">bws note</span> NAME TEXT
+<span class="k">bws note</span> NAME --remove</code></pre>
+<p>Служба має одну нотатку, і нова замінює попередню.</p>
+{{table:switches:note}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws note Spooler "Ask the print team before a restart."</span>
+Spooler now has the note: Ask the print team before a restart.</code></pre>
+</section>
+
+<section>
+<h2 id="about">Про програму</h2>
+
+<h3 id="license"><a href="#license"><code>license</code></a></h3>
+<p class="does">Показує ліцензію цієї програми й що ще в ній є.</p>
+<pre class="usage"><code><span class="k">bws license</span> [--components]</code></pre>
+<p>Не читає взагалі нічого: ні диспетчера служб, ні диска, ні мережі. Відповідає з реєстру компонентів, вбудованого у виконуваний файл.</p>
+{{table:switches:license}}
 <pre><code><span class="k">bws license --components</span>  <span class="c">кожен компонент, його версія, ліцензія й звідки він</span>
-<span class="k">bws --version</span>             <span class="c">версія цього виконуваного файлу</span></code></pre>
-    <h3>У скрипті PowerShell</h3>
-<pre class="wrap-lines"><code><span class="c"># записи, які мають працювати й не працюють, як об'єкти</span>
+<span class="k">bws --version</span>             <span class="c">версія цього виконуваного файлу</span>
+<span class="k">bws --help</span>                <span class="c">кожна команда й кожен параметр, у терміналі</span></code></pre>
+</section>
+
+<section>
+<h2 id="exit-codes">Коди завершення</h2>
+<p>Закінчень: {{exit_code_count}}, і кожне - це окрема дія для скрипта.</p>
+{{table:exit-codes}}
+<p class="note"><strong>Ctrl+C має три рівні, і кожен каже, чого коштує наступний.</strong> Перший перестає йти вперед і все одно повертає те, що було взято, другий лишає все як є й усе одно друкує звіт, третій завершує процес. Виконання, зупинене вручну, завершується з <code>4</code>, навіть якщо кожен крок усе ж дійшов.</p>
+<p class="note"><strong>Закриття вікна консолі вважається першим Ctrl+C.</strong> Windows дає програмі п'ять секунд після цього, і за них вона перестає йти вперед і повертає те, що зупинила. Вихід із системи та вимкнення завершують її без жодного попередження, на яке вона могла б зреагувати, і розірваний віддалений сеанс теж може.</p>
+</section>
+
+<section>
+<h2 id="scripts">У скриптах</h2>
+<h3>У скрипті PowerShell</h3>
+<pre class="wrap-lines"><code><span class="c"># служби, які мають працювати, але не працюють, як об'єкти</span>
 <span class="k">bws list --query "start:auto !status:running" --json | ConvertFrom-Json | Select-Object serviceName, displayName, status</span>
 
 <span class="c"># непідписані файли, у таблицю</span>
@@ -179,55 +385,38 @@ There is no command lst. Did you mean list?</code></pre>
 <span class="k">  5 { 'the configuration drifted' }</span>
 <span class="k">  default { "no clean answer, exit code $LASTEXITCODE" }</span>
 <span class="k">}</span></code></pre>
-    <h3>У cmd і пакетному файлі</h3>
+<h3>У cmd і пакетному файлі</h3>
 <pre class="wrap-lines"><code><span class="c">rem друга команда, лише якщо перша не завершилася чисто</span>
 <span class="k">bws restart Spooler || echo the restart did not end cleanly</span>
 
 <span class="c">rem у пакетному файлі з увімкненим відкладеним розгортанням перед ! потрібен знак ^</span>
 <span class="k">bws list --query "start:auto ^!status:running"</span></code></pre>
-    </div>
-  </div>
-</section>
-
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Параметри</h2>
-    <p>Їх {{switch_count}}. Третій стовпець - команди, до яких належить кожен: параметр, переданий команді, якій він ні до чого, - це помилка з цим списком усередині, а не мовчки проігнорований прапорець.</p>
-    {{table:switches}}
-  </div>
-</section>
-
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Коди завершення</h2>
-    <p>Закінчень: {{exit_code_count}}, і кожне - це окрема дія для скрипта. Дані йдуть у стандартний вивід, а все інше в стандартний потік помилок, тому <code>bws list --json | jq</code> працює, а попередження ніколи не потрапить у ваш JSON.</p>
-    <p>Кожен документ JSON - звичайний ASCII: літера поза ним записується як шестисимвольна escape-послідовність, яку кожен читач JSON перетворює назад на літеру, тож <code>bws list --json &gt; file.json</code> - це чинний UTF-8, а <code>| ConvertFrom-Json</code> читає його правильно, яка б кодова сторінка не була встановлена в консолі. У тексті, який читає людина, символ, що зсунув би термінал, а не надрукувався - табуляція, розрив рядка, escape-послідовність, перевизначення напрямку, - показується як його кодова точка, <code>&lt;U+001B&gt;</code>.</p>
-    <p><code>--</code> завершує параметри, тож службу, ім'я якої починається з дефіса, все одно можна назвати: <code>bws show -- -odd</code>. Командні рядки, які дає інструмент, написано для PowerShell: ім'я з пробілом береться у подвійні лапки, які cmd читає так само, а ім'я, яке PowerShell розгорнув би всередині них, наприклад <code>MSSQL$SQLEXPRESS</code>, береться в одинарні лапки.</p>
-    {{table:exit-codes}}
-    <p class="note"><strong>Ctrl+C має три рівні, і кожен каже, чого коштує наступний.</strong> Перший перестає йти вперед і все одно повертає те, що було взято, другий лишає все як є й усе одно друкує звіт, третій завершує процес. Виконання, зупинене вручну, завершується з <code>4</code>, навіть якщо кожен крок усе ж дійшов.</p>
-    <p class="note"><strong>Закриття вікна консолі вважається першим Ctrl+C.</strong> Windows дає програмі п'ять секунд після цього, і за них вона перестає йти вперед і повертає те, що зупинила. Вихід із системи та вимкнення завершують її без жодного попередження, на яке вона могла б зреагувати, і розірваний віддалений сеанс теж може.</p>
-  </div>
-</section>
-
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>У запланованій задачі</h2>
-    <p>Форма, для якої цей інструмент створено: заморозьте машину, коли вона відома як справна, а потім щоночі питайте, чи вона такою й лишається.</p>
-<pre><code><span class="c"># день, коли машина вводиться в експлуатацію</span>
+<h3>У запланованій задачі</h3>
+<p>Форма, для якої цей інструмент створено: заморозьте машину, коли вона відома як справна, а потім щоночі питайте, чи вона такою й лишається.</p>
+<pre class="wrap-lines"><code><span class="c"># день, коли машина вводиться в експлуатацію</span>
 <span class="k">bws snapshot create C:\baselines\web01.json --note "after the build"</span>
 
 <span class="c"># щоночі, із запланованої задачі</span>
 <span class="k">bws snapshot diff C:\baselines\web01.json --live --exit-code --json &gt; C:\logs\drift.json</span>
-<span class="c">#   0 - немає дрейфу конфігурації
-#   5 - конфігурація пішла в дрейф, і drift.json каже, що саме
-#   3 - виконалося й не змогло прочитати все, тож відповідь часткова</span></code></pre>
-    <p>Вікно - це друга половина того самого рушія: <code>{{archive_window}}</code> містить його, а <a href="{{url:download}}">сторінка завантаження</a> каже, що таке кожен архів.</p>
-  </div>
+<span class="c">#   0 - конфігурація не змінилася</span>
+<span class="c">#   5 - конфігурація пішла в дрейф, і drift.json каже, у чому саме</span>
+<span class="c">#   3 - команда виконалася, але прочитала не все, тож відповідь часткова</span></code></pre>
+<h3>Імена й символи, що потребують уваги</h3>
+<p><code>--</code> завершує параметри, тож службу, ім'я якої починається з дефіса, все одно можна назвати: <code>bws show -- -odd</code>. Командні рядки, які дає інструмент, написано для PowerShell: ім'я з пробілом береться у подвійні лапки, які cmd читає так само, а ім'я, яке PowerShell розгорнув би всередині них, наприклад <code>MSSQL$SQLEXPRESS</code>, береться в одинарні лапки.</p>
+<p>Кожен документ JSON - звичайний ASCII: літера поза ним записується як шестисимвольна escape-послідовність, яку кожен читач JSON перетворює назад на літеру, тож <code>bws list --json &gt; file.json</code> - це чинний UTF-8, а <code>| ConvertFrom-Json</code> читає його правильно, яка б кодова сторінка не була встановлена в консолі. У тексті, який читає людина, символ, що зсунув би термінал, а не надрукувався - табуляція, розрив рядка, escape-послідовність, перевизначення напрямку, - показується як його кодова точка, <code>&lt;U+001B&gt;</code>.</p>
 </section>
 
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Аргумент вікна</h2>
-    <p><code>BetterWindowsServices.exe</code> приймає один аргумент, призначений для людини: <code>--catalogue</code> відкриває аркуш розробника, що показує кожен компонент вікна в кожному стані й нічого не читає з вашої машини. Другий, <code>--carry</code>, - це спосіб, у який вікно передає те, що показувало, власній копії, яку воно перезапускає від імені адміністратора. Його ніхто не набирає, і все в ньому, чого це вікно не могло б записати, відхиляється.</p>
+<section>
+<h2 id="switches">Усі параметри й де вони працюють</h2>
+<p>Їх {{switch_count}}. Параметр після команди, якій він не потрібен, - це помилка. Повідомлення називає команди, з якими він працює, і нічого не запускається.</p>
+{{table:switch-index}}
+</section>
+
+<section>
+<h2 id="window">Аргумент вікна</h2>
+<p><code>BetterWindowsServices.exe</code> приймає один аргумент, призначений для людини: <code>--catalogue</code> відкриває аркуш розробника, що показує кожен компонент вікна в кожному стані й нічого не читає з вашої машини. Другий, <code>--carry</code>, - це спосіб, у який вікно передає те, що показувало, власній копії, яку воно перезапускає від імені адміністратора. Його ніхто не набирає, і все в ньому, чого це вікно не могло б записати, відхиляється.</p>
+</section>
+
+</div>
   </div>
 </section>

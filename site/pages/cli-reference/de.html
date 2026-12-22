@@ -1,170 +1,375 @@
 <meta name="title" content="Referenz der Befehlszeile - jeder Schalter und Exit-Code von bws">
 <meta name="description" content="Jeder Befehl, Schalter und Exit-Code von bws, von list und show bis recovery und account, mit Angabe, wo jeder Schalter wirkt und was jeder Code bedeutet.">
 <meta name="nav" content="CLI-Referenz">
-<meta name="translated-from" content="ee3bb7101111">
+<meta name="translated-from" content="61eba5e5a527">
 
 <!--
-  Die Tabellen auf dieser Seite werden GEBAUT, nicht geschrieben. Die Schalter stammen aus der
-  eigenen Tabelle des Parsers in src/Bws.Cli/OptionSurface.cs und die Codes aus
-  src/Bws.Cli/ExitCode.cs, sodass ein Schalter, der dem Programm hinzugefügt wird, hier erscheint
-  und ein Satz über einen Schalter, den es nicht mehr gibt, den Build scheitern lässt. Was jeder
-  BEDEUTET, ist Prosa und steht in site/i18n, weil Prosa übersetzt wird.
+  Built from tools/site/reference-page, one template and one list of sentences per language.
+
+  The contents, the table of commands and the switches are BUILT, not written: the headings of this
+  page make the first two, and the program's own tables (src/Bws.Cli/OptionSurface.cs, Verbs.cs and
+  ExitCode.cs) make the third. A line of syntax that offers a switch the command refuses fails the
+  build. The samples are what bws 0.6.0 printed (tools/site/cli-samples.ps1).
 -->
 
 <section class="band page-title">
   <div class="wrap">
     <span class="eyebrow">Referenz</span>
     <h1>Referenz der Befehlszeile</h1>
-    <p class="lede">Jeder Befehl, jeder Schalter und jeder Exit-Code von <code>bws</code>, Version {{version}}. <code>bws --help</code> ist die maßgebliche Quelle und ist länger - diese Seite zeigt dieselbe Oberfläche, so angeordnet, dass man sie lesen kann.</p>
+    <p class="lede">Jeder Befehl von <code>bws</code> {{version}}: wie man ihn eingibt, was er ausgibt und was er ändert. Die Beispiele sind echte Ausgaben von Windows Server 2025. Geändert sind nur der Name des Computers und ein Ordner, und <code>...</code> steht dort, wo Zeilen weggelassen wurden.</p>
   </div>
 </section>
 
 <section class="band band-tight">
-  <div class="wrap">
-    <h2>Die Befehle</h2>
-    <p>Achtzehn Befehle. <code>snapshot</code> ist ein Substantiv und nimmt ein Wort danach. <code>tool</code> ist ebenfalls ein Substantiv und listet für sich allein die Tools auf.</p>
-<pre><code><span class="k">bws list</span> [--query TEXT | --saved NAME] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
-<span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
-<span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
-<span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
-<span class="k">bws check</span> --saved NAME --expect TEXT [--follow-network] [--json] [--timing]
-<span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]
-<span class="k">bws recovery</span> NAME [ACTION ...] [--reset PERIOD] [--program TEXT] [--message TEXT] [--on-error-stops yes|no] [--dry-run] [--json] [--timing]
-<span class="k">bws account</span> NAME ACCOUNT [--password-stdin] [--restart [--dependents]] [--remove-logon-right ACCOUNT] [--dry-run] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws snapshot create</span> [FILE] [--note TEXT] [--follow-network] [--force] [--json] [--timing]
-<span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
-<span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]
-<span class="k">bws history</span> [NAME] [--json] [--timing]
-<span class="k">bws tag</span> NAME TAG ... [--remove]
-<span class="k">bws note</span> NAME TEXT
-<span class="k">bws note</span> NAME --remove
-<span class="k">bws tool</span>
-<span class="k">bws tool fix</span>
-<span class="k">bws tool fix</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws license</span> [--components]
-<span class="k">bws --help</span>
-<span class="k">bws --version</span></code></pre>
-    <p>Bei einem falsch geschriebenen Befehl wird der angeboten, den Sie wahrscheinlich meinten, und der Lauf endet mit Code <code>2</code>, statt etwas Ähnliches zu tun, als Sie verlangt haben.</p>
-<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws lst</span>
+  <div class="wrap reference">
+{{contents}}
+<div class="reference-body">
+
+<section>
+<h2 id="first-steps">Erste Schritte</h2>
+<p>Laden Sie <code>bws</code> <a href="{{url:download}}">herunter</a>, öffnen Sie ein Terminal und probieren Sie diese drei Befehle. Keiner davon ändert etwas.</p>
+<p>Wenn Sie ein Archiv entpackt haben, statt das Installationsprogramm auszuführen, öffnen Sie das Terminal in diesem Ordner und geben Sie <code>.\bws</code> anstelle von <code>bws</code> ein.</p>
+<h3>Was laufen sollte und nicht läuft</h3>
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws list --query "start:auto !status:running"</span>
+NAME            DISPLAY NAME                                TYPE           STATUS   START                            ACCOUNT                    PID
+AppXSvc         AppX Deployment Service (AppXSVC)           SharedProcess  Stopped  Automatic, on trigger            LocalSystem
+CDPUserSvc      Connected Devices Platform User Service     SharedProcess  Stopped  Automatic                        LocalSystem
+edgeupdate      Microsoft Edge Update Service (edgeupdate)  OwnProcess     Stopped  Automatic (delayed), on trigger  LocalSystem
+RemoteRegistry  Remote Registry                             SharedProcess  Stopped  Automatic, on trigger            NT AUTHORITY\LocalService
+<span class="c">...</span></code></pre>
+<h3>Alles über einen Dienst</h3>
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws show Spooler</span>
+BASICS
+  Service name   Spooler
+  Display name   Print Spooler
+  <span class="c">...</span>
+  Status         Running
+  Start type     Automatic
+  Delayed start  no
+  Account        LocalSystem
+  Process        2864
+  Memory         22.7 MB
+<span class="c">...</span>
+WHEN IT FAILS
+  Windows will               on failure 1: restart the service after 5 s
+                             on failure 2: restart the service after 5 s
+                             on failure 3 and later: take no action
+  Failure count resets       after 1 h without a failure</code></pre>
+<h3>Was eine Änderung tun würde, bevor sie geschieht</h3>
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws restart Spooler --dry-run</span>
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)
+  2. start  Spooler   (put back)</code></pre>
+</section>
+
+<section>
+<h2 id="commands">Alle Befehle auf einen Blick</h2>
+{{table:commands}}
+</section>
+
+<section>
+<h2 id="rules">Was für jeden Befehl gilt</h2>
+<div class="qa">
+<div>
+<h3><code>NAME</code> ist der Dienstname</h3>
+<p>Gemeint ist der kurze Name wie <code>Spooler</code>, nicht der Anzeigename wie <em>Print Spooler</em>. Groß- und Kleinschreibung spielt keine Rolle. Wenn Sie nur den Anzeigenamen kennen, findet <code>bws list --query TEXT</code> mit einem oder zwei Wörtern daraus den Dienst.</p>
+</div>
+<div>
+<h3>Ansehen braucht keine Administratorrechte, Ändern schon</h3>
+<p>Ohne sie funktionieren die Befehle, die nur lesen, weiterhin und sagen, was Windows ihnen nicht zeigen wollte. Ein Befehl, der etwas ändert, braucht ein Terminal, das als Administrator geöffnet wurde.</p>
+</div>
+<div>
+<h3>Ein Befehl, der etwas ändert, fragt nicht vorher</h3>
+<p><code>--dry-run</code> gibt den Plan aus, also jeden Dienst, den der Befehl anfassen würde, der Reihe nach, und ändert nichts. Ohne diesen Schalter wird derselbe Plan ausgeführt. Wenn es etwas zurückzusetzen gibt, endet die Antwort mit dem Befehl dafür.</p>
+</div>
+<div>
+<h3>Jeder Schritt bekommt eine Minute</h3>
+<p>Die Minute beginnt jedes Mal neu, wenn der Dienst Fortschritt meldet, sodass ein langsamer Dienst, der weiterarbeitet, so lange beobachtet wird wie nötig. Läuft die Zeit ab, sagt der Bericht, in welchem Zustand der Dienst zurückblieb, und er kann es immer noch von selbst schaffen. <code>--timeout</code> ändert die Anzahl der Sekunden.</p>
+</div>
+<div id="network">
+<h3>Nichts verlässt diesen Computer, solange Sie es nicht verlangen</h3>
+<p>Zwei Dinge bräuchten das Netzwerk: eine Programmdatei auf einer fremden Freigabe und ein Zertifikat, das dieser Computer nicht hat. Eine nicht erreichbare Freigabe kostet 21 Sekunden, und die Verbindung meldet sich mit Ihrem Konto an. Ein Zertifikat zu holen heißt, einen Dritten zu kontaktieren. Deshalb lässt <code>bws</code> beides sein und zeigt, was es nicht angesehen hat, als nicht gelesen an, nie als schlechtes Ergebnis. <code>--follow-network</code> erlaubt beides.</p>
+</div>
+<div>
+<h3>Ergebnisse und Meldungen gehen getrennte Wege</h3>
+<p>Daten gehen auf die Standardausgabe und alles andere auf die Standardfehlerausgabe, sodass <code>bws list --json | jq</code> funktioniert und eine Warnung nie in Ihrem JSON landet. Zwei Schalter funktionieren bei fast jedem Befehl:</p>
+{{table:switches:common}}
+</div>
+<div>
+<h3>Ein vertippter Befehl führt nichts aus</h3>
+<p>Er endet mit Code <code>2</code> und nennt den Befehl, den Sie wahrscheinlich meinten.</p>
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws lst</span>
 There is no command lst. Did you mean list?</code></pre>
-  </div>
+</div>
+</div>
 </section>
 
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Was jeder Befehl tut</h2>
-    <div class="qa">
-      <div>
-        <h3><code>list</code> und <code>show</code></h3>
-        <p><code>list</code> ist der ganze Rechner, eingegrenzt durch <code>--query</code>. <code>show</code> ist ein Eintrag mit allem, was darüber bekannt ist - Signatur, Privilegien, Sicherheitsdeskriptor und Speicher, alles bei jedem Aufruf gelesen, weil das bei einem einzelnen Eintrag etwa sechzig Millisekunden kostet, über den ganzen Rechner dagegen eine Sekunde. Felder, die wirklich leer sind, werden weggelassen, es sei denn, Sie übergeben <code>--full</code>. Ein Feld, das niemand lesen konnte, wird in jedem Fall ausgegeben, weil es wegzulassen wie eine Antwort aussähe.</p>
-      </div>
-      <div>
-        <h3><code>check</code> - eine Antwort für die Überwachung</h3>
-        <p>Er beantwortet mit seinem Exit-Code eine einzige Frage: Ist jeder geprüfte Dienst so, wie <code>--expect</code> es sagt? <code>0</code> heißt ja, <code>6</code> heißt nein, und jeder Dienst, der es nicht ist, steht in einer eigenen Zeile mit dem Grund. Nennen Sie einen Dienst, oder wählen Sie mit <code>--query</code> mehrere aus. <code>--expect</code> nimmt dieselbe Abfragesprache und kann daher neben dem Status auch nach dem Starttyp, dem Konto oder der Signatur fragen - und jedes Wort darin braucht ein Feld: <code>status:running</code>, nicht <code>running</code>.</p>
-        <p class="note"><strong><code>0</code> heißt immer: geprüft und in Ordnung.</strong> Ein Dienst, dessen Antwort nicht gelesen werden konnte, endet mit <code>6</code>, ebenso eine Prüfung, die nichts zu prüfen fand - ein Name, den es nicht gibt, oder eine Abfrage, die nichts auswählt. So geht ein deinstallierter Dienst nie als laufender durch.</p>
-      </div>
-      <div>
-        <h3><code>stop</code>, <code>start</code> und <code>restart</code></h3>
-        <p>Jeder baut einen Plan und führt ihn aus. <code>--dry-run</code> gibt den Plan aus und ändert nichts, <code>--dependents</code> nimmt die Dienste, die ausfallen würden, als eigene Schritte hinein, und <code>--timeout</code> sagt, wie lange ein Schritt ohne Fortschritt dauern darf. Treiber werden abgelehnt und nicht versucht, weil das Beenden eines Kerneltreibers ohne Neustart oft nicht umkehrbar ist.</p>
-      </div>
-      <div>
-        <h3><code>pause</code> und <code>resume</code></h3>
-        <p><code>pause</code> bittet einen laufenden Eintrag, eine Pause einzulegen, und <code>resume</code> bittet einen pausierten, weiterzumachen - das Anhalten und Fortsetzen aus <code>services.msc</code>. Nicht jeder Dienst nimmt eine Pause an, und bei einem, der es nicht tut, lehnt das Werkzeug ab, bevor irgendetwas gesendet wird. Ein pausierter Dienst behält seinen Prozess, und was von ihm abhängt, läuft weiter - der Plan nennt diese Dienste. <code>resume</code> startet keinen Dienst, der beendet ist.</p>
-      </div>
-      <div>
-        <h3><code>kill</code> - für einen Dienst, der sich nicht beenden lässt</h3>
-        <p>Es bittet den Dienst, sich zu beenden, und beendet den Prozess dahinter <em>nur, wenn das nicht klappt</em>, sodass ein Eintrag, der von selbst anhält, nie beendet wird. Das Beenden eines Prozesses reißt jeden anderen Dienst, der in diesem Prozess lebt, mit, ob er zuvor angehalten hat oder nicht, und die Vorschau nennt sie und nennt den Prozess mit seiner Nummer. <code>--force</code> überspringt den höflichen Schritt, und die Vorschau zeigt dann einen Schritt statt zwei. <code>--restart</code> bringt danach alles zurück.</p>
-        <p class="note"><strong>Windows schreibt diese Idee anders.</strong> <code>--force</code> bei <code>Stop-Service</code> bedeutet "auch wenn etwas davon abhängt", was hier <code>--dependents</code> tut. Deshalb ist dies ein eigener Befehl und kein Schalter bei <code>stop</code>.</p>
-      </div>
-      <div>
-        <h3><code>start-type</code> - eine Einstellung, kein Zug</h3>
-        <p>Er sagt, was der Manager beim nächsten Start mit einem Eintrag tut, und ohne <code>--stop</code> bewegt er nichts: Ein Eintrag, der läuft, läuft weiter, einer, der angehalten ist, bleibt angehalten, und der Plan sagt das. <code>disabled</code> verdient ein Innehalten, weil es den Manager daran hindert, den Eintrag überhaupt zu starten, auch auf Anforderung für etwas anderes, das ihn braucht. <code>delayed</code> ist automatisch, etwas nach den anderen automatischen Einträgen gestartet - das Wort, nach dem <code>start:delayed</code> in einer Abfrage fragt - und Windows lehnt es für einen Eintrag in einer Ladereihenfolgegruppe ab, was der Plan sagt, bevor etwas geschieht. Jeder der vier schreibt, ob der Eintrag verzögert startet, wie es <code>sc.exe</code> tut. <code>--stop</code>, nur neben <code>disabled</code>, hält den Eintrag im selben Plan an, sobald die Einstellung geschrieben ist.</p>
-      </div>
-      <div>
-        <h3><code>recovery</code> - was Windows tut, wenn ein Dienst ausfällt</h3>
-        <p>Die Registerkarte für die Wiederherstellung in <code>services.msc</code>. Die Wörter nach dem Namen sind die Aktionen, eine pro Fehler: das erste Wort für den ersten Fehler, das letzte für jeden weiteren. <code>restart:DELAY</code> startet den Dienst neu, <code>program:DELAY</code> führt das Programm aus, das <code>--program</code> nennt, <code>reboot:DELAY</code> startet den Computer neu, und <code>nothing</code> unternimmt nichts. Eine Verzögerung ist eine ganze Zahl mit <code>ms</code>, <code>s</code>, <code>m</code>, <code>h</code> oder <code>d</code>, und <code>none</code> entfernt alle Aktionen. <code>--reset</code> sagt, nach welcher Zeit ohne Fehler wieder ab dem ersten gezählt wird. Was Sie weglassen, bleibt, wie es ist, und der Plan liest den Eintrag zuerst, damit er sagen kann, was er ändert und wie man es zurücksetzt.</p>
-        <p class="note"><strong>Windows protokolliert kein Ereignis, wenn sich die Wiederherstellung ändert.</strong> <code>bws history</code> kann nicht sagen, wer sie geändert hat, also ist ein vorher erstellter Snapshot die einzige Aufzeichnung dessen, wie sie war.</p>
-      </div>
-      <div>
-        <h3><code>account</code> - das Konto, unter dem ein Dienst läuft</h3>
-        <p>Die Registerkarte für die Anmeldung in <code>services.msc</code>. <code>ACCOUNT</code> ist <code>LocalSystem</code>, <code>LocalService</code> oder <code>NetworkService</code>, <code>NT SERVICE\NAME</code> für das eigene virtuelle Konto des Eintrags, <code>.\NAME</code> für ein Konto dieses Computers oder <code>DOMAIN\NAME</code> für eines einer Domäne. Bei einem Konto mit Kennwort wird zuerst der Plan ausgegeben, und dann wird das Kennwort abgefragt, ohne es anzuzeigen - oder mit <code>--password-stdin</code> aus der Standardeingabe gelesen, sodass es nie in der Befehlszeile steht. Es wird einmal geprüft, bevor irgendetwas geschrieben wird: Ein falsches ändert nichts und zählt wie jedes falsche Kennwort zur Sperre des Kontos.</p>
-        <p>Ein Konto, das das Recht zum Anmelden als Dienst braucht, bekommt es. Ein laufender Eintrag behält sein altes Konto bis zum nächsten Start: <code>--restart</code> startet ihn im selben Plan neu, und <code>--dependents</code> daneben nimmt mit, was von ihm abhängt. Der Weg zurück nennt das Konto, unter dem der Eintrag lief, und, wenn dieser Lauf das Recht vergeben hat, <code>--remove-logon-right</code>, das das Recht wieder entzieht, sobald kein Dienst mehr auf dieses Konto eingestellt ist.</p>
-        <p class="note"><strong>Ein Konto einer Domäne wird auf einem Domänencontroller dieser Domäne nachgeschlagen.</strong> Nur die Domäne kennt ihre Konten und deren Kennwörter, also fragt dieser Befehl sie - Ihren eigenen Server, für die Änderung, um die Sie gebeten haben.</p>
-      </div>
-      <div>
-        <h3><code>snapshot create</code> und <code>snapshot diff</code></h3>
-        <p><code>create</code> liest immer Signaturen und Hashes, weil ein Snapshot aufbewahrt und später verglichen wird und einer ohne sie gegen einen mit ihnen so verglichen würde, als hätte sich der Rechner verändert. <code>diff</code> sagt, was sich beim Übergang von der ersten Datei zur zweiten geändert hat, oder mit <code>--live</code> von einer Datei zu diesem Rechner. <a href="{{url:snapshots-and-drift}}">Die Snapshot-Seite</a> hat das Format und die Begründung.</p>
-      </div>
-      <div>
-        <h3><code>history</code> - wer es geändert hat, aus dem Systemprotokoll</h3>
-        <p>Änderungen des Starttyps und Installationen aus dem Systemprotokoll, die neuesten zuerst, mit dem Konto, das Windows festgehalten hat. Die erste Zeile sagt, wie weit das Protokoll zurückreicht und ob es gelöscht wurde, denn ein Verlauf ist nur so lang wie das Protokoll. Mit einem Namen sind es die Änderungen des Starttyps dieses Dienstes - Installationen werden nur ohne Namen aufgelistet, weil Windows eine Installation unter dem Anzeigenamen und nie unter dem Dienstnamen festhält. Ein Konto wird genannt, wo dieser Rechner es selbst benennen kann, und sonst als seine SID gezeigt, und Starttypen erscheinen in den Worten, die Windows geschrieben hat.</p>
-      </div>
-      <div>
-        <h3><code>tool</code> - fertige Antworten auf häufige Probleme</h3>
-        <p>Dieselben Tools, die das Fenster auf seinem Reiter Tools zeigt. <code>bws tool</code> listet sie auf, und <code>bws tool fix</code> listet die Schnellreparaturen auf: <code>printer</code>, <code>sound</code>, <code>indexing</code> und <code>search</code>, jeweils ein Neustart eines Windows-Dienstes samt dem, was davon abhängt, ausgewählt, weil die Fehlerbehebungsseiten von Microsoft selbst ihn vorschlagen. <code>bws tool fix printer</code> ist genau <code>bws restart Spooler --dependents</code> - derselbe Plan, dieselbe Ausgabe und dieselben Exit-Codes - und wie jeder Befehl hier, der etwas ändert, fragt es nicht vorher, daher ist <code>--dry-run</code> der Weg, vor der Ausführung nachzusehen.</p>
-      </div>
-      <div>
-        <h3><code>license</code> - was in der heruntergeladenen Datei steckt</h3>
-        <p>Es liest überhaupt nichts - keinen Dienstmanager, keinen Datenträger, kein Netzwerk - und antwortet aus einem Register, das in die ausführbare Datei einkompiliert ist. <code>--components</code> macht aus dem Hinweis jede Komponente mit Version, Lizenz und Herkunft. Dieselbe Menge, die die neben dem Download veröffentlichte Stückliste trägt, weil beide aus einem Register erzeugt werden, und der Grund, warum sich das lohnt: Das Programm ist eine eigenständige Datei, daneben gibt es also nichts, was ein Scanner lesen könnte.</p>
-      </div>
-    </div>
-  </div>
-</section>
+<section>
+<h2 id="look">Dienste ansehen</h2>
 
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Beispiele</h2>
-    <p class="lede">Die folgenden Pläne wurden mit <code>--dry-run</code> gegen das Programm geprüft, das diese Seite beschreibt. Ein Befehl, der etwas ändert, fragt nicht vorher, daher ist <code>--dry-run</code> der Weg, vor der Ausführung nachzusehen. <code>Spooler</code> steht für irgendeinen Dienst - setzen Sie den Namen Ihres eigenen ein.</p>
-    <div class="examples">
-    <h3>Finden und lesen</h3>
+<h3 id="list"><a href="#list"><code>list</code></a></h3>
+<p class="does">Zeigt jeden Dienst und Treiber auf diesem Computer oder nur die, nach denen Sie fragen.</p>
+<pre class="usage"><code><span class="k">bws list</span> [--query TEXT | --saved NAME] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]</code></pre>
+<p>Eine Abfrage besteht aus Wörtern, die in Namen und Beschreibungen gesucht werden, aus Fragen wie <code>status:running</code> oder aus beidem. <a href="{{url:query-language}}">Die Seite zur Abfragesprache</a> enthält jede Frage, die Sie stellen können.</p>
+{{table:switches:list}}
 <pre><code><span class="k">bws list</span>                                       <span class="c">jeder Dienst und Treiber auf diesem Rechner</span>
 <span class="k">bws list --query "start:auto !status:running"</span>  <span class="c">was laufen sollte und nicht läuft</span>
-<span class="k">bws list --query "status:running" --memory</span>     <span class="c">was der Prozess jedes laufenden Eintrags verbraucht</span>
-<span class="k">bws show Spooler</span>                               <span class="c">alles, was über einen Eintrag bekannt ist</span>
-<span class="k">bws show Spooler --full</span>                        <span class="c">auch die Felder, die wirklich leer sind</span></code></pre>
-    <h3>Überwachung</h3>
-<pre><code><span class="k">bws check Spooler --expect status:running</span>                           <span class="c">0, wenn er läuft, 6, wenn nicht</span>
-<span class="k">bws check Spooler --expect "start:auto account:LocalSystem"</span>         <span class="c">weiterhin automatisch, und läuft weiterhin als LocalSystem</span>
-<span class="k">bws check --query "name:=Spooler,=Winmgmt" --expect status:running</span>  <span class="c">beide laufen - eine Abfrage wählt mehrere</span>
-<span class="k">bws check Spooler --expect status:running --json</span>                    <span class="c">dieselbe Antwort als Dokument</span></code></pre>
-    <h3>Erst ansehen, dann ändern</h3>
-<pre><code><span class="k">bws restart Spooler --dry-run</span>                <span class="c">der Plan und sonst nichts</span>
-<span class="k">bws restart Spooler --dependents</span>             <span class="c">zusammen mit dem neu starten, was davon abhängt</span>
-<span class="k">bws stop Spooler --dependents --timeout 120</span>  <span class="c">zwei Minuten pro Schritt ohne Fortschritt erlauben</span>
-<span class="k">bws start-type WSearch delayed --dry-run</span>     <span class="c">etwas nach den anderen automatischen Einträgen starten</span>
-<span class="k">bws start-type Spooler disabled --stop</span>       <span class="c">deaktivieren und in einem Plan anhalten</span></code></pre>
-    <h3>Ein Dienst, der sich nicht beenden lässt</h3>
-<pre><code><span class="k">bws kill Spooler --dry-run</span>          <span class="c">der Prozess und jeder Dienst, der in ihm lebt</span>
-<span class="k">bws kill Spooler --restart</span>          <span class="c">den Prozess nur beenden, wenn ein Stopp scheitert, dann alles zurückbringen</span>
-<span class="k">bws kill Spooler --force --dry-run</span>  <span class="c">ein Schritt statt zwei: der Prozess sofort beendet</span></code></pre>
-    <h3>Pause, Wiederherstellung und das Konto</h3>
-<pre><code><span class="k">bws pause Winmgmt --dry-run</span>                           <span class="c">ob er eine Pause annimmt und was weiterläuft</span>
-<span class="k">bws recovery Spooler restart:1m restart:5m --dry-run</span>  <span class="c">ein Neustart eine Minute nach dem ersten Fehler, fünf Minuten nach jedem weiteren</span>
-<span class="k">bws recovery Spooler none --dry-run</span>                   <span class="c">was das Entfernen aller Aktionen ändern würde</span>
-<span class="k">bws account Spooler LocalService --restart --dry-run</span>  <span class="c">ein neues Konto, im selben Plan neu gestartet, damit er sofort darunter läuft</span>
-<span class="k">bws account Spooler "NT SERVICE\Spooler" --dry-run</span>    <span class="c">sein eigenes virtuelles Konto, ab dem nächsten Start</span></code></pre>
-    <h3>Snapshots und Drift</h3>
-<pre><code><span class="k">bws snapshot create before.json --note "before the patch"</span>  <span class="c">den Rechner einfrieren, mit einer Notiz in der Datei</span>
-<span class="k">bws snapshot diff before.json after.json</span>                   <span class="c">zwei Dateien - zwei Tage oder zwei Rechner</span>
-<span class="k">bws snapshot diff before.json --live</span>                       <span class="c">die Datei gegen diesen Rechner, wie er jetzt ist</span>
-<span class="k">bws snapshot diff before.json --live --exit-code</span>           <span class="c">dasselbe, endet mit 5, wenn die Konfiguration abgedriftet ist</span></code></pre>
-    <h3>Wer es geändert hat</h3>
-<pre><code><span class="k">bws history</span>          <span class="c">jede Änderung des Starttyps und jede Installation, die das Systemprotokoll enthält</span>
-<span class="k">bws history Spooler</span>  <span class="c">die Änderungen des Starttyps eines Dienstes</span>
-<span class="k">bws history --json</span>   <span class="c">dasselbe als Dokument, mit Protokoll und Änderungen</span></code></pre>
-    <h3>Schnellreparaturen</h3>
-<pre><code><span class="k">bws tool</span>                      <span class="c">die vorhandenen Tools</span>
-<span class="k">bws tool fix</span>                  <span class="c">die Schnellreparaturen und der Dienst hinter jeder</span>
-<span class="k">bws tool fix sound --dry-run</span>  <span class="c">der Plan für den Neustart der beiden Audiodienste</span>
-<span class="k">bws tool fix printer</span>          <span class="c">den Druckerspooler samt dem, was davon abhängt, neu starten</span></code></pre>
-    <h3>Was in der Datei steckt</h3>
+<span class="k">bws list --query "status:running" --memory</span>     <span class="c">was der Prozess jedes laufenden Dienstes verbraucht</span></code></pre>
+
+<h3 id="show"><a href="#show"><code>show</code></a></h3>
+<p class="does">Zeigt alles, was über einen Dienst bekannt ist.</p>
+<pre class="usage"><code><span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]</code></pre>
+<p>Er liest immer die Signatur, die Privilegien, den Sicherheitsdeskriptor und den Speicher, die <code>list</code> weglässt, solange man nicht danach fragt. Felder, die wirklich leer sind, werden weggelassen, es sei denn, Sie übergeben <code>--full</code>. Ein Feld, das niemand lesen konnte, wird in jedem Fall ausgegeben, weil es wegzulassen wie eine Antwort aussähe.</p>
+{{table:switches:show}}
+
+<h3 id="check"><a href="#check"><code>check</code></a></h3>
+<p class="does">Fragt, ob ein Dienst so ist, wie er sein soll, und antwortet mit einem Exit-Code.</p>
+<pre class="usage"><code><span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --saved NAME --expect TEXT [--follow-network] [--json] [--timing]</code></pre>
+<p><code>0</code> heißt ja und <code>6</code> heißt nein. Jeder Dienst, der nicht so ist, wie er sein soll, steht mit dem Grund in einer eigenen Zeile. Nennen Sie einen Dienst, oder wählen Sie mit <code>--query</code> oder <code>--saved</code> mehrere aus.</p>
+{{table:switches:check}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "name:=Spooler,=W32Time,=Winmgmt" --expect "status:running start:auto"</span>
+As expected: 3 checked, 3 passed.
+
+<span class="c">$</span> <span class="k">bws check Spooler --expect status:stopped</span>
+Not as expected: 1 checked, 1 failed.
+  Spooler (Running) is not as --expect says.</code></pre>
+<p class="note"><strong><code>0</code> heißt immer: geprüft und in Ordnung.</strong> Ein Dienst, dessen Antwort nicht gelesen werden konnte, endet mit <code>6</code>, ebenso eine Prüfung, die nichts zu prüfen fand - ein Name, den es nicht gibt, oder eine Abfrage, die nichts auswählt. So geht ein deinstallierter Dienst nie als laufender durch.</p>
+
+<h3 id="history"><a href="#history"><code>history</code></a></h3>
+<p class="does">Zeigt, wer wann einen Starttyp geändert oder einen Dienst installiert hat.</p>
+<pre class="usage"><code><span class="k">bws history</span> [NAME] [--json] [--timing]</code></pre>
+<p>Änderungen des Starttyps und Installationen aus dem Systemprotokoll, die neuesten zuerst, mit dem Konto, das Windows aufgezeichnet hat. Die erste Zeile sagt, wie weit das Protokoll zurückreicht und ob es gelöscht wurde, denn eine Historie ist nur so lang wie das Protokoll.</p>
+<p>Mit einem Namen sind es die Änderungen des Starttyps dieses Dienstes. Installationen werden nur ohne Namen aufgelistet, weil Windows eine Installation unter dem Anzeigenamen aufzeichnet und nie unter dem Dienstnamen.</p>
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws history Spooler</span>
+The System log reaches back to 2026-11-02 14:15:03.
+<span class="c">...</span>
+WHEN                 BY                   ENTRY    CHANGE
+2026-12-22 10:13:13  WEB01\Administrator  Spooler  start type auto start -&gt; demand start</code></pre>
+</section>
+
+<section>
+<h2 id="change">Einen Dienst ändern</h2>
+<p>Jeder Befehl in diesem Teil nimmt <code>--dry-run</code> an: Führen Sie ihn einmal so aus, lesen Sie den Plan, und führen Sie ihn dann ohne den Schalter noch einmal aus. Treiber werden abgelehnt und nicht versucht, weil das Beenden eines Kerneltreibers ohne Neustart oft nicht umkehrbar ist.</p>
+
+<h3 id="stop"><a href="#stop"><code>stop</code></a></h3>
+<p class="does">Stoppt einen Dienst.</p>
+<pre class="usage"><code><span class="k">bws stop</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Windows weigert sich, einen Dienst zu stoppen, den ein anderer laufender Dienst braucht. Der Plan sagt, welcher das ist, und <code>--dependents</code> stoppt ihn zuerst.</p>
+{{table:switches:stop}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws stop Winmgmt --dependents --dry-run</span>
+Plan: stop Winmgmt  (2 steps)
+  1. stop  UALSVC    (would break otherwise)
+  2. stop  Winmgmt   (asked for)
+
+Warnings:
+  - Stopping Winmgmt also stops one other entry: UALSVC
+  - Winmgmt starts automatically, so it will be back after the next restart.</code></pre>
+
+<h3 id="start"><a href="#start"><code>start</code></a></h3>
+<p class="does">Startet einen Dienst.</p>
+<pre class="usage"><code><span class="k">bws start</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Was der Dienst braucht, startet Windows von selbst. Ein deaktivierter Dienst startet erst, wenn <a href="#start-type"><code>start-type</code></a> ihn startbar macht, und der Plan sagt das.</p>
+{{table:switches:start}}
+
+<h3 id="restart"><a href="#restart"><code>restart</code></a></h3>
+<p class="does">Stoppt einen Dienst und startet ihn wieder.</p>
+<pre class="usage"><code><span class="k">bws restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Mit <code>--dependents</code> wird alles, was von ihm abhängt, zuerst gestoppt und danach wieder gestartet.</p>
+{{table:switches:restart}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws restart Spooler</span>
+[1/2] stop Spooler ...
+[2/2] start Spooler ...
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)   done in 192 ms
+  2. start  Spooler   (put back)    done in 3.4 s</code></pre>
+
+<h3 id="kill"><a href="#kill"><code>kill</code></a></h3>
+<p class="does">Beendet den Prozess eines Dienstes, der sich nicht stoppen lässt.</p>
+<pre class="usage"><code><span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Er fordert den Dienst zuerst auf, zu stoppen, und beendet den Prozess dahinter <em>nur, wenn das nicht klappt</em>. Das Beenden eines Prozesses reißt jeden anderen Dienst mit, der in diesem Prozess lebt. Der Plan nennt sie beim Namen und den Prozess mit seiner Nummer.</p>
+{{table:switches:kill}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws kill Spooler --dry-run</span>
+Plan: force stop Spooler  (2 steps)
+  1. stop              Spooler   (asked for)
+  2. end process 1496  Spooler   (if the stop does not work)
+
+Warnings:
+  - Spooler starts automatically, so it will be back after the next restart.
+  <span class="c">...</span></code></pre>
+<p class="note"><strong>Windows schreibt diese Idee anders.</strong> <code>--force</code> bei <code>Stop-Service</code> bedeutet "auch wenn etwas davon abhängt", was hier <code>--dependents</code> tut. Deshalb ist dies ein eigener Befehl und kein Schalter bei <code>stop</code>.</p>
+
+<h3 id="pause"><a href="#pause"><code>pause</code></a></h3>
+<p class="does">Bittet einen laufenden Dienst zu pausieren.</p>
+<pre class="usage"><code><span class="k">bws pause</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Nicht jeder Dienst nimmt eine Pause an, und bei einem, der es nicht tut, lehnt das Werkzeug ab, bevor irgendetwas gesendet wird. Ein pausierter Dienst behält seinen Prozess, und was von ihm abhängt, läuft weiter - der Plan nennt diese Dienste.</p>
+{{table:switches:pause}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws pause Spooler</span>
+Spooler does not accept pause requests, so Windows would refuse the pause. Not every service can be paused.</code></pre>
+
+<h3 id="resume"><a href="#resume"><code>resume</code></a></h3>
+<p class="does">Bittet einen pausierten Dienst weiterzumachen.</p>
+<pre class="usage"><code><span class="k">bws resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p><code>resume</code> startet keinen Dienst, der gestoppt ist.</p>
+{{table:switches:resume}}
+
+<h3 id="start-type"><a href="#start-type"><code>start-type</code></a></h3>
+<p class="does">Legt fest, ob und wann Windows einen Dienst von selbst startet.</p>
+<pre class="usage"><code><span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]</code></pre>
+<div class="table-wrap"><table class="switches"><tbody>
+<tr><td><code>automatic</code></td><td>Startet bei jedem Start des Computers.</td></tr>
+<tr><td><code>delayed</code></td><td>Dasselbe, etwas nach den anderen automatischen Diensten. Windows lehnt es für einen Dienst in einer Ladereihenfolgegruppe ab, und der Plan sagt das vorher.</td></tr>
+<tr><td><code>manual</code></td><td>Startet, wenn jemand oder etwas ihn anfordert.</td></tr>
+<tr><td><code>disabled</code></td><td>Startet nie, auch nicht, wenn ein anderer Dienst ihn braucht.</td></tr>
+</tbody></table></div>
+<p>Es ist eine Einstellung und bewegt jetzt nichts: Ein laufender Dienst läuft weiter, und ein gestoppter bleibt gestoppt.</p>
+{{table:switches:start-type}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws start-type Spooler manual</span>
+[1/1] set to Manual Spooler ...
+Plan: set the start type of Spooler  (1 step)
+  1. set to Manual  Spooler   (asked for)   done in 23 ms
+
+To put the machine back the way this run found it, in this order:
+  bws start-type Spooler automatic</code></pre>
+
+<h3 id="recovery"><a href="#recovery"><code>recovery</code></a></h3>
+<p class="does">Legt fest, was Windows tut, wenn ein Dienst ausfällt.</p>
+<pre class="usage"><code><span class="k">bws recovery</span> NAME [ACTION ...] [--reset PERIOD] [--program TEXT] [--message TEXT] [--on-error-stops yes|no] [--dry-run] [--json] [--timing]</code></pre>
+<p>Die Registerkarte für die Wiederherstellung in <code>services.msc</code>. Die Wörter nach dem Namen sind die Aktionen, eine pro Fehler: das erste Wort für den ersten Fehler, das letzte für jeden weiteren.</p>
+<div class="table-wrap"><table class="switches"><tbody>
+<tr><td><code>restart:DELAY</code></td><td>Den Dienst neu starten.</td></tr>
+<tr><td><code>program:DELAY</code></td><td>Das Programm ausführen, das <code>--program</code> nennt.</td></tr>
+<tr><td><code>reboot:DELAY</code></td><td>Den Computer neu starten.</td></tr>
+<tr><td><code>nothing</code></td><td>Nichts tun.</td></tr>
+<tr><td><code>none</code></td><td>Alle Aktionen entfernen. Dann steht dieses Wort allein.</td></tr>
+</tbody></table></div>
+<p><code>DELAY</code> ist die Zeit, die Windows vorher wartet: eine ganze Zahl mit <code>ms</code>, <code>s</code>, <code>m</code>, <code>h</code> oder <code>d</code>, etwa <code>1m</code>. Was Sie weglassen, bleibt, wie es ist, und der Plan liest den Dienst zuerst, daher kann er sagen, was er ändert und wie es sich zurücksetzen lässt.</p>
+{{table:switches:recovery}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m --dry-run</span>
+Plan: set what Windows does when a service fails, for Spooler  (1 step)
+  1. set recovery: on failure 1: restart the service after 60 s, on failure 2 and later: restart the service after 300 s, failure count resets after 1 h without a failure  Spooler   (asked for)</code></pre>
+<p class="note"><strong>Windows protokolliert kein Ereignis, wenn sich die Wiederherstellung ändert.</strong> <code>bws history</code> kann nicht sagen, wer sie geändert hat, also ist ein vorher erstellter Snapshot die einzige Aufzeichnung dessen, wie sie war.</p>
+
+<h3 id="account"><a href="#account"><code>account</code></a></h3>
+<p class="does">Legt das Konto fest, unter dem ein Dienst läuft.</p>
+<pre class="usage"><code><span class="k">bws account</span> NAME ACCOUNT [--password-stdin] [--restart [--dependents]] [--remove-logon-right ACCOUNT] [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Der Reiter <em>Log On</em> von <code>services.msc</code>. <code>ACCOUNT</code> ist eines von diesen:</p>
+<div class="table-wrap"><table class="switches"><tbody>
+<tr><td><code>LocalSystem</code><br><code>LocalService</code><br><code>NetworkService</code></td><td>Die drei in Windows eingebauten Konten für Dienste.</td></tr>
+<tr><td><code>NT SERVICE\NAME</code></td><td>Das eigene virtuelle Konto des Dienstes. Es hat kein Kennwort, das man verwalten müsste.</td></tr>
+<tr><td><code>.\NAME</code></td><td>Ein Konto auf diesem Computer.</td></tr>
+<tr><td><code>DOMAIN\NAME</code></td><td>Ein Konto in einer Domäne.</td></tr>
+</tbody></table></div>
+<p>Bei einem Konto mit Kennwort wird zuerst der Plan ausgegeben, und dann wird das Kennwort abgefragt, ohne es anzuzeigen - oder mit <code>--password-stdin</code> aus der Standardeingabe gelesen, sodass es nie in der Befehlszeile steht. Es wird einmal geprüft, bevor irgendetwas geschrieben wird: Ein falsches ändert nichts und zählt wie jedes falsche Kennwort zur Sperre des Kontos.</p>
+<p>Ein Konto, das das Recht zum Anmelden als Dienst braucht, bekommt es. Ein laufender Dienst behält sein altes Konto, bis er neu startet: <code>--restart</code> startet ihn im selben Plan neu, und <code>--dependents</code> daneben nimmt mit, was von ihm abhängt.</p>
+{{table:switches:account}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws account Spooler LocalService --dry-run</span>
+Plan: set the account of Spooler  (1 step)
+  1. run as NT AUTHORITY\LocalService  Spooler   (asked for)
+
+Warnings:
+  - Spooler is running, and it keeps running as its current account until it next starts. Add --restart to restart it as the new account now.
+  <span class="c">...</span></code></pre>
+<p class="note"><strong>Ein Konto einer Domäne wird auf einem Domänencontroller dieser Domäne nachgeschlagen.</strong> Nur die Domäne kennt ihre Konten und deren Kennwörter, also fragt dieser Befehl sie - Ihren eigenen Server, für die Änderung, um die Sie gebeten haben.</p>
+
+<h3 id="tool"><a href="#tool"><code>tool</code></a></h3>
+<p class="does">Führt eine fertige Reparatur für ein häufiges Windows-Problem aus.</p>
+<pre class="usage"><code><span class="k">bws tool</span>
+<span class="k">bws tool fix</span>
+<span class="k">bws tool fix</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p><code>bws tool</code> listet die Tools auf, dieselben, die das Fenster auf seinem Reiter Tools zeigt, und <code>bws tool fix</code> listet die Schnellreparaturen auf. <code>bws tool fix printer</code> ist genau <code>bws restart Spooler --dependents</code>, mit demselben Plan, derselben Ausgabe und denselben Exit-Codes.</p>
+{{table:switches:tool-fix-name}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix</span>
+<span class="c">...</span>
+  printer    Spooler                The printer does not print, or jobs are stuck in the queue
+  sound      AudioEndpointBuilder   No sound, and Windows says the audio services are not responding
+  indexing   WSearch                Search does not find files, because indexing is paused
+  search     FontCache              The search box does not respond
+
+Example: bws tool fix printer --dry-run</code></pre>
+</section>
+
+<section>
+<h2 id="compare">Einen Stand festhalten und vergleichen</h2>
+
+<h3 id="snapshot-create"><a href="#snapshot-create"><code>snapshot create</code></a></h3>
+<p class="does">Speichert in einer Datei, wie jeder Dienst und Treiber eingestellt ist, um später damit zu vergleichen.</p>
+<pre class="usage"><code><span class="k">bws snapshot create</span> [FILE] [--note TEXT] [--follow-network] [--force] [--json] [--timing]</code></pre>
+<p><code>create</code> liest immer Signaturen und Hashes, weil ein Snapshot aufbewahrt und später verglichen wird und einer ohne sie gegen einen mit ihnen so verglichen würde, als hätte sich der Rechner verändert. Ohne Dateinamen landet der Snapshot im aktuellen Ordner.</p>
+{{table:switches:snapshot-create}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot create before.json --note "before the patch"</span>
+Wrote C:\baselines\before.json, holding 667 entries.</code></pre>
+<p class="note"><strong>Die Datei beschreibt den ganzen Computer.</strong> Sie enthält jeden Startpfad, das Konto, unter dem jeder Dienst läuft, und den Namen des Computers. Bewahren Sie sie dort auf, wo nur Personen sie lesen können, die das wissen dürfen.</p>
+
+<h3 id="snapshot-diff"><a href="#snapshot-diff"><code>snapshot diff</code></a></h3>
+<p class="does">Zeigt, was sich zwischen zwei Snapshots geändert hat oder seit einer gemacht wurde.</p>
+<pre class="usage"><code><span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
+<span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]</code></pre>
+<p>Einstellungen und das, was gerade lief, werden getrennt gemeldet, weil sich zwei Snapshots im Abstand eines Tages immer darin unterscheiden, was lief. <a href="{{url:snapshots-and-drift}}">Die Snapshot-Seite</a> beschreibt das Format und die Gründe.</p>
+{{table:switches:snapshot-diff}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live</span>
+<span class="c">...</span>
+Changed (2):
+  FileInfo  File Information FS MiniFilter
+    status: Running -&gt; Stopped  (running state, not configuration)
+  Spooler  Print Spooler
+    startType: Automatic -&gt; Manual
+
+Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 1 in running state.</code></pre>
+</section>
+
+<section>
+<h2 id="remember">Tags und Notizen</h2>
+<p>Ihre eigenen Worte zu einem Dienst, auf diesem Computer aufbewahrt und für alle sichtbar, die das Werkzeug dort verwenden. Sie zu ändern braucht Administratorrechte, sie zu lesen nicht. <code>show</code> gibt sie aus, und ein Snapshot lässt sie weg, weil sie keine Einstellungen des Dienstes sind.</p>
+
+<h3 id="tag"><a href="#tag"><code>tag</code></a></h3>
+<p class="does">Gibt einem Dienst Tags, über die man ihn findet.</p>
+<pre class="usage"><code><span class="k">bws tag</span> NAME TAG ... [--remove]</code></pre>
+<p>Ein Tag aus mehreren Wörtern steht in Anführungszeichen.</p>
+{{table:switches:tag}}
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws tag Spooler prod "do not touch"</span>
+Spooler now has the tags: prod, do not touch
+
+<span class="c">$</span> <span class="k">bws list --query tag:prod</span>
+NAME     DISPLAY NAME   TYPE        STATUS   START      ACCOUNT      PID
+Spooler  Print Spooler  OwnProcess  Running  Automatic  LocalSystem  1496</code></pre>
+
+<h3 id="note"><a href="#note"><code>note</code></a></h3>
+<p class="does">Hält fest, was man wissen sollte, bevor jemand einen Dienst anfasst.</p>
+<pre class="usage"><code><span class="k">bws note</span> NAME TEXT
+<span class="k">bws note</span> NAME --remove</code></pre>
+<p>Ein Dienst hat eine Notiz, und eine neue ersetzt sie.</p>
+{{table:switches:note}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws note Spooler "Ask the print team before a restart."</span>
+Spooler now has the note: Ask the print team before a restart.</code></pre>
+</section>
+
+<section>
+<h2 id="about">Über das Programm</h2>
+
+<h3 id="license"><a href="#license"><code>license</code></a></h3>
+<p class="does">Zeigt die Lizenz dieses Programms und was sonst noch darin steckt.</p>
+<pre class="usage"><code><span class="k">bws license</span> [--components]</code></pre>
+<p>Er liest gar nichts, weder den Dienstmanager noch die Festplatte noch das Netzwerk. Die Antwort kommt aus einem Register, das in die Programmdatei einkompiliert ist.</p>
+{{table:switches:license}}
 <pre><code><span class="k">bws license --components</span>  <span class="c">jede Komponente, ihre Version, ihre Lizenz und ihre Herkunft</span>
-<span class="k">bws --version</span>             <span class="c">die Version dieser ausführbaren Datei</span></code></pre>
-    <h3>In einem PowerShell-Skript</h3>
-<pre class="wrap-lines"><code><span class="c"># die Einträge, die laufen sollten und nicht laufen, als Objekte</span>
+<span class="k">bws --version</span>             <span class="c">die Version dieser ausführbaren Datei</span>
+<span class="k">bws --help</span>                <span class="c">jeder Befehl und jeder Schalter, im Terminal</span></code></pre>
+</section>
+
+<section>
+<h2 id="exit-codes">Exit-Codes</h2>
+<p>{{exit_code_count}} Enden, und jedes davon ist für ein Skript etwas anderes zu tun.</p>
+{{table:exit-codes}}
+<p class="note"><strong>Strg+C hat drei Stufen, und jede sagt, was die nächste kostet.</strong> Die erste hört auf, vorwärts zu gehen, und stellt trotzdem wieder her, was genommen wurde, die zweite lässt die Dinge, wie sie sind, und gibt trotzdem den Bericht aus, die dritte beendet den Prozess. Ein von Hand gestoppter Lauf endet mit <code>4</code>, auch wenn jeder Schritt noch ankam.</p>
+<p class="note"><strong>Das Schließen des Konsolenfensters zählt als erstes Strg+C.</strong> Windows gibt einem Programm danach fünf Sekunden, und in ihnen hört dieses auf, vorwärts zu gehen, und stellt wieder her, was es heruntergefahren hat. Abmelden und Herunterfahren beenden es ohne jede Warnung, auf die es reagieren könnte, und eine abgebrochene Remotesitzung kann das auch.</p>
+</section>
+
+<section>
+<h2 id="scripts">In Skripten</h2>
+<h3>In einem PowerShell-Skript</h3>
+<pre class="wrap-lines"><code><span class="c"># die Dienste, die laufen sollten und nicht laufen, als Objekte</span>
 <span class="k">bws list --query "start:auto !status:running" --json | ConvertFrom-Json | Select-Object serviceName, displayName, status</span>
 
 <span class="c"># die unsignierten Dateien, in eine Tabelle</span>
@@ -180,55 +385,38 @@ There is no command lst. Did you mean list?</code></pre>
 <span class="k">  5 { 'the configuration drifted' }</span>
 <span class="k">  default { "no clean answer, exit code $LASTEXITCODE" }</span>
 <span class="k">}</span></code></pre>
-    <h3>In cmd und einer Batchdatei</h3>
+<h3>In cmd und einer Batchdatei</h3>
 <pre class="wrap-lines"><code><span class="c">rem ein zweiter Befehl nur, wenn der erste nicht sauber endete</span>
 <span class="k">bws restart Spooler || echo the restart did not end cleanly</span>
 
 <span class="c">rem in einer Batchdatei mit eingeschalteter verzögerter Erweiterung braucht das ! einen Zirkumflex</span>
 <span class="k">bws list --query "start:auto ^!status:running"</span></code></pre>
-    </div>
-  </div>
-</section>
-
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Schalter</h2>
-    <p>{{switch_count}} davon. Die dritte Spalte nennt die Befehle, zu denen jeder gehört - ein Schalter, der an einen Befehl übergeben wird, der damit nichts anfangen kann, ist ein Fehler mit dieser Liste darin, statt einer stillschweigend ignorierten Option.</p>
-    {{table:switches}}
-  </div>
-</section>
-
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Exit-Codes</h2>
-    <p>{{exit_code_count}} Enden, und jedes davon ist für ein Skript etwas anderes zu tun. Daten gehen auf die Standardausgabe und alles andere auf die Standardfehlerausgabe, sodass <code>bws list --json | jq</code> funktioniert und eine Warnung nie in Ihrem JSON landet.</p>
-    <p>Jedes JSON-Dokument ist reines ASCII: Ein Buchstabe außerhalb davon wird als sechszeichige Escape-Sequenz geschrieben, die jeder JSON-Leser wieder in den Buchstaben zurückverwandelt, sodass <code>bws list --json &gt; file.json</code> gültiges UTF-8 ist und <code>| ConvertFrom-Json</code> es richtig liest, welche Codepage die Konsole auch hat. Im Text, den ein Mensch liest, wird ein Zeichen, das das Terminal bewegen statt etwas drucken würde - ein Tabulator, ein Zeilenumbruch, eine Escape-Sequenz, eine Richtungsüberschreibung - als sein Codepunkt gezeigt, <code>&lt;U+001B&gt;</code>.</p>
-    <p><code>--</code> beendet die Schalter, sodass auch ein Dienst, dessen Name mit einem Bindestrich beginnt, benannt werden kann: <code>bws show -- -odd</code>. Die Befehlszeilen, die Ihnen das Werkzeug reicht, sind für PowerShell geschrieben: Ein Name mit Leerzeichen kommt in doppelte Anführungszeichen, die cmd genauso liest, und ein Name, den PowerShell darin erweitern würde, wie <code>MSSQL$SQLEXPRESS</code>, kommt in einfache Anführungszeichen.</p>
-    {{table:exit-codes}}
-    <p class="note"><strong>Strg+C hat drei Stufen, und jede sagt, was die nächste kostet.</strong> Die erste hört auf, vorwärts zu gehen, und stellt trotzdem wieder her, was genommen wurde, die zweite lässt die Dinge, wie sie sind, und gibt trotzdem den Bericht aus, die dritte beendet den Prozess. Ein von Hand gestoppter Lauf endet mit <code>4</code>, auch wenn jeder Schritt noch ankam.</p>
-    <p class="note"><strong>Das Schließen des Konsolenfensters zählt als erstes Strg+C.</strong> Windows gibt einem Programm danach fünf Sekunden, und in ihnen hört dieses auf, vorwärts zu gehen, und stellt wieder her, was es heruntergefahren hat. Abmelden und Herunterfahren beenden es ohne jede Warnung, auf die es reagieren könnte, und eine abgebrochene Remotesitzung kann das auch.</p>
-  </div>
-</section>
-
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>In einer geplanten Aufgabe</h2>
-    <p>Die Form, für die dieses Werkzeug gebaut wurde: den Rechner einfrieren, wenn er als gut bekannt ist, und dann jede Nacht fragen, ob er es noch ist.</p>
-<pre><code><span class="c"># der Tag, an dem der Rechner in Betrieb geht</span>
+<h3>In einer geplanten Aufgabe</h3>
+<p>Die Form, für die dieses Werkzeug gebaut wurde: den Rechner einfrieren, wenn er als gut bekannt ist, und dann jede Nacht fragen, ob er es noch ist.</p>
+<pre class="wrap-lines"><code><span class="c"># der Tag, an dem der Rechner in Betrieb geht</span>
 <span class="k">bws snapshot create C:\baselines\web01.json --note "after the build"</span>
 
 <span class="c"># jede Nacht, aus einer geplanten Aufgabe</span>
 <span class="k">bws snapshot diff C:\baselines\web01.json --live --exit-code --json &gt; C:\logs\drift.json</span>
-<span class="c">#   0 - keine Konfigurationsdrift
-#   5 - die Konfiguration ist abgedriftet, und drift.json sagt, was
-#   3 - es lief und konnte nicht alles lesen, die Antwort ist also unvollständig</span></code></pre>
-    <p>Das Fenster ist die andere Hälfte derselben Engine: <code>{{archive_window}}</code> enthält es, und <a href="{{url:download}}">die Download-Seite</a> sagt, was jedes Archiv ist.</p>
-  </div>
+<span class="c">#   0 - die Konfiguration ist unverändert</span>
+<span class="c">#   5 - die Konfiguration ist abgedriftet, und drift.json sagt, was</span>
+<span class="c">#   3 - es lief durch, konnte aber nicht alles lesen, die Antwort ist also unvollständig</span></code></pre>
+<h3>Namen und Zeichen, bei denen man aufpassen muss</h3>
+<p><code>--</code> beendet die Schalter, sodass auch ein Dienst, dessen Name mit einem Bindestrich beginnt, benannt werden kann: <code>bws show -- -odd</code>. Die Befehlszeilen, die Ihnen das Werkzeug reicht, sind für PowerShell geschrieben: Ein Name mit Leerzeichen kommt in doppelte Anführungszeichen, die cmd genauso liest, und ein Name, den PowerShell darin erweitern würde, wie <code>MSSQL$SQLEXPRESS</code>, kommt in einfache Anführungszeichen.</p>
+<p>Jedes JSON-Dokument ist reines ASCII: Ein Buchstabe außerhalb davon wird als sechszeichige Escape-Sequenz geschrieben, die jeder JSON-Leser wieder in den Buchstaben zurückverwandelt, sodass <code>bws list --json &gt; file.json</code> gültiges UTF-8 ist und <code>| ConvertFrom-Json</code> es richtig liest, welche Codepage die Konsole auch hat. Im Text, den ein Mensch liest, wird ein Zeichen, das das Terminal bewegen statt etwas drucken würde - ein Tabulator, ein Zeilenumbruch, eine Escape-Sequenz, eine Richtungsüberschreibung - als sein Codepunkt gezeigt, <code>&lt;U+001B&gt;</code>.</p>
 </section>
 
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Das Argument des Fensters</h2>
-    <p><code>BetterWindowsServices.exe</code> nimmt ein Argument, das für einen Menschen gedacht ist: <code>--catalogue</code> öffnet ein Entwicklerblatt, das jede Komponente des Fensters in jedem Zustand zeigt und nichts von Ihrem Rechner liest. Ein zweites, <code>--carry</code>, ist die Art, wie ein Fenster das, was es zeigte, an die Kopie von sich übergibt, als die es sich als Administrator neu startet. Niemand tippt es, und alles darin, was dieses Fenster nicht hätte schreiben können, wird abgelehnt.</p>
+<section>
+<h2 id="switches">Alle Schalter und wo sie funktionieren</h2>
+<p>{{switch_count}} davon. Ein Schalter hinter einem Befehl, der nichts mit ihm anfangen kann, ist ein Fehler. Die Meldung nennt die Befehle, bei denen er funktioniert, und nichts wird ausgeführt.</p>
+{{table:switch-index}}
+</section>
+
+<section>
+<h2 id="window">Das Argument des Fensters</h2>
+<p><code>BetterWindowsServices.exe</code> nimmt ein Argument, das für einen Menschen gedacht ist: <code>--catalogue</code> öffnet ein Entwicklerblatt, das jede Komponente des Fensters in jedem Zustand zeigt und nichts von Ihrem Rechner liest. Ein zweites, <code>--carry</code>, ist die Art, wie ein Fenster das, was es zeigte, an die Kopie von sich übergibt, als die es sich als Administrator neu startet. Niemand tippt es, und alles darin, was dieses Fenster nicht hätte schreiben können, wird abgelehnt.</p>
+</section>
+
+</div>
   </div>
 </section>

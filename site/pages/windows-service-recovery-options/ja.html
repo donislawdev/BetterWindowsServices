@@ -1,0 +1,69 @@
+<meta name="title" content="エラーで落ちた Windows サービスを自動で再起動する">
+<meta name="description" content="落ちたサービスを Windows に再起動させます。最初、2 回目、それ以降のエラーの意味、回数がゼロに戻る時期、多くのサービスをまとめて設定する方法を説明します。">
+<meta name="nav" content="エラー後にサービスを再起動">
+<meta name="translated-from" content="1a4c7c232ffd">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">ガイド</span>
+    <h1>落ちたサービスを Windows に再起動させる</h1>
+    <p class="lede">サービスは夜中に落ちて、誰かが気づくまで止まったままになることがあります。Windows は自分でサービスを開始し直せます。設定は <code>services.msc</code> の<em>回復</em>（Recovery）タブにあり、一度に 1 つのサービスだけです。ここでは複数をまとめて設定でき、何が変わるかを先に確認できます。</p>
+    <p>このページでは、Windows のサービスを管理する無料のプログラム <a href="{{url:download}}">Better Windows Services</a> を使います。<code>bws</code> はそのコマンドラインです。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Windows にできること</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>起きること</th><th>コマンドラインで</th></tr></thead>
+        <tbody>
+          <tr><td>指定した時間のあと、Windows がサービスを開始し直します</td><td><code>restart:1m</code></td></tr>
+          <tr><td>Windows が、指定したプログラムを実行します</td><td><code>program:30s</code></td></tr>
+          <tr><td>Windows がコンピューターを再起動します</td><td><code>reboot:5m</code></td></tr>
+          <tr><td>Windows は何もしません</td><td><code>nothing</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>最初、2 回目、それ以降のエラー</h2>
+    <p>Windows は、コンピューターの起動後にサービスが何回落ちたかを数えます。最初のアクションは 1 回目に、次のアクションは 2 回目に、最後のアクションはそれ以降のすべてに対応します。指定した期間エラーがなければ、回数はゼロに戻ります。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>設定方法</h2>
+    <p>この例では、1 分後の再起動、次は 5 分後の再起動、その後は何もしないことを指定しています。エラーのない日が 1 日続くと、回数は消えます。</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m nothing --reset 1d --dry-run</span></code></pre>
+    <p>実行するには、管理者として開いたターミナルで <code>--dry-run</code> を外します。指定しなかった項目はそのまま残り、レポートには元の設定に戻すコマンドが示されます。</p>
+    <p>ウィンドウでサービスを 1 つ以上選び、<em>Edit...</em>、<em>Set recovery...</em> の順に選びます。入力すると、フォームの下のプランが変わっていきます。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>知っておくとよいこと</h2>
+    <ul class="points">
+      <li><strong>エラーを伴う停止は、クラッシュではありません。</strong>通常、Windows が動くのは、サービスが停止を報告せずに終了したときだけです。<code>--on-error-stops yes</code> を付けると、停止してエラーを報告するサービスも対象になります。</li>
+      <li><strong>再起動しても原因は直りません。</strong>サービスが何度も落ちるときは、システム ログで理由を探します。最後のアクションが <code>nothing</code> なら、Windows は試し続けずにあきらめます。</li>
+      <li><strong>Windows はこの変更を記録しません。</strong>回復の設定が変わってもイベントは書き込まれません。何が違っていたかをあとで示せるのは、事前に作成した<a href="{{url:snapshots-and-drift}}">スナップショット</a>だけです。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>この情報の出典</h2>
+    <p><a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_failure_actionsw">サービスが落ちたときに起きること</a>についての Microsoft の説明。</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Windows 版をダウンロード</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">リファレンス全体</a>
+    </div>
+  </div>
+</section>

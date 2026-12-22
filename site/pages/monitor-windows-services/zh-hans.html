@@ -1,0 +1,66 @@
+<meta name="title" content="检查 Windows 服务是否正在运行，用于监控">
+<meta name="description" content="一条命令就能说明 Windows 服务是否处于应有的状态，并以脚本、任务计划程序或监控工具可以读取的代码结束。无需安装代理。">
+<meta name="nav" content="检查服务是否正在运行">
+<meta name="translated-from" content="2487cab148ef">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">指南</span>
+    <h1>检查你的服务是否正在运行</h1>
+    <p class="lede">说出你期望的状态，一条命令就会回答是或否。它会列出每个状态不对的服务，并以一个数字结束，脚本、任务计划程序或监控工具都能读取。</p>
+    <p>本页使用 <a href="{{url:download}}">Better Windows Services</a>，一个用于管理 Windows 服务的免费程序。<code>bws</code> 是它的命令行。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>一个服务</h2>
+    <p>给出它的名称和应有的状态。</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check Spooler --expect status:running</span>
+As expected: 1 checked, 1 passed.</code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>所有应该运行的服务</h2>
+    <p>可以用查询来选择服务。这条查询检查随 Windows 启动的每个服务，不包括驱动程序，也不包括 Windows 为每个用户创建的副本。</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no" --expect status:running</span></code></pre>
+    <p>第一次的回答往往是否，因为有些自动服务在无事可做时会自行停止。按名称排除它们，然后保存这条命令：</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no !name:=sppsvc,=edgeupdate" --expect status:running</span></code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>以数字表示的回答</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>代码</th><th>含义</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>检查过的每个服务都符合你的期望</td></tr>
+          <tr><td>6</td><td>至少有一个不符合、无法读取，或者查询什么也没找到</td></tr>
+          <tr><td>其他任何代码</td><td>检查没有进行。<a href="{{url:cli-reference}}">所有代码</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+<pre class="wrap-lines"><code>bws check Spooler --expect status:running
+if ($LASTEXITCODE -ne 0) { Write-Output "Spooler needs a look" }</code></pre>
+    <p>无法读取的服务算作未通过，所以权限不足永远不会看起来像好消息。如果由另一个程序读取回答，请加上 <code>--json</code>。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>它不做什么</h2>
+    <ul class="points">
+      <li><strong>它不在后台监视。</strong> 它检查一次就结束。多久运行一次，由任务计划程序或你的监控工具决定。</li>
+      <li><strong>它不发送警报。</strong> 它把回答交给发送警报的工具。</li>
+      <li><strong>它只检查一台计算机。</strong> 请在每台要检查的计算机上运行。</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">下载 Windows 版</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">完整参考</a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,71 @@
+<meta name="title" content="Automatic atau Automatic (Delayed Start) - apa bedanya">
+<meta name="description" content="Automatic memulai layanan selagi Windows dimulai, Automatic (Delayed Start) sesaat setelah yang lain. Kapan memakai yang mana, dan mengapa Windows kadang menolak.">
+<meta name="nav" content="Otomatis atau mulai tertunda">
+<meta name="translated-from" content="4ed6daf27c2e">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Panduan</span>
+    <h1>Automatic atau Automatic (Delayed Start)?</h1>
+    <p class="lede">Keduanya memulai layanan sendiri setiap kali Windows dimulai. Bedanya adalah kapan. <em>Automatic</em> (otomatis) memulainya selagi Windows dimulai. <em>Automatic (Delayed Start)</em> (otomatis, mulai tertunda) menunggu layanan otomatis lain, lalu sedikit lebih lama lagi.</p>
+    <p>Halaman ini memakai <a href="{{url:download}}">Better Windows Services</a>, program gratis untuk mengelola layanan Windows. <code>bws</code> adalah baris perintahnya.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Semua tipe startup</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Tipe startup</th><th>Kapan layanan dimulai</th><th>Dalam kueri</th></tr></thead>
+        <tbody>
+          <tr><td>Automatic (otomatis)</td><td>Selagi Windows dimulai</td><td><code>start:auto</code></td></tr>
+          <tr><td>Automatic (Delayed Start) (mulai tertunda)</td><td>Sesaat setelah layanan otomatis lain</td><td><code>start:delayed</code></td></tr>
+          <tr><td>Manual</td><td>Saat program, orang, atau peristiwa memintanya</td><td><code>start:manual</code></td></tr>
+          <tr><td>Disabled (dinonaktifkan)</td><td>Tidak pernah, sampai ada yang mengubah setelannya</td><td><code>start:disabled</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Dalam kueri, <code>start:auto</code> menemukan kedua tipe otomatis, dan <code>start:delayed</code> hanya yang tertunda.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Kapan memilih mulai tertunda</h2>
+    <ul class="points">
+      <li><strong>Cocok untuk yang bisa menunggu,</strong> misalnya pembaruan dan sinkronisasi cloud. Pekerjaan Windows saat dimulai jadi lebih sedikit.</li>
+      <li><strong>Bukan untuk yang langsung diperlukan.</strong> Program yang memanggil layanan sebelum gilirannya mendapat galat.</li>
+      <li><strong>Tidak ada waktu yang dijanjikan.</strong> Microsoft tidak menyebutkannya. Layanan tertunda yang belum berjalan tepat setelah startup mungkin hanya menunggu giliran.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Lihat dan ubah</h2>
+    <p>Perintah pertama menampilkan layanan tertunda yang tidak berjalan. Perintah kedua menampilkan apa yang terjadi bila satu layanan diubah, dan tidak mengubah apa pun.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "start:delayed !status:running"</span>
+<span class="c">$</span> <span class="k">bws start-type DiagTrack delayed --dry-run</span></code></pre>
+    <p>Di jendela, pilih satu atau beberapa layanan, lalu pilih <em>Set startup type...</em>. Tipe baru berlaku mulai Windows dimulai berikutnya. Layanan tidak dimulai atau dihentikan sekarang.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Mengapa Windows kadang menolak</h2>
+    <p>Beberapa layanan termasuk grup yang dimulai Windows dengan urutan tetap, dan layanan seperti itu tidak bisa ditunda. Print Spooler salah satunya. Program ini memberi tahu Anda sebelum ada yang berubah.</p>
+    <p class="note">Jika layanan otomatis biasa bergantung pada layanan tertunda, Windows juga memulai yang tertunda lebih awal. Penundaannya jadi tidak berpengaruh.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Dari mana ini berasal</h2>
+    <p>Penjelasan Microsoft tentang <a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_delayed_auto_start_info">mulai tertunda</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Unduh untuk Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Referensi lengkap</a>
+    </div>
+  </div>
+</section>

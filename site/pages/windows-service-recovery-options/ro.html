@@ -1,0 +1,69 @@
+<meta name="title" content="Repornirea automată a unui serviciu Windows după o eroare">
+<meta name="description" content="Lăsați Windows să repornească un serviciu care a căzut. Ce înseamnă prima eroare, a doua și următoarele și cum setați multe servicii deodată.">
+<meta name="nav" content="Repornirea unui serviciu căzut">
+<meta name="translated-from" content="1a4c7c232ffd">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Ghid</span>
+    <h1>Lăsați Windows să repornească un serviciu căzut</h1>
+    <p class="lede">Un serviciu poate cădea noaptea și poate rămâne oprit până observă cineva. Windows îl poate porni singur la loc. Setarea se află în fila <em>Recuperare</em> (Recovery) din <code>services.msc</code>, pentru câte un serviciu. Aici setați mai multe deodată și vedeți dinainte ce se va schimba.</p>
+    <p>Această pagină folosește <a href="{{url:download}}">Better Windows Services</a>, un program gratuit pentru gestionarea serviciilor Windows. <code>bws</code> este linia lui de comandă.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Ce poate face Windows</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Ce se întâmplă</th><th>În linia de comandă</th></tr></thead>
+        <tbody>
+          <tr><td>Windows pornește serviciul din nou după timpul ales de dumneavoastră</td><td><code>restart:1m</code></td></tr>
+          <tr><td>Windows rulează un program indicat de dumneavoastră</td><td><code>program:30s</code></td></tr>
+          <tr><td>Windows repornește calculatorul</td><td><code>reboot:5m</code></td></tr>
+          <tr><td>Windows nu face nimic</td><td><code>nothing</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Prima eroare, a doua și următoarele</h2>
+    <p>Windows numără de câte ori a căzut serviciul de la pornirea calculatorului. Prima acțiune răspunde la prima eroare, a doua la a doua, iar ultima la toate cele de după. După o perioadă fără erori, aleasă de dumneavoastră, numărătoarea revine la zero.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Cum setați</h2>
+    <p>Acest exemplu cere o repornire după un minut, data următoare după cinci minute, apoi nimic. Numărătoarea se șterge după o zi fără erori.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m nothing --reset 1d --dry-run</span></code></pre>
+    <p>Scoateți <code>--dry-run</code> ca să execute, într-un terminal deschis ca administrator. Ce nu menționați rămâne cum era, iar raportul vă dă comanda care readuce setările vechi.</p>
+    <p>În fereastră selectați unul sau mai multe servicii și alegeți <em>Edit...</em>, apoi <em>Set recovery...</em>. Planul de sub formular se schimbă pe măsură ce scrieți.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Bine de știut</h2>
+    <ul class="points">
+      <li><strong>Oprirea cu o eroare nu este o cădere.</strong> În mod normal Windows acționează doar când un serviciu se termină fără să anunțe că s-a oprit. <code>--on-error-stops yes</code> cuprinde și un serviciu care se oprește și raportează o eroare.</li>
+      <li><strong>O repornire nu repară cauza.</strong> Când un serviciu cade iar și iar, căutați motivul în jurnalul System. Cu <code>nothing</code> ca ultimă acțiune, Windows renunță în loc să încerce la nesfârșit.</li>
+      <li><strong>Windows nu înregistrează această modificare.</strong> Nu se scrie niciun eveniment când se schimbă recuperarea. Doar un <a href="{{url:snapshots-and-drift}}">instantaneu</a> făcut înainte vă poate arăta mai târziu ce era diferit.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>De unde știm</h2>
+    <p>Descrierea Microsoft despre <a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_failure_actionsw">ce se întâmplă când un serviciu cade</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Descărcați pentru Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Referința completă</a>
+    </div>
+  </div>
+</section>

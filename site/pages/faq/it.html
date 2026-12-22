@@ -1,7 +1,7 @@
 <meta name="title" content="Domande su Better Windows Services e i suoi limiti onesti">
 <meta name="description" content="Serve Internet? I diritti di amministratore? Rovinerà il mio server? Cosa fa e cosa si rifiuta di fare per scelta progettuale.">
 <meta name="nav" content="FAQ">
-<meta name="translated-from" content="051397fcfb24">
+<meta name="translated-from" content="06bc11b7d344">
 
 <section class="band page-title">
   <div class="wrap">
@@ -24,7 +24,7 @@
       </div>
       <div>
         <h3>Ha bisogno di diritti di amministratore?</h3>
-        <p>Per guardare, no. Per cambiare, sì. Senza di essi il gestore mostra meno voci e rifiuta di più, ed entrambe le metà lo dicono in alto invece di far finta che l'elenco sia l'intera macchina. La finestra offre <em>Restart as admin</em>. Non si eleva mai da sola.</p>
+        <p>Per guardare, no. Per cambiare, sì. Senza di essi il gestore mostra meno voci e rifiuta di più, ed entrambe le metà lo dicono in alto invece di far finta che l'elenco sia l'intera macchina. La finestra offre <em>Restart as admin</em>. In <em>Settings</em> può fare in modo che li chieda a ogni apertura. In entrambi i casi Windows mostra la sua richiesta abituale, quindi non succede nulla senza il suo consenso.</p>
       </div>
       <div>
         <h3>È gratuito? Posso usarlo al lavoro?</h3>
@@ -40,7 +40,7 @@
       </div>
       <div>
         <h3>Il programma esiste nella mia lingua?</h3>
-        <p>No - il programma parla inglese, ed è per questo che questo sito è tradotto. La finestra legge un file di lingua, <code>languages\gui.&lt;codice&gt;.json</code>, posto accanto all'eseguibile e lo sceglie in base alla lingua di Windows, senza alcuna opzione, così una traduzione è un contributo che si può aggiungere senza ricompilare il programma. I nomi dei servizi nell'elenco sono ciò che dice il suo Windows - nella lingua in cui il suo Windows è configurato.</p>
+        <p>Per ora in inglese e polacco. La finestra si apre in polacco su un Windows polacco e in inglese su ogni altro, e <em>Settings</em> passa dall'uno all'altro. La riga di comando parla sempre inglese. Un'altra lingua si può aggiungere senza ricompilare il programma, come file, <code>languages\gui.&lt;codice&gt;.json</code>, posto accanto a esso. Una finestra avviata come amministratore non legge quel file, perché un altro programma potrebbe averlo modificato. I nomi dei servizi nell'elenco sono ciò che dice il suo Windows - nella lingua in cui il suo Windows è configurato.</p>
       </div>
       <div>
         <h3>Perché la finestra è scura quando il mio Windows è chiaro?</h3>
@@ -57,10 +57,11 @@
       <li><strong>Solo la macchina locale.</strong> La gestione remota non è in questa versione. Per confrontare due macchine, prenda uno snapshot su ciascuna e confronti i due file.</li>
       <li><strong>Solo Windows, solo 64 bit</strong>, Windows 10 1809 o Windows Server 2019 e successivi.</li>
       <li><strong>Le operazioni sui driver sono rifiutate anziché tentate</strong>, perché fermare un driver del kernel spesso non è reversibile senza un riavvio.</li>
-      <li><strong>Lo strumento non eleva i propri privilegi.</strong> Quando il gestore rifiuta, lo dice e termina con il codice di uscita <code>3</code>. La finestra offre di riavviarsi come amministratore e non fa altro al riguardo.</li>
-      <li><strong>La revoca dei certificati non viene controllata.</strong> Servirebbe raggiungere la rete, e questo strumento non lo fa mai. Quindi <em>Trusted</em> significa che la catena era valida su questa macchina, non che nessuno abbia revocato il certificato da allora.</li>
+      <li><strong>Lo strumento non eleva i propri diritti senza chiederglielo.</strong> Quando il gestore rifiuta, lo dice e termina con il codice di uscita <code>3</code>. La finestra offre di riavviarsi come amministratore, e chiede i diritti all'apertura solo se spunta quella casella in <em>Settings</em>. La riga di comando non li chiede mai.</li>
+      <li><strong>La revoca dei certificati non viene controllata.</strong> Vorrebbe dire interrogare via internet l'autorità che ha emesso ogni certificato. Quindi <em>Trusted</em> significa che la catena era valida su questa macchina, non che nessuno abbia revocato il certificato da allora.</li>
       <li><strong>La finestra decomprime parte del framework dell'interfaccia utente di Windows prima di avviarsi.</strong> Come file singolo porta alcune librerie native che Windows può caricare solo dal disco. Senza diritti di amministratore le scrive, al primo avvio di ogni versione, in una cartella <code>.net</code> sotto la cartella temporanea dell'account e le carica da lì. Con diritti di amministratore usa invece <code>ProgramData\BetterWindowsServices</code> sull'unità di Windows - una cartella che crea in modo che solo gli amministratori possano modificarla, e che controlla a ogni avvio. Se quella cartella non può essere creata, o se altri possono modificarla, la finestra non si avvia e dice quale cartella e cosa fare. Spostarsi lì significa che una finestra con privilegi elevati si avvia una seconda volta, il che richiede una frazione di secondo, e ogni versione vi lascia le proprie librerie (circa 8 MB) finché qualcuno non elimina la cartella. La riga di comando non porta tali librerie e non decomprime nulla.</li>
       <li><strong>Una sessione con privilegi elevati nomina le impostazioni .NET che eredita anziché rifiutarle.</strong> Un profiler, un interruttore di traccia o di dump, o una porta di diagnostica impostata nell'ambiente non può essere disattivato dall'interno di un programma .NET, quindi con diritti di amministratore entrambe le metà elencano quelli che trovano. Gli startup hook sono disattivati del tutto.</li>
+      <li><strong>Una finestra avviata come amministratore salva le impostazioni nel suo profilo, come ogni altra finestra.</strong> Un programma già in esecuzione nel suo account senza quei diritti potrebbe modificare quel file o dirottare il salvataggio altrove. Il peggio che può ottenere così è che la finestra scriva le sue impostazioni sopra un altro file, si apra nell'altra lingua incorporata o le chieda i diritti di amministratore all'apertura. Non può farle eseguire nulla.</li>
     </ul>
   </div>
 </section>

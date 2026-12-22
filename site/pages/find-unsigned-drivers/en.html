@@ -1,0 +1,63 @@
+<meta name="title" content="List drivers in Windows 11 and find the unsigned ones">
+<meta name="description" content="See every driver on Windows 11 or 10 with the company that signed it, and find the ones Windows does not trust. What each answer means and what to do next.">
+<meta name="nav" content="Find unsigned drivers">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Guide</span>
+    <h1>Find drivers that are not signed</h1>
+    <p class="lede">Drivers run with the highest rights in Windows. A signature says who made the file and that nobody has changed it since. <code>services.msc</code> does not show drivers at all. Here they are on a list of their own, and you can ask about their signatures.</p>
+    <p>This page uses <a href="{{url:download}}">Better Windows Services</a>, a free program for managing Windows services. <code>bws</code> is its command line.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Ask for the ones Windows does not trust</h2>
+    <p>An empty list is a good answer. It means that Windows trusts the signature of every driver it could check.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver !signed:trusted"</span></code></pre>
+    <p>To see all drivers with the company that signed each one, use this:</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver" --signatures</span></code></pre>
+    <p>In the window open the <em>Drivers</em> tab and type <code>!signed:trusted</code> in the search box. Signatures are checked when you ask about them, so the answer can take several seconds.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>What the answers mean</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>In a query</th><th>What it means</th></tr></thead>
+        <tbody>
+          <tr><td><code>signed:notSigned</code></td><td>There is no signature</td></tr>
+          <tr><td><code>signed:untrustedRoot</code></td><td>There is a signature, but this computer does not trust whoever issued the certificate</td></tr>
+          <tr><td><code>signed:expired</code></td><td>The certificate behind the signature has expired</td></tr>
+          <tr><td><code>signed:tampered</code></td><td>The file was changed after it was signed. Look at this one first</td></tr>
+          <tr><td><code>file:missing</code></td><td>The driver is still registered, but its file is gone. Uninstalled programs leave such entries behind</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>When you find one</h2>
+    <ul class="points">
+      <li><strong>No signature does not have to mean danger.</strong> See where the file is and what it belongs to: <code>bws show NAME</code></li>
+      <li><strong>Believe a company name only beside a trusted signature.</strong> Next to any other answer it is only what the file says about itself.</li>
+      <li><strong>This program does not change drivers.</strong> It shows them. To remove one, uninstall the program or the device it came with.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>What this list does not cover</h2>
+    <p>It holds the drivers registered in Windows, loaded or not. Driver packages that Windows only keeps in store are not on it. Whether a certificate has been withdrawn is not checked, because that would need the internet.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Download for Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">The full reference</a>
+    </div>
+  </div>
+</section>

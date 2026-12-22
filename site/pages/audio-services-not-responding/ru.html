@@ -1,0 +1,73 @@
+<meta name="title" content="Службы звука не отвечают? Как их перезапустить">
+<meta name="description" content="В Windows 11 или 10 нет звука и сообщение, что службы звука не отвечают. Перезапустите обе в правильном порядке и узнайте, что проверить, если звука всё ещё нет.">
+<meta name="nav" content="Службы звука не отвечают">
+<meta name="translated-from" content="e444a8675e44">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Руководство</span>
+    <h1>Службы звука не отвечают</h1>
+    <p class="lede">Звук пропал, и Windows сообщает, что службы звука не отвечают. Для звука в Windows нужны две службы, <em>Windows Audio</em> (<code>Audiosrv</code>) и <em>Средство построения конечных точек Windows Audio</em> (<code>AudioEndpointBuilder</code>), и обе должны работать.</p>
+    <p>На этой странице используется <a href="{{url:download}}">Better Windows Services</a>, бесплатная программа для управления службами Windows. <code>bws</code> - её командная строка.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Исправить в окне</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Скачайте Better Windows Services</a>, распакуйте и запустите. Устанавливать ничего не нужно.</li>
+      <li>Откройте вкладку <em>Tools</em> и выберите <em>There is no sound</em> (нет звука).</li>
+      <li>Прочитайте план. Он по порядку называет каждую службу, которая будет остановлена и запущена. Пока ничего не изменилось.</li>
+      <li>Нажмите кнопку под планом. Чтобы изменить службу, нужны права администратора, и <em>Restart as admin</em> в окне запросит их у Windows.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>То же самое из терминала</h2>
+    <p>Первая команда только показывает план. Вторая выполняет его, в терминале, открытом от имени администратора.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix sound --dry-run</span>
+Plan: restart AudioEndpointBuilder  (4 steps)
+  1. stop   Audiosrv               (would break otherwise)
+  2. stop   AudioEndpointBuilder   (asked for)
+  3. start  AudioEndpointBuilder   (put back)
+  4. start  Audiosrv               (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix sound</span></code></pre>
+    <p>Шагов четыре, потому что <em>Windows Audio</em> нужна вторая служба. Windows не останавливает службу, которая нужна другой работающей, поэтому план останавливает обе и запускает их снова в правильном порядке.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Сначала проверьте, работают ли они</h2>
+    <p>Это ничего не меняет и не требует прав администратора.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "name:Audiosrv,AudioEndpointBuilder" --expect status:running</span>
+As expected: 2 checked, 2 passed.</code></pre>
+    <p>Если обе работают, а звука всё равно нет, сначала ищите причину в другом месте. Список ниже - хорошее начало.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Если звука всё ещё нет</h2>
+    <ul class="points">
+      <li><strong>Звук может идти на другое устройство.</strong> Откройте <em>Параметры</em>, <em>Система</em>, <em>Звук</em> и посмотрите на устройство вывода. Это может быть монитор или выключенные наушники.</li>
+      <li><strong>Дело может быть в драйвере.</strong> Перезапуск не чинит звуковой драйвер. Установите его заново с сайта производителя компьютера или звуковой карты.</li>
+      <li><strong>Одна из них может быть отключена.</strong> <code>bws show Audiosrv</code> скажет, как она запускается. <code>bws start-type Audiosrv automatic --dry-run</code> покажет, что изменит её включение.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Откуда это известно</h2>
+    <p>На странице Microsoft <a href="https://learn.microsoft.com/windows-hardware/drivers/audio/usb-audio-not-playing">USB audio not playing</a> сказано, что для звука должны работать обе службы.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Скачать для Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Полный справочник</a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,70 @@
+<meta name="title" content="Automatic vs Automatic (Delayed Start) - the difference">
+<meta name="description" content="Automatic starts a service while Windows starts, Automatic (Delayed Start) shortly after the others. When to use which, and why Windows sometimes refuses.">
+<meta name="nav" content="Automatic or delayed start">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Guide</span>
+    <h1>Automatic or Automatic (Delayed Start)?</h1>
+    <p class="lede">Both start the service by themselves every time Windows starts. The difference is when. <em>Automatic</em> starts it while Windows is starting. <em>Automatic (Delayed Start)</em> waits for the other automatic services, and then a little longer.</p>
+    <p>This page uses <a href="{{url:download}}">Better Windows Services</a>, a free program for managing Windows services. <code>bws</code> is its command line.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>All startup types</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Startup type</th><th>When the service starts</th><th>In a query</th></tr></thead>
+        <tbody>
+          <tr><td>Automatic</td><td>While Windows is starting</td><td><code>start:auto</code></td></tr>
+          <tr><td>Automatic (Delayed Start)</td><td>Shortly after the other automatic services</td><td><code>start:delayed</code></td></tr>
+          <tr><td>Manual</td><td>When a program, a person or an event asks for it</td><td><code>start:manual</code></td></tr>
+          <tr><td>Disabled</td><td>Never, until somebody changes the setting</td><td><code>start:disabled</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>In a query <code>start:auto</code> finds both automatic types, and <code>start:delayed</code> only the delayed one.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>When to choose delayed</h2>
+    <ul class="points">
+      <li><strong>Good for things that can wait,</strong> such as updaters and cloud sync. Windows has less to do while it starts.</li>
+      <li><strong>Not for things that are needed at once.</strong> A program that calls the service before its turn gets an error.</li>
+      <li><strong>There is no promised time.</strong> Microsoft gives none. A delayed service that is not running right after startup may simply be waiting for its turn.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>See it and change it</h2>
+    <p>The first command lists delayed services that are not running. The second shows what changing one service would do, and changes nothing.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "start:delayed !status:running"</span>
+<span class="c">$</span> <span class="k">bws start-type DiagTrack delayed --dry-run</span></code></pre>
+    <p>In the window pick one or more services and choose <em>Set startup type...</em>. The new type counts from the next start of Windows. It does not start or stop the service now.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Why Windows sometimes refuses</h2>
+    <p>Some services belong to a group that Windows starts in a fixed order, and such a service cannot be delayed. The Print Spooler is one of them. The program tells you so before anything changes.</p>
+    <p class="note">If an ordinary automatic service depends on a delayed one, Windows starts the delayed one early as well. Then the delay does nothing.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Where this comes from</h2>
+    <p>Microsoft's description of <a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_delayed_auto_start_info">delayed start</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Download for Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">The full reference</a>
+    </div>
+  </div>
+</section>

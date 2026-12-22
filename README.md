@@ -40,9 +40,14 @@ next administrator finds out it exists.
   file, and `bws snapshot diff` says what changed since, configuration apart from what merely started
   or stopped. `bws history` says who changed a start type and who installed a service, out of the
   System log. The window does all three under *Audit...*.
+- **Answer yes or no: is everything as it should be?** - *Check this list...* in the window and
+  `bws check` on the command line say what every entry should be, name the ones that are not, and
+  change nothing.
 - **Fix a common problem in one press** - the *Tools* tab and `bws tool fix` restart the service
   behind a printer that does not print, sound that is gone or a search that is stuck, together with
   what depends on it, through the same plan as everything else.
+- **Remember what you know about a service** - tags and a note of your own, kept on this computer,
+  shown in the list and found again with `tag:prod` or `note:billing`.
 - **Stop a service that will not stop** - it asks politely first and ends the process only if that
   fails, naming every other service that lives in it.
 - **Show what `services.msc` hides** - who signed the binary and whether Windows trusts it, triggers,
@@ -53,7 +58,14 @@ next administrator finds out it exists.
   finds drift, and `bws check` for monitoring: `6` when a service is not as you expect.
 - **Run from one file, offline** - unzip and run, no .NET to install, and it never talks to the
   internet. A signed installer is there for a whole machine. Reading needs no administrator rights.
-  GPL-3.0.
+  The window speaks English and Polish. GPL-3.0.
+
+Step by step on the website: [a printer queue that is stuck](https://betterwindowsservices.donislawdev.com/printer-queue-stuck/),
+[audio services that do not respond](https://betterwindowsservices.donislawdev.com/audio-services-not-responding/),
+[Windows Search that does not work](https://betterwindowsservices.donislawdev.com/windows-search-not-working/),
+[a service that should restart after it fails](https://betterwindowsservices.donislawdev.com/windows-service-recovery-options/),
+[who changed a service](https://betterwindowsservices.donislawdev.com/who-changed-a-windows-service/) and
+[drivers without a signature](https://betterwindowsservices.donislawdev.com/find-unsigned-drivers/).
 
 ![A real session in the Better Windows Services window: four entries picked and, from the row menu, the plan for starting them shown before anything runs, a force restart of the Local Session Manager whose plan warns that the machine does not work without it and asks for its name to be typed before the button works, the questions to start from under the empty search box, and the Print Spooler found by typing part of its name and started from its row menu.](site/assets/bws-in-action.gif)
 
@@ -496,9 +508,9 @@ A tool that quietly fails to cover something is worse than one that says what it
 - **The window is dark, and it stays dark whatever Windows is set to** - including a high contrast
   theme. Checked rather than assumed: it keeps its own colours and stays readable, and it does not
   follow that setting.
-- **Certificate revocation is not checked.** It would need to reach the network, and this tool
-  never does. So *Trusted* means the chain was valid on this machine, not that nobody revoked the
-  certificate since.
+- **Certificate revocation is not checked.** That would mean asking the issuer of every certificate
+  over the internet. So *Trusted* means the chain was valid on this machine, not that nobody revoked
+  the certificate since.
 - **The window unpacks part of the Windows user interface framework before it starts.** As one
   file it carries a few native libraries that Windows can only load from disk. Without
   administrator rights it writes them, on the first start of each version, to a `.net` folder under
@@ -615,7 +627,8 @@ bws show NAME [--full] [--follow-network] [--json] [--timing]
 bws check NAME --expect TEXT [--follow-network] [--json] [--timing]
 bws check --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
 bws check --saved NAME --expect TEXT [--follow-network] [--json] [--timing]
-bws stop|start|restart NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
+bws stop|restart NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
+bws start NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 bws pause|resume NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 bws kill NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
 bws start-type NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]
@@ -782,7 +795,8 @@ them, and your browser is what connects.
 
 To look, no. To change, yes. Without them the manager shows fewer entries and refuses more, and
 both halves say so at the top rather than pretending the list is the whole machine. The window
-offers *Restart as admin*. It never elevates itself.
+offers *Restart as admin*. Under *Settings* you can have it ask each time it opens. Either way Windows
+shows its usual prompt, so nothing happens without your yes.
 
 ### Is it free? Can I use it at work?
 

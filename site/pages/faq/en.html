@@ -23,7 +23,7 @@
       </div>
       <div>
         <h3>Does it need administrator rights?</h3>
-        <p>To look, no. To change, yes. Without them the manager shows fewer entries and refuses more, and both halves say so at the top rather than pretending the list is the whole machine. The window offers <em>Restart as admin</em>. It never elevates itself.</p>
+        <p>To look, no. To change, yes. Without them the manager shows fewer entries and refuses more, and both halves say so at the top rather than pretending the list is the whole machine. The window offers <em>Restart as admin</em>. Under <em>Settings</em> you can have it ask each time it opens. Either way Windows shows its usual prompt, so nothing happens without your yes.</p>
       </div>
       <div>
         <h3>Is it free? Can I use it at work?</h3>
@@ -39,7 +39,7 @@
       </div>
       <div>
         <h3>Is the program in my language?</h3>
-        <p>No - the program speaks English, which is why this site is translated. The window reads a language file, <code>languages\gui.&lt;code&gt;.json</code>, placed beside the executable and picks it by the language of Windows, with no switch, so a translation is a contribution that can be added without rebuilding the program. The names of the services in the list are whatever your Windows says they are - in the language your Windows is set up in.</p>
+        <p>In English and Polish so far. The window opens in Polish on a Polish Windows and in English on any other, and <em>Settings</em> switches between the two. The command line always speaks English. Another language can be added without rebuilding the program, as a file, <code>languages\gui.&lt;code&gt;.json</code>, placed beside it. A window started as administrator does not read that file, because another program may have changed it. The names of the services in the list are whatever your Windows says they are - in the language your Windows is set up in.</p>
       </div>
       <div>
         <h3>Why is the window dark when my Windows is light?</h3>
@@ -56,10 +56,11 @@
       <li><strong>Local machine only.</strong> Remote management is not in this version. To compare two machines, take a snapshot on each and diff the two files.</li>
       <li><strong>Windows only, 64-bit only</strong>, Windows 10 1809 or Windows Server 2019 and later.</li>
       <li><strong>Operations on drivers are refused rather than attempted</strong>, because stopping a kernel driver is often not reversible without a restart.</li>
-      <li><strong>The tool does not raise its own privileges.</strong> When the manager refuses, it says so and ends with exit code <code>3</code>. The window offers to restart itself as administrator, and does nothing else about it.</li>
-      <li><strong>Certificate revocation is not checked.</strong> It would need to reach the network, and this tool never does. So <em>Trusted</em> means the chain was valid on this machine, not that nobody revoked the certificate since.</li>
+      <li><strong>The tool does not raise its own rights without asking you.</strong> When the manager refuses, it says so and ends with exit code <code>3</code>. The window offers to restart itself as administrator, and asks for the rights when it opens only if you tick that box under <em>Settings</em>. The command line never asks.</li>
+      <li><strong>Certificate revocation is not checked.</strong> That would mean asking the issuer of every certificate over the internet. So <em>Trusted</em> means the chain was valid on this machine, not that nobody revoked the certificate since.</li>
       <li><strong>The window unpacks part of the Windows user interface framework before it starts.</strong> As one file it carries a few native libraries that Windows can only load from disk. Without administrator rights it writes them, on the first start of each version, to a <code>.net</code> folder under the account's temporary folder and loads them from there. With administrator rights it uses <code>ProgramData\BetterWindowsServices</code> on the Windows drive instead - a folder it creates so that only administrators can change it, and checks at every start. If that folder cannot be created, or others can change it, the window does not start and says which folder and what to do. Moving there means an elevated window starts itself a second time, which takes a fraction of a second, and each version leaves its libraries there (about 8 MB) until somebody deletes the folder. The command line carries no such libraries and unpacks nothing.</li>
       <li><strong>An elevated session names the .NET settings it inherits rather than refusing them.</strong> A profiler, a trace or dump switch, or a diagnostic port set in the environment cannot be switched off from inside a .NET program, so with administrator rights both halves list any they find. Startup hooks are switched off outright.</li>
+      <li><strong>A window started as administrator saves its settings into your profile, like any other window.</strong> A program already running in your account without those rights could change that file, or point the save somewhere else. The worst it can do that way is have the window write its settings over another file, open in the other built-in language, or ask you for administrator rights when it opens. It cannot make the window run anything.</li>
     </ul>
   </div>
 </section>

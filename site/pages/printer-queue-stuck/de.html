@@ -1,0 +1,74 @@
+<meta name="title" content="Druckerwarteschlange hängt? Den Print Spooler neu starten">
+<meta name="description" content="Ein Druckauftrag hängt unter Windows 11 oder 10 fest. Starten Sie den Druckdienst neu, sehen Sie vorher, was passiert, und was hilft, wenn der Auftrag wiederkommt.">
+<meta name="nav" content="Druckerwarteschlange hängt">
+<meta name="translated-from" content="2dd159e56077">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Leitfaden</span>
+    <h1>Die Druckerwarteschlange hängt</h1>
+    <p class="lede">Ein Auftrag steht auf <em>Wird gedruckt</em> oder <em>Spoolen</em> und wird nie fertig, und alles dahinter wartet. Windows übergibt jeden Auftrag einem Dienst, der <em>Druckwarteschlange</em> (Print Spooler, <code>Spooler</code>). Ihn neu zu starten ist das, was Microsoft bei festhängenden Aufträgen empfiehlt.</p>
+    <p>Diese Seite verwendet <a href="{{url:download}}">Better Windows Services</a>, ein kostenloses Programm zum Verwalten von Windows-Diensten. <code>bws</code> ist seine Befehlszeile.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Im Fenster beheben</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Laden Sie Better Windows Services herunter</a>, entpacken Sie es und starten Sie es. Es muss nichts installiert werden.</li>
+      <li>Öffnen Sie die Registerkarte <em>Tools</em> und wählen Sie <em>The printer does not print</em> (der Drucker druckt nicht).</li>
+      <li>Lesen Sie den Plan. Er nennt der Reihe nach jeden Dienst, der beendet und gestartet wird. Bis hierhin hat sich nichts geändert.</li>
+      <li>Klicken Sie auf die Schaltfläche unter dem Plan. Einen Dienst zu ändern erfordert Administratorrechte, und <em>Restart as admin</em> im Fenster fragt Windows danach.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Dasselbe im Terminal</h2>
+    <p>Der erste Befehl zeigt nur den Plan. Der zweite führt ihn aus, in einem als Administrator geöffneten Terminal.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix printer --dry-run</span>
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)
+  2. start  Spooler   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix printer</span></code></pre>
+    <p><code>net stop spooler</code> und <code>net start spooler</code> starten denselben Dienst neu. Musste ein anderer Dienst mit ihm gestoppt werden, lassen sie diesen gestoppt. Der Plan startet ihn wieder.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Wenn der Auftrag wiederkommt</h2>
+    <p>Ein wartender Druckauftrag ist eine Datei auf der Festplatte, und ein Neustart löscht sie nicht. Eine beschädigte kann wiederkommen und die Warteschlange erneut blockieren. Microsofts nächster Schritt ist, den Ordner zu leeren, in dem die Aufträge warten. Dieses Programm löscht keine Dateien, diesen Teil übernehmen also Sie:</p>
+    <ol class="prose-list">
+      <li>Beenden Sie den Print Spooler. Geben Sie im Fenster <code>spooler</code> in das Suchfeld ein, wählen Sie den Dienst aus und klicken Sie auf <em>Stop...</em>. Im Terminal ist es <code>bws stop Spooler --dependents</code>.</li>
+      <li>Öffnen Sie im Explorer <code>C:\Windows\System32\spool\PRINTERS</code> und löschen Sie die Dateien darin. Der Ordner selbst bleibt.</li>
+      <li>Starten Sie ihn mit <em>Start...</em> oder mit <code>bws start Spooler</code> wieder und drucken Sie zur Probe eine Seite.</li>
+    </ol>
+    <p class="note">Diese Dateien sind die wartenden Dokumente. Was Sie davon noch brauchen, müssen Sie erneut an den Drucker senden.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Wenn der Print Spooler immer wieder anhält</h2>
+    <ul class="points">
+      <li><strong>Suchen Sie nach beschädigten Dateien in diesem Ordner.</strong> Laut Microsoft können sie Probleme mit dem Print Spooler verursachen. Leeren Sie den Ordner wie oben beschrieben.</li>
+      <li><strong>Aktualisieren Sie den Druckertreiber.</strong> Ein veralteter kann dazu führen, dass der Dienst nicht mehr reagiert, und ein Neustart repariert keinen Treiber. Den neuen finden Sie auf der Website des Druckerherstellers.</li>
+      <li><strong>Lassen Sie Windows ihn selbst wieder starten.</strong> Diese Einstellung hat jeder Dienst, und bei manchen ist sie aus. <a href="{{url:windows-service-recovery-options}}">So stellen Sie sie ein</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Woher das stammt</h2>
+    <p>Microsofts Seiten <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/printer-not-responding">Printer isn't responding</a> und <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/print-spooler-service-not-running">Print Spooler service not running</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Für Windows herunterladen</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Die vollständige Referenz</a>
+    </div>
+  </div>
+</section>

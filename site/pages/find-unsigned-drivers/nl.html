@@ -1,0 +1,64 @@
+<meta name="title" content="Stuurprogramma's in Windows 11 en welke niet ondertekend zijn">
+<meta name="description" content="Zie elk stuurprogramma in Windows 11 of 10 met het bedrijf dat het heeft ondertekend, en vind die welke Windows niet vertrouwt. Wat elk antwoord betekent.">
+<meta name="nav" content="Niet-ondertekende stuurprogramma's">
+<meta name="translated-from" content="cdd06d55e744">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Gids</span>
+    <h1>Vind stuurprogramma's zonder handtekening</h1>
+    <p class="lede">Stuurprogramma's draaien met de hoogste rechten in Windows. Een handtekening zegt wie het bestand heeft gemaakt en dat niemand het sindsdien heeft gewijzigd. <code>services.msc</code> toont helemaal geen stuurprogramma's. Hier hebben ze een eigen lijst en kunt u naar hun handtekeningen vragen.</p>
+    <p>Deze pagina gebruikt <a href="{{url:download}}">Better Windows Services</a>, een gratis programma om Windows-services te beheren. <code>bws</code> is de opdrachtregel ervan.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Vraag naar die welke Windows niet vertrouwt</h2>
+    <p>Een lege lijst is een goed antwoord. Die betekent dat Windows de handtekening vertrouwt van elk stuurprogramma dat het kon controleren.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver !signed:trusted"</span></code></pre>
+    <p>Gebruik dit om alle stuurprogramma's te zien met het bedrijf dat elk ervan heeft ondertekend:</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver" --signatures</span></code></pre>
+    <p>Open in het venster het tabblad <em>Drivers</em> en typ <code>!signed:trusted</code> in het zoekvak. Handtekeningen worden pas gecontroleerd als u ernaar vraagt, dus het antwoord kan enkele seconden duren.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Wat de antwoorden betekenen</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>In een query</th><th>Wat het betekent</th></tr></thead>
+        <tbody>
+          <tr><td><code>signed:notSigned</code></td><td>Er is geen handtekening</td></tr>
+          <tr><td><code>signed:untrustedRoot</code></td><td>Er is een handtekening, maar deze computer vertrouwt de uitgever van het certificaat niet</td></tr>
+          <tr><td><code>signed:expired</code></td><td>Het certificaat achter de handtekening is verlopen</td></tr>
+          <tr><td><code>signed:tampered</code></td><td>Het bestand is na het ondertekenen gewijzigd. Bekijk dit als eerste</td></tr>
+          <tr><td><code>file:missing</code></td><td>Het stuurprogramma is nog geregistreerd, maar het bestand is weg. Verwijderde programma's laten zulke vermeldingen achter</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Als u er een vindt</h2>
+    <ul class="points">
+      <li><strong>Geen handtekening hoeft geen gevaar te betekenen.</strong> Kijk waar het bestand staat en waar het bij hoort: <code>bws show NAME</code></li>
+      <li><strong>Geloof een bedrijfsnaam alleen naast een vertrouwde handtekening.</strong> Naast elk ander antwoord is het alleen wat het bestand over zichzelf zegt.</li>
+      <li><strong>Dit programma wijzigt geen stuurprogramma's.</strong> Het toont ze. Wilt u er een weg hebben, verwijder dan het programma of apparaat waarmee het is meegekomen.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Wat deze lijst niet bevat</h2>
+    <p>De lijst bevat de stuurprogramma's die in Windows zijn geregistreerd, geladen of niet. Pakketten die Windows alleen op voorraad houdt, staan er niet in. Of een certificaat is ingetrokken, wordt niet gecontroleerd, want daarvoor is internet nodig.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Downloaden voor Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">De volledige naslag</a>
+    </div>
+  </div>
+</section>

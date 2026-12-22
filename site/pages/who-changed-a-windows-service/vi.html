@@ -1,0 +1,63 @@
+<meta name="title" content="Ai đã thay đổi dịch vụ Windows? Sự kiện 7040 và 7045">
+<meta name="description" content="Sự kiện 7040 cho biết ai đã đổi cách dịch vụ khởi động, còn 7045 cho biết ai đã cài dịch vụ. Đọc cả hai trong một danh sách và biết nó thiếu gì.">
+<meta name="nav" content="Ai đã thay đổi dịch vụ">
+<meta name="translated-from" content="a575345bd5fb">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Hướng dẫn</span>
+    <h1>Ai đã thay đổi dịch vụ này?</h1>
+    <p class="lede">Một dịch vụ hôm qua còn khởi động cùng Windows thì hôm nay bị vô hiệu hóa, và không ai nhớ đã động vào nó. Windows ghi hai loại thay đổi vào nhật ký System, cùng với tài khoản đã thực hiện.</p>
+    <p>Trang này dùng <a href="{{url:download}}">Better Windows Services</a>, một chương trình miễn phí để quản lý dịch vụ Windows. <code>bws</code> là dòng lệnh của nó.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Hai sự kiện</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Sự kiện</th><th>Điều đã xảy ra</th><th>Windows đã ghi gì</th></tr></thead>
+        <tbody>
+          <tr><td>7040</td><td>Kiểu khởi động bị thay đổi</td><td>Dịch vụ, kiểu trước và sau, và tài khoản</td></tr>
+          <tr><td>7045</td><td>Một dịch vụ hoặc trình điều khiển được cài đặt</td><td>Tên hiển thị, tệp, tài khoản mà nó chạy, và ai đã cài</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Đọc như một danh sách</h2>
+    <p>Event Viewer hiển thị từng sự kiện một. Lệnh này gom chúng vào một bảng, mới nhất ở trên. Thêm tên vào cuối thì bạn xem một dịch vụ, không có tên thì xem cả máy tính.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws history Spooler</span>
+The System log reaches back to 2026-10-11 16:58:05, when HOST\admin cleared it.
+WHEN                 BY          ENTRY    CHANGE
+2026-10-15 10:26:57  HOST\admin  Spooler  start type demand start -&gt; auto start
+2026-10-15 10:26:57  HOST\admin  Spooler  start type auto start -&gt; demand start</code></pre>
+    <p>Trong cửa sổ, chọn <em>Audit...</em> rồi <em>Change history</em>. Ở đó bạn có thể ẩn những gì Windows tự làm, tìm trong danh sách và lưu thành tệp CSV.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Lịch sử này không cho biết gì</h2>
+    <ul class="points">
+      <li><strong>Không có gì cũ hơn nhật ký.</strong> Windows ghi đè sự kiện cũ, và quản trị viên có thể xóa chúng. Dòng đầu của câu trả lời cho biết nhật ký lùi về đến đâu.</li>
+      <li><strong>Không cho biết ai đã khởi động hay dừng dịch vụ.</strong> Sự kiện 7036 nói rằng một dịch vụ đã khởi động hoặc dừng, nhưng không kèm tài khoản. Vì vậy nó không có trong danh sách này.</li>
+      <li><strong>Không có tài khoản mới hay thiết lập khôi phục mới.</strong> Windows không ghi sự kiện như vậy. So sánh hai <a href="{{url:snapshots-and-drift}}">bản chụp</a> để thấy điều gì đã thay đổi, dù không biết ai đã làm.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Còn sự kiện 4697?</h2>
+    <p>Nó cũng được ghi khi một dịch vụ được cài đặt, nhưng vào nhật ký Security, và chỉ khi quản trị viên đã bật <a href="https://learn.microsoft.com/windows/client-management/mdm/policy-csp-audit">kiểm toán phần mở rộng của hệ thống bảo mật</a>. Sự kiện 7045 không cần bật gì. Chương trình này chỉ đọc nhật ký System.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Tải về cho Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Tham chiếu đầy đủ</a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,64 @@
+<meta name="title" content="Lista driverelor din Windows 11 și cele nesemnate">
+<meta name="description" content="Vedeți fiecare driver din Windows 11 sau 10 cu firma care l-a semnat și găsiți-le pe cele în care Windows nu are încredere. Ce înseamnă fiecare răspuns.">
+<meta name="nav" content="Drivere nesemnate">
+<meta name="translated-from" content="cdd06d55e744">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Ghid</span>
+    <h1>Găsiți driverele fără semnătură</h1>
+    <p class="lede">Driverele rulează cu cele mai mari drepturi din Windows. O semnătură spune cine a făcut fișierul și că nimeni nu l-a modificat de atunci. <code>services.msc</code> nu arată deloc driverele. Aici au lista lor și puteți întreba de semnăturile lor.</p>
+    <p>Această pagină folosește <a href="{{url:download}}">Better Windows Services</a>, un program gratuit pentru gestionarea serviciilor Windows. <code>bws</code> este linia lui de comandă.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Întrebați de cele în care Windows nu are încredere</h2>
+    <p>O listă goală este un răspuns bun. Înseamnă că Windows are încredere în semnătura fiecărui driver pe care l-a putut verifica.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver !signed:trusted"</span></code></pre>
+    <p>Ca să vedeți toate driverele cu firma care l-a semnat pe fiecare, folosiți asta:</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver" --signatures</span></code></pre>
+    <p>În fereastră deschideți fila <em>Drivers</em> și scrieți <code>!signed:trusted</code> în caseta de căutare. Semnăturile se verifică abia când întrebați de ele, așa că răspunsul poate dura câteva secunde.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Ce înseamnă răspunsurile</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Într-o interogare</th><th>Ce înseamnă</th></tr></thead>
+        <tbody>
+          <tr><td><code>signed:notSigned</code></td><td>Nu există nicio semnătură</td></tr>
+          <tr><td><code>signed:untrustedRoot</code></td><td>Există o semnătură, dar acest calculator nu are încredere în cel care a emis certificatul</td></tr>
+          <tr><td><code>signed:expired</code></td><td>Certificatul din spatele semnăturii a expirat</td></tr>
+          <tr><td><code>signed:tampered</code></td><td>Fișierul a fost modificat după semnare. Uitați-vă întâi la acesta</td></tr>
+          <tr><td><code>file:missing</code></td><td>Driverul este încă înregistrat, dar fișierul lui a dispărut. Programele dezinstalate lasă astfel de intrări</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Când găsiți unul</h2>
+    <ul class="points">
+      <li><strong>Lipsa semnăturii nu înseamnă neapărat pericol.</strong> Vedeți unde este fișierul și cui îi aparține: <code>bws show NAME</code></li>
+      <li><strong>Credeți un nume de firmă doar lângă o semnătură de încredere.</strong> Lângă orice alt răspuns este doar ce spune fișierul despre el însuși.</li>
+      <li><strong>Acest program nu modifică driverele.</strong> Le arată. Ca să eliminați unul, dezinstalați programul sau dispozitivul cu care a venit.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Ce nu cuprinde această listă</h2>
+    <p>Conține driverele înregistrate în Windows, încărcate sau nu. Pachetele de drivere pe care Windows doar le păstrează în rezervă nu sunt în ea. Nu se verifică dacă un certificat a fost revocat, pentru că ar fi nevoie de internet.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Descărcați pentru Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Referința completă</a>
+    </div>
+  </div>
+</section>

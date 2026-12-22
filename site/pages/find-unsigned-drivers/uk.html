@@ -1,0 +1,64 @@
+<meta name="title" content="Список драйверів Windows 11 і пошук непідписаних">
+<meta name="description" content="Подивіться на кожен драйвер у Windows 11 або 10 разом із компанією, яка його підписала, і знайдіть ті, яким Windows не довіряє. Що означає кожна відповідь.">
+<meta name="nav" content="Непідписані драйвери">
+<meta name="translated-from" content="cdd06d55e744">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Посібник</span>
+    <h1>Знайдіть драйвери без підпису</h1>
+    <p class="lede">Драйвери працюють із найвищими правами у Windows. Підпис каже, хто створив файл і що відтоді його ніхто не змінював. <code>services.msc</code> взагалі не показує драйверів. Тут вони мають власний список, і можна запитати про їхні підписи.</p>
+    <p>На цій сторінці використано <a href="{{url:download}}">Better Windows Services</a>, безкоштовну програму для керування службами Windows. <code>bws</code> - її командний рядок.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Запитайте про ті, яким Windows не довіряє</h2>
+    <p>Порожній список - добра відповідь. Він означає, що Windows довіряє підпису кожного драйвера, який вдалося перевірити.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver !signed:trusted"</span></code></pre>
+    <p>Щоб побачити всі драйвери з компанією, яка підписала кожен із них, скористайтеся цим:</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver" --signatures</span></code></pre>
+    <p>У вікні відкрийте вкладку <em>Drivers</em> і введіть <code>!signed:trusted</code> у поле пошуку. Підписи перевіряються, лише коли ви про них запитуєте, тому відповідь може зайняти кілька секунд.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Що означають відповіді</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>У запиті</th><th>Що це означає</th></tr></thead>
+        <tbody>
+          <tr><td><code>signed:notSigned</code></td><td>Підпису немає</td></tr>
+          <tr><td><code>signed:untrustedRoot</code></td><td>Підпис є, але цей комп'ютер не довіряє тому, хто видав сертифікат</td></tr>
+          <tr><td><code>signed:expired</code></td><td>Термін дії сертифіката підпису минув</td></tr>
+          <tr><td><code>signed:tampered</code></td><td>Файл змінили після підписання. Почніть із нього</td></tr>
+          <tr><td><code>file:missing</code></td><td>Драйвер досі зареєстрований, але його файлу вже немає. Такі записи залишають по собі видалені програми</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Коли ви такий знайшли</h2>
+    <ul class="points">
+      <li><strong>Відсутність підпису не обов'язково означає небезпеку.</strong> Подивіться, де лежить файл і до чого він належить: <code>bws show NAME</code></li>
+      <li><strong>Вірте назві компанії лише поруч із довіреним підписом.</strong> Поруч із будь-якою іншою відповіддю це лише те, що файл каже про себе сам.</li>
+      <li><strong>Ця програма не змінює драйверів.</strong> Вона їх показує. Щоб прибрати драйвер, видаліть програму або пристрій, з яким він з'явився.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Чого цей список не охоплює</h2>
+    <p>У ньому драйвери, зареєстровані у Windows, завантажені й ні. Пакетів драйверів, які Windows лише зберігає про запас, у ньому немає. Відкликання сертифікатів не перевіряється, бо для цього був би потрібен інтернет.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Завантажити для Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Повний довідник</a>
+    </div>
+  </div>
+</section>

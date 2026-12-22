@@ -1,0 +1,66 @@
+<meta name="title" content="Verificați dacă un serviciu Windows rulează, pentru monitorizare">
+<meta name="description" content="O comandă spune dacă serviciile Windows sunt cum trebuie și se încheie cu un cod pe care îl poate citi un script, Task Scheduler sau monitorizarea. Fără agent.">
+<meta name="nav" content="Verificarea serviciilor care rulează">
+<meta name="translated-from" content="2487cab148ef">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Ghid</span>
+    <h1>Verificați că serviciile dumneavoastră rulează</h1>
+    <p class="lede">Spuneți ce așteptați, iar o comandă răspunde da sau nu. Numește fiecare serviciu care nu este cum trebuie și se încheie cu un număr pe care îl poate citi un script, Task Scheduler sau un instrument de monitorizare.</p>
+    <p>Această pagină folosește <a href="{{url:download}}">Better Windows Services</a>, un program gratuit pentru gestionarea serviciilor Windows. <code>bws</code> este linia lui de comandă.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Un serviciu</h2>
+    <p>Dați numele lui și cum ar trebui să fie.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check Spooler --expect status:running</span>
+As expected: 1 checked, 1 passed.</code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Tot ce ar trebui să ruleze</h2>
+    <p>O interogare poate alege serviciile. Aceasta verifică fiecare serviciu care pornește cu Windows, fără drivere și fără copiile pe care Windows le face pentru fiecare utilizator.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no" --expect status:running</span></code></pre>
+    <p>Primul răspuns este adesea nu, pentru că unele servicii automate se opresc singure când nu au nimic de făcut. Excludeți-le după nume și păstrați comanda:</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no !name:=sppsvc,=edgeupdate" --expect status:running</span></code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Răspunsul ca număr</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Cod</th><th>Ce înseamnă</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>Fiecare serviciu verificat este așa cum vă așteptați</td></tr>
+          <tr><td>6</td><td>Cel puțin unul nu este, nu a putut fi citit sau interogarea nu a găsit nimic</td></tr>
+          <tr><td>Oricare altul</td><td>Verificarea nu s-a făcut. <a href="{{url:cli-reference}}">Toate codurile</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+<pre class="wrap-lines"><code>bws check Spooler --expect status:running
+if ($LASTEXITCODE -ne 0) { Write-Output "Spooler needs a look" }</code></pre>
+    <p>Un serviciu care nu a putut fi citit se consideră nereușit, așa că drepturile lipsă nu arată niciodată ca o veste bună. Adăugați <code>--json</code> când răspunsul este citit de alt program.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Ce nu face</h2>
+    <ul class="points">
+      <li><strong>Nu supraveghează în fundal.</strong> Verifică o dată și se încheie. Cât de des rulează hotărăște Task Scheduler sau instrumentul de monitorizare.</li>
+      <li><strong>Nu trimite alerte.</strong> Dă răspunsul instrumentului care le trimite.</li>
+      <li><strong>Verifică un singur calculator.</strong> Rulați-o pe fiecare calculator pe care vreți să îl verificați.</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Descărcați pentru Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Referința completă</a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,63 @@
+<meta name="title" content="Kdo změnil službu Windows? Události 7040 a 7045">
+<meta name="description" content="Událost 7040 říká, kdo změnil spouštění služby, a 7045, kdo službu nainstaloval. Čtěte obě jako jeden seznam a vězte, jak daleko sahá a co vynechává.">
+<meta name="nav" content="Kdo změnil službu">
+<meta name="translated-from" content="a575345bd5fb">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Průvodce</span>
+    <h1>Kdo změnil tuto službu?</h1>
+    <p class="lede">Služba, která se včera spouštěla s Windows, je dnes zakázaná a nikdo si nepamatuje, že by na ni sáhl. Windows zapisuje do protokolu Systém dva druhy změn spolu s účtem, který je provedl.</p>
+    <p>Tato stránka používá <a href="{{url:download}}">Better Windows Services</a>, bezplatný program pro správu služeb Windows. <code>bws</code> je jeho příkazový řádek.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Dvě události</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Událost</th><th>Co se stalo</th><th>Co Windows zapsal</th></tr></thead>
+        <tbody>
+          <tr><td>7040</td><td>Změnil se typ spouštění</td><td>Služba, typ před změnou a po ní a účet</td></tr>
+          <tr><td>7045</td><td>Nainstalovala se služba nebo ovladač</td><td>Zobrazovaný název, soubor, účet, pod kterým běží, a kdo ji nainstaloval</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Čtěte je jako jeden seznam</h2>
+    <p>Prohlížeč událostí je ukazuje po jedné. Tento příkaz je dá do jedné tabulky, nejnovější nahoře. Se jménem na konci dostanete jednu službu, bez jména celý počítač.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws history Spooler</span>
+The System log reaches back to 2026-10-11 16:58:05, when HOST\admin cleared it.
+WHEN                 BY          ENTRY    CHANGE
+2026-10-15 10:26:57  HOST\admin  Spooler  start type demand start -&gt; auto start
+2026-10-15 10:26:57  HOST\admin  Spooler  start type auto start -&gt; demand start</code></pre>
+    <p>V okně zvolte <em>Audit...</em> a potom <em>Change history</em>. Tam můžete skrýt, co Windows udělal sám, hledat v seznamu a uložit ho do souboru CSV.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Co vám tato historie neřekne</h2>
+    <ul class="points">
+      <li><strong>Nic staršího než protokol.</strong> Windows staré události přepisuje a správce je může vymazat. První řádek odpovědi říká, jak daleko protokol sahá.</li>
+      <li><strong>Kdo službu spustil nebo zastavil.</strong> Událost 7036 říká, že se služba spustila nebo zastavila, ale neuvádí žádný účet. Proto na tomto seznamu není.</li>
+      <li><strong>Nový účet ani nové zotavení.</strong> O tom Windows žádnou událost nezapisuje. Porovnejte dva <a href="{{url:snapshots-and-drift}}">snímky</a>, abyste viděli, co se změnilo, i když ne kdo to udělal.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>A co událost 4697?</h2>
+    <p>Také vzniká při instalaci služby, ale v protokolu Zabezpečení a jen tehdy, když správce zapnul <a href="https://learn.microsoft.com/windows/client-management/mdm/policy-csp-audit">auditování rozšíření systému zabezpečení</a>. Událost 7045 nepotřebuje nic zapínat. Tento program čte jen protokol Systém.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Stáhnout pro Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Úplná reference</a>
+    </div>
+  </div>
+</section>

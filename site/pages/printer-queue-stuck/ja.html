@@ -1,0 +1,74 @@
+<meta name="title" content="印刷キューが止まった？ Print Spooler を再起動する">
+<meta name="description" content="Windows 11 や 10 で文書が印刷キューに詰まったときは、何が起きるかを先に確認してから Print Spooler を再起動します。文書がまた戻ってくる場合の対処も説明します。">
+<meta name="nav" content="印刷キューが止まった">
+<meta name="translated-from" content="2dd159e56077">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">ガイド</span>
+    <h1>印刷キューが止まっています</h1>
+    <p class="lede">1 つの文書が<em>印刷中</em>や<em>スプール中</em>のまま終わらず、後ろの文書がすべて待っています。Windows はすべての印刷ジョブを <em>Print Spooler</em>（<code>Spooler</code>）という 1 つのサービスに渡します。詰まったジョブを消すために Microsoft が勧めているのが、このサービスの再起動です。</p>
+    <p>このページでは、Windows のサービスを管理する無料のプログラム <a href="{{url:download}}">Better Windows Services</a> を使います。<code>bws</code> はそのコマンドラインです。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ウィンドウで直す</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Better Windows Services をダウンロード</a>し、展開して起動します。インストールするものはありません。</li>
+      <li><em>Tools</em> タブを開き、<em>The printer does not print</em>（プリンターが印刷しない）を選びます。</li>
+      <li>プランを読みます。停止と開始を行うサービスが順番にすべて示されます。ここまでは何も変わっていません。</li>
+      <li>プランの下のボタンを押します。サービスの変更には管理者権限が必要で、ウィンドウの <em>Restart as admin</em> が Windows に権限を求めます。</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ターミナルから同じことをする</h2>
+    <p>最初のコマンドはプランを表示するだけです。2 番目のコマンドは、管理者として開いたターミナルでプランを実行します。</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix printer --dry-run</span>
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)
+  2. start  Spooler   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix printer</span></code></pre>
+    <p><code>net stop spooler</code> と <code>net start spooler</code> も同じサービスを再起動します。ただし、一緒に停止した別のサービスがあっても停止したままにします。プランはそのサービスも開始し直します。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>文書がまた戻ってくる場合</h2>
+    <p>印刷待ちのジョブはディスク上のファイルで、再起動しても削除されません。壊れたファイルは戻ってきて、またキューを止めることがあります。Microsoft が示す次の手順は、ジョブが待っているフォルダーを空にすることです。このプログラムはファイルを削除しないので、この部分はご自身で行います。</p>
+    <ol class="prose-list">
+      <li>Print Spooler を停止します。ウィンドウの検索ボックスに <code>spooler</code> と入力し、サービスを選んで <em>Stop...</em> を押します。ターミナルでは <code>bws stop Spooler --dependents</code> です。</li>
+      <li>エクスプローラーで <code>C:\Windows\System32\spool\PRINTERS</code> を開き、中のファイルを削除します。フォルダー自体は残します。</li>
+      <li><em>Start...</em> か <code>bws start Spooler</code> で開始し直し、試しに 1 ページ印刷します。</li>
+    </ol>
+    <p class="note">これらのファイルは印刷待ちの文書そのものです。まだ必要な文書は、もう一度プリンターに送る必要があります。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Print Spooler が何度も停止する場合</h2>
+    <ul class="points">
+      <li><strong>そのフォルダーに壊れたファイルがないか確認します。</strong>Microsoft によると、壊れたファイルは Print Spooler の問題の原因になることがあります。上の手順でフォルダーを空にします。</li>
+      <li><strong>プリンター ドライバーを更新します。</strong>古いドライバーのせいでサービスが応答しなくなることがあり、再起動ではドライバーは直りません。新しいドライバーはプリンター メーカーの Web サイトから入手します。</li>
+      <li><strong>Windows に自動で開始し直させます。</strong>この設定はどのサービスにもあり、オフになっているサービスもあります。<a href="{{url:windows-service-recovery-options}}">設定方法</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>この情報の出典</h2>
+    <p>Microsoft のページ <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/printer-not-responding">Printer isn't responding</a> と <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/print-spooler-service-not-running">Print Spooler service not running</a>。</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Windows 版をダウンロード</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">リファレンス全体</a>
+    </div>
+  </div>
+</section>

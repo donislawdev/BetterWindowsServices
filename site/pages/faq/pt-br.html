@@ -1,7 +1,7 @@
 <meta name="title" content="Perguntas sobre o Better Windows Services e seus limites honestos">
 <meta name="description" content="Precisa de internet? De direitos de administrador? Vai quebrar o meu servidor? O que ele faz, e o que se recusa a fazer por projeto.">
 <meta name="nav" content="Perguntas">
-<meta name="translated-from" content="051397fcfb24">
+<meta name="translated-from" content="06bc11b7d344">
 
 <section class="band page-title">
   <div class="wrap">
@@ -24,7 +24,7 @@
       </div>
       <div>
         <h3>Precisa de direitos de administrador?</h3>
-        <p>Para olhar, não. Para mudar, sim. Sem eles o gerenciador mostra menos entradas e recusa mais, e as duas metades dizem isso no topo em vez de fingir que a lista é a máquina inteira. A janela oferece <em>Restart as admin</em>. Ela nunca se eleva sozinha.</p>
+        <p>Para olhar, não. Para mudar, sim. Sem eles o gerenciador mostra menos entradas e recusa mais, e as duas metades dizem isso no topo em vez de fingir que a lista é a máquina inteira. A janela oferece <em>Restart as admin</em>. Em <em>Settings</em> você pode fazer com que ela pergunte sempre que abrir. Nos dois casos o Windows mostra o aviso de sempre, então nada acontece sem o seu sim.</p>
       </div>
       <div>
         <h3>É gratuito? Posso usar no trabalho?</h3>
@@ -40,7 +40,7 @@
       </div>
       <div>
         <h3>O programa está no meu idioma?</h3>
-        <p>Não - o programa fala inglês, e é por isso que este site é traduzido. A janela lê um arquivo de idioma, <code>languages\gui.&lt;código&gt;.json</code>, colocado ao lado do executável e o escolhe pelo idioma do Windows, sem nenhuma opção, de modo que uma tradução é uma contribuição que pode ser acrescentada sem recompilar o programa. Os nomes dos serviços na lista são o que o seu Windows diz - no idioma em que o seu Windows está configurado.</p>
+        <p>Em inglês e polonês, por enquanto. A janela abre em polonês em um Windows polonês e em inglês em qualquer outro, e <em>Settings</em> alterna entre os dois. A linha de comando sempre fala inglês. Outro idioma pode ser acrescentado sem recompilar o programa, como um arquivo, <code>languages\gui.&lt;código&gt;.json</code>, colocado ao lado dele. Uma janela iniciada como administrador não lê esse arquivo, porque outro programa pode tê-lo alterado. Os nomes dos serviços na lista são o que o seu Windows diz - no idioma em que o seu Windows está configurado.</p>
       </div>
       <div>
         <h3>Por que a janela é escura quando o meu Windows é claro?</h3>
@@ -57,10 +57,11 @@
       <li><strong>Somente a máquina local.</strong> O gerenciamento remoto não está nesta versão. Para comparar duas máquinas, faça um instantâneo em cada uma e compare os dois arquivos.</li>
       <li><strong>Somente Windows, somente 64 bits</strong>, Windows 10 1809 ou Windows Server 2019 e posteriores.</li>
       <li><strong>Operações em drivers são recusadas em vez de tentadas</strong>, porque parar um driver de kernel muitas vezes não é reversível sem reiniciar.</li>
-      <li><strong>A ferramenta não eleva os próprios privilégios.</strong> Quando o gerenciador recusa, ela diz isso e termina com o código de saída <code>3</code>. A janela se oferece para reiniciar como administrador e não faz mais nada a respeito.</li>
-      <li><strong>A revogação de certificados não é verificada.</strong> Seria preciso alcançar a rede, e esta ferramenta nunca faz isso. Então <em>Trusted</em> significa que a cadeia era válida nesta máquina, não que ninguém tenha revogado o certificado desde então.</li>
+      <li><strong>A ferramenta não eleva os próprios direitos sem perguntar a você.</strong> Quando o gerenciador recusa, ela diz isso e termina com o código de saída <code>3</code>. A janela se oferece para reiniciar como administrador, e só pede os direitos ao abrir se você marcar essa caixa em <em>Settings</em>. A linha de comando nunca pergunta.</li>
+      <li><strong>A revogação de certificados não é verificada.</strong> Isso exigiria perguntar pela internet ao emissor de cada certificado. Então <em>Trusted</em> significa que a cadeia era válida nesta máquina, não que ninguém tenha revogado o certificado desde então.</li>
       <li><strong>A janela descompacta parte do framework de interface de usuário do Windows antes de iniciar.</strong> Como arquivo único, ela traz algumas bibliotecas nativas que o Windows só consegue carregar do disco. Sem direitos de administrador ela as grava, na primeira inicialização de cada versão, em uma pasta <code>.net</code> sob a pasta temporária da conta e as carrega de lá. Com direitos de administrador ela usa em vez disso <code>ProgramData\BetterWindowsServices</code> na unidade do Windows - uma pasta que ela cria de modo que só administradores possam alterá-la, e que verifica a cada inicialização. Se essa pasta não puder ser criada, ou se outros puderem alterá-la, a janela não inicia e diz qual pasta e o que fazer. Mudar para lá significa que uma janela com privilégios elevados inicia a si mesma uma segunda vez, o que leva uma fração de segundo, e cada versão deixa suas bibliotecas lá (cerca de 8 MB) até alguém apagar a pasta. A linha de comando não traz essas bibliotecas e não descompacta nada.</li>
       <li><strong>Uma sessão com privilégios elevados nomeia as configurações do .NET que herda em vez de recusá-las.</strong> Um criador de perfil, uma chave de rastreamento ou de despejo, ou uma porta de diagnóstico definida no ambiente não pode ser desligada de dentro de um programa .NET, então com direitos de administrador as duas metades listam as que encontrarem. Os ganchos de inicialização são desligados por completo.</li>
+      <li><strong>Uma janela iniciada como administrador salva as configurações no seu perfil, como qualquer outra janela.</strong> Um programa que já esteja em execução na sua conta sem esses direitos poderia alterar esse arquivo ou desviar o salvamento para outro lugar. O pior que ele consegue assim é fazer a janela gravar as configurações em cima de outro arquivo, abrir no outro idioma incorporado ou pedir a você direitos de administrador ao abrir. Ele não consegue fazer a janela executar nada.</li>
     </ul>
   </div>
 </section>

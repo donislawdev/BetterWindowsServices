@@ -50,8 +50,8 @@ public sealed class UsageSurfaceGuards
         // Verbs.Spelling for the time that difference sent people looking for a command
         // called "snapshotcreate".
         var missing = Verbs.Words
-            // A WHOLE WORD, NOT A SUBSTRING AND NOT "bws " AND THE VERB. The help writes three
-            // of them on one line - bws stop|start|restart NAME - so demanding the tool name in
+            // A WHOLE WORD, NOT A SUBSTRING AND NOT "bws " AND THE VERB. The help writes two
+            // of them on one line - bws stop|restart NAME - so demanding the tool name in
             // front of each would report a verb that is documented. And a bare substring would
             // let "start" be satisfied by "start-type", which is a different command.
             .Where(verb => !Regex.IsMatch(

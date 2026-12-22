@@ -10,13 +10,14 @@ namespace Bws.Site;
 /// <b>Nothing here is a number somebody typed into a page.</b> This project has paid for a
 /// hand-copied figure more than a dozen times, and a website is the worst place for one: it is
 /// read by people who cannot check it, and nothing in a build compares prose with code. So the
-/// version comes out of Directory.Build.props, the exit codes out of ExitCode.cs, the switches
-/// out of OptionSurface.cs, and the query fields and value spellings out of Bws.Core itself.
+/// version comes out of Directory.Build.props, the exit codes out of ExitCode.cs, the commands
+/// out of Verbs.cs, the switches out of OptionSurface.cs, and the query fields and value
+/// spellings out of Bws.Core itself.
 ///
-/// <b>Two of those four are read as TEXT and the other two are called, and the difference is
-/// not laziness.</b> QueryFields.Names and QueryFields.ValuesOf are public API, meant for
-/// "anything that offers them to a person", so the site calls them and cannot drift. ExitCode
-/// and OptionSurface are internal to the command line tool and stay internal - a website is not
+/// <b>The last two are called and the rest are read as TEXT, and the difference is not
+/// laziness.</b> QueryFields.Names and QueryFields.ValuesOf are public API, meant for
+/// "anything that offers them to a person", so the site calls them and cannot drift. ExitCode,
+/// Verbs and OptionSurface are internal to the command line tool and stay internal - a website is not
 /// a reason to widen a shipped assembly's surface - so they are read the way
 /// tools/audit/audit.ps1 reads them. That way of reading has a known failure: when the
 /// declaration shape changes, the regular expression finds nothing and reports nothing wrong.
@@ -31,10 +32,11 @@ internal sealed class ProductFacts
 {
     private static readonly TimeSpan Ceiling = TimeSpan.FromSeconds(2);
 
-    private ProductFacts(string version, IReadOnlyList<ExitCodeFact> exitCodes, IReadOnlyList<SwitchFact> switches, IReadOnlyList<QueryFieldFact> fields)
+    private ProductFacts(string version, IReadOnlyList<ExitCodeFact> exitCodes, IReadOnlyList<string> verbs, IReadOnlyList<SwitchFact> switches, IReadOnlyList<QueryFieldFact> fields)
     {
         Version = version;
         ExitCodes = exitCodes;
+        Verbs = verbs;
         Switches = switches;
         Fields = fields;
     }
@@ -43,12 +45,22 @@ internal sealed class ProductFacts
 
     internal IReadOnlyList<ExitCodeFact> ExitCodes { get; }
 
+    /// <summary>Every command as somebody types it, in the order of the program's own table.</summary>
+    internal IReadOnlyList<string> Verbs { get; }
+
     internal IReadOnlyList<SwitchFact> Switches { get; }
 
     internal IReadOnlyList<QueryFieldFact> Fields { get; }
 
-    internal static ProductFacts Read(string root) =>
-        new(ReadVersion(root), ReadExitCodes(root), ReadSwitches(root), ReadFields());
+    internal static ProductFacts Read(string root)
+    {
+        var spellings = ReadVerbs(root);
+        return new(ReadVersion(root), ReadExitCodes(root), [.. spellings.Select(verb => verb.Typed)], ReadSwitches(root, spellings), ReadFields());
+    }
+
+    /// <summary>Whether a command takes a switch, by the table the parser refuses with.</summary>
+    internal bool Accepts(string verb, string option) =>
+        Switches.Any(fact => fact.Name == option && fact.Verbs.Contains(verb));
 
     private static string ReadVersion(string root)
     {
@@ -80,11 +92,27 @@ internal sealed class ProductFacts
     }
 
     /// <summary>
-    /// The switches and the verbs each one belongs to, from the table the parser itself uses.
-    /// The verb names are the enumeration's, mapped to what somebody types - the two differ for
-    /// three of them, and the mapping is repeated here because it lives in an internal method.
+    /// The name the code has for each command, and the words somebody types for it.
+    ///
+    /// Several of them differ, and "setstarttype" on a page would be a word nobody can type. This class kept its
+    /// own list of those until 2026-12-22, and the reference page printed "setrecovery" for a day because the list
+    /// had not heard of it.
     /// </summary>
-    private static IReadOnlyList<SwitchFact> ReadSwitches(string root)
+    private static List<(string Kind, string Typed)> ReadVerbs(string root)
+    {
+        var path = Path.Combine(root, "src", "Bws.Cli", "Verbs.cs");
+        var found = Regex
+            .Matches(File.ReadAllText(path), @"new\(CommandKind\.(?<kind>\w+), ""(?<typed>[^""]+)""", RegexOptions.ExplicitCapture, Ceiling)
+            .Select(match => (match.Groups["kind"].Value, match.Groups["typed"].Value))
+            .ToList();
+
+        return found.Count > 0
+            ? found
+            : throw new InvalidOperationException($"No commands found in {path}. The declaration shape changed.");
+    }
+
+    /// <summary>The switches and the commands each one belongs to, from the table the parser itself uses.</summary>
+    private static IReadOnlyList<SwitchFact> ReadSwitches(string root, List<(string Kind, string Typed)> spellings)
     {
         var path = Path.Combine(root, "src", "Bws.Cli", "OptionSurface.cs");
         var text = File.ReadAllText(path);
@@ -95,7 +123,7 @@ internal sealed class ProductFacts
                 match.Groups["name"].Value,
                 Regex
                     .Matches(match.Groups["verbs"].Value, @"CommandKind\.(\w+)", RegexOptions.None, Ceiling)
-                    .Select(verb => Spelling(verb.Groups[1].Value))
+                    .Select(verb => Spelling(verb.Groups[1].Value, spellings))
                     .ToList()))
             .ToList();
 
@@ -104,27 +132,9 @@ internal sealed class ProductFacts
             : throw new InvalidOperationException($"No switches found in {path}. The declaration shape changed.");
     }
 
-    /// <summary>
-    /// The verb as somebody types it. Six are not the enumeration name lower-cased, and printing
-    /// "setstarttype" on a page would be printing a word nobody can type. The two under
-    /// <c>bws tool fix</c> arrived 2026-10-20 and mirror the table in Verbs.cs, which gives the one
-    /// that runs a fix its NAME so a page saying where a switch works names a line that runs.
-    ///
-    /// <b>"recovery" arrived on 2026-11-25, a day late</b>: the verb came on 2026-11-24 and every
-    /// reference page printed "setrecovery" for it until then. VerbSpellingGuards now checks each word
-    /// against the list of verbs the command line itself reads.
-    /// </summary>
-    internal static string Spelling(string kind) => kind switch
-    {
-        "SnapshotCreate" => "snapshot create",
-        "SnapshotDiff" => "snapshot diff",
-        "SetStartType" => "start-type",
-        "SetRecovery" => "recovery",
-        "SetAccount" => "account",
-        "Fixes" => "tool fix",
-        "Fix" => "tool fix NAME",
-        _ => kind.ToLowerInvariant(),
-    };
+    private static string Spelling(string kind, List<(string Kind, string Typed)> spellings) =>
+        spellings.FirstOrDefault(verb => verb.Kind == kind).Typed
+        ?? throw new InvalidOperationException($"OptionSurface.cs gives a switch to {kind}, and Verbs.cs has no row saying how that is typed.");
 
     /// <summary>
     /// Every field of the query language and every spelling it accepts, called rather than read.

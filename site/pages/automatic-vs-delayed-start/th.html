@@ -1,0 +1,71 @@
+<meta name="title" content="Automatic กับ Automatic (Delayed Start) ต่างกันอย่างไร">
+<meta name="description" content="Automatic เริ่มบริการระหว่างที่ Windows เริ่มทำงาน ส่วน Automatic (Delayed Start) เริ่มหลังตัวอื่นเล็กน้อย ใช้แบบไหนเมื่อไร และทำไมบางครั้ง Windows ปฏิเสธ">
+<meta name="nav" content="อัตโนมัติหรือเริ่มแบบหน่วงเวลา">
+<meta name="translated-from" content="4ed6daf27c2e">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">คู่มือ</span>
+    <h1>Automatic หรือ Automatic (Delayed Start)</h1>
+    <p class="lede">ทั้งสองแบบเริ่มบริการเองทุกครั้งที่ Windows เริ่มทำงาน ต่างกันที่เวลา <em>Automatic</em> (อัตโนมัติ) เริ่มระหว่างที่ Windows เริ่มทำงาน <em>Automatic (Delayed Start)</em> (เริ่มแบบหน่วงเวลา) รอบริการอัตโนมัติตัวอื่นก่อน แล้วรอต่ออีกเล็กน้อย</p>
+    <p>หน้านี้ใช้ <a href="{{url:download}}">Better Windows Services</a> โปรแกรมฟรีสำหรับจัดการบริการของ Windows ส่วน <code>bws</code> คือบรรทัดคำสั่งของโปรแกรม</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ประเภทการเริ่มต้นทั้งหมด</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>ประเภทการเริ่มต้น</th><th>บริการเริ่มเมื่อไร</th><th>ในคิวรี</th></tr></thead>
+        <tbody>
+          <tr><td>Automatic (อัตโนมัติ)</td><td>ระหว่างที่ Windows เริ่มทำงาน</td><td><code>start:auto</code></td></tr>
+          <tr><td>Automatic (Delayed Start) (เริ่มแบบหน่วงเวลา)</td><td>หลังบริการอัตโนมัติตัวอื่นเล็กน้อย</td><td><code>start:delayed</code></td></tr>
+          <tr><td>Manual (ด้วยตนเอง)</td><td>เมื่อโปรแกรม คน หรือเหตุการณ์ร้องขอ</td><td><code>start:manual</code></td></tr>
+          <tr><td>Disabled (ปิดใช้งาน)</td><td>ไม่เริ่มเลย จนกว่าจะมีคนเปลี่ยนการตั้งค่า</td><td><code>start:disabled</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>ในคิวรี <code>start:auto</code> หาเจอทั้งสองแบบที่เป็นอัตโนมัติ ส่วน <code>start:delayed</code> หาเฉพาะแบบหน่วงเวลา</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ควรเลือกแบบหน่วงเวลาเมื่อไร</h2>
+    <ul class="points">
+      <li><strong>เหมาะกับสิ่งที่รอได้</strong> เช่น ตัวอัปเดตและการซิงค์กับคลาวด์ Windows จะมีงานน้อยลงตอนเริ่มทำงาน</li>
+      <li><strong>ไม่เหมาะกับสิ่งที่ต้องใช้ทันที</strong> โปรแกรมที่เรียกบริการก่อนถึงคิวจะได้รับข้อผิดพลาด</li>
+      <li><strong>ไม่มีการรับปากเรื่องเวลา</strong> Microsoft ไม่ได้บอกเวลาไว้ บริการแบบหน่วงเวลาที่ยังไม่ทำงานทันทีหลังเริ่มเครื่องอาจแค่รอคิวอยู่</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ดูและเปลี่ยน</h2>
+    <p>คำสั่งแรกแสดงบริการแบบหน่วงเวลาที่ไม่ได้ทำงาน คำสั่งที่สองแสดงว่าการเปลี่ยนบริการหนึ่งตัวจะทำอะไร โดยไม่เปลี่ยนอะไรจริง</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "start:delayed !status:running"</span>
+<span class="c">$</span> <span class="k">bws start-type DiagTrack delayed --dry-run</span></code></pre>
+    <p>ในหน้าต่าง เลือกบริการหนึ่งตัวหรือหลายตัว แล้วเลือก <em>Set startup type...</em> ประเภทใหม่มีผลตั้งแต่ Windows เริ่มทำงานครั้งต่อไป บริการจะไม่ถูกเริ่มหรือหยุดในตอนนี้</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ทำไมบางครั้ง Windows ปฏิเสธ</h2>
+    <p>บริการบางตัวอยู่ในกลุ่มที่ Windows เริ่มตามลำดับตายตัว และบริการแบบนั้นหน่วงเวลาไม่ได้ Print Spooler เป็นหนึ่งในนั้น โปรแกรมจะบอกคุณก่อนที่จะมีอะไรเปลี่ยน</p>
+    <p class="note">ถ้าบริการอัตโนมัติธรรมดาต้องพึ่งบริการแบบหน่วงเวลา Windows จะเริ่มตัวที่หน่วงเวลาเร็วขึ้นด้วย การหน่วงเวลาจึงไม่มีผล</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ข้อมูลนี้มาจากไหน</h2>
+    <p>คำอธิบายของ Microsoft เรื่อง <a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_delayed_auto_start_info">การเริ่มแบบหน่วงเวลา</a></p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">ดาวน์โหลดสำหรับ Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">เอกสารอ้างอิงฉบับเต็ม</a>
+    </div>
+  </div>
+</section>

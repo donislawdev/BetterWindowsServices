@@ -1,0 +1,68 @@
+<meta name="title" content="La recherche Windows ne fonctionne pas ? Deux cas, deux solutions">
+<meta name="description" content="La recherche ne trouve pas vos fichiers, ou le champ de recherche ne réagit pas. Chaque problème a sa solution sous Windows 11 et 10. Comment les distinguer.">
+<meta name="nav" content="La recherche Windows ne marche pas">
+<meta name="translated-from" content="4faad5e90788">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Guide</span>
+    <h1>La recherche Windows ne fonctionne pas</h1>
+    <p class="lede">Deux choses différentes tombent en panne ici. Soit la recherche s'ouvre et ne trouve pas vos fichiers, soit le champ de recherche ne réagit pas du tout. Dans chaque cas, le service à redémarrer est différent.</p>
+    <p>Cette page utilise <a href="{{url:download}}">Better Windows Services</a>, un programme gratuit pour gérer les services Windows. <code>bws</code> est sa ligne de commande.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>La recherche ne trouve pas vos fichiers</h2>
+    <p>Windows cherche les fichiers dans un index, et le service <em>Windows Search</em> (<code>WSearch</code>) le tient à jour. Quand l'indexation est suspendue, Microsoft propose de redémarrer ce service pour qu'elle reprenne plus vite. Dans le programme, c'est <em>Search does not find files</em> (la recherche ne trouve pas les fichiers).</p>
+    <p>L'index se remplit peu à peu, les résultats peuvent donc rester incomplets un moment après le redémarrage.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Le champ de recherche ne réagit pas</h2>
+    <p>Redémarrez le service de cache des polices Windows, <em>Windows Font Cache Service</em> (<code>FontCache</code>). Cela semble sans rapport, mais c'est la première solution de la page de Microsoft sur les problèmes de recherche. Dans le programme, c'est <em>The search box does not respond</em> (le champ de recherche ne réagit pas).</p>
+    <p>Si cela n'aide pas, mettez fin au champ de recherche lui-même. C'est un programme, pas un service. Ouvrez le <em>Gestionnaire des tâches</em>, trouvez <code>SearchHost.exe</code> sous Windows 11 ou <code>SearchUI.exe</code> sous Windows 10, et mettez-y fin. Windows le relance à la recherche suivante.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Réparer dans la fenêtre</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Téléchargez Better Windows Services</a>, décompressez-le et lancez-le. Il n'y a rien à installer.</li>
+      <li>Ouvrez l'onglet <em>Tools</em> et choisissez la carte qui correspond à votre problème.</li>
+      <li>Lisez le plan. Il nomme dans l'ordre chaque service qui sera arrêté et démarré. Rien n'a encore changé.</li>
+      <li>Appuyez sur le bouton sous le plan. Modifier un service demande des droits d'administrateur, et <em>Restart as admin</em> dans la fenêtre les demande à Windows.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>La même chose depuis un terminal</h2>
+    <p>Les deux commandes ci-dessous montrent seulement le plan. Retirez <code>--dry-run</code> pour l'exécuter, dans un terminal ouvert en tant qu'administrateur.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix indexing --dry-run</span>
+Plan: restart WSearch  (2 steps)
+  1. stop   WSearch   (asked for)
+  2. start  WSearch   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix search --dry-run</span>
+Plan: restart FontCache  (2 steps)
+  1. stop   FontCache   (asked for)
+  2. start  FontCache   (put back)</code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>D'où cela vient</h2>
+    <p>Les pages de Microsoft <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/fix-problems-in-windows-search">Fix problems in Windows Search</a> et <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/windows-search-performance-issues">Windows Search performance issues</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Télécharger pour Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">La référence complète</a>
+    </div>
+  </div>
+</section>

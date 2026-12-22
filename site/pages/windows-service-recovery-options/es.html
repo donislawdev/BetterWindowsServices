@@ -1,0 +1,69 @@
+<meta name="title" content="Reiniciar un servicio de Windows automáticamente tras un error">
+<meta name="description" content="Haga que Windows reinicie un servicio que se cierra solo. Qué significan el primer error, el segundo y los siguientes, y cómo configurar muchos servicios a la vez.">
+<meta name="nav" content="Reiniciar un servicio tras un error">
+<meta name="translated-from" content="1a4c7c232ffd">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Guía</span>
+    <h1>Haga que Windows reinicie un servicio que falla</h1>
+    <p class="lede">Un servicio puede fallar de noche y seguir caído hasta que alguien se dé cuenta. Windows puede iniciarlo de nuevo por sí solo. El ajuste está en la pestaña <em>Recuperación</em> de <code>services.msc</code>, para un servicio cada vez. Aquí puede configurar varios a la vez y ver antes qué va a cambiar.</p>
+    <p>Esta página usa <a href="{{url:download}}">Better Windows Services</a>, un programa gratuito para administrar los servicios de Windows. <code>bws</code> es su línea de comandos.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Qué puede hacer Windows</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Qué ocurre</th><th>En la línea de comandos</th></tr></thead>
+        <tbody>
+          <tr><td>Windows inicia de nuevo el servicio después del tiempo que usted elija</td><td><code>restart:1m</code></td></tr>
+          <tr><td>Windows ejecuta un programa que usted indique</td><td><code>program:30s</code></td></tr>
+          <tr><td>Windows reinicia el equipo</td><td><code>reboot:5m</code></td></tr>
+          <tr><td>Windows no hace nada</td><td><code>nothing</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Primer error, segundo y siguientes</h2>
+    <p>Windows cuenta cuántas veces ha fallado el servicio desde que se encendió el equipo. La primera acción responde al primer error, la segunda al segundo, y la última a todos los siguientes. Después de un período sin errores, que usted elige, la cuenta vuelve a cero.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Cómo configurarlo</h2>
+    <p>Este ejemplo pide un reinicio al cabo de un minuto, la próxima vez al cabo de cinco minutos y después nada. La cuenta se borra tras un día sin errores.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m nothing --reset 1d --dry-run</span></code></pre>
+    <p>Quite <code>--dry-run</code> para ejecutarlo, en un terminal abierto como administrador. Lo que no mencione queda como estaba, y el informe le da el comando que devuelve los ajustes anteriores.</p>
+    <p>En la ventana seleccione uno o varios servicios y elija <em>Edit...</em> y luego <em>Set recovery...</em>. El plan que hay debajo del formulario cambia mientras escribe.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Conviene saber</h2>
+    <ul class="points">
+      <li><strong>Detenerse con un error no es un fallo repentino.</strong> Normalmente Windows solo actúa cuando un servicio termina sin avisar de que se ha detenido. <code>--on-error-stops yes</code> incluye también un servicio que se detiene y notifica un error.</li>
+      <li><strong>Un reinicio no repara la causa.</strong> Cuando un servicio falla una y otra vez, busque la razón en el registro Sistema. Con <code>nothing</code> como última acción, Windows desiste en lugar de intentarlo sin fin.</li>
+      <li><strong>Windows no registra este cambio.</strong> No se escribe ningún evento cuando cambia la recuperación. Solo una <a href="{{url:snapshots-and-drift}}">instantánea</a> tomada antes puede mostrarle después qué era distinto.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>De dónde sale esto</h2>
+    <p>La descripción de Microsoft de <a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_failure_actionsw">qué ocurre cuando falla un servicio</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Descargar para Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">La referencia completa</a>
+    </div>
+  </div>
+</section>

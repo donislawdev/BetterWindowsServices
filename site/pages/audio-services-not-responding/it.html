@@ -1,0 +1,73 @@
+<meta name="title" content="I servizi audio non rispondono? Come riavviarli">
+<meta name="description" content="Nessun suono in Windows 11 o 10 e un messaggio che dice che i servizi audio non rispondono. Riavviare entrambi nell'ordine giusto e che cosa controllare dopo.">
+<meta name="nav" content="I servizi audio non rispondono">
+<meta name="translated-from" content="e444a8675e44">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Guida</span>
+    <h1>I servizi audio non rispondono</h1>
+    <p class="lede">Il suono è sparito e Windows dice che i servizi audio non rispondono. Per l'audio Windows ha bisogno di due servizi, <em>Audio di Windows</em> (<code>Audiosrv</code>) e <em>Generatore endpoint audio Windows</em> (<code>AudioEndpointBuilder</code>), ed entrambi devono essere in esecuzione.</p>
+    <p>Questa pagina usa <a href="{{url:download}}">Better Windows Services</a>, un programma gratuito per gestire i servizi di Windows. <code>bws</code> è la sua riga di comando.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Risolvere nella finestra</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Scarichi Better Windows Services</a>, lo estragga e lo avvii. Non c'è nulla da installare.</li>
+      <li>Apra la scheda <em>Tools</em> e scelga <em>There is no sound</em> (non c'è suono).</li>
+      <li>Legga il piano. Nomina in ordine ogni servizio che verrà arrestato e avviato. Finora non è cambiato nulla.</li>
+      <li>Prema il pulsante sotto il piano. Modificare un servizio richiede diritti di amministratore, e <em>Restart as admin</em> nella finestra li chiede a Windows.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Lo stesso da un terminale</h2>
+    <p>Il primo comando mostra solo il piano. Il secondo lo esegue, in un terminale aperto come amministratore.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix sound --dry-run</span>
+Plan: restart AudioEndpointBuilder  (4 steps)
+  1. stop   Audiosrv               (would break otherwise)
+  2. stop   AudioEndpointBuilder   (asked for)
+  3. start  AudioEndpointBuilder   (put back)
+  4. start  Audiosrv               (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix sound</span></code></pre>
+    <p>I passi sono quattro perché <em>Audio di Windows</em> ha bisogno dell'altro servizio. Windows non arresta un servizio di cui un altro in esecuzione ha bisogno, quindi il piano li arresta entrambi e li riavvia nell'ordine giusto.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Prima vedere se sono in esecuzione</h2>
+    <p>Questo non cambia nulla e non richiede diritti di amministratore.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "name:Audiosrv,AudioEndpointBuilder" --expect status:running</span>
+As expected: 2 checked, 2 passed.</code></pre>
+    <p>Se entrambi sono in esecuzione e il suono manca ancora, cerchi prima la causa altrove. L'elenco qui sotto è un buon punto di partenza.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Se il suono manca ancora</h2>
+    <ul class="points">
+      <li><strong>Il suono potrebbe andare a un altro dispositivo.</strong> Apra <em>Impostazioni</em>, <em>Sistema</em>, <em>Audio</em> e guardi l'uscita. Potrebbe essere un monitor o una cuffia spenta.</li>
+      <li><strong>Il problema potrebbe essere il driver.</strong> Un riavvio non ripara un driver audio. Lo installi di nuovo dal sito del produttore del computer o della scheda audio.</li>
+      <li><strong>Uno dei due potrebbe essere disabilitato.</strong> <code>bws show Audiosrv</code> dice come si avvia. <code>bws start-type Audiosrv automatic --dry-run</code> mostra che cosa cambierebbe riattivandolo.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Da dove viene</h2>
+    <p>La pagina di Microsoft <a href="https://learn.microsoft.com/windows-hardware/drivers/audio/usb-audio-not-playing">USB audio not playing</a> dice che entrambi i servizi devono essere in esecuzione perché l'audio funzioni.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Scarica per Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Il riferimento completo</a>
+    </div>
+  </div>
+</section>

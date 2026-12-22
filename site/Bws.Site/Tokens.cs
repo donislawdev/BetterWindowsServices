@@ -45,7 +45,6 @@ internal sealed class Tokens
             ["exit_code_count"] = _ => facts.ExitCodes.Count.ToString(CultureInfo.InvariantCulture),
             ["switch_count"] = _ => facts.Switches.Count.ToString(CultureInfo.InvariantCulture),
             ["table:exit-codes"] = language => ExitCodeTable(facts, words, language, problems),
-            ["table:switches"] = language => SwitchTable(facts, words, language, problems),
             ["table:query-fields"] = language => FieldTable(facts, words, language, problems),
             ["list:reserved-words"] = language => ReservedWords(words, language, problems),
         };
@@ -105,30 +104,6 @@ internal sealed class Tokens
         }
 
         return Table(words.Get(language, "table.head.code", problems), words.Get(language, "table.head.meaning", problems), rows.ToString());
-    }
-
-    private static string SwitchTable(ProductFacts facts, Translations words, string language, Problems problems)
-    {
-        var rows = new StringBuilder();
-        foreach (var option in facts.Switches)
-        {
-            var key = "switch." + option.Name.TrimStart('-');
-            var verbs = string.Join(", ", option.Verbs.Select(verb => $"<code>{verb}</code>"));
-            rows.Append(CultureInfo.InvariantCulture, $"<tr><td><code>{option.Name}</code></td><td>{words.Get(language, key, problems)}</td><td class=\"verbs\">{verbs}</td></tr>");
-        }
-
-        foreach (var stale in words.Keys
-            .Where(key => key.StartsWith("switch.", StringComparison.Ordinal))
-            .Where(key => !facts.Switches.Any(option => "switch." + option.Name.TrimStart('-') == key)))
-        {
-            problems.Add($"tokens: i18n has '{stale}' and OptionSurface.cs has no such switch.");
-        }
-
-        return Table(
-            words.Get(language, "table.head.switch", problems),
-            words.Get(language, "table.head.what", problems),
-            rows.ToString(),
-            words.Get(language, "table.head.where", problems));
     }
 
     /// <summary>

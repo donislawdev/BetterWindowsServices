@@ -17,7 +17,7 @@
     <ul class="points points-alarm">
       <li><strong>Die Menge unterscheidet sich nach Windows-Edition, Version und Rolle.</strong> Ein Domänencontroller, ein Laptop und ein Container-Host sind sich bei fast nichts einig, und eine Liste, die für einen geschrieben wurde, ist für die anderen falsch.</li>
       <li><strong>Die Hälfte von dem, was installiert ist, stammt nicht von Windows.</strong> Treiber, Agenten, Updatedienste, Lizenzdämonen - jeder davon wurde von etwas dorthin gebracht, und keine allgemeine Liste weiß, von was.</li>
-      <li><strong>Die meisten Dienste sollen angehalten sein.</strong> Ein modernes Windows startet einen Bruchteil dessen, was es registriert: Der Rest wartet auf einen Trigger - ein Gerät, das erscheint, ein Port, der sich öffnet, der Beitritt zu einer Domäne - und angehalten ist ihr richtiger Zustand.</li>
+      <li><strong>Die meisten Dienste sollen gestoppt sein.</strong> Ein modernes Windows startet einen Bruchteil dessen, was es registriert: Der Rest wartet auf einen Trigger - ein Gerät, das erscheint, ein Port, der sich öffnet, der Beitritt zu einer Domäne - und gestoppt ist ihr richtiger Zustand.</li>
       <li><strong>Listen "Deaktivieren Sie diese für mehr Leistung" sind der Weg, wie Rechner kaputtgehen.</strong> Der Dienst, der untätig aussieht, ist der, den etwas anderes bei Bedarf startet, und der Fehler zeigt sich eine Woche später an einer ganz anderen Stelle.</li>
     </ul>
   </div>
@@ -35,7 +35,7 @@
       <div class="card">
         <h3>Was deaktiviert ist und trotzdem läuft</h3>
         <p><code>mismatch:running</code></p>
-        <p>Konfiguration und Zustand passen nicht zusammen. Meist hat jemand es deaktiviert, ohne es anzuhalten, und der nächste Neustart wird eine Überraschung.</p>
+        <p>Konfiguration und Zustand passen nicht zusammen. Meist hat jemand es deaktiviert, ohne es zu stoppen, und der nächste Neustart wird eine Überraschung.</p>
       </div>
       <div class="card">
         <h3>Was auf eine Datei zeigt, die weg ist</h3>
@@ -55,7 +55,7 @@
       <div class="card">
         <h3>Was auf einen Trigger wartet</h3>
         <p><code>trigger:any status:stopped</code></p>
-        <p>Angehalten, weil noch nichts nach ihnen gefragt hat, und nicht, weil etwas nicht stimmt. Zu wissen, welche das sind, ist der Weg, auf dem die erste Liste aufhört, beunruhigend zu sein.</p>
+        <p>Gestoppt, weil noch nichts nach ihnen gefragt hat, und nicht, weil etwas nicht stimmt. Zu wissen, welche das sind, ist der Weg, auf dem die erste Liste aufhört, beunruhigend zu sein.</p>
       </div>
     </div>
   </div>

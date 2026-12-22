@@ -1,170 +1,375 @@
 <meta name="title" content="コマンドライン リファレンス - bws のすべてのオプションと終了コード">
 <meta name="description" content="bws のすべてのコマンド、オプション、終了コード。list と show から recovery と account まで、各オプションが使える場所と各コードの意味。">
 <meta name="nav" content="CLI リファレンス">
-<meta name="translated-from" content="ee3bb7101111">
+<meta name="translated-from" content="61eba5e5a527">
 
 <!--
-  このページの表は、書かれたものではなく生成されたものです。オプションはパーサー自身の表である
-  src/Bws.Cli/OptionSurface.cs から、コードは src/Bws.Cli/ExitCode.cs から取得されます。
-  そのため、プログラムに追加されたオプションはここに現れ、もう存在しないオプションについての
-  文があるとビルドが失敗します。それぞれが何を意味するかは文章であり、文章は翻訳されるため
-  site/i18n にあります。
+  Built from tools/site/reference-page, one template and one list of sentences per language.
+
+  The contents, the table of commands and the switches are BUILT, not written: the headings of this
+  page make the first two, and the program's own tables (src/Bws.Cli/OptionSurface.cs, Verbs.cs and
+  ExitCode.cs) make the third. A line of syntax that offers a switch the command refuses fails the
+  build. The samples are what bws 0.6.0 printed (tools/site/cli-samples.ps1).
 -->
 
 <section class="band page-title">
   <div class="wrap">
     <span class="eyebrow">リファレンス</span>
     <h1>コマンドライン リファレンス</h1>
-    <p class="lede"><code>bws</code> バージョン {{version}} のすべてのコマンド、オプション、終了コード。権威あるものは <code>bws --help</code> で、そちらのほうが長くなります。このページは同じ内容を、読みやすく並べたものです。</p>
+    <p class="lede"><code>bws</code> {{version}} のすべてのコマンドについて、入力のしかた、表示される内容、変更される内容を説明します。例はどれも Windows Server 2025 の実際の出力で、変えたのはコンピューター名とフォルダー 1 つだけです。<code>...</code> は省略した行を表します。</p>
   </div>
 </section>
 
 <section class="band band-tight">
-  <div class="wrap">
-    <h2>コマンド</h2>
-    <p>18 個のコマンドがあります。<code>snapshot</code> は名詞で、後ろに語が続きます。<code>tool</code> も名詞で、単独で実行するとツールの一覧を表示します。</p>
-<pre><code><span class="k">bws list</span> [--query TEXT | --saved NAME] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
-<span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
-<span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
-<span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
-<span class="k">bws check</span> --saved NAME --expect TEXT [--follow-network] [--json] [--timing]
-<span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]
-<span class="k">bws recovery</span> NAME [ACTION ...] [--reset PERIOD] [--program TEXT] [--message TEXT] [--on-error-stops yes|no] [--dry-run] [--json] [--timing]
-<span class="k">bws account</span> NAME ACCOUNT [--password-stdin] [--restart [--dependents]] [--remove-logon-right ACCOUNT] [--dry-run] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws snapshot create</span> [FILE] [--note TEXT] [--follow-network] [--force] [--json] [--timing]
-<span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
-<span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]
-<span class="k">bws history</span> [NAME] [--json] [--timing]
-<span class="k">bws tag</span> NAME TAG ... [--remove]
-<span class="k">bws note</span> NAME TEXT
-<span class="k">bws note</span> NAME --remove
-<span class="k">bws tool</span>
-<span class="k">bws tool fix</span>
-<span class="k">bws tool fix</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws license</span> [--components]
-<span class="k">bws --help</span>
-<span class="k">bws --version</span></code></pre>
-    <p>入力ミスのあるコマンドには、おそらく意図したものが提示され、頼んだものに近いことをする代わりに、コード <code>2</code> で終了します。</p>
-<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws lst</span>
+  <div class="wrap reference">
+{{contents}}
+<div class="reference-body">
+
+<section>
+<h2 id="first-steps">はじめに</h2>
+<p><code>bws</code> を<a href="{{url:download}}">ダウンロード</a>し、ターミナルを開いて、次の 3 つを試してください。どれも何も変更しません。</p>
+<p>インストーラーを使わずにアーカイブを展開した場合は、そのフォルダーでターミナルを開き、<code>bws</code> の代わりに <code>.\bws</code> と入力してください。</p>
+<h3>実行中のはずなのに動いていないもの</h3>
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws list --query "start:auto !status:running"</span>
+NAME            DISPLAY NAME                                TYPE           STATUS   START                            ACCOUNT                    PID
+AppXSvc         AppX Deployment Service (AppXSVC)           SharedProcess  Stopped  Automatic, on trigger            LocalSystem
+CDPUserSvc      Connected Devices Platform User Service     SharedProcess  Stopped  Automatic                        LocalSystem
+edgeupdate      Microsoft Edge Update Service (edgeupdate)  OwnProcess     Stopped  Automatic (delayed), on trigger  LocalSystem
+RemoteRegistry  Remote Registry                             SharedProcess  Stopped  Automatic, on trigger            NT AUTHORITY\LocalService
+<span class="c">...</span></code></pre>
+<h3>1 つのサービスについてのすべて</h3>
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws show Spooler</span>
+BASICS
+  Service name   Spooler
+  Display name   Print Spooler
+  <span class="c">...</span>
+  Status         Running
+  Start type     Automatic
+  Delayed start  no
+  Account        LocalSystem
+  Process        2864
+  Memory         22.7 MB
+<span class="c">...</span>
+WHEN IT FAILS
+  Windows will               on failure 1: restart the service after 5 s
+                             on failure 2: restart the service after 5 s
+                             on failure 3 and later: take no action
+  Failure count resets       after 1 h without a failure</code></pre>
+<h3>変更する前に、何が起きるかを見る</h3>
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws restart Spooler --dry-run</span>
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)
+  2. start  Spooler   (put back)</code></pre>
+</section>
+
+<section>
+<h2 id="commands">コマンド一覧</h2>
+{{table:commands}}
+</section>
+
+<section>
+<h2 id="rules">すべてのコマンドに共通すること</h2>
+<div class="qa">
+<div>
+<h3><code>NAME</code> はサービス名です</h3>
+<p><code>Spooler</code> のような短い名前のことで、<em>Print Spooler</em> のような表示名ではありません。大文字と小文字は区別しません。表示名しかわからないときは、その中の 1 語か 2 語を <code>bws list --query TEXT</code> に渡せばサービスが見つかります。</p>
+</div>
+<div>
+<h3>見るだけなら管理者権限は不要、変更には必要</h3>
+<p>権限がなくても、読み取るだけのコマンドは動作し、Windows が見せなかったものを伝えます。何かを変更するコマンドには、管理者として開いたターミナルが必要です。</p>
+</div>
+<div>
+<h3>何かを変更するコマンドは、事前に確認を求めません</h3>
+<p><code>--dry-run</code> はプラン、つまり影響を受けるすべてのサービスを順番に表示し、何も変更しません。付けなければ同じプランが実行されます。元に戻せるものがあるときは、それを行うコマンドが答えの最後に付きます。</p>
+</div>
+<div>
+<h3>各ステップの持ち時間は 1 分</h3>
+<p>サービスが進行を報告するたびに 1 分が数え直されるので、遅くても動き続けているサービスは必要なだけ見守られます。時間が切れると、サービスがどの状態で残ったかを報告します。その後、サービスが自力でたどり着くこともあります。秒数は <code>--timeout</code> で変えられます。</p>
+</div>
+<div id="network">
+<h3>頼まないかぎり、このコンピューターの外には出ません</h3>
+<p>ネットワークが必要になるものは 2 つあります。ほかの人の共有フォルダーにあるプログラム ファイルと、このコンピューターにない証明書です。届かない共有は 1 つで 21 秒かかり、その接続はあなたのアカウントでサインインします。証明書の取得は第三者への接続です。そのため <code>bws</code> はどちらにも触れず、確認しなかったものを「読み取っていない」と表示し、悪い結果としては扱いません。<code>--follow-network</code> を付けると両方を許可します。</p>
+</div>
+<div>
+<h3>結果とメッセージは別々に出力されます</h3>
+<p>データは標準出力に、それ以外はすべて標準エラーに出力されるので、<code>bws list --json | jq</code> が動作し、警告が JSON に混ざることはありません。次の 2 つのオプションは、ほぼすべてのコマンドで使えます。</p>
+{{table:switches:common}}
+</div>
+<div>
+<h3>打ち間違えたコマンドは何も実行しません</h3>
+<p>コード <code>2</code> で終了し、おそらく意図していたコマンドを提案します。</p>
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws lst</span>
 There is no command lst. Did you mean list?</code></pre>
-  </div>
+</div>
+</div>
 </section>
 
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>各コマンドの動作</h2>
-    <div class="qa">
-      <div>
-        <h3><code>list</code> と <code>show</code></h3>
-        <p><code>list</code> はマシン全体で、<code>--query</code> で絞り込みます。<code>show</code> は 1 つのエントリについてわかっているすべてを表示します。署名、特権、セキュリティ記述子、メモリはすべて毎回読み取られます。1 つのエントリなら約 60 ミリ秒で済むのに対し、マシン全体では 1 秒かかるためです。本当に空のフィールドは、<code>--full</code> を指定しない限り省かれます。誰も読み取れなかったフィールドは、省くと答えのように見えてしまうため、常に表示されます。</p>
-      </div>
-      <div>
-        <h3><code>check</code>：監視のための答え</h3>
-        <p>終了コードで一つの問いに答えます。チェックした各サービスは <code>--expect</code> のとおりか、という問いです。<code>0</code> ははい、<code>6</code> はいいえを意味し、そうでないサービスはそれぞれ理由とともに 1 行ずつ示されます。サービスを 1 つ名前で指定するか、<code>--query</code> で複数を選びます。<code>--expect</code> は同じクエリ言語を受け付けるので、状態だけでなくスタートアップの種類、アカウント、署名についても問えます。ただし、その中の各語にはフィールドが必要です。<code>running</code> ではなく <code>status:running</code> と書きます。</p>
-        <p class="note"><strong><code>0</code> は常に、チェック済みで問題なしという意味です。</strong>答えを読み取れなかったサービスは <code>6</code> で終わります。チェックする対象がなかった場合も同じで、存在しない名前や、何も選ばないクエリがそうです。そのため、アンインストールされたサービスが実行中のサービスとして通ることはありません。</p>
-      </div>
-      <div>
-        <h3><code>stop</code>、<code>start</code>、<code>restart</code></h3>
-        <p>それぞれ、プランを作成して実行します。<code>--dry-run</code> はプランを表示するだけで何も変更しません。<code>--dependents</code> は、壊れるサービスを独立したステップとしてプランに含めます。<code>--timeout</code> は、1 つのステップが進捗なしで続けられる時間を指定します。ドライバーは、試行されずに拒否されます。カーネルドライバーの停止は、再起動なしには元に戻せないことが多いためです。</p>
-      </div>
-      <div>
-        <h3><code>pause</code> と <code>resume</code></h3>
-        <p><code>pause</code> は実行中のエントリに一時停止を求め、<code>resume</code> は一時停止中のエントリに再開を求めます。<code>services.msc</code> の一時停止と再開にあたります。すべてのサービスが一時停止を受け付けるわけではなく、受け付けないサービスについては、何かを送る前にツールが拒否します。一時停止したサービスはプロセスを保ち、それに依存するものは動き続けます。プランはそれらのサービスの名前を示します。<code>resume</code> は、停止しているサービスを開始しません。</p>
-      </div>
-      <div>
-        <h3><code>kill</code>：止まらないサービスのために</h3>
-        <p>サービスに停止を要求し、<em>それがうまくいかない場合にのみ</em>その背後のプロセスを終了します。そのため、自力で停止するエントリが強制終了されることはありません。プロセスを終了すると、そのプロセスに存在するほかのすべてのサービスも、先に停止していたかどうかにかかわらず巻き込まれます。プレビューはそれらの名前を示し、プロセスを番号で示します。<code>--force</code> は丁寧なステップを省略し、プレビューには 2 つではなく 1 つのステップが表示されます。<code>--restart</code> は、あとですべてを元に戻します。</p>
-        <p class="note"><strong>Windows は、この考え方を異なる形で表します。</strong><code>Stop-Service</code> の <code>--force</code> は「何かが依存していても」を意味し、ここでは <code>--dependents</code> がそれにあたります。これが、<code>stop</code> のオプションではなく独立したコマンドになっている理由です。</p>
-      </div>
-      <div>
-        <h3><code>start-type</code>：動かすのではなく、設定</h3>
-        <p>次回の起動時にマネージャーがエントリをどう扱うかを設定します。<code>--stop</code> がなければ何も動かしません。実行中のエントリは実行されたまま、停止中のものは停止したままで、プランもそう伝えます。<code>disabled</code> は立ち止まって考える価値があります。ほかの何かが必要としたときのオンデマンド開始を含めて、マネージャーがエントリを開始すること自体を止めるからです。<code>delayed</code> は自動で、ほかの自動のエントリより少しあとに開始されます。クエリで <code>start:delayed</code> が尋ねる語がこれです。Windows はロード順グループに属するエントリに対してこれを拒否し、プランは何かが起きる前にそのことを伝えます。4 つのいずれも、<code>sc.exe</code> と同様に、エントリが遅れて開始されるかどうかを書き込みます。<code>--stop</code> は <code>disabled</code> と組み合わせたときのみ使え、設定を書き込んだあと、同じプランの中でエントリを停止します。</p>
-      </div>
-      <div>
-        <h3><code>recovery</code>：サービスが失敗したときに Windows が行うこと</h3>
-        <p><code>services.msc</code> の回復タブにあたります。名前のあとの語がアクションで、失敗 1 回につき 1 つです。最初の語は最初の失敗に、最後の語はそれ以降のすべての失敗に使われます。<code>restart:DELAY</code> はサービスを再起動し、<code>program:DELAY</code> は <code>--program</code> で指定したプログラムを実行し、<code>reboot:DELAY</code> はコンピューターを再起動し、<code>nothing</code> は何もしません。遅延は <code>ms</code>、<code>s</code>、<code>m</code>、<code>h</code>、<code>d</code> のいずれかを付けた整数で、<code>none</code> はすべてのアクションを削除します。<code>--reset</code> は、失敗のない状態がどれだけ続いたら最初の失敗から数え直すかを指定します。指定しなかったものはそのまま残ります。プランは先にエントリを読み取るので、何を変更するか、どう元に戻すかを示せます。</p>
-        <p class="note"><strong>回復の設定が変わっても、Windows はイベントを記録しません。</strong><code>bws history</code> では誰が変更したかわからないため、変更前に取ったスナップショットが、元の状態を示す唯一の記録になります。</p>
-      </div>
-      <div>
-        <h3><code>account</code>：サービスを実行するアカウント</h3>
-        <p><code>services.msc</code> のログオンタブにあたります。<code>ACCOUNT</code> は <code>LocalSystem</code>、<code>LocalService</code>、<code>NetworkService</code>、エントリ専用の仮想アカウントなら <code>NT SERVICE\NAME</code>、このコンピューターのアカウントなら <code>.\NAME</code>、ドメインのアカウントなら <code>DOMAIN\NAME</code> です。パスワードのあるアカウントでは、まずプランが表示され、そのあとパスワードを表示せずに尋ねます。<code>--password-stdin</code> を付けると標準入力から読み取るので、パスワードがコマンドラインに出ることはありません。パスワードは何かを書き込む前に 1 回だけ試されます。間違っていれば何も変更されず、ほかの誤ったパスワードと同じく、アカウントのロックアウトの回数に数えられます。</p>
-        <p>サービスとしてログオンする権利が必要なアカウントには、その権利が与えられます。実行中のエントリは、再起動するまで古いアカウントのまま動きます。<code>--restart</code> は同じプランの中で再起動し、横に付けた <code>--dependents</code> はそれに依存するものも一緒に扱います。元に戻す手順には、エントリが使っていたアカウントが示され、この実行で権利を与えた場合は <code>--remove-logon-right</code> も示されます。これは、そのアカウントで動くよう設定されたサービスがなくなった時点で、権利を再び取り消します。</p>
-        <p class="note"><strong>ドメインのアカウントは、そのドメインのドメイン コントローラーで調べられます。</strong>アカウントとパスワードを知っているのはドメインだけなので、このコマンドはそこに問い合わせます。問い合わせ先はあなた自身のサーバーで、あなたが求めた変更のためです。</p>
-      </div>
-      <div>
-        <h3><code>snapshot create</code> と <code>snapshot diff</code></h3>
-        <p><code>create</code> は常に署名とハッシュを読み取ります。スナップショットは保存されてあとで比較されるため、それらがないものを、あるものと比較すると、マシンが変わったかのように見えてしまうからです。<code>diff</code> は、最初のファイルから 2 番目のファイルへ、または <code>--live</code> を付けてファイルからこのマシンへ、何が変わったかを示します。<a href="{{url:snapshots-and-drift}}">スナップショットのページ</a>に、形式と考え方があります。</p>
-      </div>
-      <div>
-        <h3><code>history</code>：誰が変更したか、System ログから</h3>
-        <p>System ログから、スタートアップの種類の変更とインストールを新しい順に、Windows が記録したアカウントとともに表示します。最初の行は、ログがどこまでさかのぼるか、消去されたかどうかを示します。履歴はログの長さまでしか存在しないからです。名前を指定すると、そのサービスのスタートアップの種類の変更になります。インストールは、名前なしの場合のみ一覧に出ます。Windows はインストールを表示名で記録し、サービス名では記録しないためです。アカウントは、このマシンが自分で名前を解決できる場合はその名前で、できない場合は SID で表示されます。スタートアップの種類は、Windows が書いた言葉のまま表示されます。</p>
-      </div>
-      <div>
-        <h3><code>tool</code>：よくある問題への既製の答え</h3>
-        <p>ウィンドウの Tools タブに表示されるのと同じツールです。<code>bws tool</code> はそれらを一覧表示し、<code>bws tool fix</code> はクイック修正を一覧表示します。<code>printer</code>、<code>sound</code>、<code>indexing</code>、<code>search</code> で、それぞれ 1 つの Windows サービスとそれに依存するものの再起動です。Microsoft 自身のトラブルシューティングのページが提案しているため選ばれました。<code>bws tool fix printer</code> は、まさに <code>bws restart Spooler --dependents</code> と同じです。同じプラン、同じ出力、同じ終了コードです。そして、ここにある何かを変更するすべてのコマンドと同じく、事前には確認しないため、実行前に確認するには <code>--dry-run</code> を使います。</p>
-      </div>
-      <div>
-        <h3><code>license</code>：ダウンロードしたファイルの中身</h3>
-        <p>何も読み取りません。サービス マネージャーも、ディスクも、ネットワークも使わず、実行ファイルにコンパイルされた台帳から答えます。<code>--components</code> を付けると、通知がすべてのコンポーネントとそのバージョン、ライセンス、出所の一覧になります。ダウンロードの横で公開されている部品表と同じ内容です。どちらも 1 つの台帳から生成されるためで、これが価値のある理由です。プログラムは自己完結型の 1 つのファイルであり、スキャナーが読むものが隣にありません。</p>
-      </div>
-    </div>
-  </div>
-</section>
+<section>
+<h2 id="look">サービスを見る</h2>
 
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>例</h2>
-    <p class="lede">以下のプランは、このページが説明するプログラムに対して <code>--dry-run</code> で確認したものです。何かを変更するコマンドは事前に確認しないため、実行前に確認するには <code>--dry-run</code> を使います。<code>Spooler</code> は任意のサービスを表します。ご自身のサービスの名前に置き換えてください。</p>
-    <div class="examples">
-    <h3>探して読む</h3>
+<h3 id="list"><a href="#list"><code>list</code></a></h3>
+<p class="does">このコンピューターのすべてのサービスとドライバー、または指定したものだけを表示します。</p>
+<pre class="usage"><code><span class="k">bws list</span> [--query TEXT | --saved NAME] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]</code></pre>
+<p>クエリは、名前と説明の中から探す言葉、<code>status:running</code> のような問い、またはその両方です。使える問いは<a href="{{url:query-language}}">クエリ言語のページ</a>にすべて載っています。</p>
+{{table:switches:list}}
 <pre><code><span class="k">bws list</span>                                       <span class="c">このマシン上のすべてのサービスとドライバー</span>
 <span class="k">bws list --query "start:auto !status:running"</span>  <span class="c">起動しているはずなのに起動していないもの</span>
-<span class="k">bws list --query "status:running" --memory</span>     <span class="c">実行中の各エントリのプロセスが使っているもの</span>
-<span class="k">bws show Spooler</span>                               <span class="c">1 つのエントリについてわかっているすべて</span>
-<span class="k">bws show Spooler --full</span>                        <span class="c">本当に空のフィールドも含める</span></code></pre>
-    <h3>監視</h3>
-<pre><code><span class="k">bws check Spooler --expect status:running</span>                           <span class="c">実行中なら 0、そうでなければ 6</span>
-<span class="k">bws check Spooler --expect "start:auto account:LocalSystem"</span>         <span class="c">自動のままで、LocalSystem として実行されたまま</span>
-<span class="k">bws check --query "name:=Spooler,=Winmgmt" --expect status:running</span>  <span class="c">両方とも実行中。クエリは複数を選べる</span>
-<span class="k">bws check Spooler --expect status:running --json</span>                    <span class="c">同じ答えをドキュメントとして</span></code></pre>
-    <h3>まず見て、それから変更する</h3>
-<pre><code><span class="k">bws restart Spooler --dry-run</span>                <span class="c">プランだけで、ほかには何もしない</span>
-<span class="k">bws restart Spooler --dependents</span>             <span class="c">依存するものとともに再起動する</span>
-<span class="k">bws stop Spooler --dependents --timeout 120</span>  <span class="c">進捗なしで 1 ステップあたり 2 分まで許可する</span>
-<span class="k">bws start-type WSearch delayed --dry-run</span>     <span class="c">ほかの自動のエントリより少しあとに開始する</span>
-<span class="k">bws start-type Spooler disabled --stop</span>       <span class="c">無効にして、同じプランで停止する</span></code></pre>
-    <h3>止まらないサービス</h3>
-<pre><code><span class="k">bws kill Spooler --dry-run</span>          <span class="c">プロセスと、そこで動いているすべてのサービス</span>
-<span class="k">bws kill Spooler --restart</span>          <span class="c">停止に失敗した場合のみプロセスを終了し、そのあとすべてを元に戻す</span>
-<span class="k">bws kill Spooler --force --dry-run</span>  <span class="c">2 ステップではなく 1 ステップ。プロセスはすぐに終了される</span></code></pre>
-    <h3>一時停止、回復、アカウント</h3>
-<pre><code><span class="k">bws pause Winmgmt --dry-run</span>                           <span class="c">一時停止を受け付けるか、何が動き続けるか</span>
-<span class="k">bws recovery Spooler restart:1m restart:5m --dry-run</span>  <span class="c">最初の失敗から 1 分後、以降の失敗ごとに 5 分後に再起動</span>
-<span class="k">bws recovery Spooler none --dry-run</span>                   <span class="c">すべてのアクションを削除すると何が変わるか</span>
-<span class="k">bws account Spooler LocalService --restart --dry-run</span>  <span class="c">新しいアカウントに変え、同じプランで再起動してすぐにそのアカウントで動かす</span>
-<span class="k">bws account Spooler "NT SERVICE\Spooler" --dry-run</span>    <span class="c">そのサービス専用の仮想アカウント、次回の開始から</span></code></pre>
-    <h3>スナップショットとドリフト</h3>
-<pre><code><span class="k">bws snapshot create before.json --note "before the patch"</span>  <span class="c">メモを中に入れて、マシンを固定する</span>
-<span class="k">bws snapshot diff before.json after.json</span>                   <span class="c">2 つのファイル。2 日間、または 2 台のマシン</span>
-<span class="k">bws snapshot diff before.json --live</span>                       <span class="c">ファイルを、現在のこのマシンと比較する</span>
-<span class="k">bws snapshot diff before.json --live --exit-code</span>           <span class="c">同じ比較で、構成がドリフトしていれば 5 で終了する</span></code></pre>
-    <h3>誰が変更したか</h3>
-<pre><code><span class="k">bws history</span>          <span class="c">System ログにあるスタートアップの種類の変更とインストールのすべて</span>
-<span class="k">bws history Spooler</span>  <span class="c">1 つのサービスのスタートアップの種類の変更</span>
-<span class="k">bws history --json</span>   <span class="c">同じ内容をドキュメントとして。ログと変更を含む</span></code></pre>
-    <h3>クイック修正</h3>
-<pre><code><span class="k">bws tool</span>                      <span class="c">あるツールの一覧</span>
-<span class="k">bws tool fix</span>                  <span class="c">クイック修正と、それぞれの背後にあるサービス</span>
-<span class="k">bws tool fix sound --dry-run</span>  <span class="c">2 つのオーディオ サービスを再起動するプラン</span>
-<span class="k">bws tool fix printer</span>          <span class="c">Print Spooler を、依存するものとともに再起動する</span></code></pre>
-    <h3>ファイルの中身</h3>
+<span class="k">bws list --query "status:running" --memory</span>     <span class="c">実行中の各サービスのプロセスが使っている量</span></code></pre>
+
+<h3 id="show"><a href="#show"><code>show</code></a></h3>
+<p class="does">1 つのサービスについてわかっていることをすべて表示します。</p>
+<pre class="usage"><code><span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]</code></pre>
+<p><code>list</code> が指定しないと省く署名、特権、セキュリティ記述子、メモリを、常に読み取ります。本当に空のフィールドは、<code>--full</code> を指定しない限り省かれます。誰も読み取れなかったフィールドは、省くと答えのように見えてしまうため、常に表示されます。</p>
+{{table:switches:show}}
+
+<h3 id="check"><a href="#check"><code>check</code></a></h3>
+<p class="does">サービスがあるべき状態かどうかを調べ、終了コードで答えます。</p>
+<pre class="usage"><code><span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --saved NAME --expect TEXT [--follow-network] [--json] [--timing]</code></pre>
+<p><code>0</code> は「はい」、<code>6</code> は「いいえ」です。あるべき状態でないサービスは、それぞれ 1 行ずつ理由とともに示されます。サービスを 1 つ指定するか、<code>--query</code> または <code>--saved</code> で複数を選んでください。</p>
+{{table:switches:check}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "name:=Spooler,=W32Time,=Winmgmt" --expect "status:running start:auto"</span>
+As expected: 3 checked, 3 passed.
+
+<span class="c">$</span> <span class="k">bws check Spooler --expect status:stopped</span>
+Not as expected: 1 checked, 1 failed.
+  Spooler (Running) is not as --expect says.</code></pre>
+<p class="note"><strong><code>0</code> は常に、チェック済みで問題なしという意味です。</strong>答えを読み取れなかったサービスは <code>6</code> で終わります。チェックする対象がなかった場合も同じで、存在しない名前や、何も選ばないクエリがそうです。そのため、アンインストールされたサービスが実行中のサービスとして通ることはありません。</p>
+
+<h3 id="history"><a href="#history"><code>history</code></a></h3>
+<p class="does">誰がいつスタートアップの種類を変えたか、またはサービスをインストールしたかを表示します。</p>
+<pre class="usage"><code><span class="k">bws history</span> [NAME] [--json] [--timing]</code></pre>
+<p>システム ログにあるスタートアップの種類の変更とインストールを、新しい順に、Windows が記録したアカウントとともに表示します。最初の行は、ログがどこまでさかのぼるか、消去されたことがあるかを示します。履歴はログの長さまでしかないためです。</p>
+<p>名前を付けると、そのサービスのスタートアップの種類の変更が表示されます。インストールは名前を付けないときだけ表示されます。Windows はインストールを表示名で記録し、サービス名では記録しないためです。</p>
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws history Spooler</span>
+The System log reaches back to 2026-11-02 14:15:03.
+<span class="c">...</span>
+WHEN                 BY                   ENTRY    CHANGE
+2026-12-22 10:13:13  WEB01\Administrator  Spooler  start type auto start -&gt; demand start</code></pre>
+</section>
+
+<section>
+<h2 id="change">サービスを変更する</h2>
+<p>この部分のコマンドはどれも <code>--dry-run</code> を受け付けます。まずそれを付けて実行し、プランを読んでから、外してもう一度実行してください。ドライバーは、試行されずに拒否されます。カーネルドライバーの停止は、再起動なしには元に戻せないことが多いためです。</p>
+
+<h3 id="stop"><a href="#stop"><code>stop</code></a></h3>
+<p class="does">サービスを停止します。</p>
+<pre class="usage"><code><span class="k">bws stop</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>実行中の別のサービスが必要としているサービスは、Windows が停止を拒みます。プランはそれがどのサービスかを示し、<code>--dependents</code> を付けるとそちらを先に停止します。</p>
+{{table:switches:stop}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws stop Winmgmt --dependents --dry-run</span>
+Plan: stop Winmgmt  (2 steps)
+  1. stop  UALSVC    (would break otherwise)
+  2. stop  Winmgmt   (asked for)
+
+Warnings:
+  - Stopping Winmgmt also stops one other entry: UALSVC
+  - Winmgmt starts automatically, so it will be back after the next restart.</code></pre>
+
+<h3 id="start"><a href="#start"><code>start</code></a></h3>
+<p class="does">サービスを開始します。</p>
+<pre class="usage"><code><span class="k">bws start</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>サービスが必要とするものは、Windows が自動的に開始します。無効なサービスは、<a href="#start-type"><code>start-type</code></a> で開始できるようにするまで開始されず、プランがそれを伝えます。</p>
+{{table:switches:start}}
+
+<h3 id="restart"><a href="#restart"><code>restart</code></a></h3>
+<p class="does">サービスを停止し、もう一度開始します。</p>
+<pre class="usage"><code><span class="k">bws restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p><code>--dependents</code> を付けると、それに依存するものを先に停止し、あとで開始し直します。</p>
+{{table:switches:restart}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws restart Spooler</span>
+[1/2] stop Spooler ...
+[2/2] start Spooler ...
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)   done in 192 ms
+  2. start  Spooler   (put back)    done in 3.4 s</code></pre>
+
+<h3 id="kill"><a href="#kill"><code>kill</code></a></h3>
+<p class="does">停止しようとしないサービスのプロセスを終了します。</p>
+<pre class="usage"><code><span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>まずサービスに停止を要求し、<em>それがうまくいかない場合にのみ</em>背後のプロセスを終了します。プロセスを終了すると、そのプロセスの中にあるほかのサービスもすべて巻き込まれます。プランはそれらの名前とプロセスの番号を示します。</p>
+{{table:switches:kill}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws kill Spooler --dry-run</span>
+Plan: force stop Spooler  (2 steps)
+  1. stop              Spooler   (asked for)
+  2. end process 1496  Spooler   (if the stop does not work)
+
+Warnings:
+  - Spooler starts automatically, so it will be back after the next restart.
+  <span class="c">...</span></code></pre>
+<p class="note"><strong>Windows は、この考え方を異なる形で表します。</strong><code>Stop-Service</code> の <code>--force</code> は「何かが依存していても」を意味し、ここでは <code>--dependents</code> がそれにあたります。これが、<code>stop</code> のオプションではなく独立したコマンドになっている理由です。</p>
+
+<h3 id="pause"><a href="#pause"><code>pause</code></a></h3>
+<p class="does">実行中のサービスに一時停止を要求します。</p>
+<pre class="usage"><code><span class="k">bws pause</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>すべてのサービスが一時停止を受け付けるわけではなく、受け付けないサービスは、何かを送る前に拒否されます。一時停止したサービスはプロセスを保ち、それに依存するものは動き続けます。プランはそれらのサービスの名前を示します。</p>
+{{table:switches:pause}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws pause Spooler</span>
+Spooler does not accept pause requests, so Windows would refuse the pause. Not every service can be paused.</code></pre>
+
+<h3 id="resume"><a href="#resume"><code>resume</code></a></h3>
+<p class="does">一時停止中のサービスに再開を要求します。</p>
+<pre class="usage"><code><span class="k">bws resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p><code>resume</code> は、停止しているサービスを開始しません。</p>
+{{table:switches:resume}}
+
+<h3 id="start-type"><a href="#start-type"><code>start-type</code></a></h3>
+<p class="does">Windows がサービスを自動で開始するか、いつ開始するかを設定します。</p>
+<pre class="usage"><code><span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]</code></pre>
+<div class="table-wrap"><table class="switches"><tbody>
+<tr><td><code>automatic</code></td><td>コンピューターが起動するたびに開始します。</td></tr>
+<tr><td><code>delayed</code></td><td>同じですが、ほかの自動サービスより少し遅れて開始します。読み込み順序グループに属するサービスでは Windows がこれを拒み、プランが先にそれを伝えます。</td></tr>
+<tr><td><code>manual</code></td><td>誰かまたは何かに求められたときに開始します。</td></tr>
+<tr><td><code>disabled</code></td><td>ほかのサービスが必要としても、決して開始しません。</td></tr>
+</tbody></table></div>
+<p>これは設定で、今は何も動かしません。実行中のサービスは実行され続け、停止しているサービスは停止したままです。</p>
+{{table:switches:start-type}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws start-type Spooler manual</span>
+[1/1] set to Manual Spooler ...
+Plan: set the start type of Spooler  (1 step)
+  1. set to Manual  Spooler   (asked for)   done in 23 ms
+
+To put the machine back the way this run found it, in this order:
+  bws start-type Spooler automatic</code></pre>
+
+<h3 id="recovery"><a href="#recovery"><code>recovery</code></a></h3>
+<p class="does">サービスが失敗したときに Windows が何をするかを設定します。</p>
+<pre class="usage"><code><span class="k">bws recovery</span> NAME [ACTION ...] [--reset PERIOD] [--program TEXT] [--message TEXT] [--on-error-stops yes|no] [--dry-run] [--json] [--timing]</code></pre>
+<p><code>services.msc</code> の <em>Recovery</em> タブにあたります。名前のあとの語がアクションで、失敗 1 回につき 1 つです。最初の語は最初の失敗に、最後の語はそれ以降のすべての失敗に使われます。</p>
+<div class="table-wrap"><table class="switches"><tbody>
+<tr><td><code>restart:DELAY</code></td><td>サービスを再起動します。</td></tr>
+<tr><td><code>program:DELAY</code></td><td><code>--program</code> で指定したプログラムを実行します。</td></tr>
+<tr><td><code>reboot:DELAY</code></td><td>コンピューターを再起動します。</td></tr>
+<tr><td><code>nothing</code></td><td>何もしません。</td></tr>
+<tr><td><code>none</code></td><td>すべてのアクションを取り除きます。このときはこの語だけを書きます。</td></tr>
+</tbody></table></div>
+<p><code>DELAY</code> は Windows が先に待つ時間です。<code>1m</code> のように、整数に <code>ms</code>、<code>s</code>、<code>m</code>、<code>h</code>、<code>d</code> のどれかを付けます。省いたものはそのまま残ります。プランは先にサービスを読み取るので、何を変えるか、どう元に戻すかを示せます。</p>
+{{table:switches:recovery}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m --dry-run</span>
+Plan: set what Windows does when a service fails, for Spooler  (1 step)
+  1. set recovery: on failure 1: restart the service after 60 s, on failure 2 and later: restart the service after 300 s, failure count resets after 1 h without a failure  Spooler   (asked for)</code></pre>
+<p class="note"><strong>回復の設定が変わっても、Windows はイベントを記録しません。</strong><code>bws history</code> では誰が変更したかわからないため、変更前に取ったスナップショットが、元の状態を示す唯一の記録になります。</p>
+
+<h3 id="account"><a href="#account"><code>account</code></a></h3>
+<p class="does">サービスを実行するアカウントを設定します。</p>
+<pre class="usage"><code><span class="k">bws account</span> NAME ACCOUNT [--password-stdin] [--restart [--dependents]] [--remove-logon-right ACCOUNT] [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p><code>services.msc</code> の <em>Log On</em> タブにあたります。<code>ACCOUNT</code> は次のどれかです。</p>
+<div class="table-wrap"><table class="switches"><tbody>
+<tr><td><code>LocalSystem</code><br><code>LocalService</code><br><code>NetworkService</code></td><td>サービスのために Windows に組み込まれている 3 つのアカウントです。</td></tr>
+<tr><td><code>NT SERVICE\NAME</code></td><td>サービス専用の仮想アカウントです。管理するパスワードはありません。</td></tr>
+<tr><td><code>.\NAME</code></td><td>このコンピューターのアカウントです。</td></tr>
+<tr><td><code>DOMAIN\NAME</code></td><td>ドメインのアカウントです。</td></tr>
+</tbody></table></div>
+<p>パスワードのあるアカウントでは、まずプランが表示され、そのあとパスワードを表示せずに尋ねます。<code>--password-stdin</code> を付けると標準入力から読み取るので、パスワードがコマンドラインに出ることはありません。パスワードは何かを書き込む前に 1 回だけ試されます。間違っていれば何も変更されず、ほかの誤ったパスワードと同じく、アカウントのロックアウトの回数に数えられます。</p>
+<p>サービスとしてログオンする権利が必要なアカウントには、その権利が与えられます。実行中のサービスは、再起動するまで元のアカウントのままです。<code>--restart</code> は同じプランの中で再起動し、横に付けた <code>--dependents</code> はそれに依存するものも一緒に扱います。</p>
+{{table:switches:account}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws account Spooler LocalService --dry-run</span>
+Plan: set the account of Spooler  (1 step)
+  1. run as NT AUTHORITY\LocalService  Spooler   (asked for)
+
+Warnings:
+  - Spooler is running, and it keeps running as its current account until it next starts. Add --restart to restart it as the new account now.
+  <span class="c">...</span></code></pre>
+<p class="note"><strong>ドメインのアカウントは、そのドメインのドメイン コントローラーで調べられます。</strong>アカウントとパスワードを知っているのはドメインだけなので、このコマンドはそこに問い合わせます。問い合わせ先はあなた自身のサーバーで、あなたが求めた変更のためです。</p>
+
+<h3 id="tool"><a href="#tool"><code>tool</code></a></h3>
+<p class="does">Windows のよくある問題に対する、用意済みの修復を実行します。</p>
+<pre class="usage"><code><span class="k">bws tool</span>
+<span class="k">bws tool fix</span>
+<span class="k">bws tool fix</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p><code>bws tool</code> は、ウィンドウの Tools タブにあるものと同じツールを一覧にし、<code>bws tool fix</code> はクイック修復を一覧にします。<code>bws tool fix printer</code> は <code>bws restart Spooler --dependents</code> とまったく同じもので、プランも出力も終了コードも同じです。</p>
+{{table:switches:tool-fix-name}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix</span>
+<span class="c">...</span>
+  printer    Spooler                The printer does not print, or jobs are stuck in the queue
+  sound      AudioEndpointBuilder   No sound, and Windows says the audio services are not responding
+  indexing   WSearch                Search does not find files, because indexing is paused
+  search     FontCache              The search box does not respond
+
+Example: bws tool fix printer --dry-run</code></pre>
+</section>
+
+<section>
+<h2 id="compare">記録を残して比べる</h2>
+
+<h3 id="snapshot-create"><a href="#snapshot-create"><code>snapshot create</code></a></h3>
+<p class="does">すべてのサービスとドライバーの設定を、あとで比べるためにファイルに保存します。</p>
+<pre class="usage"><code><span class="k">bws snapshot create</span> [FILE] [--note TEXT] [--follow-network] [--force] [--json] [--timing]</code></pre>
+<p><code>create</code> は常に署名とハッシュを読み取ります。ファイル名を付けなければ、スナップショットは現在のフォルダーに保存されます。</p>
+{{table:switches:snapshot-create}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot create before.json --note "before the patch"</span>
+Wrote C:\baselines\before.json, holding 667 entries.</code></pre>
+<p class="note"><strong>このファイルはコンピューター全体を表しています。</strong>すべての起動パス、各サービスを実行するアカウント、コンピューターの名前が入っています。それを知ってよい人だけが読める場所に置いてください。</p>
+
+<h3 id="snapshot-diff"><a href="#snapshot-diff"><code>snapshot diff</code></a></h3>
+<p class="does">2 つのスナップショットの間で、または 1 つを作成してから、何が変わったかを表示します。</p>
+<pre class="usage"><code><span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
+<span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]</code></pre>
+<p>設定と、実行中だったものは分けて報告されます。1 日違いの 2 つのスナップショットでは、実行中のものが必ず異なるためです。形式とその理由は<a href="{{url:snapshots-and-drift}}">スナップショットのページ</a>にあります。</p>
+{{table:switches:snapshot-diff}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live</span>
+<span class="c">...</span>
+Changed (2):
+  FileInfo  File Information FS MiniFilter
+    status: Running -&gt; Stopped  (running state, not configuration)
+  Spooler  Print Spooler
+    startType: Automatic -&gt; Manual
+
+Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 1 in running state.</code></pre>
+</section>
+
+<section>
+<h2 id="remember">タグとメモ</h2>
+<p>サービスについての自分の言葉です。このコンピューターに保存され、ここでこのツールを使う全員で共有されます。変更には管理者権限が必要で、読むだけなら不要です。<code>show</code> はこれを表示し、スナップショットには含まれません。サービスの設定ではないためです。</p>
+
+<h3 id="tag"><a href="#tag"><code>tag</code></a></h3>
+<p class="does">サービスにタグを付けて、あとで探せるようにします。</p>
+<pre class="usage"><code><span class="k">bws tag</span> NAME TAG ... [--remove]</code></pre>
+<p>複数の語からなるタグは引用符で囲みます。</p>
+{{table:switches:tag}}
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws tag Spooler prod "do not touch"</span>
+Spooler now has the tags: prod, do not touch
+
+<span class="c">$</span> <span class="k">bws list --query tag:prod</span>
+NAME     DISPLAY NAME   TYPE        STATUS   START      ACCOUNT      PID
+Spooler  Print Spooler  OwnProcess  Running  Automatic  LocalSystem  1496</code></pre>
+
+<h3 id="note"><a href="#note"><code>note</code></a></h3>
+<p class="does">誰かがサービスに手を付ける前に知っておくべきことを書き留めます。</p>
+<pre class="usage"><code><span class="k">bws note</span> NAME TEXT
+<span class="k">bws note</span> NAME --remove</code></pre>
+<p>メモはサービスごとに 1 つで、新しいメモが前のものを置き換えます。</p>
+{{table:switches:note}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws note Spooler "Ask the print team before a restart."</span>
+Spooler now has the note: Ask the print team before a restart.</code></pre>
+</section>
+
+<section>
+<h2 id="about">プログラムについて</h2>
+
+<h3 id="license"><a href="#license"><code>license</code></a></h3>
+<p class="does">このプログラムのライセンスと、中に含まれているものを表示します。</p>
+<pre class="usage"><code><span class="k">bws license</span> [--components]</code></pre>
+<p>サービス マネージャーもディスクもネットワークも、何も読み取りません。実行ファイルに組み込まれた一覧から答えます。</p>
+{{table:switches:license}}
 <pre><code><span class="k">bws license --components</span>  <span class="c">すべてのコンポーネント、バージョン、ライセンス、出所</span>
-<span class="k">bws --version</span>             <span class="c">この実行ファイルのバージョン</span></code></pre>
-    <h3>PowerShell スクリプトで</h3>
-<pre class="wrap-lines"><code><span class="c"># 起動しているはずなのに起動していないエントリを、オブジェクトとして</span>
+<span class="k">bws --version</span>             <span class="c">この実行ファイルのバージョン</span>
+<span class="k">bws --help</span>                <span class="c">すべてのコマンドとオプションを、ターミナルで</span></code></pre>
+</section>
+
+<section>
+<h2 id="exit-codes">終了コード</h2>
+<p>終わり方は {{exit_code_count}} 通りあり、それぞれがスクリプトにとって異なる意味を持ちます。</p>
+{{table:exit-codes}}
+<p class="note"><strong>Ctrl+C には 3 つのレベルがあり、それぞれが次のレベルの代償を示します。</strong>最初のものは先に進むのをやめ、取り外したものを元に戻します。2 番目は、そのままの状態にして、レポートを表示します。3 番目はプロセスを終了します。手動で止めた実行は、すべてのステップが到達していても <code>4</code> で終了します。</p>
+<p class="note"><strong>コンソール ウィンドウを閉じることは、最初の Ctrl+C として扱われます。</strong>その後、Windows はプログラムに 5 秒を与え、その間にこのプログラムは先に進むのをやめ、停止したものを元に戻します。サインアウトとシャットダウンは、対応できる予告なしに終了させ、切断されたリモートセッションもそうなることがあります。</p>
+</section>
+
+<section>
+<h2 id="scripts">スクリプトで使う</h2>
+<h3>PowerShell スクリプトで</h3>
+<pre class="wrap-lines"><code><span class="c"># 実行中のはずなのに動いていないサービスを、オブジェクトとして</span>
 <span class="k">bws list --query "start:auto !status:running" --json | ConvertFrom-Json | Select-Object serviceName, displayName, status</span>
 
 <span class="c"># 署名のないファイルを、スプレッドシートへ</span>
@@ -180,55 +385,38 @@ There is no command lst. Did you mean list?</code></pre>
 <span class="k">  5 { 'the configuration drifted' }</span>
 <span class="k">  default { "no clean answer, exit code $LASTEXITCODE" }</span>
 <span class="k">}</span></code></pre>
-    <h3>cmd とバッチファイルで</h3>
+<h3>cmd とバッチファイルで</h3>
 <pre class="wrap-lines"><code><span class="c">rem 最初のコマンドが正常に終了しなかった場合のみ、2 番目のコマンドを実行する</span>
 <span class="k">bws restart Spooler || echo the restart did not end cleanly</span>
 
 <span class="c">rem 遅延展開を有効にしたバッチファイルでは、! の前にキャレット（^）が必要</span>
 <span class="k">bws list --query "start:auto ^!status:running"</span></code></pre>
-    </div>
-  </div>
-</section>
-
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>オプション</h2>
-    <p>全部で {{switch_count}} 個あります。3 列目は、各オプションが属するコマンドです。使い道のないコマンドにオプションを渡すとエラーになり、その一覧が示されます。黙って無視されるフラグではありません。</p>
-    {{table:switches}}
-  </div>
-</section>
-
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>終了コード</h2>
-    <p>終わり方は {{exit_code_count}} 通りあり、それぞれがスクリプトにとって異なる意味を持ちます。データは標準出力に、それ以外はすべて標準エラーに出力されるので、<code>bws list --json | jq</code> が動作し、警告が JSON に混ざることはありません。</p>
-    <p>すべての JSON ドキュメントは純粋な ASCII です。ASCII 外の文字は 6 文字のエスケープとして書かれ、すべての JSON リーダーが元の文字に戻します。そのため、<code>bws list --json &gt; file.json</code> は有効な UTF-8 になり、<code>| ConvertFrom-Json</code> は、コンソールがどのコードページに設定されていても正しく読み取ります。人が読むテキストでは、印字されずにターミナルを動かしてしまう文字（タブ、改行、エスケープシーケンス、方向の上書き）は、そのコードポイント <code>&lt;U+001B&gt;</code> として表示されます。</p>
-    <p><code>--</code> はオプションの終わりを示すので、ダッシュで始まる名前のサービスも指定できます。<code>bws show -- -odd</code> のようにします。ツールが提示するコマンドラインは PowerShell 向けに書かれています。スペースを含む名前は二重引用符で囲みます。cmd も同じように読みます。<code>MSSQL$SQLEXPRESS</code> のように、PowerShell が二重引用符の中で展開してしまう名前は、一重引用符で囲みます。</p>
-    {{table:exit-codes}}
-    <p class="note"><strong>Ctrl+C には 3 つのレベルがあり、それぞれが次のレベルの代償を示します。</strong>最初のものは先に進むのをやめ、取り外したものを元に戻します。2 番目は、そのままの状態にして、レポートを表示します。3 番目はプロセスを終了します。手動で止めた実行は、すべてのステップが到達していても <code>4</code> で終了します。</p>
-    <p class="note"><strong>コンソール ウィンドウを閉じることは、最初の Ctrl+C として扱われます。</strong>その後、Windows はプログラムに 5 秒を与え、その間にこのプログラムは先に進むのをやめ、停止したものを元に戻します。サインアウトとシャットダウンは、対応できる予告なしに終了させ、切断されたリモートセッションもそうなることがあります。</p>
-  </div>
-</section>
-
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>スケジュールされたタスクで</h2>
-    <p>このツールが想定している形です。マシンが正常だとわかっているときに固定し、そのあと毎晩、まだ正常かどうかを尋ねます。</p>
-<pre><code><span class="c"># マシンが稼働を開始する日</span>
+<h3>スケジュールされたタスクで</h3>
+<p>このツールが想定している形です。マシンが正常だとわかっているときに固定し、そのあと毎晩、まだ正常かどうかを尋ねます。</p>
+<pre class="wrap-lines"><code><span class="c"># マシンが稼働を開始する日</span>
 <span class="k">bws snapshot create C:\baselines\web01.json --note "after the build"</span>
 
 <span class="c"># 毎晩、スケジュールされたタスクから</span>
 <span class="k">bws snapshot diff C:\baselines\web01.json --live --exit-code --json &gt; C:\logs\drift.json</span>
-<span class="c">#   0 - 構成のドリフトなし
-#   5 - 構成がドリフトした。drift.json に内容が書かれる
-#   3 - 実行されたが、すべてを読み取れなかった。そのため答えは部分的</span></code></pre>
-    <p>ウィンドウは、同じエンジンのもう半分です。<code>{{archive_window}}</code> に入っていて、各アーカイブが何であるかは<a href="{{url:download}}">ダウンロードのページ</a>に書かれています。</p>
-  </div>
+<span class="c">#   0 - 構成は変わっていない</span>
+<span class="c">#   5 - 構成がドリフトした。内容は drift.json にある</span>
+<span class="c">#   3 - 実行したがすべては読み取れなかったので、答えは部分的</span></code></pre>
+<h3>注意が必要な名前と文字</h3>
+<p><code>--</code> はオプションの終わりを示すので、ダッシュで始まる名前のサービスも指定できます。<code>bws show -- -odd</code> のようにします。ツールが提示するコマンドラインは PowerShell 向けに書かれています。スペースを含む名前は二重引用符で囲みます。cmd も同じように読みます。<code>MSSQL$SQLEXPRESS</code> のように、PowerShell が二重引用符の中で展開してしまう名前は、一重引用符で囲みます。</p>
+<p>すべての JSON ドキュメントは純粋な ASCII です。ASCII 外の文字は 6 文字のエスケープとして書かれ、すべての JSON リーダーが元の文字に戻します。そのため、<code>bws list --json &gt; file.json</code> は有効な UTF-8 になり、<code>| ConvertFrom-Json</code> は、コンソールがどのコードページに設定されていても正しく読み取ります。人が読むテキストでは、印字されずにターミナルを動かしてしまう文字（タブ、改行、エスケープシーケンス、方向の上書き）は、そのコードポイント <code>&lt;U+001B&gt;</code> として表示されます。</p>
 </section>
 
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>ウィンドウの引数</h2>
-    <p><code>BetterWindowsServices.exe</code> は、人が使うための引数を 1 つ受け付けます。<code>--catalogue</code> は、ウィンドウのすべてのコンポーネントをすべての状態で表示する開発者向けのシートを開き、マシンからは何も読み取りません。もう 1 つの <code>--carry</code> は、ウィンドウが表示していた内容を、管理者として再起動する自分自身のコピーに引き渡す方法です。誰も手で入力するものではなく、そのウィンドウが書けるはずのないものが含まれていれば拒否されます。</p>
+<section>
+<h2 id="switches">すべてのオプションと使える場所</h2>
+<p>全部で {{switch_count}} 個あります。そのオプションを使わないコマンドの後に書くとエラーになります。メッセージは使えるコマンドの名前を示し、何も実行されません。</p>
+{{table:switch-index}}
+</section>
+
+<section>
+<h2 id="window">ウィンドウの引数</h2>
+<p><code>BetterWindowsServices.exe</code> は、人が使うための引数を 1 つ受け付けます。<code>--catalogue</code> は、ウィンドウのすべてのコンポーネントをすべての状態で表示する開発者向けのシートを開き、マシンからは何も読み取りません。もう 1 つの <code>--carry</code> は、ウィンドウが表示していた内容を、管理者として再起動する自分自身のコピーに引き渡す方法です。誰も手で入力するものではなく、そのウィンドウが書けるはずのないものが含まれていれば拒否されます。</p>
+</section>
+
+</div>
   </div>
 </section>

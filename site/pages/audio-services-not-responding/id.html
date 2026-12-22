@@ -1,0 +1,73 @@
+<meta name="title" content="Layanan audio tidak merespons? Cara memulai ulang">
+<meta name="description" content="Tidak ada suara di Windows 11 atau 10 dan muncul pesan bahwa layanan audio tidak merespons. Mulai ulang keduanya dengan urutan benar, dan apa yang diperiksa lagi.">
+<meta name="nav" content="Layanan audio tidak merespons">
+<meta name="translated-from" content="e444a8675e44">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Panduan</span>
+    <h1>Layanan audio tidak merespons</h1>
+    <p class="lede">Suara hilang dan Windows mengatakan layanan audio tidak merespons. Suara di Windows memerlukan dua layanan, <em>Windows Audio</em> (<code>Audiosrv</code>) dan <em>Windows Audio Endpoint Builder</em> (<code>AudioEndpointBuilder</code>), dan keduanya harus berjalan.</p>
+    <p>Halaman ini memakai <a href="{{url:download}}">Better Windows Services</a>, program gratis untuk mengelola layanan Windows. <code>bws</code> adalah baris perintahnya.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Perbaiki di jendela</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Unduh Better Windows Services</a>, ekstrak, lalu jalankan. Tidak ada yang perlu dipasang.</li>
+      <li>Buka tab <em>Tools</em> dan pilih <em>There is no sound</em> (tidak ada suara).</li>
+      <li>Baca rencananya. Di situ tertulis berurutan setiap layanan yang akan dihentikan dan dimulai. Sampai di sini belum ada yang berubah.</li>
+      <li>Tekan tombol di bawah rencana. Mengubah layanan memerlukan hak administrator, dan <em>Restart as admin</em> di jendela memintanya dari Windows.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Hal yang sama dari terminal</h2>
+    <p>Perintah pertama hanya menampilkan rencana. Perintah kedua menjalankannya, di terminal yang dibuka sebagai administrator.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix sound --dry-run</span>
+Plan: restart AudioEndpointBuilder  (4 steps)
+  1. stop   Audiosrv               (would break otherwise)
+  2. stop   AudioEndpointBuilder   (asked for)
+  3. start  AudioEndpointBuilder   (put back)
+  4. start  Audiosrv               (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix sound</span></code></pre>
+    <p>Ada empat langkah karena <em>Windows Audio</em> memerlukan layanan yang satunya. Windows tidak menghentikan layanan yang diperlukan layanan lain yang sedang berjalan, jadi rencana ini menghentikan keduanya dan memulainya lagi dengan urutan yang benar.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Lihat dulu apakah keduanya berjalan</h2>
+    <p>Ini tidak mengubah apa pun dan tidak memerlukan hak administrator.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "name:Audiosrv,AudioEndpointBuilder" --expect status:running</span>
+As expected: 2 checked, 2 passed.</code></pre>
+    <p>Jika keduanya berjalan dan suara tetap tidak ada, cari dulu penyebabnya di tempat lain. Daftar di bawah ini awal yang baik.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Jika suara tetap tidak ada</h2>
+    <ul class="points">
+      <li><strong>Suaranya mungkin keluar ke perangkat lain.</strong> Buka <em>Setelan</em>, <em>Sistem</em>, <em>Suara</em> dan lihat keluarannya. Bisa jadi monitor, atau headset yang sedang mati.</li>
+      <li><strong>Masalahnya mungkin pada driver.</strong> Memulai ulang tidak memperbaiki driver audio. Pasang lagi dari situs web pembuat komputer atau kartu suara.</li>
+      <li><strong>Salah satunya mungkin dinonaktifkan.</strong> <code>bws show Audiosrv</code> memberi tahu cara layanan itu dimulai. <code>bws start-type Audiosrv automatic --dry-run</code> menampilkan apa yang berubah bila diaktifkan lagi.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Dari mana ini berasal</h2>
+    <p>Halaman Microsoft <a href="https://learn.microsoft.com/windows-hardware/drivers/audio/usb-audio-not-playing">USB audio not playing</a> mengatakan kedua layanan harus berjalan agar ada suara.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Unduh untuk Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Referensi lengkap</a>
+    </div>
+  </div>
+</section>

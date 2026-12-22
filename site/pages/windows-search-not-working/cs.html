@@ -1,0 +1,68 @@
+<meta name="title" content="Hledání ve Windows nefunguje? Dva problémy, dvě řešení">
+<meta name="description" content="Hledání nenachází soubory, nebo vyhledávací pole nereaguje na psaní. Každý problém má ve Windows 11 a 10 vlastní řešení. Jak je od sebe rozeznat.">
+<meta name="nav" content="Hledání ve Windows nefunguje">
+<meta name="translated-from" content="4faad5e90788">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Průvodce</span>
+    <h1>Hledání ve Windows nefunguje</h1>
+    <p class="lede">Kazí se tu dvě různé věci. Buď se hledání otevře a nenajde vaše soubory, nebo vyhledávací pole vůbec nereaguje. V každém případě se restartuje jiná služba.</p>
+    <p>Tato stránka používá <a href="{{url:download}}">Better Windows Services</a>, bezplatný program pro správu služeb Windows. <code>bws</code> je jeho příkazový řádek.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Hledání nenachází soubory</h2>
+    <p>Windows hledá soubory v indexu a služba <em>Windows Search</em> (<code>WSearch</code>) ho udržuje aktuální. Když je indexování pozastavené, Microsoft doporučuje tuto službu restartovat, aby pokračovalo dřív. V programu je to <em>Search does not find files</em> (hledání nenachází soubory).</p>
+    <p>Index se plní postupně, takže výsledky mohou být ještě chvíli po restartu neúplné.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Vyhledávací pole nereaguje</h2>
+    <p>Restartujte službu mezipaměti písem Windows, <em>Windows Font Cache Service</em> (<code>FontCache</code>). Zní to nesouvisle, ale je to první řešení na stránce Microsoftu o potížích s hledáním. V programu je to <em>The search box does not respond</em> (vyhledávací pole nereaguje).</p>
+    <p>Když to nepomůže, ukončete samotné vyhledávací pole. Je to program, ne služba. Otevřete <em>Správce úloh</em>, najděte <code>SearchHost.exe</code> ve Windows 11 nebo <code>SearchUI.exe</code> ve Windows 10 a ukončete ho. Windows ho při příštím hledání znovu spustí.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Oprava v okně</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Stáhněte si Better Windows Services</a>, rozbalte ho a spusťte. Nic se neinstaluje.</li>
+      <li>Otevřete kartu <em>Tools</em> a zvolte dlaždici, která odpovídá vašemu problému.</li>
+      <li>Přečtěte si plán. Vyjmenuje po řadě každou službu, která se zastaví a spustí. Zatím se nic nezměnilo.</li>
+      <li>Stiskněte tlačítko pod plánem. Změna služby vyžaduje práva správce a <em>Restart as admin</em> v okně o ně požádá Windows.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Totéž z terminálu</h2>
+    <p>Oba příkazy níže jen ukážou plán. Vynechte <code>--dry-run</code>, aby se provedl, v terminálu otevřeném jako správce.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix indexing --dry-run</span>
+Plan: restart WSearch  (2 steps)
+  1. stop   WSearch   (asked for)
+  2. start  WSearch   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix search --dry-run</span>
+Plan: restart FontCache  (2 steps)
+  1. stop   FontCache   (asked for)
+  2. start  FontCache   (put back)</code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Odkud to víme</h2>
+    <p>Stránky Microsoftu <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/fix-problems-in-windows-search">Fix problems in Windows Search</a> a <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/windows-search-performance-issues">Windows Search performance issues</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Stáhnout pro Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Úplná reference</a>
+    </div>
+  </div>
+</section>

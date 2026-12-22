@@ -1,0 +1,69 @@
+<meta name="title" content="Tự động khởi động lại dịch vụ Windows khi gặp lỗi">
+<meta name="description" content="Để Windows khởi động lại một dịch vụ bị sập. Lỗi thứ nhất, thứ hai và các lỗi sau nghĩa là gì, khi nào bộ đếm về không và cách thiết lập nhiều dịch vụ.">
+<meta name="nav" content="Khởi động lại dịch vụ khi lỗi">
+<meta name="translated-from" content="1a4c7c232ffd">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Hướng dẫn</span>
+    <h1>Để Windows khởi động lại dịch vụ bị lỗi</h1>
+    <p class="lede">Một dịch vụ có thể sập lúc nửa đêm và nằm im cho đến khi có người nhận ra. Windows có thể tự khởi động lại nó. Thiết lập này nằm ở thẻ <em>Recovery</em> của <code>services.msc</code>, mỗi lần một dịch vụ. Ở đây bạn có thể thiết lập nhiều dịch vụ cùng lúc và xem trước những gì sẽ thay đổi.</p>
+    <p>Trang này dùng <a href="{{url:download}}">Better Windows Services</a>, một chương trình miễn phí để quản lý dịch vụ Windows. <code>bws</code> là dòng lệnh của nó.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Windows có thể làm gì</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Điều xảy ra</th><th>Trên dòng lệnh</th></tr></thead>
+        <tbody>
+          <tr><td>Windows khởi động lại dịch vụ sau khoảng thời gian bạn chọn</td><td><code>restart:1m</code></td></tr>
+          <tr><td>Windows chạy một chương trình bạn chỉ định</td><td><code>program:30s</code></td></tr>
+          <tr><td>Windows khởi động lại máy tính</td><td><code>reboot:5m</code></td></tr>
+          <tr><td>Windows không làm gì</td><td><code>nothing</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Lỗi thứ nhất, thứ hai và các lỗi sau</h2>
+    <p>Windows đếm số lần dịch vụ bị lỗi kể từ khi máy tính khởi động. Hành động thứ nhất ứng với lỗi thứ nhất, hành động thứ hai ứng với lỗi thứ hai, và hành động cuối ứng với mọi lỗi sau đó. Sau một khoảng thời gian không có lỗi do bạn chọn, bộ đếm trở về không.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Cách thiết lập</h2>
+    <p>Ví dụ này yêu cầu khởi động lại sau một phút, lần sau là sau năm phút, rồi không làm gì nữa. Bộ đếm được xóa sau một ngày không có lỗi.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m nothing --reset 1d --dry-run</span></code></pre>
+    <p>Bỏ <code>--dry-run</code> để thực hiện, trong terminal được mở với quyền quản trị viên. Những gì bạn không nhắc đến vẫn giữ nguyên, và báo cáo đưa cho bạn lệnh khôi phục thiết lập cũ.</p>
+    <p>Trong cửa sổ, chọn một hoặc nhiều dịch vụ rồi chọn <em>Edit...</em>, sau đó <em>Set recovery...</em>. Kế hoạch bên dưới biểu mẫu thay đổi khi bạn gõ.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Nên biết</h2>
+    <ul class="points">
+      <li><strong>Dừng kèm lỗi không phải là sập.</strong> Thông thường Windows chỉ hành động khi dịch vụ kết thúc mà không báo rằng nó đã dừng. <code>--on-error-stops yes</code> tính cả dịch vụ dừng lại và báo lỗi.</li>
+      <li><strong>Khởi động lại không sửa được nguyên nhân.</strong> Khi một dịch vụ lỗi hết lần này đến lần khác, hãy tìm lý do trong nhật ký System. Với <code>nothing</code> là hành động cuối, Windows bỏ cuộc thay vì thử mãi.</li>
+      <li><strong>Windows không ghi lại thay đổi này.</strong> Không có sự kiện nào được ghi khi thiết lập khôi phục thay đổi. Chỉ một <a href="{{url:snapshots-and-drift}}">bản chụp</a> tạo từ trước mới cho bạn thấy sau này điều gì đã khác.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Thông tin này lấy từ đâu</h2>
+    <p>Mô tả của Microsoft về <a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_failure_actionsw">điều xảy ra khi một dịch vụ bị lỗi</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Tải về cho Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Tham chiếu đầy đủ</a>
+    </div>
+  </div>
+</section>

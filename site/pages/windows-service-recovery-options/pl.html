@@ -1,0 +1,69 @@
+<meta name="title" content="Odzyskiwanie usługi Windows - ponowne uruchomienie po awarii">
+<meta name="description" content="Niech Windows sam uruchamia usługę, która się wysypała. Co znaczą pierwszy, drugi i kolejne błędy, kiedy licznik się zeruje i jak ustawić wiele usług naraz.">
+<meta name="nav" content="Ponowne uruchomienie po awarii">
+<meta name="translated-from" content="1a4c7c232ffd">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Poradnik</span>
+    <h1>Niech Windows uruchamia usługę po awarii</h1>
+    <p class="lede">Usługa może się wysypać w nocy i leżeć, dopóki ktoś tego nie zauważy. Windows potrafi uruchomić ją z powrotem sam. To ustawienie jest w zakładce <em>Odzyskiwanie</em> w <code>services.msc</code>, dla jednej usługi naraz. Tutaj ustawisz kilka jednocześnie i najpierw zobaczysz, co się zmieni.</p>
+    <p>Ta strona korzysta z <a href="{{url:download}}">Better Windows Services</a>, darmowego programu do zarządzania usługami Windows. <code>bws</code> to jego wiersz poleceń.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Co może zrobić Windows</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Co się dzieje</th><th>W wierszu poleceń</th></tr></thead>
+        <tbody>
+          <tr><td>Windows uruchamia usługę ponownie po wybranym czasie</td><td><code>restart:1m</code></td></tr>
+          <tr><td>Windows uruchamia wskazany program</td><td><code>program:30s</code></td></tr>
+          <tr><td>Windows restartuje komputer</td><td><code>reboot:5m</code></td></tr>
+          <tr><td>Windows nie robi nic</td><td><code>nothing</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Pierwszy, drugi i kolejne błędy</h2>
+    <p>Windows liczy, ile razy usługa zawiodła od uruchomienia komputera. Pierwsza akcja odpowiada na pierwszą awarię, druga na drugą, a ostatnia na każdą następną. Po wybranym czasie bez awarii licznik wraca do zera.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Jak to ustawić</h2>
+    <p>Ten przykład prosi o ponowne uruchomienie po minucie, za drugim razem po pięciu minutach, a potem o nic. Licznik zeruje się po dobie bez awarii.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m nothing --reset 1d --dry-run</span></code></pre>
+    <p>Pomiń <code>--dry-run</code>, żeby to wykonać, w terminalu otwartym jako administrator. To, czego nie podasz, zostaje bez zmian, a raport podaje polecenie, które przywraca poprzednie ustawienia.</p>
+    <p>W oknie zaznacz jedną lub kilka usług i wybierz <em>Edit...</em>, a potem <em>Set recovery...</em>. Plan pod formularzem zmienia się w trakcie pisania.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Co warto wiedzieć</h2>
+    <ul class="points">
+      <li><strong>Zatrzymanie z błędem to nie awaria.</strong> Windows reaguje zwykle tylko wtedy, gdy usługa skończy się bez zgłoszenia, że się zatrzymała. <code>--on-error-stops yes</code> obejmuje także usługę, która się zatrzymuje i zgłasza błąd.</li>
+      <li><strong>Ponowne uruchomienie nie usuwa przyczyny.</strong> Gdy usługa zawodzi raz za razem, poszukaj powodu w dzienniku System. Przy <code>nothing</code> jako ostatniej akcji Windows odpuszcza, zamiast próbować bez końca.</li>
+      <li><strong>Windows nie zapisuje tej zmiany.</strong> Zmiana ustawień odzyskiwania nie zostawia żadnego zdarzenia. Tylko wcześniejszy <a href="{{url:snapshots-and-drift}}">snapshot</a> pokaże później, co było inaczej.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Skąd to wiadomo</h2>
+    <p>Opis Microsoftu, <a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_failure_actionsw">co się dzieje, gdy usługa zawiedzie</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Pobierz na Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Pełna dokumentacja</a>
+    </div>
+  </div>
+</section>

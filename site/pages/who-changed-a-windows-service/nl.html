@@ -1,0 +1,63 @@
+<meta name="title" content="Wie heeft een Windows-service gewijzigd? Event 7040 en 7045">
+<meta name="description" content="Gebeurtenis 7040 zegt wie het starten van een service heeft gewijzigd, 7045 wie er een heeft geïnstalleerd. Lees beide als één lijst, en wat erin ontbreekt.">
+<meta name="nav" content="Wie een service heeft gewijzigd">
+<meta name="translated-from" content="a575345bd5fb">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Gids</span>
+    <h1>Wie heeft deze service gewijzigd?</h1>
+    <p class="lede">Een service die gisteren nog met Windows startte, is vandaag uitgeschakeld, en niemand weet er iets van. Windows schrijft twee soorten wijzigingen in het logboek Systeem, samen met het account dat ze deed.</p>
+    <p>Deze pagina gebruikt <a href="{{url:download}}">Better Windows Services</a>, een gratis programma om Windows-services te beheren. <code>bws</code> is de opdrachtregel ervan.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>De twee gebeurtenissen</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Gebeurtenis</th><th>Wat er is gebeurd</th><th>Wat Windows heeft genoteerd</th></tr></thead>
+        <tbody>
+          <tr><td>7040</td><td>Het opstarttype is gewijzigd</td><td>De service, het type ervoor en erna, en het account</td></tr>
+          <tr><td>7045</td><td>Er is een service of stuurprogramma geïnstalleerd</td><td>De weergavenaam, het bestand, het account waaronder die draait en wie die heeft geïnstalleerd</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Lees ze als één lijst</h2>
+    <p>Logboeken toont ze één voor één. Deze opdracht zet ze in één tabel, de nieuwste eerst. Met een naam erachter krijgt u één service, zonder naam de hele computer.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws history Spooler</span>
+The System log reaches back to 2026-10-11 16:58:05, when HOST\admin cleared it.
+WHEN                 BY          ENTRY    CHANGE
+2026-10-15 10:26:57  HOST\admin  Spooler  start type demand start -&gt; auto start
+2026-10-15 10:26:57  HOST\admin  Spooler  start type auto start -&gt; demand start</code></pre>
+    <p>Kies in het venster <em>Audit...</em> en daarna <em>Change history</em>. Daar kunt u verbergen wat Windows zelf deed, in de lijst zoeken en die opslaan als CSV-bestand.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Wat deze geschiedenis niet zegt</h2>
+    <ul class="points">
+      <li><strong>Niets ouder dan het logboek.</strong> Windows overschrijft oude gebeurtenissen, en een beheerder kan ze wissen. De eerste regel van het antwoord zegt hoe ver het teruggaat.</li>
+      <li><strong>Niet wie een service heeft gestart of gestopt.</strong> Gebeurtenis 7036 zegt dat een service is gestart of gestopt, maar bevat geen account. Daarom staat die niet in deze lijst.</li>
+      <li><strong>Geen nieuw account en geen nieuw herstel.</strong> Windows schrijft daar geen gebeurtenis voor. Vergelijk twee <a href="{{url:snapshots-and-drift}}">momentopnamen</a> om te zien wat er is veranderd, al ziet u niet wie het deed.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>En gebeurtenis 4697?</h2>
+    <p>Die wordt ook geschreven als er een service wordt geïnstalleerd, maar in het logboek Beveiliging, en alleen als een beheerder de <a href="https://learn.microsoft.com/windows/client-management/mdm/policy-csp-audit">controle van uitbreidingen van het beveiligingssysteem</a> heeft ingeschakeld. Voor gebeurtenis 7045 hoeft niets aan te staan. Dit programma leest alleen het logboek Systeem.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Downloaden voor Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">De volledige naslag</a>
+    </div>
+  </div>
+</section>

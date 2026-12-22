@@ -1,0 +1,71 @@
+<meta name="title" content="Automatisch of Automatisch (vertraagd starten): het verschil">
+<meta name="description" content="Automatisch start een service tijdens het starten van Windows, vertraagd starten kort na de andere. Wanneer u wat kiest en waarom Windows soms weigert.">
+<meta name="nav" content="Automatisch of vertraagd starten">
+<meta name="translated-from" content="4ed6daf27c2e">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Gids</span>
+    <h1>Automatisch of Automatisch (vertraagd starten)?</h1>
+    <p class="lede">Beide starten de service vanzelf telkens als Windows start. Het verschil is wanneer. <em>Automatisch</em> start de service terwijl Windows start. <em>Automatisch (vertraagd starten)</em> wacht op de andere automatische services en dan nog iets langer.</p>
+    <p>Deze pagina gebruikt <a href="{{url:download}}">Better Windows Services</a>, een gratis programma om Windows-services te beheren. <code>bws</code> is de opdrachtregel ervan.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Alle opstarttypen</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Opstarttype</th><th>Wanneer de service start</th><th>In een query</th></tr></thead>
+        <tbody>
+          <tr><td>Automatisch</td><td>Terwijl Windows start</td><td><code>start:auto</code></td></tr>
+          <tr><td>Automatisch (vertraagd starten)</td><td>Kort na de andere automatische services</td><td><code>start:delayed</code></td></tr>
+          <tr><td>Handmatig</td><td>Als een programma, een persoon of een gebeurtenis erom vraagt</td><td><code>start:manual</code></td></tr>
+          <tr><td>Uitgeschakeld</td><td>Nooit, tot iemand de instelling wijzigt</td><td><code>start:disabled</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>In een query vindt <code>start:auto</code> beide automatische typen en <code>start:delayed</code> alleen het vertraagde.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Wanneer u vertraagd kiest</h2>
+    <ul class="points">
+      <li><strong>Goed voor wat kan wachten,</strong> zoals updateprogramma's en cloudsynchronisatie. Windows heeft dan minder te doen tijdens het starten.</li>
+      <li><strong>Niet voor wat meteen nodig is.</strong> Een programma dat de service aanspreekt voordat die aan de beurt was, krijgt een fout.</li>
+      <li><strong>Er is geen beloofd tijdstip.</strong> Microsoft noemt er geen. Een vertraagde service die vlak na het starten niet actief is, wacht misschien gewoon op zijn beurt.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Bekijken en wijzigen</h2>
+    <p>De eerste opdracht toont vertraagde services die niet actief zijn. De tweede toont wat het wijzigen van één service zou doen, en verandert niets.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "start:delayed !status:running"</span>
+<span class="c">$</span> <span class="k">bws start-type DiagTrack delayed --dry-run</span></code></pre>
+    <p>Selecteer in het venster een of meer services en kies <em>Set startup type...</em>. Het nieuwe type geldt vanaf de volgende start van Windows. Het start of stopt de service nu niet.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Waarom Windows soms weigert</h2>
+    <p>Sommige services horen bij een groep die Windows in een vaste volgorde start, en zo'n service kan niet worden vertraagd. De Print Spooler is er een van. Het programma zegt het u voordat er iets verandert.</p>
+    <p class="note">Als een gewone automatische service afhankelijk is van een vertraagde, start Windows ook de vertraagde vroeg. Dan heeft de vertraging geen effect.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Waar dit vandaan komt</h2>
+    <p>De beschrijving van Microsoft van <a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_delayed_auto_start_info">vertraagd starten</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Downloaden voor Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">De volledige naslag</a>
+    </div>
+  </div>
+</section>

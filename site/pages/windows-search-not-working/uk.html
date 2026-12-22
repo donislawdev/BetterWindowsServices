@@ -1,0 +1,68 @@
+<meta name="title" content="Не працює пошук Windows? Дві проблеми й два рішення">
+<meta name="description" content="Пошук не знаходить файлів, або поле пошуку не реагує на введення. У Windows 11 і 10 кожна проблема має своє рішення. Як їх розрізнити й що перезапустити.">
+<meta name="nav" content="Не працює пошук Windows">
+<meta name="translated-from" content="4faad5e90788">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Посібник</span>
+    <h1>Пошук у Windows не працює</h1>
+    <p class="lede">Тут ламаються дві різні речі. Або пошук відкривається й не знаходить ваших файлів, або поле пошуку зовсім не відповідає. У кожному випадку перезапускати треба іншу службу.</p>
+    <p>На цій сторінці використано <a href="{{url:download}}">Better Windows Services</a>, безкоштовну програму для керування службами Windows. <code>bws</code> - її командний рядок.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Пошук не знаходить файлів</h2>
+    <p>Windows шукає файли в індексі, а служба <em>Windows Search</em> (<code>WSearch</code>) підтримує його актуальним. Якщо індексування призупинено, Microsoft радить перезапустити цю службу, щоб воно продовжилося швидше. У програмі це <em>Search does not find files</em> (пошук не знаходить файлів).</p>
+    <p>Індекс заповнюється поступово, тому якийсь час після перезапуску результати можуть бути неповними.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Поле пошуку не відповідає</h2>
+    <p>Перезапустіть службу кешу шрифтів Windows, <em>Windows Font Cache Service</em> (<code>FontCache</code>). Здається, що зв'язку немає, але це перше рішення на сторінці Microsoft про проблеми з пошуком. У програмі це <em>The search box does not respond</em> (поле пошуку не відповідає).</p>
+    <p>Якщо не допомогло, завершіть саме поле пошуку. Це програма, а не служба. Відкрийте <em>Диспетчер завдань</em>, знайдіть <code>SearchHost.exe</code> у Windows 11 або <code>SearchUI.exe</code> у Windows 10 і завершіть його. Windows запустить його знову під час наступного пошуку.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Виправити у вікні</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Завантажте Better Windows Services</a>, розпакуйте й запустіть. Встановлювати нічого не потрібно.</li>
+      <li>Відкрийте вкладку <em>Tools</em> і виберіть картку, яка підходить до вашої проблеми.</li>
+      <li>Прочитайте план. Він по черзі називає кожну службу, яку буде зупинено й запущено. Поки що нічого не змінилося.</li>
+      <li>Натисніть кнопку під планом. Щоб змінити службу, потрібні права адміністратора, і <em>Restart as admin</em> у вікні запитає їх у Windows.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Те саме з термінала</h2>
+    <p>Обидві команди нижче лише показують план. Приберіть <code>--dry-run</code>, щоб виконати його, у терміналі, відкритому від імені адміністратора.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix indexing --dry-run</span>
+Plan: restart WSearch  (2 steps)
+  1. stop   WSearch   (asked for)
+  2. start  WSearch   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix search --dry-run</span>
+Plan: restart FontCache  (2 steps)
+  1. stop   FontCache   (asked for)
+  2. start  FontCache   (put back)</code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Звідки це відомо</h2>
+    <p>Сторінки Microsoft <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/fix-problems-in-windows-search">Fix problems in Windows Search</a> і <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/windows-search-performance-issues">Windows Search performance issues</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Завантажити для Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Повний довідник</a>
+    </div>
+  </div>
+</section>

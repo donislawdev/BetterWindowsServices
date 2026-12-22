@@ -1,0 +1,71 @@
+<meta name="title" content="Automatycznie a automatycznie z opóźnieniem - czym się różnią">
+<meta name="description" content="Typ Automatycznie uruchamia usługę podczas startu Windows, a z opóźnieniem chwilę po pozostałych. Kiedy użyć którego i dlaczego Windows czasem odmawia.">
+<meta name="nav" content="Automatycznie czy z opóźnieniem">
+<meta name="translated-from" content="4ed6daf27c2e">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Poradnik</span>
+    <h1>Automatycznie czy automatycznie z opóźnieniem?</h1>
+    <p class="lede">Oba typy uruchamiają usługę same przy każdym starcie Windows. Różnica jest w tym, kiedy. <em>Automatyczny</em> robi to podczas startu Windows. <em>Automatycznie (opóźnione uruchomienie)</em> czeka na pozostałe automatyczne usługi, a potem jeszcze chwilę.</p>
+    <p>Ta strona korzysta z <a href="{{url:download}}">Better Windows Services</a>, darmowego programu do zarządzania usługami Windows. <code>bws</code> to jego wiersz poleceń.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Wszystkie typy uruchomienia</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Typ uruchomienia</th><th>Kiedy usługa się uruchamia</th><th>W zapytaniu</th></tr></thead>
+        <tbody>
+          <tr><td>Automatyczny</td><td>Podczas startu Windows</td><td><code>start:auto</code></td></tr>
+          <tr><td>Automatycznie (opóźnione uruchomienie)</td><td>Chwilę po pozostałych automatycznych usługach</td><td><code>start:delayed</code></td></tr>
+          <tr><td>Ręczny</td><td>Gdy poprosi o to program, człowiek albo zdarzenie</td><td><code>start:manual</code></td></tr>
+          <tr><td>Wyłączony</td><td>Nigdy, dopóki ktoś nie zmieni ustawienia</td><td><code>start:disabled</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>W zapytaniu <code>start:auto</code> znajduje oba typy automatyczne, a <code>start:delayed</code> tylko opóźniony.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Kiedy wybrać opóźnienie</h2>
+    <ul class="points">
+      <li><strong>Dobre dla tego, co może poczekać,</strong> na przykład aktualizacji i synchronizacji z chmurą. Windows ma wtedy mniej pracy przy starcie.</li>
+      <li><strong>Złe dla tego, co jest potrzebne od razu.</strong> Program, który odezwie się do usługi przed jej kolejką, dostanie błąd.</li>
+      <li><strong>Nikt nie obiecuje konkretnego czasu.</strong> Microsoft go nie podaje. Usługa opóźniona, która zaraz po starcie nie działa, może po prostu czekać na swoją kolej.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Zobacz i zmień</h2>
+    <p>Pierwsze polecenie wypisuje usługi opóźnione, które nie działają. Drugie pokazuje, co zrobiłaby zmiana jednej usługi, i niczego nie zmienia.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "start:delayed !status:running"</span>
+<span class="c">$</span> <span class="k">bws start-type DiagTrack delayed --dry-run</span></code></pre>
+    <p>W oknie zaznacz jedną lub kilka usług i wybierz <em>Set startup type...</em>. Nowy typ liczy się od następnego startu Windows. Nie uruchamia ani nie zatrzymuje usługi teraz.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Dlaczego Windows czasem odmawia</h2>
+    <p>Niektóre usługi należą do grupy, którą Windows uruchamia w ustalonej kolejności, i takiej usługi nie można opóźnić. Należy do nich bufor wydruku. Program mówi o tym, zanim cokolwiek się zmieni.</p>
+    <p class="note">Jeśli zwykła automatyczna usługa zależy od opóźnionej, Windows uruchamia tę opóźnioną wcześniej razem z nią. Wtedy opóźnienie nic nie daje.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Skąd to wiadomo</h2>
+    <p>Opis <a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_delayed_auto_start_info">opóźnionego uruchomienia</a> u Microsoftu.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Pobierz na Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Pełna dokumentacja</a>
+    </div>
+  </div>
+</section>

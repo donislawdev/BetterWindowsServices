@@ -1,0 +1,63 @@
+<meta name="title" content="Хто змінив службу Windows? Події 7040 і 7045">
+<meta name="description" content="Подія 7040 каже, хто змінив спосіб запуску служби, а 7045 - хто її встановив. Читайте обидві одним списком і знайте, як далеко він сягає й чого в ньому немає.">
+<meta name="nav" content="Хто змінив службу">
+<meta name="translated-from" content="a575345bd5fb">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Посібник</span>
+    <h1>Хто змінив цю службу?</h1>
+    <p class="lede">Служба, яка вчора запускалася разом із Windows, сьогодні вимкнена, і ніхто не пам'ятає, щоб її чіпав. Windows записує в журнал «Система» два види змін разом з обліковим записом, який їх зробив.</p>
+    <p>На цій сторінці використано <a href="{{url:download}}">Better Windows Services</a>, безкоштовну програму для керування службами Windows. <code>bws</code> - її командний рядок.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Дві події</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Подія</th><th>Що сталося</th><th>Що записала Windows</th></tr></thead>
+        <tbody>
+          <tr><td>7040</td><td>Змінено тип запуску</td><td>Служба, тип до і після та обліковий запис</td></tr>
+          <tr><td>7045</td><td>Встановлено службу або драйвер</td><td>Відображуване ім'я, файл, обліковий запис, від якого вона працює, і хто її встановив</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Читайте їх одним списком</h2>
+    <p>«Перегляд подій» показує їх по одній. Ця команда збирає їх в одну таблицю, спершу найновіші. З назвою в кінці ви отримаєте одну службу, без назви - увесь комп'ютер.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws history Spooler</span>
+The System log reaches back to 2026-10-11 16:58:05, when HOST\admin cleared it.
+WHEN                 BY          ENTRY    CHANGE
+2026-10-15 10:26:57  HOST\admin  Spooler  start type demand start -&gt; auto start
+2026-10-15 10:26:57  HOST\admin  Spooler  start type auto start -&gt; demand start</code></pre>
+    <p>У вікні виберіть <em>Audit...</em>, потім <em>Change history</em>. Там можна приховати те, що Windows зробила сама, шукати в списку й зберегти його у файл CSV.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Чого ця історія не скаже</h2>
+    <ul class="points">
+      <li><strong>Нічого старішого за журнал.</strong> Windows перезаписує старі події, а адміністратор може їх очистити. Перший рядок відповіді каже, як далеко сягає журнал.</li>
+      <li><strong>Хто запустив або зупинив службу.</strong> Подія 7036 каже, що служба запустилася або зупинилася, але не містить облікового запису. Тому її немає в цьому списку.</li>
+      <li><strong>Новий обліковий запис або нові налаштування відновлення.</strong> Такої події Windows не пише. Порівняйте два <a href="{{url:snapshots-and-drift}}">знімки</a>, щоб побачити, що змінилося, хоч і не дізнатися, хто це зробив.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>А як щодо події 4697?</h2>
+    <p>Вона теж з'являється під час встановлення служби, але в журналі «Безпека» й лише якщо адміністратор увімкнув <a href="https://learn.microsoft.com/windows/client-management/mdm/policy-csp-audit">аудит розширення системи безпеки</a>. Для події 7045 нічого вмикати не потрібно. Ця програма читає тільки журнал «Система».</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Завантажити для Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Повний довідник</a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,74 @@
+<meta name="title" content="Zablokowana kolejka drukowania? Zrestartuj bufor wydruku">
+<meta name="description" content="Dokument utknął w kolejce drukowania w Windows 11 lub 10. Zrestartuj bufor wydruku, zobacz wcześniej, co się stanie, i sprawdź, co robić, gdy wydruk wraca.">
+<meta name="nav" content="Zablokowana kolejka drukowania">
+<meta name="translated-from" content="2dd159e56077">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Poradnik</span>
+    <h1>Kolejka drukowania się zablokowała</h1>
+    <p class="lede">Jeden dokument ma stan <em>Drukowanie</em> albo <em>Buforowanie</em> i nigdy się nie kończy, a wszystko za nim czeka. Windows oddaje każdy wydruk jednej usłudze, <em>Bufor wydruku</em> (<code>Spooler</code>). Jej restart to sposób, który Microsoft podaje na zablokowane wydruki.</p>
+    <p>Ta strona korzysta z <a href="{{url:download}}">Better Windows Services</a>, darmowego programu do zarządzania usługami Windows. <code>bws</code> to jego wiersz poleceń.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Napraw to w oknie</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Pobierz Better Windows Services</a>, rozpakuj i uruchom. Niczego nie trzeba instalować.</li>
+      <li>Otwórz zakładkę <em>Tools</em> i wybierz <em>The printer does not print</em> (drukarka nie drukuje).</li>
+      <li>Przeczytaj plan. Wymienia po kolei każdą usługę, która zostanie zatrzymana i uruchomiona. Na razie nic się nie zmieniło.</li>
+      <li>Naciśnij przycisk pod planem. Zmiana usługi wymaga uprawnień administratora, a <em>Restart as admin</em> w oknie poprosi o nie Windows.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>To samo z terminala</h2>
+    <p>Pierwsze polecenie tylko pokazuje plan. Drugie go wykonuje, w terminalu otwartym jako administrator.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix printer --dry-run</span>
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)
+  2. start  Spooler   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix printer</span></code></pre>
+    <p><code>net stop spooler</code> i <code>net start spooler</code> restartują tę samą usługę. Jeśli razem z nią musiała się zatrzymać inna usługa, zostawiają ją zatrzymaną. Plan uruchamia ją z powrotem.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Gdy wydruk wraca</h2>
+    <p>Dokument czekający na wydruk to plik na dysku i restart go nie usuwa. Uszkodzony może wrócić i znowu zablokować kolejkę. Następny krok według Microsoftu to opróżnienie folderu, w którym czekają wydruki. Ten program nie usuwa plików, więc tę część robisz sam:</p>
+    <ol class="prose-list">
+      <li>Zatrzymaj bufor wydruku. W oknie wpisz <code>spooler</code> w polu wyszukiwania, zaznacz usługę i naciśnij <em>Stop...</em>. W terminalu to <code>bws stop Spooler --dependents</code>.</li>
+      <li>W Eksploratorze plików otwórz <code>C:\Windows\System32\spool\PRINTERS</code> i usuń pliki, które tam są. Sam folder zostaw.</li>
+      <li>Uruchom usługę z powrotem przyciskiem <em>Start...</em> albo poleceniem <code>bws start Spooler</code> i wydrukuj jedną stronę na próbę.</li>
+    </ol>
+    <p class="note">Te pliki to dokumenty czekające na wydruk. To, co nadal jest potrzebne, trzeba wysłać do drukarki jeszcze raz.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Gdy bufor wydruku ciągle się zatrzymuje</h2>
+    <ul class="points">
+      <li><strong>Poszukaj uszkodzonych plików w tym folderze.</strong> Według Microsoftu mogą powodować problemy z buforem wydruku. Opróżnij folder tak, jak opisano wyżej.</li>
+      <li><strong>Zaktualizuj sterownik drukarki.</strong> Przestarzały może sprawić, że usługa przestanie odpowiadać, a restart nie naprawia sterownika. Nowy pobierz ze strony producenta drukarki.</li>
+      <li><strong>Pozwól Windows uruchamiać ją ponownie.</strong> To ustawienie, które ma każda usługa, a przy niektórych jest wyłączone. <a href="{{url:windows-service-recovery-options}}">Jak je ustawić</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Skąd to wiadomo</h2>
+    <p>Strony Microsoftu <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/printer-not-responding">Printer isn't responding</a> i <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/print-spooler-service-not-running">Print Spooler service not running</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Pobierz na Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Pełna dokumentacja</a>
+    </div>
+  </div>
+</section>

@@ -1,7 +1,7 @@
 <meta name="title" content="Vragen over Better Windows Services, en de eerlijke grenzen">
 <meta name="description" content="Heeft het internet nodig? Beheerdersrechten? Gaat mijn server kapot? Wat het doet, en wat het bewust weigert te doen.">
 <meta name="nav" content="Veelgestelde vragen">
-<meta name="translated-from" content="051397fcfb24">
+<meta name="translated-from" content="06bc11b7d344">
 
 <section class="band page-title">
   <div class="wrap">
@@ -24,7 +24,7 @@
       </div>
       <div>
         <h3>Heeft het beheerdersrechten nodig?</h3>
-        <p>Om te kijken niet. Om te wijzigen wel. Zonder die rechten toont de beheerder minder items en weigert hij er meer, en beide helften zeggen dat bovenaan in plaats van te doen alsof de lijst de hele machine is. Het venster biedt <em>Restart as admin</em> aan. Het verhoogt zichzelf nooit.</p>
+        <p>Om te kijken niet. Om te wijzigen wel. Zonder die rechten toont de beheerder minder items en weigert hij er meer, en beide helften zeggen dat bovenaan in plaats van te doen alsof de lijst de hele machine is. Het venster biedt <em>Restart as admin</em> aan. Onder <em>Settings</em> kunt u instellen dat het er bij elke keer openen om vraagt. In beide gevallen toont Windows zijn gewone vraag, dus er gebeurt niets zonder uw ja.</p>
       </div>
       <div>
         <h3>Is het gratis? Mag ik het op het werk gebruiken?</h3>
@@ -40,7 +40,7 @@
       </div>
       <div>
         <h3>Is het programma in mijn taal?</h3>
-        <p>Nee - het programma spreekt Engels, en daarom is deze site vertaald. Het venster leest een taalbestand, <code>languages\gui.&lt;code&gt;.json</code>, dat naast het uitvoerbare bestand ligt, en kiest het op basis van de taal van Windows, zonder schakelaar. Een vertaling is dus een bijdrage die kan worden toegevoegd zonder het programma opnieuw te bouwen. De namen van de services in de lijst zijn wat uw Windows zegt dat ze zijn - in de taal waarin uw Windows is ingesteld.</p>
+        <p>Tot nu toe in het Engels en Pools. Op een Poolse Windows opent het venster in het Pools, op elke andere in het Engels, en <em>Settings</em> wisselt tussen de twee. De opdrachtregel spreekt altijd Engels. Een andere taal kan worden toegevoegd zonder het programma opnieuw te bouwen, als een bestand, <code>languages\gui.&lt;code&gt;.json</code>, dat ernaast ligt. Een venster dat als administrator is gestart leest dat bestand niet, omdat een ander programma het gewijzigd kan hebben. De namen van de services in de lijst zijn wat uw Windows zegt dat ze zijn - in de taal waarin uw Windows is ingesteld.</p>
       </div>
       <div>
         <h3>Waarom is het venster donker als mijn Windows licht is?</h3>
@@ -57,10 +57,11 @@
       <li><strong>Alleen de lokale machine.</strong> Beheer op afstand zit niet in deze versie. Om twee machines te vergelijken maakt u op elk een momentopname en vergelijkt u de twee bestanden.</li>
       <li><strong>Alleen Windows, alleen 64-bits</strong>, Windows 10 1809 of Windows Server 2019 en later.</li>
       <li><strong>Bewerkingen op stuurprogramma's worden geweigerd in plaats van geprobeerd</strong>, omdat het stoppen van een kernelstuurprogramma vaak niet ongedaan te maken is zonder herstart.</li>
-      <li><strong>Het hulpmiddel verhoogt zijn eigen rechten niet.</strong> Wanneer de beheerder weigert, zegt het dat en eindigt het met afsluitcode <code>3</code>. Het venster biedt aan zichzelf als beheerder opnieuw te starten, en doet verder niets.</li>
-      <li><strong>Intrekking van certificaten wordt niet gecontroleerd.</strong> Daarvoor zou het het netwerk moeten bereiken, en dat doet dit hulpmiddel nooit. <em>Trusted</em> betekent dus dat de keten geldig was op deze machine, niet dat niemand het certificaat sindsdien heeft ingetrokken.</li>
+      <li><strong>Het hulpmiddel verhoogt zijn eigen rechten niet zonder het u te vragen.</strong> Wanneer de beheerder weigert, zegt het dat en eindigt het met afsluitcode <code>3</code>. Het venster biedt aan zichzelf als beheerder opnieuw te starten, en vraagt bij het openen alleen om de rechten als u dat onder <em>Settings</em> aanvinkt. De opdrachtregel vraagt er nooit om.</li>
+      <li><strong>Intrekking van certificaten wordt niet gecontroleerd.</strong> Daarvoor zou de uitgever van elk certificaat via internet gevraagd moeten worden. <em>Trusted</em> betekent dus dat de keten geldig was op deze machine, niet dat niemand het certificaat sindsdien heeft ingetrokken.</li>
       <li><strong>Het venster pakt een deel van het gebruikersinterfaceframework van Windows uit voordat het start.</strong> Als één bestand draagt het enkele native bibliotheken die Windows alleen vanaf schijf kan laden. Zonder beheerdersrechten schrijft het ze, bij de eerste start van elke versie, naar een map <code>.net</code> onder de tijdelijke map van het account en laadt ze vandaar. Met beheerdersrechten gebruikt het in plaats daarvan <code>ProgramData\BetterWindowsServices</code> op de schijf met Windows - een map die het zo aanmaakt dat alleen beheerders hem kunnen wijzigen, en bij elke start controleert. Als die map niet kan worden aangemaakt, of anderen hem kunnen wijzigen, start het venster niet en zegt het welke map en wat u moet doen. Verhuizen daarheen betekent dat een venster met verhoogde rechten zichzelf een tweede keer start, wat een fractie van een seconde duurt, en elke versie laat er zijn bibliotheken achter (ongeveer 8 MB) tot iemand de map verwijdert. De opdrachtregel draagt zulke bibliotheken niet en pakt niets uit.</li>
       <li><strong>Een sessie met verhoogde rechten noemt de .NET-instellingen die ze erft in plaats van ze te weigeren.</strong> Een profiler, een trace- of dump-schakelaar of een diagnostische poort die in de omgeving is ingesteld kan niet van binnen een .NET-programma worden uitgezet, dus met beheerdersrechten noemen beide helften elke die ze vinden. Opstarthaken worden helemaal uitgezet.</li>
+      <li><strong>Een venster dat als administrator is gestart slaat zijn instellingen op in uw profiel, net als elk ander venster.</strong> Een programma dat al zonder die rechten in uw account draait, zou dat bestand kunnen wijzigen of het opslaan naar een andere plek kunnen sturen. Het ergste wat het zo kan bereiken, is dat het venster zijn instellingen over een ander bestand schrijft, in de andere ingebouwde taal opent of u bij het openen om administratorrechten vraagt. Het kan het venster niets laten uitvoeren.</li>
     </ul>
   </div>
 </section>

@@ -1,0 +1,66 @@
+<meta name="title" content="Vérifier qu'un service Windows tourne, pour la supervision">
+<meta name="description" content="Une commande dit si les services Windows sont comme ils devraient être et finit par un code lisible par un script, le Planificateur de tâches ou la supervision.">
+<meta name="nav" content="Vérifier que les services tournent">
+<meta name="translated-from" content="2487cab148ef">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Guide</span>
+    <h1>Vérifiez que vos services tournent</h1>
+    <p class="lede">Dites ce que vous attendez, et une commande répond oui ou non. Elle nomme chaque service qui n'est pas comme il devrait être, et finit par un nombre qu'un script, le Planificateur de tâches ou un outil de supervision peut lire.</p>
+    <p>Cette page utilise <a href="{{url:download}}">Better Windows Services</a>, un programme gratuit pour gérer les services Windows. <code>bws</code> est sa ligne de commande.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Un seul service</h2>
+    <p>Donnez son nom et l'état attendu.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check Spooler --expect status:running</span>
+As expected: 1 checked, 1 passed.</code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Tout ce qui devrait tourner</h2>
+    <p>Une requête peut choisir les services. Celle-ci vérifie chaque service qui démarre avec Windows, sans les pilotes et sans les copies que Windows crée pour chaque utilisateur.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no" --expect status:running</span></code></pre>
+    <p>La première réponse est souvent non, car certains services automatiques s'arrêtent d'eux-mêmes quand ils n'ont rien à faire. Excluez-les par leur nom et gardez la commande&nbsp;:</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no !name:=sppsvc,=edgeupdate" --expect status:running</span></code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>La réponse sous forme de nombre</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Code</th><th>Ce qu'il signifie</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>Chaque service vérifié est comme vous l'attendez</td></tr>
+          <tr><td>6</td><td>Au moins un ne l'est pas, n'a pas pu être lu, ou la requête n'a rien trouvé</td></tr>
+          <tr><td>Tout autre</td><td>La vérification n'a pas eu lieu. <a href="{{url:cli-reference}}">Tous les codes</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+<pre class="wrap-lines"><code>bws check Spooler --expect status:running
+if ($LASTEXITCODE -ne 0) { Write-Output "Spooler needs a look" }</code></pre>
+    <p>Un service qui n'a pas pu être lu compte comme non conforme, des droits manquants ne ressemblent donc jamais à une bonne nouvelle. Ajoutez <code>--json</code> quand un autre programme lit la réponse.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Ce que cela ne fait pas</h2>
+    <ul class="points">
+      <li><strong>Cela ne surveille pas en arrière-plan.</strong> La commande vérifie une fois et se termine. Sa fréquence dépend du Planificateur de tâches ou de votre outil de supervision.</li>
+      <li><strong>Cela n'envoie pas d'alertes.</strong> La commande donne la réponse à l'outil qui le fait.</li>
+      <li><strong>Cela vérifie un seul ordinateur.</strong> Lancez la commande sur chaque ordinateur à vérifier.</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Télécharger pour Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">La référence complète</a>
+    </div>
+  </div>
+</section>

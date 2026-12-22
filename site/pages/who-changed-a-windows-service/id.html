@@ -1,0 +1,63 @@
+<meta name="title" content="Siapa yang mengubah layanan Windows? Event ID 7040 dan 7045">
+<meta name="description" content="Event 7040 mencatat siapa yang mengubah cara layanan dimulai, dan 7045 siapa yang memasang layanan. Baca keduanya sebagai satu daftar, dan apa yang tidak dimuatnya.">
+<meta name="nav" content="Siapa yang mengubah layanan">
+<meta name="translated-from" content="a575345bd5fb">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Panduan</span>
+    <h1>Siapa yang mengubah layanan ini?</h1>
+    <p class="lede">Layanan yang kemarin dimulai bersama Windows hari ini dinonaktifkan, dan tidak ada yang ingat pernah menyentuhnya. Windows menulis dua jenis perubahan ke log System, beserta akun yang melakukannya.</p>
+    <p>Halaman ini memakai <a href="{{url:download}}">Better Windows Services</a>, program gratis untuk mengelola layanan Windows. <code>bws</code> adalah baris perintahnya.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Dua peristiwa</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Peristiwa</th><th>Yang terjadi</th><th>Yang dicatat Windows</th></tr></thead>
+        <tbody>
+          <tr><td>7040</td><td>Tipe startup diubah</td><td>Layanan, tipe sebelum dan sesudahnya, dan akun</td></tr>
+          <tr><td>7045</td><td>Layanan atau driver dipasang</td><td>Nama tampilan, berkas, akun yang dipakainya, dan siapa yang memasangnya</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Baca sebagai satu daftar</h2>
+    <p>Event Viewer menampilkannya satu per satu. Perintah ini menaruh semuanya di satu tabel, yang terbaru lebih dulu. Dengan nama di belakangnya Anda mendapat satu layanan, tanpa nama seluruh komputer.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws history Spooler</span>
+The System log reaches back to 2026-10-11 16:58:05, when HOST\admin cleared it.
+WHEN                 BY          ENTRY    CHANGE
+2026-10-15 10:26:57  HOST\admin  Spooler  start type demand start -&gt; auto start
+2026-10-15 10:26:57  HOST\admin  Spooler  start type auto start -&gt; demand start</code></pre>
+    <p>Di jendela pilih <em>Audit...</em> lalu <em>Change history</em>. Di sana Anda bisa menyembunyikan yang dilakukan Windows sendiri, mencari di daftar, dan menyimpannya ke berkas CSV.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Yang tidak dikatakan riwayat ini</h2>
+    <ul class="points">
+      <li><strong>Tidak ada yang lebih lama dari log.</strong> Windows menimpa peristiwa lama, dan administrator bisa menghapusnya. Baris pertama jawaban mengatakan seberapa jauh log itu mundur.</li>
+      <li><strong>Bukan siapa yang memulai atau menghentikan layanan.</strong> Event 7036 mengatakan layanan dimulai atau berhenti, tetapi tidak memuat akun. Karena itu tidak ada di daftar ini.</li>
+      <li><strong>Bukan akun baru atau setelan pemulihan baru.</strong> Windows tidak menulis peristiwa seperti itu. Bandingkan dua <a href="{{url:snapshots-and-drift}}">snapshot</a> untuk melihat apa yang berubah, meski bukan siapa yang melakukannya.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Bagaimana dengan event 4697?</h2>
+    <p>Event itu juga ditulis saat layanan dipasang, tetapi ke log Security, dan hanya bila administrator telah mengaktifkan <a href="https://learn.microsoft.com/windows/client-management/mdm/policy-csp-audit">audit ekstensi sistem keamanan</a>. Event 7045 tidak perlu mengaktifkan apa pun. Program ini hanya membaca log System.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Unduh untuk Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Referensi lengkap</a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,73 @@
+<meta name="title" content="Audiodienste reagieren nicht? So starten Sie sie neu">
+<meta name="description" content="Kein Ton unter Windows 11 oder 10 und die Meldung, dass Audiodienste nicht reagieren. Beide in der richtigen Reihenfolge neu starten, und was sonst helfen kann.">
+<meta name="nav" content="Audiodienste reagieren nicht">
+<meta name="translated-from" content="e444a8675e44">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Leitfaden</span>
+    <h1>Audiodienste reagieren nicht</h1>
+    <p class="lede">Der Ton ist weg und Windows meldet, dass Audiodienste nicht reagieren. Für Ton braucht Windows zwei Dienste, <em>Windows-Audio</em> (<code>Audiosrv</code>) und <em>Windows-Audio-Endpunkterstellung</em> (<code>AudioEndpointBuilder</code>), und beide müssen laufen.</p>
+    <p>Diese Seite verwendet <a href="{{url:download}}">Better Windows Services</a>, ein kostenloses Programm zum Verwalten von Windows-Diensten. <code>bws</code> ist seine Befehlszeile.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Im Fenster beheben</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Laden Sie Better Windows Services herunter</a>, entpacken Sie es und starten Sie es. Es muss nichts installiert werden.</li>
+      <li>Öffnen Sie die Registerkarte <em>Tools</em> und wählen Sie <em>There is no sound</em> (es gibt keinen Ton).</li>
+      <li>Lesen Sie den Plan. Er nennt der Reihe nach jeden Dienst, der beendet und gestartet wird. Bis hierhin hat sich nichts geändert.</li>
+      <li>Klicken Sie auf die Schaltfläche unter dem Plan. Einen Dienst zu ändern erfordert Administratorrechte, und <em>Restart as admin</em> im Fenster fragt Windows danach.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Dasselbe im Terminal</h2>
+    <p>Der erste Befehl zeigt nur den Plan. Der zweite führt ihn aus, in einem als Administrator geöffneten Terminal.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix sound --dry-run</span>
+Plan: restart AudioEndpointBuilder  (4 steps)
+  1. stop   Audiosrv               (would break otherwise)
+  2. stop   AudioEndpointBuilder   (asked for)
+  3. start  AudioEndpointBuilder   (put back)
+  4. start  Audiosrv               (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix sound</span></code></pre>
+    <p>Es sind vier Schritte, weil <em>Windows-Audio</em> den anderen Dienst braucht. Windows beendet keinen Dienst, den ein laufender braucht, also beendet der Plan beide und startet sie in der richtigen Reihenfolge wieder.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Prüfen Sie zuerst, ob sie laufen</h2>
+    <p>Das ändert nichts und braucht keine Administratorrechte.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "name:Audiosrv,AudioEndpointBuilder" --expect status:running</span>
+As expected: 2 checked, 2 passed.</code></pre>
+    <p>Wenn beide laufen und trotzdem kein Ton kommt, suchen Sie die Ursache zuerst woanders. Die Liste unten ist ein guter Anfang.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Wenn weiterhin kein Ton kommt</h2>
+    <ul class="points">
+      <li><strong>Der Ton geht vielleicht an ein anderes Gerät.</strong> Öffnen Sie <em>Einstellungen</em>, <em>System</em>, <em>Sound</em> und sehen Sie sich die Ausgabe an. Das kann ein Monitor sein oder ein ausgeschaltetes Headset.</li>
+      <li><strong>Es kann am Treiber liegen.</strong> Ein Neustart repariert keinen Audiotreiber. Installieren Sie ihn neu, von der Website des Computer- oder Soundkartenherstellers.</li>
+      <li><strong>Einer der beiden ist vielleicht deaktiviert.</strong> <code>bws show Audiosrv</code> sagt, wie er startet. <code>bws start-type Audiosrv automatic --dry-run</code> zeigt, was das Wiedereinschalten ändern würde.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Woher das stammt</h2>
+    <p>Microsofts Seite <a href="https://learn.microsoft.com/windows-hardware/drivers/audio/usb-audio-not-playing">USB audio not playing</a> sagt, dass für Ton beide Dienste laufen müssen.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Für Windows herunterladen</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Die vollständige Referenz</a>
+    </div>
+  </div>
+</section>

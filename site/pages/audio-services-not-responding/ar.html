@@ -1,0 +1,73 @@
+<meta name="title" content="خدمات الصوت لا تستجيب؟ كيفية إعادة تشغيلها">
+<meta name="description" content="لا صوت في Windows 11 أو 10 ورسالة تقول إن خدمات الصوت لا تستجيب؟ أعد تشغيل الخدمتين بالترتيب الصحيح، واعرف ما تتحقق منه إذا بقي الجهاز صامتًا.">
+<meta name="nav" content="خدمات الصوت لا تستجيب">
+<meta name="translated-from" content="e444a8675e44">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">دليل</span>
+    <h1>خدمات الصوت لا تستجيب</h1>
+    <p class="lede">اختفى الصوت ويقول Windows إن خدمات الصوت لا تستجيب. يحتاج الصوت في Windows إلى خدمتين، <em dir="ltr">Windows Audio</em> (<code>Audiosrv</code>) و <em dir="ltr">Windows Audio Endpoint Builder</em> (<code>AudioEndpointBuilder</code>)، ويجب أن تكون كلتاهما قيد التشغيل.</p>
+    <p>تستخدم هذه الصفحة <a href="{{url:download}}">Better Windows Services</a>، وهو برنامج مجاني لإدارة خدمات Windows. أما <code>bws</code> فهو سطر الأوامر الخاص به.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>الإصلاح في النافذة</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">نزّل Better Windows Services</a> ثم فك ضغطه وشغّله. لا شيء يحتاج إلى تثبيت.</li>
+      <li>افتح علامة التبويب <em dir="ltr">Tools</em> واختر <em dir="ltr">There is no sound</em> (لا يوجد صوت).</li>
+      <li>اقرأ الخطة. فهي تذكر بالترتيب كل خدمة ستُوقَف وتُشغَّل. حتى الآن لم يتغير شيء.</li>
+      <li>اضغط الزر الموجود أسفل الخطة. يتطلب تغيير خدمة صلاحيات المسؤول، ويطلبها <em dir="ltr">Restart as admin</em> في النافذة من Windows.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>الشيء نفسه من الطرفية</h2>
+    <p>الأمر الأول يعرض الخطة فقط. والثاني ينفّذها، في طرفية مفتوحة بصلاحيات المسؤول.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix sound --dry-run</span>
+Plan: restart AudioEndpointBuilder  (4 steps)
+  1. stop   Audiosrv               (would break otherwise)
+  2. stop   AudioEndpointBuilder   (asked for)
+  3. start  AudioEndpointBuilder   (put back)
+  4. start  Audiosrv               (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix sound</span></code></pre>
+    <p>الخطوات أربع لأن <em dir="ltr">Windows Audio</em> تحتاج إلى الخدمة الأخرى. لا يوقف Windows خدمة تحتاج إليها خدمة أخرى قيد التشغيل، لذا توقف الخطة كلتيهما ثم تشغّلهما من جديد بالترتيب الصحيح.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>تحقق أولًا من أنهما قيد التشغيل</h2>
+    <p>هذا لا يغيّر شيئًا ولا يتطلب صلاحيات المسؤول.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "name:Audiosrv,AudioEndpointBuilder" --expect status:running</span>
+As expected: 2 checked, 2 passed.</code></pre>
+    <p>إذا كانت كلتاهما قيد التشغيل وما زال الصوت غائبًا، فابحث عن السبب في مكان آخر أولًا. القائمة أدناه بداية جيدة.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>إذا بقي الصوت غائبًا</h2>
+    <ul class="points">
+      <li><strong>ربما يذهب الصوت إلى جهاز آخر.</strong> افتح <em>الإعدادات</em> ثم <em>النظام</em> ثم <em>الصوت</em> وانظر إلى جهاز الإخراج. قد يكون شاشة أو سماعة رأس مطفأة.</li>
+      <li><strong>قد تكون المشكلة في برنامج التشغيل.</strong> إعادة التشغيل لا تصلح برنامج تشغيل الصوت. ثبّته من جديد من موقع الشركة المصنّعة للكمبيوتر أو لبطاقة الصوت.</li>
+      <li><strong>قد تكون إحداهما معطّلة.</strong> يخبرك <code>bws show Audiosrv</code> كيف تبدأ. ويعرض <code>bws start-type Audiosrv automatic --dry-run</code> ما الذي سيغيّره تمكينها من جديد.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>مصدر هذه المعلومات</h2>
+    <p>تقول صفحة Microsoft <a href="https://learn.microsoft.com/windows-hardware/drivers/audio/usb-audio-not-playing">USB audio not playing</a> إن كلتا الخدمتين يجب أن تكونا قيد التشغيل ليعمل الصوت.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">تنزيل لنظام Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">المرجع الكامل</a>
+    </div>
+  </div>
+</section>

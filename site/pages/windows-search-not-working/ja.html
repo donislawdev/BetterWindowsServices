@@ -1,0 +1,68 @@
+<meta name="title" content="Windows の検索が動かない？ 2 つの問題と 2 つの直し方">
+<meta name="description" content="検索してもファイルが見つからない、または入力しても検索ボックスが反応しない。Windows 11 と 10 では、問題ごとに直し方が違います。見分け方と再起動するサービスを説明します。">
+<meta name="nav" content="Windows の検索が動かない">
+<meta name="translated-from" content="4faad5e90788">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">ガイド</span>
+    <h1>Windows の検索が動きません</h1>
+    <p class="lede">ここで壊れるものは 2 つあり、別々の問題です。検索は開くのにファイルが見つからないか、検索ボックスがまったく反応しないかのどちらかです。どちらの場合かによって、再起動するサービスが違います。</p>
+    <p>このページでは、Windows のサービスを管理する無料のプログラム <a href="{{url:download}}">Better Windows Services</a> を使います。<code>bws</code> はそのコマンドラインです。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>検索してもファイルが見つからない</h2>
+    <p>Windows はインデックスからファイルを探し、<em>Windows Search</em> サービス（<code>WSearch</code>）がインデックスを最新に保ちます。インデックス作成が一時停止しているとき、早く再開させるために Microsoft が勧めているのが、このサービスの再起動です。プログラムでは <em>Search does not find files</em>（検索でファイルが見つからない）です。</p>
+    <p>インデックスは少しずつ埋まっていくので、再起動後しばらくは結果がそろわないことがあります。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>検索ボックスが反応しない</h2>
+    <p>フォントのキャッシュを受け持つサービス、<em>Windows Font Cache Service</em>（<code>FontCache</code>）を再起動します。関係がなさそうに見えますが、検索の問題を扱う Microsoft のページで最初に挙げられている解決策です。プログラムでは <em>The search box does not respond</em>（検索ボックスが反応しない）です。</p>
+    <p>それで直らないときは、検索ボックスそのものを終了させます。これはサービスではなくプログラムです。<em>タスク マネージャー</em>を開き、Windows 11 では <code>SearchHost.exe</code>、Windows 10 では <code>SearchUI.exe</code> を探して終了させます。次に検索すると Windows がまた起動します。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ウィンドウで直す</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Better Windows Services をダウンロード</a>し、展開して起動します。インストールするものはありません。</li>
+      <li><em>Tools</em> タブを開き、問題に合うカードを選びます。</li>
+      <li>プランを読みます。停止と開始を行うサービスが順番にすべて示されます。ここまでは何も変わっていません。</li>
+      <li>プランの下のボタンを押します。サービスの変更には管理者権限が必要で、ウィンドウの <em>Restart as admin</em> が Windows に権限を求めます。</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ターミナルから同じことをする</h2>
+    <p>下の 2 つのコマンドはプランを表示するだけです。実行するには、管理者として開いたターミナルで <code>--dry-run</code> を外します。</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix indexing --dry-run</span>
+Plan: restart WSearch  (2 steps)
+  1. stop   WSearch   (asked for)
+  2. start  WSearch   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix search --dry-run</span>
+Plan: restart FontCache  (2 steps)
+  1. stop   FontCache   (asked for)
+  2. start  FontCache   (put back)</code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>この情報の出典</h2>
+    <p>Microsoft のページ <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/fix-problems-in-windows-search">Fix problems in Windows Search</a> と <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/windows-search-performance-issues">Windows Search performance issues</a>。</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Windows 版をダウンロード</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">リファレンス全体</a>
+    </div>
+  </div>
+</section>

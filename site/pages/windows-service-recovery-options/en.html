@@ -1,0 +1,68 @@
+<meta name="title" content="Windows service recovery options - restart after a failure">
+<meta name="description" content="Make Windows restart a service that crashes. What the first, second and later failures mean, when the count starts again, and how to set many services at once.">
+<meta name="nav" content="Restart a service when it fails">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Guide</span>
+    <h1>Make Windows restart a service that fails</h1>
+    <p class="lede">A service can crash at night and stay down until somebody notices. Windows can start it again by itself. The setting is on the <em>Recovery</em> tab of <code>services.msc</code>, for one service at a time. Here you can set several at once and see first what will change.</p>
+    <p>This page uses <a href="{{url:download}}">Better Windows Services</a>, a free program for managing Windows services. <code>bws</code> is its command line.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>What Windows can do</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>What happens</th><th>On the command line</th></tr></thead>
+        <tbody>
+          <tr><td>Windows starts the service again after the time you choose</td><td><code>restart:1m</code></td></tr>
+          <tr><td>Windows runs a program you name</td><td><code>program:30s</code></td></tr>
+          <tr><td>Windows restarts the computer</td><td><code>reboot:5m</code></td></tr>
+          <tr><td>Windows does nothing</td><td><code>nothing</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>First, second and later failures</h2>
+    <p>Windows counts how many times the service has failed since the computer started. The first action answers the first failure, the second action answers the second, and the last one answers every failure after that. After a period without a failure, which you choose, the count goes back to zero.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>How to set it</h2>
+    <p>This example asks for a restart after one minute, the next time after five minutes, and then for nothing. The count is cleared after a day without a failure.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m nothing --reset 1d --dry-run</span></code></pre>
+    <p>Leave out <code>--dry-run</code> to carry it out, from a prompt opened as administrator. Whatever you do not mention stays as it was, and the report gives you the command that brings the old settings back.</p>
+    <p>In the window pick one or more services and choose <em>Edit...</em>, then <em>Set recovery...</em>. The plan under the form changes as you type.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Worth knowing</h2>
+    <ul class="points">
+      <li><strong>Stopping with an error is not a crash.</strong> Windows normally acts only when a service ends without reporting that it has stopped. <code>--on-error-stops yes</code> covers a service that stops and reports an error too.</li>
+      <li><strong>A restart does not repair the cause.</strong> When a service fails again and again, look for the reason in the System log. With <code>nothing</code> as the last action Windows gives up instead of trying forever.</li>
+      <li><strong>Windows does not record this change.</strong> No event is written when recovery settings change. Only a <a href="{{url:snapshots-and-drift}}">snapshot</a> taken before can show you later what was different.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Where this comes from</h2>
+    <p>Microsoft's description of <a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_failure_actionsw">what happens when a service fails</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Download for Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">The full reference</a>
+    </div>
+  </div>
+</section>

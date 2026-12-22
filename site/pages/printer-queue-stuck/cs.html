@@ -1,0 +1,74 @@
+<meta name="title" content="Zaseknutá tisková fronta? Restartujte zařazování tisku">
+<meta name="description" content="Dokument uvízl v tiskové frontě ve Windows 11 nebo 10. Restartujte zařazování tisku, předem uvidíte, co se stane, a co dělat, když se dokument vrátí.">
+<meta name="nav" content="Zaseknutá tisková fronta">
+<meta name="translated-from" content="2dd159e56077">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Průvodce</span>
+    <h1>Tisková fronta se zasekla</h1>
+    <p class="lede">Jeden dokument má stav <em>Tisk</em> nebo <em>Zařazování</em> a nikdy neskončí a všechno za ním čeká. Windows předává každý tisk jedné službě, <em>Zařazování tisku</em> (Print Spooler, <code>Spooler</code>). Její restart je to, co Microsoft doporučuje na zaseknuté dokumenty.</p>
+    <p>Tato stránka používá <a href="{{url:download}}">Better Windows Services</a>, bezplatný program pro správu služeb Windows. <code>bws</code> je jeho příkazový řádek.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Oprava v okně</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Stáhněte si Better Windows Services</a>, rozbalte ho a spusťte. Nic se neinstaluje.</li>
+      <li>Otevřete kartu <em>Tools</em> a zvolte <em>The printer does not print</em> (tiskárna netiskne).</li>
+      <li>Přečtěte si plán. Vyjmenuje po řadě každou službu, která se zastaví a spustí. Zatím se nic nezměnilo.</li>
+      <li>Stiskněte tlačítko pod plánem. Změna služby vyžaduje práva správce a <em>Restart as admin</em> v okně o ně požádá Windows.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Totéž z terminálu</h2>
+    <p>První příkaz jen ukáže plán. Druhý ho provede, v terminálu otevřeném jako správce.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix printer --dry-run</span>
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)
+  2. start  Spooler   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix printer</span></code></pre>
+    <p><code>net stop spooler</code> a <code>net start spooler</code> restartují stejnou službu. Pokud se s ní musela zastavit jiná služba, nechají ji zastavenou. Plán ji znovu spustí.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Když se dokument vrátí</h2>
+    <p>Dokument čekající na tisk je soubor na disku a restart ho nesmaže. Poškozený se může vrátit a frontu znovu zablokovat. Další krok podle Microsoftu je vyprázdnit složku, kde dokumenty čekají. Tento program soubory nemaže, takže tuhle část uděláte sami:</p>
+    <ol class="prose-list">
+      <li>Zastavte zařazování tisku. V okně napište <code>spooler</code> do vyhledávacího pole, vyberte službu a stiskněte <em>Stop...</em>. V terminálu je to <code>bws stop Spooler --dependents</code>.</li>
+      <li>V Průzkumníku souborů otevřete <code>C:\Windows\System32\spool\PRINTERS</code> a smažte soubory uvnitř. Samotnou složku nechte.</li>
+      <li>Spusťte ji znovu tlačítkem <em>Start...</em> nebo příkazem <code>bws start Spooler</code> a vytiskněte jednu zkušební stránku.</li>
+    </ol>
+    <p class="note">Ty soubory jsou dokumenty čekající na tisk. Co ještě potřebujete, musíte poslat na tiskárnu znovu.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Když se zařazování tisku stále zastavuje</h2>
+    <ul class="points">
+      <li><strong>Hledejte v té složce poškozené soubory.</strong> Podle Microsoftu mohou způsobovat potíže se zařazováním tisku. Složku vyprázdněte podle postupu výše.</li>
+      <li><strong>Aktualizujte ovladač tiskárny.</strong> Kvůli zastaralému může služba přestat odpovídat a restart ovladač neopraví. Nový si vezměte z webu výrobce tiskárny.</li>
+      <li><strong>Nechte Windows, ať ji znovu spustí samy.</strong> Toto nastavení má každá služba a u některých je vypnuté. <a href="{{url:windows-service-recovery-options}}">Jak ho nastavit</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Odkud to víme</h2>
+    <p>Stránky Microsoftu <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/printer-not-responding">Printer isn't responding</a> a <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/print-spooler-service-not-running">Print Spooler service not running</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Stáhnout pro Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Úplná reference</a>
+    </div>
+  </div>
+</section>

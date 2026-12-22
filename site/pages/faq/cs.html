@@ -1,7 +1,7 @@
 <meta name="title" content="Otázky k Better Windows Services a jeho čestné hranice">
 <meta name="description" content="Potřebuje internet? Práva správce? Rozbije mi server? Co dělá a co z návrhu odmítá dělat.">
 <meta name="nav" content="Časté dotazy">
-<meta name="translated-from" content="051397fcfb24">
+<meta name="translated-from" content="06bc11b7d344">
 
 <section class="band page-title">
   <div class="wrap">
@@ -24,7 +24,7 @@
       </div>
       <div>
         <h3>Potřebuje práva správce?</h3>
-        <p>Na prohlížení ne. Na změny ano. Bez nich správce ukazuje méně položek a víc jich odmítá a obě poloviny to říkají nahoře místo předstírání, že seznam je celý stroj. Okno nabízí <em>Restart as admin</em>. Samo si práva nikdy nezvyšuje.</p>
+        <p>Na prohlížení ne. Na změny ano. Bez nich správce ukazuje méně položek a víc jich odmítá a obě poloviny to říkají nahoře místo předstírání, že seznam je celý stroj. Okno nabízí <em>Restart as admin</em>. V <em>Settings</em> můžete nastavit, aby se na ně ptalo při každém otevření. V obou případech Windows zobrazí svůj obvyklý dotaz, takže se nic nestane bez vašeho souhlasu.</p>
       </div>
       <div>
         <h3>Je to zdarma? Můžu to používat v práci?</h3>
@@ -40,7 +40,7 @@
       </div>
       <div>
         <h3>Je program v mém jazyce?</h3>
-        <p>Ne - program mluví anglicky, a proto je tento web přeložen. Okno čte jazykový soubor <code>languages\gui.&lt;kód&gt;.json</code>, uložený vedle spustitelného souboru, a vybírá ho podle jazyka Windows, bez přepínače, takže překlad je příspěvek, který lze přidat bez nového sestavení programu. Názvy služeb v seznamu jsou takové, jaké je říká váš Windows - v jazyce, ve kterém je váš Windows nastaven.</p>
+        <p>Zatím v angličtině a polštině. V polských Windows se okno otevře polsky, v ostatních anglicky, a <em>Settings</em> mezi nimi přepíná. Příkazový řádek mluví vždy anglicky. Další jazyk lze přidat bez nového sestavení programu jako soubor <code>languages\gui.&lt;kód&gt;.json</code> uložený vedle něj. Okno spuštěné jako správce tento soubor nečte, protože ho mohl změnit jiný program. Názvy služeb v seznamu jsou takové, jaké je říká váš Windows - v jazyce, ve kterém je váš Windows nastaven.</p>
       </div>
       <div>
         <h3>Proč je okno tmavé, když je můj Windows světlý?</h3>
@@ -57,10 +57,11 @@
       <li><strong>Pouze místní stroj.</strong> Vzdálená správa v této verzi není. Chcete-li porovnat dva stroje, pořiďte snímek na každém a porovnejte oba soubory.</li>
       <li><strong>Pouze Windows, pouze 64bitové</strong>, Windows 10 1809 nebo Windows Server 2019 a novější.</li>
       <li><strong>Operace s ovladači se odmítají, ne zkoušejí</strong>, protože zastavení ovladače jádra často nelze vrátit bez restartu.</li>
-      <li><strong>Nástroj si sám nezvyšuje oprávnění.</strong> Když správce odmítne, řekne to a skončí návratovým kódem <code>3</code>. Okno nabídne, že se samo restartuje jako správce, a nic dalšího s tím nedělá.</li>
-      <li><strong>Odvolání certifikátů se nekontroluje.</strong> Vyžadovalo by to přístup k síti a to tento nástroj nikdy nedělá. <em>Trusted</em> tedy znamená, že řetězec byl na tomto stroji platný, ne že certifikát od té doby nikdo neodvolal.</li>
+      <li><strong>Nástroj si nezvyšuje oprávnění, aniž by se vás zeptal.</strong> Když správce odmítne, řekne to a skončí návratovým kódem <code>3</code>. Okno nabídne, že se samo restartuje jako správce, a při otevření se na oprávnění ptá jen tehdy, když to zaškrtnete v <em>Settings</em>. Příkazový řádek se neptá nikdy.</li>
+      <li><strong>Odvolání certifikátů se nekontroluje.</strong> Znamenalo by to ptát se přes internet vydavatele každého certifikátu. <em>Trusted</em> tedy znamená, že řetězec byl na tomto stroji platný, ne že certifikát od té doby nikdo neodvolal.</li>
       <li><strong>Okno před spuštěním rozbalí část uživatelského rozhraní Windows.</strong> Jako jeden soubor nese několik nativních knihoven, které Windows umí načíst jen z disku. Bez práv správce je při prvním spuštění každé verze zapíše do složky <code>.net</code> v dočasné složce účtu a načte odtamtud. S právy správce místo toho použije <code>ProgramData\BetterWindowsServices</code> na disku s Windows - složku, kterou vytvoří tak, aby ji mohli měnit jen správci, a kterou při každém spuštění kontroluje. Pokud složku nelze vytvořit nebo ji mohou měnit jiní, okno se nespustí a řekne, o kterou složku jde a co dělat. Přesun tam znamená, že okno se zvýšenými oprávněními spustí samo sebe podruhé, což trvá zlomek sekundy, a každá verze tam zanechá své knihovny (asi 8 MB), dokud někdo složku nesmaže. Příkazový řádek žádné takové knihovny nenese a nic nerozbaluje.</li>
       <li><strong>Relace se zvýšenými oprávněními pojmenuje zděděná nastavení .NET, místo aby je odmítla.</strong> Profiler, přepínač trasování či výpisu paměti nebo diagnostický port nastavený v prostředí nelze zevnitř programu .NET vypnout, takže s právy správce obě poloviny vypíšou všechny, které najdou. Spouštěcí háčky se vypínají úplně.</li>
+      <li><strong>Okno spuštěné jako správce ukládá svá nastavení do vašeho profilu jako každé jiné okno.</strong> Program, který už ve vašem účtu běží bez těchto oprávnění, by mohl tento soubor změnit nebo nasměrovat ukládání jinam. Nejhorší, čeho tak může dosáhnout, je, že okno zapíše svá nastavení přes jiný soubor, otevře se v druhém vestavěném jazyce nebo se vás při otevření zeptá na oprávnění správce. Nemůže okno přimět, aby cokoli spustilo.</li>
     </ul>
   </div>
 </section>

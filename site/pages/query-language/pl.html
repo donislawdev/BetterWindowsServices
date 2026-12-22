@@ -1,7 +1,7 @@
 <meta name="title" content="Język zapytań - zadaj pytanie usługom Windows">
 <meta name="description" content="Jeden język zapytań w polu wyszukiwania i w bws list --query. Wszystkie pola, wszystkie wartości i pytanie, którego services.msc nie umie zadać: czego nie odczytano.">
 <meta name="nav" content="Język zapytań">
-<meta name="translated-from" content="65b2fc0cf319">
+<meta name="translated-from" content="8d0e288e76be">
 
 <section class="band page-title">
   <div class="wrap">
@@ -54,6 +54,8 @@
     <h3>Trzy słowa, które przyjmuje każde pole</h3>
     {{list:reserved-words}}
     <p class="note"><strong>Literówka w wartości jest błędem, nigdy pustym wynikiem.</strong> <code>status:runing</code> odpowiada <em>Did you mean running?</em> i kończy kodem <code>2</code>. Pusta lista wyglądałaby jak odpowiedź, a różnica między „nic nie pasuje" a „źle to wpisałeś" jest różnicą między czystą maszyną a audytem, który niczego nie dowiódł. Zapytanie, które niczego by nie zawęziło, jest w wierszu poleceń odrzucane, żeby skrypt nie zadziałał na całej maszynie przez literówkę.</p>
+    <h3>Pole wyszukiwania pomaga je napisać</h3>
+    <p>Podpowiada słowa w trakcie pisania, a Tab albo Enter wpisuje podświetlone. Znak <code>?</code> na jego końcu, albo F1 w trakcie pisania, otwiera <em>How to search</em>, z przykładem każdego sposobu zapisania wartości i z każdym polem, a kliknięcie dopisuje wybrane do zapytania. Fragment, którego nie da się odczytać, dostaje czerwoną falistą linię, a obok stoi powód. Kliknięte, gdy jest puste, pole proponuje pięć ostatnich wyszukiwań.</p>
   </div>
 </section>
 

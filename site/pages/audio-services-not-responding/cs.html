@@ -1,0 +1,73 @@
+<meta name="title" content="Zvukové služby neodpovídají? Jak je restartovat">
+<meta name="description" content="Ve Windows 11 nebo 10 není zvuk a hlášení říká, že zvukové služby neodpovídají. Restartujte obě ve správném pořadí a zjistěte, co ověřit, když je dál ticho.">
+<meta name="nav" content="Zvukové služby neodpovídají">
+<meta name="translated-from" content="e444a8675e44">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Průvodce</span>
+    <h1>Zvukové služby neodpovídají</h1>
+    <p class="lede">Zvuk zmizel a Windows hlásí, že zvukové služby neodpovídají. Zvuk ve Windows potřebuje dvě služby, <em>Windows Audio</em> (<code>Audiosrv</code>) a <em>Windows Audio Endpoint Builder</em> (<code>AudioEndpointBuilder</code>), a obě musí běžet.</p>
+    <p>Tato stránka používá <a href="{{url:download}}">Better Windows Services</a>, bezplatný program pro správu služeb Windows. <code>bws</code> je jeho příkazový řádek.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Oprava v okně</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Stáhněte si Better Windows Services</a>, rozbalte ho a spusťte. Nic se neinstaluje.</li>
+      <li>Otevřete kartu <em>Tools</em> a zvolte <em>There is no sound</em> (není zvuk).</li>
+      <li>Přečtěte si plán. Vyjmenuje po řadě každou službu, která se zastaví a spustí. Zatím se nic nezměnilo.</li>
+      <li>Stiskněte tlačítko pod plánem. Změna služby vyžaduje práva správce a <em>Restart as admin</em> v okně o ně požádá Windows.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Totéž z terminálu</h2>
+    <p>První příkaz jen ukáže plán. Druhý ho provede, v terminálu otevřeném jako správce.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix sound --dry-run</span>
+Plan: restart AudioEndpointBuilder  (4 steps)
+  1. stop   Audiosrv               (would break otherwise)
+  2. stop   AudioEndpointBuilder   (asked for)
+  3. start  AudioEndpointBuilder   (put back)
+  4. start  Audiosrv               (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix sound</span></code></pre>
+    <p>Kroky jsou čtyři, protože <em>Windows Audio</em> potřebuje tu druhou službu. Windows nezastaví službu, kterou potřebuje jiná běžící, takže plán zastaví obě a ve správném pořadí je zase spustí.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Nejdřív zjistěte, jestli běží</h2>
+    <p>Tohle nic nemění a nevyžaduje práva správce.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "name:Audiosrv,AudioEndpointBuilder" --expect status:running</span>
+As expected: 2 checked, 2 passed.</code></pre>
+    <p>Pokud obě běží a zvuk stále není, hledejte příčinu nejdřív jinde. Dobrým začátkem je seznam níže.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Když zvuk stále není</h2>
+    <ul class="points">
+      <li><strong>Zvuk možná jde do jiného zařízení.</strong> Otevřete <em>Nastavení</em>, <em>Systém</em>, <em>Zvuk</em> a podívejte se na výstup. Může to být monitor nebo vypnutá sluchátka.</li>
+      <li><strong>Problém může být v ovladači.</strong> Restart zvukový ovladač neopraví. Nainstalujte ho znovu z webu výrobce počítače nebo zvukové karty.</li>
+      <li><strong>Jedna z nich může být zakázaná.</strong> <code>bws show Audiosrv</code> řekne, jak se spouští. <code>bws start-type Audiosrv automatic --dry-run</code> ukáže, co by změnilo její opětovné zapnutí.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Odkud to víme</h2>
+    <p>Stránka Microsoftu <a href="https://learn.microsoft.com/windows-hardware/drivers/audio/usb-audio-not-playing">USB audio not playing</a> říká, že pro zvuk musí běžet obě služby.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Stáhnout pro Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Úplná reference</a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,68 @@
+<meta name="title" content="Windows Search काम नहीं कर रहा? दो समस्याएँ, दो समाधान">
+<meta name="description" content="खोज फ़ाइलें नहीं ढूँढती, या लिखने पर खोज बॉक्स जवाब नहीं देता? Windows 11 और 10 में हर समस्या का अपना समाधान है। दोनों में फ़र्क़ कैसे करें।">
+<meta name="nav" content="Windows खोज काम नहीं कर रही">
+<meta name="translated-from" content="4faad5e90788">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">गाइड</span>
+    <h1>Windows खोज काम नहीं कर रही</h1>
+    <p class="lede">यहाँ दो अलग चीज़ें ख़राब होती हैं। या तो खोज खुलती है पर आपकी फ़ाइलें नहीं ढूँढती, या खोज बॉक्स बिल्कुल जवाब नहीं देता। हर मामले में फिर से शुरू की जाने वाली सेवा अलग है।</p>
+    <p>यह पृष्ठ <a href="{{url:download}}">Better Windows Services</a> का उपयोग करता है, जो Windows सेवाएँ प्रबंधित करने का मुफ़्त प्रोग्राम है। <code>bws</code> इसकी कमांड लाइन है।</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>खोज आपकी फ़ाइलें नहीं ढूँढती</h2>
+    <p>Windows फ़ाइलें एक इंडेक्स में ढूँढता है, और <em>Windows Search</em> सेवा (<code>WSearch</code>) उसे ताज़ा रखती है। जब इंडेक्सिंग रुकी हो, तो Microsoft इस सेवा को फिर से शुरू करने का सुझाव देता है ताकि वह जल्दी आगे बढ़े। प्रोग्राम में यह <em>Search does not find files</em> (खोज फ़ाइलें नहीं ढूँढती) है।</p>
+    <p>इंडेक्स धीरे-धीरे भरता है, इसलिए फिर से शुरू करने के बाद कुछ समय तक परिणाम अधूरे रह सकते हैं।</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>खोज बॉक्स जवाब नहीं देता</h2>
+    <p>Windows की फ़ॉन्ट कैश सेवा, <em>Windows Font Cache Service</em> (<code>FontCache</code>), को फिर से शुरू करें। इसका संबंध नहीं लगता, पर खोज की समस्याओं पर Microsoft के पृष्ठ का यह पहला समाधान है। प्रोग्राम में यह <em>The search box does not respond</em> (खोज बॉक्स जवाब नहीं देता) है।</p>
+    <p>अगर इससे मदद न मिले, तो खोज बॉक्स को ही समाप्त करें। वह सेवा नहीं, एक प्रोग्राम है। <em>Task Manager</em> खोलें, Windows 11 में <code>SearchHost.exe</code> या Windows 10 में <code>SearchUI.exe</code> ढूँढें और उसे समाप्त करें। अगली बार खोजने पर Windows उसे फिर शुरू कर देता है।</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>विंडो में ठीक करें</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Better Windows Services डाउनलोड करें</a>, उसे अनज़िप करें और चलाएँ। कुछ भी इंस्टॉल नहीं करना है।</li>
+      <li><em>Tools</em> टैब खोलें और वह कार्ड चुनें जो आपकी समस्या से मेल खाता है।</li>
+      <li>योजना पढ़ें। उसमें क्रम से हर उस सेवा का नाम है जो रोकी और शुरू की जाएगी। अभी तक कुछ नहीं बदला है।</li>
+      <li>योजना के नीचे वाला बटन दबाएँ। सेवा बदलने के लिए व्यवस्थापक अधिकार चाहिए, और विंडो का <em>Restart as admin</em> इन्हें Windows से माँगता है।</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>यही काम टर्मिनल से</h2>
+    <p>नीचे के दोनों कमांड केवल योजना दिखाते हैं। उसे लागू करने के लिए <code>--dry-run</code> हटाएँ, व्यवस्थापक के रूप में खोले गए टर्मिनल में।</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix indexing --dry-run</span>
+Plan: restart WSearch  (2 steps)
+  1. stop   WSearch   (asked for)
+  2. start  WSearch   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix search --dry-run</span>
+Plan: restart FontCache  (2 steps)
+  1. stop   FontCache   (asked for)
+  2. start  FontCache   (put back)</code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>यह जानकारी कहाँ से है</h2>
+    <p>Microsoft के पृष्ठ <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/fix-problems-in-windows-search">Fix problems in Windows Search</a> और <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/windows-search-performance-issues">Windows Search performance issues</a>।</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Windows के लिए डाउनलोड करें</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">पूरा संदर्भ</a>
+    </div>
+  </div>
+</section>

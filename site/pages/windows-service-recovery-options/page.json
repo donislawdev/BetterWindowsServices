@@ -1,0 +1,23 @@
+{
+  "_note": "Search page: restart a service when it fails, the Recovery tab.",
+  "id": "windows-service-recovery-options",
+  "order": 140,
+  "nav": false,
+  "footer": "guides",
+  "related": ["monitor-windows-services", "automatic-vs-delayed-start", "who-changed-a-windows-service"],
+  "slug": {
+    "en": "windows-service-recovery-options",
+    "de": "windows-dienst-nach-fehler-neu-starten",
+    "fr": "redemarrer-un-service-windows-apres-echec",
+    "pl": "odzyskiwanie-uslugi-windows-po-awarii",
+    "es": "reiniciar-un-servicio-de-windows-tras-un-error",
+    "it": "riavviare-un-servizio-windows-dopo-un-errore",
+    "nl": "windows-service-herstarten-na-fout",
+    "pt-br": "reiniciar-servico-do-windows-apos-falha",
+    "cs": "restart-sluzby-windows-po-selhani",
+    "id": "memulai-ulang-layanan-windows-setelah-gagal",
+    "ro": "repornirea-unui-serviciu-windows-dupa-o-eroare",
+    "tr": "windows-hizmetini-hatadan-sonra-yeniden-baslatma",
+    "vi": "khoi-dong-lai-dich-vu-windows-khi-loi"
+  }
+}

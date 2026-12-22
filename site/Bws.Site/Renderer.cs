@@ -14,9 +14,13 @@ namespace Bws.Site;
 /// </summary>
 internal sealed class Renderer
 {
+    /// <summary>The footer's own groups, in the order they are drawn. Each has its heading under <c>chrome.footer.</c> in every language.</summary>
+    internal static readonly string[] FooterGroups = ["product", "problems", "guides"];
+
     private readonly SiteConfig _site;
     private readonly Translations _words;
     private readonly Tokens _tokens;
+    private readonly SwitchTables _switches;
     private readonly Problems _problems;
     private readonly IReadOnlyList<PageDefinition> _pages;
     private readonly Dictionary<(string Id, string Language), PageContent> _contents;
@@ -25,6 +29,7 @@ internal sealed class Renderer
         SiteConfig site,
         Translations words,
         Tokens tokens,
+        SwitchTables switches,
         IReadOnlyList<PageDefinition> pages,
         Dictionary<(string Id, string Language), PageContent> contents,
         Problems problems)
@@ -32,6 +37,7 @@ internal sealed class Renderer
         _site = site;
         _words = words;
         _tokens = tokens;
+        _switches = switches;
         _pages = pages;
         _contents = contents;
         _problems = problems;
@@ -44,7 +50,9 @@ internal sealed class Renderer
         var url = _site.Origin + page.Url(language, _site);
         var title = _tokens.Resolve(content.Title, language, $"{page.Id}/{language} title");
         var description = _tokens.Resolve(content.Description, language, $"{page.Id}/{language} description");
-        var body = _tokens.Resolve(content.Body, language, $"{page.Id}/{language}");
+        var where = $"{page.Id}/{language}";
+        var described = _switches.Fill(Outline.Fill(content.Body, _words, language, where, _problems), language, where);
+        var body = _tokens.Resolve(described, language, where);
 
         var html = new StringBuilder();
         html.AppendLine("<!doctype html>");
@@ -88,6 +96,7 @@ internal sealed class Renderer
         AppendHeader(html, page, language);
         html.AppendLine("<main id=\"main\">");
         html.AppendLine(body);
+        AppendRelated(html, page, language);
         html.AppendLine("</main>");
         AppendFooter(html, language);
         html.AppendLine("</body>");
@@ -260,13 +269,37 @@ internal sealed class Renderer
         html.AppendLine("</details>");
     }
 
+    /// <summary>Where to go next, at the end of a page. A page that names nobody gets nothing, not an empty heading.</summary>
+    private void AppendRelated(StringBuilder html, PageDefinition page, string language)
+    {
+        // An id nobody has was reported while the definitions were read, so here it is only skipped.
+        var related = page.Related.Select(id => _pages.FirstOrDefault(other => other.Id == id)).OfType<PageDefinition>().ToList();
+        if (related.Count == 0)
+        {
+            return;
+        }
+
+        html.AppendLine("<section class=\"band band-tight\">");
+        html.AppendLine("<div class=\"wrap\">");
+        html.AppendLine(CultureInfo.InvariantCulture, $"<h2>{_words.Get(language, "chrome.related", _problems)}</h2>");
+        html.AppendLine("<ul class=\"related\">");
+        foreach (var other in related)
+        {
+            html.AppendLine(CultureInfo.InvariantCulture, $"<li><a href=\"{other.Url(language, _site)}\">{Html.Escape(NavText(other, language))}</a></li>");
+        }
+
+        html.AppendLine("</ul>");
+        html.AppendLine("</div>");
+        html.AppendLine("</section>");
+    }
+
     private void AppendFooter(StringBuilder html, string language)
     {
         html.AppendLine("<footer class=\"site-footer\">");
         html.AppendLine("<div class=\"wrap\">");
         html.AppendLine("<div class=\"footer-groups\">");
 
-        foreach (var group in new[] { "product", "guides" })
+        foreach (var group in FooterGroups)
         {
             html.AppendLine("<div>");
             html.AppendLine(CultureInfo.InvariantCulture, $"<h2>{_words.Get(language, "chrome.footer." + group, _problems)}</h2>");

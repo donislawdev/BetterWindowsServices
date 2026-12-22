@@ -1,0 +1,73 @@
+<meta name="title" content="Ses hizmetleri yanıt vermiyor mu? Yeniden başlatma">
+<meta name="description" content="Windows 11 veya 10'da ses yok ve ses hizmetlerinin yanıt vermediği söyleniyor. İkisini doğru sırayla yeniden başlatın ve ses hâlâ yoksa neye bakacağınızı görün.">
+<meta name="nav" content="Ses hizmetleri yanıt vermiyor">
+<meta name="translated-from" content="e444a8675e44">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Kılavuz</span>
+    <h1>Ses hizmetleri yanıt vermiyor</h1>
+    <p class="lede">Ses gitti ve Windows ses hizmetlerinin yanıt vermediğini söylüyor. Windows'ta ses için iki hizmet gerekir, <em>Windows Ses</em> (Windows Audio, <code>Audiosrv</code>) ve <em>Windows Ses Uç Nokta Oluşturucusu</em> (Windows Audio Endpoint Builder, <code>AudioEndpointBuilder</code>). İkisi de çalışıyor olmalıdır.</p>
+    <p>Bu sayfa <a href="{{url:download}}">Better Windows Services</a> kullanır. Windows hizmetlerini yönetmek için ücretsiz bir programdır. <code>bws</code> onun komut satırıdır.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Pencerede düzeltin</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Better Windows Services'i indirin</a>, zip dosyasından çıkarın ve çalıştırın. Kurulacak bir şey yoktur.</li>
+      <li><em>Tools</em> sekmesini açın ve <em>There is no sound</em> (ses yok) kartını seçin.</li>
+      <li>Planı okuyun. Durdurulacak ve başlatılacak her hizmeti sırasıyla adlandırır. Henüz hiçbir şey değişmedi.</li>
+      <li>Planın altındaki düğmeye basın. Bir hizmeti değiştirmek yönetici hakları ister ve penceredeki <em>Restart as admin</em> bunları Windows'tan ister.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Aynısı terminalden</h2>
+    <p>İlk komut yalnızca planı gösterir. İkincisi planı uygular, yönetici olarak açılmış bir terminalde.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix sound --dry-run</span>
+Plan: restart AudioEndpointBuilder  (4 steps)
+  1. stop   Audiosrv               (would break otherwise)
+  2. stop   AudioEndpointBuilder   (asked for)
+  3. start  AudioEndpointBuilder   (put back)
+  4. start  Audiosrv               (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix sound</span></code></pre>
+    <p>Dört adım vardır, çünkü <em>Windows Ses</em> diğer hizmete ihtiyaç duyar. Windows, çalışan bir hizmetin ihtiyaç duyduğu hizmeti durdurmaz, bu yüzden plan ikisini de durdurur ve doğru sırayla yeniden başlatır.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Önce çalışıp çalışmadıklarına bakın</h2>
+    <p>Bu hiçbir şeyi değiştirmez ve yönetici hakları istemez.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "name:Audiosrv,AudioEndpointBuilder" --expect status:running</span>
+As expected: 2 checked, 2 passed.</code></pre>
+    <p>İkisi de çalışıyorsa ve hâlâ ses yoksa nedeni önce başka yerde arayın. Aşağıdaki liste iyi bir başlangıçtır.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Hâlâ ses yoksa</h2>
+    <ul class="points">
+      <li><strong>Ses başka bir aygıta gidiyor olabilir.</strong> <em>Ayarlar</em>, <em>Sistem</em>, <em>Ses</em> bölümünü açın ve çıkışa bakın. Bir monitör ya da kapalı bir kulaklık olabilir.</li>
+      <li><strong>Sorun sürücüde olabilir.</strong> Yeniden başlatma bir ses sürücüsünü onarmaz. Sürücüyü bilgisayar veya ses kartı üreticisinin sitesinden yeniden yükleyin.</li>
+      <li><strong>İkisinden biri devre dışı olabilir.</strong> <code>bws show Audiosrv</code> nasıl başladığını söyler. <code>bws start-type Audiosrv automatic --dry-run</code> onu yeniden açmanın neyi değiştireceğini gösterir.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Bunun kaynağı</h2>
+    <p>Microsoft'un <a href="https://learn.microsoft.com/windows-hardware/drivers/audio/usb-audio-not-playing">USB audio not playing</a> sayfası, ses için iki hizmetin de çalışması gerektiğini söyler.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Windows için indirin</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Tam başvuru</a>
+    </div>
+  </div>
+</section>

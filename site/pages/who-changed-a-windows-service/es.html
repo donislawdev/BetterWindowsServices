@@ -1,0 +1,63 @@
+<meta name="title" content="¿Quién cambió un servicio de Windows? Eventos 7040 y 7045">
+<meta name="description" content="El evento 7040 dice quién cambió el inicio de un servicio, y el 7045 quién instaló uno. Lea los dos en una sola lista y sepa hasta dónde llega y qué deja fuera.">
+<meta name="nav" content="Quién cambió un servicio">
+<meta name="translated-from" content="a575345bd5fb">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Guía</span>
+    <h1>¿Quién cambió este servicio?</h1>
+    <p class="lede">Un servicio que ayer se iniciaba con Windows hoy está deshabilitado, y nadie recuerda haberlo tocado. Windows escribe dos tipos de cambios en el registro Sistema, junto con la cuenta que los hizo.</p>
+    <p>Esta página usa <a href="{{url:download}}">Better Windows Services</a>, un programa gratuito para administrar los servicios de Windows. <code>bws</code> es su línea de comandos.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Los dos eventos</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Evento</th><th>Qué ocurrió</th><th>Qué anotó Windows</th></tr></thead>
+        <tbody>
+          <tr><td>7040</td><td>Se cambió el tipo de inicio</td><td>El servicio, el tipo antes y después, y la cuenta</td></tr>
+          <tr><td>7045</td><td>Se instaló un servicio o un controlador</td><td>El nombre para mostrar, el archivo, la cuenta con la que se ejecuta y quién lo instaló</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Leerlos como una sola lista</h2>
+    <p>El Visor de eventos los muestra de uno en uno. Este comando los reúne en una tabla, primero los más recientes. Con un nombre al final obtiene un servicio, sin nombre todo el equipo.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws history Spooler</span>
+The System log reaches back to 2026-10-11 16:58:05, when HOST\admin cleared it.
+WHEN                 BY          ENTRY    CHANGE
+2026-10-15 10:26:57  HOST\admin  Spooler  start type demand start -&gt; auto start
+2026-10-15 10:26:57  HOST\admin  Spooler  start type auto start -&gt; demand start</code></pre>
+    <p>En la ventana elija <em>Audit...</em> y luego <em>Change history</em>. Allí puede ocultar lo que Windows hizo por sí solo, buscar en la lista y guardarla en un archivo CSV.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Lo que este historial no dice</h2>
+    <ul class="points">
+      <li><strong>Nada anterior al registro.</strong> Windows sobrescribe los eventos antiguos, y un administrador puede borrarlos. La primera línea de la respuesta dice hasta dónde llega.</li>
+      <li><strong>No dice quién inició o detuvo un servicio.</strong> El evento 7036 dice que un servicio se inició o se detuvo, pero no lleva ninguna cuenta. Por eso no está en esta lista.</li>
+      <li><strong>Tampoco una cuenta nueva ni una recuperación nueva.</strong> Windows no escribe ningún evento de eso. Compare dos <a href="{{url:snapshots-and-drift}}">instantáneas</a> para ver qué cambió, aunque no quién lo hizo.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>¿Y el evento 4697?</h2>
+    <p>También se escribe cuando se instala un servicio, pero en el registro Seguridad, y solo si un administrador ha activado la <a href="https://learn.microsoft.com/windows/client-management/mdm/policy-csp-audit">auditoría de extensiones del sistema de seguridad</a>. El evento 7045 no necesita que se active nada. Este programa solo lee el registro Sistema.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Descargar para Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">La referencia completa</a>
+    </div>
+  </div>
+</section>

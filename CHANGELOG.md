@@ -32,6 +32,8 @@ is not part of this repository.
   when they cannot find the name you typed, because the service may exist and only be hidden from
   that session. The sentence also says what to do about it now: run the same command from an
   elevated prompt.
+- `bws --help` no longer shows `--dependents` beside `bws start`. The command always refused it,
+  because Windows starts whatever a service needs by itself.
 
 ## [0.6.0] - 2026-12-09
 

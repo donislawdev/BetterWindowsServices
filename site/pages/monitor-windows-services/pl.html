@@ -1,0 +1,66 @@
+<meta name="title" content="Czy usługa Windows działa - sprawdzanie do monitoringu">
+<meta name="description" content="Jedno polecenie mówi, czy usługi Windows są takie, jak powinny, i kończy się kodem, który odczyta skrypt, Harmonogram zadań albo monitoring. Bez agenta.">
+<meta name="nav" content="Sprawdzanie, czy usługi działają">
+<meta name="translated-from" content="2487cab148ef">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Poradnik</span>
+    <h1>Sprawdź, czy Twoje usługi działają</h1>
+    <p class="lede">Mówisz, czego oczekujesz, a jedno polecenie odpowiada tak albo nie. Wymienia każdą usługę, która nie jest taka, jak powinna, i kończy się liczbą, którą odczyta skrypt, Harmonogram zadań albo narzędzie do monitoringu.</p>
+    <p>Ta strona korzysta z <a href="{{url:download}}">Better Windows Services</a>, darmowego programu do zarządzania usługami Windows. <code>bws</code> to jego wiersz poleceń.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Jedna usługa</h2>
+    <p>Podaj jej nazwę i to, jaka ma być.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check Spooler --expect status:running</span>
+As expected: 1 checked, 1 passed.</code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Wszystko, co powinno działać</h2>
+    <p>Usługi może wybrać zapytanie. To sprawdza każdą usługę startującą z Windows, bez sterowników i bez kopii, które Windows tworzy dla każdego użytkownika.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no" --expect status:running</span></code></pre>
+    <p>Pierwsza odpowiedź często brzmi nie, bo niektóre automatyczne usługi zatrzymują się same, gdy nie mają nic do roboty. Pomiń je po nazwie i zachowaj polecenie:</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no !name:=sppsvc,=edgeupdate" --expect status:running</span></code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Odpowiedź jako liczba</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Kod</th><th>Co oznacza</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>Każda sprawdzona usługa jest taka, jak oczekujesz</td></tr>
+          <tr><td>6</td><td>Co najmniej jedna nie jest, nie dało się jej odczytać albo zapytanie nic nie znalazło</td></tr>
+          <tr><td>Każdy inny</td><td>Sprawdzenia nie było. <a href="{{url:cli-reference}}">Wszystkie kody</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+<pre class="wrap-lines"><code>bws check Spooler --expect status:running
+if ($LASTEXITCODE -ne 0) { Write-Output "Spooler needs a look" }</code></pre>
+    <p>Usługa, której nie dało się odczytać, nie jest zaliczona, więc brak uprawnień nigdy nie wygląda na dobrą wiadomość. Dodaj <code>--json</code>, gdy odpowiedź czyta inny program.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Czego to nie robi</h2>
+    <ul class="points">
+      <li><strong>Nie pilnuje w tle.</strong> Sprawdza raz i kończy. Jak często ma się uruchamiać, decyduje Harmonogram zadań albo narzędzie do monitoringu.</li>
+      <li><strong>Nie wysyła powiadomień.</strong> Daje odpowiedź narzędziu, które to robi.</li>
+      <li><strong>Sprawdza jeden komputer.</strong> Uruchom je na każdym, który chcesz sprawdzić.</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Pobierz na Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Pełna dokumentacja</a>
+    </div>
+  </div>
+</section>

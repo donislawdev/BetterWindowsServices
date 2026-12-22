@@ -1,169 +1,375 @@
 <meta name="title" content="Referința liniei de comandă - fiecare opțiune și cod de ieșire bws">
 <meta name="description" content="Toate comenzile, opțiunile și codurile de ieșire ale lui bws, de la list și show la recovery și account, și unde acționează fiecare opțiune.">
 <meta name="nav" content="Referință CLI">
-<meta name="translated-from" content="ee3bb7101111">
+<meta name="translated-from" content="61eba5e5a527">
 
 <!--
-  Tabelele de pe această pagină sunt CONSTRUITE, nu scrise. Opțiunile vin din tabelul propriu al
-  parserului din src/Bws.Cli/OptionSurface.cs, iar codurile din src/Bws.Cli/ExitCode.cs, deci o
-  opțiune adăugată în program apare aici, iar o frază despre o opțiune care nu mai există strică
-  construirea. Ce ÎNSEAMNĂ fiecare este proză și trăiește în site/i18n, pentru că proza se traduce.
+  Built from tools/site/reference-page, one template and one list of sentences per language.
+
+  The contents, the table of commands and the switches are BUILT, not written: the headings of this
+  page make the first two, and the program's own tables (src/Bws.Cli/OptionSurface.cs, Verbs.cs and
+  ExitCode.cs) make the third. A line of syntax that offers a switch the command refuses fails the
+  build. The samples are what bws 0.6.0 printed (tools/site/cli-samples.ps1).
 -->
 
 <section class="band page-title">
   <div class="wrap">
     <span class="eyebrow">Referință</span>
     <h1>Referința liniei de comandă</h1>
-    <p class="lede">Fiecare comandă, fiecare opțiune și fiecare cod de ieșire al lui <code>bws</code>, versiunea {{version}}. Autoritar este <code>bws --help</code>, care este mai lung - această pagină este aceeași suprafață, aranjată pentru a fi citită.</p>
+    <p class="lede">Fiecare comandă a lui <code>bws</code> {{version}}: cum se scrie, ce afișează și ce schimbă. Exemplele sunt rezultate reale de pe Windows Server 2025, cu numele computerului și un folder schimbate, și cu <code>...</code> acolo unde au fost omise rânduri.</p>
   </div>
 </section>
 
 <section class="band band-tight">
-  <div class="wrap">
-    <h2>Comenzile</h2>
-    <p>Optsprezece comenzi. <code>snapshot</code> este un substantiv și primește un cuvânt după el. <code>tool</code> este tot un substantiv, iar singur listează instrumentele.</p>
-<pre><code><span class="k">bws list</span> [--query TEXT | --saved NAME] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
-<span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
-<span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
-<span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
-<span class="k">bws check</span> --saved NAME --expect TEXT [--follow-network] [--json] [--timing]
-<span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]
-<span class="k">bws recovery</span> NAME [ACTION ...] [--reset PERIOD] [--program TEXT] [--message TEXT] [--on-error-stops yes|no] [--dry-run] [--json] [--timing]
-<span class="k">bws account</span> NAME ACCOUNT [--password-stdin] [--restart [--dependents]] [--remove-logon-right ACCOUNT] [--dry-run] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws snapshot create</span> [FILE] [--note TEXT] [--follow-network] [--force] [--json] [--timing]
-<span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
-<span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]
-<span class="k">bws history</span> [NAME] [--json] [--timing]
-<span class="k">bws tag</span> NAME TAG ... [--remove]
-<span class="k">bws note</span> NAME TEXT
-<span class="k">bws note</span> NAME --remove
-<span class="k">bws tool</span>
-<span class="k">bws tool fix</span>
-<span class="k">bws tool fix</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws license</span> [--components]
-<span class="k">bws --help</span>
-<span class="k">bws --version</span></code></pre>
-    <p>O comandă scrisă greșit primește oferta celei pe care probabil ați vrut-o, iar rularea se încheie cu codul <code>2</code>, în loc să facă ceva apropiat de ce ați cerut.</p>
-<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws lst</span>
+  <div class="wrap reference">
+{{contents}}
+<div class="reference-body">
+
+<section>
+<h2 id="first-steps">Primii pași</h2>
+<p><a href="{{url:download}}">Descărcați</a> <code>bws</code>, deschideți un terminal și încercați aceste trei comenzi. Niciuna nu schimbă nimic.</p>
+<p>Dacă ați dezarhivat o arhivă în loc să folosiți programul de instalare, deschideți terminalul în acel folder și scrieți <code>.\bws</code> în loc de <code>bws</code>.</p>
+<h3>Ce ar trebui să ruleze și nu rulează</h3>
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws list --query "start:auto !status:running"</span>
+NAME            DISPLAY NAME                                TYPE           STATUS   START                            ACCOUNT                    PID
+AppXSvc         AppX Deployment Service (AppXSVC)           SharedProcess  Stopped  Automatic, on trigger            LocalSystem
+CDPUserSvc      Connected Devices Platform User Service     SharedProcess  Stopped  Automatic                        LocalSystem
+edgeupdate      Microsoft Edge Update Service (edgeupdate)  OwnProcess     Stopped  Automatic (delayed), on trigger  LocalSystem
+RemoteRegistry  Remote Registry                             SharedProcess  Stopped  Automatic, on trigger            NT AUTHORITY\LocalService
+<span class="c">...</span></code></pre>
+<h3>Totul despre un serviciu</h3>
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws show Spooler</span>
+BASICS
+  Service name   Spooler
+  Display name   Print Spooler
+  <span class="c">...</span>
+  Status         Running
+  Start type     Automatic
+  Delayed start  no
+  Account        LocalSystem
+  Process        2864
+  Memory         22.7 MB
+<span class="c">...</span>
+WHEN IT FAILS
+  Windows will               on failure 1: restart the service after 5 s
+                             on failure 2: restart the service after 5 s
+                             on failure 3 and later: take no action
+  Failure count resets       after 1 h without a failure</code></pre>
+<h3>Ce ar face o schimbare, înainte să fie făcută</h3>
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws restart Spooler --dry-run</span>
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)
+  2. start  Spooler   (put back)</code></pre>
+</section>
+
+<section>
+<h2 id="commands">Toate comenzile dintr-o privire</h2>
+{{table:commands}}
+</section>
+
+<section>
+<h2 id="rules">Ce este valabil pentru fiecare comandă</h2>
+<div class="qa">
+<div>
+<h3><code>NAME</code> este numele serviciului</h3>
+<p>Este numele scurt, precum <code>Spooler</code>, și nu numele afișat, precum <em>Print Spooler</em>. Majusculele nu contează. Când știți doar numele afișat, <code>bws list --query TEXT</code> cu unul sau două cuvinte din el găsește serviciul.</p>
+</div>
+<div>
+<h3>Privitul nu cere drepturi de administrator, schimbarea da</h3>
+<p>Fără ele, comenzile care doar citesc funcționează în continuare și spun ce a refuzat Windows să le arate. O comandă care schimbă ceva are nevoie de un terminal deschis ca administrator.</p>
+</div>
+<div>
+<h3>O comandă care schimbă ceva nu întreabă înainte</h3>
+<p><code>--dry-run</code> afișează planul, adică fiecare serviciu pe care l-ar atinge comanda, în ordine, și nu schimbă nimic. Fără această opțiune se execută același plan. Când există ceva de pus la loc, răspunsul se încheie cu comanda care face asta.</p>
+</div>
+<div>
+<h3>Fiecare pas are la dispoziție un minut</h3>
+<p>Minutul începe din nou de fiecare dată când serviciul raportează progres, așa că un serviciu lent care continuă să lucreze este urmărit cât este nevoie. Când timpul expiră, raportul spune în ce stare a rămas serviciul, iar acesta poate încă să ajungă acolo singur. <code>--timeout</code> schimbă numărul de secunde.</p>
+</div>
+<div id="network">
+<h3>Nimic nu pleacă de pe acest computer dacă nu cereți</h3>
+<p>Două lucruri ar avea nevoie de rețea: un fișier de program aflat pe share-ul altcuiva și un certificat pe care acest computer nu îl are. Un share inaccesibil costă 21 de secunde, iar conexiunea se autentifică cu contul dumneavoastră, iar preluarea unui certificat înseamnă contactarea unei terțe părți. De aceea <code>bws</code> nu se atinge de niciunul și arată ce nu a verificat ca necitit, niciodată ca rezultat prost. <code>--follow-network</code> le permite pe amândouă.</p>
+</div>
+<div>
+<h3>Rezultatele și mesajele merg separat</h3>
+<p>Datele merg la ieșirea standard și tot restul la eroarea standard, deci <code>bws list --json | jq</code> funcționează, iar un avertisment nu ajunge niciodată în JSON-ul dumneavoastră. Două opțiuni funcționează cu aproape orice comandă:</p>
+{{table:switches:common}}
+</div>
+<div>
+<h3>O comandă scrisă greșit nu execută nimic</h3>
+<p>Se încheie cu codul <code>2</code> și propune comanda pe care probabil ați vrut să o scrieți.</p>
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws lst</span>
 There is no command lst. Did you mean list?</code></pre>
-  </div>
+</div>
+</div>
 </section>
 
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Ce face fiecare comandă</h2>
-    <div class="qa">
-      <div>
-        <h3><code>list</code> și <code>show</code></h3>
-        <p><code>list</code> este toată mașina, restrânsă cu <code>--query</code>. <code>show</code> este o singură intrare cu tot ce se știe despre ea - semnătura, privilegiile, descriptorul de securitate și memoria, toate citite de fiecare dată, pentru că peste o singură intrare asta costă cam șaizeci de milisecunde, în timp ce peste toată mașina costă o secundă. Câmpurile cu adevărat goale sunt omise dacă nu dați <code>--full</code>. Un câmp pe care nimeni nu l-a putut citi este tipărit oricum, pentru că omiterea lui ar arăta ca un răspuns.</p>
-      </div>
-      <div>
-        <h3><code>check</code> - un răspuns pentru monitorizare</h3>
-        <p>Răspunde prin codul său de ieșire la o singură întrebare: este fiecare serviciu verificat așa cum spune <code>--expect</code>? <code>0</code> înseamnă da și <code>6</code> înseamnă nu, iar fiecare serviciu care nu este apare pe un rând propriu, cu motivul. Numiți un serviciu sau alegeți mai multe cu <code>--query</code>. <code>--expect</code> primește același limbaj de interogare, deci poate întreba de tipul de pornire, de cont sau de semnătură, nu doar de stare - iar fiecare cuvânt din el are nevoie de un câmp: <code>status:running</code>, nu <code>running</code>.</p>
-        <p class="note"><strong><code>0</code> înseamnă mereu: verificat și în regulă.</strong> Un serviciu al cărui răspuns nu a putut fi citit se încheie cu <code>6</code>, la fel ca o verificare care nu a găsit nimic de verificat - un nume care nu există sau o interogare care nu alege nimic - astfel încât un serviciu dezinstalat nu trece niciodată drept unul care rulează.</p>
-      </div>
-      <div>
-        <h3><code>stop</code>, <code>start</code> și <code>restart</code></h3>
-        <p>Fiecare construiește un plan și îl execută. <code>--dry-run</code> tipărește planul și nu schimbă nimic, <code>--dependents</code> pune în el, ca pași de sine stătători, serviciile care s-ar defecta, iar <code>--timeout</code> spune cât timp poate merge un pas fără progres. Driverele sunt refuzate, nu încercate, pentru că oprirea unui driver de nucleu adesea nu se poate anula fără repornire.</p>
-      </div>
-      <div>
-        <h3><code>pause</code> și <code>resume</code></h3>
-        <p><code>pause</code> cere unei intrări care rulează să facă o pauză, iar <code>resume</code> cere uneia aflate în pauză să continue - pauza și reluarea din <code>services.msc</code>. Nu orice serviciu acceptă o pauză, iar pentru unul care nu o acceptă instrumentul refuză înainte să trimită ceva. Un serviciu aflat în pauză își păstrează procesul, iar ce depinde de el continuă să ruleze - planul numește aceste servicii. <code>resume</code> nu pornește un serviciu oprit.</p>
-      </div>
-      <div>
-        <h3><code>kill</code> - pentru un serviciu care nu vrea să se oprească</h3>
-        <p>Cere serviciului să se oprească și încheie procesul din spatele lui <em>doar dacă asta nu funcționează</em>, așa că o intrare care se oprește singură nu este niciodată încheiată. Încheierea unui proces ia cu sine fiecare alt serviciu care trăiește în acel proces, indiferent dacă s-a oprit mai întâi sau nu, iar previzualizarea le numește și numește procesul prin număr. <code>--force</code> sare peste pasul politicos, iar previzualizarea arată atunci un pas în loc de doi. <code>--restart</code> readuce totul după aceea.</p>
-        <p class="note"><strong>Windows scrie această idee altfel.</strong> <code>--force</code> la <code>Stop-Service</code> înseamnă "chiar dacă ceva depinde de el", ceea ce face aici <code>--dependents</code>. De aceea aceasta este o comandă proprie și nu o opțiune a lui <code>stop</code>.</p>
-      </div>
-      <div>
-        <h3><code>start-type</code> - o setare, nu o mișcare</h3>
-        <p>Spune ce va face managerul cu o intrare la următoarea pornire și, fără <code>--stop</code>, nu mută nimic: o intrare care rulează continuă să ruleze, una oprită rămâne oprită, iar planul spune asta. <code>disabled</code> este cea la care merită să vă opriți, pentru că împiedică managerul să pornească intrarea deloc, inclusiv la cerere pentru altceva care are nevoie de ea. <code>delayed</code> este automat, pornit puțin după celelalte intrări automate - cuvântul despre care întreabă <code>start:delayed</code> într-o interogare - iar Windows îl refuză pentru o intrare dintr-un grup de ordine de încărcare, lucru pe care planul îl spune înainte să se întâmple ceva. Fiecare dintre cele patru scrie dacă intrarea pornește târziu, așa cum face <code>sc.exe</code>. <code>--stop</code>, doar alături de <code>disabled</code>, oprește intrarea în același plan după ce setarea este scrisă.</p>
-      </div>
-      <div>
-        <h3><code>recovery</code> - ce face Windows când un serviciu eșuează</h3>
-        <p>Fila de recuperare din <code>services.msc</code>. Cuvintele de după nume sunt acțiunile, câte una pentru fiecare eșec: primul cuvânt pentru primul eșec, ultimul pentru fiecare eșec de după. <code>restart:DELAY</code> repornește serviciul, <code>program:DELAY</code> rulează programul numit de <code>--program</code>, <code>reboot:DELAY</code> repornește computerul, iar <code>nothing</code> nu face nimic. O întârziere este un număr întreg cu <code>ms</code>, <code>s</code>, <code>m</code>, <code>h</code> sau <code>d</code>, iar <code>none</code> elimină toate acțiunile. <code>--reset</code> spune după cât timp fără eșec numărătoarea reîncepe de la primul. Ce lăsați deoparte rămâne cum este, iar planul citește întâi intrarea, ca să poată spune ce schimbă și cum se pune înapoi.</p>
-        <p class="note"><strong>Windows nu înregistrează niciun eveniment când se schimbă recuperarea.</strong> <code>bws history</code> nu poate spune cine a schimbat-o, așa că un instantaneu luat înainte este singura înregistrare a felului în care era.</p>
-      </div>
-      <div>
-        <h3><code>account</code> - contul sub care rulează un serviciu</h3>
-        <p>Fila de conectare din <code>services.msc</code>. <code>ACCOUNT</code> este <code>LocalSystem</code>, <code>LocalService</code> sau <code>NetworkService</code>, <code>NT SERVICE\NAME</code> pentru contul virtual propriu al intrării, <code>.\NAME</code> pentru un cont al acestui computer sau <code>DOMAIN\NAME</code> pentru unul al unui domeniu. Pentru un cont cu parolă se tipărește întâi planul, apoi parola este cerută fără să fie afișată - sau citită din intrarea standard cu <code>--password-stdin</code>, ca să nu fie niciodată în linia de comandă. Este încercată o dată înainte să se scrie ceva: una greșită nu schimbă nimic și contează la blocarea contului ca orice parolă greșită.</p>
-        <p>Un cont care are nevoie de dreptul de a se conecta ca serviciu îl primește. O intrare care rulează își păstrează vechiul cont până repornește: <code>--restart</code> o repornește în același plan, iar <code>--dependents</code> alături de el ia cu sine ce depinde de ea. Drumul înapoi numește contul sub care rula intrarea și, când această rulare a dat dreptul, <code>--remove-logon-right</code>, care ia din nou dreptul după ce niciun serviciu nu mai este setat să ruleze sub acel cont.</p>
-        <p class="note"><strong>Un cont al unui domeniu este căutat pe un controler al acelui domeniu.</strong> Doar domeniul își cunoaște conturile și parolele lor, așa că această comandă îl întreabă pe el - propriul dumneavoastră server, pentru schimbarea pe care ați cerut-o.</p>
-      </div>
-      <div>
-        <h3><code>snapshot create</code> și <code>snapshot diff</code></h3>
-        <p><code>create</code> citește întotdeauna semnăturile și hash-urile, pentru că un instantaneu este păstrat și comparat mai târziu, iar unul fără ele, comparat cu unul cu ele, ar face să pară că mașina s-a schimbat. <code>diff</code> spune ce s-a schimbat de la primul fișier la al doilea sau de la un fișier la această mașină cu <code>--live</code>. <a href="{{url:snapshots-and-drift}}">Pagina despre instantanee</a> are formatul și raționamentul.</p>
-      </div>
-      <div>
-        <h3><code>history</code> - cine a schimbat, din jurnalul System</h3>
-        <p>Schimbările de tip de pornire și instalările din jurnalul System, cele mai noi primele, cu contul pe care Windows l-a înregistrat. Prima linie spune cât de departe ajunge jurnalul și dacă a fost șters, pentru că un istoric este doar cât este de lung jurnalul. Cu un nume, sunt schimbările de tip de pornire ale acelui serviciu - instalările sunt listate doar fără nume, pentru că Windows înregistrează o instalare sub numele afișat și niciodată sub numele serviciului. Un cont este numit acolo unde această mașină îl poate numi singură și arătat ca SID în caz contrar, iar tipurile de pornire vin în cuvintele pe care le-a scris Windows.</p>
-      </div>
-      <div>
-        <h3><code>tool</code> - răspunsuri gata făcute la probleme frecvente</h3>
-        <p>Aceleași instrumente pe care fereastra le arată în fila Tools. <code>bws tool</code> le listează, iar <code>bws tool fix</code> listează remedierile rapide: <code>printer</code>, <code>sound</code>, <code>indexing</code> și <code>search</code>, fiecare o repornire a unui serviciu Windows împreună cu ce depinde de el, alese pentru că paginile de depanare ale Microsoft însuși o sugerează. <code>bws tool fix printer</code> este exact <code>bws restart Spooler --dependents</code> - același plan, aceeași ieșire și aceleași coduri de ieșire - și, ca orice comandă de aici care schimbă ceva, nu întreabă mai întâi, deci <code>--dry-run</code> este calea de a privi înainte să ruleze.</p>
-      </div>
-      <div>
-        <h3><code>license</code> - ce se află în fișierul descărcat</h3>
-        <p>Nu citește absolut nimic - niciun manager de servicii, niciun disc, nicio rețea - și răspunde dintr-un registru compilat în executabil. <code>--components</code> transformă mențiunea în fiecare componentă cu versiunea, licența și proveniența ei. Același set pe care îl poartă lista de materiale publicată lângă descărcare, pentru că ambele sunt generate dintr-un singur registru, și motivul pentru care merită: programul este un singur fișier independent, deci nu este nimic lângă el pe care un scaner să-l citească.</p>
-      </div>
-    </div>
-  </div>
-</section>
+<section>
+<h2 id="look">Consultarea serviciilor</h2>
 
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Exemple</h2>
-    <p class="lede">Planurile de mai jos au fost verificate cu <code>--dry-run</code> pe programul pe care îl descrie această pagină. O comandă care schimbă ceva nu întreabă mai întâi, deci <code>--dry-run</code> este calea de a privi înainte să ruleze. <code>Spooler</code> stă pentru orice serviciu - puneți în loc numele serviciului dumneavoastră.</p>
-    <div class="examples">
-    <h3>Găsire și citire</h3>
+<h3 id="list"><a href="#list"><code>list</code></a></h3>
+<p class="does">Arată fiecare serviciu și driver de pe acest computer sau doar pe cele cerute.</p>
+<pre class="usage"><code><span class="k">bws list</span> [--query TEXT | --saved NAME] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]</code></pre>
+<p>O interogare este formată din cuvinte căutate în nume și descrieri, din întrebări precum <code>status:running</code> sau din ambele. <a href="{{url:query-language}}">Pagina limbajului de interogare</a> conține toate întrebările pe care le puteți pune.</p>
+{{table:switches:list}}
 <pre><code><span class="k">bws list</span>                                       <span class="c">fiecare serviciu și driver de pe această mașină</span>
 <span class="k">bws list --query "start:auto !status:running"</span>  <span class="c">ce ar trebui să fie pornit și nu este</span>
-<span class="k">bws list --query "status:running" --memory</span>     <span class="c">ce folosește procesul fiecărei intrări care rulează</span>
-<span class="k">bws show Spooler</span>                               <span class="c">tot ce se știe despre o intrare</span>
-<span class="k">bws show Spooler --full</span>                        <span class="c">și câmpurile care sunt cu adevărat goale</span></code></pre>
-    <h3>Monitorizare</h3>
-<pre><code><span class="k">bws check Spooler --expect status:running</span>                           <span class="c">0 dacă rulează, 6 dacă nu</span>
-<span class="k">bws check Spooler --expect "start:auto account:LocalSystem"</span>         <span class="c">tot automat și tot rulează ca LocalSystem</span>
-<span class="k">bws check --query "name:=Spooler,=Winmgmt" --expect status:running</span>  <span class="c">amândouă rulează - o interogare alege mai multe</span>
-<span class="k">bws check Spooler --expect status:running --json</span>                    <span class="c">același răspuns ca document</span></code></pre>
-    <h3>Mai întâi priviți, apoi schimbați</h3>
-<pre><code><span class="k">bws restart Spooler --dry-run</span>                <span class="c">planul și nimic altceva</span>
-<span class="k">bws restart Spooler --dependents</span>             <span class="c">repornește-l împreună cu ce depinde de el</span>
-<span class="k">bws stop Spooler --dependents --timeout 120</span>  <span class="c">permite două minute pe pas fără progres</span>
-<span class="k">bws start-type WSearch delayed --dry-run</span>     <span class="c">pornește-l puțin după celelalte intrări automate</span>
-<span class="k">bws start-type Spooler disabled --stop</span>       <span class="c">dezactivează-l și oprește-l într-un singur plan</span></code></pre>
-    <h3>Un serviciu care nu vrea să se oprească</h3>
-<pre><code><span class="k">bws kill Spooler --dry-run</span>          <span class="c">procesul și fiecare serviciu care trăiește în el</span>
-<span class="k">bws kill Spooler --restart</span>          <span class="c">încheie procesul doar dacă o oprire eșuează, apoi readu totul</span>
-<span class="k">bws kill Spooler --force --dry-run</span>  <span class="c">un pas în loc de doi: procesul încheiat imediat</span></code></pre>
-    <h3>Pauză, recuperare și cont</h3>
-<pre><code><span class="k">bws pause Winmgmt --dry-run</span>                           <span class="c">dacă acceptă o pauză și ce continuă să ruleze</span>
-<span class="k">bws recovery Spooler restart:1m restart:5m --dry-run</span>  <span class="c">o repornire la un minut după primul eșec, la cinci minute după fiecare eșec de după</span>
-<span class="k">bws recovery Spooler none --dry-run</span>                   <span class="c">ce ar schimba eliminarea tuturor acțiunilor</span>
-<span class="k">bws account Spooler LocalService --restart --dry-run</span>  <span class="c">un cont nou, repornit în același plan ca să ruleze sub el imediat</span>
-<span class="k">bws account Spooler "NT SERVICE\Spooler" --dry-run</span>    <span class="c">propriul cont virtual, de la următoarea pornire</span></code></pre>
-    <h3>Instantanee și derivă</h3>
-<pre><code><span class="k">bws snapshot create before.json --note "before the patch"</span>  <span class="c">îngheață mașina, cu o notă păstrată în interior</span>
-<span class="k">bws snapshot diff before.json after.json</span>                   <span class="c">două fișiere - două zile sau două mașini</span>
-<span class="k">bws snapshot diff before.json --live</span>                       <span class="c">fișierul față de această mașină așa cum este acum</span>
-<span class="k">bws snapshot diff before.json --live --exit-code</span>           <span class="c">la fel, încheindu-se cu 5 dacă configurația a derivat</span></code></pre>
-    <h3>Cine a schimbat</h3>
-<pre><code><span class="k">bws history</span>          <span class="c">fiecare schimbare de tip de pornire și instalare pe care o conține jurnalul System</span>
-<span class="k">bws history Spooler</span>  <span class="c">schimbările de tip de pornire ale unui serviciu</span>
-<span class="k">bws history --json</span>   <span class="c">la fel ca document, cu jurnal și schimbări</span></code></pre>
-    <h3>Remedieri rapide</h3>
-<pre><code><span class="k">bws tool</span>                      <span class="c">instrumentele care există</span>
-<span class="k">bws tool fix</span>                  <span class="c">remedierile rapide și serviciul din spatele fiecăreia</span>
-<span class="k">bws tool fix sound --dry-run</span>  <span class="c">planul pentru repornirea celor două servicii audio</span>
-<span class="k">bws tool fix printer</span>          <span class="c">repornește Print Spooler cu ce depinde de el</span></code></pre>
-    <h3>Ce se află în fișier</h3>
+<span class="k">bws list --query "status:running" --memory</span>     <span class="c">ce folosește procesul fiecărui serviciu care rulează</span></code></pre>
+
+<h3 id="show"><a href="#show"><code>show</code></a></h3>
+<p class="does">Arată tot ce se știe despre un serviciu.</p>
+<pre class="usage"><code><span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]</code></pre>
+<p>Citește întotdeauna semnătura, privilegiile, descriptorul de securitate și memoria, pe care <code>list</code> le omite dacă nu sunt cerute. Câmpurile cu adevărat goale sunt omise dacă nu dați <code>--full</code>. Un câmp pe care nimeni nu l-a putut citi este tipărit oricum, pentru că omiterea lui ar arăta ca un răspuns.</p>
+{{table:switches:show}}
+
+<h3 id="check"><a href="#check"><code>check</code></a></h3>
+<p class="does">Întreabă dacă un serviciu este așa cum ar trebui și răspunde printr-un cod de ieșire.</p>
+<pre class="usage"><code><span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --saved NAME --expect TEXT [--follow-network] [--json] [--timing]</code></pre>
+<p><code>0</code> înseamnă da și <code>6</code> înseamnă nu. Fiecare serviciu care nu este așa cum ar trebui apare pe un rând propriu, cu motivul. Numiți un serviciu sau alegeți mai multe cu <code>--query</code> sau <code>--saved</code>.</p>
+{{table:switches:check}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "name:=Spooler,=W32Time,=Winmgmt" --expect "status:running start:auto"</span>
+As expected: 3 checked, 3 passed.
+
+<span class="c">$</span> <span class="k">bws check Spooler --expect status:stopped</span>
+Not as expected: 1 checked, 1 failed.
+  Spooler (Running) is not as --expect says.</code></pre>
+<p class="note"><strong><code>0</code> înseamnă mereu: verificat și în regulă.</strong> Un serviciu al cărui răspuns nu a putut fi citit se încheie cu <code>6</code>, la fel ca o verificare care nu a găsit nimic de verificat - un nume care nu există sau o interogare care nu alege nimic - astfel încât un serviciu dezinstalat nu trece niciodată drept unul care rulează.</p>
+
+<h3 id="history"><a href="#history"><code>history</code></a></h3>
+<p class="does">Arată cine a schimbat un tip de pornire sau a instalat un serviciu, și când.</p>
+<pre class="usage"><code><span class="k">bws history</span> [NAME] [--json] [--timing]</code></pre>
+<p>Schimbări ale tipului de pornire și instalări din jurnalul Sistem, cele mai noi primele, cu contul înregistrat de Windows. Primul rând spune cât de departe în trecut merge jurnalul și dacă a fost șters, pentru că un istoric este doar atât de lung cât jurnalul.</p>
+<p>Cu un nume, sunt schimbările tipului de pornire ale acelui serviciu. Instalările sunt listate doar fără nume, pentru că Windows înregistrează o instalare sub numele afișat și niciodată sub numele serviciului.</p>
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws history Spooler</span>
+The System log reaches back to 2026-11-02 14:15:03.
+<span class="c">...</span>
+WHEN                 BY                   ENTRY    CHANGE
+2026-12-22 10:13:13  WEB01\Administrator  Spooler  start type auto start -&gt; demand start</code></pre>
+</section>
+
+<section>
+<h2 id="change">Schimbarea unui serviciu</h2>
+<p>Fiecare comandă din această parte acceptă <code>--dry-run</code>: executați-o o dată așa, citiți planul, apoi executați-o din nou fără această opțiune. Driverele sunt refuzate, nu încercate, pentru că oprirea unui driver de nucleu adesea nu se poate anula fără repornire.</p>
+
+<h3 id="stop"><a href="#stop"><code>stop</code></a></h3>
+<p class="does">Oprește un serviciu.</p>
+<pre class="usage"><code><span class="k">bws stop</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Windows refuză să oprească un serviciu de care are nevoie alt serviciu care rulează. Planul spune care este acela, iar <code>--dependents</code> îl oprește mai întâi.</p>
+{{table:switches:stop}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws stop Winmgmt --dependents --dry-run</span>
+Plan: stop Winmgmt  (2 steps)
+  1. stop  UALSVC    (would break otherwise)
+  2. stop  Winmgmt   (asked for)
+
+Warnings:
+  - Stopping Winmgmt also stops one other entry: UALSVC
+  - Winmgmt starts automatically, so it will be back after the next restart.</code></pre>
+
+<h3 id="start"><a href="#start"><code>start</code></a></h3>
+<p class="does">Pornește un serviciu.</p>
+<pre class="usage"><code><span class="k">bws start</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Windows pornește singur ceea ce îi trebuie serviciului. Un serviciu dezactivat nu pornește până când <a href="#start-type"><code>start-type</code></a> nu îi permite, iar planul spune asta.</p>
+{{table:switches:start}}
+
+<h3 id="restart"><a href="#restart"><code>restart</code></a></h3>
+<p class="does">Oprește un serviciu și îl pornește din nou.</p>
+<pre class="usage"><code><span class="k">bws restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Cu <code>--dependents</code>, tot ce depinde de el este oprit mai întâi și pornit din nou după aceea.</p>
+{{table:switches:restart}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws restart Spooler</span>
+[1/2] stop Spooler ...
+[2/2] start Spooler ...
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)   done in 192 ms
+  2. start  Spooler   (put back)    done in 3.4 s</code></pre>
+
+<h3 id="kill"><a href="#kill"><code>kill</code></a></h3>
+<p class="does">Încheie procesul unui serviciu care nu vrea să se oprească.</p>
+<pre class="usage"><code><span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Cere mai întâi serviciului să se oprească și încheie procesul din spatele lui <em>doar dacă asta nu funcționează</em>. Încheierea unui proces ia cu sine orice alt serviciu care trăiește în acel proces. Planul le numește și dă numărul procesului.</p>
+{{table:switches:kill}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws kill Spooler --dry-run</span>
+Plan: force stop Spooler  (2 steps)
+  1. stop              Spooler   (asked for)
+  2. end process 1496  Spooler   (if the stop does not work)
+
+Warnings:
+  - Spooler starts automatically, so it will be back after the next restart.
+  <span class="c">...</span></code></pre>
+<p class="note"><strong>Windows scrie această idee altfel.</strong> <code>--force</code> la <code>Stop-Service</code> înseamnă "chiar dacă ceva depinde de el", ceea ce face aici <code>--dependents</code>. De aceea aceasta este o comandă proprie și nu o opțiune a lui <code>stop</code>.</p>
+
+<h3 id="pause"><a href="#pause"><code>pause</code></a></h3>
+<p class="does">Cere unui serviciu care rulează să intre în pauză.</p>
+<pre class="usage"><code><span class="k">bws pause</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Nu orice serviciu acceptă o pauză, iar pentru unul care nu o acceptă instrumentul refuză înainte să trimită ceva. Un serviciu aflat în pauză își păstrează procesul, iar ce depinde de el continuă să ruleze - planul numește aceste servicii.</p>
+{{table:switches:pause}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws pause Spooler</span>
+Spooler does not accept pause requests, so Windows would refuse the pause. Not every service can be paused.</code></pre>
+
+<h3 id="resume"><a href="#resume"><code>resume</code></a></h3>
+<p class="does">Cere unui serviciu aflat în pauză să continue.</p>
+<pre class="usage"><code><span class="k">bws resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p><code>resume</code> nu pornește un serviciu oprit.</p>
+{{table:switches:resume}}
+
+<h3 id="start-type"><a href="#start-type"><code>start-type</code></a></h3>
+<p class="does">Stabilește dacă Windows pornește singur un serviciu, și când.</p>
+<pre class="usage"><code><span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]</code></pre>
+<div class="table-wrap"><table class="switches"><tbody>
+<tr><td><code>automatic</code></td><td>Pornește la fiecare pornire a computerului.</td></tr>
+<tr><td><code>delayed</code></td><td>La fel, puțin după celelalte servicii automate. Windows refuză asta pentru un serviciu dintr-un grup de ordine de încărcare, iar planul spune asta dinainte.</td></tr>
+<tr><td><code>manual</code></td><td>Pornește când cineva sau ceva o cere.</td></tr>
+<tr><td><code>disabled</code></td><td>Nu pornește niciodată, nici măcar când alt serviciu are nevoie de el.</td></tr>
+</tbody></table></div>
+<p>Este o setare și acum nu mișcă nimic: un serviciu care rulează continuă să ruleze, iar unul oprit rămâne oprit.</p>
+{{table:switches:start-type}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws start-type Spooler manual</span>
+[1/1] set to Manual Spooler ...
+Plan: set the start type of Spooler  (1 step)
+  1. set to Manual  Spooler   (asked for)   done in 23 ms
+
+To put the machine back the way this run found it, in this order:
+  bws start-type Spooler automatic</code></pre>
+
+<h3 id="recovery"><a href="#recovery"><code>recovery</code></a></h3>
+<p class="does">Stabilește ce face Windows când un serviciu eșuează.</p>
+<pre class="usage"><code><span class="k">bws recovery</span> NAME [ACTION ...] [--reset PERIOD] [--program TEXT] [--message TEXT] [--on-error-stops yes|no] [--dry-run] [--json] [--timing]</code></pre>
+<p>Fila de recuperare din <code>services.msc</code>. Cuvintele de după nume sunt acțiunile, câte una pentru fiecare eșec: primul cuvânt pentru primul eșec, ultimul pentru fiecare eșec de după.</p>
+<div class="table-wrap"><table class="switches"><tbody>
+<tr><td><code>restart:DELAY</code></td><td>Repornește serviciul.</td></tr>
+<tr><td><code>program:DELAY</code></td><td>Execută programul indicat de <code>--program</code>.</td></tr>
+<tr><td><code>reboot:DELAY</code></td><td>Repornește computerul.</td></tr>
+<tr><td><code>nothing</code></td><td>Nu face nimic.</td></tr>
+<tr><td><code>none</code></td><td>Elimină toate acțiunile. În acest caz este singurul cuvânt.</td></tr>
+</tbody></table></div>
+<p><code>DELAY</code> este cât așteaptă Windows înainte: un număr întreg cu <code>ms</code>, <code>s</code>, <code>m</code>, <code>h</code> sau <code>d</code>, de exemplu <code>1m</code>. Ce omiteți rămâne cum este, iar planul citește mai întâi serviciul, deci poate spune ce schimbă și cum se pune la loc.</p>
+{{table:switches:recovery}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m --dry-run</span>
+Plan: set what Windows does when a service fails, for Spooler  (1 step)
+  1. set recovery: on failure 1: restart the service after 60 s, on failure 2 and later: restart the service after 300 s, failure count resets after 1 h without a failure  Spooler   (asked for)</code></pre>
+<p class="note"><strong>Windows nu înregistrează niciun eveniment când se schimbă recuperarea.</strong> <code>bws history</code> nu poate spune cine a schimbat-o, așa că un instantaneu luat înainte este singura înregistrare a felului în care era.</p>
+
+<h3 id="account"><a href="#account"><code>account</code></a></h3>
+<p class="does">Stabilește contul sub care rulează un serviciu.</p>
+<pre class="usage"><code><span class="k">bws account</span> NAME ACCOUNT [--password-stdin] [--restart [--dependents]] [--remove-logon-right ACCOUNT] [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Fila <em>Log On</em> din <code>services.msc</code>. <code>ACCOUNT</code> este unul dintre acestea:</p>
+<div class="table-wrap"><table class="switches"><tbody>
+<tr><td><code>LocalSystem</code><br><code>LocalService</code><br><code>NetworkService</code></td><td>Cele trei conturi pe care Windows le are pentru servicii.</td></tr>
+<tr><td><code>NT SERVICE\NAME</code></td><td>Contul virtual propriu al serviciului. Nu are o parolă de păstrat.</td></tr>
+<tr><td><code>.\NAME</code></td><td>Un cont de pe acest computer.</td></tr>
+<tr><td><code>DOMAIN\NAME</code></td><td>Un cont dintr-un domeniu.</td></tr>
+</tbody></table></div>
+<p>Pentru un cont cu parolă se tipărește întâi planul, apoi parola este cerută fără să fie afișată - sau citită din intrarea standard cu <code>--password-stdin</code>, ca să nu fie niciodată în linia de comandă. Este încercată o dată înainte să se scrie ceva: una greșită nu schimbă nimic și contează la blocarea contului ca orice parolă greșită.</p>
+<p>Un cont care are nevoie de dreptul de a se conecta ca serviciu îl primește. Un serviciu care rulează își păstrează contul vechi până la repornire: <code>--restart</code> îl repornește în același plan, iar <code>--dependents</code> alături ia cu sine ce depinde de el.</p>
+{{table:switches:account}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws account Spooler LocalService --dry-run</span>
+Plan: set the account of Spooler  (1 step)
+  1. run as NT AUTHORITY\LocalService  Spooler   (asked for)
+
+Warnings:
+  - Spooler is running, and it keeps running as its current account until it next starts. Add --restart to restart it as the new account now.
+  <span class="c">...</span></code></pre>
+<p class="note"><strong>Un cont al unui domeniu este căutat pe un controler al acelui domeniu.</strong> Doar domeniul își cunoaște conturile și parolele lor, așa că această comandă îl întreabă pe el - propriul dumneavoastră server, pentru schimbarea pe care ați cerut-o.</p>
+
+<h3 id="tool"><a href="#tool"><code>tool</code></a></h3>
+<p class="does">Execută o remediere gata pregătită pentru o problemă obișnuită din Windows.</p>
+<pre class="usage"><code><span class="k">bws tool</span>
+<span class="k">bws tool fix</span>
+<span class="k">bws tool fix</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p><code>bws tool</code> listează instrumentele, aceleași pe care fereastra le arată în fila Tools, iar <code>bws tool fix</code> listează remedierile rapide. <code>bws tool fix printer</code> este exact <code>bws restart Spooler --dependents</code>, cu același plan, același rezultat și aceleași coduri de ieșire.</p>
+{{table:switches:tool-fix-name}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix</span>
+<span class="c">...</span>
+  printer    Spooler                The printer does not print, or jobs are stuck in the queue
+  sound      AudioEndpointBuilder   No sound, and Windows says the audio services are not responding
+  indexing   WSearch                Search does not find files, because indexing is paused
+  search     FontCache              The search box does not respond
+
+Example: bws tool fix printer --dry-run</code></pre>
+</section>
+
+<section>
+<h2 id="compare">Păstrarea unei evidențe și compararea</h2>
+
+<h3 id="snapshot-create"><a href="#snapshot-create"><code>snapshot create</code></a></h3>
+<p class="does">Salvează într-un fișier cum este configurat fiecare serviciu și driver, pentru a compara mai târziu.</p>
+<pre class="usage"><code><span class="k">bws snapshot create</span> [FILE] [--note TEXT] [--follow-network] [--force] [--json] [--timing]</code></pre>
+<p><code>create</code> citește întotdeauna semnăturile și hash-urile, pentru că un instantaneu este păstrat și comparat mai târziu, iar unul fără ele, comparat cu unul cu ele, ar face să pară că mașina s-a schimbat. Fără un nume de fișier, instantaneul ajunge în folderul curent.</p>
+{{table:switches:snapshot-create}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot create before.json --note "before the patch"</span>
+Wrote C:\baselines\before.json, holding 667 entries.</code></pre>
+<p class="note"><strong>Fișierul descrie întregul computer.</strong> Conține fiecare cale de lansare, contul sub care rulează fiecare serviciu și numele computerului. Păstrați-l acolo unde îl pot citi doar persoanele care au voie să știe asta.</p>
+
+<h3 id="snapshot-diff"><a href="#snapshot-diff"><code>snapshot diff</code></a></h3>
+<p class="does">Arată ce s-a schimbat între două instantanee sau de când a fost făcut unul.</p>
+<pre class="usage"><code><span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
+<span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]</code></pre>
+<p>Setările și ce rula sunt raportate separat, pentru că două instantanee făcute la o zi distanță diferă întotdeauna prin ce rula. <a href="{{url:snapshots-and-drift}}">Pagina despre instantanee</a> descrie formatul și motivele.</p>
+{{table:switches:snapshot-diff}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live</span>
+<span class="c">...</span>
+Changed (2):
+  FileInfo  File Information FS MiniFilter
+    status: Running -&gt; Stopped  (running state, not configuration)
+  Spooler  Print Spooler
+    startType: Automatic -&gt; Manual
+
+Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 1 in running state.</code></pre>
+</section>
+
+<section>
+<h2 id="remember">Etichete și note</h2>
+<p>Propriile dumneavoastră cuvinte despre un serviciu, păstrate pe acest computer și comune tuturor celor care folosesc instrumentul pe el. Schimbarea lor cere drepturi de administrator, citirea nu. <code>show</code> le afișează, iar un instantaneu le omite, pentru că nu sunt setări ale serviciului.</p>
+
+<h3 id="tag"><a href="#tag"><code>tag</code></a></h3>
+<p class="does">Pune etichete pe un serviciu, ca să îl găsiți după ele.</p>
+<pre class="usage"><code><span class="k">bws tag</span> NAME TAG ... [--remove]</code></pre>
+<p>O etichetă din mai multe cuvinte se pune între ghilimele.</p>
+{{table:switches:tag}}
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws tag Spooler prod "do not touch"</span>
+Spooler now has the tags: prod, do not touch
+
+<span class="c">$</span> <span class="k">bws list --query tag:prod</span>
+NAME     DISPLAY NAME   TYPE        STATUS   START      ACCOUNT      PID
+Spooler  Print Spooler  OwnProcess  Running  Automatic  LocalSystem  1496</code></pre>
+
+<h3 id="note"><a href="#note"><code>note</code></a></h3>
+<p class="does">Notează ce merită știut înainte ca cineva să se atingă de un serviciu.</p>
+<pre class="usage"><code><span class="k">bws note</span> NAME TEXT
+<span class="k">bws note</span> NAME --remove</code></pre>
+<p>Un serviciu are o singură notă, iar una nouă o înlocuiește.</p>
+{{table:switches:note}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws note Spooler "Ask the print team before a restart."</span>
+Spooler now has the note: Ask the print team before a restart.</code></pre>
+</section>
+
+<section>
+<h2 id="about">Despre program</h2>
+
+<h3 id="license"><a href="#license"><code>license</code></a></h3>
+<p class="does">Arată licența acestui program și ce altceva conține.</p>
+<pre class="usage"><code><span class="k">bws license</span> [--components]</code></pre>
+<p>Nu citește absolut nimic, nici managerul de servicii, nici discul, nici rețeaua. Răspunde dintr-un registru compilat în executabil.</p>
+{{table:switches:license}}
 <pre><code><span class="k">bws license --components</span>  <span class="c">fiecare componentă, versiunea, licența și proveniența ei</span>
-<span class="k">bws --version</span>             <span class="c">versiunea acestui executabil</span></code></pre>
-    <h3>Într-un script PowerShell</h3>
-<pre class="wrap-lines"><code><span class="c"># intrările care ar trebui să fie pornite și nu sunt, ca obiecte</span>
+<span class="k">bws --version</span>             <span class="c">versiunea acestui executabil</span>
+<span class="k">bws --help</span>                <span class="c">fiecare comandă și fiecare opțiune, în terminal</span></code></pre>
+</section>
+
+<section>
+<h2 id="exit-codes">Coduri de ieșire</h2>
+<p>{{exit_code_count}} sfârșituri, iar fiecare este un lucru diferit de făcut pentru un script.</p>
+{{table:exit-codes}}
+<p class="note"><strong>Ctrl+C are trei niveluri, fiecare spunând ce costă următorul.</strong> Primul încetează să meargă înainte și tot pune la loc ce a fost luat, al doilea lasă lucrurile cum sunt și tot tipărește raportul, al treilea încheie procesul. O rulare oprită cu mâna se încheie cu <code>4</code> chiar dacă fiecare pas a ajuns.</p>
+<p class="note"><strong>Închiderea ferestrei consolei contează ca primul Ctrl+C.</strong> Windows dă apoi unui program cinci secunde, iar în ele acesta încetează să meargă înainte și pune la loc ce a doborât. Deconectarea și oprirea îl încheie fără niciun avertisment la care ar putea reacționa, iar o sesiune la distanță căzută poate la fel.</p>
+</section>
+
+<section>
+<h2 id="scripts">În scripturi</h2>
+<h3>Într-un script PowerShell</h3>
+<pre class="wrap-lines"><code><span class="c"># serviciile care ar trebui să ruleze și nu rulează, ca obiecte</span>
 <span class="k">bws list --query "start:auto !status:running" --json | ConvertFrom-Json | Select-Object serviceName, displayName, status</span>
 
 <span class="c"># fișierele nesemnate, într-o foaie de calcul</span>
@@ -179,55 +385,38 @@ There is no command lst. Did you mean list?</code></pre>
 <span class="k">  5 { 'the configuration drifted' }</span>
 <span class="k">  default { "no clean answer, exit code $LASTEXITCODE" }</span>
 <span class="k">}</span></code></pre>
-    <h3>În cmd și într-un fișier batch</h3>
+<h3>În cmd și într-un fișier batch</h3>
 <pre class="wrap-lines"><code><span class="c">rem o a doua comandă doar când prima nu s-a încheiat curat</span>
 <span class="k">bws restart Spooler || echo the restart did not end cleanly</span>
 
 <span class="c">rem într-un fișier batch cu expandare întârziată activată, ! are nevoie de semnul ^</span>
 <span class="k">bws list --query "start:auto ^!status:running"</span></code></pre>
-    </div>
-  </div>
-</section>
-
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Opțiuni</h2>
-    <p>{{switch_count}} la număr. A treia coloană sunt comenzile cărora le aparține fiecare - o opțiune dată unei comenzi care nu are ce face cu ea este o eroare cu acea listă în ea, nu un indicator ignorat în tăcere.</p>
-    {{table:switches}}
-  </div>
-</section>
-
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Coduri de ieșire</h2>
-    <p>{{exit_code_count}} sfârșituri, iar fiecare este un lucru diferit de făcut pentru un script. Datele merg la ieșirea standard și tot restul la eroarea standard, deci <code>bws list --json | jq</code> funcționează, iar un avertisment nu ajunge niciodată în JSON-ul dumneavoastră.</p>
-    <p>Fiecare document JSON este ASCII simplu: o literă din afara lui este scrisă ca un escape de șase caractere pe care orice cititor JSON îl transformă înapoi în literă, deci <code>bws list --json &gt; file.json</code> este UTF-8 valid, iar <code>| ConvertFrom-Json</code> îl citește corect indiferent de pagina de cod a consolei. În textul pe care îl citește o persoană, un caracter care ar muta terminalul în loc să se tipărească - un tab, o întrerupere de linie, o secvență escape, o suprascriere a direcției - este arătat ca punctul său de cod, <code>&lt;U+001B&gt;</code>.</p>
-    <p><code>--</code> încheie opțiunile, așa că un serviciu al cărui nume începe cu o liniuță poate fi totuși numit: <code>bws show -- -odd</code>. Liniile de comandă pe care vi le dă instrumentul sunt scrise pentru PowerShell: un nume cu spațiu merge între ghilimele duble, pe care cmd le citește la fel, iar un nume pe care PowerShell l-ar expanda înăuntrul lor, precum <code>MSSQL$SQLEXPRESS</code>, merge între ghilimele simple.</p>
-    {{table:exit-codes}}
-    <p class="note"><strong>Ctrl+C are trei niveluri, fiecare spunând ce costă următorul.</strong> Primul încetează să meargă înainte și tot pune la loc ce a fost luat, al doilea lasă lucrurile cum sunt și tot tipărește raportul, al treilea încheie procesul. O rulare oprită cu mâna se încheie cu <code>4</code> chiar dacă fiecare pas a ajuns.</p>
-    <p class="note"><strong>Închiderea ferestrei consolei contează ca primul Ctrl+C.</strong> Windows dă apoi unui program cinci secunde, iar în ele acesta încetează să meargă înainte și pune la loc ce a doborât. Deconectarea și oprirea îl încheie fără niciun avertisment la care ar putea reacționa, iar o sesiune la distanță căzută poate la fel.</p>
-  </div>
-</section>
-
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Într-o sarcină programată</h2>
-    <p>Forma pentru care a fost construit acest instrument: înghețați mașina când se știe că este bună, apoi întrebați în fiecare noapte dacă încă este.</p>
-<pre><code><span class="c"># ziua în care mașina intră în serviciu</span>
+<h3>Într-o sarcină programată</h3>
+<p>Forma pentru care a fost construit acest instrument: înghețați mașina când se știe că este bună, apoi întrebați în fiecare noapte dacă încă este.</p>
+<pre class="wrap-lines"><code><span class="c"># ziua în care mașina intră în serviciu</span>
 <span class="k">bws snapshot create C:\baselines\web01.json --note "after the build"</span>
 
 <span class="c"># în fiecare noapte, dintr-o sarcină programată</span>
 <span class="k">bws snapshot diff C:\baselines\web01.json --live --exit-code --json &gt; C:\logs\drift.json</span>
-<span class="c">#   0 - nicio derivă de configurație
-#   5 - configurația a derivat, iar drift.json spune ce
-#   3 - a rulat și n-a putut citi totul, deci răspunsul este parțial</span></code></pre>
-    <p>Fereastra este cealaltă jumătate a aceluiași motor: <code>{{archive_window}}</code> o conține, iar <a href="{{url:download}}">pagina de descărcare</a> spune ce este fiecare arhivă.</p>
-  </div>
+<span class="c">#   0 - configurația nu s-a schimbat</span>
+<span class="c">#   5 - configurația a derivat, iar drift.json spune în ce fel</span>
+<span class="c">#   3 - a rulat și nu a putut citi totul, deci răspunsul este parțial</span></code></pre>
+<h3>Nume și caractere care cer atenție</h3>
+<p><code>--</code> încheie opțiunile, așa că un serviciu al cărui nume începe cu o liniuță poate fi totuși numit: <code>bws show -- -odd</code>. Liniile de comandă pe care vi le dă instrumentul sunt scrise pentru PowerShell: un nume cu spațiu merge între ghilimele duble, pe care cmd le citește la fel, iar un nume pe care PowerShell l-ar expanda înăuntrul lor, precum <code>MSSQL$SQLEXPRESS</code>, merge între ghilimele simple.</p>
+<p>Fiecare document JSON este ASCII simplu: o literă din afara lui este scrisă ca un escape de șase caractere pe care orice cititor JSON îl transformă înapoi în literă, deci <code>bws list --json &gt; file.json</code> este UTF-8 valid, iar <code>| ConvertFrom-Json</code> îl citește corect indiferent de pagina de cod a consolei. În textul pe care îl citește o persoană, un caracter care ar muta terminalul în loc să se tipărească - un tab, o întrerupere de linie, o secvență escape, o suprascriere a direcției - este arătat ca punctul său de cod, <code>&lt;U+001B&gt;</code>.</p>
 </section>
 
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Argumentul ferestrei</h2>
-    <p><code>BetterWindowsServices.exe</code> primește un argument destinat unei persoane: <code>--catalogue</code> deschide o foaie pentru dezvoltatori care arată fiecare componentă a ferestrei în fiecare stare și nu citește nimic de pe mașina dumneavoastră. Un al doilea, <code>--carry</code>, este modul în care o fereastră predă ce afișa copiei sale pe care o repornește ca administrator. Nimeni nu îl tastează, iar orice din el pe care acea fereastră n-ar fi putut să-l scrie este refuzat.</p>
+<section>
+<h2 id="switches">Toate opțiunile și unde funcționează</h2>
+<p>{{switch_count}} la număr. O opțiune scrisă după o comandă care nu are ce face cu ea este o eroare. Mesajul numește comenzile cu care funcționează și nu se execută nimic.</p>
+{{table:switch-index}}
+</section>
+
+<section>
+<h2 id="window">Argumentul ferestrei</h2>
+<p><code>BetterWindowsServices.exe</code> primește un argument destinat unei persoane: <code>--catalogue</code> deschide o foaie pentru dezvoltatori care arată fiecare componentă a ferestrei în fiecare stare și nu citește nimic de pe mașina dumneavoastră. Un al doilea, <code>--carry</code>, este modul în care o fereastră predă ce afișa copiei sale pe care o repornește ca administrator. Nimeni nu îl tastează, iar orice din el pe care acea fereastră n-ar fi putut să-l scrie este refuzat.</p>
+</section>
+
+</div>
   </div>
 </section>

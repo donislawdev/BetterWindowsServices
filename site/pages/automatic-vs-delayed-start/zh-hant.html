@@ -1,0 +1,71 @@
+<meta name="title" content="自動和自動（延遲開始）有什麼不同">
+<meta name="description" content="「自動」在 Windows 啟動時啟動服務，「自動（延遲開始）」則在其他服務之後稍晚啟動。這裡說明什麼時候用哪一種，以及 Windows 為什麼有時會拒絕。">
+<meta name="nav" content="自動還是延遲開始">
+<meta name="translated-from" content="4ed6daf27c2e">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">指南</span>
+    <h1>自動，還是自動（延遲開始）？</h1>
+    <p class="lede">兩者都會在每次 Windows 啟動時自行啟動服務。差別在於時間。<em>自動</em> 在 Windows 啟動過程中啟動服務。<em>自動 (延遲開始)</em> 會先等其他自動服務，然後再多等一會兒。</p>
+    <p>本頁使用 <a href="{{url:download}}">Better Windows Services</a>，一個管理 Windows 服務的免費程式。<code>bws</code> 是它的命令列。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>所有啟動類型</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>啟動類型</th><th>服務何時啟動</th><th>在查詢中</th></tr></thead>
+        <tbody>
+          <tr><td>自動</td><td>Windows 啟動過程中</td><td><code>start:auto</code></td></tr>
+          <tr><td>自動 (延遲開始)</td><td>其他自動服務啟動後不久</td><td><code>start:delayed</code></td></tr>
+          <tr><td>手動</td><td>當程式、人或事件要求時</td><td><code>start:manual</code></td></tr>
+          <tr><td>停用</td><td>從不啟動，直到有人變更設定</td><td><code>start:disabled</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>在查詢中，<code>start:auto</code> 會找到兩種自動類型，<code>start:delayed</code> 只找到延遲的那種。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>什麼時候選擇延遲開始</h2>
+    <ul class="points">
+      <li><strong>適合可以等一等的服務，</strong> 例如更新程式和雲端同步。Windows 啟動時要做的事會少一些。</li>
+      <li><strong>不適合馬上就需要的服務。</strong> 如果程式在輪到該服務之前就呼叫它，會收到錯誤。</li>
+      <li><strong>沒有承諾確切時間。</strong> Microsoft 沒有提供時間。剛啟動後還沒有執行的延遲服務，可能只是在等待輪到自己。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>查看和變更</h2>
+    <p>第一個命令會列出沒有執行的延遲服務。第二個命令會顯示變更一個服務會帶來什麼，但不會變更任何內容。</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "start:delayed !status:running"</span>
+<span class="c">$</span> <span class="k">bws start-type DiagTrack delayed --dry-run</span></code></pre>
+    <p>在視窗中選取一個或多個服務，然後選擇 <em>Set startup type...</em>。新類型從下次 Windows 啟動時開始生效。它不會現在就啟動或停止服務。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Windows 為什麼有時會拒絕</h2>
+    <p>有些服務屬於 Windows 依固定順序啟動的群組，這樣的服務無法延遲。列印多工緩衝處理器就是其中之一。程式會在任何變更之前告訴你這一點。</p>
+    <p class="note">如果一般的自動服務相依於延遲的服務，Windows 也會提早啟動那個延遲的服務。這時延遲就不起作用了。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>依據來源</h2>
+    <p>Microsoft 對 <a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_delayed_auto_start_info">延遲開始</a> 的說明。</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">下載 Windows 版</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">完整參考</a>
+    </div>
+  </div>
+</section>

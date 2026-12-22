@@ -4,6 +4,7 @@
   "order": 20,
   "nav": true,
   "footer": "product",
+  "related": ["who-changed-a-windows-service", "audit-windows-services", "what-should-be-running"],
   "slug": {
     "en": "snapshots-and-drift",
     "pl": "snapshoty-i-dryf",

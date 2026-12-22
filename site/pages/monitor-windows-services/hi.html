@@ -1,0 +1,66 @@
+<meta name="title" content="Windows सेवा चल रही है या नहीं, निगरानी के लिए जाँच">
+<meta name="description" content="एक कमांड बताता है कि Windows सेवाएँ वैसी हैं या नहीं जैसी होनी चाहिए, और ऐसे कोड पर ख़त्म होता है जिसे स्क्रिप्ट, Task Scheduler या निगरानी टूल पढ़ सके।">
+<meta name="nav" content="सेवाएँ चल रही हैं, यह जाँचना">
+<meta name="translated-from" content="2487cab148ef">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">गाइड</span>
+    <h1>जाँचें कि आपकी सेवाएँ चल रही हैं</h1>
+    <p class="lede">बताएँ कि आप क्या चाहते हैं, और एक कमांड हाँ या नहीं में जवाब देता है। वह हर उस सेवा का नाम देता है जो वैसी नहीं है जैसी होनी चाहिए, और ऐसी संख्या पर ख़त्म होता है जिसे स्क्रिप्ट, Task Scheduler या निगरानी टूल पढ़ सके।</p>
+    <p>यह पृष्ठ <a href="{{url:download}}">Better Windows Services</a> का उपयोग करता है, जो Windows सेवाएँ प्रबंधित करने का मुफ़्त प्रोग्राम है। <code>bws</code> इसकी कमांड लाइन है।</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>एक सेवा</h2>
+    <p>उसका नाम दें और बताएँ कि वह कैसी होनी चाहिए।</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check Spooler --expect status:running</span>
+As expected: 1 checked, 1 passed.</code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>वह सब जो चलना चाहिए</h2>
+    <p>सेवाएँ क्वेरी से चुनी जा सकती हैं। यह क्वेरी Windows के साथ शुरू होने वाली हर सेवा जाँचती है, ड्राइवर और हर उपयोगकर्ता के लिए Windows की बनाई प्रतियाँ छोड़कर।</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no" --expect status:running</span></code></pre>
+    <p>पहला जवाब अक्सर नहीं होता है, क्योंकि कुछ स्वचालित सेवाएँ काम न होने पर ख़ुद रुक जाती हैं। उन्हें नाम से बाहर रखें और कमांड सहेज लें:</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no !name:=sppsvc,=edgeupdate" --expect status:running</span></code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>संख्या के रूप में जवाब</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>कोड</th><th>इसका मतलब</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>जाँची गई हर सेवा वैसी है जैसी आप चाहते हैं</td></tr>
+          <tr><td>6</td><td>कम से कम एक वैसी नहीं है, पढ़ी नहीं जा सकी, या क्वेरी को कुछ नहीं मिला</td></tr>
+          <tr><td>कोई और कोड</td><td>जाँच नहीं हुई। <a href="{{url:cli-reference}}">सभी कोड</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+<pre class="wrap-lines"><code>bws check Spooler --expect status:running
+if ($LASTEXITCODE -ne 0) { Write-Output "Spooler needs a look" }</code></pre>
+    <p>जो सेवा पढ़ी नहीं जा सकी, वह असफल गिनी जाती है, इसलिए अधिकारों की कमी कभी अच्छी ख़बर जैसी नहीं दिखती। अगर जवाब कोई और प्रोग्राम पढ़ता है, तो <code>--json</code> जोड़ें।</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>यह क्या नहीं करता</h2>
+    <ul class="points">
+      <li><strong>यह पृष्ठभूमि में नज़र नहीं रखता।</strong> यह एक बार जाँचकर ख़त्म हो जाता है। कितनी बार चलेगा, यह Task Scheduler या आपका निगरानी टूल तय करता है।</li>
+      <li><strong>यह चेतावनी नहीं भेजता।</strong> यह जवाब उस टूल को देता है जो चेतावनी भेजता है।</li>
+      <li><strong>यह एक कंप्यूटर जाँचता है।</strong> इसे हर उस कंप्यूटर पर चलाएँ जिसे आप जाँचना चाहते हैं।</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Windows के लिए डाउनलोड करें</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">पूरा संदर्भ</a>
+    </div>
+  </div>
+</section>

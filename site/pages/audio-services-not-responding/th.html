@@ -1,0 +1,73 @@
+<meta name="title" content="บริการเสียงไม่ตอบสนอง? วิธีเริ่มใหม่">
+<meta name="description" content="Windows 11 หรือ 10 ไม่มีเสียงและขึ้นว่าบริการเสียงไม่ตอบสนองใช่ไหม เริ่มทั้งสองบริการใหม่ตามลำดับที่ถูกต้อง และดูว่าควรตรวจอะไรถ้ายังไม่มีเสียง">
+<meta name="nav" content="บริการเสียงไม่ตอบสนอง">
+<meta name="translated-from" content="e444a8675e44">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">คู่มือ</span>
+    <h1>บริการเสียงไม่ตอบสนอง</h1>
+    <p class="lede">เสียงหายไป และ Windows บอกว่าบริการเสียงไม่ตอบสนอง เสียงใน Windows ต้องใช้สองบริการ คือ <em>Windows Audio</em> (<code>Audiosrv</code>) และ <em>Windows Audio Endpoint Builder</em> (<code>AudioEndpointBuilder</code>) และทั้งสองต้องทำงานอยู่</p>
+    <p>หน้านี้ใช้ <a href="{{url:download}}">Better Windows Services</a> โปรแกรมฟรีสำหรับจัดการบริการของ Windows ส่วน <code>bws</code> คือบรรทัดคำสั่งของโปรแกรม</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>แก้ไขในหน้าต่าง</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">ดาวน์โหลด Better Windows Services</a> แตกไฟล์แล้วเปิดโปรแกรม ไม่ต้องติดตั้งอะไร</li>
+      <li>เปิดแท็บ <em>Tools</em> แล้วเลือก <em>There is no sound</em> (ไม่มีเสียง)</li>
+      <li>อ่านแผน แผนจะบอกชื่อบริการทุกตัวที่จะถูกหยุดและเริ่มตามลำดับ จนถึงตรงนี้ยังไม่มีอะไรเปลี่ยน</li>
+      <li>กดปุ่มใต้แผน การเปลี่ยนบริการต้องใช้สิทธิ์ผู้ดูแลระบบ และ <em>Restart as admin</em> ในหน้าต่างจะขอสิทธิ์นั้นจาก Windows</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ทำแบบเดียวกันจากเทอร์มินัล</h2>
+    <p>คำสั่งแรกแสดงแผนเท่านั้น คำสั่งที่สองลงมือทำตามแผน ในเทอร์มินัลที่เปิดด้วยสิทธิ์ผู้ดูแลระบบ</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix sound --dry-run</span>
+Plan: restart AudioEndpointBuilder  (4 steps)
+  1. stop   Audiosrv               (would break otherwise)
+  2. stop   AudioEndpointBuilder   (asked for)
+  3. start  AudioEndpointBuilder   (put back)
+  4. start  Audiosrv               (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix sound</span></code></pre>
+    <p>มีสี่ขั้นตอนเพราะ <em>Windows Audio</em> ต้องใช้อีกบริการหนึ่ง Windows จะไม่หยุดบริการที่บริการอื่นซึ่งทำงานอยู่ยังต้องใช้ แผนจึงหยุดทั้งสอง แล้วเริ่มใหม่ตามลำดับที่ถูกต้อง</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ดูก่อนว่าทั้งสองทำงานอยู่หรือไม่</h2>
+    <p>คำสั่งนี้ไม่เปลี่ยนอะไร และไม่ต้องใช้สิทธิ์ผู้ดูแลระบบ</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "name:Audiosrv,AudioEndpointBuilder" --expect status:running</span>
+As expected: 2 checked, 2 passed.</code></pre>
+    <p>ถ้าทั้งสองทำงานอยู่แต่ยังไม่มีเสียง ให้หาสาเหตุที่อื่นก่อน เริ่มจากรายการข้างล่างได้เลย</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ถ้ายังไม่มีเสียง</h2>
+    <ul class="points">
+      <li><strong>เสียงอาจออกที่อุปกรณ์อื่น</strong> เปิด <em>การตั้งค่า</em> <em>ระบบ</em> <em>เสียง</em> แล้วดูอุปกรณ์เอาต์พุต อาจเป็นจอภาพหรือหูฟังที่ปิดอยู่</li>
+      <li><strong>ปัญหาอาจอยู่ที่ไดรเวอร์</strong> การเริ่มใหม่ไม่ได้ซ่อมไดรเวอร์เสียง ติดตั้งใหม่จากเว็บไซต์ของผู้ผลิตคอมพิวเตอร์หรือการ์ดเสียง</li>
+      <li><strong>ตัวใดตัวหนึ่งอาจถูกปิดใช้งาน</strong> <code>bws show Audiosrv</code> บอกว่าบริการเริ่มอย่างไร ส่วน <code>bws start-type Audiosrv automatic --dry-run</code> แสดงว่าการเปิดใช้งานอีกครั้งจะเปลี่ยนอะไร</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ข้อมูลนี้มาจากไหน</h2>
+    <p>หน้าของ Microsoft <a href="https://learn.microsoft.com/windows-hardware/drivers/audio/usb-audio-not-playing">USB audio not playing</a> บอกว่าทั้งสองบริการต้องทำงานอยู่จึงจะมีเสียง</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">ดาวน์โหลดสำหรับ Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">เอกสารอ้างอิงฉบับเต็ม</a>
+    </div>
+  </div>
+</section>

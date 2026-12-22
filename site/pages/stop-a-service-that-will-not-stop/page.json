@@ -3,7 +3,8 @@
   "id": "stop-a-service-that-will-not-stop",
   "order": 80,
   "nav": false,
-  "footer": "guides",
+  "footer": "problems",
+  "related": ["printer-queue-stuck", "windows-service-recovery-options", "who-changed-a-windows-service"],
   "slug": {
     "en": "stop-a-windows-service-that-will-not-stop",
     "pl": "usluga-ktora-nie-chce-sie-zatrzymac",

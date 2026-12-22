@@ -1,0 +1,69 @@
+<meta name="title" content="ให้ Windows เริ่มบริการใหม่อัตโนมัติเมื่อล้มเหลว">
+<meta name="description" content="ให้ Windows เริ่มบริการที่ล่มขึ้นมาใหม่ ความล้มเหลวครั้งแรก ครั้งที่สอง และครั้งต่อๆ ไปหมายถึงอะไร ตัวนับกลับเป็นศูนย์เมื่อไร และวิธีตั้งหลายบริการพร้อมกัน">
+<meta name="nav" content="เริ่มบริการที่ล้มเหลวใหม่">
+<meta name="translated-from" content="1a4c7c232ffd">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">คู่มือ</span>
+    <h1>ให้ Windows เริ่มบริการที่ล้มเหลวใหม่</h1>
+    <p class="lede">บริการอาจล่มตอนกลางคืนและค้างอยู่แบบนั้นจนกว่าจะมีคนสังเกต Windows เริ่มบริการใหม่เองได้ การตั้งค่าอยู่ในแท็บ <em>การกู้คืน</em> (Recovery) ของ <code>services.msc</code> ทำได้ทีละบริการ ที่นี่คุณตั้งได้หลายตัวพร้อมกัน และดูก่อนได้ว่าจะเปลี่ยนอะไร</p>
+    <p>หน้านี้ใช้ <a href="{{url:download}}">Better Windows Services</a> โปรแกรมฟรีสำหรับจัดการบริการของ Windows ส่วน <code>bws</code> คือบรรทัดคำสั่งของโปรแกรม</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Windows ทำอะไรได้บ้าง</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>สิ่งที่เกิดขึ้น</th><th>ในบรรทัดคำสั่ง</th></tr></thead>
+        <tbody>
+          <tr><td>Windows เริ่มบริการใหม่หลังเวลาที่คุณเลือก</td><td><code>restart:1m</code></td></tr>
+          <tr><td>Windows เปิดโปรแกรมที่คุณระบุ</td><td><code>program:30s</code></td></tr>
+          <tr><td>Windows รีสตาร์ตคอมพิวเตอร์</td><td><code>reboot:5m</code></td></tr>
+          <tr><td>Windows ไม่ทำอะไร</td><td><code>nothing</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ความล้มเหลวครั้งแรก ครั้งที่สอง และครั้งต่อๆ ไป</h2>
+    <p>Windows นับว่าบริการล้มเหลวกี่ครั้งตั้งแต่เปิดคอมพิวเตอร์ การดำเนินการแรกใช้กับความล้มเหลวครั้งแรก การดำเนินการที่สองใช้กับครั้งที่สอง และการดำเนินการสุดท้ายใช้กับทุกครั้งหลังจากนั้น เมื่อไม่มีความล้มเหลวนานเท่าที่คุณเลือก ตัวนับจะกลับเป็นศูนย์</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>วิธีตั้งค่า</h2>
+    <p>ตัวอย่างนี้ขอให้เริ่มใหม่หลังหนึ่งนาที ครั้งต่อไปหลังห้านาที แล้วไม่ทำอะไรอีก ตัวนับจะถูกล้างเมื่อผ่านไปหนึ่งวันโดยไม่มีความล้มเหลว</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m nothing --reset 1d --dry-run</span></code></pre>
+    <p>ถ้าจะลงมือทำ ให้ตัด <code>--dry-run</code> ออก ในเทอร์มินัลที่เปิดด้วยสิทธิ์ผู้ดูแลระบบ สิ่งที่คุณไม่ได้ระบุจะคงเดิม และรายงานจะให้คำสั่งที่นำการตั้งค่าเดิมกลับมา</p>
+    <p>ในหน้าต่าง เลือกบริการหนึ่งตัวหรือหลายตัว แล้วเลือก <em>Edit...</em> จากนั้นเลือก <em>Set recovery...</em> แผนใต้แบบฟอร์มจะเปลี่ยนตามที่คุณพิมพ์</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ควรรู้ไว้</h2>
+    <ul class="points">
+      <li><strong>การหยุดพร้อมข้อผิดพลาดไม่ใช่การล่ม</strong> ตามปกติ Windows จะลงมือเฉพาะเมื่อบริการจบลงโดยไม่ได้แจ้งว่าหยุดแล้ว <code>--on-error-stops yes</code> รวมบริการที่หยุดและแจ้งข้อผิดพลาดด้วย</li>
+      <li><strong>การเริ่มใหม่ไม่ได้แก้ที่สาเหตุ</strong> เมื่อบริการล้มเหลวซ้ำๆ ให้หาเหตุผลในบันทึกระบบ (System) ถ้าการดำเนินการสุดท้ายเป็น <code>nothing</code> Windows จะเลิกพยายาม แทนที่จะลองไปเรื่อยๆ</li>
+      <li><strong>Windows ไม่บันทึกการเปลี่ยนแปลงนี้</strong> ไม่มีเหตุการณ์ใดถูกเขียนเมื่อการตั้งค่าการกู้คืนเปลี่ยน มีเพียง <a href="{{url:snapshots-and-drift}}">สแนปช็อต</a> ที่สร้างไว้ก่อนเท่านั้นที่บอกภายหลังได้ว่าอะไรต่างไป</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ข้อมูลนี้มาจากไหน</h2>
+    <p>คำอธิบายของ Microsoft เรื่อง <a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_failure_actionsw">สิ่งที่เกิดขึ้นเมื่อบริการล้มเหลว</a></p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">ดาวน์โหลดสำหรับ Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">เอกสารอ้างอิงฉบับเต็ม</a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,68 @@
+<meta name="title" content="A pesquisa do Windows não funciona? Dois problemas, duas soluções">
+<meta name="description" content="A pesquisa não encontra seus arquivos ou a caixa de pesquisa não responde quando você digita. Cada problema tem sua solução no Windows 11 e 10. Como distinguir.">
+<meta name="nav" content="A pesquisa do Windows não funciona">
+<meta name="translated-from" content="4faad5e90788">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Guia</span>
+    <h1>A pesquisa do Windows não funciona</h1>
+    <p class="lede">Duas coisas diferentes falham aqui. Ou a pesquisa abre e não encontra seus arquivos, ou a caixa de pesquisa não responde de jeito nenhum. Em cada caso há um serviço diferente para reiniciar.</p>
+    <p>Esta página usa o <a href="{{url:download}}">Better Windows Services</a>, um programa gratuito para gerenciar serviços do Windows. <code>bws</code> é a linha de comando dele.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>A pesquisa não encontra seus arquivos</h2>
+    <p>O Windows procura os arquivos em um índice, e o serviço <em>Windows Search</em> (<code>WSearch</code>) o mantém atualizado. Quando a indexação está em pausa, a Microsoft sugere reiniciar esse serviço para que ela recomece antes. No programa é <em>Search does not find files</em> (a pesquisa não encontra arquivos).</p>
+    <p>O índice é preenchido aos poucos, então os resultados podem ficar incompletos por algum tempo depois da reinicialização.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>A caixa de pesquisa não responde</h2>
+    <p>Reinicie o serviço de cache de fontes do Windows, <em>Windows Font Cache Service</em> (<code>FontCache</code>). Parece não ter relação, mas é a primeira solução na página da Microsoft sobre problemas de pesquisa. No programa é <em>The search box does not respond</em> (a caixa de pesquisa não responde).</p>
+    <p>Se isso não ajudar, finalize a própria caixa de pesquisa. Ela é um programa, não um serviço. Abra o <em>Gerenciador de Tarefas</em>, encontre <code>SearchHost.exe</code> no Windows 11 ou <code>SearchUI.exe</code> no Windows 10 e finalize-o. O Windows o inicia de novo na próxima vez que você pesquisar.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Resolver na janela</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Baixe o Better Windows Services</a>, descompacte e execute. Não há nada para instalar.</li>
+      <li>Abra a guia <em>Tools</em> e escolha o cartão que corresponde ao seu problema.</li>
+      <li>Leia o plano. Ele cita em ordem cada serviço que será parado e iniciado. Até aqui nada mudou.</li>
+      <li>Pressione o botão abaixo do plano. Alterar um serviço exige direitos de administrador, e <em>Restart as admin</em> na janela os pede ao Windows.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>O mesmo em um terminal</h2>
+    <p>Os dois comandos abaixo só mostram o plano. Retire <code>--dry-run</code> para executá-lo, em um terminal aberto como administrador.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix indexing --dry-run</span>
+Plan: restart WSearch  (2 steps)
+  1. stop   WSearch   (asked for)
+  2. start  WSearch   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix search --dry-run</span>
+Plan: restart FontCache  (2 steps)
+  1. stop   FontCache   (asked for)
+  2. start  FontCache   (put back)</code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>De onde vem isto</h2>
+    <p>As páginas da Microsoft <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/fix-problems-in-windows-search">Fix problems in Windows Search</a> e <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/windows-search-performance-issues">Windows Search performance issues</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Baixar para Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">A referência completa</a>
+    </div>
+  </div>
+</section>

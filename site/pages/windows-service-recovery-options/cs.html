@@ -1,0 +1,69 @@
+<meta name="title" content="Automatický restart služby Windows po selhání">
+<meta name="description" content="Nechte Windows restartovat službu, která spadla. Co znamená první, druhé a další selhání, kdy se počítání vynuluje a jak nastavit mnoho služeb najednou.">
+<meta name="nav" content="Restart služby po selhání">
+<meta name="translated-from" content="1a4c7c232ffd">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Průvodce</span>
+    <h1>Nechte Windows restartovat službu, která selhala</h1>
+    <p class="lede">Služba může v noci spadnout a zůstat ležet, dokud si toho někdo nevšimne. Windows ji umí samy znovu spustit. Nastavení je na kartě <em>Zotavení</em> (Recovery) v <code>services.msc</code>, vždy pro jednu službu. Tady jich nastavíte několik najednou a předem uvidíte, co se změní.</p>
+    <p>Tato stránka používá <a href="{{url:download}}">Better Windows Services</a>, bezplatný program pro správu služeb Windows. <code>bws</code> je jeho příkazový řádek.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Co mohou Windows udělat</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Co se stane</th><th>Na příkazovém řádku</th></tr></thead>
+        <tbody>
+          <tr><td>Windows službu po zvolené době znovu spustí</td><td><code>restart:1m</code></td></tr>
+          <tr><td>Windows spustí program, který určíte</td><td><code>program:30s</code></td></tr>
+          <tr><td>Windows restartuje počítač</td><td><code>reboot:5m</code></td></tr>
+          <tr><td>Windows neudělá nic</td><td><code>nothing</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>První, druhé a další selhání</h2>
+    <p>Windows počítá, kolikrát služba selhala od spuštění počítače. První akce odpovídá na první selhání, druhá na druhé a poslední na každé další. Po době bez selhání, kterou zvolíte, se počítadlo vrátí na nulu.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Jak to nastavit</h2>
+    <p>Tento příklad žádá o restart po jedné minutě, příště po pěti minutách a potom už o nic. Počítadlo se vynuluje po jednom dni bez selhání.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m nothing --reset 1d --dry-run</span></code></pre>
+    <p>Vynechte <code>--dry-run</code>, aby se to provedlo, v terminálu otevřeném jako správce. Co neuvedete, zůstane, jak bylo, a zpráva vám dá příkaz, který vrátí původní nastavení.</p>
+    <p>V okně vyberte jednu nebo více služeb a zvolte <em>Edit...</em> a potom <em>Set recovery...</em>. Plán pod formulářem se mění, jak píšete.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Dobré vědět</h2>
+    <ul class="points">
+      <li><strong>Zastavení s chybou není pád.</strong> Windows obvykle zasáhne, jen když služba skončí a neohlásí, že se zastavila. <code>--on-error-stops yes</code> zahrne i službu, která se zastaví a ohlásí chybu.</li>
+      <li><strong>Restart neodstraní příčinu.</strong> Když služba selhává znovu a znovu, hledejte důvod v protokolu Systém. S <code>nothing</code> jako poslední akcí to Windows vzdá, místo aby to zkoušely donekonečna.</li>
+      <li><strong>Windows tuto změnu nezaznamená.</strong> Při změně zotavení nevznikne žádná událost. Jen dříve pořízený <a href="{{url:snapshots-and-drift}}">snímek</a> vám později ukáže, co bylo jinak.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Odkud to víme</h2>
+    <p>Popis Microsoftu, <a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_failure_actionsw">co se děje, když služba selže</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Stáhnout pro Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Úplná reference</a>
+    </div>
+  </div>
+</section>

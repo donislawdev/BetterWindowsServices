@@ -1,0 +1,68 @@
+<meta name="title" content="Windows Arama çalışmıyor mu? İki sorun, iki çözüm">
+<meta name="description" content="Arama dosyalarınızı bulmuyor ya da arama kutusu yazarken yanıt vermiyor. Windows 11 ve 10'da her sorunun kendi çözümü vardır. İkisini nasıl ayırt edersiniz.">
+<meta name="nav" content="Windows Arama çalışmıyor">
+<meta name="translated-from" content="4faad5e90788">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Kılavuz</span>
+    <h1>Windows Arama çalışmıyor</h1>
+    <p class="lede">Burada iki farklı şey bozulur. Ya arama açılır ve dosyalarınızı bulmaz ya da arama kutusu hiç yanıt vermez. Her birinde yeniden başlatılacak hizmet farklıdır.</p>
+    <p>Bu sayfa <a href="{{url:download}}">Better Windows Services</a> kullanır. Windows hizmetlerini yönetmek için ücretsiz bir programdır. <code>bws</code> onun komut satırıdır.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Arama dosyalarınızı bulmuyor</h2>
+    <p>Windows dosyaları bir dizinde arar ve <em>Windows Search</em> hizmeti (<code>WSearch</code>) bu dizini güncel tutar. Dizin oluşturma duraklatıldığında Microsoft, daha erken devam etmesi için bu hizmeti yeniden başlatmayı önerir. Programda bu <em>Search does not find files</em> (arama dosyaları bulmuyor) kartıdır.</p>
+    <p>Dizin yavaş yavaş dolar, bu yüzden yeniden başlatmadan sonra sonuçlar bir süre eksik kalabilir.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Arama kutusu yanıt vermiyor</h2>
+    <p>Windows yazı tipi önbelleği hizmetini, <em>Windows Font Cache Service</em> (<code>FontCache</code>), yeniden başlatın. İlgisiz görünür ama Microsoft'un arama sorunları sayfasındaki ilk çözümdür. Programda bu <em>The search box does not respond</em> (arama kutusu yanıt vermiyor) kartıdır.</p>
+    <p>Bu işe yaramazsa arama kutusunun kendisini sonlandırın. O bir hizmet değil, bir programdır. <em>Görev Yöneticisi</em>'ni açın, Windows 11'de <code>SearchHost.exe</code>, Windows 10'da <code>SearchUI.exe</code> öğesini bulun ve sonlandırın. Windows bir sonraki aramanızda onu yeniden başlatır.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Pencerede düzeltin</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Better Windows Services'i indirin</a>, zip dosyasından çıkarın ve çalıştırın. Kurulacak bir şey yoktur.</li>
+      <li><em>Tools</em> sekmesini açın ve sorununuza uyan kartı seçin.</li>
+      <li>Planı okuyun. Durdurulacak ve başlatılacak her hizmeti sırasıyla adlandırır. Henüz hiçbir şey değişmedi.</li>
+      <li>Planın altındaki düğmeye basın. Bir hizmeti değiştirmek yönetici hakları ister ve penceredeki <em>Restart as admin</em> bunları Windows'tan ister.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Aynısı terminalden</h2>
+    <p>Aşağıdaki iki komut yalnızca planı gösterir. Planı uygulamak için <code>--dry-run</code> seçeneğini çıkarın, yönetici olarak açılmış bir terminalde.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix indexing --dry-run</span>
+Plan: restart WSearch  (2 steps)
+  1. stop   WSearch   (asked for)
+  2. start  WSearch   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix search --dry-run</span>
+Plan: restart FontCache  (2 steps)
+  1. stop   FontCache   (asked for)
+  2. start  FontCache   (put back)</code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Bunun kaynağı</h2>
+    <p>Microsoft'un sayfaları: <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/fix-problems-in-windows-search">Fix problems in Windows Search</a> ve <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/windows-search-performance-issues">Windows Search performance issues</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Windows için indirin</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Tam başvuru</a>
+    </div>
+  </div>
+</section>

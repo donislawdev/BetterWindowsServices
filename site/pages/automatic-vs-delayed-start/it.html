@@ -1,0 +1,71 @@
+<meta name="title" content="Automatico o Automatico (avvio ritardato): la differenza">
+<meta name="description" content="Automatico avvia un servizio mentre si avvia Windows, l'avvio ritardato poco dopo gli altri. Quando usare quale e perché a volte Windows rifiuta.">
+<meta name="nav" content="Automatico o avvio ritardato">
+<meta name="translated-from" content="4ed6daf27c2e">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Guida</span>
+    <h1>Automatico o Automatico (avvio ritardato)?</h1>
+    <p class="lede">Entrambi avviano il servizio da soli a ogni avvio di Windows. La differenza è quando. <em>Automatico</em> lo avvia mentre Windows si avvia. <em>Automatico (avvio ritardato)</em> aspetta gli altri servizi automatici e poi ancora un po'.</p>
+    <p>Questa pagina usa <a href="{{url:download}}">Better Windows Services</a>, un programma gratuito per gestire i servizi di Windows. <code>bws</code> è la sua riga di comando.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Tutti i tipi di avvio</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Tipo di avvio</th><th>Quando si avvia il servizio</th><th>In una query</th></tr></thead>
+        <tbody>
+          <tr><td>Automatico</td><td>Mentre Windows si avvia</td><td><code>start:auto</code></td></tr>
+          <tr><td>Automatico (avvio ritardato)</td><td>Poco dopo gli altri servizi automatici</td><td><code>start:delayed</code></td></tr>
+          <tr><td>Manuale</td><td>Quando lo chiede un programma, una persona o un evento</td><td><code>start:manual</code></td></tr>
+          <tr><td>Disabilitato</td><td>Mai, finché qualcuno non cambia l'impostazione</td><td><code>start:disabled</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>In una query <code>start:auto</code> trova entrambi i tipi automatici, e <code>start:delayed</code> solo quello ritardato.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Quando scegliere l'avvio ritardato</h2>
+    <ul class="points">
+      <li><strong>Adatto a ciò che può aspettare,</strong> come gli aggiornamenti e la sincronizzazione con il cloud. Windows ha meno da fare all'avvio.</li>
+      <li><strong>Non per ciò che serve subito.</strong> Un programma che chiama il servizio prima del suo turno riceve un errore.</li>
+      <li><strong>Non c'è un orario promesso.</strong> Microsoft non ne indica alcuno. Un servizio ritardato che non è in esecuzione subito dopo l'avvio forse aspetta solo il suo turno.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Vederlo e cambiarlo</h2>
+    <p>Il primo comando elenca i servizi ritardati che non sono in esecuzione. Il secondo mostra che cosa farebbe la modifica di un servizio, e non cambia nulla.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "start:delayed !status:running"</span>
+<span class="c">$</span> <span class="k">bws start-type DiagTrack delayed --dry-run</span></code></pre>
+    <p>Nella finestra selezioni uno o più servizi e scelga <em>Set startup type...</em>. Il nuovo tipo vale dal prossimo avvio di Windows. Non avvia né arresta il servizio adesso.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Perché a volte Windows rifiuta</h2>
+    <p>Alcuni servizi appartengono a un gruppo che Windows avvia in un ordine fisso, e un servizio così non può essere ritardato. Lo spooler di stampa è uno di questi. Il programma lo dice prima che cambi qualcosa.</p>
+    <p class="note">Se un normale servizio automatico dipende da uno ritardato, Windows avvia presto anche quello ritardato. Allora il ritardo non serve a nulla.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Da dove viene</h2>
+    <p>La descrizione di Microsoft dell'<a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_delayed_auto_start_info">avvio ritardato</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Scarica per Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Il riferimento completo</a>
+    </div>
+  </div>
+</section>

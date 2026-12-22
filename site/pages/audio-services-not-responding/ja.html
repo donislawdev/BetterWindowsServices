@@ -1,0 +1,73 @@
+<meta name="title" content="「オーディオ サービスが応答していません」の直し方">
+<meta name="description" content="Windows 11 や 10 で音が出ず、オーディオ サービスが応答していないと表示されるときは、2 つのサービスを正しい順序で再起動します。それでも音が出ないときの確認点も紹介します。">
+<meta name="nav" content="オーディオ サービスが応答しない">
+<meta name="translated-from" content="e444a8675e44">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">ガイド</span>
+    <h1>オーディオ サービスが応答していません</h1>
+    <p class="lede">音が出なくなり、Windows にオーディオ サービスが応答していないと表示されます。Windows で音を出すには <em>Windows Audio</em>（<code>Audiosrv</code>）と <em>Windows Audio Endpoint Builder</em>（<code>AudioEndpointBuilder</code>）の 2 つのサービスが必要で、両方が実行中でなければなりません。</p>
+    <p>このページでは、Windows のサービスを管理する無料のプログラム <a href="{{url:download}}">Better Windows Services</a> を使います。<code>bws</code> はそのコマンドラインです。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ウィンドウで直す</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Better Windows Services をダウンロード</a>し、展開して起動します。インストールするものはありません。</li>
+      <li><em>Tools</em> タブを開き、<em>There is no sound</em>（音が出ない）を選びます。</li>
+      <li>プランを読みます。停止と開始を行うサービスが順番にすべて示されます。ここまでは何も変わっていません。</li>
+      <li>プランの下のボタンを押します。サービスの変更には管理者権限が必要で、ウィンドウの <em>Restart as admin</em> が Windows に権限を求めます。</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ターミナルから同じことをする</h2>
+    <p>最初のコマンドはプランを表示するだけです。2 番目のコマンドは、管理者として開いたターミナルでプランを実行します。</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix sound --dry-run</span>
+Plan: restart AudioEndpointBuilder  (4 steps)
+  1. stop   Audiosrv               (would break otherwise)
+  2. stop   AudioEndpointBuilder   (asked for)
+  3. start  AudioEndpointBuilder   (put back)
+  4. start  Audiosrv               (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix sound</span></code></pre>
+    <p><em>Windows Audio</em> がもう一方のサービスを必要とするため、手順は 4 つになります。Windows は、実行中の別のサービスが必要としているサービスを停止しません。そのためプランは両方を停止し、正しい順序で開始し直します。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>まず実行中かどうかを確認する</h2>
+    <p>これは何も変更せず、管理者権限も必要ありません。</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "name:Audiosrv,AudioEndpointBuilder" --expect status:running</span>
+As expected: 2 checked, 2 passed.</code></pre>
+    <p>両方とも実行中なのに音が出ないときは、まず別の原因を探します。下の一覧から始めるとよいでしょう。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>それでも音が出ない場合</h2>
+    <ul class="points">
+      <li><strong>音が別のデバイスに出ているかもしれません。</strong><em>設定</em>、<em>システム</em>、<em>サウンド</em>を開き、出力先を確認します。モニターや、電源の切れたヘッドセットになっていることがあります。</li>
+      <li><strong>ドライバーが原因かもしれません。</strong>再起動ではオーディオ ドライバーは直りません。パソコンやサウンド カードのメーカーの Web サイトから入手して、入れ直します。</li>
+      <li><strong>どちらかが無効になっているかもしれません。</strong><code>bws show Audiosrv</code> で、開始のしかたがわかります。<code>bws start-type Audiosrv automatic --dry-run</code> で、有効に戻すと何が変わるかがわかります。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>この情報の出典</h2>
+    <p>Microsoft のページ <a href="https://learn.microsoft.com/windows-hardware/drivers/audio/usb-audio-not-playing">USB audio not playing</a> には、音を出すには両方のサービスが実行中でなければならないと書かれています。</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Windows 版をダウンロード</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">リファレンス全体</a>
+    </div>
+  </div>
+</section>

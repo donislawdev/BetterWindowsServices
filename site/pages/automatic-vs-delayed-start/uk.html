@@ -1,0 +1,71 @@
+<meta name="title" content="Автоматично чи з відкладеним запуском - у чому різниця">
+<meta name="description" content="«Автоматично» запускає службу під час старту Windows, відкладений запуск - трохи пізніше за решту. Коли що вибрати й чому Windows іноді відмовляє.">
+<meta name="nav" content="Автоматично чи відкладено">
+<meta name="translated-from" content="4ed6daf27c2e">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Посібник</span>
+    <h1>Автоматично чи з відкладеним запуском?</h1>
+    <p class="lede">Обидва типи запускають службу самі під час кожного старту Windows. Різниця в тому, коли. <em>Автоматично</em> - під час старту Windows. <em>Автоматично (відкладений запуск)</em> чекає на решту автоматичних служб, а потім ще трохи.</p>
+    <p>На цій сторінці використано <a href="{{url:download}}">Better Windows Services</a>, безкоштовну програму для керування службами Windows. <code>bws</code> - її командний рядок.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Усі типи запуску</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Тип запуску</th><th>Коли запускається служба</th><th>У запиті</th></tr></thead>
+        <tbody>
+          <tr><td>Автоматично</td><td>Під час старту Windows</td><td><code>start:auto</code></td></tr>
+          <tr><td>Автоматично (відкладений запуск)</td><td>Невдовзі після решти автоматичних служб</td><td><code>start:delayed</code></td></tr>
+          <tr><td>Вручну</td><td>Коли про це просить програма, людина або подія</td><td><code>start:manual</code></td></tr>
+          <tr><td>Вимкнуто</td><td>Ніколи, доки хтось не змінить налаштування</td><td><code>start:disabled</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>У запиті <code>start:auto</code> знаходить обидва автоматичні типи, а <code>start:delayed</code> - лише відкладений.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Коли вибирати відкладений запуск</h2>
+    <ul class="points">
+      <li><strong>Підходить для того, що може зачекати,</strong> наприклад для оновлень і синхронізації з хмарою. Windows має менше роботи під час старту.</li>
+      <li><strong>Не підходить для того, що потрібне одразу.</strong> Програма, яка звернеться до служби раніше за її чергу, отримає помилку.</li>
+      <li><strong>Точного часу ніхто не обіцяє.</strong> Microsoft його не називає. Відкладена служба, яка не працює одразу після старту, може просто чекати на свою чергу.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Подивитися і змінити</h2>
+    <p>Перша команда виводить відкладені служби, які не працюють. Друга показує, що зробить зміна однієї служби, і нічого не змінює.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "start:delayed !status:running"</span>
+<span class="c">$</span> <span class="k">bws start-type DiagTrack delayed --dry-run</span></code></pre>
+    <p>У вікні виберіть одну або кілька служб і натисніть <em>Set startup type...</em>. Новий тип діє з наступного старту Windows. Зараз він не запускає й не зупиняє службу.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Чому Windows іноді відмовляє</h2>
+    <p>Деякі служби входять до групи, яку Windows запускає у сталому порядку, і таку службу не можна відкласти. Диспетчер друку - одна з них. Програма скаже про це, перш ніж щось зміниться.</p>
+    <p class="note">Якщо звичайна автоматична служба залежить від відкладеної, Windows запускає рано й відкладену. Тоді затримка нічого не дає.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Звідки це відомо</h2>
+    <p>Опис <a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_delayed_auto_start_info">відкладеного запуску</a> у Microsoft.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Завантажити для Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Повний довідник</a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,73 @@
+<meta name="title" content="Os serviços de áudio não estão respondendo? Como reiniciar">
+<meta name="description" content="Sem som no Windows 11 ou 10 e um aviso de que os serviços de áudio não estão respondendo. Reinicie os dois na ordem certa e veja o que verificar depois.">
+<meta name="nav" content="Serviços de áudio não respondem">
+<meta name="translated-from" content="e444a8675e44">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Guia</span>
+    <h1>Os serviços de áudio não estão respondendo</h1>
+    <p class="lede">O som sumiu e o Windows diz que os serviços de áudio não estão respondendo. O som no Windows precisa de dois serviços, <em>Áudio do Windows</em> (<code>Audiosrv</code>) e <em>Construtor de Pontos de Extremidade de Áudio do Windows</em> (<code>AudioEndpointBuilder</code>), e os dois precisam estar em execução.</p>
+    <p>Esta página usa o <a href="{{url:download}}">Better Windows Services</a>, um programa gratuito para gerenciar serviços do Windows. <code>bws</code> é a linha de comando dele.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Resolver na janela</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Baixe o Better Windows Services</a>, descompacte e execute. Não há nada para instalar.</li>
+      <li>Abra a guia <em>Tools</em> e escolha <em>There is no sound</em> (não há som).</li>
+      <li>Leia o plano. Ele cita em ordem cada serviço que será parado e iniciado. Até aqui nada mudou.</li>
+      <li>Pressione o botão abaixo do plano. Alterar um serviço exige direitos de administrador, e <em>Restart as admin</em> na janela os pede ao Windows.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>O mesmo em um terminal</h2>
+    <p>O primeiro comando só mostra o plano. O segundo o executa, em um terminal aberto como administrador.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix sound --dry-run</span>
+Plan: restart AudioEndpointBuilder  (4 steps)
+  1. stop   Audiosrv               (would break otherwise)
+  2. stop   AudioEndpointBuilder   (asked for)
+  3. start  AudioEndpointBuilder   (put back)
+  4. start  Audiosrv               (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix sound</span></code></pre>
+    <p>São quatro etapas porque o <em>Áudio do Windows</em> precisa do outro serviço. O Windows não para um serviço de que outro em execução precisa, então o plano para os dois e os inicia de novo na ordem certa.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Primeiro veja se estão em execução</h2>
+    <p>Isto não muda nada e não exige direitos de administrador.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "name:Audiosrv,AudioEndpointBuilder" --expect status:running</span>
+As expected: 2 checked, 2 passed.</code></pre>
+    <p>Se os dois estão em execução e ainda não há som, procure primeiro a causa em outro lugar. A lista abaixo é um bom começo.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Se ainda não há som</h2>
+    <ul class="points">
+      <li><strong>O som pode estar indo para outro dispositivo.</strong> Abra <em>Configurações</em>, <em>Sistema</em>, <em>Som</em> e veja a saída. Pode ser um monitor ou um fone desligado.</li>
+      <li><strong>O problema pode ser o driver.</strong> Uma reinicialização não conserta um driver de áudio. Instale-o de novo pelo site do fabricante do computador ou da placa de som.</li>
+      <li><strong>Um dos dois pode estar desativado.</strong> <code>bws show Audiosrv</code> diz como ele inicia. <code>bws start-type Audiosrv automatic --dry-run</code> mostra o que mudaria ao ativá-lo de novo.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>De onde vem isto</h2>
+    <p>A página da Microsoft <a href="https://learn.microsoft.com/windows-hardware/drivers/audio/usb-audio-not-playing">USB audio not playing</a> diz que os dois serviços precisam estar em execução para o som funcionar.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Baixar para Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">A referência completa</a>
+    </div>
+  </div>
+</section>

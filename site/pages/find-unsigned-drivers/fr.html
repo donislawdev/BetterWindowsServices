@@ -1,0 +1,64 @@
+<meta name="title" content="Lister les pilotes de Windows 11 et trouver les non signés">
+<meta name="description" content="Voyez chaque pilote de Windows 11 ou 10 avec la société qui l'a signé, et trouvez ceux auxquels Windows ne fait pas confiance. Ce que signifie chaque réponse.">
+<meta name="nav" content="Trouver les pilotes non signés">
+<meta name="translated-from" content="cdd06d55e744">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Guide</span>
+    <h1>Trouver les pilotes sans signature</h1>
+    <p class="lede">Les pilotes s'exécutent avec les droits les plus élevés de Windows. Une signature dit qui a fait le fichier et que personne ne l'a modifié depuis. <code>services.msc</code> ne montre pas du tout les pilotes. Ici, ils ont leur propre liste, et vous pouvez interroger leurs signatures.</p>
+    <p>Cette page utilise <a href="{{url:download}}">Better Windows Services</a>, un programme gratuit pour gérer les services Windows. <code>bws</code> est sa ligne de commande.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Demander ceux auxquels Windows ne fait pas confiance</h2>
+    <p>Une liste vide est une bonne réponse. Elle signifie que Windows fait confiance à la signature de chaque pilote qu'il a pu vérifier.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver !signed:trusted"</span></code></pre>
+    <p>Pour voir tous les pilotes avec la société qui a signé chacun, utilisez ceci&nbsp;:</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver" --signatures</span></code></pre>
+    <p>Dans la fenêtre, ouvrez l'onglet <em>Drivers</em> et tapez <code>!signed:trusted</code> dans le champ de recherche. Les signatures sont vérifiées quand vous les demandez, la réponse peut donc prendre plusieurs secondes.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Ce que signifient les réponses</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Dans une requête</th><th>Ce que cela signifie</th></tr></thead>
+        <tbody>
+          <tr><td><code>signed:notSigned</code></td><td>Il n'y a pas de signature</td></tr>
+          <tr><td><code>signed:untrustedRoot</code></td><td>Il y a une signature, mais cet ordinateur ne fait pas confiance à l'émetteur du certificat</td></tr>
+          <tr><td><code>signed:expired</code></td><td>Le certificat derrière la signature a expiré</td></tr>
+          <tr><td><code>signed:tampered</code></td><td>Le fichier a été modifié après sa signature. Regardez celui-ci en premier</td></tr>
+          <tr><td><code>file:missing</code></td><td>Le pilote est toujours enregistré, mais son fichier a disparu. Les programmes désinstallés laissent de telles entrées</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Quand vous en trouvez un</h2>
+    <ul class="points">
+      <li><strong>L'absence de signature n'est pas forcément un danger.</strong> Voyez où se trouve le fichier et à quoi il appartient&nbsp;: <code>bws show NAME</code></li>
+      <li><strong>Ne croyez un nom de société qu'à côté d'une signature de confiance.</strong> À côté de toute autre réponse, c'est seulement ce que le fichier dit de lui-même.</li>
+      <li><strong>Ce programme ne modifie pas les pilotes.</strong> Il les montre. Pour en supprimer un, désinstallez le programme ou l'appareil avec lequel il est venu.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Ce que cette liste ne couvre pas</h2>
+    <p>Elle contient les pilotes enregistrés dans Windows, chargés ou non. Les paquets de pilotes que Windows garde seulement en réserve n'y sont pas. Le programme ne vérifie pas si un certificat a été révoqué, car il faudrait internet.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Télécharger pour Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">La référence complète</a>
+    </div>
+  </div>
+</section>

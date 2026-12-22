@@ -1,0 +1,74 @@
+<meta name="title" content="打印队列卡住了？重新启动打印后台处理程序">
+<meta name="description" content="Windows 11 或 10 中有文档卡在打印队列里？先看清会发生什么，再重新启动打印后台处理程序。文档又回来时该怎么办，这里也有说明。">
+<meta name="nav" content="打印队列卡住">
+<meta name="translated-from" content="2dd159e56077">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">指南</span>
+    <h1>打印队列卡住了</h1>
+    <p class="lede">有一个文档一直显示 <em>正在打印</em> 或 <em>正在后台处理</em>，始终不结束，后面的文档都在等待。Windows 把所有打印作业交给一个服务，即 <em>Print Spooler</em>（打印后台处理程序，<code>Spooler</code>）。重新启动它，正是 Microsoft 建议的清除卡住作业的办法。</p>
+    <p>本页使用 <a href="{{url:download}}">Better Windows Services</a>，一个用于管理 Windows 服务的免费程序。<code>bws</code> 是它的命令行。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>在窗口中修复</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">下载 Better Windows Services</a>，解压后运行。无需安装。</li>
+      <li>打开 <em>Tools</em> 选项卡，选择 <em>The printer does not print</em>（打印机不打印）。</li>
+      <li>阅读计划。它会按顺序列出将要停止和启动的每个服务。到这一步还没有任何改动。</li>
+      <li>按下计划下方的按钮。更改服务需要管理员权限，窗口中的 <em>Restart as admin</em> 会向 Windows 请求权限。</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>在终端中完成同样的操作</h2>
+    <p>第一条命令只显示计划。第二条命令在以管理员身份打开的终端中执行计划。</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix printer --dry-run</span>
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)
+  2. start  Spooler   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix printer</span></code></pre>
+    <p><code>net stop spooler</code> 和 <code>net start spooler</code> 重新启动的是同一个服务。如果有别的服务不得不随它一起停止，它们会让那个服务保持停止。计划会把它重新启动。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>如果文档又回来了</h2>
+    <p>等待打印的作业是磁盘上的一个文件，重新启动不会删除它。损坏的文件可能会回来，再次堵住队列。Microsoft 给出的下一步是清空存放等待作业的文件夹。本程序不删除文件，所以这一部分由你自己完成：</p>
+    <ol class="prose-list">
+      <li>停止打印后台处理程序。在窗口的搜索框中输入 <code>spooler</code>，选中该服务，然后按 <em>Stop...</em>。在终端中则是 <code>bws stop Spooler --dependents</code>。</li>
+      <li>在文件资源管理器中打开 <code>C:\Windows\System32\spool\PRINTERS</code>，删除里面的文件。文件夹本身要保留。</li>
+      <li>用 <em>Start...</em> 或 <code>bws start Spooler</code> 重新启动它，然后试打一页。</li>
+    </ol>
+    <p class="note">这些文件就是等待打印的文档。仍然需要的文档，要重新发送到打印机。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>如果打印后台处理程序总是停止</h2>
+    <ul class="points">
+      <li><strong>在该文件夹中查找损坏的文件。</strong> Microsoft 表示，它们可能会导致打印后台处理程序出问题。按上面的说明清空文件夹。</li>
+      <li><strong>更新打印机驱动程序。</strong> 过旧的驱动程序可能让服务停止响应，而重新启动无法修好驱动程序。请从打印机制造商的网站获取新版本。</li>
+      <li><strong>让 Windows 自行重新启动它。</strong> 每个服务都有这项设置，有些服务把它关着。<a href="{{url:windows-service-recovery-options}}">设置方法</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>依据来源</h2>
+    <p>Microsoft 的页面 <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/printer-not-responding">Printer isn't responding</a> 和 <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/print-spooler-service-not-running">Print Spooler service not running</a>。</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">下载 Windows 版</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">完整参考</a>
+    </div>
+  </div>
+</section>

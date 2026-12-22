@@ -1,0 +1,74 @@
+<meta name="title" content="Afdrukwachtrij vastgelopen? Start de Print Spooler opnieuw">
+<meta name="description" content="Een afdruktaak zit vast in de wachtrij in Windows 11 of 10. Start de Print Spooler opnieuw, zie vooraf wat er gebeurt en wat u doet als de taak terugkomt.">
+<meta name="nav" content="Afdrukwachtrij vastgelopen">
+<meta name="translated-from" content="2dd159e56077">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Gids</span>
+    <h1>De afdrukwachtrij zit vast</h1>
+    <p class="lede">Eén taak staat op <em>Bezig met afdrukken</em> of <em>In wachtrij plaatsen</em> en komt nooit klaar, en alles erachter wacht. Windows geeft elke taak aan één service, de <em>Print Spooler</em> (<code>Spooler</code>). Die opnieuw starten is wat Microsoft aanraadt om vastgelopen taken te verwijderen.</p>
+    <p>Deze pagina gebruikt <a href="{{url:download}}">Better Windows Services</a>, een gratis programma om Windows-services te beheren. <code>bws</code> is de opdrachtregel ervan.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Oplossen in het venster</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Download Better Windows Services</a>, pak het uit en start het. U hoeft niets te installeren.</li>
+      <li>Open het tabblad <em>Tools</em> en kies <em>The printer does not print</em> (de printer drukt niet af).</li>
+      <li>Lees het plan. Het noemt op volgorde elke service die wordt gestopt en gestart. Er is nog niets veranderd.</li>
+      <li>Druk op de knop onder het plan. Een service wijzigen vereist beheerdersrechten, en <em>Restart as admin</em> in het venster vraagt Windows erom.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Hetzelfde vanuit een terminal</h2>
+    <p>De eerste opdracht toont alleen het plan. De tweede voert het uit, in een terminal die als administrator is geopend.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix printer --dry-run</span>
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)
+  2. start  Spooler   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix printer</span></code></pre>
+    <p><code>net stop spooler</code> en <code>net start spooler</code> starten dezelfde service opnieuw. Moest een andere service mee stoppen, dan laten ze die gestopt. Het plan start die weer.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Als de taak terugkomt</h2>
+    <p>Een wachtende afdruktaak is een bestand op de schijf, en opnieuw starten verwijdert het niet. Een beschadigd bestand kan terugkomen en de wachtrij weer blokkeren. De volgende stap van Microsoft is de map legen waarin de taken wachten. Dit programma verwijdert geen bestanden, dus dat deel doet u zelf:</p>
+    <ol class="prose-list">
+      <li>Stop de Print Spooler. Typ in het venster <code>spooler</code> in het zoekvak, selecteer de service en druk op <em>Stop...</em>. In een terminal is het <code>bws stop Spooler --dependents</code>.</li>
+      <li>Open in Verkenner <code>C:\Windows\System32\spool\PRINTERS</code> en verwijder de bestanden daarin. Laat de map zelf staan.</li>
+      <li>Start de service weer met <em>Start...</em> of met <code>bws start Spooler</code> en druk één testpagina af.</li>
+    </ol>
+    <p class="note">Die bestanden zijn de documenten die op afdrukken wachten. Wat u nog nodig hebt, moet u opnieuw naar de printer sturen.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Als de Print Spooler steeds stopt</h2>
+    <ul class="points">
+      <li><strong>Zoek naar beschadigde bestanden in die map.</strong> Volgens Microsoft kunnen ze problemen met de Print Spooler veroorzaken. Leeg de map zoals hierboven beschreven.</li>
+      <li><strong>Werk het printerstuurprogramma bij.</strong> Door een verouderd stuurprogramma kan de service niet meer reageren, en opnieuw starten repareert geen stuurprogramma. Haal het nieuwe van de website van de printerfabrikant.</li>
+      <li><strong>Laat Windows de service zelf weer starten.</strong> Elke service heeft die instelling, en bij sommige staat ze uit. <a href="{{url:windows-service-recovery-options}}">Zo stelt u het in</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Waar dit vandaan komt</h2>
+    <p>De pagina's van Microsoft <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/printer-not-responding">Printer isn't responding</a> en <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/print-spooler-service-not-running">Print Spooler service not running</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Downloaden voor Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">De volledige naslag</a>
+    </div>
+  </div>
+</section>

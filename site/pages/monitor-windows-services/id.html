@@ -1,0 +1,66 @@
+<meta name="title" content="Memeriksa apakah layanan Windows berjalan, untuk pemantauan">
+<meta name="description" content="Satu perintah mengatakan apakah layanan Windows sudah sebagaimana mestinya dan berakhir dengan kode yang bisa dibaca skrip, Task Scheduler, atau alat pemantau.">
+<meta name="nav" content="Memeriksa layanan berjalan">
+<meta name="translated-from" content="2487cab148ef">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Panduan</span>
+    <h1>Periksa apakah layanan Anda berjalan</h1>
+    <p class="lede">Katakan apa yang Anda harapkan, dan satu perintah menjawab ya atau tidak. Perintah itu menyebut setiap layanan yang tidak sebagaimana mestinya, dan berakhir dengan angka yang bisa dibaca skrip, Task Scheduler, atau alat pemantau.</p>
+    <p>Halaman ini memakai <a href="{{url:download}}">Better Windows Services</a>, program gratis untuk mengelola layanan Windows. <code>bws</code> adalah baris perintahnya.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Satu layanan</h2>
+    <p>Berikan namanya dan bagaimana seharusnya.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check Spooler --expect status:running</span>
+As expected: 1 checked, 1 passed.</code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Semua yang seharusnya berjalan</h2>
+    <p>Kueri bisa memilih layanannya. Yang ini memeriksa setiap layanan yang dimulai bersama Windows, tanpa driver dan tanpa salinan yang dibuat Windows untuk setiap pengguna.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no" --expect status:running</span></code></pre>
+    <p>Jawaban pertama sering kali tidak, karena beberapa layanan otomatis berhenti sendiri saat tidak ada pekerjaan. Kecualikan layanan itu menurut namanya dan simpan perintahnya:</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no !name:=sppsvc,=edgeupdate" --expect status:running</span></code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Jawaban sebagai angka</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Kode</th><th>Artinya</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>Setiap layanan yang diperiksa sesuai harapan Anda</td></tr>
+          <tr><td>6</td><td>Setidaknya satu tidak sesuai, tidak bisa dibaca, atau kueri tidak menemukan apa pun</td></tr>
+          <tr><td>Kode lain</td><td>Pemeriksaan tidak dilakukan. <a href="{{url:cli-reference}}">Semua kode</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+<pre class="wrap-lines"><code>bws check Spooler --expect status:running
+if ($LASTEXITCODE -ne 0) { Write-Output "Spooler needs a look" }</code></pre>
+    <p>Layanan yang tidak bisa dibaca dihitung sebagai tidak lulus, jadi hak yang kurang tidak pernah terlihat seperti kabar baik. Tambahkan <code>--json</code> bila jawabannya dibaca program lain.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Yang tidak dilakukannya</h2>
+    <ul class="points">
+      <li><strong>Tidak memantau di latar belakang.</strong> Perintah ini memeriksa sekali lalu selesai. Seberapa sering dijalankan ditentukan Task Scheduler atau alat pemantau Anda.</li>
+      <li><strong>Tidak mengirim peringatan.</strong> Jawabannya diberikan ke alat yang mengirimnya.</li>
+      <li><strong>Hanya memeriksa satu komputer.</strong> Jalankan di setiap komputer yang ingin Anda periksa.</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Unduh untuk Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Referensi lengkap</a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,71 @@
+<meta name="title" content="自動と自動（遅延開始）の違いと使い分け">
+<meta name="description" content="「自動」は Windows の起動中に、「遅延開始」はほかのサービスの少しあとにサービスを開始します。どちらをいつ使うか、Windows が拒否することがある理由も説明します。">
+<meta name="nav" content="自動と遅延開始">
+<meta name="translated-from" content="4ed6daf27c2e">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">ガイド</span>
+    <h1>自動か、自動（遅延開始）か</h1>
+    <p class="lede">どちらも、Windows が起動するたびにサービスを自動で開始します。違うのはタイミングです。<em>自動</em>は Windows の起動中に開始します。<em>自動 (遅延開始)</em> はほかの自動サービスを待ち、そのあとさらに少し待ちます。</p>
+    <p>このページでは、Windows のサービスを管理する無料のプログラム <a href="{{url:download}}">Better Windows Services</a> を使います。<code>bws</code> はそのコマンドラインです。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>スタートアップの種類の一覧</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>スタートアップの種類</th><th>サービスが開始するとき</th><th>クエリでの書き方</th></tr></thead>
+        <tbody>
+          <tr><td>自動</td><td>Windows の起動中</td><td><code>start:auto</code></td></tr>
+          <tr><td>自動 (遅延開始)</td><td>ほかの自動サービスの少しあと</td><td><code>start:delayed</code></td></tr>
+          <tr><td>手動</td><td>プログラム、人、またはイベントが求めたとき</td><td><code>start:manual</code></td></tr>
+          <tr><td>無効</td><td>誰かが設定を変えるまで開始しない</td><td><code>start:disabled</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>クエリでは、<code>start:auto</code> は両方の自動を、<code>start:delayed</code> は遅延開始だけを見つけます。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>遅延開始を選ぶとき</h2>
+    <ul class="points">
+      <li><strong>待てるものに向いています。</strong>更新プログラムやクラウド同期などです。Windows の起動時の仕事が減ります。</li>
+      <li><strong>すぐに必要なものには向きません。</strong>順番が来る前にサービスを呼び出したプログラムは、エラーを受け取ります。</li>
+      <li><strong>時刻の約束はありません。</strong>Microsoft も時刻を示していません。起動直後に実行中でない遅延開始のサービスは、順番を待っているだけかもしれません。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>確認して変更する</h2>
+    <p>最初のコマンドは、実行中でない遅延開始のサービスを一覧にします。2 番目のコマンドは、1 つのサービスを変えるとどうなるかを示し、何も変更しません。</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "start:delayed !status:running"</span>
+<span class="c">$</span> <span class="k">bws start-type DiagTrack delayed --dry-run</span></code></pre>
+    <p>ウィンドウでサービスを 1 つ以上選び、<em>Set startup type...</em> を選びます。新しい種類は次に Windows が起動するときから有効です。今サービスを開始したり停止したりはしません。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Windows が拒否することがある理由</h2>
+    <p>Windows が決まった順序で開始するグループに属するサービスがあり、そのようなサービスは遅延にできません。Print Spooler もその 1 つです。プログラムは、何かが変わる前にそのことを知らせます。</p>
+    <p class="note">通常の自動サービスが遅延開始のサービスに依存していると、Windows は遅延開始のほうも早く開始します。そのとき、遅延には効果がありません。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>この情報の出典</h2>
+    <p>Microsoft による<a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_delayed_auto_start_info">遅延開始</a>の説明。</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Windows 版をダウンロード</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">リファレンス全体</a>
+    </div>
+  </div>
+</section>

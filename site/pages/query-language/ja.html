@@ -1,7 +1,7 @@
 <meta name="title" content="クエリ言語 - Windows のサービスに質問する">
 <meta name="description" content="検索ボックスと bws list --query で使える 1 つのクエリ言語。すべてのフィールドと値、そして services.msc にはできない質問、読み取れなかったものを尋ねる方法。">
 <meta name="nav" content="クエリ言語">
-<meta name="translated-from" content="65b2fc0cf319">
+<meta name="translated-from" content="8d0e288e76be">
 
 <!--
   フィールドの表は Bws.Core から生成されます。QueryFields.Names と QueryFields.ValuesOf は、
@@ -60,6 +60,8 @@
     <h3>すべてのフィールドが受け付ける 3 つの語</h3>
     {{list:reserved-words}}
     <p class="note"><strong>入力ミスのある値は、空の結果ではなくエラーになります。</strong><code>status:runing</code> には <em>Did you mean running?</em> と応答し、コード <code>2</code> で終了します。空の一覧は答えのように見えてしまいますが、「一致するものがない」と「入力が間違っている」の違いは、きれいなマシンと何も証明していない監査との違いです。何も絞り込まないクエリはコマンドラインでも拒否されるので、入力ミスのせいでスクリプトがマシン全体を操作することはありません。</p>
+    <h3>検索ボックスが書くのを手伝います</h3>
+    <p>入力中に語の候補が出て、Tab か Enter で強調表示された語が入ります。右端の <code>?</code> か、入力中の F1 で <em>How to search</em> が開き、値の書き方それぞれの例とすべてのフィールドが並びます。クリックするとクエリに追加されます。読み取れない部分には赤い波線が付き、横に理由が表示されます。空のときにクリックすると、最近の 5 件の検索が出ます。</p>
   </div>
 </section>
 

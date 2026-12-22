@@ -1,0 +1,71 @@
+<meta name="title" content="Automatic và Automatic (Delayed Start) khác nhau thế nào">
+<meta name="description" content="Automatic khởi động dịch vụ khi Windows đang khởi động, Automatic (Delayed Start) thì ngay sau các dịch vụ khác. Khi nào dùng loại nào và vì sao Windows từ chối.">
+<meta name="nav" content="Tự động hay khởi động trễ">
+<meta name="translated-from" content="4ed6daf27c2e">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Hướng dẫn</span>
+    <h1>Automatic hay Automatic (Delayed Start)?</h1>
+    <p class="lede">Cả hai đều tự khởi động dịch vụ mỗi khi Windows khởi động. Khác nhau ở thời điểm. <em>Automatic</em> (tự động) khởi động nó khi Windows đang khởi động. <em>Automatic (Delayed Start)</em> (tự động, khởi động trễ) chờ các dịch vụ tự động khác, rồi chờ thêm một chút.</p>
+    <p>Trang này dùng <a href="{{url:download}}">Better Windows Services</a>, một chương trình miễn phí để quản lý dịch vụ Windows. <code>bws</code> là dòng lệnh của nó.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Tất cả các kiểu khởi động</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Kiểu khởi động</th><th>Dịch vụ khởi động khi nào</th><th>Trong truy vấn</th></tr></thead>
+        <tbody>
+          <tr><td>Automatic (tự động)</td><td>Khi Windows đang khởi động</td><td><code>start:auto</code></td></tr>
+          <tr><td>Automatic (Delayed Start) (khởi động trễ)</td><td>Ngay sau các dịch vụ tự động khác</td><td><code>start:delayed</code></td></tr>
+          <tr><td>Manual (thủ công)</td><td>Khi một chương trình, một người hoặc một sự kiện yêu cầu</td><td><code>start:manual</code></td></tr>
+          <tr><td>Disabled (vô hiệu hóa)</td><td>Không bao giờ, cho đến khi có người đổi thiết lập</td><td><code>start:disabled</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Trong truy vấn, <code>start:auto</code> tìm cả hai kiểu tự động, còn <code>start:delayed</code> chỉ tìm kiểu trễ.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Khi nào chọn khởi động trễ</h2>
+    <ul class="points">
+      <li><strong>Phù hợp với những thứ có thể chờ,</strong> như trình cập nhật và đồng bộ đám mây. Windows có ít việc hơn khi khởi động.</li>
+      <li><strong>Không dành cho thứ cần ngay.</strong> Chương trình gọi dịch vụ trước lượt của nó sẽ nhận lỗi.</li>
+      <li><strong>Không có thời điểm nào được hứa trước.</strong> Microsoft không nêu thời điểm nào. Dịch vụ trễ chưa chạy ngay sau khi khởi động có thể chỉ đang chờ đến lượt.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Xem và thay đổi</h2>
+    <p>Lệnh đầu liệt kê các dịch vụ trễ không chạy. Lệnh thứ hai cho thấy việc thay đổi một dịch vụ sẽ làm gì, và không thay đổi gì cả.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "start:delayed !status:running"</span>
+<span class="c">$</span> <span class="k">bws start-type DiagTrack delayed --dry-run</span></code></pre>
+    <p>Trong cửa sổ, chọn một hoặc nhiều dịch vụ rồi chọn <em>Set startup type...</em>. Kiểu mới có hiệu lực từ lần khởi động Windows tiếp theo. Nó không khởi động hay dừng dịch vụ ngay bây giờ.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Vì sao đôi khi Windows từ chối</h2>
+    <p>Một số dịch vụ thuộc một nhóm mà Windows khởi động theo thứ tự cố định, và dịch vụ như vậy không thể trì hoãn. Print Spooler là một trong số đó. Chương trình cho bạn biết điều này trước khi có gì thay đổi.</p>
+    <p class="note">Nếu một dịch vụ tự động bình thường phụ thuộc vào một dịch vụ trễ, Windows cũng khởi động sớm dịch vụ trễ đó. Khi ấy việc trì hoãn không có tác dụng.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Thông tin này lấy từ đâu</h2>
+    <p>Mô tả của Microsoft về <a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_delayed_auto_start_info">khởi động trễ</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Tải về cho Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Tham chiếu đầy đủ</a>
+    </div>
+  </div>
+</section>

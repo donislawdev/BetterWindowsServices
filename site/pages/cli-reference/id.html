@@ -1,170 +1,375 @@
 <meta name="title" content="Referensi baris perintah - setiap opsi dan kode keluar bws">
 <meta name="description" content="Setiap perintah, opsi, dan kode keluar bws, dari list dan show sampai recovery dan account, beserta tempat setiap opsi berfungsi dan arti setiap kode.">
 <meta name="nav" content="Referensi CLI">
-<meta name="translated-from" content="ee3bb7101111">
+<meta name="translated-from" content="61eba5e5a527">
 
 <!--
-  Tabel di halaman ini DIBANGUN, bukan ditulis. Opsi berasal dari tabel parser itu sendiri di
-  src/Bws.Cli/OptionSurface.cs dan kode dari src/Bws.Cli/ExitCode.cs, sehingga opsi yang
-  ditambahkan ke program muncul di sini, dan kalimat tentang opsi yang sudah tidak ada akan
-  menggagalkan build. Apa ARTI masing-masing adalah prosa dan tinggal di site/i18n, karena
-  prosa diterjemahkan.
+  Built from tools/site/reference-page, one template and one list of sentences per language.
+
+  The contents, the table of commands and the switches are BUILT, not written: the headings of this
+  page make the first two, and the program's own tables (src/Bws.Cli/OptionSurface.cs, Verbs.cs and
+  ExitCode.cs) make the third. A line of syntax that offers a switch the command refuses fails the
+  build. The samples are what bws 0.6.0 printed (tools/site/cli-samples.ps1).
 -->
 
 <section class="band page-title">
   <div class="wrap">
     <span class="eyebrow">Referensi</span>
     <h1>Referensi baris perintah</h1>
-    <p class="lede">Setiap perintah, setiap opsi, dan setiap kode keluar <code>bws</code>, versi {{version}}. <code>bws --help</code> adalah yang berwibawa dan lebih panjang - halaman ini adalah permukaan yang sama, ditata agar bisa dibaca.</p>
+    <p class="lede">Setiap perintah <code>bws</code> {{version}}: cara mengetiknya, apa yang ditampilkannya, dan apa yang diubahnya. Contohnya adalah keluaran nyata dari Windows Server 2025, hanya nama komputer dan satu folder yang diganti, dan <code>...</code> menandai baris yang dihilangkan.</p>
   </div>
 </section>
 
 <section class="band band-tight">
-  <div class="wrap">
-    <h2>Perintah</h2>
-    <p>Delapan belas perintah. <code>snapshot</code> adalah kata benda dan diikuti satu kata. <code>tool</code> juga kata benda, dan sendirian ia mencantumkan alat-alat.</p>
-<pre><code><span class="k">bws list</span> [--query TEXT | --saved NAME] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]
-<span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]
-<span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
-<span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
-<span class="k">bws check</span> --saved NAME --expect TEXT [--follow-network] [--json] [--timing]
-<span class="k">bws stop|start|restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws pause|resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]
-<span class="k">bws recovery</span> NAME [ACTION ...] [--reset PERIOD] [--program TEXT] [--message TEXT] [--on-error-stops yes|no] [--dry-run] [--json] [--timing]
-<span class="k">bws account</span> NAME ACCOUNT [--password-stdin] [--restart [--dependents]] [--remove-logon-right ACCOUNT] [--dry-run] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws snapshot create</span> [FILE] [--note TEXT] [--follow-network] [--force] [--json] [--timing]
-<span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
-<span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]
-<span class="k">bws history</span> [NAME] [--json] [--timing]
-<span class="k">bws tag</span> NAME TAG ... [--remove]
-<span class="k">bws note</span> NAME TEXT
-<span class="k">bws note</span> NAME --remove
-<span class="k">bws tool</span>
-<span class="k">bws tool fix</span>
-<span class="k">bws tool fix</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
-<span class="k">bws license</span> [--components]
-<span class="k">bws --help</span>
-<span class="k">bws --version</span></code></pre>
-    <p>Perintah yang salah ketik akan ditawari perintah yang kemungkinan Anda maksud, dan proses berakhir dengan kode <code>2</code> alih-alih melakukan sesuatu yang mirip dengan yang Anda minta.</p>
-<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws lst</span>
+  <div class="wrap reference">
+{{contents}}
+<div class="reference-body">
+
+<section>
+<h2 id="first-steps">Langkah pertama</h2>
+<p><a href="{{url:download}}">Unduh</a> <code>bws</code>, buka terminal, dan coba ketiga perintah ini. Tidak satu pun mengubah apa pun.</p>
+<p>Jika Anda mengekstrak arsip alih-alih menjalankan penginstal, buka terminal di folder itu dan ketik <code>.\bws</code> sebagai ganti <code>bws</code>.</p>
+<h3>Apa yang seharusnya berjalan tetapi tidak</h3>
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws list --query "start:auto !status:running"</span>
+NAME            DISPLAY NAME                                TYPE           STATUS   START                            ACCOUNT                    PID
+AppXSvc         AppX Deployment Service (AppXSVC)           SharedProcess  Stopped  Automatic, on trigger            LocalSystem
+CDPUserSvc      Connected Devices Platform User Service     SharedProcess  Stopped  Automatic                        LocalSystem
+edgeupdate      Microsoft Edge Update Service (edgeupdate)  OwnProcess     Stopped  Automatic (delayed), on trigger  LocalSystem
+RemoteRegistry  Remote Registry                             SharedProcess  Stopped  Automatic, on trigger            NT AUTHORITY\LocalService
+<span class="c">...</span></code></pre>
+<h3>Semua tentang satu layanan</h3>
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws show Spooler</span>
+BASICS
+  Service name   Spooler
+  Display name   Print Spooler
+  <span class="c">...</span>
+  Status         Running
+  Start type     Automatic
+  Delayed start  no
+  Account        LocalSystem
+  Process        2864
+  Memory         22.7 MB
+<span class="c">...</span>
+WHEN IT FAILS
+  Windows will               on failure 1: restart the service after 5 s
+                             on failure 2: restart the service after 5 s
+                             on failure 3 and later: take no action
+  Failure count resets       after 1 h without a failure</code></pre>
+<h3>Apa yang akan dilakukan suatu perubahan, sebelum dijalankan</h3>
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws restart Spooler --dry-run</span>
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)
+  2. start  Spooler   (put back)</code></pre>
+</section>
+
+<section>
+<h2 id="commands">Semua perintah secara sekilas</h2>
+{{table:commands}}
+</section>
+
+<section>
+<h2 id="rules">Yang berlaku untuk setiap perintah</h2>
+<div class="qa">
+<div>
+<h3><code>NAME</code> adalah nama layanan</h3>
+<p>Yang dimaksud adalah nama pendek, seperti <code>Spooler</code>, bukan nama tampilan, seperti <em>Print Spooler</em>. Huruf besar dan kecil tidak dibedakan. Jika Anda hanya tahu nama tampilannya, <code>bws list --query TEXT</code> dengan satu atau dua kata dari nama itu akan menemukan layanannya.</p>
+</div>
+<div>
+<h3>Melihat tidak memerlukan hak administrator, mengubah memerlukannya</h3>
+<p>Tanpa hak itu, perintah yang hanya membaca tetap bekerja dan menyebutkan apa yang ditolak Windows untuk ditampilkan. Perintah yang mengubah sesuatu memerlukan terminal yang dibuka sebagai administrator.</p>
+</div>
+<div>
+<h3>Perintah yang mengubah sesuatu tidak bertanya lebih dulu</h3>
+<p><code>--dry-run</code> menampilkan rencana, yaitu setiap layanan yang akan disentuh, secara berurutan, dan tidak mengubah apa pun. Tanpa opsi ini, rencana yang sama dijalankan. Jika ada yang bisa dikembalikan, jawabannya diakhiri dengan perintah yang melakukannya.</p>
+</div>
+<div>
+<h3>Setiap langkah diberi waktu satu menit</h3>
+<p>Satu menit itu dihitung ulang setiap kali layanan melaporkan kemajuan, sehingga layanan lambat yang terus bekerja diawasi selama diperlukan. Saat waktunya habis, laporan menyebutkan dalam keadaan apa layanan itu ditinggalkan, dan layanan itu masih mungkin selesai sendiri. <code>--timeout</code> mengubah jumlah detiknya.</p>
+</div>
+<div id="network">
+<h3>Tidak ada yang keluar dari komputer ini kecuali Anda memintanya</h3>
+<p>Dua hal akan memerlukan jaringan: berkas program di berbagi milik orang lain, dan sertifikat yang tidak dimiliki komputer ini. Satu berbagi yang tidak terjangkau memakan 21 detik dan koneksinya masuk dengan akun Anda, sedangkan mengambil sertifikat berarti menghubungi pihak ketiga. Karena itu <code>bws</code> tidak menyentuh keduanya dan menampilkan apa yang tidak dilihatnya sebagai belum dibaca, tidak pernah sebagai hasil buruk. <code>--follow-network</code> mengizinkan keduanya.</p>
+</div>
+<div>
+<h3>Hasil dan pesan keluar secara terpisah</h3>
+<p>Data masuk ke keluaran standar dan yang lain ke galat standar, sehingga <code>bws list --json | jq</code> berfungsi dan peringatan tidak pernah mendarat di JSON Anda. Dua opsi bekerja dengan hampir setiap perintah:</p>
+{{table:switches:common}}
+</div>
+<div>
+<h3>Perintah yang salah ketik tidak menjalankan apa pun</h3>
+<p>Ia berakhir dengan kode <code>2</code> dan menawarkan perintah yang mungkin Anda maksud.</p>
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws lst</span>
 There is no command lst. Did you mean list?</code></pre>
-  </div>
+</div>
+</div>
 </section>
 
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Apa yang dilakukan setiap perintah</h2>
-    <div class="qa">
-      <div>
-        <h3><code>list</code> dan <code>show</code></h3>
-        <p><code>list</code> adalah seluruh mesin, dipersempit oleh <code>--query</code>. <code>show</code> adalah satu entri dengan semua yang diketahui tentangnya - tanda tangan, hak istimewa, deskriptor keamanan, dan memori, semuanya dibaca setiap kali, karena pada satu entri itu memakan sekitar enam puluh milidetik sedangkan pada seluruh mesin memakan satu detik. Bidang yang benar-benar kosong dihilangkan kecuali Anda memberikan <code>--full</code>. Bidang yang tidak bisa dibaca siapa pun dicetak dalam kedua kasus, karena menghilangkannya akan tampak seperti jawaban.</p>
-      </div>
-      <div>
-        <h3><code>check</code> - jawaban untuk pemantauan</h3>
-        <p>Perintah ini menjawab satu pertanyaan dengan kode keluarnya: apakah setiap layanan yang diperiksa sesuai dengan yang dikatakan <code>--expect</code>? <code>0</code> berarti ya dan <code>6</code> berarti tidak, dan setiap layanan yang tidak sesuai disebutkan di barisnya sendiri beserta alasannya. Sebutkan satu layanan, atau pilih beberapa dengan <code>--query</code>. <code>--expect</code> menerima bahasa kueri yang sama, jadi selain status ia juga bisa menanyakan jenis startup, akun, atau tanda tangan - dan setiap kata di dalamnya memerlukan sebuah bidang: <code>status:running</code>, bukan <code>running</code>.</p>
-        <p class="note"><strong><code>0</code> selalu berarti sudah diperiksa dan baik.</strong> Layanan yang jawabannya tidak dapat dibaca berakhir dengan <code>6</code>, begitu pula pemeriksaan yang tidak menemukan apa pun untuk diperiksa - nama yang tidak ada, atau kueri yang tidak memilih apa pun - sehingga layanan yang sudah dicopot tidak pernah dianggap sebagai layanan yang berjalan.</p>
-      </div>
-      <div>
-        <h3><code>stop</code>, <code>start</code>, dan <code>restart</code></h3>
-        <p>Masing-masing membangun rencana dan menjalankannya. <code>--dry-run</code> mencetak rencana dan tidak mengubah apa pun, <code>--dependents</code> memasukkan layanan yang akan rusak ke dalamnya sebagai langkah tersendiri, dan <code>--timeout</code> menyatakan berapa lama satu langkah boleh berjalan tanpa kemajuan. Driver ditolak, bukan dicoba, karena menghentikan driver kernel sering kali tidak dapat dibalikkan tanpa restart.</p>
-      </div>
-      <div>
-        <h3><code>pause</code> dan <code>resume</code></h3>
-        <p><code>pause</code> meminta entri yang berjalan untuk dijeda, dan <code>resume</code> meminta entri yang dijeda untuk melanjutkan - jeda dan lanjutkan dari <code>services.msc</code>. Tidak setiap layanan menerima jeda, dan untuk layanan yang tidak menerimanya, alat ini menolak sebelum apa pun dikirim. Layanan yang dijeda mempertahankan prosesnya, dan yang bergantung padanya tetap berjalan - rencana menyebut layanan-layanan itu. <code>resume</code> tidak memulai layanan yang berhenti.</p>
-      </div>
-      <div>
-        <h3><code>kill</code> - untuk layanan yang tidak mau berhenti</h3>
-        <p>Ia meminta layanan berhenti dan mengakhiri proses di belakangnya <em>hanya jika itu tidak berhasil</em>, sehingga entri yang berhenti sendiri tidak pernah diakhiri. Mengakhiri proses membawa serta setiap layanan lain yang hidup di proses itu, entah mereka berhenti lebih dulu atau tidak, dan pratinjau menyebut mereka serta menyebut prosesnya dengan nomor. <code>--force</code> melewati langkah sopan itu dan pratinjau lalu menampilkan satu langkah, bukan dua. <code>--restart</code> mengembalikan semuanya sesudahnya.</p>
-        <p class="note"><strong>Windows mengeja gagasan ini secara berbeda.</strong> <code>--force</code> pada <code>Stop-Service</code> berarti "bahkan jika ada yang bergantung padanya", yang dilakukan <code>--dependents</code> di sini. Itulah sebabnya ini adalah perintah tersendiri dan bukan opsi pada <code>stop</code>.</p>
-      </div>
-      <div>
-        <h3><code>start-type</code> - sebuah pengaturan, bukan gerakan</h3>
-        <p>Ia menyatakan apa yang akan dilakukan manajer terhadap sebuah entri pada boot berikutnya, dan tanpa <code>--stop</code> ia tidak memindahkan apa pun: entri yang berjalan tetap berjalan, yang berhenti tetap berhenti, dan rencana menyatakannya. <code>disabled</code> adalah yang layak dipertimbangkan sejenak, karena menghentikan manajer memulai entri sama sekali, termasuk atas permintaan untuk sesuatu yang lain yang membutuhkannya. <code>delayed</code> adalah otomatis, dimulai sedikit setelah entri otomatis lainnya - kata yang ditanyakan <code>start:delayed</code> dalam kueri - dan Windows menolaknya untuk entri dalam grup urutan pemuatan, yang dinyatakan rencana sebelum apa pun terjadi. Masing-masing dari keempatnya menuliskan apakah entri dimulai terlambat, seperti yang dilakukan <code>sc.exe</code>. <code>--stop</code>, hanya bersama <code>disabled</code>, menghentikan entri dalam rencana yang sama setelah pengaturan ditulis.</p>
-      </div>
-      <div>
-        <h3><code>recovery</code> - apa yang dilakukan Windows saat layanan gagal</h3>
-        <p>Tab pemulihan di <code>services.msc</code>. Kata-kata setelah nama adalah tindakan, satu per kegagalan: kata pertama untuk kegagalan pertama, kata terakhir untuk setiap kegagalan sesudahnya. <code>restart:DELAY</code> memulai ulang layanan, <code>program:DELAY</code> menjalankan program yang disebut <code>--program</code>, <code>reboot:DELAY</code> memulai ulang komputer, dan <code>nothing</code> tidak melakukan apa pun. Penundaan adalah bilangan bulat dengan <code>ms</code>, <code>s</code>, <code>m</code>, <code>h</code>, atau <code>d</code>, dan <code>none</code> menghapus semua tindakan. <code>--reset</code> menyatakan setelah berapa lama tanpa kegagalan hitungan dimulai lagi dari yang pertama. Apa yang tidak Anda sebut tetap seperti adanya, dan rencana membaca entri terlebih dahulu, sehingga dapat mengatakan apa yang diubahnya dan cara mengembalikannya.</p>
-        <p class="note"><strong>Windows tidak mencatat peristiwa apa pun saat pemulihan berubah.</strong> <code>bws history</code> tidak dapat mengatakan siapa yang mengubahnya, jadi snapshot yang diambil sebelumnya adalah satu-satunya catatan tentang keadaannya dulu.</p>
-      </div>
-      <div>
-        <h3><code>account</code> - akun yang menjalankan layanan</h3>
-        <p>Tab log masuk di <code>services.msc</code>. <code>ACCOUNT</code> adalah <code>LocalSystem</code>, <code>LocalService</code>, atau <code>NetworkService</code>, <code>NT SERVICE\NAME</code> untuk akun virtual milik entri itu sendiri, <code>.\NAME</code> untuk akun komputer ini, atau <code>DOMAIN\NAME</code> untuk akun sebuah domain. Untuk akun dengan kata sandi, rencana dicetak terlebih dahulu, lalu kata sandi diminta tanpa ditampilkan - atau dibaca dari input standar dengan <code>--password-stdin</code>, sehingga tidak pernah ada di baris perintah. Kata sandi dicoba sekali sebelum apa pun ditulis: yang salah tidak mengubah apa pun, dan dihitung untuk penguncian akun seperti kata sandi salah lainnya.</p>
-        <p>Akun yang membutuhkan hak untuk masuk sebagai layanan akan diberi hak itu. Entri yang berjalan tetap memakai akun lamanya sampai dimulai ulang: <code>--restart</code> memulainya ulang dalam rencana yang sama, dan <code>--dependents</code> di sebelahnya ikut membawa yang bergantung padanya. Jalan kembali menyebut akun yang dipakai entri sebelumnya dan, jika eksekusi ini memberikan hak itu, <code>--remove-logon-right</code>, yang mencabut hak itu lagi setelah tidak ada layanan yang diatur untuk berjalan dengan akun tersebut.</p>
-        <p class="note"><strong>Akun sebuah domain dicari di pengendali domain milik domain itu.</strong> Hanya domain yang mengenal akun-akunnya dan kata sandinya, jadi perintah ini menanyakannya - server Anda sendiri, untuk perubahan yang Anda minta.</p>
-      </div>
-      <div>
-        <h3><code>snapshot create</code> dan <code>snapshot diff</code></h3>
-        <p><code>create</code> selalu membaca tanda tangan dan hash, karena snapshot disimpan dan dibandingkan kemudian, dan snapshot tanpa keduanya, dibandingkan dengan yang memilikinya, akan tampak seolah-olah mesin berubah. <code>diff</code> menyatakan apa yang berubah dari berkas pertama ke berkas kedua, atau dari berkas ke mesin ini dengan <code>--live</code>. <a href="{{url:snapshots-and-drift}}">Halaman snapshot</a> memuat formatnya dan penalarannya.</p>
-      </div>
-      <div>
-        <h3><code>history</code> - siapa yang mengubahnya, dari log System</h3>
-        <p>Perubahan tipe startup dan pemasangan dari log System, terbaru lebih dulu, dengan akun yang dicatat Windows. Baris pertama menyatakan seberapa jauh log menjangkau ke belakang dan apakah log pernah dihapus, karena riwayat hanya sepanjang log. Dengan nama, itu adalah perubahan tipe startup layanan tersebut - pemasangan hanya dicantumkan tanpa nama, karena Windows mencatat pemasangan dengan nama tampilan dan tidak pernah dengan nama layanan. Akun disebut namanya di tempat mesin ini dapat menyebutnya sendiri dan ditampilkan sebagai SID-nya jika tidak, dan tipe startup datang dalam kata-kata yang ditulis Windows.</p>
-      </div>
-      <div>
-        <h3><code>tool</code> - jawaban siap pakai untuk masalah umum</h3>
-        <p>Alat-alat yang sama dengan yang ditampilkan jendela di tab Tools. <code>bws tool</code> mencantumkannya dan <code>bws tool fix</code> mencantumkan perbaikan cepat: <code>printer</code>, <code>sound</code>, <code>indexing</code>, dan <code>search</code>, masing-masing adalah restart satu layanan Windows bersama apa yang bergantung padanya, dipilih karena halaman pemecahan masalah Microsoft sendiri menyarankannya. <code>bws tool fix printer</code> persis <code>bws restart Spooler --dependents</code> - rencana yang sama, keluaran yang sama, dan kode keluar yang sama - dan seperti setiap perintah di sini yang mengubah sesuatu, ia tidak bertanya terlebih dahulu, jadi <code>--dry-run</code> adalah cara untuk melihat sebelum dijalankan.</p>
-      </div>
-      <div>
-        <h3><code>license</code> - apa yang ada di dalam berkas yang Anda unduh</h3>
-        <p>Ia tidak membaca apa pun sama sekali - tanpa service manager, tanpa disk, tanpa jaringan - dan menjawab dari register yang dikompilasi ke dalam berkas eksekusi. <code>--components</code> mengubah pemberitahuan menjadi setiap komponen beserta versi, lisensi, dan asalnya. Set yang sama dengan yang dibawa daftar bahan yang dipublikasikan di samping unduhan, karena keduanya dihasilkan dari satu register, dan itulah alasan mengapa hal ini layak dimiliki: program ini adalah satu berkas mandiri, sehingga tidak ada apa pun di sebelahnya yang bisa dibaca pemindai.</p>
-      </div>
-    </div>
-  </div>
-</section>
+<section>
+<h2 id="look">Melihat layanan</h2>
 
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Contoh</h2>
-    <p class="lede">Rencana di bawah ini diperiksa dengan <code>--dry-run</code> terhadap program yang dijelaskan halaman ini. Perintah yang mengubah sesuatu tidak bertanya terlebih dahulu, jadi <code>--dry-run</code> adalah cara untuk melihat sebelum dijalankan. <code>Spooler</code> mewakili layanan apa pun - taruh nama layanan Anda di tempatnya.</p>
-    <div class="examples">
-    <h3>Mencari dan membaca</h3>
+<h3 id="list"><a href="#list"><code>list</code></a></h3>
+<p class="does">Menampilkan setiap layanan dan driver di komputer ini, atau hanya yang Anda tanyakan.</p>
+<pre class="usage"><code><span class="k">bws list</span> [--query TEXT | --saved NAME] [--signatures] [--memory] [--required-by] [--follow-network] [--json] [--timing]</code></pre>
+<p>Kueri terdiri dari kata yang dicari di nama dan deskripsi, pertanyaan seperti <code>status:running</code>, atau keduanya. <a href="{{url:query-language}}">Halaman bahasa kueri</a> memuat setiap pertanyaan yang bisa Anda ajukan.</p>
+{{table:switches:list}}
 <pre><code><span class="k">bws list</span>                                       <span class="c">setiap layanan dan driver di mesin ini</span>
 <span class="k">bws list --query "start:auto !status:running"</span>  <span class="c">apa yang seharusnya hidup dan tidak hidup</span>
-<span class="k">bws list --query "status:running" --memory</span>     <span class="c">apa yang dipakai proses setiap entri yang berjalan</span>
-<span class="k">bws show Spooler</span>                               <span class="c">semua yang diketahui tentang satu entri</span>
-<span class="k">bws show Spooler --full</span>                        <span class="c">juga bidang yang benar-benar kosong</span></code></pre>
-    <h3>Pemantauan</h3>
-<pre><code><span class="k">bws check Spooler --expect status:running</span>                           <span class="c">0 jika berjalan, 6 jika tidak</span>
-<span class="k">bws check Spooler --expect "start:auto account:LocalSystem"</span>         <span class="c">masih otomatis, dan masih berjalan sebagai LocalSystem</span>
-<span class="k">bws check --query "name:=Spooler,=Winmgmt" --expect status:running</span>  <span class="c">keduanya berjalan - satu kueri memilih beberapa</span>
-<span class="k">bws check Spooler --expect status:running --json</span>                    <span class="c">jawaban yang sama sebagai dokumen</span></code></pre>
-    <h3>Lihat dulu, baru ubah</h3>
-<pre><code><span class="k">bws restart Spooler --dry-run</span>                <span class="c">rencananya saja, tidak ada yang lain</span>
-<span class="k">bws restart Spooler --dependents</span>             <span class="c">restart bersama apa yang bergantung padanya</span>
-<span class="k">bws stop Spooler --dependents --timeout 120</span>  <span class="c">izinkan dua menit per langkah tanpa kemajuan</span>
-<span class="k">bws start-type WSearch delayed --dry-run</span>     <span class="c">mulai sedikit setelah entri otomatis lainnya</span>
-<span class="k">bws start-type Spooler disabled --stop</span>       <span class="c">nonaktifkan dan hentikan dalam satu rencana</span></code></pre>
-    <h3>Layanan yang tidak mau berhenti</h3>
-<pre><code><span class="k">bws kill Spooler --dry-run</span>          <span class="c">proses itu, dan setiap layanan yang hidup di dalamnya</span>
-<span class="k">bws kill Spooler --restart</span>          <span class="c">akhiri proses hanya jika penghentian gagal, lalu kembalikan semuanya</span>
-<span class="k">bws kill Spooler --force --dry-run</span>  <span class="c">satu langkah, bukan dua: proses diakhiri seketika</span></code></pre>
-    <h3>Jeda, pemulihan, dan akun</h3>
-<pre><code><span class="k">bws pause Winmgmt --dry-run</span>                           <span class="c">apakah ia menerima jeda, dan apa yang tetap berjalan</span>
-<span class="k">bws recovery Spooler restart:1m restart:5m --dry-run</span>  <span class="c">mulai ulang satu menit setelah kegagalan pertama, lima menit setelah setiap kegagalan berikutnya</span>
-<span class="k">bws recovery Spooler none --dry-run</span>                   <span class="c">apa yang akan berubah jika semua tindakan dihapus</span>
-<span class="k">bws account Spooler LocalService --restart --dry-run</span>  <span class="c">akun baru, dimulai ulang dalam rencana yang sama agar langsung berjalan dengannya</span>
-<span class="k">bws account Spooler "NT SERVICE\Spooler" --dry-run</span>    <span class="c">akun virtualnya sendiri, mulai dari start berikutnya</span></code></pre>
-    <h3>Snapshot dan penyimpangan</h3>
-<pre><code><span class="k">bws snapshot create before.json --note "before the patch"</span>  <span class="c">bekukan mesin, dengan catatan tersimpan di dalamnya</span>
-<span class="k">bws snapshot diff before.json after.json</span>                   <span class="c">dua berkas - dua hari, atau dua mesin</span>
-<span class="k">bws snapshot diff before.json --live</span>                       <span class="c">berkas terhadap mesin ini seperti sekarang</span>
-<span class="k">bws snapshot diff before.json --live --exit-code</span>           <span class="c">sama, berakhir dengan 5 jika konfigurasi menyimpang</span></code></pre>
-    <h3>Siapa yang mengubahnya</h3>
-<pre><code><span class="k">bws history</span>          <span class="c">setiap perubahan tipe startup dan pemasangan yang dimuat log System</span>
-<span class="k">bws history Spooler</span>  <span class="c">perubahan tipe startup satu layanan</span>
-<span class="k">bws history --json</span>   <span class="c">sama, sebagai dokumen, dengan log dan perubahan</span></code></pre>
-    <h3>Perbaikan cepat</h3>
-<pre><code><span class="k">bws tool</span>                      <span class="c">alat-alat yang ada</span>
-<span class="k">bws tool fix</span>                  <span class="c">perbaikan cepat, dan layanan di balik masing-masing</span>
-<span class="k">bws tool fix sound --dry-run</span>  <span class="c">rencana me-restart dua layanan audio</span>
-<span class="k">bws tool fix printer</span>          <span class="c">restart Print Spooler bersama apa yang bergantung padanya</span></code></pre>
-    <h3>Apa yang ada di dalam berkas</h3>
+<span class="k">bws list --query "status:running" --memory</span>     <span class="c">apa yang dipakai proses setiap layanan yang berjalan</span></code></pre>
+
+<h3 id="show"><a href="#show"><code>show</code></a></h3>
+<p class="does">Menampilkan semua yang diketahui tentang satu layanan.</p>
+<pre class="usage"><code><span class="k">bws show</span> NAME [--full] [--follow-network] [--json] [--timing]</code></pre>
+<p>Perintah ini selalu membaca tanda tangan, hak istimewa, deskriptor keamanan, dan memori, yang dilewati <code>list</code> jika tidak diminta. Bidang yang benar-benar kosong dihilangkan kecuali Anda memberikan <code>--full</code>. Bidang yang tidak bisa dibaca siapa pun dicetak dalam kedua kasus, karena menghilangkannya akan tampak seperti jawaban.</p>
+{{table:switches:show}}
+
+<h3 id="check"><a href="#check"><code>check</code></a></h3>
+<p class="does">Menanyakan apakah sebuah layanan sudah sebagaimana mestinya dan menjawab dengan kode keluar.</p>
+<pre class="usage"><code><span class="k">bws check</span> NAME --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --query TEXT --expect TEXT [--follow-network] [--json] [--timing]
+<span class="k">bws check</span> --saved NAME --expect TEXT [--follow-network] [--json] [--timing]</code></pre>
+<p><code>0</code> berarti ya dan <code>6</code> berarti tidak. Setiap layanan yang tidak sebagaimana mestinya disebut di baris tersendiri, beserta alasannya. Sebutkan satu layanan, atau pilih beberapa dengan <code>--query</code> atau <code>--saved</code>.</p>
+{{table:switches:check}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "name:=Spooler,=W32Time,=Winmgmt" --expect "status:running start:auto"</span>
+As expected: 3 checked, 3 passed.
+
+<span class="c">$</span> <span class="k">bws check Spooler --expect status:stopped</span>
+Not as expected: 1 checked, 1 failed.
+  Spooler (Running) is not as --expect says.</code></pre>
+<p class="note"><strong><code>0</code> selalu berarti sudah diperiksa dan baik.</strong> Layanan yang jawabannya tidak dapat dibaca berakhir dengan <code>6</code>, begitu pula pemeriksaan yang tidak menemukan apa pun untuk diperiksa - nama yang tidak ada, atau kueri yang tidak memilih apa pun - sehingga layanan yang sudah dicopot tidak pernah dianggap sebagai layanan yang berjalan.</p>
+
+<h3 id="history"><a href="#history"><code>history</code></a></h3>
+<p class="does">Menampilkan siapa yang mengubah tipe startup atau memasang layanan, dan kapan.</p>
+<pre class="usage"><code><span class="k">bws history</span> [NAME] [--json] [--timing]</code></pre>
+<p>Perubahan tipe startup dan pemasangan dari log Sistem, yang terbaru lebih dulu, dengan akun yang dicatat Windows. Baris pertama menyebutkan seberapa jauh ke belakang log itu dan apakah pernah dikosongkan, karena riwayat hanya sepanjang lognya.</p>
+<p>Dengan nama, yang tampil adalah perubahan tipe startup layanan itu. Pemasangan hanya ditampilkan tanpa nama, karena Windows mencatat pemasangan dengan nama tampilan dan tidak pernah dengan nama layanan.</p>
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws history Spooler</span>
+The System log reaches back to 2026-11-02 14:15:03.
+<span class="c">...</span>
+WHEN                 BY                   ENTRY    CHANGE
+2026-12-22 10:13:13  WEB01\Administrator  Spooler  start type auto start -&gt; demand start</code></pre>
+</section>
+
+<section>
+<h2 id="change">Mengubah layanan</h2>
+<p>Setiap perintah di bagian ini menerima <code>--dry-run</code>: jalankan sekali seperti itu, baca rencananya, lalu jalankan lagi tanpanya. Driver ditolak, bukan dicoba, karena menghentikan driver kernel sering kali tidak dapat dibalikkan tanpa restart.</p>
+
+<h3 id="stop"><a href="#stop"><code>stop</code></a></h3>
+<p class="does">Menghentikan layanan.</p>
+<pre class="usage"><code><span class="k">bws stop</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Windows menolak menghentikan layanan yang dibutuhkan layanan lain yang sedang berjalan. Rencana menyebutkan yang mana, dan <code>--dependents</code> menghentikannya lebih dulu.</p>
+{{table:switches:stop}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws stop Winmgmt --dependents --dry-run</span>
+Plan: stop Winmgmt  (2 steps)
+  1. stop  UALSVC    (would break otherwise)
+  2. stop  Winmgmt   (asked for)
+
+Warnings:
+  - Stopping Winmgmt also stops one other entry: UALSVC
+  - Winmgmt starts automatically, so it will be back after the next restart.</code></pre>
+
+<h3 id="start"><a href="#start"><code>start</code></a></h3>
+<p class="does">Memulai layanan.</p>
+<pre class="usage"><code><span class="k">bws start</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Windows sendiri memulai apa pun yang dibutuhkan layanan itu. Layanan yang dinonaktifkan tidak akan mulai sampai <a href="#start-type"><code>start-type</code></a> mengizinkannya, dan rencana menyebutkan hal itu.</p>
+{{table:switches:start}}
+
+<h3 id="restart"><a href="#restart"><code>restart</code></a></h3>
+<p class="does">Menghentikan layanan lalu memulainya lagi.</p>
+<pre class="usage"><code><span class="k">bws restart</span> NAME [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Dengan <code>--dependents</code>, apa pun yang bergantung padanya dihentikan lebih dulu dan dimulai lagi sesudahnya.</p>
+{{table:switches:restart}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws restart Spooler</span>
+[1/2] stop Spooler ...
+[2/2] start Spooler ...
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)   done in 192 ms
+  2. start  Spooler   (put back)    done in 3.4 s</code></pre>
+
+<h3 id="kill"><a href="#kill"><code>kill</code></a></h3>
+<p class="does">Mengakhiri proses layanan yang tidak mau berhenti.</p>
+<pre class="usage"><code><span class="k">bws kill</span> NAME [--force] [--restart] [--dry-run] [--dependents] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Perintah ini lebih dulu meminta layanan berhenti, dan mengakhiri proses di belakangnya <em>hanya jika itu tidak berhasil</em>. Mengakhiri proses membawa serta setiap layanan lain yang hidup di proses itu. Rencana menyebutkan namanya satu per satu dan nomor prosesnya.</p>
+{{table:switches:kill}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws kill Spooler --dry-run</span>
+Plan: force stop Spooler  (2 steps)
+  1. stop              Spooler   (asked for)
+  2. end process 1496  Spooler   (if the stop does not work)
+
+Warnings:
+  - Spooler starts automatically, so it will be back after the next restart.
+  <span class="c">...</span></code></pre>
+<p class="note"><strong>Windows mengeja gagasan ini secara berbeda.</strong> <code>--force</code> pada <code>Stop-Service</code> berarti "bahkan jika ada yang bergantung padanya", yang dilakukan <code>--dependents</code> di sini. Itulah sebabnya ini adalah perintah tersendiri dan bukan opsi pada <code>stop</code>.</p>
+
+<h3 id="pause"><a href="#pause"><code>pause</code></a></h3>
+<p class="does">Meminta layanan yang berjalan untuk jeda.</p>
+<pre class="usage"><code><span class="k">bws pause</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Tidak setiap layanan menerima jeda, dan untuk layanan yang tidak menerimanya, alat ini menolak sebelum apa pun dikirim. Layanan yang dijeda mempertahankan prosesnya, dan yang bergantung padanya tetap berjalan - rencana menyebut layanan-layanan itu.</p>
+{{table:switches:pause}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws pause Spooler</span>
+Spooler does not accept pause requests, so Windows would refuse the pause. Not every service can be paused.</code></pre>
+
+<h3 id="resume"><a href="#resume"><code>resume</code></a></h3>
+<p class="does">Meminta layanan yang dijeda untuk melanjutkan.</p>
+<pre class="usage"><code><span class="k">bws resume</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p><code>resume</code> tidak memulai layanan yang berhenti.</p>
+{{table:switches:resume}}
+
+<h3 id="start-type"><a href="#start-type"><code>start-type</code></a></h3>
+<p class="does">Mengatur apakah Windows memulai layanan dengan sendirinya, dan kapan.</p>
+<pre class="usage"><code><span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]</code></pre>
+<div class="table-wrap"><table class="switches"><tbody>
+<tr><td><code>automatic</code></td><td>Mulai setiap kali komputer dinyalakan.</td></tr>
+<tr><td><code>delayed</code></td><td>Sama, sedikit setelah layanan otomatis lainnya. Windows menolaknya untuk layanan dalam grup urutan pemuatan, dan rencana menyebutkannya lebih dulu.</td></tr>
+<tr><td><code>manual</code></td><td>Mulai ketika seseorang atau sesuatu memintanya.</td></tr>
+<tr><td><code>disabled</code></td><td>Tidak pernah mulai, bahkan ketika layanan lain membutuhkannya.</td></tr>
+</tbody></table></div>
+<p>Ini adalah pengaturan dan tidak menggerakkan apa pun sekarang: layanan yang berjalan tetap berjalan, dan yang berhenti tetap berhenti.</p>
+{{table:switches:start-type}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws start-type Spooler manual</span>
+[1/1] set to Manual Spooler ...
+Plan: set the start type of Spooler  (1 step)
+  1. set to Manual  Spooler   (asked for)   done in 23 ms
+
+To put the machine back the way this run found it, in this order:
+  bws start-type Spooler automatic</code></pre>
+
+<h3 id="recovery"><a href="#recovery"><code>recovery</code></a></h3>
+<p class="does">Mengatur apa yang dilakukan Windows ketika sebuah layanan gagal.</p>
+<pre class="usage"><code><span class="k">bws recovery</span> NAME [ACTION ...] [--reset PERIOD] [--program TEXT] [--message TEXT] [--on-error-stops yes|no] [--dry-run] [--json] [--timing]</code></pre>
+<p>Tab pemulihan di <code>services.msc</code>. Kata-kata setelah nama adalah tindakan, satu per kegagalan: kata pertama untuk kegagalan pertama, kata terakhir untuk setiap kegagalan sesudahnya.</p>
+<div class="table-wrap"><table class="switches"><tbody>
+<tr><td><code>restart:DELAY</code></td><td>Memulai ulang layanan.</td></tr>
+<tr><td><code>program:DELAY</code></td><td>Menjalankan program yang disebut <code>--program</code>.</td></tr>
+<tr><td><code>reboot:DELAY</code></td><td>Memulai ulang komputer.</td></tr>
+<tr><td><code>nothing</code></td><td>Tidak melakukan apa pun.</td></tr>
+<tr><td><code>none</code></td><td>Menghapus semua tindakan. Saat itu, kata ini berdiri sendiri.</td></tr>
+</tbody></table></div>
+<p><code>DELAY</code> adalah berapa lama Windows menunggu lebih dulu: bilangan bulat dengan <code>ms</code>, <code>s</code>, <code>m</code>, <code>h</code>, atau <code>d</code>, seperti <code>1m</code>. Apa yang tidak Anda tulis tetap seperti semula, dan rencana membaca layanan lebih dulu, sehingga bisa menyebutkan apa yang diubahnya dan cara mengembalikannya.</p>
+{{table:switches:recovery}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m --dry-run</span>
+Plan: set what Windows does when a service fails, for Spooler  (1 step)
+  1. set recovery: on failure 1: restart the service after 60 s, on failure 2 and later: restart the service after 300 s, failure count resets after 1 h without a failure  Spooler   (asked for)</code></pre>
+<p class="note"><strong>Windows tidak mencatat peristiwa apa pun saat pemulihan berubah.</strong> <code>bws history</code> tidak dapat mengatakan siapa yang mengubahnya, jadi snapshot yang diambil sebelumnya adalah satu-satunya catatan tentang keadaannya dulu.</p>
+
+<h3 id="account"><a href="#account"><code>account</code></a></h3>
+<p class="does">Mengatur akun yang dipakai layanan untuk berjalan.</p>
+<pre class="usage"><code><span class="k">bws account</span> NAME ACCOUNT [--password-stdin] [--restart [--dependents]] [--remove-logon-right ACCOUNT] [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p>Setara dengan tab <em>Log On</em> di <code>services.msc</code>. <code>ACCOUNT</code> adalah salah satu dari ini:</p>
+<div class="table-wrap"><table class="switches"><tbody>
+<tr><td><code>LocalSystem</code><br><code>LocalService</code><br><code>NetworkService</code></td><td>Tiga akun bawaan Windows untuk layanan.</td></tr>
+<tr><td><code>NT SERVICE\NAME</code></td><td>Akun virtual milik layanan itu sendiri. Akun ini tidak punya kata sandi yang harus disimpan.</td></tr>
+<tr><td><code>.\NAME</code></td><td>Akun di komputer ini.</td></tr>
+<tr><td><code>DOMAIN\NAME</code></td><td>Akun di sebuah domain.</td></tr>
+</tbody></table></div>
+<p>Untuk akun dengan kata sandi, rencana dicetak terlebih dahulu, lalu kata sandi diminta tanpa ditampilkan - atau dibaca dari input standar dengan <code>--password-stdin</code>, sehingga tidak pernah ada di baris perintah. Kata sandi dicoba sekali sebelum apa pun ditulis: yang salah tidak mengubah apa pun, dan dihitung untuk penguncian akun seperti kata sandi salah lainnya.</p>
+<p>Akun yang membutuhkan hak untuk masuk sebagai layanan akan diberi hak itu. Layanan yang berjalan tetap memakai akun lamanya sampai dimulai ulang: <code>--restart</code> memulai ulang layanan itu dalam rencana yang sama, dan <code>--dependents</code> di sebelahnya ikut membawa yang bergantung padanya.</p>
+{{table:switches:account}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws account Spooler LocalService --dry-run</span>
+Plan: set the account of Spooler  (1 step)
+  1. run as NT AUTHORITY\LocalService  Spooler   (asked for)
+
+Warnings:
+  - Spooler is running, and it keeps running as its current account until it next starts. Add --restart to restart it as the new account now.
+  <span class="c">...</span></code></pre>
+<p class="note"><strong>Akun sebuah domain dicari di pengendali domain milik domain itu.</strong> Hanya domain yang mengenal akun-akunnya dan kata sandinya, jadi perintah ini menanyakannya - server Anda sendiri, untuk perubahan yang Anda minta.</p>
+
+<h3 id="tool"><a href="#tool"><code>tool</code></a></h3>
+<p class="does">Menjalankan perbaikan siap pakai untuk masalah Windows yang umum.</p>
+<pre class="usage"><code><span class="k">bws tool</span>
+<span class="k">bws tool fix</span>
+<span class="k">bws tool fix</span> NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]</code></pre>
+<p><code>bws tool</code> menampilkan daftar alat, sama dengan yang ditampilkan jendela di tab Tools, dan <code>bws tool fix</code> menampilkan daftar perbaikan cepat. <code>bws tool fix printer</code> persis sama dengan <code>bws restart Spooler --dependents</code>, dengan rencana, keluaran, dan kode keluar yang sama.</p>
+{{table:switches:tool-fix-name}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix</span>
+<span class="c">...</span>
+  printer    Spooler                The printer does not print, or jobs are stuck in the queue
+  sound      AudioEndpointBuilder   No sound, and Windows says the audio services are not responding
+  indexing   WSearch                Search does not find files, because indexing is paused
+  search     FontCache              The search box does not respond
+
+Example: bws tool fix printer --dry-run</code></pre>
+</section>
+
+<section>
+<h2 id="compare">Menyimpan catatan dan membandingkan</h2>
+
+<h3 id="snapshot-create"><a href="#snapshot-create"><code>snapshot create</code></a></h3>
+<p class="does">Menyimpan pengaturan setiap layanan dan driver dalam berkas untuk dibandingkan nanti.</p>
+<pre class="usage"><code><span class="k">bws snapshot create</span> [FILE] [--note TEXT] [--follow-network] [--force] [--json] [--timing]</code></pre>
+<p><code>create</code> selalu membaca tanda tangan dan hash, karena snapshot disimpan dan dibandingkan kemudian, dan snapshot tanpa keduanya, dibandingkan dengan yang memilikinya, akan tampak seolah-olah mesin berubah. Tanpa nama berkas, snapshot disimpan di folder saat ini.</p>
+{{table:switches:snapshot-create}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot create before.json --note "before the patch"</span>
+Wrote C:\baselines\before.json, holding 667 entries.</code></pre>
+<p class="note"><strong>Berkas ini menggambarkan seluruh komputer.</strong> Isinya setiap jalur peluncuran, akun yang dipakai setiap layanan, dan nama komputer. Simpan di tempat yang hanya bisa dibaca orang yang boleh mengetahuinya.</p>
+
+<h3 id="snapshot-diff"><a href="#snapshot-diff"><code>snapshot diff</code></a></h3>
+<p class="does">Menampilkan apa yang berubah antara dua snapshot, atau sejak salah satunya dibuat.</p>
+<pre class="usage"><code><span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
+<span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]</code></pre>
+<p>Pengaturan dan apa yang sedang berjalan dilaporkan terpisah, karena dua snapshot yang berselang sehari selalu berbeda dalam hal apa yang berjalan. <a href="{{url:snapshots-and-drift}}">Halaman snapshot</a> menjelaskan format dan alasannya.</p>
+{{table:switches:snapshot-diff}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live</span>
+<span class="c">...</span>
+Changed (2):
+  FileInfo  File Information FS MiniFilter
+    status: Running -&gt; Stopped  (running state, not configuration)
+  Spooler  Print Spooler
+    startType: Automatic -&gt; Manual
+
+Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 1 in running state.</code></pre>
+</section>
+
+<section>
+<h2 id="remember">Tag dan catatan</h2>
+<p>Kata-kata Anda sendiri tentang sebuah layanan, disimpan di komputer ini dan dibagikan kepada semua orang yang memakai alat ini di sana. Mengubahnya memerlukan hak administrator, membacanya tidak. <code>show</code> menampilkannya, dan snapshot tidak menyertakannya, karena itu bukan pengaturan layanan.</p>
+
+<h3 id="tag"><a href="#tag"><code>tag</code></a></h3>
+<p class="does">Memberi tag pada layanan agar mudah ditemukan.</p>
+<pre class="usage"><code><span class="k">bws tag</span> NAME TAG ... [--remove]</code></pre>
+<p>Tag yang terdiri dari beberapa kata ditulis dalam tanda kutip.</p>
+{{table:switches:tag}}
+<pre class="sample"><code><span class="c">$</span> <span class="k">bws tag Spooler prod "do not touch"</span>
+Spooler now has the tags: prod, do not touch
+
+<span class="c">$</span> <span class="k">bws list --query tag:prod</span>
+NAME     DISPLAY NAME   TYPE        STATUS   START      ACCOUNT      PID
+Spooler  Print Spooler  OwnProcess  Running  Automatic  LocalSystem  1496</code></pre>
+
+<h3 id="note"><a href="#note"><code>note</code></a></h3>
+<p class="does">Mencatat apa yang perlu diketahui sebelum siapa pun menyentuh sebuah layanan.</p>
+<pre class="usage"><code><span class="k">bws note</span> NAME TEXT
+<span class="k">bws note</span> NAME --remove</code></pre>
+<p>Satu layanan punya satu catatan, dan catatan baru menggantikannya.</p>
+{{table:switches:note}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws note Spooler "Ask the print team before a restart."</span>
+Spooler now has the note: Ask the print team before a restart.</code></pre>
+</section>
+
+<section>
+<h2 id="about">Tentang program</h2>
+
+<h3 id="license"><a href="#license"><code>license</code></a></h3>
+<p class="does">Menampilkan lisensi program ini dan apa lagi yang ada di dalamnya.</p>
+<pre class="usage"><code><span class="k">bws license</span> [--components]</code></pre>
+<p>Perintah ini tidak membaca apa pun, baik manajer layanan, disk, maupun jaringan. Jawabannya berasal dari daftar yang dikompilasi ke dalam berkas eksekusi.</p>
+{{table:switches:license}}
 <pre><code><span class="k">bws license --components</span>  <span class="c">setiap komponen, versinya, lisensinya, dan asalnya</span>
-<span class="k">bws --version</span>             <span class="c">versi berkas eksekusi ini</span></code></pre>
-    <h3>Dalam skrip PowerShell</h3>
-<pre class="wrap-lines"><code><span class="c"># entri yang seharusnya hidup dan tidak hidup, sebagai objek</span>
+<span class="k">bws --version</span>             <span class="c">versi berkas eksekusi ini</span>
+<span class="k">bws --help</span>                <span class="c">setiap perintah dan opsi, di terminal</span></code></pre>
+</section>
+
+<section>
+<h2 id="exit-codes">Kode keluar</h2>
+<p>{{exit_code_count}} akhiran, dan masing-masing adalah hal yang berbeda untuk dilakukan skrip.</p>
+{{table:exit-codes}}
+<p class="note"><strong>Ctrl+C punya tiga tingkat, masing-masing menyatakan apa biaya tingkat berikutnya.</strong> Yang pertama berhenti maju dan tetap mengembalikan apa yang diambil, yang kedua membiarkan keadaan apa adanya dan tetap mencetak laporan, yang ketiga mengakhiri proses. Proses yang dihentikan secara manual berakhir dengan <code>4</code> bahkan ketika setiap langkah masih sampai.</p>
+<p class="note"><strong>Menutup jendela konsol dihitung sebagai Ctrl+C pertama.</strong> Windows memberi program lima detik setelah itu, dan dalam waktu itu program ini berhenti maju dan mengembalikan apa yang dijatuhkannya. Keluar dari akun dan mematikan komputer mengakhirinya tanpa peringatan apa pun yang bisa ditindaklanjutinya, dan sesi jarak jauh yang terputus mungkin juga demikian.</p>
+</section>
+
+<section>
+<h2 id="scripts">Dalam skrip</h2>
+<h3>Dalam skrip PowerShell</h3>
+<pre class="wrap-lines"><code><span class="c"># layanan yang seharusnya berjalan tetapi tidak, sebagai objek</span>
 <span class="k">bws list --query "start:auto !status:running" --json | ConvertFrom-Json | Select-Object serviceName, displayName, status</span>
 
 <span class="c"># berkas yang tidak bertanda tangan, ke dalam spreadsheet</span>
@@ -180,55 +385,38 @@ There is no command lst. Did you mean list?</code></pre>
 <span class="k">  5 { 'the configuration drifted' }</span>
 <span class="k">  default { "no clean answer, exit code $LASTEXITCODE" }</span>
 <span class="k">}</span></code></pre>
-    <h3>Di cmd dan berkas batch</h3>
+<h3>Di cmd dan berkas batch</h3>
 <pre class="wrap-lines"><code><span class="c">rem perintah kedua hanya bila yang pertama tidak berakhir bersih</span>
 <span class="k">bws restart Spooler || echo the restart did not end cleanly</span>
 
 <span class="c">rem dalam berkas batch dengan delayed expansion aktif, ! membutuhkan tanda ^</span>
 <span class="k">bws list --query "start:auto ^!status:running"</span></code></pre>
-    </div>
-  </div>
-</section>
-
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Opsi</h2>
-    <p>{{switch_count}} buah. Kolom ketiga adalah perintah tempat masing-masing berada - opsi yang diberikan kepada perintah yang tidak membutuhkannya adalah galat yang memuat daftar itu, bukan bendera yang diam-diam diabaikan.</p>
-    {{table:switches}}
-  </div>
-</section>
-
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Kode keluar</h2>
-    <p>{{exit_code_count}} akhiran, dan masing-masing adalah hal yang berbeda untuk dilakukan skrip. Data masuk ke keluaran standar dan yang lain ke galat standar, sehingga <code>bws list --json | jq</code> berfungsi dan peringatan tidak pernah mendarat di JSON Anda.</p>
-    <p>Setiap dokumen JSON adalah ASCII polos: huruf di luarnya ditulis sebagai escape enam karakter yang diubah kembali oleh setiap pembaca JSON menjadi huruf itu, sehingga <code>bws list --json &gt; file.json</code> adalah UTF-8 yang valid dan <code>| ConvertFrom-Json</code> membacanya dengan benar apa pun code page konsolnya. Dalam teks yang dibaca orang, karakter yang akan menggerakkan terminal alih-alih tercetak - tab, jeda baris, urutan escape, penimpaan arah - ditampilkan sebagai titik kodenya, <code>&lt;U+001B&gt;</code>.</p>
-    <p><code>--</code> mengakhiri opsi, sehingga layanan yang namanya diawali tanda hubung tetap bisa disebut: <code>bws show -- -odd</code>. Baris perintah yang diberikan alat ini kepada Anda ditulis untuk PowerShell: nama dengan spasi masuk ke tanda kutip ganda, yang dibaca cmd dengan cara yang sama, dan nama yang akan diperluas PowerShell di dalamnya, seperti <code>MSSQL$SQLEXPRESS</code>, masuk ke tanda kutip tunggal.</p>
-    {{table:exit-codes}}
-    <p class="note"><strong>Ctrl+C punya tiga tingkat, masing-masing menyatakan apa biaya tingkat berikutnya.</strong> Yang pertama berhenti maju dan tetap mengembalikan apa yang diambil, yang kedua membiarkan keadaan apa adanya dan tetap mencetak laporan, yang ketiga mengakhiri proses. Proses yang dihentikan secara manual berakhir dengan <code>4</code> bahkan ketika setiap langkah masih sampai.</p>
-    <p class="note"><strong>Menutup jendela konsol dihitung sebagai Ctrl+C pertama.</strong> Windows memberi program lima detik setelah itu, dan dalam waktu itu program ini berhenti maju dan mengembalikan apa yang dijatuhkannya. Keluar dari akun dan mematikan komputer mengakhirinya tanpa peringatan apa pun yang bisa ditindaklanjutinya, dan sesi jarak jauh yang terputus mungkin juga demikian.</p>
-  </div>
-</section>
-
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Dalam tugas terjadwal</h2>
-    <p>Bentuk yang untuknya alat ini dibangun: bekukan mesin ketika diketahui baik, lalu tanyakan setiap malam apakah ia masih begitu.</p>
-<pre><code><span class="c"># hari mesin mulai beroperasi</span>
+<h3>Dalam tugas terjadwal</h3>
+<p>Bentuk yang untuknya alat ini dibangun: bekukan mesin ketika diketahui baik, lalu tanyakan setiap malam apakah ia masih begitu.</p>
+<pre class="wrap-lines"><code><span class="c"># hari mesin mulai beroperasi</span>
 <span class="k">bws snapshot create C:\baselines\web01.json --note "after the build"</span>
 
 <span class="c"># setiap malam, dari tugas terjadwal</span>
 <span class="k">bws snapshot diff C:\baselines\web01.json --live --exit-code --json &gt; C:\logs\drift.json</span>
-<span class="c">#   0 - tidak ada penyimpangan konfigurasi
-#   5 - konfigurasi menyimpang, dan drift.json menyatakan apa
-#   3 - berjalan tetapi tidak bisa membaca semuanya, jadi jawabannya sebagian</span></code></pre>
-    <p>Jendela adalah bagian lain dari mesin yang sama: <code>{{archive_window}}</code> memuatnya, dan <a href="{{url:download}}">halaman unduhan</a> menyatakan apa masing-masing arsip.</p>
-  </div>
+<span class="c">#   0 - konfigurasi tidak berubah</span>
+<span class="c">#   5 - konfigurasi menyimpang, dan drift.json menyebutkan apa saja</span>
+<span class="c">#   3 - sudah dijalankan tetapi tidak semuanya terbaca, jadi jawabannya sebagian</span></code></pre>
+<h3>Nama dan karakter yang perlu diperhatikan</h3>
+<p><code>--</code> mengakhiri opsi, sehingga layanan yang namanya diawali tanda hubung tetap bisa disebut: <code>bws show -- -odd</code>. Baris perintah yang diberikan alat ini kepada Anda ditulis untuk PowerShell: nama dengan spasi masuk ke tanda kutip ganda, yang dibaca cmd dengan cara yang sama, dan nama yang akan diperluas PowerShell di dalamnya, seperti <code>MSSQL$SQLEXPRESS</code>, masuk ke tanda kutip tunggal.</p>
+<p>Setiap dokumen JSON adalah ASCII polos: huruf di luarnya ditulis sebagai escape enam karakter yang diubah kembali oleh setiap pembaca JSON menjadi huruf itu, sehingga <code>bws list --json &gt; file.json</code> adalah UTF-8 yang valid dan <code>| ConvertFrom-Json</code> membacanya dengan benar apa pun code page konsolnya. Dalam teks yang dibaca orang, karakter yang akan menggerakkan terminal alih-alih tercetak - tab, jeda baris, urutan escape, penimpaan arah - ditampilkan sebagai titik kodenya, <code>&lt;U+001B&gt;</code>.</p>
 </section>
 
-<section class="band band-tight">
-  <div class="wrap">
-    <h2>Argumen jendela</h2>
-    <p><code>BetterWindowsServices.exe</code> menerima satu argumen yang ditujukan untuk manusia: <code>--catalogue</code> membuka lembar pengembang yang menampilkan setiap komponen jendela dalam setiap keadaan, dan tidak membaca apa pun dari mesin Anda. Yang kedua, <code>--carry</code>, adalah cara jendela menyerahkan apa yang ditampilkannya kepada salinan dirinya yang di-restart-nya sebagai administrator. Tidak ada yang mengetiknya, dan apa pun di dalamnya yang tidak mungkin ditulis jendela itu ditolak.</p>
+<section>
+<h2 id="switches">Semua opsi dan di mana opsi itu bekerja</h2>
+<p>{{switch_count}} buah. Opsi yang ditulis setelah perintah yang tidak memakainya adalah kesalahan. Pesannya menyebutkan perintah yang bisa memakainya, dan tidak ada yang dijalankan.</p>
+{{table:switch-index}}
+</section>
+
+<section>
+<h2 id="window">Argumen jendela</h2>
+<p><code>BetterWindowsServices.exe</code> menerima satu argumen yang ditujukan untuk manusia: <code>--catalogue</code> membuka lembar pengembang yang menampilkan setiap komponen jendela dalam setiap keadaan, dan tidak membaca apa pun dari mesin Anda. Yang kedua, <code>--carry</code>, adalah cara jendela menyerahkan apa yang ditampilkannya kepada salinan dirinya yang di-restart-nya sebagai administrator. Tidak ada yang mengetiknya, dan apa pun di dalamnya yang tidak mungkin ditulis jendela itu ditolak.</p>
+</section>
+
+</div>
   </div>
 </section>

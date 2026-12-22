@@ -1,0 +1,63 @@
+<meta name="title" content="Cine a modificat un serviciu Windows? Evenimentele 7040 și 7045">
+<meta name="description" content="Evenimentul 7040 spune cine a schimbat pornirea unui serviciu, iar 7045 cine a instalat unul. Citiți-le ca o singură listă și aflați ce lasă pe dinafară.">
+<meta name="nav" content="Cine a modificat un serviciu">
+<meta name="translated-from" content="a575345bd5fb">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Ghid</span>
+    <h1>Cine a modificat acest serviciu?</h1>
+    <p class="lede">Un serviciu care ieri pornea odată cu Windows este azi dezactivat și nimeni nu își amintește să îl fi atins. Windows scrie două feluri de modificări în jurnalul System, împreună cu contul care le-a făcut.</p>
+    <p>Această pagină folosește <a href="{{url:download}}">Better Windows Services</a>, un program gratuit pentru gestionarea serviciilor Windows. <code>bws</code> este linia lui de comandă.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Cele două evenimente</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Eveniment</th><th>Ce s-a întâmplat</th><th>Ce a notat Windows</th></tr></thead>
+        <tbody>
+          <tr><td>7040</td><td>S-a schimbat tipul de pornire</td><td>Serviciul, tipul dinainte și de după și contul</td></tr>
+          <tr><td>7045</td><td>S-a instalat un serviciu sau un driver</td><td>Numele afișat, fișierul, contul sub care rulează și cine l-a instalat</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Citiți-le ca o singură listă</h2>
+    <p>Event Viewer le arată pe rând. Această comandă le pune într-un singur tabel, cele mai noi primele. Cu un nume la sfârșit primiți un serviciu, fără nume tot calculatorul.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws history Spooler</span>
+The System log reaches back to 2026-10-11 16:58:05, when HOST\admin cleared it.
+WHEN                 BY          ENTRY    CHANGE
+2026-10-15 10:26:57  HOST\admin  Spooler  start type demand start -&gt; auto start
+2026-10-15 10:26:57  HOST\admin  Spooler  start type auto start -&gt; demand start</code></pre>
+    <p>În fereastră alegeți <em>Audit...</em>, apoi <em>Change history</em>. Acolo puteți ascunde ce a făcut Windows singur, puteți căuta în listă și o puteți salva într-un fișier CSV.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Ce nu vă spune acest istoric</h2>
+    <ul class="points">
+      <li><strong>Nimic mai vechi decât jurnalul.</strong> Windows suprascrie evenimentele vechi, iar un administrator le poate șterge. Prima linie a răspunsului spune până unde ajunge.</li>
+      <li><strong>Nici cine a pornit sau a oprit un serviciu.</strong> Evenimentul 7036 spune că un serviciu a pornit sau s-a oprit, dar nu conține niciun cont. De aceea nu este în această listă.</li>
+      <li><strong>Nici un cont nou, nici o recuperare nouă.</strong> Windows nu scrie un asemenea eveniment. Comparați două <a href="{{url:snapshots-and-drift}}">instantanee</a> ca să vedeți ce s-a schimbat, deși nu și cine a făcut-o.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Dar evenimentul 4697?</h2>
+    <p>Se scrie și el când se instalează un serviciu, dar în jurnalul Security și doar dacă un administrator a activat <a href="https://learn.microsoft.com/windows/client-management/mdm/policy-csp-audit">auditarea extensiilor sistemului de securitate</a>. Evenimentul 7045 nu cere activarea a nimic. Acest program citește doar jurnalul System.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Descărcați pentru Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Referința completă</a>
+    </div>
+  </div>
+</section>

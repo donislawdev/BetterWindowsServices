@@ -1,0 +1,63 @@
+<meta name="title" content="Qui a modifié un service Windows ? Événements 7040 et 7045">
+<meta name="description" content="L'événement 7040 dit qui a changé le démarrage d'un service, et 7045 qui en a installé un. Lisez les deux en une liste, et sachez ce qu'elle laisse de côté.">
+<meta name="nav" content="Qui a modifié un service">
+<meta name="translated-from" content="a575345bd5fb">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Guide</span>
+    <h1>Qui a modifié ce service&nbsp;?</h1>
+    <p class="lede">Un service qui démarrait hier avec Windows est désactivé aujourd'hui, et personne ne se souvient d'y avoir touché. Windows écrit deux types de changements dans le journal Système, avec le compte qui les a faits.</p>
+    <p>Cette page utilise <a href="{{url:download}}">Better Windows Services</a>, un programme gratuit pour gérer les services Windows. <code>bws</code> est sa ligne de commande.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Les deux événements</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Événement</th><th>Ce qui s'est passé</th><th>Ce que Windows a noté</th></tr></thead>
+        <tbody>
+          <tr><td>7040</td><td>Le type de démarrage a été changé</td><td>Le service, le type avant et après, et le compte</td></tr>
+          <tr><td>7045</td><td>Un service ou un pilote a été installé</td><td>Le nom complet, le fichier, le compte sous lequel il s'exécute, et qui l'a installé</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Les lire comme une seule liste</h2>
+    <p>L'Observateur d'événements les montre un par un. Cette commande les réunit dans un tableau, les plus récents d'abord. Avec un nom à la fin, vous obtenez un service, sans nom, tout l'ordinateur.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws history Spooler</span>
+The System log reaches back to 2026-10-11 16:58:05, when HOST\admin cleared it.
+WHEN                 BY          ENTRY    CHANGE
+2026-10-15 10:26:57  HOST\admin  Spooler  start type demand start -&gt; auto start
+2026-10-15 10:26:57  HOST\admin  Spooler  start type auto start -&gt; demand start</code></pre>
+    <p>Dans la fenêtre, choisissez <em>Audit...</em>, puis <em>Change history</em>. Vous pouvez y masquer ce que Windows a fait de lui-même, chercher dans la liste et l'enregistrer dans un fichier CSV.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Ce que cet historique ne dit pas</h2>
+    <ul class="points">
+      <li><strong>Rien de plus ancien que le journal.</strong> Windows écrase les anciens événements, et un administrateur peut les effacer. La première ligne de la réponse dit jusqu'où il remonte.</li>
+      <li><strong>Pas qui a démarré ou arrêté un service.</strong> L'événement 7036 dit qu'un service a démarré ou s'est arrêté, mais il ne porte aucun compte. C'est pourquoi il n'est pas dans cette liste.</li>
+      <li><strong>Pas un nouveau compte ni une nouvelle récupération.</strong> Windows n'écrit aucun événement pour cela. Comparez deux <a href="{{url:snapshots-and-drift}}">instantanés</a> pour voir ce qui a changé, mais pas qui l'a fait.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Et l'événement 4697&nbsp;?</h2>
+    <p>Il est aussi écrit quand un service est installé, mais dans le journal Sécurité, et seulement si un administrateur a activé <a href="https://learn.microsoft.com/windows/client-management/mdm/policy-csp-audit">l'audit des extensions du système de sécurité</a>. L'événement 7045 ne demande aucune activation. Ce programme lit seulement le journal Système.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Télécharger pour Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">La référence complète</a>
+    </div>
+  </div>
+</section>

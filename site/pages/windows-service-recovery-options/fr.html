@@ -1,0 +1,69 @@
+<meta name="title" content="Redémarrer un service Windows automatiquement après un échec">
+<meta name="description" content="Laissez Windows relancer un service qui plante. Ce que signifient le premier, le deuxième et les autres échecs, et comment régler plusieurs services à la fois.">
+<meta name="nav" content="Relancer un service après un échec">
+<meta name="translated-from" content="1a4c7c232ffd">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Guide</span>
+    <h1>Laissez Windows redémarrer un service en échec</h1>
+    <p class="lede">Un service peut planter la nuit et rester arrêté jusqu'à ce que quelqu'un s'en aperçoive. Windows peut le redémarrer tout seul. Le réglage se trouve dans l'onglet <em>Récupération</em> de <code>services.msc</code>, pour un service à la fois. Ici, vous en réglez plusieurs d'un coup et voyez d'abord ce qui va changer.</p>
+    <p>Cette page utilise <a href="{{url:download}}">Better Windows Services</a>, un programme gratuit pour gérer les services Windows. <code>bws</code> est sa ligne de commande.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Ce que Windows peut faire</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Ce qui se passe</th><th>En ligne de commande</th></tr></thead>
+        <tbody>
+          <tr><td>Windows redémarre le service après le délai choisi</td><td><code>restart:1m</code></td></tr>
+          <tr><td>Windows lance un programme que vous indiquez</td><td><code>program:30s</code></td></tr>
+          <tr><td>Windows redémarre l'ordinateur</td><td><code>reboot:5m</code></td></tr>
+          <tr><td>Windows ne fait rien</td><td><code>nothing</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Premier, deuxième et autres échecs</h2>
+    <p>Windows compte combien de fois le service a échoué depuis le démarrage de l'ordinateur. La première action répond au premier échec, la deuxième au deuxième, et la dernière à tous les suivants. Après une période sans échec, que vous choisissez, le compte repart de zéro.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Comment le régler</h2>
+    <p>Cet exemple demande un redémarrage après une minute, la fois suivante après cinq minutes, puis plus rien. Le compte est remis à zéro après un jour sans échec.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m nothing --reset 1d --dry-run</span></code></pre>
+    <p>Retirez <code>--dry-run</code> pour l'exécuter, dans un terminal ouvert en tant qu'administrateur. Ce que vous ne mentionnez pas reste tel quel, et le rapport donne la commande qui rétablit les anciens réglages.</p>
+    <p>Dans la fenêtre, sélectionnez un ou plusieurs services et choisissez <em>Edit...</em>, puis <em>Set recovery...</em>. Le plan sous le formulaire change pendant que vous tapez.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Bon à savoir</h2>
+    <ul class="points">
+      <li><strong>S'arrêter avec une erreur n'est pas un plantage.</strong> Normalement, Windows n'agit que si un service se termine sans signaler qu'il s'est arrêté. <code>--on-error-stops yes</code> couvre aussi un service qui s'arrête en signalant une erreur.</li>
+      <li><strong>Un redémarrage ne répare pas la cause.</strong> Quand un service échoue encore et encore, cherchez la raison dans le journal Système. Avec <code>nothing</code> comme dernière action, Windows abandonne au lieu d'essayer sans fin.</li>
+      <li><strong>Windows n'enregistre pas ce changement.</strong> Aucun événement n'est écrit quand la récupération change. Seul un <a href="{{url:snapshots-and-drift}}">instantané</a> pris avant peut vous montrer plus tard ce qui était différent.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>D'où cela vient</h2>
+    <p>La description par Microsoft de <a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_failure_actionsw">ce qui se passe quand un service échoue</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Télécharger pour Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">La référence complète</a>
+    </div>
+  </div>
+</section>

@@ -1,7 +1,7 @@
 <meta name="title" content="Întrebări despre Better Windows Services și limitele lui oneste">
 <meta name="description" content="Are nevoie de internet? De drepturi de administrator? Îmi strică serverul? Ce face și ce refuză să facă prin construcție.">
 <meta name="nav" content="Întrebări frecvente">
-<meta name="translated-from" content="051397fcfb24">
+<meta name="translated-from" content="06bc11b7d344">
 
 <section class="band page-title">
   <div class="wrap">
@@ -24,7 +24,7 @@
       </div>
       <div>
         <h3>Are nevoie de drepturi de administrator?</h3>
-        <p>Pentru a privi, nu. Pentru a schimba, da. Fără ele managerul arată mai puține intrări și refuză mai multe, iar ambele jumătăți spun asta sus, în loc să se prefacă că lista este toată mașina. Fereastra oferă <em>Restart as admin</em>. Nu își ridică niciodată singură drepturile.</p>
+        <p>Pentru a privi, nu. Pentru a schimba, da. Fără ele managerul arată mai puține intrări și refuză mai multe, iar ambele jumătăți spun asta sus, în loc să se prefacă că lista este toată mașina. Fereastra oferă <em>Restart as admin</em>. Din <em>Settings</em> o puteți face să le ceară la fiecare deschidere. În ambele cazuri Windows arată întrebarea obișnuită, deci nimic nu se întâmplă fără acordul dumneavoastră.</p>
       </div>
       <div>
         <h3>Este gratuit? Îl pot folosi la serviciu?</h3>
@@ -40,7 +40,7 @@
       </div>
       <div>
         <h3>Este programul în limba mea?</h3>
-        <p>Nu - programul vorbește engleza, motiv pentru care acest site este tradus. Fereastra citește un fișier de limbă, <code>languages\gui.&lt;cod&gt;.json</code>, așezat lângă executabil și îl alege după limba Windows, fără comutator, deci o traducere este o contribuție care se poate adăuga fără recompilarea programului. Numele serviciilor din listă sunt ceea ce spune Windows-ul dumneavoastră că sunt - în limba în care este configurat Windows-ul dumneavoastră.</p>
+        <p>Deocamdată în engleză și poloneză. Fereastra se deschide în poloneză pe un Windows polonez și în engleză pe oricare altul, iar <em>Settings</em> comută între cele două. Linia de comandă vorbește mereu engleza. Altă limbă se poate adăuga fără recompilarea programului, ca fișier, <code>languages\gui.&lt;cod&gt;.json</code>, așezat lângă el. O fereastră pornită ca administrator nu citește acel fișier, pentru că alt program îl poate fi modificat. Numele serviciilor din listă sunt ceea ce spune Windows-ul dumneavoastră că sunt - în limba în care este configurat Windows-ul dumneavoastră.</p>
       </div>
       <div>
         <h3>De ce este fereastra întunecată când Windows-ul meu este luminos?</h3>
@@ -57,10 +57,11 @@
       <li><strong>Doar mașina locală.</strong> Administrarea la distanță nu este în această versiune. Pentru a compara două mașini, faceți un instantaneu pe fiecare și comparați cele două fișiere.</li>
       <li><strong>Doar Windows, doar pe 64 de biți</strong>, Windows 10 1809 sau Windows Server 2019 și mai noi.</li>
       <li><strong>Operațiile asupra driverelor sunt refuzate, nu încercate</strong>, pentru că oprirea unui driver de nucleu adesea nu se poate anula fără repornire.</li>
-      <li><strong>Instrumentul nu își ridică singur drepturile.</strong> Când managerul refuză, spune asta și se încheie cu codul de ieșire <code>3</code>. Fereastra se oferă să repornească singură ca administrator și nu face nimic altceva în privința asta.</li>
-      <li><strong>Revocarea certificatelor nu este verificată.</strong> Ar necesita accesul la rețea, iar acest instrument nu face niciodată asta. Deci <em>Trusted</em> înseamnă că lanțul era valid pe această mașină, nu că nimeni n-a revocat certificatul de atunci.</li>
+      <li><strong>Instrumentul nu își ridică drepturile fără să vă întrebe.</strong> Când managerul refuză, spune asta și se încheie cu codul de ieșire <code>3</code>. Fereastra se oferă să repornească singură ca administrator și cere drepturile la deschidere doar dacă bifați caseta din <em>Settings</em>. Linia de comandă nu întreabă niciodată.</li>
+      <li><strong>Revocarea certificatelor nu este verificată.</strong> Ar însemna ca emitentul fiecărui certificat să fie întrebat prin internet. Deci <em>Trusted</em> înseamnă că lanțul era valid pe această mașină, nu că nimeni n-a revocat certificatul de atunci.</li>
       <li><strong>Fereastra despachetează o parte din cadrul de interfață al Windows înainte să pornească.</strong> Ca un singur fișier, poartă câteva biblioteci native pe care Windows le poate încărca doar de pe disc. Fără drepturi de administrator le scrie, la prima pornire a fiecărei versiuni, într-un folder <code>.net</code> sub folderul temporar al contului și le încarcă de acolo. Cu drepturi de administrator folosește în schimb <code>ProgramData\BetterWindowsServices</code> de pe unitatea Windows - un folder pe care îl creează astfel încât doar administratorii să îl poată modifica și pe care îl verifică la fiecare pornire. Dacă folderul nu poate fi creat sau alții îl pot modifica, fereastra nu pornește și spune ce folder și ce trebuie făcut. Mutarea acolo înseamnă că o fereastră cu drepturi ridicate se pornește singură a doua oară, ceea ce durează o fracțiune de secundă, iar fiecare versiune își lasă acolo bibliotecile (cam 8 MB) până când cineva șterge folderul. Linia de comandă nu poartă astfel de biblioteci și nu despachetează nimic.</li>
       <li><strong>O sesiune cu drepturi ridicate numește setările .NET pe care le moștenește, în loc să le refuze.</strong> Un profiler, o opțiune de urmărire sau de dump ori un port de diagnostic setat în mediu nu pot fi dezactivate din interiorul unui program .NET, așa că, cu drepturi de administrator, ambele jumătăți le listează pe cele pe care le găsesc. Cârligele de pornire sunt dezactivate complet.</li>
+      <li><strong>O fereastră pornită ca administrator își salvează setările în profilul dumneavoastră, ca orice altă fereastră.</strong> Un program care rulează deja în contul dumneavoastră fără aceste drepturi ar putea modifica fișierul sau ar putea îndrepta salvarea în altă parte. Cel mai rău lucru pe care îl poate obține astfel este ca fereastra să își scrie setările peste alt fișier, să se deschidă în cealaltă limbă inclusă sau să vă ceară drepturi de administrator la deschidere. Nu poate face fereastra să execute ceva.</li>
     </ul>
   </div>
 </section>

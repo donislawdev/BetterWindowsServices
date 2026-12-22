@@ -1,7 +1,7 @@
 <meta name="title" content="Die Abfragesprache - stellen Sie Ihren Windows-Diensten eine Frage">
 <meta name="description" content="Eine Abfragesprache für das Suchfeld und für bws list --query. Jedes Feld, jeder Wert und die Frage, die services.msc nicht stellen kann: was sich nicht lesen ließ.">
 <meta name="nav" content="Abfragesprache">
-<meta name="translated-from" content="65b2fc0cf319">
+<meta name="translated-from" content="8d0e288e76be">
 
 <!--
   Die Feldtabelle wird aus Bws.Core GEBAUT - QueryFields.Names und QueryFields.ValuesOf sind
@@ -61,6 +61,8 @@
     <h3>Drei Wörter, die jedes Feld akzeptiert</h3>
     {{list:reserved-words}}
     <p class="note"><strong>Ein falsch getippter Wert ist ein Fehler, nie ein leeres Ergebnis.</strong> <code>status:runing</code> antwortet <em>Did you mean running?</em> und endet mit Code <code>2</code>. Eine leere Liste sähe wie eine Antwort aus, und der Unterschied zwischen "nichts trifft zu" und "Sie haben sich vertippt" ist der Unterschied zwischen einem sauberen Rechner und einem Audit, das nichts bewiesen hat. Eine Abfrage, die nichts eingrenzen würde, wird auch auf der Befehlszeile abgelehnt, damit ein Skript wegen eines Tippfehlers nicht auf dem ganzen Rechner arbeitet.</p>
+    <h3>Das Suchfeld hilft beim Schreiben</h3>
+    <p>Es schlägt beim Tippen Wörter vor, und Tab oder die Eingabetaste schreibt das hervorgehobene. Das <code>?</code> an seinem Ende oder F1 beim Tippen öffnet <em>How to search</em>, mit einem Beispiel für jede Schreibweise eines Werts und mit jedem Feld, und ein Klick fügt es der Abfrage hinzu. Ein Teil, der sich nicht lesen lässt, bekommt eine rote Wellenlinie, und der Grund steht daneben. Klicken Sie in das leere Feld, bietet es Ihre letzten fünf Suchen an.</p>
   </div>
 </section>
 

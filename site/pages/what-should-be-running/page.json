@@ -4,6 +4,7 @@
   "order": 100,
   "nav": false,
   "footer": "guides",
+  "related": ["monitor-windows-services", "automatic-vs-delayed-start", "windows-service-recovery-options"],
   "slug": {
     "en": "what-windows-services-should-be-running",
     "pl": "ktore-uslugi-windows-powinny-dzialac",

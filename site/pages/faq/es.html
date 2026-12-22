@@ -1,7 +1,7 @@
 <meta name="title" content="Preguntas sobre Better Windows Services y sus límites sinceros">
 <meta name="description" content="¿Necesita Internet? ¿Derechos de administrador? ¿Romperá mi servidor? Qué hace y qué se niega a hacer por diseño.">
 <meta name="nav" content="Preguntas">
-<meta name="translated-from" content="051397fcfb24">
+<meta name="translated-from" content="06bc11b7d344">
 
 <section class="band page-title">
   <div class="wrap">
@@ -24,7 +24,7 @@
       </div>
       <div>
         <h3>¿Necesita derechos de administrador?</h3>
-        <p>Para consultar, no. Para cambiar, sí. Sin ellos el administrador muestra menos entradas y rechaza más, y ambas mitades lo dicen arriba en lugar de fingir que la lista es todo el equipo. La ventana ofrece <em>Restart as admin</em>. Nunca se eleva por sí misma.</p>
+        <p>Para consultar, no. Para cambiar, sí. Sin ellos el administrador muestra menos entradas y rechaza más, y ambas mitades lo dicen arriba en lugar de fingir que la lista es todo el equipo. La ventana ofrece <em>Restart as admin</em>. En <em>Settings</em> puede hacer que pregunte cada vez que se abre. En ambos casos Windows muestra su aviso habitual, así que nada ocurre sin su consentimiento.</p>
       </div>
       <div>
         <h3>¿Es gratuita? ¿Puedo usarla en el trabajo?</h3>
@@ -40,7 +40,7 @@
       </div>
       <div>
         <h3>¿Está el programa en mi idioma?</h3>
-        <p>No: el programa habla inglés, y por eso este sitio está traducido. La ventana lee un archivo de idioma, <code>languages\gui.&lt;código&gt;.json</code>, colocado junto al ejecutable y lo elige según el idioma de Windows, sin ninguna opción, de modo que una traducción es una contribución que se puede añadir sin recompilar el programa. Los nombres de los servicios de la lista son lo que dice su Windows: en el idioma en el que esté configurado.</p>
+        <p>Por ahora, en inglés y polaco. La ventana se abre en polaco en un Windows polaco y en inglés en cualquier otro, y <em>Settings</em> cambia entre los dos. La línea de comandos siempre habla inglés. Se puede añadir otro idioma sin recompilar el programa, como un archivo, <code>languages\gui.&lt;código&gt;.json</code>, colocado junto a él. Una ventana iniciada como administrador no lee ese archivo, porque otro programa puede haberlo cambiado. Los nombres de los servicios de la lista son lo que dice su Windows: en el idioma en el que esté configurado.</p>
       </div>
       <div>
         <h3>¿Por qué la ventana es oscura cuando mi Windows es claro?</h3>
@@ -57,10 +57,11 @@
       <li><strong>Solo el equipo local.</strong> La administración remota no está en esta versión. Para comparar dos equipos, tome una instantánea en cada uno y compare los dos archivos.</li>
       <li><strong>Solo Windows, solo 64 bits</strong>, Windows 10 1809 o Windows Server 2019 y posteriores.</li>
       <li><strong>Las operaciones sobre controladores se rechazan en lugar de intentarse</strong>, porque detener un controlador del núcleo a menudo no es reversible sin reiniciar.</li>
-      <li><strong>La herramienta no eleva sus propios privilegios.</strong> Cuando el administrador rechaza, lo dice y termina con el código de salida <code>3</code>. La ventana se ofrece a reiniciarse como administrador y no hace nada más al respecto.</li>
-      <li><strong>No se comprueba la revocación de certificados.</strong> Haría falta llegar a la red, y esta herramienta nunca lo hace. Así que <em>Trusted</em> significa que la cadena era válida en este equipo, no que nadie haya revocado el certificado desde entonces.</li>
+      <li><strong>La herramienta no eleva sus propios permisos sin preguntarle.</strong> Cuando el administrador rechaza, lo dice y termina con el código de salida <code>3</code>. La ventana se ofrece a reiniciarse como administrador, y pide los permisos al abrirse solo si marca esa casilla en <em>Settings</em>. La línea de comandos nunca pregunta.</li>
+      <li><strong>No se comprueba la revocación de certificados.</strong> Eso supondría preguntar al emisor de cada certificado por internet. Así que <em>Trusted</em> significa que la cadena era válida en este equipo, no que nadie haya revocado el certificado desde entonces.</li>
       <li><strong>La ventana descomprime parte del marco de interfaz de usuario de Windows antes de iniciarse.</strong> Como un solo archivo lleva algunas bibliotecas nativas que Windows solo puede cargar desde el disco. Sin derechos de administrador las escribe, en el primer inicio de cada versión, en una carpeta <code>.net</code> bajo la carpeta temporal de la cuenta y las carga desde allí. Con derechos de administrador usa en su lugar <code>ProgramData\BetterWindowsServices</code> en la unidad de Windows: una carpeta que crea de modo que solo los administradores puedan modificarla, y que comprueba en cada inicio. Si esa carpeta no se puede crear, o si otros pueden modificarla, la ventana no se inicia y dice qué carpeta y qué hacer. Pasar allí significa que una ventana con privilegios elevados se inicia a sí misma una segunda vez, lo que tarda una fracción de segundo, y cada versión deja allí sus bibliotecas (unos 8 MB) hasta que alguien borra la carpeta. La línea de comandos no lleva tales bibliotecas y no descomprime nada.</li>
       <li><strong>Una sesión con privilegios elevados nombra la configuración de .NET que hereda en lugar de rechazarla.</strong> Un generador de perfiles, un conmutador de seguimiento o de volcado, o un puerto de diagnóstico definido en el entorno no puede desactivarse desde dentro de un programa .NET, así que con derechos de administrador ambas mitades listan los que encuentran. Los ganchos de inicio se desactivan por completo.</li>
+      <li><strong>Una ventana iniciada como administrador guarda sus ajustes en su perfil, como cualquier otra ventana.</strong> Un programa que ya se ejecute en su cuenta sin esos permisos podría cambiar ese archivo o desviar el guardado a otro lugar. Lo peor que puede lograr así es que la ventana escriba sus ajustes encima de otro archivo, se abra en el otro idioma incorporado o le pida permisos de administrador al abrirse. No puede hacer que la ventana ejecute nada.</li>
     </ul>
   </div>
 </section>

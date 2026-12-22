@@ -1,0 +1,71 @@
+<meta name="title" content="Automatique ou Automatique (début différé) : la différence">
+<meta name="description" content="Automatique démarre un service au démarrage de Windows, le début différé peu après les autres. Lequel choisir et quand, et pourquoi Windows refuse parfois.">
+<meta name="nav" content="Automatique ou début différé">
+<meta name="translated-from" content="4ed6daf27c2e">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Guide</span>
+    <h1>Automatique ou Automatique (début différé)&nbsp;?</h1>
+    <p class="lede">Les deux démarrent le service tout seuls à chaque démarrage de Windows. La différence est le moment. <em>Automatique</em> le démarre pendant le démarrage de Windows. <em>Automatique (début différé)</em> attend les autres services automatiques, puis encore un peu.</p>
+    <p>Cette page utilise <a href="{{url:download}}">Better Windows Services</a>, un programme gratuit pour gérer les services Windows. <code>bws</code> est sa ligne de commande.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Tous les types de démarrage</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Type de démarrage</th><th>Quand le service démarre</th><th>Dans une requête</th></tr></thead>
+        <tbody>
+          <tr><td>Automatique</td><td>Pendant le démarrage de Windows</td><td><code>start:auto</code></td></tr>
+          <tr><td>Automatique (début différé)</td><td>Peu après les autres services automatiques</td><td><code>start:delayed</code></td></tr>
+          <tr><td>Manuel</td><td>Quand un programme, une personne ou un événement le demande</td><td><code>start:manual</code></td></tr>
+          <tr><td>Désactivé</td><td>Jamais, jusqu'à ce que quelqu'un change le réglage</td><td><code>start:disabled</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Dans une requête, <code>start:auto</code> trouve les deux types automatiques, et <code>start:delayed</code> seulement le type différé.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Quand choisir le début différé</h2>
+    <ul class="points">
+      <li><strong>Bien pour ce qui peut attendre,</strong> comme les mises à jour et la synchronisation avec le cloud. Windows a moins à faire au démarrage.</li>
+      <li><strong>Pas pour ce qui sert tout de suite.</strong> Un programme qui appelle le service avant son tour reçoit une erreur.</li>
+      <li><strong>Aucune heure n'est promise.</strong> Microsoft n'en donne pas. Un service différé qui ne tourne pas juste après le démarrage attend peut-être simplement son tour.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Le voir et le changer</h2>
+    <p>La première commande liste les services différés qui ne tournent pas. La seconde montre ce que le changement d'un service ferait, et ne change rien.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "start:delayed !status:running"</span>
+<span class="c">$</span> <span class="k">bws start-type DiagTrack delayed --dry-run</span></code></pre>
+    <p>Dans la fenêtre, sélectionnez un ou plusieurs services et choisissez <em>Set startup type...</em>. Le nouveau type compte à partir du prochain démarrage de Windows. Il ne démarre ni n'arrête le service maintenant.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Pourquoi Windows refuse parfois</h2>
+    <p>Certains services appartiennent à un groupe que Windows démarre dans un ordre fixe, et un tel service ne peut pas être différé. Le spouleur d'impression en fait partie. Le programme vous le dit avant que quoi que ce soit ne change.</p>
+    <p class="note">Si un service automatique ordinaire dépend d'un service différé, Windows démarre aussi ce dernier tôt. Le délai ne sert alors à rien.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>D'où cela vient</h2>
+    <p>La description par Microsoft du <a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_delayed_auto_start_info">démarrage différé</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Télécharger pour Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">La référence complète</a>
+    </div>
+  </div>
+</section>

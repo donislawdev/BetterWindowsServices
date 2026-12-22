@@ -1,0 +1,63 @@
+<meta name="title" content="Bir Windows hizmetini kim değiştirdi? Olay 7040 ve 7045">
+<meta name="description" content="Olay 7040 bir hizmetin nasıl başladığını kimin değiştirdiğini, 7045 ise kimin hizmet yüklediğini söyler. İkisini tek liste olarak okuyun, eksiklerini bilin.">
+<meta name="nav" content="Hizmeti kim değiştirdi">
+<meta name="translated-from" content="a575345bd5fb">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Kılavuz</span>
+    <h1>Bu hizmeti kim değiştirdi?</h1>
+    <p class="lede">Dün Windows ile başlayan bir hizmet bugün devre dışı ve kimse ona dokunduğunu hatırlamıyor. Windows, Sistem günlüğüne iki tür değişikliği, onları yapan hesapla birlikte yazar.</p>
+    <p>Bu sayfa <a href="{{url:download}}">Better Windows Services</a> kullanır. Windows hizmetlerini yönetmek için ücretsiz bir programdır. <code>bws</code> onun komut satırıdır.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>İki olay</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Olay</th><th>Ne oldu</th><th>Windows ne yazdı</th></tr></thead>
+        <tbody>
+          <tr><td>7040</td><td>Başlangıç türü değiştirildi</td><td>Hizmet, önceki ve sonraki tür ve hesap</td></tr>
+          <tr><td>7045</td><td>Bir hizmet veya sürücü yüklendi</td><td>Görünen ad, dosya, çalıştığı hesap ve kimin yüklediği</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Tek liste olarak okuyun</h2>
+    <p>Olay Görüntüleyicisi bunları tek tek gösterir. Bu komut hepsini tek tabloya koyar, en yenisi önce. Sonuna bir ad yazarsanız tek hizmeti, yazmazsanız tüm bilgisayarı görürsünüz.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws history Spooler</span>
+The System log reaches back to 2026-10-11 16:58:05, when HOST\admin cleared it.
+WHEN                 BY          ENTRY    CHANGE
+2026-10-15 10:26:57  HOST\admin  Spooler  start type demand start -&gt; auto start
+2026-10-15 10:26:57  HOST\admin  Spooler  start type auto start -&gt; demand start</code></pre>
+    <p>Pencerede <em>Audit...</em> ve ardından <em>Change history</em> öğesini seçin. Orada Windows'un kendi yaptıklarını gizleyebilir, listede arama yapabilir ve listeyi CSV dosyasına kaydedebilirsiniz.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Bu geçmişin söylemedikleri</h2>
+    <ul class="points">
+      <li><strong>Günlükten eski hiçbir şey.</strong> Windows eski olayların üzerine yazar ve bir yönetici onları temizleyebilir. Yanıtın ilk satırı ne kadar geriye gittiğini söyler.</li>
+      <li><strong>Bir hizmeti kimin başlattığı veya durdurduğu.</strong> Olay 7036 bir hizmetin başladığını veya durduğunu söyler ama hesap içermez. Bu yüzden bu listede yoktur.</li>
+      <li><strong>Yeni bir hesap veya yeni kurtarma ayarları.</strong> Windows böyle bir olay yazmaz. Neyin değiştiğini görmek için iki <a href="{{url:snapshots-and-drift}}">anlık görüntüyü</a> karşılaştırın, ama kimin yaptığını göstermezler.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Peki olay 4697?</h2>
+    <p>O da bir hizmet yüklendiğinde yazılır, ama Güvenlik günlüğüne ve yalnızca bir yönetici <a href="https://learn.microsoft.com/windows/client-management/mdm/policy-csp-audit">güvenlik sistemi uzantılarının denetimini</a> açtıysa. Olay 7045 için hiçbir şeyi açmak gerekmez. Bu program yalnızca Sistem günlüğünü okur.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Windows için indirin</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Tam başvuru</a>
+    </div>
+  </div>
+</section>

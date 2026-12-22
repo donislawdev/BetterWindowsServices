@@ -1,0 +1,69 @@
+<meta name="title" content="Riavviare un servizio Windows automaticamente dopo un errore">
+<meta name="description" content="Far riavviare a Windows un servizio che va in crash. Che cosa significano primo, secondo e altri errori, e come impostare molti servizi in una volta.">
+<meta name="nav" content="Riavviare un servizio dopo un errore">
+<meta name="translated-from" content="1a4c7c232ffd">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Guida</span>
+    <h1>Far riavviare a Windows un servizio che si blocca</h1>
+    <p class="lede">Un servizio può andare in crash di notte e restare fermo finché qualcuno non se ne accorge. Windows può riavviarlo da solo. L'impostazione si trova nella scheda <em>Ripristino</em> di <code>services.msc</code>, per un servizio alla volta. Qui può impostarne diversi insieme e vedere prima che cosa cambierà.</p>
+    <p>Questa pagina usa <a href="{{url:download}}">Better Windows Services</a>, un programma gratuito per gestire i servizi di Windows. <code>bws</code> è la sua riga di comando.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Che cosa può fare Windows</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Che cosa succede</th><th>Nella riga di comando</th></tr></thead>
+        <tbody>
+          <tr><td>Windows riavvia il servizio dopo il tempo scelto</td><td><code>restart:1m</code></td></tr>
+          <tr><td>Windows esegue un programma indicato da Lei</td><td><code>program:30s</code></td></tr>
+          <tr><td>Windows riavvia il computer</td><td><code>reboot:5m</code></td></tr>
+          <tr><td>Windows non fa nulla</td><td><code>nothing</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Primo errore, secondo e successivi</h2>
+    <p>Windows conta quante volte il servizio si è interrotto da quando il computer è acceso. La prima azione risponde al primo errore, la seconda al secondo, e l'ultima a tutti quelli dopo. Trascorso un periodo senza errori, scelto da Lei, il conteggio torna a zero.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Come impostarlo</h2>
+    <p>Questo esempio chiede un riavvio dopo un minuto, la volta dopo dopo cinque minuti e poi più nulla. Il conteggio si azzera dopo un giorno senza errori.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m nothing --reset 1d --dry-run</span></code></pre>
+    <p>Tolga <code>--dry-run</code> per eseguirlo, in un terminale aperto come amministratore. Ciò che non nomina resta com'era, e il resoconto fornisce il comando che ripristina le impostazioni precedenti.</p>
+    <p>Nella finestra selezioni uno o più servizi e scelga <em>Edit...</em>, poi <em>Set recovery...</em>. Il piano sotto il modulo cambia mentre si scrive.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Buono a sapersi</h2>
+    <ul class="points">
+      <li><strong>Arrestarsi con un errore non è un crash.</strong> Di norma Windows interviene solo quando un servizio termina senza segnalare di essersi arrestato. <code>--on-error-stops yes</code> comprende anche un servizio che si arresta e segnala un errore.</li>
+      <li><strong>Un riavvio non ripara la causa.</strong> Quando un servizio si interrompe di continuo, cerchi il motivo nel registro Sistema. Con <code>nothing</code> come ultima azione Windows rinuncia invece di provare all'infinito.</li>
+      <li><strong>Windows non registra questa modifica.</strong> Quando il ripristino cambia non viene scritto alcun evento. Solo uno <a href="{{url:snapshots-and-drift}}">snapshot</a> creato prima può mostrare in seguito che cosa era diverso.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Da dove viene</h2>
+    <p>La descrizione di Microsoft di <a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_failure_actionsw">che cosa succede quando un servizio si interrompe</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Scarica per Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Il riferimento completo</a>
+    </div>
+  </div>
+</section>

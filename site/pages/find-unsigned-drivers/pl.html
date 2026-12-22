@@ -1,0 +1,64 @@
+<meta name="title" content="Lista sterowników w Windows 11 i jak znaleźć niepodpisane">
+<meta name="description" content="Zobacz każdy sterownik w Windows 11 lub 10 razem z firmą, która go podpisała, i znajdź te, którym Windows nie ufa. Co znaczy każda odpowiedź i co zrobić dalej.">
+<meta name="nav" content="Niepodpisane sterowniki">
+<meta name="translated-from" content="cdd06d55e744">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Poradnik</span>
+    <h1>Znajdź sterowniki bez podpisu</h1>
+    <p class="lede">Sterowniki działają z najwyższymi uprawnieniami w Windows. Podpis mówi, kto zrobił plik, i że nikt go potem nie zmienił. <code>services.msc</code> w ogóle nie pokazuje sterowników. Tutaj mają własną listę i możesz zapytać o ich podpisy.</p>
+    <p>Ta strona korzysta z <a href="{{url:download}}">Better Windows Services</a>, darmowego programu do zarządzania usługami Windows. <code>bws</code> to jego wiersz poleceń.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Zapytaj o te, którym Windows nie ufa</h2>
+    <p>Pusta lista to dobra odpowiedź. Znaczy, że Windows ufa podpisowi każdego sterownika, który dało się sprawdzić.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver !signed:trusted"</span></code></pre>
+    <p>Żeby zobaczyć wszystkie sterowniki razem z firmą, która podpisała każdy z nich, użyj tego:</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver" --signatures</span></code></pre>
+    <p>W oknie otwórz zakładkę <em>Drivers</em> i wpisz <code>!signed:trusted</code> w polu wyszukiwania. Podpisy sprawdzane są dopiero wtedy, gdy o nie pytasz, więc odpowiedź może zająć kilka sekund.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Co znaczą odpowiedzi</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>W zapytaniu</th><th>Co to znaczy</th></tr></thead>
+        <tbody>
+          <tr><td><code>signed:notSigned</code></td><td>Nie ma podpisu</td></tr>
+          <tr><td><code>signed:untrustedRoot</code></td><td>Podpis jest, ale ten komputer nie ufa temu, kto wystawił certyfikat</td></tr>
+          <tr><td><code>signed:expired</code></td><td>Certyfikat użyty do podpisu wygasł</td></tr>
+          <tr><td><code>signed:tampered</code></td><td>Plik zmieniono po podpisaniu. Zacznij od tego</td></tr>
+          <tr><td><code>file:missing</code></td><td>Sterownik jest nadal zarejestrowany, ale jego pliku już nie ma. Takie wpisy zostawiają odinstalowane programy</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Gdy taki znajdziesz</h2>
+    <ul class="points">
+      <li><strong>Brak podpisu nie musi oznaczać zagrożenia.</strong> Sprawdź, gdzie leży plik i do czego należy: <code>bws show NAME</code></li>
+      <li><strong>Nazwie firmy wierz tylko obok zaufanego podpisu.</strong> Przy każdej innej odpowiedzi to jedynie to, co plik mówi sam o sobie.</li>
+      <li><strong>Ten program nie zmienia sterowników.</strong> Tylko je pokazuje. Żeby któryś usunąć, odinstaluj program albo urządzenie, z którym przyszedł.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Czego ta lista nie obejmuje</h2>
+    <p>Są na niej sterowniki zarejestrowane w Windows, wczytane i niewczytane. Nie ma pakietów sterowników, które Windows trzyma tylko w magazynie. Program nie sprawdza, czy certyfikat został unieważniony, bo do tego potrzebny byłby internet.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Pobierz na Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Pełna dokumentacja</a>
+    </div>
+  </div>
+</section>

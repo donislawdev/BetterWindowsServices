@@ -1,0 +1,66 @@
+<meta name="title" content="التحقق من أن خدمة Windows قيد التشغيل لأغراض المراقبة">
+<meta name="description" content="أمر واحد يخبرك هل خدمات Windows كما ينبغي، وينتهي برمز يستطيع قراءته سكربت أو برنامج جدولة المهام أو أداة مراقبة. من دون تثبيت أي وكيل.">
+<meta name="nav" content="التحقق من أن الخدمات تعمل">
+<meta name="translated-from" content="2487cab148ef">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">دليل</span>
+    <h1>تحقق من أن خدماتك قيد التشغيل</h1>
+    <p class="lede">قل ما تتوقعه، ويجيب أمر واحد بنعم أو لا. يذكر كل خدمة ليست كما ينبغي، وينتهي برقم يستطيع قراءته سكربت أو برنامج جدولة المهام أو أداة مراقبة.</p>
+    <p>تستخدم هذه الصفحة <a href="{{url:download}}">Better Windows Services</a>، وهو برنامج مجاني لإدارة خدمات Windows. أما <code>bws</code> فهو سطر الأوامر الخاص به.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>خدمة واحدة</h2>
+    <p>اذكر اسمها وكيف ينبغي أن تكون.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check Spooler --expect status:running</span>
+As expected: 1 checked, 1 passed.</code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>كل ما ينبغي أن يعمل</h2>
+    <p>يمكن لاستعلام أن يختار الخدمات. يتحقق هذا الاستعلام من كل خدمة تبدأ مع Windows، من دون برامج التشغيل ومن دون النسخ التي ينشئها Windows لكل مستخدم.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no" --expect status:running</span></code></pre>
+    <p>كثيرًا ما تكون الإجابة الأولى لا، لأن بعض الخدمات التلقائية تتوقف من تلقاء نفسها عندما لا يكون لديها ما تفعله. استبعدها بالاسم واحتفظ بالأمر:</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no !name:=sppsvc,=edgeupdate" --expect status:running</span></code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>الإجابة في صورة رقم</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>الرمز</th><th>معناه</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>كل خدمة جرى التحقق منها كما تتوقع</td></tr>
+          <tr><td>6</td><td>واحدة على الأقل ليست كذلك، أو تعذرت قراءتها، أو لم يجد الاستعلام شيئًا</td></tr>
+          <tr><td>أي رمز آخر</td><td>لم يحدث التحقق. <a href="{{url:cli-reference}}">كل الرموز</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+<pre class="wrap-lines"><code>bws check Spooler --expect status:running
+if ($LASTEXITCODE -ne 0) { Write-Output "Spooler needs a look" }</code></pre>
+    <p>الخدمة التي تعذرت قراءتها تُحسب غير ناجحة، فلا يبدو نقص الصلاحيات خبرًا جيدًا أبدًا. أضف <code>--json</code> عندما يقرأ الإجابة برنامج آخر.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ما الذي لا يفعله</h2>
+    <ul class="points">
+      <li><strong>لا يراقب في الخلفية.</strong> يتحقق مرة واحدة ثم ينتهي. أما عدد مرات تشغيله فيحدده برنامج جدولة المهام أو أداة المراقبة لديك.</li>
+      <li><strong>لا يرسل تنبيهات.</strong> يعطي الإجابة للأداة التي ترسلها.</li>
+      <li><strong>يتحقق من كمبيوتر واحد.</strong> شغّله على كل كمبيوتر تريد التحقق منه.</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">تنزيل لنظام Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">المرجع الكامل</a>
+    </div>
+  </div>
+</section>

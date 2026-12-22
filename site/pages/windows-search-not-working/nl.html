@@ -1,0 +1,68 @@
+<meta name="title" content="Zoeken in Windows werkt niet? Twee problemen, twee oplossingen">
+<meta name="description" content="Zoeken vindt uw bestanden niet, of het zoekvak reageert niet als u typt. In Windows 11 en 10 heeft elk probleem zijn eigen oplossing. Zo houdt u ze uit elkaar.">
+<meta name="nav" content="Zoeken in Windows werkt niet">
+<meta name="translated-from" content="4faad5e90788">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Gids</span>
+    <h1>Zoeken in Windows werkt niet</h1>
+    <p class="lede">Hier gaan twee verschillende dingen mis. Of het zoeken opent en vindt uw bestanden niet, of het zoekvak reageert helemaal niet. In elk geval moet een andere service opnieuw worden gestart.</p>
+    <p>Deze pagina gebruikt <a href="{{url:download}}">Better Windows Services</a>, een gratis programma om Windows-services te beheren. <code>bws</code> is de opdrachtregel ervan.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Zoeken vindt uw bestanden niet</h2>
+    <p>Windows zoekt bestanden in een index, en de service <em>Windows Search</em> (<code>WSearch</code>) houdt die actueel. Als het indexeren is onderbroken, raadt Microsoft aan deze service opnieuw te starten zodat het eerder verdergaat. In het programma is dit <em>Search does not find files</em> (zoeken vindt geen bestanden).</p>
+    <p>De index wordt geleidelijk gevuld, dus de resultaten kunnen na het opnieuw starten nog een tijdje onvolledig zijn.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Het zoekvak reageert niet</h2>
+    <p>Start de service voor de lettertypecache van Windows opnieuw, <em>Windows Font Cache Service</em> (<code>FontCache</code>). Het lijkt er niets mee te maken te hebben, maar het is de eerste oplossing op de pagina van Microsoft over zoekproblemen. In het programma is dit <em>The search box does not respond</em> (het zoekvak reageert niet).</p>
+    <p>Helpt dat niet, beëindig dan het zoekvak zelf. Dat is een programma en geen service. Open <em>Taakbeheer</em>, zoek <code>SearchHost.exe</code> in Windows 11 of <code>SearchUI.exe</code> in Windows 10 en beëindig het. Windows start het weer wanneer u de volgende keer zoekt.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Oplossen in het venster</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Download Better Windows Services</a>, pak het uit en start het. U hoeft niets te installeren.</li>
+      <li>Open het tabblad <em>Tools</em> en kies de kaart die bij uw probleem past.</li>
+      <li>Lees het plan. Het noemt op volgorde elke service die wordt gestopt en gestart. Er is nog niets veranderd.</li>
+      <li>Druk op de knop onder het plan. Een service wijzigen vereist beheerdersrechten, en <em>Restart as admin</em> in het venster vraagt Windows erom.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Hetzelfde vanuit een terminal</h2>
+    <p>Beide opdrachten hieronder tonen alleen het plan. Laat <code>--dry-run</code> weg om het uit te voeren, in een terminal die als administrator is geopend.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix indexing --dry-run</span>
+Plan: restart WSearch  (2 steps)
+  1. stop   WSearch   (asked for)
+  2. start  WSearch   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix search --dry-run</span>
+Plan: restart FontCache  (2 steps)
+  1. stop   FontCache   (asked for)
+  2. start  FontCache   (put back)</code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Waar dit vandaan komt</h2>
+    <p>De pagina's van Microsoft <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/fix-problems-in-windows-search">Fix problems in Windows Search</a> en <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/windows-search-performance-issues">Windows Search performance issues</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Downloaden voor Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">De volledige naslag</a>
+    </div>
+  </div>
+</section>

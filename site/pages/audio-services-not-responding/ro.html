@@ -1,0 +1,73 @@
+<meta name="title" content="Serviciile audio nu răspund? Cum le reporniți">
+<meta name="description" content="Fără sunet în Windows 11 sau 10 și un mesaj că serviciile audio nu răspund. Reporniți-le pe amândouă în ordinea corectă și vedeți ce verificați apoi.">
+<meta name="nav" content="Serviciile audio nu răspund">
+<meta name="translated-from" content="e444a8675e44">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Ghid</span>
+    <h1>Serviciile audio nu răspund</h1>
+    <p class="lede">Sunetul a dispărut și Windows spune că serviciile audio nu răspund. Sunetul în Windows are nevoie de două servicii, <em>Windows Audio</em> (<code>Audiosrv</code>) și <em>Windows Audio Endpoint Builder</em> (<code>AudioEndpointBuilder</code>), și amândouă trebuie să ruleze.</p>
+    <p>Această pagină folosește <a href="{{url:download}}">Better Windows Services</a>, un program gratuit pentru gestionarea serviciilor Windows. <code>bws</code> este linia lui de comandă.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Rezolvați în fereastră</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Descărcați Better Windows Services</a>, dezarhivați-l și porniți-l. Nu este nimic de instalat.</li>
+      <li>Deschideți fila <em>Tools</em> și alegeți <em>There is no sound</em> (nu este sunet).</li>
+      <li>Citiți planul. Numește în ordine fiecare serviciu care va fi oprit și pornit. Până aici nu s-a schimbat nimic.</li>
+      <li>Apăsați butonul de sub plan. Modificarea unui serviciu cere drepturi de administrator, iar <em>Restart as admin</em> din fereastră le cere de la Windows.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Același lucru dintr-un terminal</h2>
+    <p>Prima comandă arată doar planul. A doua îl execută, într-un terminal deschis ca administrator.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix sound --dry-run</span>
+Plan: restart AudioEndpointBuilder  (4 steps)
+  1. stop   Audiosrv               (would break otherwise)
+  2. stop   AudioEndpointBuilder   (asked for)
+  3. start  AudioEndpointBuilder   (put back)
+  4. start  Audiosrv               (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix sound</span></code></pre>
+    <p>Sunt patru pași pentru că <em>Windows Audio</em> are nevoie de celălalt serviciu. Windows nu oprește un serviciu de care are nevoie altul care rulează, așa că planul le oprește pe amândouă și le pornește la loc în ordinea corectă.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Mai întâi vedeți dacă rulează</h2>
+    <p>Aceasta nu schimbă nimic și nu cere drepturi de administrator.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "name:Audiosrv,AudioEndpointBuilder" --expect status:running</span>
+As expected: 2 checked, 2 passed.</code></pre>
+    <p>Dacă amândouă rulează și tot nu este sunet, căutați întâi cauza în altă parte. Lista de mai jos este un început bun.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Dacă tot nu este sunet</h2>
+    <ul class="points">
+      <li><strong>Sunetul poate merge către alt dispozitiv.</strong> Deschideți <em>Setări</em>, <em>Sistem</em>, <em>Sunet</em> și uitați-vă la ieșire. Poate fi un monitor sau o pereche de căști oprite.</li>
+      <li><strong>Problema poate fi driverul.</strong> O repornire nu repară un driver audio. Instalați-l din nou de pe site-ul producătorului calculatorului sau al plăcii de sunet.</li>
+      <li><strong>Unul dintre ele poate fi dezactivat.</strong> <code>bws show Audiosrv</code> spune cum pornește. <code>bws start-type Audiosrv automatic --dry-run</code> arată ce s-ar schimba la reactivare.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>De unde știm</h2>
+    <p>Pagina Microsoft <a href="https://learn.microsoft.com/windows-hardware/drivers/audio/usb-audio-not-playing">USB audio not playing</a> spune că ambele servicii trebuie să ruleze pentru a avea sunet.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Descărcați pentru Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Referința completă</a>
+    </div>
+  </div>
+</section>

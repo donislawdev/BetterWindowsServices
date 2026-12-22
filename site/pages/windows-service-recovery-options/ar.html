@@ -1,0 +1,69 @@
+<meta name="title" content="إعادة تشغيل خدمة Windows تلقائيًا بعد فشلها">
+<meta name="description" content="دع Windows يعيد تشغيل خدمة تعطلت. ما معنى الفشل الأول والثاني وما بعدهما، ومتى يعود العدّاد إلى الصفر، وكيف تضبط خدمات كثيرة دفعة واحدة.">
+<meta name="nav" content="إعادة تشغيل خدمة بعد فشلها">
+<meta name="translated-from" content="1a4c7c232ffd">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">دليل</span>
+    <h1>دع Windows يعيد تشغيل خدمة فشلت</h1>
+    <p class="lede">قد تتعطل خدمة ليلًا وتبقى متوقفة حتى يلاحظها أحد. يستطيع Windows تشغيلها من جديد بنفسه. يوجد الإعداد في علامة التبويب <em>الاسترداد</em> (Recovery) في <code>services.msc</code>، لخدمة واحدة في كل مرة. هنا يمكنك ضبط عدة خدمات دفعة واحدة ورؤية ما سيتغير أولًا.</p>
+    <p>تستخدم هذه الصفحة <a href="{{url:download}}">Better Windows Services</a>، وهو برنامج مجاني لإدارة خدمات Windows. أما <code>bws</code> فهو سطر الأوامر الخاص به.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ما الذي يستطيع Windows فعله</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>ما يحدث</th><th>في سطر الأوامر</th></tr></thead>
+        <tbody>
+          <tr><td>يشغّل Windows الخدمة من جديد بعد الوقت الذي تختاره</td><td><code>restart:1m</code></td></tr>
+          <tr><td>يشغّل Windows برنامجًا تحدده أنت</td><td><code>program:30s</code></td></tr>
+          <tr><td>يعيد Windows تشغيل الكمبيوتر</td><td><code>reboot:5m</code></td></tr>
+          <tr><td>لا يفعل Windows شيئًا</td><td><code>nothing</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>الفشل الأول والثاني وما بعدهما</h2>
+    <p>يحسب Windows عدد مرات فشل الخدمة منذ تشغيل الكمبيوتر. الإجراء الأول يخص الفشل الأول، والثاني يخص الثاني، والأخير يخص كل فشل بعده. وبعد مدة بلا فشل تختارها أنت، يعود العدّاد إلى الصفر.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>كيفية ضبطه</h2>
+    <p>يطلب هذا المثال إعادة التشغيل بعد دقيقة، وفي المرة التالية بعد خمس دقائق، ثم لا شيء. ويُمسح العدّاد بعد يوم بلا فشل.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m nothing --reset 1d --dry-run</span></code></pre>
+    <p>احذف <code>--dry-run</code> لتنفيذه، في طرفية مفتوحة بصلاحيات المسؤول. ما لا تذكره يبقى كما كان، ويعطيك التقرير الأمر الذي يعيد الإعدادات القديمة.</p>
+    <p>في النافذة حدد خدمة واحدة أو أكثر واختر <em dir="ltr">Edit...</em> ثم <em dir="ltr">Set recovery...</em>. تتغير الخطة أسفل النموذج أثناء الكتابة.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>من المفيد معرفته</h2>
+    <ul class="points">
+      <li><strong>التوقف مع خطأ ليس تعطلًا.</strong> عادةً لا يتدخل Windows إلا عندما تنتهي الخدمة من دون أن تبلغ أنها توقفت. ويشمل <code>--on-error-stops yes</code> أيضًا خدمة تتوقف وتبلغ عن خطأ.</li>
+      <li><strong>إعادة التشغيل لا تعالج السبب.</strong> عندما تفشل خدمة مرارًا، ابحث عن السبب في سجل النظام (System). وإذا كان الإجراء الأخير <code>nothing</code>، يتوقف Windows عن المحاولة بدل أن يحاول بلا نهاية.</li>
+      <li><strong>لا يسجل Windows هذا التغيير.</strong> لا يُكتب أي حدث عندما تتغير إعدادات الاسترداد. وحدها <a href="{{url:snapshots-and-drift}}">لقطة</a> أُنشئت من قبل يمكنها أن تريك لاحقًا ما الذي كان مختلفًا.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>مصدر هذه المعلومات</h2>
+    <p>وصف Microsoft بشأن <a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_failure_actionsw">ما يحدث عندما تفشل خدمة</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">تنزيل لنظام Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">المرجع الكامل</a>
+    </div>
+  </div>
+</section>

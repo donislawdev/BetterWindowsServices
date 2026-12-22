@@ -1,0 +1,69 @@
+<meta name="title" content="Memulai ulang layanan Windows otomatis setelah gagal">
+<meta name="description" content="Biarkan Windows memulai ulang layanan yang macet. Arti kegagalan pertama, kedua, dan berikutnya, dan cara menyetel banyak layanan sekaligus.">
+<meta name="nav" content="Mulai ulang layanan yang gagal">
+<meta name="translated-from" content="1a4c7c232ffd">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Panduan</span>
+    <h1>Biarkan Windows memulai ulang layanan yang gagal</h1>
+    <p class="lede">Sebuah layanan bisa mati di malam hari dan tetap mati sampai ada yang menyadarinya. Windows bisa memulainya lagi sendiri. Setelannya ada di tab <em>Recovery</em> pada <code>services.msc</code>, untuk satu layanan setiap kali. Di sini Anda bisa menyetel beberapa sekaligus dan melihat dulu apa yang akan berubah.</p>
+    <p>Halaman ini memakai <a href="{{url:download}}">Better Windows Services</a>, program gratis untuk mengelola layanan Windows. <code>bws</code> adalah baris perintahnya.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Yang bisa dilakukan Windows</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Yang terjadi</th><th>Di baris perintah</th></tr></thead>
+        <tbody>
+          <tr><td>Windows memulai layanan lagi setelah waktu yang Anda pilih</td><td><code>restart:1m</code></td></tr>
+          <tr><td>Windows menjalankan program yang Anda sebutkan</td><td><code>program:30s</code></td></tr>
+          <tr><td>Windows memulai ulang komputer</td><td><code>reboot:5m</code></td></tr>
+          <tr><td>Windows tidak melakukan apa-apa</td><td><code>nothing</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Kegagalan pertama, kedua, dan berikutnya</h2>
+    <p>Windows menghitung berapa kali layanan gagal sejak komputer dinyalakan. Tindakan pertama menjawab kegagalan pertama, yang kedua menjawab kegagalan kedua, dan yang terakhir menjawab semua kegagalan sesudahnya. Setelah jangka waktu tanpa kegagalan, yang Anda pilih, hitungan kembali ke nol.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Cara menyetelnya</h2>
+    <p>Contoh ini meminta mulai ulang setelah satu menit, berikutnya setelah lima menit, lalu tidak ada lagi. Hitungan dihapus setelah satu hari tanpa kegagalan.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m nothing --reset 1d --dry-run</span></code></pre>
+    <p>Hilangkan <code>--dry-run</code> untuk menjalankannya, di terminal yang dibuka sebagai administrator. Yang tidak Anda sebutkan tetap seperti semula, dan laporannya memberi perintah yang mengembalikan setelan lama.</p>
+    <p>Di jendela, pilih satu atau beberapa layanan, lalu pilih <em>Edit...</em> dan <em>Set recovery...</em>. Rencana di bawah formulir berubah selagi Anda mengetik.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Baik untuk diketahui</h2>
+    <ul class="points">
+      <li><strong>Berhenti dengan galat bukan macet.</strong> Biasanya Windows hanya bertindak bila layanan berakhir tanpa melaporkan bahwa ia berhenti. <code>--on-error-stops yes</code> juga mencakup layanan yang berhenti dan melaporkan galat.</li>
+      <li><strong>Memulai ulang tidak memperbaiki penyebabnya.</strong> Jika layanan terus gagal, cari alasannya di log System. Dengan <code>nothing</code> sebagai tindakan terakhir, Windows menyerah, bukan mencoba tanpa akhir.</li>
+      <li><strong>Windows tidak mencatat perubahan ini.</strong> Tidak ada peristiwa yang ditulis saat setelan pemulihan berubah. Hanya <a href="{{url:snapshots-and-drift}}">snapshot</a> yang dibuat sebelumnya yang bisa menunjukkan nanti apa yang berbeda.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Dari mana ini berasal</h2>
+    <p>Penjelasan Microsoft tentang <a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_failure_actionsw">apa yang terjadi saat layanan gagal</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Unduh untuk Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Referensi lengkap</a>
+    </div>
+  </div>
+</section>

@@ -1,7 +1,7 @@
 <meta name="title" content="Câu hỏi về Better Windows Services và những giới hạn trung thực">
 <meta name="description" content="Có cần internet không? Quyền quản trị? Có làm hỏng máy chủ của tôi không? Nó làm gì, và từ chối làm gì theo thiết kế.">
 <meta name="nav" content="Câu hỏi thường gặp">
-<meta name="translated-from" content="051397fcfb24">
+<meta name="translated-from" content="06bc11b7d344">
 
 <section class="band page-title">
   <div class="wrap">
@@ -24,7 +24,7 @@
       </div>
       <div>
         <h3>Nó có cần quyền quản trị không?</h3>
-        <p>Để xem thì không. Để thay đổi thì có. Nếu không có, trình quản lý hiển thị ít mục hơn và từ chối nhiều hơn, và cả hai nửa đều nói điều đó ở trên cùng thay vì giả vờ rằng danh sách là cả máy. Cửa sổ đề nghị <em>Restart as admin</em>. Nó không bao giờ tự nâng quyền.</p>
+        <p>Để xem thì không. Để thay đổi thì có. Nếu không có, trình quản lý hiển thị ít mục hơn và từ chối nhiều hơn, và cả hai nửa đều nói điều đó ở trên cùng thay vì giả vờ rằng danh sách là cả máy. Cửa sổ đề nghị <em>Restart as admin</em>. Trong <em>Settings</em> bạn có thể đặt để nó hỏi mỗi khi mở. Trong cả hai trường hợp, Windows đều hiện câu hỏi quen thuộc, nên không có gì xảy ra nếu bạn không đồng ý.</p>
       </div>
       <div>
         <h3>Nó miễn phí không? Tôi có dùng ở chỗ làm được không?</h3>
@@ -40,7 +40,7 @@
       </div>
       <div>
         <h3>Chương trình có bằng ngôn ngữ của tôi không?</h3>
-        <p>Không - chương trình nói tiếng Anh, đó là lý do trang web này được dịch. Cửa sổ đọc một tệp ngôn ngữ, <code>languages\gui.&lt;mã&gt;.json</code>, đặt bên cạnh tệp thực thi và chọn nó theo ngôn ngữ của Windows, không cần công tắc, nên một bản dịch là một đóng góp có thể thêm vào mà không cần biên dịch lại chương trình. Tên các dịch vụ trong danh sách là bất cứ thứ gì Windows của bạn nói - bằng ngôn ngữ mà Windows của bạn được thiết lập.</p>
+        <p>Hiện có tiếng Anh và tiếng Ba Lan. Trên Windows tiếng Ba Lan, cửa sổ mở bằng tiếng Ba Lan, trên các bản khác bằng tiếng Anh, và <em>Settings</em> chuyển đổi giữa hai thứ tiếng. Dòng lệnh luôn nói tiếng Anh. Có thể thêm ngôn ngữ khác mà không cần biên dịch lại chương trình, dưới dạng một tệp, <code>languages\gui.&lt;mã&gt;.json</code>, đặt bên cạnh nó. Cửa sổ chạy với quyền quản trị không đọc tệp đó, vì một chương trình khác có thể đã thay đổi nó. Tên các dịch vụ trong danh sách là bất cứ thứ gì Windows của bạn nói - bằng ngôn ngữ mà Windows của bạn được thiết lập.</p>
       </div>
       <div>
         <h3>Vì sao cửa sổ tối khi Windows của tôi sáng?</h3>
@@ -57,10 +57,11 @@
       <li><strong>Chỉ máy cục bộ.</strong> Quản lý từ xa không có trong phiên bản này. Để so sánh hai máy, chụp một bản trên mỗi máy và so sánh hai tệp.</li>
       <li><strong>Chỉ Windows, chỉ 64-bit</strong>, Windows 10 1809 hoặc Windows Server 2019 trở lên.</li>
       <li><strong>Các thao tác trên trình điều khiển bị từ chối chứ không thử</strong>, vì dừng một trình điều khiển nhân thường không thể hoàn tác nếu không khởi động lại.</li>
-      <li><strong>Công cụ không tự nâng quyền của mình.</strong> Khi trình quản lý từ chối, nó nói vậy và kết thúc với mã thoát <code>3</code>. Cửa sổ đề nghị tự khởi động lại với quyền quản trị, và không làm gì khác về việc đó.</li>
-      <li><strong>Việc thu hồi chứng chỉ không được kiểm tra.</strong> Nó sẽ cần truy cập mạng, và công cụ này không bao giờ làm vậy. Vì vậy <em>Trusted</em> nghĩa là chuỗi hợp lệ trên máy này, không phải rằng không ai đã thu hồi chứng chỉ kể từ đó.</li>
+      <li><strong>Công cụ không tự nâng quyền của mình mà không hỏi bạn.</strong> Khi trình quản lý từ chối, nó nói vậy và kết thúc với mã thoát <code>3</code>. Cửa sổ đề nghị tự khởi động lại với quyền quản trị, và chỉ xin quyền khi mở nếu bạn đánh dấu ô đó trong <em>Settings</em>. Dòng lệnh không bao giờ hỏi.</li>
+      <li><strong>Việc thu hồi chứng chỉ không được kiểm tra.</strong> Muốn vậy phải hỏi nơi cấp từng chứng chỉ qua internet. Vì vậy <em>Trusted</em> nghĩa là chuỗi hợp lệ trên máy này, không phải rằng không ai đã thu hồi chứng chỉ kể từ đó.</li>
       <li><strong>Cửa sổ giải nén một phần khung giao diện người dùng của Windows trước khi khởi động.</strong> Là một tệp, nó mang một vài thư viện gốc mà Windows chỉ có thể tải từ đĩa. Khi không có quyền quản trị, nó ghi chúng, ở lần khởi động đầu tiên của mỗi phiên bản, vào một thư mục <code>.net</code> dưới thư mục tạm của tài khoản và tải chúng từ đó. Khi có quyền quản trị, nó dùng <code>ProgramData\BetterWindowsServices</code> trên ổ Windows thay thế - một thư mục mà nó tạo sao cho chỉ quản trị viên mới thay đổi được, và kiểm tra ở mỗi lần khởi động. Nếu không tạo được thư mục đó, hoặc người khác có thể thay đổi nó, cửa sổ không khởi động và nói thư mục nào và cần làm gì. Chuyển sang đó nghĩa là một cửa sổ nâng quyền tự khởi động lần thứ hai, mất một phần nhỏ của giây, và mỗi phiên bản để lại các thư viện của nó ở đó (khoảng 8 MB) cho đến khi ai đó xóa thư mục. Dòng lệnh không mang thư viện nào như vậy và không giải nén gì.</li>
       <li><strong>Một phiên nâng quyền nêu tên các thiết lập .NET mà nó kế thừa thay vì từ chối chúng.</strong> Một trình phân tích hiệu năng, một công tắc theo dõi hoặc kết xuất, hay một cổng chẩn đoán đặt trong môi trường không thể tắt từ bên trong một chương trình .NET, nên khi có quyền quản trị, cả hai nửa liệt kê bất kỳ cái nào chúng tìm thấy. Các móc khởi động bị tắt hoàn toàn.</li>
+      <li><strong>Cửa sổ chạy với quyền quản trị lưu các thiết lập vào hồ sơ của bạn, như mọi cửa sổ khác.</strong> Một chương trình đang chạy trong tài khoản của bạn mà không có quyền đó có thể sửa tệp này hoặc chuyển việc lưu sang nơi khác. Điều tệ nhất nó làm được theo cách này là khiến cửa sổ ghi các thiết lập đè lên một tệp khác, mở bằng ngôn ngữ có sẵn còn lại, hoặc xin bạn quyền quản trị khi mở. Nó không thể khiến cửa sổ chạy bất cứ thứ gì.</li>
     </ul>
   </div>
 </section>

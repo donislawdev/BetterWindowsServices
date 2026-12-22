@@ -1,7 +1,7 @@
 <meta name="title" content="查詢語言 - 向你的 Windows 服務提問">
 <meta name="description" content="一種查詢語言，同時用於搜尋框和 bws list --query。每個欄位、每個值，以及 services.msc 無法提出的問題：哪些內容無法讀取。">
 <meta name="nav" content="查詢語言">
-<meta name="translated-from" content="65b2fc0cf319">
+<meta name="translated-from" content="8d0e288e76be">
 
 <!--
   欄位表由 Bws.Core 產生：QueryFields.Names 和 QueryFields.ValuesOf 是面向任何要把欄位呈現給
@@ -60,6 +60,8 @@
     <h3>每個欄位都接受的三個詞</h3>
     {{list:reserved-words}}
     <p class="note"><strong>輸錯的值會報錯，而不是傳回空結果。</strong><code>status:runing</code> 會回答 <em>Did you mean running?</em>，並以代碼 <code>2</code> 結束。空清單看起來就像一個答案，而「沒有任何符合」與「你輸錯了」之間的差別，就是一台乾淨的電腦與一次什麼也沒證明的稽核之間的差別。在命令列中，任何不會縮小範圍的查詢同樣會被拒絕，所以指令碼不會因為一個拼寫錯誤而對整台電腦進行操作。</p>
+    <h3>搜尋方塊會幫你寫查詢</h3>
+    <p>它會在你輸入時提示詞語，按 Tab 或 Enter 寫入醒目提示的那個。方塊末尾的 <code>?</code>，或者輸入時按 F1，會開啟 <em>How to search</em>，裡面有每種寫值方式的範例和所有欄位，按一下就能加入查詢。無法讀懂的部分會加上紅色波浪線，旁邊寫著原因。在方塊為空時按一下它，會列出你最近的五次搜尋。</p>
   </div>
 </section>
 

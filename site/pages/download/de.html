@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services herunterladen - kostenlos, ZIP oder MSI">
 <meta name="description" content="Zwei eigenständige Programmdateien oder ein signierter Installer, ohne .NET. Windows 10 1809 und Server 2019 oder neuer, 64 Bit. Kostenlos, quelloffen, GPL-3.0.">
 <meta name="nav" content="Download">
-<meta name="translated-from" content="1acf527bfa04">
+<meta name="translated-from" content="ab2f51960c3f">
 
 <section class="band page-title">
   <div class="wrap">
@@ -29,7 +29,7 @@
       </table>
     </div>
     <p>Nehmen Sie eines oder beide - es sind zwei Clients derselben Engine, und keiner braucht den anderen. Auf einem Server ist die Befehlszeile die kleinere der beiden und kann alles, was das Fenster kann.</p>
-    <p>Der Installer enthält genau das, was die beiden Archive enthalten. Er installiert sich still mit <code>msiexec /i {{archive_installer}} /qn</code>, eine neuere Version wird über eine ältere installiert, und er beendet nichts, was läuft - schließen Sie also vor dem Upgrade das Fenster und jedes laufende <code>bws</code>, denn eine weiterlaufende Kopie kann mit einem Fehler anhalten. Die Deinstallation über Einstellungen, Apps entfernt die Programme, den Startmenüeintrag und den PATH-Eintrag und lässt Ihre eigenen Dateien in Ruhe.</p>
+    <p>Der Installer enthält genau das, was die beiden Archive enthalten. Er installiert sich still mit <code>msiexec /i {{archive_installer}} /qn</code>, eine neuere Version wird über eine ältere installiert, und er beendet nichts, was läuft - schließen Sie also vor dem Upgrade das Fenster und jedes laufende <code>bws</code>, denn eine weiterlaufende Kopie kann mit einem Fehler abbrechen. Die Deinstallation über Einstellungen, Apps entfernt die Programme, den Startmenüeintrag und den PATH-Eintrag und lässt Ihre eigenen Dateien in Ruhe.</p>
     <p>Die ausführbaren Dateien tragen eine Authenticode-Signatur, sodass Windows den Herausgeber nennt, statt vor einem unbekannten zu warnen.</p>
   </div>
 </section>
@@ -43,7 +43,7 @@
       <li><strong>Administratorrechte, um irgendetwas zu ändern.</strong> Lesen, Suchen, Snapshots und Vergleiche funktionieren auch ohne, mit weniger sichtbaren Einträgen, und das Werkzeug sagt das ganz oben, statt so zu tun, als wäre die Liste der ganze Rechner.</li>
     </ul>
     <p>Das Fenster hält eine eigene Datei - das Layout, in dem Sie die Liste verlassen haben - unter <code>%APPDATA%\BetterWindowsServices</code>. Ein Snapshot landet dort, wo Sie es <code>bws snapshot create</code> sagen, und im aktuellen Verzeichnis, wenn Sie nichts sagen.</p>
-    <p class="note"><strong>Das Programm spricht Englisch.</strong> Das Fenster liest eine Sprachdatei, <code>languages\gui.&lt;Code&gt;.json</code>, die daneben liegt und nach der Sprache von Windows gewählt wird, ohne Schalter. Eine Übersetzung ist daher ein Beitrag, der sich ohne Neubau ergänzen lässt - <a href="{{repo}}/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> sagt, wie.</p>
+    <p class="note"><strong>Das Fenster spricht Englisch und Polnisch.</strong> Auf einem polnischen Windows öffnet es sich auf Polnisch, auf jedem anderen auf Englisch, und <em>Settings</em> wechselt zwischen beiden. Eine weitere Sprache lässt sich ohne Neubau des Programms hinzufügen, als Datei <code>languages\gui.&lt;Code&gt;.json</code>, die daneben liegt - <a href="{{repo}}/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> sagt, wie. Die Befehlszeile spricht immer Englisch.</p>
   </div>
 </section>
 

@@ -1,0 +1,64 @@
+<meta name="title" content="Daftar driver di Windows 11 dan yang tidak bertanda tangan">
+<meta name="description" content="Lihat setiap driver di Windows 11 atau 10 beserta perusahaan yang menandatanganinya, dan temukan yang tidak dipercaya Windows. Arti setiap jawaban.">
+<meta name="nav" content="Driver tanpa tanda tangan">
+<meta name="translated-from" content="cdd06d55e744">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Panduan</span>
+    <h1>Temukan driver yang tidak bertanda tangan</h1>
+    <p class="lede">Driver berjalan dengan hak tertinggi di Windows. Tanda tangan mengatakan siapa pembuat berkasnya dan bahwa sejak itu tidak ada yang mengubahnya. <code>services.msc</code> sama sekali tidak menampilkan driver. Di sini driver punya daftar sendiri, dan Anda bisa menanyakan tanda tangannya.</p>
+    <p>Halaman ini memakai <a href="{{url:download}}">Better Windows Services</a>, program gratis untuk mengelola layanan Windows. <code>bws</code> adalah baris perintahnya.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Tanyakan yang tidak dipercaya Windows</h2>
+    <p>Daftar kosong adalah jawaban yang baik. Artinya Windows memercayai tanda tangan setiap driver yang bisa diperiksanya.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver !signed:trusted"</span></code></pre>
+    <p>Untuk melihat semua driver beserta perusahaan yang menandatangani masing-masing, pakai ini:</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver" --signatures</span></code></pre>
+    <p>Di jendela, buka tab <em>Drivers</em> dan ketik <code>!signed:trusted</code> di kotak pencarian. Tanda tangan diperiksa saat Anda menanyakannya, jadi jawabannya bisa perlu beberapa detik.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Arti setiap jawaban</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Dalam kueri</th><th>Artinya</th></tr></thead>
+        <tbody>
+          <tr><td><code>signed:notSigned</code></td><td>Tidak ada tanda tangan</td></tr>
+          <tr><td><code>signed:untrustedRoot</code></td><td>Ada tanda tangan, tetapi komputer ini tidak memercayai penerbit sertifikatnya</td></tr>
+          <tr><td><code>signed:expired</code></td><td>Sertifikat di balik tanda tangan sudah kedaluwarsa</td></tr>
+          <tr><td><code>signed:tampered</code></td><td>Berkas diubah setelah ditandatangani. Lihat yang ini lebih dulu</td></tr>
+          <tr><td><code>file:missing</code></td><td>Driver masih terdaftar, tetapi berkasnya sudah tidak ada. Program yang dicopot meninggalkan entri seperti ini</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Saat Anda menemukannya</h2>
+    <ul class="points">
+      <li><strong>Tanpa tanda tangan tidak selalu berarti bahaya.</strong> Lihat di mana berkasnya dan milik apa: <code>bws show NAME</code></li>
+      <li><strong>Percayai nama perusahaan hanya di samping tanda tangan tepercaya.</strong> Di samping jawaban lain, itu hanya yang dikatakan berkas tentang dirinya sendiri.</li>
+      <li><strong>Program ini tidak mengubah driver.</strong> Program ini hanya menampilkannya. Untuk menghapus satu driver, copot program atau perangkat asalnya.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Yang tidak tercakup daftar ini</h2>
+    <p>Isinya driver yang terdaftar di Windows, dimuat atau tidak. Paket driver yang hanya disimpan Windows sebagai cadangan tidak ada di situ. Pencabutan sertifikat tidak diperiksa, karena itu memerlukan internet.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Unduh untuk Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Referensi lengkap</a>
+    </div>
+  </div>
+</section>

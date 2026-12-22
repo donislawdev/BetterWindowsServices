@@ -1,0 +1,69 @@
+<meta name="title" content="Windows hizmetini hatadan sonra otomatik yeniden başlatma">
+<meta name="description" content="Çöken bir hizmeti Windows yeniden başlatsın. İlk, ikinci ve sonraki hataların anlamı, sayacın ne zaman sıfırlandığı ve birçok hizmeti birden ayarlama.">
+<meta name="nav" content="Hatadan sonra yeniden başlatma">
+<meta name="translated-from" content="1a4c7c232ffd">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Kılavuz</span>
+    <h1>Hata veren hizmeti Windows yeniden başlatsın</h1>
+    <p class="lede">Bir hizmet gece çökebilir ve biri fark edene kadar kapalı kalabilir. Windows onu kendisi yeniden başlatabilir. Ayar, <code>services.msc</code> içindeki <em>Kurtarma</em> (Recovery) sekmesindedir ve her seferinde tek hizmet içindir. Burada birkaçını birden ayarlayabilir ve neyin değişeceğini önceden görebilirsiniz.</p>
+    <p>Bu sayfa <a href="{{url:download}}">Better Windows Services</a> kullanır. Windows hizmetlerini yönetmek için ücretsiz bir programdır. <code>bws</code> onun komut satırıdır.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Windows ne yapabilir</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Ne olur</th><th>Komut satırında</th></tr></thead>
+        <tbody>
+          <tr><td>Windows, seçtiğiniz süreden sonra hizmeti yeniden başlatır</td><td><code>restart:1m</code></td></tr>
+          <tr><td>Windows, belirttiğiniz bir programı çalıştırır</td><td><code>program:30s</code></td></tr>
+          <tr><td>Windows bilgisayarı yeniden başlatır</td><td><code>reboot:5m</code></td></tr>
+          <tr><td>Windows hiçbir şey yapmaz</td><td><code>nothing</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>İlk, ikinci ve sonraki hatalar</h2>
+    <p>Windows, bilgisayar açıldığından beri hizmetin kaç kez hata verdiğini sayar. İlk eylem ilk hataya, ikinci eylem ikinciye, sonuncusu da ondan sonraki her hataya yanıt verir. Seçtiğiniz hatasız bir süreden sonra sayaç sıfıra döner.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Nasıl ayarlanır</h2>
+    <p>Bu örnek bir dakika sonra, bir sonraki seferde beş dakika sonra yeniden başlatma ister, ondan sonra hiçbir şey istemez. Hatasız bir günden sonra sayaç silinir.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m nothing --reset 1d --dry-run</span></code></pre>
+    <p>Uygulamak için <code>--dry-run</code> seçeneğini çıkarın, yönetici olarak açılmış bir terminalde. Belirtmediğiniz her şey olduğu gibi kalır ve rapor, eski ayarları geri getiren komutu verir.</p>
+    <p>Pencerede bir veya daha fazla hizmet seçin, <em>Edit...</em> ve ardından <em>Set recovery...</em> öğesini seçin. Formun altındaki plan siz yazdıkça değişir.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Bilmekte yarar var</h2>
+    <ul class="points">
+      <li><strong>Hatayla durmak çökme değildir.</strong> Windows normalde yalnızca bir hizmet durduğunu bildirmeden sona erdiğinde harekete geçer. <code>--on-error-stops yes</code>, durup hata bildiren bir hizmeti de kapsar.</li>
+      <li><strong>Yeniden başlatma nedeni gidermez.</strong> Bir hizmet tekrar tekrar hata veriyorsa nedeni Sistem günlüğünde arayın. Son eylem <code>nothing</code> olduğunda Windows sonsuza kadar denemek yerine vazgeçer.</li>
+      <li><strong>Windows bu değişikliği kaydetmez.</strong> Kurtarma ayarları değiştiğinde olay yazılmaz. Neyin farklı olduğunu sonradan yalnızca önceden alınmış bir <a href="{{url:snapshots-and-drift}}">anlık görüntü</a> gösterebilir.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Bunun kaynağı</h2>
+    <p>Microsoft'un açıklaması: <a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_failure_actionsw">bir hizmet hata verdiğinde ne olur</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Windows için indirin</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Tam başvuru</a>
+    </div>
+  </div>
+</section>

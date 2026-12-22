@@ -1,0 +1,73 @@
+<meta name="title" content="ऑडियो सेवाएँ जवाब नहीं दे रहीं? इन्हें फिर से शुरू करें">
+<meta name="description" content="Windows 11 या 10 में आवाज़ नहीं है और संदेश है कि ऑडियो सेवाएँ जवाब नहीं दे रहीं? दोनों को सही क्रम में फिर से शुरू करें और जानें कि आगे क्या जाँचें।">
+<meta name="nav" content="ऑडियो सेवाएँ जवाब नहीं दे रहीं">
+<meta name="translated-from" content="e444a8675e44">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">गाइड</span>
+    <h1>ऑडियो सेवाएँ जवाब नहीं दे रही हैं</h1>
+    <p class="lede">आवाज़ चली गई है और Windows कहता है कि ऑडियो सेवाएँ जवाब नहीं दे रही हैं। Windows में आवाज़ के लिए दो सेवाएँ चाहिए, <em>Windows Audio</em> (<code>Audiosrv</code>) और <em>Windows Audio Endpoint Builder</em> (<code>AudioEndpointBuilder</code>), और दोनों का चलना ज़रूरी है।</p>
+    <p>यह पृष्ठ <a href="{{url:download}}">Better Windows Services</a> का उपयोग करता है, जो Windows सेवाएँ प्रबंधित करने का मुफ़्त प्रोग्राम है। <code>bws</code> इसकी कमांड लाइन है।</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>विंडो में ठीक करें</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Better Windows Services डाउनलोड करें</a>, उसे अनज़िप करें और चलाएँ। कुछ भी इंस्टॉल नहीं करना है।</li>
+      <li><em>Tools</em> टैब खोलें और <em>There is no sound</em> (आवाज़ नहीं है) चुनें।</li>
+      <li>योजना पढ़ें। उसमें क्रम से हर उस सेवा का नाम है जो रोकी और शुरू की जाएगी। अभी तक कुछ नहीं बदला है।</li>
+      <li>योजना के नीचे वाला बटन दबाएँ। सेवा बदलने के लिए व्यवस्थापक अधिकार चाहिए, और विंडो का <em>Restart as admin</em> इन्हें Windows से माँगता है।</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>यही काम टर्मिनल से</h2>
+    <p>पहला कमांड केवल योजना दिखाता है। दूसरा उसे लागू करता है, व्यवस्थापक के रूप में खोले गए टर्मिनल में।</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix sound --dry-run</span>
+Plan: restart AudioEndpointBuilder  (4 steps)
+  1. stop   Audiosrv               (would break otherwise)
+  2. stop   AudioEndpointBuilder   (asked for)
+  3. start  AudioEndpointBuilder   (put back)
+  4. start  Audiosrv               (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix sound</span></code></pre>
+    <p>चार चरण इसलिए हैं कि <em>Windows Audio</em> को दूसरी सेवा चाहिए। Windows ऐसी सेवा को नहीं रोकता जिसकी ज़रूरत किसी चल रही सेवा को है, इसलिए योजना दोनों को रोकती है और सही क्रम में फिर से शुरू करती है।</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>पहले देखें कि ये चल रही हैं या नहीं</h2>
+    <p>इससे कुछ नहीं बदलता और व्यवस्थापक अधिकार भी नहीं चाहिए।</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "name:Audiosrv,AudioEndpointBuilder" --expect status:running</span>
+As expected: 2 checked, 2 passed.</code></pre>
+    <p>अगर दोनों चल रही हैं और फिर भी आवाज़ नहीं है, तो पहले कारण कहीं और खोजें। नीचे की सूची अच्छी शुरुआत है।</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>अगर फिर भी आवाज़ नहीं है</h2>
+    <ul class="points">
+      <li><strong>आवाज़ शायद किसी और डिवाइस पर जा रही है।</strong> <em>Settings</em>, <em>System</em>, <em>Sound</em> खोलें और आउटपुट देखें। वह मॉनिटर हो सकता है, या बंद पड़ा हेडसेट।</li>
+      <li><strong>समस्या ड्राइवर में हो सकती है।</strong> फिर से शुरू करने से ऑडियो ड्राइवर ठीक नहीं होता। उसे कंप्यूटर या साउंड कार्ड निर्माता की वेबसाइट से फिर इंस्टॉल करें।</li>
+      <li><strong>दोनों में से एक अक्षम हो सकती है।</strong> <code>bws show Audiosrv</code> बताता है कि वह कैसे शुरू होती है। <code>bws start-type Audiosrv automatic --dry-run</code> दिखाता है कि उसे फिर चालू करने से क्या बदलेगा।</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>यह जानकारी कहाँ से है</h2>
+    <p>Microsoft का पृष्ठ <a href="https://learn.microsoft.com/windows-hardware/drivers/audio/usb-audio-not-playing">USB audio not playing</a> कहता है कि आवाज़ के लिए दोनों सेवाओं का चलना ज़रूरी है।</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Windows के लिए डाउनलोड करें</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">पूरा संदर्भ</a>
+    </div>
+  </div>
+</section>

@@ -4,6 +4,7 @@
   "order": 70,
   "nav": false,
   "footer": "guides",
+  "related": ["who-changed-a-windows-service", "find-unsigned-drivers", "snapshots-and-drift"],
   "slug": {
     "en": "audit-windows-services",
     "pl": "audyt-uslug-windows",

@@ -1,0 +1,74 @@
+<meta name="title" content="Yazdırma kuyruğu takıldı mı? Biriktiriciyi yeniden başlatın">
+<meta name="description" content="Windows 11 veya 10'da bir belge kuyrukta takıldı. Yazdırma biriktiricisini yeniden başlatın, önce ne olacağını görün. Belge geri gelirse ne yapılacağı.">
+<meta name="nav" content="Takılan yazdırma kuyruğu">
+<meta name="translated-from" content="2dd159e56077">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Kılavuz</span>
+    <h1>Yazdırma kuyruğu takıldı</h1>
+    <p class="lede">Bir belge <em>Yazdırılıyor</em> veya <em>Biriktiriliyor</em> der ve hiç bitmez, arkasındaki her şey bekler. Windows her belgeyi tek bir hizmete verir, <em>Yazdırma Biriktiricisi</em> (Print Spooler, <code>Spooler</code>). Takılan belgeleri temizlemek için Microsoft'un önerdiği, bu hizmeti yeniden başlatmaktır.</p>
+    <p>Bu sayfa <a href="{{url:download}}">Better Windows Services</a> kullanır. Windows hizmetlerini yönetmek için ücretsiz bir programdır. <code>bws</code> onun komut satırıdır.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Pencerede düzeltin</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Better Windows Services'i indirin</a>, zip dosyasından çıkarın ve çalıştırın. Kurulacak bir şey yoktur.</li>
+      <li><em>Tools</em> sekmesini açın ve <em>The printer does not print</em> (yazıcı yazdırmıyor) kartını seçin.</li>
+      <li>Planı okuyun. Durdurulacak ve başlatılacak her hizmeti sırasıyla adlandırır. Henüz hiçbir şey değişmedi.</li>
+      <li>Planın altındaki düğmeye basın. Bir hizmeti değiştirmek yönetici hakları ister ve penceredeki <em>Restart as admin</em> bunları Windows'tan ister.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Aynısı terminalden</h2>
+    <p>İlk komut yalnızca planı gösterir. İkincisi planı uygular, yönetici olarak açılmış bir terminalde.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix printer --dry-run</span>
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)
+  2. start  Spooler   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix printer</span></code></pre>
+    <p><code>net stop spooler</code> ve <code>net start spooler</code> aynı hizmeti yeniden başlatır. Onunla birlikte başka bir hizmet durmak zorunda kaldıysa onu durmuş bırakırlar. Plan onu yeniden başlatır.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Belge geri gelirse</h2>
+    <p>Yazdırılmayı bekleyen belge diskte bir dosyadır ve yeniden başlatma onu silmez. Hasarlı bir dosya geri gelip kuyruğu yine tıkayabilir. Microsoft'un sonraki adımı, belgelerin beklediği klasörü boşaltmaktır. Bu program dosya silmez, bu yüzden bu bölüm size kalır:</p>
+    <ol class="prose-list">
+      <li>Yazdırma biriktiricisini durdurun. Pencerede arama kutusuna <code>spooler</code> yazın, hizmeti seçin ve <em>Stop...</em> düğmesine basın. Terminalde bu <code>bws stop Spooler --dependents</code> komutudur.</li>
+      <li>Dosya Gezgini'nde <code>C:\Windows\System32\spool\PRINTERS</code> klasörünü açın ve içindeki dosyaları silin. Klasörün kendisi kalsın.</li>
+      <li><em>Start...</em> düğmesiyle veya <code>bws start Spooler</code> komutuyla yeniden başlatın ve deneme için bir sayfa yazdırın.</li>
+    </ol>
+    <p class="note">O dosyalar yazdırılmayı bekleyen belgelerdir. Hâlâ gerekenleri yazıcıya yeniden göndermeniz gerekir.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Yazdırma biriktiricisi sürekli duruyorsa</h2>
+    <ul class="points">
+      <li><strong>O klasörde hasarlı dosya arayın.</strong> Microsoft, bunların yazdırma biriktiricisinde sorunlara yol açabileceğini söylüyor. Klasörü yukarıda anlatıldığı gibi boşaltın.</li>
+      <li><strong>Yazıcı sürücüsünü güncelleyin.</strong> Eski bir sürücü hizmetin yanıt vermemesine yol açabilir ve yeniden başlatma bir sürücüyü onarmaz. Yenisini yazıcı üreticisinin sitesinden alın.</li>
+      <li><strong>Windows onu kendisi yeniden başlatsın.</strong> Bu ayar her hizmette vardır ve bazılarında kapalıdır. <a href="{{url:windows-service-recovery-options}}">Nasıl ayarlanır</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Bunun kaynağı</h2>
+    <p>Microsoft'un sayfaları: <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/printer-not-responding">Printer isn't responding</a> ve <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/print-spooler-service-not-running">Print Spooler service not running</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Windows için indirin</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Tam başvuru</a>
+    </div>
+  </div>
+</section>

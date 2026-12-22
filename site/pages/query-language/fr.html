@@ -1,7 +1,7 @@
 <meta name="title" content="Le langage de requête - posez une question à vos services Windows">
 <meta name="description" content="Un langage de requête pour la recherche et bws list --query. Chaque champ, chaque valeur, et la question que services.msc ne sait pas poser : ce qui n'a pu être lu.">
 <meta name="nav" content="Langage de requête">
-<meta name="translated-from" content="65b2fc0cf319">
+<meta name="translated-from" content="8d0e288e76be">
 
 <!--
   Le tableau des champs est CONSTRUIT depuis Bws.Core - QueryFields.Names et QueryFields.ValuesOf
@@ -61,6 +61,8 @@
     <h3>Trois mots que tout champ accepte</h3>
     {{list:reserved-words}}
     <p class="note"><strong>Une valeur mal saisie est une erreur, jamais un résultat vide.</strong> <code>status:runing</code> répond <em>Did you mean running?</em> et se termine avec le code <code>2</code>. Une liste vide ressemblerait à une réponse, et la différence entre «&nbsp;rien ne correspond&nbsp;» et «&nbsp;vous avez mal tapé&nbsp;» est la différence entre une machine saine et un audit qui n'a rien prouvé. Une requête qui n'affinerait rien est aussi refusée en ligne de commande, afin qu'un script n'opère pas sur toute la machine à cause d'une faute de frappe.</p>
+    <h3>Le champ de recherche vous aide à l'écrire</h3>
+    <p>Il propose des mots pendant la saisie, et Tab ou Entrée écrit celui qui est en surbrillance. Le <code>?</code> à son extrémité, ou F1 pendant la saisie, ouvre <em>How to search</em>, avec un exemple de chaque façon d'écrire une valeur et avec tous les champs, chacun ajouté d'un clic. Une partie illisible est soulignée d'un trait rouge ondulé, et la raison est indiquée à côté. Si vous cliquez dans le champ vide, il propose vos cinq dernières recherches.</p>
   </div>
 </section>
 
