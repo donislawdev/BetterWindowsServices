@@ -1,0 +1,73 @@
+<meta name="title" content="Dịch vụ âm thanh không phản hồi? Cách khởi động lại">
+<meta name="description" content="Windows 11 hoặc 10 không có tiếng và báo dịch vụ âm thanh không phản hồi. Khởi động lại cả hai theo đúng thứ tự, và cần kiểm tra gì nếu vẫn im lặng.">
+<meta name="nav" content="Dịch vụ âm thanh không phản hồi">
+<meta name="translated-from" content="e444a8675e44">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Hướng dẫn</span>
+    <h1>Dịch vụ âm thanh không phản hồi</h1>
+    <p class="lede">Máy mất tiếng và Windows báo dịch vụ âm thanh không phản hồi. Âm thanh trong Windows cần hai dịch vụ, <em>Windows Audio</em> (<code>Audiosrv</code>) và <em>Windows Audio Endpoint Builder</em> (<code>AudioEndpointBuilder</code>), và cả hai phải đang chạy.</p>
+    <p>Trang này dùng <a href="{{url:download}}">Better Windows Services</a>, một chương trình miễn phí để quản lý dịch vụ Windows. <code>bws</code> là dòng lệnh của nó.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Sửa trong cửa sổ</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Tải Better Windows Services</a>, giải nén rồi chạy. Không cần cài đặt gì.</li>
+      <li>Mở thẻ <em>Tools</em> và chọn <em>There is no sound</em> (không có âm thanh).</li>
+      <li>Đọc kế hoạch. Kế hoạch nêu theo thứ tự từng dịch vụ sẽ bị dừng và được khởi động. Đến đây chưa có gì thay đổi.</li>
+      <li>Nhấn nút bên dưới kế hoạch. Thay đổi một dịch vụ cần quyền quản trị viên, và <em>Restart as admin</em> trong cửa sổ sẽ xin quyền đó từ Windows.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Làm như vậy từ terminal</h2>
+    <p>Lệnh đầu chỉ hiển thị kế hoạch. Lệnh thứ hai thực hiện nó, trong terminal được mở với quyền quản trị viên.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix sound --dry-run</span>
+Plan: restart AudioEndpointBuilder  (4 steps)
+  1. stop   Audiosrv               (would break otherwise)
+  2. stop   AudioEndpointBuilder   (asked for)
+  3. start  AudioEndpointBuilder   (put back)
+  4. start  Audiosrv               (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix sound</span></code></pre>
+    <p>Có bốn bước vì <em>Windows Audio</em> cần dịch vụ kia. Windows không dừng một dịch vụ mà dịch vụ khác đang chạy cần đến, nên kế hoạch dừng cả hai rồi khởi động lại theo đúng thứ tự.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Trước hết hãy xem chúng có đang chạy không</h2>
+    <p>Lệnh này không thay đổi gì và không cần quyền quản trị viên.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "name:Audiosrv,AudioEndpointBuilder" --expect status:running</span>
+As expected: 2 checked, 2 passed.</code></pre>
+    <p>Nếu cả hai đang chạy mà vẫn không có tiếng, hãy tìm nguyên nhân ở chỗ khác trước. Danh sách bên dưới là điểm bắt đầu tốt.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Nếu vẫn không có tiếng</h2>
+    <ul class="points">
+      <li><strong>Âm thanh có thể đang phát ra thiết bị khác.</strong> Mở <em>Cài đặt</em>, <em>Hệ thống</em>, <em>Âm thanh</em> và xem đầu ra. Đó có thể là màn hình hoặc tai nghe đang tắt.</li>
+      <li><strong>Có thể lỗi nằm ở trình điều khiển.</strong> Khởi động lại không sửa được trình điều khiển âm thanh. Hãy cài lại từ trang web của hãng máy tính hoặc hãng card âm thanh.</li>
+      <li><strong>Một trong hai có thể đang bị vô hiệu hóa.</strong> <code>bws show Audiosrv</code> cho biết nó khởi động thế nào. <code>bws start-type Audiosrv automatic --dry-run</code> cho thấy bật lại sẽ thay đổi gì.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Thông tin này lấy từ đâu</h2>
+    <p>Trang <a href="https://learn.microsoft.com/windows-hardware/drivers/audio/usb-audio-not-playing">USB audio not playing</a> của Microsoft nói rằng cả hai dịch vụ phải chạy thì mới có tiếng.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Tải về cho Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Tham chiếu đầy đủ</a>
+    </div>
+  </div>
+</section>

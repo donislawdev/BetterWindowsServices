@@ -1,0 +1,23 @@
+{
+  "_note": "Search page: events 7040 and 7045.",
+  "id": "who-changed-a-windows-service",
+  "order": 150,
+  "nav": false,
+  "footer": "guides",
+  "related": ["snapshots-and-drift", "audit-windows-services", "windows-service-recovery-options"],
+  "slug": {
+    "en": "who-changed-a-windows-service",
+    "de": "wer-hat-den-windows-dienst-geaendert",
+    "fr": "qui-a-modifie-un-service-windows",
+    "pl": "kto-zmienil-usluge-windows",
+    "es": "quien-cambio-un-servicio-de-windows",
+    "it": "chi-ha-modificato-un-servizio-windows",
+    "nl": "wie-heeft-een-windows-service-gewijzigd",
+    "pt-br": "quem-alterou-um-servico-do-windows",
+    "cs": "kdo-zmenil-sluzbu-windows",
+    "id": "siapa-yang-mengubah-layanan-windows",
+    "ro": "cine-a-modificat-un-serviciu-windows",
+    "tr": "windows-hizmetini-kim-degistirdi",
+    "vi": "ai-da-thay-doi-dich-vu-windows"
+  }
+}

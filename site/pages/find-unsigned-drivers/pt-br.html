@@ -1,0 +1,64 @@
+<meta name="title" content="Lista de drivers do Windows 11 e quais não são assinados">
+<meta name="description" content="Veja cada driver do Windows 11 ou 10 com a empresa que o assinou e encontre aqueles em que o Windows não confia. O que cada resposta significa e o que fazer.">
+<meta name="nav" content="Encontrar drivers não assinados">
+<meta name="translated-from" content="cdd06d55e744">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Guia</span>
+    <h1>Encontre drivers sem assinatura</h1>
+    <p class="lede">Os drivers são executados com os direitos mais altos do Windows. Uma assinatura diz quem fez o arquivo e que ninguém o alterou desde então. O <code>services.msc</code> não mostra drivers. Aqui eles têm uma lista própria, e você pode perguntar pelas assinaturas.</p>
+    <p>Esta página usa o <a href="{{url:download}}">Better Windows Services</a>, um programa gratuito para gerenciar serviços do Windows. <code>bws</code> é a linha de comando dele.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Pergunte por aqueles em que o Windows não confia</h2>
+    <p>Uma lista vazia é uma boa resposta. Significa que o Windows confia na assinatura de cada driver que conseguiu verificar.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver !signed:trusted"</span></code></pre>
+    <p>Para ver todos os drivers com a empresa que assinou cada um, use isto:</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver" --signatures</span></code></pre>
+    <p>Na janela, abra a guia <em>Drivers</em> e digite <code>!signed:trusted</code> na caixa de pesquisa. As assinaturas são verificadas quando você pergunta por elas, então a resposta pode levar alguns segundos.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>O que as respostas significam</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Em uma consulta</th><th>O que significa</th></tr></thead>
+        <tbody>
+          <tr><td><code>signed:notSigned</code></td><td>Não há assinatura</td></tr>
+          <tr><td><code>signed:untrustedRoot</code></td><td>Há uma assinatura, mas este computador não confia em quem emitiu o certificado</td></tr>
+          <tr><td><code>signed:expired</code></td><td>O certificado da assinatura expirou</td></tr>
+          <tr><td><code>signed:tampered</code></td><td>O arquivo foi alterado depois de assinado. Olhe este primeiro</td></tr>
+          <tr><td><code>file:missing</code></td><td>O driver ainda está registrado, mas o arquivo sumiu. Programas desinstalados deixam entradas assim</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Quando encontrar um</h2>
+    <ul class="points">
+      <li><strong>Não ter assinatura não significa necessariamente perigo.</strong> Veja onde está o arquivo e a que ele pertence: <code>bws show NAME</code></li>
+      <li><strong>Acredite no nome de uma empresa só ao lado de uma assinatura confiável.</strong> Ao lado de qualquer outra resposta, é só o que o arquivo diz de si mesmo.</li>
+      <li><strong>Este programa não altera drivers.</strong> Ele os mostra. Para remover um, desinstale o programa ou o dispositivo com que ele veio.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>O que esta lista não abrange</h2>
+    <p>Ela contém os drivers registrados no Windows, carregados ou não. Pacotes de drivers que o Windows só guarda em estoque não estão nela. Não se verifica se um certificado foi revogado, porque isso exigiria a internet.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Baixar para Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">A referência completa</a>
+    </div>
+  </div>
+</section>

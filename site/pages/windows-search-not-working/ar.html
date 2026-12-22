@@ -1,0 +1,68 @@
+<meta name="title" content="البحث في Windows لا يعمل؟ مشكلتان وحلّان">
+<meta name="description" content="البحث لا يجد ملفاتك، أو مربع البحث لا يستجيب عند الكتابة؟ لكل مشكلة حلها في Windows 11 و 10. كيف تميّز بينهما وأي خدمة تعيد تشغيلها.">
+<meta name="nav" content="البحث في Windows لا يعمل">
+<meta name="translated-from" content="4faad5e90788">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">دليل</span>
+    <h1>البحث في Windows لا يعمل</h1>
+    <p class="lede">هنا يتعطل شيئان مختلفان. إما أن يُفتح البحث ولا يجد ملفاتك، أو أن مربع البحث لا يستجيب إطلاقًا. ولكل حالة خدمة مختلفة تعيد تشغيلها.</p>
+    <p>تستخدم هذه الصفحة <a href="{{url:download}}">Better Windows Services</a>، وهو برنامج مجاني لإدارة خدمات Windows. أما <code>bws</code> فهو سطر الأوامر الخاص به.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>البحث لا يجد ملفاتك</h2>
+    <p>يبحث Windows عن الملفات في فهرس، وتبقيه خدمة <em dir="ltr">Windows Search</em> (<code>WSearch</code>) محدّثًا. عندما تكون الفهرسة متوقفة مؤقتًا، تقترح Microsoft إعادة تشغيل هذه الخدمة لتُستأنف أسرع. في البرنامج هي <em dir="ltr">Search does not find files</em> (البحث لا يجد الملفات).</p>
+    <p>يمتلئ الفهرس تدريجيًا، لذا قد تبقى النتائج ناقصة لبعض الوقت بعد إعادة التشغيل.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>مربع البحث لا يستجيب</h2>
+    <p>أعد تشغيل خدمة ذاكرة التخزين المؤقت للخطوط في Windows، وهي <em dir="ltr">Windows Font Cache Service</em> (<code>FontCache</code>). يبدو الأمر بلا صلة، لكنه الحل الأول في صفحة Microsoft عن مشكلات البحث. في البرنامج هي <em dir="ltr">The search box does not respond</em> (مربع البحث لا يستجيب).</p>
+    <p>إذا لم يفد ذلك، فأنهِ مربع البحث نفسه. فهو برنامج وليس خدمة. افتح <em dir="ltr">Task Manager</em> وابحث عن <code>SearchHost.exe</code> في Windows 11 أو <code>SearchUI.exe</code> في Windows 10 وأنهِه. يشغّله Windows من جديد عندما تبحث في المرة التالية.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>الإصلاح في النافذة</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">نزّل Better Windows Services</a> ثم فك ضغطه وشغّله. لا شيء يحتاج إلى تثبيت.</li>
+      <li>افتح علامة التبويب <em dir="ltr">Tools</em> واختر البطاقة التي تناسب مشكلتك.</li>
+      <li>اقرأ الخطة. فهي تذكر بالترتيب كل خدمة ستُوقَف وتُشغَّل. حتى الآن لم يتغير شيء.</li>
+      <li>اضغط الزر الموجود أسفل الخطة. يتطلب تغيير خدمة صلاحيات المسؤول، ويطلبها <em dir="ltr">Restart as admin</em> في النافذة من Windows.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>الشيء نفسه من الطرفية</h2>
+    <p>الأمران أدناه يعرضان الخطة فقط. احذف <code>--dry-run</code> لتنفيذها، في طرفية مفتوحة بصلاحيات المسؤول.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix indexing --dry-run</span>
+Plan: restart WSearch  (2 steps)
+  1. stop   WSearch   (asked for)
+  2. start  WSearch   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix search --dry-run</span>
+Plan: restart FontCache  (2 steps)
+  1. stop   FontCache   (asked for)
+  2. start  FontCache   (put back)</code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>مصدر هذه المعلومات</h2>
+    <p>صفحتا Microsoft: <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/fix-problems-in-windows-search">Fix problems in Windows Search</a> و <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/windows-search-performance-issues">Windows Search performance issues</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">تنزيل لنظام Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">المرجع الكامل</a>
+    </div>
+  </div>
+</section>

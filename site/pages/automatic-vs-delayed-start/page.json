@@ -1,0 +1,23 @@
+{
+  "_note": "Search page: the difference between the two automatic startup types.",
+  "id": "automatic-vs-delayed-start",
+  "order": 180,
+  "nav": false,
+  "footer": "guides",
+  "related": ["what-should-be-running", "windows-service-recovery-options", "monitor-windows-services"],
+  "slug": {
+    "en": "automatic-vs-automatic-delayed-start",
+    "de": "automatisch-oder-verzoegerter-start",
+    "fr": "automatique-ou-debut-differe",
+    "pl": "automatycznie-a-opoznione-uruchomienie",
+    "es": "automatico-o-inicio-retrasado",
+    "it": "automatico-o-avvio-ritardato",
+    "nl": "automatisch-of-vertraagd-starten",
+    "pt-br": "automatico-ou-inicio-atrasado",
+    "cs": "automaticky-nebo-zpozdene-spusteni",
+    "id": "otomatis-atau-mulai-tertunda",
+    "ro": "automat-sau-pornire-intarziata",
+    "tr": "otomatik-ve-gecikmeli-baslatma",
+    "vi": "automatic-va-khoi-dong-tre"
+  }
+}

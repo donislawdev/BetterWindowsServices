@@ -1,5 +1,5 @@
 {
-  "_translated_from": "0d9a747f2a25",
+  "_translated_from": "ffcd3cd8dd15",
   "_note": "Polska wersja chromu strony i zdan przy tabelach, ktore generator buduje z programu. Klucze musza byc dokladnie te same co w en.json - brakujacy klucz wywala budowanie, zamiast po cichu spasc do angielskiego.",
 
   "chrome.skip": "Przejdź do treści",
@@ -8,6 +8,8 @@
 
   "chrome.footer.product": "Program",
   "chrome.footer.guides": "Poradniki",
+  "chrome.footer.problems": "Częste problemy",
+  "chrome.related": "Czytaj dalej",
   "chrome.footer.project": "Projekt",
   "chrome.footer.source": "Kod na GitHubie",
   "chrome.footer.releases": "Wydania",

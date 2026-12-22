@@ -1,0 +1,63 @@
+<meta name="title" content="Wer hat einen Windows-Dienst geändert? Ereignis 7040 und 7045">
+<meta name="description" content="Ereignis 7040 sagt, wer den Start eines Dienstes geändert hat, 7045, wer einen installiert hat. Lesen Sie beide als eine Liste, und was darin fehlt.">
+<meta name="nav" content="Wer einen Dienst geändert hat">
+<meta name="translated-from" content="a575345bd5fb">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Leitfaden</span>
+    <h1>Wer hat diesen Dienst geändert?</h1>
+    <p class="lede">Ein Dienst, der gestern noch mit Windows startete, ist heute deaktiviert, und niemand will ihn angefasst haben. Windows schreibt zwei Arten von Änderungen in das Systemprotokoll, zusammen mit dem Konto, das sie vorgenommen hat.</p>
+    <p>Diese Seite verwendet <a href="{{url:download}}">Better Windows Services</a>, ein kostenloses Programm zum Verwalten von Windows-Diensten. <code>bws</code> ist seine Befehlszeile.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Die beiden Ereignisse</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Ereignis</th><th>Was passiert ist</th><th>Was Windows notiert hat</th></tr></thead>
+        <tbody>
+          <tr><td>7040</td><td>Der Starttyp wurde geändert</td><td>Der Dienst, der Typ vorher und nachher und das Konto</td></tr>
+          <tr><td>7045</td><td>Ein Dienst oder Treiber wurde installiert</td><td>Der Anzeigename, die Datei, das Konto, unter dem er läuft, und wer ihn installiert hat</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Beide als eine Liste lesen</h2>
+    <p>Die Ereignisanzeige zeigt sie einzeln. Dieser Befehl stellt sie in einer Tabelle zusammen, die neuesten zuerst. Mit einem Namen dahinter sehen Sie einen Dienst, ohne Namen den ganzen Computer.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws history Spooler</span>
+The System log reaches back to 2026-10-11 16:58:05, when HOST\admin cleared it.
+WHEN                 BY          ENTRY    CHANGE
+2026-10-15 10:26:57  HOST\admin  Spooler  start type demand start -&gt; auto start
+2026-10-15 10:26:57  HOST\admin  Spooler  start type auto start -&gt; demand start</code></pre>
+    <p>Wählen Sie im Fenster <em>Audit...</em> und dann <em>Change history</em>. Dort können Sie ausblenden, was Windows von selbst getan hat, die Liste durchsuchen und als CSV-Datei speichern.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Was dieser Verlauf nicht sagt</h2>
+    <ul class="points">
+      <li><strong>Nichts, was älter ist als das Protokoll.</strong> Windows überschreibt alte Ereignisse, und ein Administrator kann sie löschen. Die erste Zeile der Antwort sagt, wie weit es zurückreicht.</li>
+      <li><strong>Nicht, wer einen Dienst gestartet oder beendet hat.</strong> Ereignis 7036 meldet Start und Ende eines Dienstes, nennt aber kein Konto. Deshalb steht es nicht in dieser Liste.</li>
+      <li><strong>Kein neues Konto und keine neue Wiederherstellung.</strong> Dafür schreibt Windows kein Ereignis. Vergleichen Sie zwei <a href="{{url:snapshots-and-drift}}">Snapshots</a>, um zu sehen, was sich geändert hat, wenn auch nicht, durch wen.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Und Ereignis 4697?</h2>
+    <p>Es entsteht ebenfalls bei der Installation eines Dienstes, aber im Sicherheitsprotokoll und nur, wenn ein Administrator die <a href="https://learn.microsoft.com/windows/client-management/mdm/policy-csp-audit">Überwachung von Sicherheitssystemerweiterungen</a> eingeschaltet hat. Für Ereignis 7045 muss nichts eingeschaltet werden. Dieses Programm liest nur das Systemprotokoll.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Für Windows herunterladen</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Die vollständige Referenz</a>
+    </div>
+  </div>
+</section>

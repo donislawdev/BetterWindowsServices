@@ -1,0 +1,73 @@
+<meta name="title" content="Audioservices reageren niet? Zo start u ze opnieuw">
+<meta name="description" content="Geen geluid in Windows 11 of 10 en een melding dat audioservices niet reageren. Start beide opnieuw in de juiste volgorde, en wat u nagaat als het stil blijft.">
+<meta name="nav" content="Audioservices reageren niet">
+<meta name="translated-from" content="e444a8675e44">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Gids</span>
+    <h1>Audioservices reageren niet</h1>
+    <p class="lede">Het geluid is weg en Windows meldt dat audioservices niet reageren. Voor geluid heeft Windows twee services nodig, <em>Windows Audio</em> (<code>Audiosrv</code>) en <em>Windows Audio Endpoint Builder</em> (<code>AudioEndpointBuilder</code>), en beide moeten actief zijn.</p>
+    <p>Deze pagina gebruikt <a href="{{url:download}}">Better Windows Services</a>, een gratis programma om Windows-services te beheren. <code>bws</code> is de opdrachtregel ervan.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Oplossen in het venster</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Download Better Windows Services</a>, pak het uit en start het. U hoeft niets te installeren.</li>
+      <li>Open het tabblad <em>Tools</em> en kies <em>There is no sound</em> (er is geen geluid).</li>
+      <li>Lees het plan. Het noemt op volgorde elke service die wordt gestopt en gestart. Er is nog niets veranderd.</li>
+      <li>Druk op de knop onder het plan. Een service wijzigen vereist beheerdersrechten, en <em>Restart as admin</em> in het venster vraagt Windows erom.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Hetzelfde vanuit een terminal</h2>
+    <p>De eerste opdracht toont alleen het plan. De tweede voert het uit, in een terminal die als administrator is geopend.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix sound --dry-run</span>
+Plan: restart AudioEndpointBuilder  (4 steps)
+  1. stop   Audiosrv               (would break otherwise)
+  2. stop   AudioEndpointBuilder   (asked for)
+  3. start  AudioEndpointBuilder   (put back)
+  4. start  Audiosrv               (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix sound</span></code></pre>
+    <p>Het zijn vier stappen omdat <em>Windows Audio</em> de andere service nodig heeft. Windows stopt geen service die een actieve service nodig heeft, dus het plan stopt beide en start ze weer in de juiste volgorde.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Kijk eerst of ze actief zijn</h2>
+    <p>Dit verandert niets en vereist geen beheerdersrechten.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "name:Audiosrv,AudioEndpointBuilder" --expect status:running</span>
+As expected: 2 checked, 2 passed.</code></pre>
+    <p>Zijn beide actief en is er nog steeds geen geluid, zoek de oorzaak dan eerst ergens anders. De lijst hieronder is een goed begin.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Als er nog steeds geen geluid is</h2>
+    <ul class="points">
+      <li><strong>Het geluid gaat misschien naar een ander apparaat.</strong> Open <em>Instellingen</em>, <em>Systeem</em>, <em>Geluid</em> en bekijk de uitvoer. Dat kan een beeldscherm zijn of een headset die uit staat.</li>
+      <li><strong>Het kan aan het stuurprogramma liggen.</strong> Opnieuw starten repareert geen audiostuurprogramma. Installeer het opnieuw vanaf de website van de maker van de computer of de geluidskaart.</li>
+      <li><strong>Eén van de twee is misschien uitgeschakeld.</strong> <code>bws show Audiosrv</code> zegt hoe de service start. <code>bws start-type Audiosrv automatic --dry-run</code> toont wat het weer inschakelen zou veranderen.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Waar dit vandaan komt</h2>
+    <p>De pagina van Microsoft <a href="https://learn.microsoft.com/windows-hardware/drivers/audio/usb-audio-not-playing">USB audio not playing</a> zegt dat beide services actief moeten zijn voor geluid.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Downloaden voor Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">De volledige naslag</a>
+    </div>
+  </div>
+</section>

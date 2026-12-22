@@ -200,6 +200,41 @@ public sealed class GeneratorTests : SiteTestBase
     }
 
     [Fact]
+    public void A_page_offers_its_related_pages_by_the_name_they_give_themselves()
+    {
+        Assert.Empty(Build());
+
+        var page = File.ReadAllText(Path.Combine(Output, "printer-queue-stuck", "index.html"));
+        var from = page.IndexOf("<ul class=\"related\">", StringComparison.Ordinal);
+        Assert.NotEqual(-1, from);
+        var offers = page[from..page.IndexOf("</ul>", from, StringComparison.Ordinal)];
+
+        Assert.Contains("<a href=\"/audio-services-not-responding/\">Audio services not responding</a>", offers, StringComparison.Ordinal);
+        Assert.Equal(4, offers.Split("<li>").Length - 1);
+
+        // A page that names nobody gets nothing at all, rather than a heading over an empty list.
+        Assert.DoesNotContain(
+            "class=\"related\"",
+            File.ReadAllText(Path.Combine(Output, "download", "index.html")),
+            StringComparison.Ordinal);
+    }
+
+    /// <summary>Both would be silent on the page itself: it builds, and the link is simply not there.</summary>
+    [Theory]
+    [InlineData("\"footer\": \"problems\"", "\"footer\": \"nowhere\"", "footer group 'nowhere'")]
+    [InlineData("\"related\": [\"windows-service-recovery-options\"", "\"related\": [\"gone-page\"", "names 'gone-page' as related")]
+    [InlineData("\"related\": [\"windows-service-recovery-options\"", "\"related\": [\"printer-queue-stuck\"", "names 'printer-queue-stuck' as related")]
+    public void A_place_a_page_asks_for_that_is_not_there_is_reported(string from, string to, string said)
+    {
+        var definition = Path.Combine(Copy, "site", "pages", "printer-queue-stuck", "page.json");
+        var text = File.ReadAllText(definition);
+        Assert.Contains(from, text, StringComparison.Ordinal);
+        File.WriteAllText(definition, text.Replace(from, to, StringComparison.Ordinal));
+
+        Assert.Contains(Build(), problem => problem.Contains(said, StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void Two_pages_sharing_an_address_are_reported()
     {
         var definition = Path.Combine(Copy, "site", "pages", "faq", "page.json");

@@ -1,0 +1,71 @@
+<meta name="title" content="Otomatik ile Otomatik (Gecikmeli Başlatma) farkı">
+<meta name="description" content="Otomatik, hizmeti Windows başlarken, gecikmeli başlatma ise diğerlerinden kısa süre sonra başlatır. Hangisi ne zaman kullanılır ve Windows neden bazen reddeder.">
+<meta name="nav" content="Otomatik veya gecikmeli başlatma">
+<meta name="translated-from" content="4ed6daf27c2e">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Kılavuz</span>
+    <h1>Otomatik mi, Otomatik (Gecikmeli Başlatma) mı?</h1>
+    <p class="lede">İkisi de hizmeti Windows her başladığında kendiliğinden başlatır. Fark, zamanındadır. <em>Otomatik</em> onu Windows başlarken başlatır. <em>Otomatik (Gecikmeli Başlatma)</em> diğer otomatik hizmetleri, sonra da biraz daha bekler.</p>
+    <p>Bu sayfa <a href="{{url:download}}">Better Windows Services</a> kullanır. Windows hizmetlerini yönetmek için ücretsiz bir programdır. <code>bws</code> onun komut satırıdır.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Tüm başlangıç türleri</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Başlangıç türü</th><th>Hizmet ne zaman başlar</th><th>Bir sorguda</th></tr></thead>
+        <tbody>
+          <tr><td>Otomatik</td><td>Windows başlarken</td><td><code>start:auto</code></td></tr>
+          <tr><td>Otomatik (Gecikmeli Başlatma)</td><td>Diğer otomatik hizmetlerden kısa süre sonra</td><td><code>start:delayed</code></td></tr>
+          <tr><td>El ile</td><td>Bir program, bir kişi veya bir olay istediğinde</td><td><code>start:manual</code></td></tr>
+          <tr><td>Devre dışı</td><td>Biri ayarı değiştirene kadar hiçbir zaman</td><td><code>start:disabled</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Bir sorguda <code>start:auto</code> iki otomatik türü de, <code>start:delayed</code> yalnızca gecikmeli olanı bulur.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Gecikmeli başlatma ne zaman seçilir</h2>
+    <ul class="points">
+      <li><strong>Bekleyebilecek şeyler için iyidir,</strong> örneğin güncelleyiciler ve bulut eşitlemesi. Windows başlarken daha az iş yapar.</li>
+      <li><strong>Hemen gereken şeyler için değildir.</strong> Sırası gelmeden hizmeti çağıran bir program hata alır.</li>
+      <li><strong>Söz verilen bir zaman yoktur.</strong> Microsoft bir zaman vermez. Başlangıçtan hemen sonra çalışmayan gecikmeli bir hizmet yalnızca sırasını bekliyor olabilir.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Görün ve değiştirin</h2>
+    <p>İlk komut, çalışmayan gecikmeli hizmetleri listeler. İkincisi bir hizmeti değiştirmenin ne yapacağını gösterir ve hiçbir şeyi değiştirmez.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "start:delayed !status:running"</span>
+<span class="c">$</span> <span class="k">bws start-type DiagTrack delayed --dry-run</span></code></pre>
+    <p>Pencerede bir veya daha fazla hizmet seçin ve <em>Set startup type...</em> öğesini seçin. Yeni tür, Windows'un bir sonraki başlangıcından itibaren geçerlidir. Hizmeti şimdi başlatmaz veya durdurmaz.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Windows neden bazen reddeder</h2>
+    <p>Bazı hizmetler Windows'un sabit bir sırayla başlattığı bir gruba aittir ve böyle bir hizmet geciktirilemez. Yazdırma biriktiricisi bunlardan biridir. Program bunu hiçbir şey değişmeden önce söyler.</p>
+    <p class="note">Sıradan bir otomatik hizmet gecikmeli bir hizmete bağlıysa Windows gecikmeli olanı da erken başlatır. O zaman gecikmenin bir etkisi olmaz.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Bunun kaynağı</h2>
+    <p>Microsoft'un <a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_delayed_auto_start_info">gecikmeli başlatma</a> açıklaması.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Windows için indirin</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Tam başvuru</a>
+    </div>
+  </div>
+</section>

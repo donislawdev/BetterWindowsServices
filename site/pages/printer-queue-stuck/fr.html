@@ -1,0 +1,74 @@
+<meta name="title" content="File d'attente d'impression bloquée ? Relancer le spouleur">
+<meta name="description" content="Un document reste bloqué dans la file d'attente sous Windows 11 ou 10. Redémarrez le spouleur, voyez avant ce qui va se passer, et que faire s'il revient.">
+<meta name="nav" content="File d'attente d'impression bloquée">
+<meta name="translated-from" content="2dd159e56077">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Guide</span>
+    <h1>La file d'attente de l'imprimante est bloquée</h1>
+    <p class="lede">Un document affiche <em>Impression</em> ou <em>Mise en file d'attente</em> et ne se termine jamais, et tout ce qui suit attend. Windows confie chaque impression à un seul service, le <em>Spouleur d'impression</em> (Print Spooler, <code>Spooler</code>). Le redémarrer est ce que Microsoft propose pour débloquer les documents.</p>
+    <p>Cette page utilise <a href="{{url:download}}">Better Windows Services</a>, un programme gratuit pour gérer les services Windows. <code>bws</code> est sa ligne de commande.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Réparer dans la fenêtre</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Téléchargez Better Windows Services</a>, décompressez-le et lancez-le. Il n'y a rien à installer.</li>
+      <li>Ouvrez l'onglet <em>Tools</em> et choisissez <em>The printer does not print</em> (l'imprimante n'imprime pas).</li>
+      <li>Lisez le plan. Il nomme dans l'ordre chaque service qui sera arrêté et démarré. Rien n'a encore changé.</li>
+      <li>Appuyez sur le bouton sous le plan. Modifier un service demande des droits d'administrateur, et <em>Restart as admin</em> dans la fenêtre les demande à Windows.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>La même chose depuis un terminal</h2>
+    <p>La première commande montre seulement le plan. La seconde l'exécute, dans un terminal ouvert en tant qu'administrateur.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix printer --dry-run</span>
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)
+  2. start  Spooler   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix printer</span></code></pre>
+    <p><code>net stop spooler</code> et <code>net start spooler</code> redémarrent le même service. Si un autre service a dû s'arrêter avec lui, elles le laissent arrêté. Le plan le redémarre.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Si le document revient</h2>
+    <p>Un document en attente d'impression est un fichier sur le disque, et un redémarrage ne le supprime pas. S'il est endommagé, il peut revenir et bloquer de nouveau la file. L'étape suivante de Microsoft est de vider le dossier où attendent les documents. Ce programme ne supprime pas de fichiers, cette partie vous revient donc&nbsp;:</p>
+    <ol class="prose-list">
+      <li>Arrêtez le spouleur d'impression. Dans la fenêtre, tapez <code>spooler</code> dans le champ de recherche, sélectionnez le service et appuyez sur <em>Stop...</em>. Dans un terminal, c'est <code>bws stop Spooler --dependents</code>.</li>
+      <li>Dans l'Explorateur de fichiers, ouvrez <code>C:\Windows\System32\spool\PRINTERS</code> et supprimez les fichiers qu'il contient. Gardez le dossier lui-même.</li>
+      <li>Redémarrez-le avec <em>Start...</em> ou avec <code>bws start Spooler</code>, et imprimez une page pour essayer.</li>
+    </ol>
+    <p class="note">Ces fichiers sont les documents en attente d'impression. Ceux dont vous avez encore besoin devront être renvoyés à l'imprimante.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Si le spouleur d'impression s'arrête sans cesse</h2>
+    <ul class="points">
+      <li><strong>Cherchez des fichiers endommagés dans ce dossier.</strong> Selon Microsoft, ils peuvent causer des problèmes au spouleur d'impression. Videz le dossier comme décrit plus haut.</li>
+      <li><strong>Mettez à jour le pilote de l'imprimante.</strong> Un pilote trop ancien peut faire que le service ne réponde plus, et un redémarrage ne répare pas un pilote. Prenez le nouveau sur le site du fabricant de l'imprimante.</li>
+      <li><strong>Laissez Windows le redémarrer tout seul.</strong> Chaque service a ce réglage, et il est désactivé pour certains. <a href="{{url:windows-service-recovery-options}}">Comment le régler</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>D'où cela vient</h2>
+    <p>Les pages de Microsoft <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/printer-not-responding">Printer isn't responding</a> et <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/print-spooler-service-not-running">Print Spooler service not running</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Télécharger pour Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">La référence complète</a>
+    </div>
+  </div>
+</section>

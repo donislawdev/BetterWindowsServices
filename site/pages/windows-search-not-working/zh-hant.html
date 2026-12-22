@@ -1,0 +1,68 @@
+<meta name="title" content="Windows 搜尋不能用了？兩種問題，兩種解決方法">
+<meta name="description" content="搜尋找不到檔案，或者輸入時搜尋方塊沒有反應？在 Windows 11 和 10 中，這兩種問題各有各的解決方法。這裡說明怎麼分辨，以及該重新啟動哪個服務。">
+<meta name="nav" content="Windows 搜尋不能用">
+<meta name="translated-from" content="4faad5e90788">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">指南</span>
+    <h1>Windows 搜尋不能用了</h1>
+    <p class="lede">這裡會壞的是兩樣不同的東西。一種是搜尋能開啟，卻找不到你的檔案，另一種是搜尋方塊完全沒有反應。兩種情況要重新啟動的服務不同。</p>
+    <p>本頁使用 <a href="{{url:download}}">Better Windows Services</a>，一個管理 Windows 服務的免費程式。<code>bws</code> 是它的命令列。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>搜尋找不到檔案</h2>
+    <p>Windows 在索引中尋找檔案，<em>Windows Search</em> 服務（<code>WSearch</code>）負責讓索引保持最新。索引暫停時，Microsoft 建議重新啟動這個服務，讓它更快恢復。在程式中，它是 <em>Search does not find files</em>（搜尋找不到檔案）。</p>
+    <p>索引是逐步填入的，所以重新啟動後的一段時間內，結果可能不完整。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>搜尋方塊沒有反應</h2>
+    <p>重新啟動 Windows 字型快取服務，也就是 <em>Windows Font Cache Service</em>（<code>FontCache</code>）。聽起來毫無關係，但它是 Microsoft 關於搜尋問題的頁面上的第一個解決方法。在程式中，它是 <em>The search box does not respond</em>（搜尋方塊沒有反應）。</p>
+    <p>如果沒有幫助，就結束搜尋方塊本身。它是一個程式，不是服務。開啟 <em>工作管理員</em>，在 Windows 11 中找到 <code>SearchHost.exe</code>，在 Windows 10 中找到 <code>SearchUI.exe</code>，然後結束它。下次搜尋時，Windows 會重新啟動它。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>在視窗中修復</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">下載 Better Windows Services</a>，解壓縮後執行。不需要安裝。</li>
+      <li>開啟 <em>Tools</em> 索引標籤，選擇符合你問題的卡片。</li>
+      <li>閱讀計畫。它會依序列出即將停止和啟動的每個服務。到這一步還沒有任何變更。</li>
+      <li>按下計畫下方的按鈕。變更服務需要系統管理員權限，視窗中的 <em>Restart as admin</em> 會向 Windows 要求權限。</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>在終端機中完成同樣的操作</h2>
+    <p>下面兩個命令都只顯示計畫。要執行計畫，請在以系統管理員身分開啟的終端機中拿掉 <code>--dry-run</code>。</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix indexing --dry-run</span>
+Plan: restart WSearch  (2 steps)
+  1. stop   WSearch   (asked for)
+  2. start  WSearch   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix search --dry-run</span>
+Plan: restart FontCache  (2 steps)
+  1. stop   FontCache   (asked for)
+  2. start  FontCache   (put back)</code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>依據來源</h2>
+    <p>Microsoft 的頁面 <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/fix-problems-in-windows-search">Fix problems in Windows Search</a> 和 <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/windows-search-performance-issues">Windows Search performance issues</a>。</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">下載 Windows 版</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">完整參考</a>
+    </div>
+  </div>
+</section>

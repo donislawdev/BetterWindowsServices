@@ -1,0 +1,69 @@
+<meta name="title" content="Windows 服務失敗後自動重新啟動的設定方法">
+<meta name="description" content="讓 Windows 重新啟動當掉的服務。第一次失敗、第二次失敗和後續失敗是什麼意思，計數何時歸零，以及如何一次設定多個服務。">
+<meta name="nav" content="失敗後重新啟動服務">
+<meta name="translated-from" content="1a4c7c232ffd">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">指南</span>
+    <h1>讓 Windows 重新啟動失敗的服務</h1>
+    <p class="lede">服務可能在半夜當掉，一直停著，直到有人發現。Windows 可以自行把它重新啟動。這項設定在 <code>services.msc</code> 的 <em>復原</em>（Recovery）索引標籤中，每次只能設定一個服務。在這裡可以一次設定多個，並先看清楚會改變什麼。</p>
+    <p>本頁使用 <a href="{{url:download}}">Better Windows Services</a>，一個管理 Windows 服務的免費程式。<code>bws</code> 是它的命令列。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Windows 能做什麼</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>會發生什麼事</th><th>在命令列中</th></tr></thead>
+        <tbody>
+          <tr><td>Windows 在你選定的時間之後重新啟動服務</td><td><code>restart:1m</code></td></tr>
+          <tr><td>Windows 執行你指定的程式</td><td><code>program:30s</code></td></tr>
+          <tr><td>Windows 重新啟動電腦</td><td><code>reboot:5m</code></td></tr>
+          <tr><td>Windows 什麼也不做</td><td><code>nothing</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>第一次、第二次和後續失敗</h2>
+    <p>Windows 會計算電腦啟動以來服務失敗了幾次。第一個動作對應第一次失敗，第二個對應第二次，最後一個對應之後的每一次。經過你選定的一段沒有失敗的時間後，計數會歸零。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>如何設定</h2>
+    <p>這個例子要求一分鐘後重新啟動，下一次五分鐘後重新啟動，之後什麼也不做。一天沒有失敗後，計數會清除。</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m nothing --reset 1d --dry-run</span></code></pre>
+    <p>要執行它，請在以系統管理員身分開啟的終端機中拿掉 <code>--dry-run</code>。你沒有提到的內容會維持原樣，報告會提供還原舊設定的命令。</p>
+    <p>在視窗中選取一個或多個服務，依序選擇 <em>Edit...</em> 和 <em>Set recovery...</em>。表單下方的計畫會隨著你的輸入而改變。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>值得了解</h2>
+    <ul class="points">
+      <li><strong>帶著錯誤停止不算當掉。</strong> 通常，只有當服務沒有回報自己已停止就結束時，Windows 才會採取行動。<code>--on-error-stops yes</code> 也會涵蓋停止時回報錯誤的服務。</li>
+      <li><strong>重新啟動不會消除原因。</strong> 如果服務反覆失敗，請在系統記錄檔中尋找原因。最後一個動作是 <code>nothing</code> 時，Windows 會放棄，而不會沒完沒了地嘗試。</li>
+      <li><strong>Windows 不會記錄這項變更。</strong> 復原設定改變時不會寫入任何事件。只有事先建立的 <a href="{{url:snapshots-and-drift}}">快照</a> 才能在日後告訴你哪裡不同。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>依據來源</h2>
+    <p>Microsoft 對 <a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_failure_actionsw">服務失敗時會發生什麼事</a> 的說明。</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">下載 Windows 版</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">完整參考</a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,63 @@
+<meta name="title" content="Windows サービスを変更したのは誰？ イベント 7040 と 7045">
+<meta name="description" content="イベント 7040 は誰がサービスの開始方法を変えたかを、7045 は誰がサービスを入れたかを示します。両方を 1 つの一覧で読み、どこまでさかのぼれるか、何が載らないかを確認します。">
+<meta name="nav" content="サービスを変更した人">
+<meta name="translated-from" content="a575345bd5fb">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">ガイド</span>
+    <h1>このサービスを変更したのは誰？</h1>
+    <p class="lede">昨日は Windows と一緒に開始していたサービスが、今日は無効になっています。触った覚えのある人はいません。Windows は 2 種類の変更を、それを行ったアカウントと一緒にシステム ログに書き込みます。</p>
+    <p>このページでは、Windows のサービスを管理する無料のプログラム <a href="{{url:download}}">Better Windows Services</a> を使います。<code>bws</code> はそのコマンドラインです。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>2 つのイベント</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>イベント</th><th>起きたこと</th><th>Windows が記録したもの</th></tr></thead>
+        <tbody>
+          <tr><td>7040</td><td>スタートアップの種類が変更された</td><td>サービス、変更前と変更後の種類、アカウント</td></tr>
+          <tr><td>7045</td><td>サービスまたはドライバーがインストールされた</td><td>表示名、ファイル、実行に使うアカウント、インストールした人</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>1 つの一覧として読む</h2>
+    <p>イベント ビューアーでは 1 件ずつ表示されます。このコマンドは新しい順に 1 つの表にまとめます。最後に名前を付けると 1 つのサービス、付けなければコンピューター全体が対象です。</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws history Spooler</span>
+The System log reaches back to 2026-10-11 16:58:05, when HOST\admin cleared it.
+WHEN                 BY          ENTRY    CHANGE
+2026-10-15 10:26:57  HOST\admin  Spooler  start type demand start -&gt; auto start
+2026-10-15 10:26:57  HOST\admin  Spooler  start type auto start -&gt; demand start</code></pre>
+    <p>ウィンドウで <em>Audit...</em>、<em>Change history</em> の順に選びます。そこでは、Windows が自分で行ったことを隠したり、一覧を検索したり、CSV ファイルに保存したりできます。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>この履歴でわからないこと</h2>
+    <ul class="points">
+      <li><strong>ログより古いことはわかりません。</strong>Windows は古いイベントを上書きし、管理者が消去することもできます。回答の最初の行に、どこまでさかのぼれるかが示されます。</li>
+      <li><strong>誰がサービスを開始または停止したかはわかりません。</strong>イベント 7036 はサービスが開始または停止したことを示しますが、アカウントは含まれません。そのため、この一覧にはありません。</li>
+      <li><strong>アカウントの変更や回復の設定の変更もわかりません。</strong>Windows はそのようなイベントを書き込みません。2 つの<a href="{{url:snapshots-and-drift}}">スナップショット</a>を比べれば何が変わったかはわかりますが、誰が行ったかはわかりません。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>イベント 4697 は？</h2>
+    <p>これもサービスのインストール時に書き込まれますが、書き込み先はセキュリティ ログで、管理者が<a href="https://learn.microsoft.com/windows/client-management/mdm/policy-csp-audit">セキュリティ システム拡張の監査</a>をオンにしている場合だけです。イベント 7045 は何もオンにする必要がありません。このプログラムが読むのはシステム ログだけです。</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Windows 版をダウンロード</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">リファレンス全体</a>
+    </div>
+  </div>
+</section>

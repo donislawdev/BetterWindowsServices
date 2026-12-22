@@ -1,0 +1,74 @@
+<meta name="title" content="Coda di stampa bloccata? Riavviare lo spooler di stampa">
+<meta name="description" content="Un documento resta bloccato in coda in Windows 11 o 10. Riavviare lo spooler di stampa, vedere prima che cosa succederà e che cosa fare se il documento ritorna.">
+<meta name="nav" content="Coda di stampa bloccata">
+<meta name="translated-from" content="2dd159e56077">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Guida</span>
+    <h1>La coda di stampa è bloccata</h1>
+    <p class="lede">Un documento indica <em>Stampa in corso</em> o <em>Spooling</em> e non finisce mai, e tutto ciò che viene dopo aspetta. Windows affida ogni stampa a un solo servizio, lo <em>Spooler di stampa</em> (Print Spooler, <code>Spooler</code>). Riavviarlo è ciò che Microsoft propone per eliminare i documenti bloccati.</p>
+    <p>Questa pagina usa <a href="{{url:download}}">Better Windows Services</a>, un programma gratuito per gestire i servizi di Windows. <code>bws</code> è la sua riga di comando.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Risolvere nella finestra</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Scarichi Better Windows Services</a>, lo estragga e lo avvii. Non c'è nulla da installare.</li>
+      <li>Apra la scheda <em>Tools</em> e scelga <em>The printer does not print</em> (la stampante non stampa).</li>
+      <li>Legga il piano. Nomina in ordine ogni servizio che verrà arrestato e avviato. Finora non è cambiato nulla.</li>
+      <li>Prema il pulsante sotto il piano. Modificare un servizio richiede diritti di amministratore, e <em>Restart as admin</em> nella finestra li chiede a Windows.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Lo stesso da un terminale</h2>
+    <p>Il primo comando mostra solo il piano. Il secondo lo esegue, in un terminale aperto come amministratore.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix printer --dry-run</span>
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)
+  2. start  Spooler   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix printer</span></code></pre>
+    <p><code>net stop spooler</code> e <code>net start spooler</code> riavviano lo stesso servizio. Se con lui si è dovuto arrestare un altro servizio, lo lasciano arrestato. Il piano lo riavvia.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Se il documento ritorna</h2>
+    <p>Un documento in attesa di stampa è un file sul disco, e un riavvio non lo elimina. Uno danneggiato può ritornare e bloccare di nuovo la coda. Il passo successivo di Microsoft è svuotare la cartella in cui i documenti aspettano. Questo programma non elimina file, quindi questa parte spetta a Lei:</p>
+    <ol class="prose-list">
+      <li>Arresti lo spooler di stampa. Nella finestra digiti <code>spooler</code> nella casella di ricerca, selezioni il servizio e prema <em>Stop...</em>. In un terminale è <code>bws stop Spooler --dependents</code>.</li>
+      <li>In Esplora file apra <code>C:\Windows\System32\spool\PRINTERS</code> ed elimini i file che contiene. La cartella deve restare.</li>
+      <li>Lo avvii di nuovo con <em>Start...</em> o con <code>bws start Spooler</code> e stampi una pagina di prova.</li>
+    </ol>
+    <p class="note">Quei file sono i documenti in attesa di stampa. Quelli che servono ancora vanno inviati di nuovo alla stampante.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Se lo spooler di stampa continua ad arrestarsi</h2>
+    <ul class="points">
+      <li><strong>Cerchi file danneggiati in quella cartella.</strong> Microsoft dice che possono causare problemi allo spooler di stampa. Svuoti la cartella come descritto sopra.</li>
+      <li><strong>Aggiorni il driver della stampante.</strong> Un driver vecchio può far sì che il servizio smetta di rispondere, e un riavvio non ripara un driver. Quello nuovo si trova sul sito del produttore della stampante.</li>
+      <li><strong>Lasci che Windows lo riavvii da solo.</strong> Ogni servizio ha questa impostazione, e per alcuni è disattivata. <a href="{{url:windows-service-recovery-options}}">Come impostarla</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Da dove viene</h2>
+    <p>Le pagine di Microsoft <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/printer-not-responding">Printer isn't responding</a> e <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/print-spooler-service-not-running">Print Spooler service not running</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Scarica per Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Il riferimento completo</a>
+    </div>
+  </div>
+</section>

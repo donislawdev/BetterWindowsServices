@@ -1,0 +1,74 @@
+<meta name="title" content="Coadă de imprimare blocată? Reporniți Print Spooler">
+<meta name="description" content="Un document s-a blocat în coadă în Windows 11 sau 10. Reporniți Print Spooler, vedeți dinainte ce se va întâmpla și ce faceți dacă documentul revine.">
+<meta name="nav" content="Coadă de imprimare blocată">
+<meta name="translated-from" content="2dd159e56077">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Ghid</span>
+    <h1>Coada de imprimare s-a blocat</h1>
+    <p class="lede">Un document arată <em>Se imprimă</em> sau <em>Se pune în coadă</em> și nu se termină niciodată, iar tot ce este după el așteaptă. Windows dă fiecare document unui singur serviciu, <em>Print Spooler</em> (<code>Spooler</code>). Repornirea lui este ceea ce sugerează Microsoft pentru documentele blocate.</p>
+    <p>Această pagină folosește <a href="{{url:download}}">Better Windows Services</a>, un program gratuit pentru gestionarea serviciilor Windows. <code>bws</code> este linia lui de comandă.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Rezolvați în fereastră</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Descărcați Better Windows Services</a>, dezarhivați-l și porniți-l. Nu este nimic de instalat.</li>
+      <li>Deschideți fila <em>Tools</em> și alegeți <em>The printer does not print</em> (imprimanta nu imprimă).</li>
+      <li>Citiți planul. Numește în ordine fiecare serviciu care va fi oprit și pornit. Până aici nu s-a schimbat nimic.</li>
+      <li>Apăsați butonul de sub plan. Modificarea unui serviciu cere drepturi de administrator, iar <em>Restart as admin</em> din fereastră le cere de la Windows.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Același lucru dintr-un terminal</h2>
+    <p>Prima comandă arată doar planul. A doua îl execută, într-un terminal deschis ca administrator.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix printer --dry-run</span>
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)
+  2. start  Spooler   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix printer</span></code></pre>
+    <p><code>net stop spooler</code> și <code>net start spooler</code> repornesc același serviciu. Dacă împreună cu el a trebuit să se oprească alt serviciu, îl lasă oprit. Planul îl pornește la loc.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Dacă documentul revine</h2>
+    <p>Un document care așteaptă să fie imprimat este un fișier pe disc, iar o repornire nu îl șterge. Unul deteriorat poate reveni și bloca din nou coada. Pasul următor al Microsoft este golirea folderului în care așteaptă documentele. Acest program nu șterge fișiere, așa că partea aceasta vă revine:</p>
+    <ol class="prose-list">
+      <li>Opriți Print Spooler. În fereastră scrieți <code>spooler</code> în caseta de căutare, selectați serviciul și apăsați <em>Stop...</em>. Într-un terminal este <code>bws stop Spooler --dependents</code>.</li>
+      <li>În Explorer deschideți <code>C:\Windows\System32\spool\PRINTERS</code> și ștergeți fișierele din el. Folderul trebuie să rămână.</li>
+      <li>Porniți-l din nou cu <em>Start...</em> sau cu <code>bws start Spooler</code> și imprimați o pagină de probă.</li>
+    </ol>
+    <p class="note">Acele fișiere sunt documentele care așteaptă să fie imprimate. Cele de care mai aveți nevoie trebuie trimise din nou la imprimantă.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Dacă Print Spooler se tot oprește</h2>
+    <ul class="points">
+      <li><strong>Căutați fișiere deteriorate în acel folder.</strong> Microsoft spune că pot cauza probleme cu Print Spooler. Goliți folderul așa cum este descris mai sus.</li>
+      <li><strong>Actualizați driverul imprimantei.</strong> Unul vechi poate face ca serviciul să nu mai răspundă, iar o repornire nu repară un driver. Luați-l pe cel nou de pe site-ul producătorului imprimantei.</li>
+      <li><strong>Lăsați Windows să îl pornească singur la loc.</strong> Fiecare serviciu are această setare, iar la unele este dezactivată. <a href="{{url:windows-service-recovery-options}}">Cum o setați</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>De unde știm</h2>
+    <p>Paginile Microsoft <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/printer-not-responding">Printer isn't responding</a> și <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/print-spooler-service-not-running">Print Spooler service not running</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Descărcați pentru Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Referința completă</a>
+    </div>
+  </div>
+</section>

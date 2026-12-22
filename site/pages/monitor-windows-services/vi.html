@@ -1,0 +1,66 @@
+<meta name="title" content="Kiểm tra dịch vụ Windows có đang chạy không, để giám sát">
+<meta name="description" content="Một lệnh cho biết dịch vụ Windows có đúng như mong đợi không và kết thúc bằng một mã mà script, Task Scheduler hoặc công cụ giám sát đọc được. Không cần agent.">
+<meta name="nav" content="Kiểm tra dịch vụ đang chạy">
+<meta name="translated-from" content="2487cab148ef">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Hướng dẫn</span>
+    <h1>Kiểm tra các dịch vụ của bạn đang chạy</h1>
+    <p class="lede">Bạn nói mình mong đợi gì, và một lệnh trả lời có hoặc không. Lệnh nêu tên từng dịch vụ không đúng như mong đợi, và kết thúc bằng một con số mà script, Task Scheduler hoặc công cụ giám sát đọc được.</p>
+    <p>Trang này dùng <a href="{{url:download}}">Better Windows Services</a>, một chương trình miễn phí để quản lý dịch vụ Windows. <code>bws</code> là dòng lệnh của nó.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Một dịch vụ</h2>
+    <p>Cho biết tên và trạng thái nó cần có.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check Spooler --expect status:running</span>
+As expected: 1 checked, 1 passed.</code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Mọi thứ cần phải chạy</h2>
+    <p>Một truy vấn có thể chọn dịch vụ. Truy vấn này kiểm tra mọi dịch vụ khởi động cùng Windows, không tính trình điều khiển và các bản sao mà Windows tạo cho từng người dùng.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no" --expect status:running</span></code></pre>
+    <p>Câu trả lời đầu tiên thường là không, vì một số dịch vụ tự động sẽ tự dừng khi không có việc gì làm. Loại chúng ra theo tên và giữ lại lệnh:</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no !name:=sppsvc,=edgeupdate" --expect status:running</span></code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Câu trả lời dưới dạng con số</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Mã</th><th>Ý nghĩa</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>Mọi dịch vụ được kiểm tra đều đúng như bạn mong đợi</td></tr>
+          <tr><td>6</td><td>Ít nhất một dịch vụ không đúng, không đọc được, hoặc truy vấn không tìm thấy gì</td></tr>
+          <tr><td>Mã khác</td><td>Việc kiểm tra chưa được thực hiện. <a href="{{url:cli-reference}}">Tất cả các mã</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+<pre class="wrap-lines"><code>bws check Spooler --expect status:running
+if ($LASTEXITCODE -ne 0) { Write-Output "Spooler needs a look" }</code></pre>
+    <p>Dịch vụ không đọc được bị tính là không đạt, nên việc thiếu quyền không bao giờ trông giống tin tốt. Thêm <code>--json</code> khi một chương trình khác đọc câu trả lời.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Những gì lệnh này không làm</h2>
+    <ul class="points">
+      <li><strong>Không theo dõi ở chế độ nền.</strong> Lệnh kiểm tra một lần rồi kết thúc. Chạy thường xuyên đến đâu là do Task Scheduler hoặc công cụ giám sát của bạn quyết định.</li>
+      <li><strong>Không gửi cảnh báo.</strong> Lệnh đưa câu trả lời cho công cụ làm việc đó.</li>
+      <li><strong>Chỉ kiểm tra một máy tính.</strong> Hãy chạy lệnh trên từng máy tính bạn muốn kiểm tra.</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Tải về cho Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Tham chiếu đầy đủ</a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,64 @@
+<meta name="title" content="Treiber in Windows 11 auflisten und nicht signierte finden">
+<meta name="description" content="Sehen Sie jeden Treiber unter Windows 11 oder 10 mit der Firma, die ihn signiert hat, und finden Sie die, denen Windows nicht vertraut. Was jede Antwort bedeutet.">
+<meta name="nav" content="Nicht signierte Treiber finden">
+<meta name="translated-from" content="cdd06d55e744">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Leitfaden</span>
+    <h1>Treiber ohne Signatur finden</h1>
+    <p class="lede">Treiber laufen mit den höchsten Rechten in Windows. Eine Signatur sagt, wer die Datei erstellt hat und dass sie seitdem niemand verändert hat. <code>services.msc</code> zeigt Treiber überhaupt nicht. Hier haben sie eine eigene Liste, und Sie können nach ihren Signaturen fragen.</p>
+    <p>Diese Seite verwendet <a href="{{url:download}}">Better Windows Services</a>, ein kostenloses Programm zum Verwalten von Windows-Diensten. <code>bws</code> ist seine Befehlszeile.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Nach denen fragen, denen Windows nicht vertraut</h2>
+    <p>Eine leere Liste ist eine gute Antwort. Sie bedeutet, dass Windows der Signatur jedes Treibers vertraut, der sich prüfen ließ.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver !signed:trusted"</span></code></pre>
+    <p>Alle Treiber zusammen mit der Firma, die sie signiert hat, zeigt dieser Befehl:</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver" --signatures</span></code></pre>
+    <p>Öffnen Sie im Fenster die Registerkarte <em>Drivers</em> und geben Sie <code>!signed:trusted</code> in das Suchfeld ein. Signaturen werden erst geprüft, wenn Sie danach fragen, die Antwort kann also einige Sekunden dauern.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Was die Antworten bedeuten</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>In einer Abfrage</th><th>Bedeutung</th></tr></thead>
+        <tbody>
+          <tr><td><code>signed:notSigned</code></td><td>Es gibt keine Signatur</td></tr>
+          <tr><td><code>signed:untrustedRoot</code></td><td>Es gibt eine Signatur, aber dieser Computer vertraut dem Aussteller des Zertifikats nicht</td></tr>
+          <tr><td><code>signed:expired</code></td><td>Das Zertifikat hinter der Signatur ist abgelaufen</td></tr>
+          <tr><td><code>signed:tampered</code></td><td>Die Datei wurde nach dem Signieren verändert. Sehen Sie sich diese zuerst an</td></tr>
+          <tr><td><code>file:missing</code></td><td>Der Treiber ist noch registriert, aber seine Datei ist weg. Solche Einträge hinterlassen deinstallierte Programme</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Wenn Sie einen finden</h2>
+    <ul class="points">
+      <li><strong>Keine Signatur heißt nicht gleich Gefahr.</strong> Sehen Sie nach, wo die Datei liegt und wozu sie gehört: <code>bws show NAME</code></li>
+      <li><strong>Glauben Sie einem Firmennamen nur neben einer vertrauenswürdigen Signatur.</strong> Neben jeder anderen Antwort ist er nur das, was die Datei über sich selbst sagt.</li>
+      <li><strong>Dieses Programm ändert keine Treiber.</strong> Es zeigt sie. Um einen zu entfernen, deinstallieren Sie das Programm oder Gerät, mit dem er kam.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Was diese Liste nicht umfasst</h2>
+    <p>Sie enthält die in Windows registrierten Treiber, geladen oder nicht. Treiberpakete, die Windows nur auf Vorrat hält, fehlen. Ob ein Zertifikat zurückgezogen wurde, wird nicht geprüft, denn dafür wäre das Internet nötig.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Für Windows herunterladen</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Die vollständige Referenz</a>
+    </div>
+  </div>
+</section>

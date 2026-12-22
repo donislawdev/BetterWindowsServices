@@ -1,0 +1,68 @@
+<meta name="title" content="Не работает поиск Windows? Две проблемы и два решения">
+<meta name="description" content="Поиск не находит файлы, или поле поиска не реагирует на ввод. В Windows 11 и 10 у каждой проблемы своё решение. Как их различить и что перезапустить.">
+<meta name="nav" content="Не работает поиск Windows">
+<meta name="translated-from" content="4faad5e90788">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Руководство</span>
+    <h1>Поиск в Windows не работает</h1>
+    <p class="lede">Здесь ломаются две разные вещи. Либо поиск открывается и не находит ваши файлы, либо поле поиска вообще не отвечает. В каждом случае перезапускать нужно разные службы.</p>
+    <p>На этой странице используется <a href="{{url:download}}">Better Windows Services</a>, бесплатная программа для управления службами Windows. <code>bws</code> - её командная строка.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Поиск не находит файлы</h2>
+    <p>Windows ищет файлы в индексе, а служба <em>Windows Search</em> (<code>WSearch</code>) поддерживает его в актуальном состоянии. Если индексирование приостановлено, Microsoft советует перезапустить эту службу, чтобы оно продолжилось раньше. В программе это <em>Search does not find files</em> (поиск не находит файлы).</p>
+    <p>Индекс заполняется постепенно, поэтому какое-то время после перезапуска результаты могут быть неполными.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Поле поиска не отвечает</h2>
+    <p>Перезапустите службу кэша шрифтов Windows, <em>Windows Font Cache Service</em> (<code>FontCache</code>). Кажется, что связи нет, но это первое решение на странице Microsoft о проблемах с поиском. В программе это <em>The search box does not respond</em> (поле поиска не отвечает).</p>
+    <p>Если не помогло, завершите само поле поиска. Это программа, а не служба. Откройте <em>Диспетчер задач</em>, найдите <code>SearchHost.exe</code> в Windows 11 или <code>SearchUI.exe</code> в Windows 10 и завершите его. Windows запустит его снова при следующем поиске.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Исправить в окне</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Скачайте Better Windows Services</a>, распакуйте и запустите. Устанавливать ничего не нужно.</li>
+      <li>Откройте вкладку <em>Tools</em> и выберите карточку, которая подходит к вашей проблеме.</li>
+      <li>Прочитайте план. Он по порядку называет каждую службу, которая будет остановлена и запущена. Пока ничего не изменилось.</li>
+      <li>Нажмите кнопку под планом. Чтобы изменить службу, нужны права администратора, и <em>Restart as admin</em> в окне запросит их у Windows.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>То же самое из терминала</h2>
+    <p>Обе команды ниже только показывают план. Уберите <code>--dry-run</code>, чтобы выполнить его, в терминале, открытом от имени администратора.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix indexing --dry-run</span>
+Plan: restart WSearch  (2 steps)
+  1. stop   WSearch   (asked for)
+  2. start  WSearch   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix search --dry-run</span>
+Plan: restart FontCache  (2 steps)
+  1. stop   FontCache   (asked for)
+  2. start  FontCache   (put back)</code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Откуда это известно</h2>
+    <p>Страницы Microsoft <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/fix-problems-in-windows-search">Fix problems in Windows Search</a> и <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/windows-search-performance-issues">Windows Search performance issues</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Скачать для Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Полный справочник</a>
+    </div>
+  </div>
+</section>

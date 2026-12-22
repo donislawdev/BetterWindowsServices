@@ -1,0 +1,63 @@
+<meta name="title" content="من غيّر خدمة Windows؟ الحدثان 7040 و 7045">
+<meta name="description" content="يخبرك الحدث 7040 بمن غيّر طريقة بدء الخدمة، والحدث 7045 بمن ثبّت خدمة. اقرأهما كقائمة واحدة واعرف إلى أي مدى تعود وما الذي لا تذكره.">
+<meta name="nav" content="من غيّر خدمة">
+<meta name="translated-from" content="a575345bd5fb">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">دليل</span>
+    <h1>من غيّر هذه الخدمة؟</h1>
+    <p class="lede">خدمة كانت تبدأ أمس مع Windows أصبحت اليوم معطّلة، ولا أحد يتذكر أنه لمسها. يكتب Windows نوعين من التغييرات في سجل النظام (System)، مع الحساب الذي أجراها.</p>
+    <p>تستخدم هذه الصفحة <a href="{{url:download}}">Better Windows Services</a>، وهو برنامج مجاني لإدارة خدمات Windows. أما <code>bws</code> فهو سطر الأوامر الخاص به.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>الحدثان</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>الحدث</th><th>ما الذي حدث</th><th>ما الذي سجّله Windows</th></tr></thead>
+        <tbody>
+          <tr><td>7040</td><td>تغيّر نوع بدء التشغيل</td><td>الخدمة والنوع قبل التغيير وبعده والحساب</td></tr>
+          <tr><td>7045</td><td>ثُبّتت خدمة أو برنامج تشغيل</td><td>الاسم المعروض والملف والحساب الذي تعمل به ومن ثبّتها</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>اقرأهما كقائمة واحدة</h2>
+    <p>يعرضهما عارض الأحداث واحدًا تلو الآخر. يجمعهما هذا الأمر في جدول واحد، الأحدث أولًا. إذا أضفت اسمًا في النهاية حصلت على خدمة واحدة، وبلا اسم على الكمبيوتر كله.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws history Spooler</span>
+The System log reaches back to 2026-10-11 16:58:05, when HOST\admin cleared it.
+WHEN                 BY          ENTRY    CHANGE
+2026-10-15 10:26:57  HOST\admin  Spooler  start type demand start -&gt; auto start
+2026-10-15 10:26:57  HOST\admin  Spooler  start type auto start -&gt; demand start</code></pre>
+    <p>في النافذة اختر <em dir="ltr">Audit...</em> ثم <em dir="ltr">Change history</em>. هناك يمكنك إخفاء ما فعله Windows بنفسه، والبحث في القائمة، وحفظها في ملف CSV.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ما الذي لا يخبرك به هذا السجل</h2>
+    <ul class="points">
+      <li><strong>لا شيء أقدم من السجل.</strong> يكتب Windows فوق الأحداث القديمة، ويمكن للمسؤول مسحها. يقول السطر الأول من الإجابة إلى أي تاريخ يعود السجل.</li>
+      <li><strong>ولا من شغّل خدمة أو أوقفها.</strong> يقول الحدث 7036 إن خدمة بدأت أو توقفت، لكنه لا يحمل أي حساب. لذلك لا يظهر في هذه القائمة.</li>
+      <li><strong>ولا حسابًا جديدًا أو إعدادات استرداد جديدة.</strong> لا يكتب Windows حدثًا كهذا. قارن بين <a href="{{url:snapshots-and-drift}}">لقطتين</a> لترى ما تغيّر، وإن لم تعرف من غيّره.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>وماذا عن الحدث 4697؟</h2>
+    <p>يُكتب هو أيضًا عند تثبيت خدمة، لكن في سجل الأمان (Security)، وفقط إذا فعّل المسؤول <a href="https://learn.microsoft.com/windows/client-management/mdm/policy-csp-audit">تدقيق ملحقات نظام الأمان</a>. أما الحدث 7045 فلا يحتاج إلى تفعيل أي شيء. يقرأ هذا البرنامج سجل System فقط.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">تنزيل لنظام Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">المرجع الكامل</a>
+    </div>
+  </div>
+</section>

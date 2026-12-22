@@ -1,0 +1,69 @@
+<meta name="title" content="실패한 Windows 서비스를 자동으로 다시 시작하기">
+<meta name="description" content="중단된 서비스를 Windows가 다시 시작하게 하세요. 첫 번째, 두 번째, 이후 실패의 의미, 횟수가 초기화되는 시점, 여러 서비스를 한 번에 설정하는 방법을 설명합니다.">
+<meta name="nav" content="실패한 서비스 다시 시작">
+<meta name="translated-from" content="1a4c7c232ffd">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">가이드</span>
+    <h1>실패한 서비스를 Windows가 다시 시작하게 하기</h1>
+    <p class="lede">서비스가 밤에 중단되면 누군가 알아차릴 때까지 그대로 멈춰 있을 수 있습니다. Windows는 스스로 다시 시작할 수 있습니다. 이 설정은 <code>services.msc</code>의 <em>복구</em>(Recovery) 탭에 있으며 한 번에 서비스 하나씩 설정합니다. 여기서는 여러 개를 한꺼번에 설정하고 무엇이 바뀔지 먼저 볼 수 있습니다.</p>
+    <p>이 페이지는 Windows 서비스를 관리하는 무료 프로그램 <a href="{{url:download}}">Better Windows Services</a>를 사용합니다. <code>bws</code>는 그 명령줄입니다.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Windows가 할 수 있는 일</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>일어나는 일</th><th>명령줄에서</th></tr></thead>
+        <tbody>
+          <tr><td>선택한 시간이 지나면 Windows가 서비스를 다시 시작합니다</td><td><code>restart:1m</code></td></tr>
+          <tr><td>Windows가 지정한 프로그램을 실행합니다</td><td><code>program:30s</code></td></tr>
+          <tr><td>Windows가 컴퓨터를 다시 시작합니다</td><td><code>reboot:5m</code></td></tr>
+          <tr><td>Windows가 아무것도 하지 않습니다</td><td><code>nothing</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>첫 번째, 두 번째, 이후 실패</h2>
+    <p>Windows는 컴퓨터가 켜진 뒤 서비스가 몇 번 실패했는지 셉니다. 첫 번째 동작은 첫 실패에, 두 번째 동작은 두 번째 실패에, 마지막 동작은 그 뒤의 모든 실패에 대응합니다. 선택한 기간 동안 실패가 없으면 횟수는 0으로 돌아갑니다.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>설정 방법</h2>
+    <p>이 예는 1분 뒤에 다시 시작하고, 다음번에는 5분 뒤에 다시 시작하며, 그다음에는 아무것도 하지 않도록 요청합니다. 하루 동안 실패가 없으면 횟수가 지워집니다.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m nothing --reset 1d --dry-run</span></code></pre>
+    <p>실행하려면 관리자 권한으로 연 터미널에서 <code>--dry-run</code>을 빼세요. 언급하지 않은 것은 그대로 유지되며, 보고서는 이전 설정으로 되돌리는 명령을 알려 줍니다.</p>
+    <p>창에서 서비스를 하나 이상 선택한 다음 <em>Edit...</em>, <em>Set recovery...</em>를 차례로 선택하세요. 입력하는 동안 양식 아래의 계획이 바뀝니다.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>알아 두면 좋은 점</h2>
+    <ul class="points">
+      <li><strong>오류와 함께 중지되는 것은 비정상 종료가 아닙니다.</strong> 보통 Windows는 서비스가 중지되었다고 알리지 않고 끝났을 때만 동작합니다. <code>--on-error-stops yes</code>는 중지되면서 오류를 보고하는 서비스도 포함합니다.</li>
+      <li><strong>다시 시작해도 원인은 해결되지 않습니다.</strong> 서비스가 계속 실패하면 시스템 로그에서 이유를 찾으세요. 마지막 동작이 <code>nothing</code>이면 Windows는 끝없이 시도하지 않고 그만둡니다.</li>
+      <li><strong>Windows는 이 변경을 기록하지 않습니다.</strong> 복구 설정이 바뀌어도 이벤트가 기록되지 않습니다. 미리 만들어 둔 <a href="{{url:snapshots-and-drift}}">스냅샷</a>만이 나중에 무엇이 달랐는지 보여 줄 수 있습니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>이 내용의 출처</h2>
+    <p><a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_failure_actionsw">서비스가 실패하면 일어나는 일</a>에 대한 Microsoft의 설명.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Windows용 다운로드</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">전체 참조</a>
+    </div>
+  </div>
+</section>

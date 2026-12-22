@@ -1,0 +1,74 @@
+<meta name="title" content="¿Cola de impresión atascada? Reinicie el servicio en Windows">
+<meta name="description" content="Un documento se queda atascado en la cola en Windows 11 o 10. Reinicie la cola de impresión, vea antes qué va a pasar y sepa qué hacer si el documento vuelve.">
+<meta name="nav" content="Cola de impresión atascada">
+<meta name="translated-from" content="2dd159e56077">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Guía</span>
+    <h1>La cola de impresión está atascada</h1>
+    <p class="lede">Un documento dice <em>Imprimiendo</em> o <em>En cola</em> y no termina nunca, y todo lo que va detrás espera. Windows entrega cada documento a un solo servicio, la <em>Cola de impresión</em> (Print Spooler, <code>Spooler</code>). Reiniciarlo es lo que Microsoft propone para quitar los documentos atascados.</p>
+    <p>Esta página usa <a href="{{url:download}}">Better Windows Services</a>, un programa gratuito para administrar los servicios de Windows. <code>bws</code> es su línea de comandos.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Arreglarlo en la ventana</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Descargue Better Windows Services</a>, descomprímalo y ejecútelo. No hay nada que instalar.</li>
+      <li>Abra la pestaña <em>Tools</em> y elija <em>The printer does not print</em> (la impresora no imprime).</li>
+      <li>Lea el plan. Nombra en orden cada servicio que se detendrá y se iniciará. Todavía no ha cambiado nada.</li>
+      <li>Pulse el botón que hay debajo del plan. Cambiar un servicio requiere derechos de administrador, y <em>Restart as admin</em> en la ventana se los pide a Windows.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Lo mismo desde un terminal</h2>
+    <p>El primer comando solo muestra el plan. El segundo lo ejecuta, en un terminal abierto como administrador.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix printer --dry-run</span>
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)
+  2. start  Spooler   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix printer</span></code></pre>
+    <p><code>net stop spooler</code> y <code>net start spooler</code> reinician el mismo servicio. Si otro servicio tuvo que detenerse con él, lo dejan detenido. El plan lo vuelve a iniciar.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Si el documento vuelve</h2>
+    <p>Un documento pendiente de imprimir es un archivo en el disco, y un reinicio no lo borra. Uno dañado puede volver y bloquear la cola otra vez. El siguiente paso de Microsoft es vaciar la carpeta donde esperan los documentos. Este programa no borra archivos, así que esa parte le toca a usted:</p>
+    <ol class="prose-list">
+      <li>Detenga la cola de impresión. En la ventana escriba <code>spooler</code> en el cuadro de búsqueda, seleccione el servicio y pulse <em>Stop...</em>. En un terminal es <code>bws stop Spooler --dependents</code>.</li>
+      <li>En el Explorador de archivos abra <code>C:\Windows\System32\spool\PRINTERS</code> y borre los archivos que contiene. Conserve la carpeta.</li>
+      <li>Vuelva a iniciarla con <em>Start...</em> o con <code>bws start Spooler</code> e imprima una página de prueba.</li>
+    </ol>
+    <p class="note">Esos archivos son los documentos pendientes de imprimir. Los que todavía necesite tendrá que enviarlos otra vez a la impresora.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Si la cola de impresión se detiene una y otra vez</h2>
+    <ul class="points">
+      <li><strong>Busque archivos dañados en esa carpeta.</strong> Microsoft dice que pueden causar problemas con la cola de impresión. Vacíe la carpeta como se describe arriba.</li>
+      <li><strong>Actualice el controlador de la impresora.</strong> Uno antiguo puede hacer que el servicio deje de responder, y un reinicio no repara un controlador. Descargue el nuevo del sitio web del fabricante de la impresora.</li>
+      <li><strong>Deje que Windows la inicie de nuevo por sí solo.</strong> Todos los servicios tienen ese ajuste, y en algunos está desactivado. <a href="{{url:windows-service-recovery-options}}">Cómo configurarlo</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>De dónde sale esto</h2>
+    <p>Las páginas de Microsoft <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/printer-not-responding">Printer isn't responding</a> y <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/print-spooler-service-not-running">Print Spooler service not running</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Descargar para Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">La referencia completa</a>
+    </div>
+  </div>
+</section>

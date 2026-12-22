@@ -1,0 +1,72 @@
+<meta name="title" content="Audio services not responding? How to restart them">
+<meta name="description" content="No sound on Windows 11 or 10 and a message that audio services are not responding. Restart both in the right order, and see what to check if it stays silent.">
+<meta name="nav" content="Audio services not responding">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Guide</span>
+    <h1>Audio services are not responding</h1>
+    <p class="lede">The sound is gone and Windows says that audio services are not responding. Sound in Windows needs two services, <em>Windows Audio</em> (<code>Audiosrv</code>) and <em>Windows Audio Endpoint Builder</em> (<code>AudioEndpointBuilder</code>), and both have to be running.</p>
+    <p>This page uses <a href="{{url:download}}">Better Windows Services</a>, a free program for managing Windows services. <code>bws</code> is its command line.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Fix it in the window</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Download Better Windows Services</a>, unzip it and run it. There is nothing to install.</li>
+      <li>Open the <em>Tools</em> tab and choose <em>There is no sound</em>.</li>
+      <li>Read the plan. It names every service that will be stopped and started, in order. Nothing has changed yet.</li>
+      <li>Press the button under the plan. Changing a service needs administrator rights, and <em>Restart as admin</em> in the window asks Windows for them.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>The same from a terminal</h2>
+    <p>The first command only shows the plan. The second one carries it out, from a prompt opened as administrator.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix sound --dry-run</span>
+Plan: restart AudioEndpointBuilder  (4 steps)
+  1. stop   Audiosrv               (would break otherwise)
+  2. stop   AudioEndpointBuilder   (asked for)
+  3. start  AudioEndpointBuilder   (put back)
+  4. start  Audiosrv               (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix sound</span></code></pre>
+    <p>There are four steps because <em>Windows Audio</em> needs the other service. Windows does not stop a service that a running one needs, so the plan stops both and starts them again in the right order.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>First see whether they are running</h2>
+    <p>This changes nothing and needs no administrator rights.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "name:Audiosrv,AudioEndpointBuilder" --expect status:running</span>
+As expected: 2 checked, 2 passed.</code></pre>
+    <p>If both are running and there is still no sound, look for the reason somewhere else first. The list below is a good place to start.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>If there is still no sound</h2>
+    <ul class="points">
+      <li><strong>The sound may be going to another device.</strong> Open <em>Settings</em>, <em>System</em>, <em>Sound</em> and look at the output. It may be a monitor or a headset that is switched off.</li>
+      <li><strong>The driver may be the problem.</strong> A restart does not repair an audio driver. Install it again from the website of the maker of the computer or the sound card.</li>
+      <li><strong>One of the two may be disabled.</strong> <code>bws show Audiosrv</code> says how it starts. <code>bws start-type Audiosrv automatic --dry-run</code> shows what turning it back on would change.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Where this comes from</h2>
+    <p>Microsoft's page <a href="https://learn.microsoft.com/windows-hardware/drivers/audio/usb-audio-not-playing">USB audio not playing</a> says that both services must be running for sound to work.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Download for Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">The full reference</a>
+    </div>
+  </div>
+</section>

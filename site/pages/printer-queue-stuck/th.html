@@ -1,0 +1,74 @@
+<meta name="title" content="คิวเครื่องพิมพ์ค้าง? เริ่ม Print Spooler ใหม่">
+<meta name="description" content="เอกสารค้างในคิวพิมพ์บน Windows 11 หรือ 10 ใช่ไหม ดูก่อนว่าจะเกิดอะไรขึ้น แล้วเริ่ม Print Spooler ใหม่ พร้อมวิธีทำเมื่อเอกสารกลับมาอีก">
+<meta name="nav" content="คิวเครื่องพิมพ์ค้าง">
+<meta name="translated-from" content="2dd159e56077">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">คู่มือ</span>
+    <h1>คิวเครื่องพิมพ์ค้าง</h1>
+    <p class="lede">เอกสารหนึ่งขึ้นว่า <em>Printing</em> หรือ <em>Spooling</em> แล้วไม่เสร็จสักที ทุกอย่างที่ต่อท้ายจึงต้องรอ Windows ส่งงานพิมพ์ทุกงานให้บริการเดียว คือ <em>Print Spooler</em> (<code>Spooler</code>) การเริ่มบริการนี้ใหม่คือวิธีที่ Microsoft แนะนำสำหรับล้างงานที่ค้าง</p>
+    <p>หน้านี้ใช้ <a href="{{url:download}}">Better Windows Services</a> โปรแกรมฟรีสำหรับจัดการบริการของ Windows ส่วน <code>bws</code> คือบรรทัดคำสั่งของโปรแกรม</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>แก้ไขในหน้าต่าง</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">ดาวน์โหลด Better Windows Services</a> แตกไฟล์แล้วเปิดโปรแกรม ไม่ต้องติดตั้งอะไร</li>
+      <li>เปิดแท็บ <em>Tools</em> แล้วเลือก <em>The printer does not print</em> (เครื่องพิมพ์ไม่พิมพ์)</li>
+      <li>อ่านแผน แผนจะบอกชื่อบริการทุกตัวที่จะถูกหยุดและเริ่มตามลำดับ จนถึงตรงนี้ยังไม่มีอะไรเปลี่ยน</li>
+      <li>กดปุ่มใต้แผน การเปลี่ยนบริการต้องใช้สิทธิ์ผู้ดูแลระบบ และ <em>Restart as admin</em> ในหน้าต่างจะขอสิทธิ์นั้นจาก Windows</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ทำแบบเดียวกันจากเทอร์มินัล</h2>
+    <p>คำสั่งแรกแสดงแผนเท่านั้น คำสั่งที่สองลงมือทำตามแผน ในเทอร์มินัลที่เปิดด้วยสิทธิ์ผู้ดูแลระบบ</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix printer --dry-run</span>
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)
+  2. start  Spooler   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix printer</span></code></pre>
+    <p><code>net stop spooler</code> และ <code>net start spooler</code> เริ่มบริการเดียวกันนี้ใหม่ แต่ถ้ามีบริการอื่นต้องหยุดตามไปด้วย คำสั่งคู่นี้จะปล่อยให้บริการนั้นหยุดอยู่ ส่วนแผนจะเริ่มให้ใหม่</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ถ้าเอกสารกลับมาอีก</h2>
+    <p>งานที่รอพิมพ์คือไฟล์บนดิสก์ และการเริ่มใหม่ไม่ได้ลบไฟล์นั้น ไฟล์ที่เสียหายอาจกลับมาและทำให้คิวค้างอีก ขั้นต่อไปที่ Microsoft แนะนำคือล้างโฟลเดอร์ที่งานรออยู่ โปรแกรมนี้ไม่ลบไฟล์ ส่วนนี้คุณจึงต้องทำเอง:</p>
+    <ol class="prose-list">
+      <li>หยุด Print Spooler ในหน้าต่าง พิมพ์ <code>spooler</code> ในช่องค้นหา เลือกบริการ แล้วกด <em>Stop...</em> ในเทอร์มินัลใช้ <code>bws stop Spooler --dependents</code></li>
+      <li>ใน File Explorer เปิด <code>C:\Windows\System32\spool\PRINTERS</code> แล้วลบไฟล์ข้างใน อย่าลบตัวโฟลเดอร์</li>
+      <li>เริ่มบริการอีกครั้งด้วย <em>Start...</em> หรือ <code>bws start Spooler</code> แล้วลองพิมพ์หนึ่งหน้า</li>
+    </ol>
+    <p class="note">ไฟล์เหล่านั้นคือเอกสารที่รอพิมพ์ เอกสารที่ยังต้องใช้ต้องส่งไปที่เครื่องพิมพ์ใหม่</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ถ้า Print Spooler หยุดซ้ำๆ</h2>
+    <ul class="points">
+      <li><strong>หาไฟล์ที่เสียหายในโฟลเดอร์นั้น</strong> Microsoft บอกว่าไฟล์แบบนี้ทำให้ Print Spooler มีปัญหาได้ ล้างโฟลเดอร์ตามที่อธิบายไว้ข้างบน</li>
+      <li><strong>อัปเดตไดรเวอร์เครื่องพิมพ์</strong> ไดรเวอร์เก่าอาจทำให้บริการหยุดตอบสนอง และการเริ่มใหม่ไม่ได้ซ่อมไดรเวอร์ ดาวน์โหลดตัวใหม่จากเว็บไซต์ของผู้ผลิตเครื่องพิมพ์</li>
+      <li><strong>ให้ Windows เริ่มบริการใหม่เอง</strong> บริการทุกตัวมีการตั้งค่านี้ และบางตัวปิดไว้ <a href="{{url:windows-service-recovery-options}}">วิธีตั้งค่า</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ข้อมูลนี้มาจากไหน</h2>
+    <p>หน้าของ Microsoft <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/printer-not-responding">Printer isn't responding</a> และ <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/print-spooler-service-not-running">Print Spooler service not running</a></p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">ดาวน์โหลดสำหรับ Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">เอกสารอ้างอิงฉบับเต็ม</a>
+    </div>
+  </div>
+</section>

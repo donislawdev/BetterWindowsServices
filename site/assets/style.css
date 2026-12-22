@@ -492,7 +492,7 @@ main { flex: 1; }
   margin-bottom: var(--s-3);
 }
 
-.band h2 + p, .band h2 + .lede { margin-top: var(--s-4); }
+.band h2 + p, .band h2 + .lede, .band h2 + .points, .band h2 + .prose-list, .band h2 + .table-wrap { margin-top: var(--s-4); }
 .band h2 + .grid, .band p + .grid, .band h2 + .split, .band .lede + .split,
 .band p + .split, .band h2 + pre, .band p + .cards, .band .lede + .cards, .band .lede + pre,
 .band .lede + .compare, .band .lede + .grid { margin-top: var(--s-6); }
@@ -515,6 +515,18 @@ main { flex: 1; }
 .table-wrap + p { margin-top: var(--s-4); }
 
 .more::after { content: " \2192"; }
+
+/* Where to go next at the end of a page: links as wide as their words, wrapping onto the next line. */
+.related {
+  list-style: none;
+  padding: 0;
+  margin-top: var(--s-5);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3) var(--s-6);
+}
+
+.related a { font-weight: 600; }
 
 /* ---- Hero ------------------------------------------------------------------------- */
 

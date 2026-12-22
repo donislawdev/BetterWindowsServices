@@ -1,0 +1,74 @@
+<meta name="title" content="प्रिंटर कतार अटक गई? Print Spooler को फिर से शुरू करें">
+<meta name="description" content="Windows 11 या 10 में दस्तावेज़ प्रिंट कतार में अटक गया? पहले देखें कि क्या होगा, फिर Print Spooler को फिर से शुरू करें। दस्तावेज़ लौट आए तो क्या करें।">
+<meta name="nav" content="प्रिंटर कतार अटक गई">
+<meta name="translated-from" content="2dd159e56077">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">गाइड</span>
+    <h1>प्रिंटर कतार अटक गई है</h1>
+    <p class="lede">एक दस्तावेज़ <em>Printing</em> या <em>Spooling</em> दिखाता है और कभी पूरा नहीं होता, और उसके पीछे सब कुछ इंतज़ार करता है। Windows हर प्रिंट कार्य एक ही सेवा को देता है, <em>Print Spooler</em> (<code>Spooler</code>)। अटके कार्य हटाने के लिए Microsoft इसी सेवा को फिर से शुरू करने का सुझाव देता है।</p>
+    <p>यह पृष्ठ <a href="{{url:download}}">Better Windows Services</a> का उपयोग करता है, जो Windows सेवाएँ प्रबंधित करने का मुफ़्त प्रोग्राम है। <code>bws</code> इसकी कमांड लाइन है।</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>विंडो में ठीक करें</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Better Windows Services डाउनलोड करें</a>, उसे अनज़िप करें और चलाएँ। कुछ भी इंस्टॉल नहीं करना है।</li>
+      <li><em>Tools</em> टैब खोलें और <em>The printer does not print</em> (प्रिंटर प्रिंट नहीं करता) चुनें।</li>
+      <li>योजना पढ़ें। उसमें क्रम से हर उस सेवा का नाम है जो रोकी और शुरू की जाएगी। अभी तक कुछ नहीं बदला है।</li>
+      <li>योजना के नीचे वाला बटन दबाएँ। सेवा बदलने के लिए व्यवस्थापक अधिकार चाहिए, और विंडो का <em>Restart as admin</em> इन्हें Windows से माँगता है।</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>यही काम टर्मिनल से</h2>
+    <p>पहला कमांड केवल योजना दिखाता है। दूसरा उसे लागू करता है, व्यवस्थापक के रूप में खोले गए टर्मिनल में।</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix printer --dry-run</span>
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)
+  2. start  Spooler   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix printer</span></code></pre>
+    <p><code>net stop spooler</code> और <code>net start spooler</code> भी इसी सेवा को फिर से शुरू करते हैं। अगर इसके साथ किसी और सेवा को रुकना पड़ा, तो वे उसे रुका हुआ छोड़ देते हैं। योजना उसे फिर से शुरू करती है।</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>अगर दस्तावेज़ लौट आए</h2>
+    <p>प्रिंट का इंतज़ार करता कार्य डिस्क पर एक फ़ाइल है, और फिर से शुरू करने से वह नहीं मिटती। ख़राब फ़ाइल लौटकर कतार को फिर अटका सकती है। Microsoft का अगला कदम उस फ़ोल्डर को ख़ाली करना है जहाँ कार्य इंतज़ार करते हैं। यह प्रोग्राम फ़ाइलें नहीं मिटाता, इसलिए यह हिस्सा आपको करना है:</p>
+    <ol class="prose-list">
+      <li>Print Spooler को रोकें। विंडो में खोज बॉक्स में <code>spooler</code> लिखें, सेवा चुनें और <em>Stop...</em> दबाएँ। टर्मिनल में यह <code>bws stop Spooler --dependents</code> है।</li>
+      <li>File Explorer में <code>C:\Windows\System32\spool\PRINTERS</code> खोलें और अंदर की फ़ाइलें मिटाएँ। फ़ोल्डर को रहने दें।</li>
+      <li><em>Start...</em> या <code>bws start Spooler</code> से इसे फिर शुरू करें और जाँच के लिए एक पृष्ठ प्रिंट करें।</li>
+    </ol>
+    <p class="note">वे फ़ाइलें ही प्रिंट का इंतज़ार करते दस्तावेज़ हैं। जो दस्तावेज़ अब भी चाहिए, उन्हें प्रिंटर को फिर से भेजना होगा।</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>अगर Print Spooler बार-बार रुकता है</h2>
+    <ul class="points">
+      <li><strong>उस फ़ोल्डर में ख़राब फ़ाइलें देखें।</strong> Microsoft के अनुसार ये Print Spooler में समस्याएँ पैदा कर सकती हैं। ऊपर बताए तरीके से फ़ोल्डर ख़ाली करें।</li>
+      <li><strong>प्रिंटर ड्राइवर अपडेट करें।</strong> पुराने ड्राइवर से सेवा जवाब देना बंद कर सकती है, और फिर से शुरू करने से ड्राइवर ठीक नहीं होता। नया ड्राइवर प्रिंटर निर्माता की वेबसाइट से लें।</li>
+      <li><strong>Windows को इसे ख़ुद फिर से शुरू करने दें।</strong> हर सेवा में यह सेटिंग होती है, और कुछ में यह बंद रहती है। <a href="{{url:windows-service-recovery-options}}">इसे कैसे सेट करें</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>यह जानकारी कहाँ से है</h2>
+    <p>Microsoft के पृष्ठ <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/printer-not-responding">Printer isn't responding</a> और <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/print-spooler-service-not-running">Print Spooler service not running</a>।</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Windows के लिए डाउनलोड करें</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">पूरा संदर्भ</a>
+    </div>
+  </div>
+</section>

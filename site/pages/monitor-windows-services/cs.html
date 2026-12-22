@@ -1,0 +1,66 @@
+<meta name="title" content="Běží služba Windows? Kontrola pro monitorování">
+<meta name="description" content="Jeden příkaz řekne, jestli jsou služby Windows takové, jaké mají být, a skončí kódem, který přečte skript, Plánovač úloh nebo monitorování. Bez agenta.">
+<meta name="nav" content="Kontrola, jestli služby běží">
+<meta name="translated-from" content="2487cab148ef">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Průvodce</span>
+    <h1>Ověřte, že vaše služby běží</h1>
+    <p class="lede">Řekněte, co očekáváte, a jeden příkaz odpoví ano nebo ne. Vyjmenuje každou službu, která není taková, jaká má být, a skončí číslem, které přečte skript, Plánovač úloh nebo monitorovací nástroj.</p>
+    <p>Tato stránka používá <a href="{{url:download}}">Better Windows Services</a>, bezplatný program pro správu služeb Windows. <code>bws</code> je jeho příkazový řádek.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Jedna služba</h2>
+    <p>Zadejte její jméno a jaká má být.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check Spooler --expect status:running</span>
+As expected: 1 checked, 1 passed.</code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Všechno, co má běžet</h2>
+    <p>Služby může vybrat dotaz. Tenhle kontroluje každou službu, která se spouští s Windows, bez ovladačů a bez kopií, které Windows vytváří pro každého uživatele.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no" --expect status:running</span></code></pre>
+    <p>První odpověď bývá ne, protože některé automatické služby se samy zastaví, když nemají co dělat. Vyřaďte je podle jména a příkaz si nechte:</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no !name:=sppsvc,=edgeupdate" --expect status:running</span></code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Odpověď jako číslo</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Kód</th><th>Co znamená</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>Každá kontrolovaná služba je taková, jakou očekáváte</td></tr>
+          <tr><td>6</td><td>Aspoň jedna není, nešla přečíst, nebo dotaz nic nenašel</td></tr>
+          <tr><td>Každý jiný</td><td>Kontrola neproběhla. <a href="{{url:cli-reference}}">Všechny kódy</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+<pre class="wrap-lines"><code>bws check Spooler --expect status:running
+if ($LASTEXITCODE -ne 0) { Write-Output "Spooler needs a look" }</code></pre>
+    <p>Služba, která nešla přečíst, se počítá jako nevyhovující, takže chybějící práva nikdy nevypadají jako dobrá zpráva. Přidejte <code>--json</code>, když odpověď čte jiný program.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Co to nedělá</h2>
+    <ul class="points">
+      <li><strong>Nehlídá to na pozadí.</strong> Zkontroluje jednou a skončí. Jak často se spouští, určuje Plánovač úloh nebo váš monitorovací nástroj.</li>
+      <li><strong>Neposílá to upozornění.</strong> Dá odpověď nástroji, který je posílá.</li>
+      <li><strong>Kontroluje to jeden počítač.</strong> Spusťte to na každém, který chcete ověřit.</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Stáhnout pro Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Úplná reference</a>
+    </div>
+  </div>
+</section>

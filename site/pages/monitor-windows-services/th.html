@@ -1,0 +1,66 @@
+<meta name="title" content="ตรวจว่าบริการของ Windows ทำงานอยู่ไหม สำหรับการมอนิเตอร์">
+<meta name="description" content="คำสั่งเดียวบอกว่าบริการของ Windows เป็นอย่างที่ควรหรือไม่ และจบด้วยรหัสที่สคริปต์ Task Scheduler หรือเครื่องมือมอนิเตอร์อ่านได้ ไม่ต้องติดตั้งเอเจนต์">
+<meta name="nav" content="ตรวจว่าบริการทำงานอยู่">
+<meta name="translated-from" content="2487cab148ef">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">คู่มือ</span>
+    <h1>ตรวจว่าบริการของคุณทำงานอยู่</h1>
+    <p class="lede">บอกสิ่งที่คุณคาดหวัง แล้วคำสั่งเดียวจะตอบว่าใช่หรือไม่ใช่ คำสั่งจะบอกชื่อบริการทุกตัวที่ไม่เป็นอย่างที่ควร และจบด้วยตัวเลขที่สคริปต์ Task Scheduler หรือเครื่องมือมอนิเตอร์อ่านได้</p>
+    <p>หน้านี้ใช้ <a href="{{url:download}}">Better Windows Services</a> โปรแกรมฟรีสำหรับจัดการบริการของ Windows ส่วน <code>bws</code> คือบรรทัดคำสั่งของโปรแกรม</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>บริการเดียว</h2>
+    <p>ระบุชื่อและสภาพที่ควรเป็น</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check Spooler --expect status:running</span>
+As expected: 1 checked, 1 passed.</code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ทุกอย่างที่ควรทำงานอยู่</h2>
+    <p>ใช้คิวรีเลือกบริการได้ คิวรีนี้ตรวจบริการทุกตัวที่เริ่มพร้อม Windows ไม่รวมไดรเวอร์และสำเนาที่ Windows สร้างให้ผู้ใช้แต่ละคน</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no" --expect status:running</span></code></pre>
+    <p>คำตอบแรกมักจะเป็นไม่ใช่ เพราะบริการอัตโนมัติบางตัวหยุดเองเมื่อไม่มีงานทำ ตัดบริการเหล่านั้นออกตามชื่อ แล้วเก็บคำสั่งไว้ใช้:</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no !name:=sppsvc,=edgeupdate" --expect status:running</span></code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>คำตอบเป็นตัวเลข</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>รหัส</th><th>ความหมาย</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>บริการทุกตัวที่ตรวจเป็นอย่างที่คุณคาดหวัง</td></tr>
+          <tr><td>6</td><td>อย่างน้อยหนึ่งตัวไม่เป็น อ่านไม่ได้ หรือคิวรีไม่เจออะไรเลย</td></tr>
+          <tr><td>รหัสอื่น</td><td>ไม่ได้ตรวจ <a href="{{url:cli-reference}}">รหัสทั้งหมด</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+<pre class="wrap-lines"><code>bws check Spooler --expect status:running
+if ($LASTEXITCODE -ne 0) { Write-Output "Spooler needs a look" }</code></pre>
+    <p>บริการที่อ่านไม่ได้นับว่าไม่ผ่าน การขาดสิทธิ์จึงไม่มีวันดูเหมือนข่าวดี เพิ่ม <code>--json</code> ถ้ามีโปรแกรมอื่นอ่านคำตอบ</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>สิ่งที่คำสั่งนี้ไม่ทำ</h2>
+    <ul class="points">
+      <li><strong>ไม่เฝ้าดูอยู่เบื้องหลัง</strong> ตรวจครั้งเดียวแล้วจบ จะทำงานบ่อยแค่ไหน Task Scheduler หรือเครื่องมือมอนิเตอร์ของคุณเป็นตัวกำหนด</li>
+      <li><strong>ไม่ส่งการแจ้งเตือน</strong> แต่ส่งคำตอบให้เครื่องมือที่ทำหน้าที่นั้น</li>
+      <li><strong>ตรวจคอมพิวเตอร์เครื่องเดียว</strong> ใช้คำสั่งนี้บนทุกเครื่องที่คุณอยากตรวจ</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">ดาวน์โหลดสำหรับ Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">เอกสารอ้างอิงฉบับเต็ม</a>
+    </div>
+  </div>
+</section>

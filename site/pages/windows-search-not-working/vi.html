@@ -1,0 +1,68 @@
+<meta name="title" content="Tìm kiếm Windows không hoạt động? Hai lỗi, hai cách sửa">
+<meta name="description" content="Tìm kiếm không thấy tệp của bạn, hoặc ô tìm kiếm không phản hồi khi gõ. Mỗi lỗi có cách sửa riêng trên Windows 11 và 10. Cách phân biệt chúng.">
+<meta name="nav" content="Tìm kiếm Windows không hoạt động">
+<meta name="translated-from" content="4faad5e90788">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Hướng dẫn</span>
+    <h1>Tìm kiếm Windows không hoạt động</h1>
+    <p class="lede">Ở đây có hai thứ khác nhau bị hỏng. Hoặc tìm kiếm mở ra mà không thấy tệp của bạn, hoặc ô tìm kiếm không phản hồi chút nào. Mỗi trường hợp cần khởi động lại một dịch vụ khác.</p>
+    <p>Trang này dùng <a href="{{url:download}}">Better Windows Services</a>, một chương trình miễn phí để quản lý dịch vụ Windows. <code>bws</code> là dòng lệnh của nó.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Tìm kiếm không thấy tệp của bạn</h2>
+    <p>Windows tìm tệp trong một chỉ mục, và dịch vụ <em>Windows Search</em> (<code>WSearch</code>) giữ cho chỉ mục luôn mới. Khi việc lập chỉ mục bị tạm dừng, Microsoft đề xuất khởi động lại dịch vụ này để nó tiếp tục sớm hơn. Trong chương trình, đó là <em>Search does not find files</em> (tìm kiếm không thấy tệp).</p>
+    <p>Chỉ mục được lấp đầy dần dần, nên kết quả có thể còn thiếu một thời gian sau khi khởi động lại.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Ô tìm kiếm không phản hồi</h2>
+    <p>Khởi động lại dịch vụ bộ nhớ đệm phông chữ của Windows, <em>Windows Font Cache Service</em> (<code>FontCache</code>). Nghe có vẻ không liên quan, nhưng đó là giải pháp đầu tiên trên trang của Microsoft về sự cố tìm kiếm. Trong chương trình, đó là <em>The search box does not respond</em> (ô tìm kiếm không phản hồi).</p>
+    <p>Nếu vẫn không được, hãy kết thúc chính ô tìm kiếm. Nó là một chương trình, không phải dịch vụ. Mở <em>Task Manager</em>, tìm <code>SearchHost.exe</code> trên Windows 11 hoặc <code>SearchUI.exe</code> trên Windows 10 rồi kết thúc nó. Windows sẽ khởi động lại nó khi bạn tìm kiếm lần sau.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Sửa trong cửa sổ</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Tải Better Windows Services</a>, giải nén rồi chạy. Không cần cài đặt gì.</li>
+      <li>Mở thẻ <em>Tools</em> và chọn ô phù hợp với lỗi của bạn.</li>
+      <li>Đọc kế hoạch. Kế hoạch nêu theo thứ tự từng dịch vụ sẽ bị dừng và được khởi động. Đến đây chưa có gì thay đổi.</li>
+      <li>Nhấn nút bên dưới kế hoạch. Thay đổi một dịch vụ cần quyền quản trị viên, và <em>Restart as admin</em> trong cửa sổ sẽ xin quyền đó từ Windows.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Làm như vậy từ terminal</h2>
+    <p>Cả hai lệnh bên dưới chỉ hiển thị kế hoạch. Bỏ <code>--dry-run</code> để thực hiện, trong terminal được mở với quyền quản trị viên.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix indexing --dry-run</span>
+Plan: restart WSearch  (2 steps)
+  1. stop   WSearch   (asked for)
+  2. start  WSearch   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix search --dry-run</span>
+Plan: restart FontCache  (2 steps)
+  1. stop   FontCache   (asked for)
+  2. start  FontCache   (put back)</code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Thông tin này lấy từ đâu</h2>
+    <p>Các trang của Microsoft: <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/fix-problems-in-windows-search">Fix problems in Windows Search</a> và <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/windows-search-performance-issues">Windows Search performance issues</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Tải về cho Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Tham chiếu đầy đủ</a>
+    </div>
+  </div>
+</section>

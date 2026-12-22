@@ -1,0 +1,71 @@
+<meta name="title" content="Automaticky, nebo Automaticky (Zpožděné spuštění)?">
+<meta name="description" content="Automaticky spustí službu během startu Windows, zpožděné spuštění krátce po ostatních. Kdy použít které a proč to Windows někdy odmítne.">
+<meta name="nav" content="Automaticky, nebo zpožděně">
+<meta name="translated-from" content="4ed6daf27c2e">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Průvodce</span>
+    <h1>Automaticky, nebo Automaticky (Zpožděné spuštění)?</h1>
+    <p class="lede">Oba typy spustí službu samy při každém startu Windows. Rozdíl je v tom, kdy. <em>Automaticky</em> ji spustí během startu Windows. <em>Automaticky (Zpožděné spuštění)</em> počká na ostatní automatické služby a potom ještě chvíli.</p>
+    <p>Tato stránka používá <a href="{{url:download}}">Better Windows Services</a>, bezplatný program pro správu služeb Windows. <code>bws</code> je jeho příkazový řádek.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Všechny typy spouštění</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Typ spouštění</th><th>Kdy se služba spustí</th><th>V dotazu</th></tr></thead>
+        <tbody>
+          <tr><td>Automaticky</td><td>Během startu Windows</td><td><code>start:auto</code></td></tr>
+          <tr><td>Automaticky (Zpožděné spuštění)</td><td>Krátce po ostatních automatických službách</td><td><code>start:delayed</code></td></tr>
+          <tr><td>Ručně</td><td>Když o to požádá program, člověk nebo událost</td><td><code>start:manual</code></td></tr>
+          <tr><td>Zakázáno</td><td>Nikdy, dokud někdo nezmění nastavení</td><td><code>start:disabled</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>V dotazu <code>start:auto</code> najde oba automatické typy a <code>start:delayed</code> jen ten zpožděný.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Kdy zvolit zpožděné spuštění</h2>
+    <ul class="points">
+      <li><strong>Dobré pro to, co může počkat,</strong> třeba aktualizace a synchronizaci s cloudem. Windows pak má při startu méně práce.</li>
+      <li><strong>Ne pro to, co je potřeba hned.</strong> Program, který službu osloví dřív, než na ni přijde řada, dostane chybu.</li>
+      <li><strong>Žádný čas není slíbený.</strong> Microsoft ho neuvádí. Zpožděná služba, která hned po startu neběží, možná jen čeká, až na ni přijde řada.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Podívejte se a změňte to</h2>
+    <p>První příkaz vypíše zpožděné služby, které neběží. Druhý ukáže, co by změna jedné služby udělala, a nic nezmění.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "start:delayed !status:running"</span>
+<span class="c">$</span> <span class="k">bws start-type DiagTrack delayed --dry-run</span></code></pre>
+    <p>V okně vyberte jednu nebo více služeb a zvolte <em>Set startup type...</em>. Nový typ platí od příštího startu Windows. Službu teď nespustí ani nezastaví.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Proč to Windows někdy odmítne</h2>
+    <p>Některé služby patří do skupiny, kterou Windows spouští v pevném pořadí, a takovou službu nelze zpozdit. Zařazování tisku je jednou z nich. Program vám to řekne dřív, než se něco změní.</p>
+    <p class="note">Když běžná automatická služba závisí na zpožděné, spustí Windows brzy i tu zpožděnou. Zpoždění pak nemá žádný účinek.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Odkud to víme</h2>
+    <p>Popis <a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_delayed_auto_start_info">zpožděného spuštění</a> od Microsoftu.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Stáhnout pro Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Úplná reference</a>
+    </div>
+  </div>
+</section>

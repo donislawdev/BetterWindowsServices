@@ -1,0 +1,69 @@
+<meta name="title" content="Автоматический перезапуск службы Windows после сбоя">
+<meta name="description" content="Пусть Windows перезапускает упавшую службу. Что значат первый, второй и последующие сбои, когда счётчик обнуляется и как настроить много служб сразу.">
+<meta name="nav" content="Перезапуск службы после сбоя">
+<meta name="translated-from" content="1a4c7c232ffd">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Руководство</span>
+    <h1>Пусть Windows перезапускает службу после сбоя</h1>
+    <p class="lede">Служба может упасть ночью и лежать, пока кто-нибудь не заметит. Windows умеет запускать её снова сама. Настройка находится на вкладке <em>Восстановление</em> в <code>services.msc</code>, по одной службе за раз. Здесь можно настроить несколько сразу и заранее увидеть, что изменится.</p>
+    <p>На этой странице используется <a href="{{url:download}}">Better Windows Services</a>, бесплатная программа для управления службами Windows. <code>bws</code> - её командная строка.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Что может сделать Windows</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Что происходит</th><th>В командной строке</th></tr></thead>
+        <tbody>
+          <tr><td>Windows снова запускает службу через выбранное вами время</td><td><code>restart:1m</code></td></tr>
+          <tr><td>Windows запускает указанную вами программу</td><td><code>program:30s</code></td></tr>
+          <tr><td>Windows перезагружает компьютер</td><td><code>reboot:5m</code></td></tr>
+          <tr><td>Windows ничего не делает</td><td><code>nothing</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Первый, второй и последующие сбои</h2>
+    <p>Windows считает, сколько раз служба дала сбой с момента включения компьютера. Первое действие отвечает на первый сбой, второе - на второй, а последнее - на все следующие. После выбранного вами времени без сбоев счётчик возвращается к нулю.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Как это настроить</h2>
+    <p>Этот пример просит перезапуск через минуту, в следующий раз через пять минут, а потом ничего. Счётчик обнуляется после суток без сбоев.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m nothing --reset 1d --dry-run</span></code></pre>
+    <p>Уберите <code>--dry-run</code>, чтобы выполнить это, в терминале, открытом от имени администратора. Всё, что вы не указали, остаётся прежним, а отчёт даёт команду, которая вернёт старые настройки.</p>
+    <p>В окне выберите одну или несколько служб, затем <em>Edit...</em> и <em>Set recovery...</em>. План под формой меняется, пока вы вводите.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Полезно знать</h2>
+    <ul class="points">
+      <li><strong>Остановка с ошибкой - это не падение.</strong> Обычно Windows реагирует, только если служба завершилась, не сообщив, что остановилась. <code>--on-error-stops yes</code> охватывает и службу, которая останавливается и сообщает об ошибке.</li>
+      <li><strong>Перезапуск не устраняет причину.</strong> Если служба падает снова и снова, ищите причину в журнале «Система». Если последнее действие - <code>nothing</code>, Windows сдаётся, а не пытается бесконечно.</li>
+      <li><strong>Windows не записывает это изменение.</strong> При смене настроек восстановления событие не создаётся. Только сделанный заранее <a href="{{url:snapshots-and-drift}}">снимок</a> покажет потом, что было иначе.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Откуда это известно</h2>
+    <p>Описание Microsoft о том, <a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_failure_actionsw">что происходит при сбое службы</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Скачать для Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Полный справочник</a>
+    </div>
+  </div>
+</section>

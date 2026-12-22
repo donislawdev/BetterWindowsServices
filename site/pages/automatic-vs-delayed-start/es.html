@@ -1,0 +1,71 @@
+<meta name="title" content="Automático o Automático (inicio retrasado): la diferencia">
+<meta name="description" content="Automático inicia un servicio mientras arranca Windows, y el inicio retrasado poco después de los demás. Cuándo usar cada uno y por qué Windows a veces se niega.">
+<meta name="nav" content="Automático o inicio retrasado">
+<meta name="translated-from" content="4ed6daf27c2e">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Guía</span>
+    <h1>¿Automático o Automático (inicio retrasado)?</h1>
+    <p class="lede">Los dos inician el servicio por sí solos cada vez que arranca Windows. La diferencia es cuándo. <em>Automático</em> lo inicia mientras Windows arranca. <em>Automático (inicio retrasado)</em> espera a los demás servicios automáticos y luego un poco más.</p>
+    <p>Esta página usa <a href="{{url:download}}">Better Windows Services</a>, un programa gratuito para administrar los servicios de Windows. <code>bws</code> es su línea de comandos.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Todos los tipos de inicio</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Tipo de inicio</th><th>Cuándo se inicia el servicio</th><th>En una consulta</th></tr></thead>
+        <tbody>
+          <tr><td>Automático</td><td>Mientras Windows arranca</td><td><code>start:auto</code></td></tr>
+          <tr><td>Automático (inicio retrasado)</td><td>Poco después de los demás servicios automáticos</td><td><code>start:delayed</code></td></tr>
+          <tr><td>Manual</td><td>Cuando lo pide un programa, una persona o un evento</td><td><code>start:manual</code></td></tr>
+          <tr><td>Deshabilitado</td><td>Nunca, hasta que alguien cambie el ajuste</td><td><code>start:disabled</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>En una consulta, <code>start:auto</code> encuentra los dos tipos automáticos, y <code>start:delayed</code> solo el retrasado.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Cuándo elegir el inicio retrasado</h2>
+    <ul class="points">
+      <li><strong>Bueno para lo que puede esperar,</strong> como las actualizaciones y la sincronización con la nube. Windows tiene menos que hacer al arrancar.</li>
+      <li><strong>No para lo que se necesita enseguida.</strong> Un programa que llame al servicio antes de su turno recibe un error.</li>
+      <li><strong>No hay una hora prometida.</strong> Microsoft no da ninguna. Un servicio retrasado que no está en ejecución justo después del arranque quizá solo espera su turno.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Verlo y cambiarlo</h2>
+    <p>El primer comando muestra los servicios retrasados que no están en ejecución. El segundo muestra qué haría el cambio de un servicio, y no cambia nada.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "start:delayed !status:running"</span>
+<span class="c">$</span> <span class="k">bws start-type DiagTrack delayed --dry-run</span></code></pre>
+    <p>En la ventana seleccione uno o varios servicios y elija <em>Set startup type...</em>. El nuevo tipo cuenta desde el próximo arranque de Windows. No inicia ni detiene el servicio ahora.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Por qué Windows a veces se niega</h2>
+    <p>Algunos servicios pertenecen a un grupo que Windows inicia en un orden fijo, y un servicio así no se puede retrasar. La cola de impresión es uno de ellos. El programa se lo dice antes de que cambie nada.</p>
+    <p class="note">Si un servicio automático normal depende de uno retrasado, Windows inicia también el retrasado antes. Entonces el retraso no sirve de nada.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>De dónde sale esto</h2>
+    <p>La descripción de Microsoft del <a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_delayed_auto_start_info">inicio retrasado</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Descargar para Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">La referencia completa</a>
+    </div>
+  </div>
+</section>

@@ -14,6 +14,9 @@ namespace Bws.Site;
 /// </summary>
 internal sealed class Renderer
 {
+    /// <summary>The footer's own groups, in the order they are drawn. Each has its heading under <c>chrome.footer.</c> in every language.</summary>
+    internal static readonly string[] FooterGroups = ["product", "problems", "guides"];
+
     private readonly SiteConfig _site;
     private readonly Translations _words;
     private readonly Tokens _tokens;
@@ -88,6 +91,7 @@ internal sealed class Renderer
         AppendHeader(html, page, language);
         html.AppendLine("<main id=\"main\">");
         html.AppendLine(body);
+        AppendRelated(html, page, language);
         html.AppendLine("</main>");
         AppendFooter(html, language);
         html.AppendLine("</body>");
@@ -260,13 +264,37 @@ internal sealed class Renderer
         html.AppendLine("</details>");
     }
 
+    /// <summary>Where to go next, at the end of a page. A page that names nobody gets nothing, not an empty heading.</summary>
+    private void AppendRelated(StringBuilder html, PageDefinition page, string language)
+    {
+        // An id nobody has was reported while the definitions were read, so here it is only skipped.
+        var related = page.Related.Select(id => _pages.FirstOrDefault(other => other.Id == id)).OfType<PageDefinition>().ToList();
+        if (related.Count == 0)
+        {
+            return;
+        }
+
+        html.AppendLine("<section class=\"band band-tight\">");
+        html.AppendLine("<div class=\"wrap\">");
+        html.AppendLine(CultureInfo.InvariantCulture, $"<h2>{_words.Get(language, "chrome.related", _problems)}</h2>");
+        html.AppendLine("<ul class=\"related\">");
+        foreach (var other in related)
+        {
+            html.AppendLine(CultureInfo.InvariantCulture, $"<li><a href=\"{other.Url(language, _site)}\">{Html.Escape(NavText(other, language))}</a></li>");
+        }
+
+        html.AppendLine("</ul>");
+        html.AppendLine("</div>");
+        html.AppendLine("</section>");
+    }
+
     private void AppendFooter(StringBuilder html, string language)
     {
         html.AppendLine("<footer class=\"site-footer\">");
         html.AppendLine("<div class=\"wrap\">");
         html.AppendLine("<div class=\"footer-groups\">");
 
-        foreach (var group in new[] { "product", "guides" })
+        foreach (var group in FooterGroups)
         {
             html.AppendLine("<div>");
             html.AppendLine(CultureInfo.InvariantCulture, $"<h2>{_words.Get(language, "chrome.footer." + group, _problems)}</h2>");

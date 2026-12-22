@@ -1,0 +1,74 @@
+<meta name="title" content="列印佇列卡住了？重新啟動列印多工緩衝處理器">
+<meta name="description" content="Windows 11 或 10 有文件卡在列印佇列裡？先看清楚會發生什麼事，再重新啟動列印多工緩衝處理器。文件又回來時該怎麼辦，這裡也有說明。">
+<meta name="nav" content="列印佇列卡住">
+<meta name="translated-from" content="2dd159e56077">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">指南</span>
+    <h1>列印佇列卡住了</h1>
+    <p class="lede">有一份文件一直顯示 <em>正在列印</em> 或 <em>正在多工緩衝處理</em>，始終不結束，後面的文件都在等待。Windows 把所有列印工作交給一個服務，也就是 <em>Print Spooler</em>（列印多工緩衝處理器，<code>Spooler</code>）。重新啟動它，正是 Microsoft 建議用來清除卡住工作的方法。</p>
+    <p>本頁使用 <a href="{{url:download}}">Better Windows Services</a>，一個管理 Windows 服務的免費程式。<code>bws</code> 是它的命令列。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>在視窗中修復</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">下載 Better Windows Services</a>，解壓縮後執行。不需要安裝。</li>
+      <li>開啟 <em>Tools</em> 索引標籤，選擇 <em>The printer does not print</em>（印表機不列印）。</li>
+      <li>閱讀計畫。它會依序列出即將停止和啟動的每個服務。到這一步還沒有任何變更。</li>
+      <li>按下計畫下方的按鈕。變更服務需要系統管理員權限，視窗中的 <em>Restart as admin</em> 會向 Windows 要求權限。</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>在終端機中完成同樣的操作</h2>
+    <p>第一個命令只顯示計畫。第二個命令會在以系統管理員身分開啟的終端機中執行計畫。</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix printer --dry-run</span>
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)
+  2. start  Spooler   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix printer</span></code></pre>
+    <p><code>net stop spooler</code> 和 <code>net start spooler</code> 重新啟動的是同一個服務。如果有其他服務必須跟著停止，它們會讓那個服務維持停止。計畫會把它重新啟動。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>如果文件又回來了</h2>
+    <p>等待列印的工作是磁碟上的一個檔案，重新啟動不會刪除它。損壞的檔案可能會回來，再次堵住佇列。Microsoft 提供的下一步是清空存放等待工作的資料夾。本程式不刪除檔案，所以這個部分要由你自己完成：</p>
+    <ol class="prose-list">
+      <li>停止列印多工緩衝處理器。在視窗的搜尋方塊中輸入 <code>spooler</code>，選取該服務，然後按 <em>Stop...</em>。在終端機中則是 <code>bws stop Spooler --dependents</code>。</li>
+      <li>在檔案總管中開啟 <code>C:\Windows\System32\spool\PRINTERS</code>，刪除裡面的檔案。資料夾本身要保留。</li>
+      <li>用 <em>Start...</em> 或 <code>bws start Spooler</code> 重新啟動它，然後試印一頁。</li>
+    </ol>
+    <p class="note">這些檔案就是等待列印的文件。仍然需要的文件，必須重新傳送到印表機。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>如果列印多工緩衝處理器一直停止</h2>
+    <ul class="points">
+      <li><strong>在該資料夾中尋找損壞的檔案。</strong> Microsoft 表示，這類檔案可能會造成列印多工緩衝處理器的問題。請依照上面的說明清空資料夾。</li>
+      <li><strong>更新印表機驅動程式。</strong> 過舊的驅動程式可能讓服務停止回應，而重新啟動無法修好驅動程式。請從印表機製造商的網站取得新版本。</li>
+      <li><strong>讓 Windows 自行重新啟動它。</strong> 每個服務都有這項設定，有些服務把它關著。<a href="{{url:windows-service-recovery-options}}">設定方法</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>依據來源</h2>
+    <p>Microsoft 的頁面 <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/printer-not-responding">Printer isn't responding</a> 和 <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/print-spooler-service-not-running">Print Spooler service not running</a>。</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">下載 Windows 版</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">完整參考</a>
+    </div>
+  </div>
+</section>

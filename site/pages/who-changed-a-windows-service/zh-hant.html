@@ -1,0 +1,63 @@
+<meta name="title" content="誰變更了 Windows 服務？事件 7040 和 7045">
+<meta name="description" content="事件 7040 說明誰變更了服務的啟動方式，事件 7045 說明誰安裝了服務。把兩者當成一份清單來看，並了解它能追溯多遠、缺少什麼。">
+<meta name="nav" content="誰變更了服務">
+<meta name="translated-from" content="a575345bd5fb">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">指南</span>
+    <h1>誰變更了這個服務？</h1>
+    <p class="lede">一個服務昨天還隨 Windows 啟動，今天卻被停用了，而且沒有人記得動過它。Windows 會把兩種變更寫入系統記錄檔，並記下進行變更的帳戶。</p>
+    <p>本頁使用 <a href="{{url:download}}">Better Windows Services</a>，一個管理 Windows 服務的免費程式。<code>bws</code> 是它的命令列。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>兩個事件</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>事件</th><th>發生了什麼事</th><th>Windows 記下了什麼</th></tr></thead>
+        <tbody>
+          <tr><td>7040</td><td>啟動類型已變更</td><td>服務、變更前後的類型，以及帳戶</td></tr>
+          <tr><td>7045</td><td>安裝了服務或驅動程式</td><td>顯示名稱、檔案、執行時使用的帳戶，以及是誰安裝的</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>當成一份清單來看</h2>
+    <p>事件檢視器一次只顯示一個。這個命令把它們放進一張表，最新的在最前面。結尾加上名稱就看一個服務，不加名稱就看整台電腦。</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws history Spooler</span>
+The System log reaches back to 2026-10-11 16:58:05, when HOST\admin cleared it.
+WHEN                 BY          ENTRY    CHANGE
+2026-10-15 10:26:57  HOST\admin  Spooler  start type demand start -&gt; auto start
+2026-10-15 10:26:57  HOST\admin  Spooler  start type auto start -&gt; demand start</code></pre>
+    <p>在視窗中依序選擇 <em>Audit...</em> 和 <em>Change history</em>。在那裡可以隱藏 Windows 自己做的變更、搜尋清單，並儲存為 CSV 檔案。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>這份歷程記錄不會告訴你什麼</h2>
+    <ul class="points">
+      <li><strong>比記錄檔更早的內容。</strong> Windows 會覆寫舊事件，系統管理員也可以清除它們。回答的第一行會說明記錄檔能追溯到什麼時候。</li>
+      <li><strong>誰啟動或停止了服務。</strong> 事件 7036 說明服務已啟動或已停止，但不含帳戶。所以它不在這份清單裡。</li>
+      <li><strong>新的帳戶或新的復原設定。</strong> Windows 不會寫入這樣的事件。比較兩個 <a href="{{url:snapshots-and-drift}}">快照</a> 可以看出改變了什麼，但看不出是誰改的。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>那麼事件 4697 呢？</h2>
+    <p>安裝服務時也會寫入它，但寫在安全性記錄檔中，而且只有在系統管理員開啟了 <a href="https://learn.microsoft.com/windows/client-management/mdm/policy-csp-audit">安全性系統延伸稽核</a> 時才會寫入。事件 7045 不需要開啟任何東西。本程式只讀取系統記錄檔。</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">下載 Windows 版</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">完整參考</a>
+    </div>
+  </div>
+</section>

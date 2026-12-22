@@ -1,0 +1,63 @@
+<meta name="title" content="Kto zmienił usługę Windows? Zdarzenia 7040 i 7045">
+<meta name="description" content="Zdarzenie 7040 mówi, kto zmienił sposób uruchamiania usługi, a 7045, kto ją zainstalował. Czytaj oba jako jedną listę i zobacz, jak daleko sięga i co pomija.">
+<meta name="nav" content="Kto zmienił usługę">
+<meta name="translated-from" content="a575345bd5fb">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Poradnik</span>
+    <h1>Kto zmienił tę usługę?</h1>
+    <p class="lede">Usługa, która wczoraj startowała z Windows, dziś jest wyłączona i nikt nie pamięta, żeby jej dotykał. Windows zapisuje w dzienniku System dwa rodzaje zmian, razem z kontem, które je zrobiło.</p>
+    <p>Ta strona korzysta z <a href="{{url:download}}">Better Windows Services</a>, darmowego programu do zarządzania usługami Windows. <code>bws</code> to jego wiersz poleceń.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Dwa zdarzenia</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Zdarzenie</th><th>Co się stało</th><th>Co zapisał Windows</th></tr></thead>
+        <tbody>
+          <tr><td>7040</td><td>Zmieniono typ uruchomienia</td><td>Usługa, typ przed i po zmianie oraz konto</td></tr>
+          <tr><td>7045</td><td>Zainstalowano usługę albo sterownik</td><td>Nazwa wyświetlana, plik, konto, na którym działa, i kto ją zainstalował</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Czytaj je jako jedną listę</h2>
+    <p>Podgląd zdarzeń pokazuje je po jednym. To polecenie układa je w jednej tabeli, od najnowszych. Z nazwą na końcu dostajesz jedną usługę, bez nazwy cały komputer.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws history Spooler</span>
+The System log reaches back to 2026-10-11 16:58:05, when HOST\admin cleared it.
+WHEN                 BY          ENTRY    CHANGE
+2026-10-15 10:26:57  HOST\admin  Spooler  start type demand start -&gt; auto start
+2026-10-15 10:26:57  HOST\admin  Spooler  start type auto start -&gt; demand start</code></pre>
+    <p>W oknie wybierz <em>Audit...</em>, a potem <em>Change history</em>. Tam ukryjesz to, co Windows zrobił sam, przeszukasz listę i zapiszesz ją do pliku CSV.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Czego ta historia nie powie</h2>
+    <ul class="points">
+      <li><strong>Niczego starszego niż dziennik.</strong> Windows nadpisuje stare zdarzenia, a administrator może je wyczyścić. Pierwsza linia odpowiedzi mówi, jak daleko sięga dziennik.</li>
+      <li><strong>Kto uruchomił lub zatrzymał usługę.</strong> Zdarzenie 7036 mówi, że usługa się uruchomiła albo zatrzymała, ale nie podaje konta. Dlatego nie ma go na tej liście.</li>
+      <li><strong>Nowego konta ani nowych ustawień odzyskiwania.</strong> Windows nie zapisuje takiego zdarzenia. Porównaj dwa <a href="{{url:snapshots-and-drift}}">snapshoty</a>, żeby zobaczyć, co się zmieniło, choć bez tego, kto to zrobił.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>A zdarzenie 4697?</h2>
+    <p>Też powstaje przy instalacji usługi, ale w dzienniku Zabezpieczenia i tylko wtedy, gdy administrator włączył <a href="https://learn.microsoft.com/windows/client-management/mdm/policy-csp-audit">inspekcję rozszerzeń systemu zabezpieczeń</a>. Zdarzenie 7045 nie wymaga włączania czegokolwiek. Ten program czyta tylko dziennik System.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Pobierz na Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Pełna dokumentacja</a>
+    </div>
+  </div>
+</section>

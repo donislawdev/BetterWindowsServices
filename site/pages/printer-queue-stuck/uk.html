@@ -1,0 +1,74 @@
+<meta name="title" content="Зависла черга друку? Перезапустіть диспетчер друку">
+<meta name="description" content="Документ застряг у черзі друку у Windows 11 або 10. Перезапустіть диспетчер друку, наперед побачивши, що станеться. Що робити, якщо документ повернеться.">
+<meta name="nav" content="Зависла черга друку">
+<meta name="translated-from" content="2dd159e56077">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Посібник</span>
+    <h1>Черга друку зависла</h1>
+    <p class="lede">Один документ показує <em>Друк</em> або <em>Постановка в чергу</em> й ніяк не закінчується, а все за ним чекає. Windows віддає кожен документ одній службі - <em>Диспетчер друку</em> (Print Spooler, <code>Spooler</code>). Перезапустити її - це те, що Microsoft радить для застряглих документів.</p>
+    <p>На цій сторінці використано <a href="{{url:download}}">Better Windows Services</a>, безкоштовну програму для керування службами Windows. <code>bws</code> - її командний рядок.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Виправити у вікні</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Завантажте Better Windows Services</a>, розпакуйте й запустіть. Встановлювати нічого не потрібно.</li>
+      <li>Відкрийте вкладку <em>Tools</em> і виберіть <em>The printer does not print</em> (принтер не друкує).</li>
+      <li>Прочитайте план. Він по черзі називає кожну службу, яку буде зупинено й запущено. Поки що нічого не змінилося.</li>
+      <li>Натисніть кнопку під планом. Щоб змінити службу, потрібні права адміністратора, і <em>Restart as admin</em> у вікні запитає їх у Windows.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Те саме з термінала</h2>
+    <p>Перша команда лише показує план. Друга виконує його, у терміналі, відкритому від імені адміністратора.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix printer --dry-run</span>
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)
+  2. start  Spooler   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix printer</span></code></pre>
+    <p><code>net stop spooler</code> і <code>net start spooler</code> перезапускають ту саму службу. Якщо разом із нею довелося зупинити іншу службу, вони залишають її зупиненою. План запустить її знову.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Якщо документ повертається</h2>
+    <p>Документ, що чекає на друк, - це файл на диску, і перезапуск його не видаляє. Пошкоджений файл може повернутися й знову зупинити чергу. Наступний крок за порадою Microsoft - очистити теку, де чекають документи. Ця програма не видаляє файлів, тож цю частину робите ви:</p>
+    <ol class="prose-list">
+      <li>Зупиніть диспетчер друку. У вікні введіть <code>spooler</code> у поле пошуку, виберіть службу й натисніть <em>Stop...</em>. У терміналі це <code>bws stop Spooler --dependents</code>.</li>
+      <li>У Файловому провіднику відкрийте <code>C:\Windows\System32\spool\PRINTERS</code> і видаліть файли всередині. Саму теку залиште.</li>
+      <li>Запустіть службу знову кнопкою <em>Start...</em> або командою <code>bws start Spooler</code> і надрукуйте одну пробну сторінку.</li>
+    </ol>
+    <p class="note">Ці файли - документи, що чекають на друк. Усе, що вам ще потрібно, доведеться надіслати на принтер знову.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Якщо диспетчер друку знову й знову зупиняється</h2>
+    <ul class="points">
+      <li><strong>Пошукайте пошкоджені файли в цій теці.</strong> За словами Microsoft, вони можуть спричиняти проблеми з диспетчером друку. Очистьте теку, як описано вище.</li>
+      <li><strong>Оновіть драйвер принтера.</strong> Через застарілий драйвер служба може перестати відповідати, а перезапуск драйвера не лагодить. Новий візьміть на сайті виробника принтера.</li>
+      <li><strong>Нехай Windows запускає її сама.</strong> Таке налаштування має кожна служба, і в деяких воно вимкнене. <a href="{{url:windows-service-recovery-options}}">Як його задати</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Звідки це відомо</h2>
+    <p>Сторінки Microsoft <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/printer-not-responding">Printer isn't responding</a> і <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/print-spooler-service-not-running">Print Spooler service not running</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Завантажити для Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Повний довідник</a>
+    </div>
+  </div>
+</section>

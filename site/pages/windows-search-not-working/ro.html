@@ -1,0 +1,68 @@
+<meta name="title" content="Căutarea în Windows nu funcționează? Două probleme, două soluții">
+<meta name="description" content="Căutarea nu vă găsește fișierele sau caseta de căutare nu răspunde când scrieți. În Windows 11 și 10 fiecare problemă are soluția ei. Cum le deosebiți.">
+<meta name="nav" content="Căutarea în Windows nu merge">
+<meta name="translated-from" content="4faad5e90788">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Ghid</span>
+    <h1>Căutarea în Windows nu funcționează</h1>
+    <p class="lede">Aici se strică două lucruri diferite. Fie căutarea se deschide și nu vă găsește fișierele, fie caseta de căutare nu răspunde deloc. În fiecare caz este alt serviciu de repornit.</p>
+    <p>Această pagină folosește <a href="{{url:download}}">Better Windows Services</a>, un program gratuit pentru gestionarea serviciilor Windows. <code>bws</code> este linia lui de comandă.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Căutarea nu vă găsește fișierele</h2>
+    <p>Windows caută fișierele într-un index, iar serviciul <em>Windows Search</em> (<code>WSearch</code>) îl ține la zi. Când indexarea este în pauză, Microsoft sugerează repornirea acestui serviciu ca să se reia mai repede. În program este <em>Search does not find files</em> (căutarea nu găsește fișiere).</p>
+    <p>Indexul se completează treptat, așa că o vreme după repornire rezultatele pot rămâne incomplete.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Caseta de căutare nu răspunde</h2>
+    <p>Reporniți serviciul de cache pentru fonturi Windows, <em>Windows Font Cache Service</em> (<code>FontCache</code>). Pare fără legătură, dar este prima soluție din pagina Microsoft despre problemele de căutare. În program este <em>The search box does not respond</em> (caseta de căutare nu răspunde).</p>
+    <p>Dacă nu ajută, încheiați chiar caseta de căutare. Este un program, nu un serviciu. Deschideți <em>Task Manager</em>, găsiți <code>SearchHost.exe</code> în Windows 11 sau <code>SearchUI.exe</code> în Windows 10 și încheiați-l. Windows îl pornește din nou la următoarea căutare.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Rezolvați în fereastră</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Descărcați Better Windows Services</a>, dezarhivați-l și porniți-l. Nu este nimic de instalat.</li>
+      <li>Deschideți fila <em>Tools</em> și alegeți cardul care se potrivește cu problema.</li>
+      <li>Citiți planul. Numește în ordine fiecare serviciu care va fi oprit și pornit. Până aici nu s-a schimbat nimic.</li>
+      <li>Apăsați butonul de sub plan. Modificarea unui serviciu cere drepturi de administrator, iar <em>Restart as admin</em> din fereastră le cere de la Windows.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Același lucru dintr-un terminal</h2>
+    <p>Ambele comenzi de mai jos arată doar planul. Scoateți <code>--dry-run</code> ca să îl executați, într-un terminal deschis ca administrator.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix indexing --dry-run</span>
+Plan: restart WSearch  (2 steps)
+  1. stop   WSearch   (asked for)
+  2. start  WSearch   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix search --dry-run</span>
+Plan: restart FontCache  (2 steps)
+  1. stop   FontCache   (asked for)
+  2. start  FontCache   (put back)</code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>De unde știm</h2>
+    <p>Paginile Microsoft <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/fix-problems-in-windows-search">Fix problems in Windows Search</a> și <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/windows-search-performance-issues">Windows Search performance issues</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Descărcați pentru Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Referința completă</a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,64 @@
+<meta name="title" content="Lista de controladores de Windows 11 y cuáles no están firmados">
+<meta name="description" content="Vea cada controlador de Windows 11 o 10 con la empresa que lo firmó y encuentre aquellos en los que Windows no confía. Qué significa cada respuesta.">
+<meta name="nav" content="Controladores sin firmar">
+<meta name="translated-from" content="cdd06d55e744">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Guía</span>
+    <h1>Encuentre los controladores sin firma</h1>
+    <p class="lede">Los controladores se ejecutan con los derechos más altos de Windows. Una firma dice quién hizo el archivo y que nadie lo ha modificado desde entonces. <code>services.msc</code> no muestra los controladores. Aquí tienen su propia lista y puede preguntar por sus firmas.</p>
+    <p>Esta página usa <a href="{{url:download}}">Better Windows Services</a>, un programa gratuito para administrar los servicios de Windows. <code>bws</code> es su línea de comandos.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Pregunte por los que Windows no considera de confianza</h2>
+    <p>Una lista vacía es una buena respuesta. Significa que Windows confía en la firma de cada controlador que pudo comprobar.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver !signed:trusted"</span></code></pre>
+    <p>Para ver todos los controladores con la empresa que firmó cada uno, use esto:</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver" --signatures</span></code></pre>
+    <p>En la ventana abra la pestaña <em>Drivers</em> y escriba <code>!signed:trusted</code> en el cuadro de búsqueda. Las firmas se comprueban cuando usted pregunta por ellas, así que la respuesta puede tardar varios segundos.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Qué significan las respuestas</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>En una consulta</th><th>Qué significa</th></tr></thead>
+        <tbody>
+          <tr><td><code>signed:notSigned</code></td><td>No hay firma</td></tr>
+          <tr><td><code>signed:untrustedRoot</code></td><td>Hay una firma, pero este equipo no confía en quien emitió el certificado</td></tr>
+          <tr><td><code>signed:expired</code></td><td>El certificado de la firma ha caducado</td></tr>
+          <tr><td><code>signed:tampered</code></td><td>El archivo se modificó después de firmarse. Mire este primero</td></tr>
+          <tr><td><code>file:missing</code></td><td>El controlador sigue registrado, pero su archivo ya no está. Los programas desinstalados dejan entradas así</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Cuando encuentre uno</h2>
+    <ul class="points">
+      <li><strong>Que no haya firma no significa por fuerza un peligro.</strong> Vea dónde está el archivo y a qué pertenece: <code>bws show NAME</code></li>
+      <li><strong>Crea en el nombre de una empresa solo junto a una firma de confianza.</strong> Junto a cualquier otra respuesta es solo lo que el archivo dice de sí mismo.</li>
+      <li><strong>Este programa no cambia controladores.</strong> Los muestra. Para quitar uno, desinstale el programa o el dispositivo con el que llegó.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Lo que esta lista no abarca</h2>
+    <p>Contiene los controladores registrados en Windows, cargados o no. Los paquetes de controladores que Windows solo guarda en su almacén no están. No se comprueba si un certificado ha sido revocado, porque para eso haría falta internet.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Descargar para Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">La referencia completa</a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,68 @@
+<meta name="title" content="La ricerca di Windows non funziona? Due problemi, due soluzioni">
+<meta name="description" content="La ricerca non trova i file, oppure la casella di ricerca non risponde mentre si scrive. In Windows 11 e 10 ogni problema ha la sua soluzione. Come distinguerli.">
+<meta name="nav" content="La ricerca di Windows non funziona">
+<meta name="translated-from" content="4faad5e90788">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Guida</span>
+    <h1>La ricerca di Windows non funziona</h1>
+    <p class="lede">Qui si guastano due cose diverse. O la ricerca si apre e non trova i file, oppure la casella di ricerca non risponde affatto. In ciascun caso c'è un servizio diverso da riavviare.</p>
+    <p>Questa pagina usa <a href="{{url:download}}">Better Windows Services</a>, un programma gratuito per gestire i servizi di Windows. <code>bws</code> è la sua riga di comando.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>La ricerca non trova i file</h2>
+    <p>Windows cerca i file in un indice, e il servizio <em>Windows Search</em> (<code>WSearch</code>) lo tiene aggiornato. Quando l'indicizzazione è sospesa, Microsoft propone di riavviare questo servizio perché riprenda prima. Nel programma è <em>Search does not find files</em> (la ricerca non trova i file).</p>
+    <p>L'indice si riempie a poco a poco, quindi per un po' dopo il riavvio i risultati possono restare incompleti.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>La casella di ricerca non risponde</h2>
+    <p>Riavvii il servizio cache dei tipi di carattere Windows, <em>Windows Font Cache Service</em> (<code>FontCache</code>). Sembra non c'entrare nulla, ma è la prima soluzione nella pagina di Microsoft sui problemi di ricerca. Nel programma è <em>The search box does not respond</em> (la casella di ricerca non risponde).</p>
+    <p>Se non aiuta, termini la casella di ricerca stessa. È un programma, non un servizio. Apra <em>Gestione attività</em>, trovi <code>SearchHost.exe</code> in Windows 11 o <code>SearchUI.exe</code> in Windows 10 e lo termini. Windows lo riavvia alla ricerca successiva.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Risolvere nella finestra</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Scarichi Better Windows Services</a>, lo estragga e lo avvii. Non c'è nulla da installare.</li>
+      <li>Apra la scheda <em>Tools</em> e scelga la scheda che corrisponde al problema.</li>
+      <li>Legga il piano. Nomina in ordine ogni servizio che verrà arrestato e avviato. Finora non è cambiato nulla.</li>
+      <li>Prema il pulsante sotto il piano. Modificare un servizio richiede diritti di amministratore, e <em>Restart as admin</em> nella finestra li chiede a Windows.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Lo stesso da un terminale</h2>
+    <p>Entrambi i comandi qui sotto mostrano solo il piano. Tolga <code>--dry-run</code> per eseguirlo, in un terminale aperto come amministratore.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix indexing --dry-run</span>
+Plan: restart WSearch  (2 steps)
+  1. stop   WSearch   (asked for)
+  2. start  WSearch   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix search --dry-run</span>
+Plan: restart FontCache  (2 steps)
+  1. stop   FontCache   (asked for)
+  2. start  FontCache   (put back)</code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Da dove viene</h2>
+    <p>Le pagine di Microsoft <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/fix-problems-in-windows-search">Fix problems in Windows Search</a> e <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/windows-search-performance-issues">Windows Search performance issues</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Scarica per Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Il riferimento completo</a>
+    </div>
+  </div>
+</section>

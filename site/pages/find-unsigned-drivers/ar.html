@@ -1,0 +1,64 @@
+<meta name="title" content="قائمة برامج التشغيل في Windows 11 والعثور على غير الموقّعة">
+<meta name="description" content="اطّلع على كل برنامج تشغيل في Windows 11 أو 10 مع الشركة التي وقّعته، واعثر على ما لا يثق به Windows. معنى كل إجابة وما الذي تفعله بعدها.">
+<meta name="nav" content="برامج تشغيل غير موقّعة">
+<meta name="translated-from" content="cdd06d55e744">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">دليل</span>
+    <h1>اعثر على برامج التشغيل غير الموقّعة</h1>
+    <p class="lede">تعمل برامج التشغيل بأعلى الصلاحيات في Windows. يخبرك التوقيع بمن أنشأ الملف وبأن أحدًا لم يغيّره منذ ذلك الحين. لا يعرض <code>services.msc</code> برامج التشغيل إطلاقًا. هنا لها قائمة خاصة بها، ويمكنك السؤال عن توقيعاتها.</p>
+    <p>تستخدم هذه الصفحة <a href="{{url:download}}">Better Windows Services</a>، وهو برنامج مجاني لإدارة خدمات Windows. أما <code>bws</code> فهو سطر الأوامر الخاص به.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>اسأل عن تلك التي لا يثق بها Windows</h2>
+    <p>القائمة الفارغة إجابة جيدة. فهي تعني أن Windows يثق بتوقيع كل برنامج تشغيل استطاع التحقق منه.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver !signed:trusted"</span></code></pre>
+    <p>لرؤية كل برامج التشغيل مع الشركة التي وقّعت كلًا منها، استخدم هذا:</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver" --signatures</span></code></pre>
+    <p>في النافذة افتح علامة التبويب <em dir="ltr">Drivers</em> واكتب <code>!signed:trusted</code> في مربع البحث. يجري التحقق من التوقيعات عندما تسأل عنها فقط، لذا قد تستغرق الإجابة عدة ثوانٍ.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>معنى الإجابات</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>في الاستعلام</th><th>المعنى</th></tr></thead>
+        <tbody>
+          <tr><td><code>signed:notSigned</code></td><td>لا يوجد توقيع</td></tr>
+          <tr><td><code>signed:untrustedRoot</code></td><td>يوجد توقيع، لكن هذا الكمبيوتر لا يثق بمن أصدر الشهادة</td></tr>
+          <tr><td><code>signed:expired</code></td><td>انتهت صلاحية شهادة التوقيع</td></tr>
+          <tr><td><code>signed:tampered</code></td><td>تغيّر الملف بعد توقيعه. ابدأ بهذا</td></tr>
+          <tr><td><code>file:missing</code></td><td>ما زال برنامج التشغيل مسجلًا، لكن ملفه لم يعد موجودًا. تترك البرامج التي أُلغي تثبيتها عناصر كهذه</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>عندما تعثر على واحد</h2>
+    <ul class="points">
+      <li><strong>غياب التوقيع لا يعني الخطر بالضرورة.</strong> انظر أين يوجد الملف وإلى ماذا ينتمي: <code>bws show NAME</code></li>
+      <li><strong>صدّق اسم الشركة فقط عندما يكون بجانب توقيع موثوق.</strong> بجانب أي إجابة أخرى هو مجرد ما يقوله الملف عن نفسه.</li>
+      <li><strong>هذا البرنامج لا يغيّر برامج التشغيل.</strong> إنه يعرضها. لإزالة واحد منها، ألغِ تثبيت البرنامج أو الجهاز الذي جاء معه.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ما الذي لا تشمله هذه القائمة</h2>
+    <p>تضم برامج التشغيل المسجلة في Windows، سواء كانت محمّلة أم لا. حزم برامج التشغيل التي يحتفظ بها Windows احتياطيًا فقط ليست فيها. ولا يجري التحقق من إلغاء الشهادات، لأن ذلك يحتاج إلى الإنترنت.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">تنزيل لنظام Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">المرجع الكامل</a>
+    </div>
+  </div>
+</section>

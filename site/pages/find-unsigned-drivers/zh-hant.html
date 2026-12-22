@@ -1,0 +1,64 @@
+<meta name="title" content="列出 Windows 11 的驅動程式並找出未簽署的">
+<meta name="description" content="查看 Windows 11 或 10 中的每個驅動程式以及為它簽署的公司，找出 Windows 不信任的那些。這裡說明每種回答的含義，以及接下來該做什麼。">
+<meta name="nav" content="未簽署的驅動程式">
+<meta name="translated-from" content="cdd06d55e744">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">指南</span>
+    <h1>找出沒有簽章的驅動程式</h1>
+    <p class="lede">驅動程式以 Windows 中最高的權限執行。簽章說明檔案由誰製作，以及此後沒有人改動過它。<code>services.msc</code> 完全不顯示驅動程式。在這裡它們有自己的清單，你還可以查詢它們的簽章。</p>
+    <p>本頁使用 <a href="{{url:download}}">Better Windows Services</a>，一個管理 Windows 服務的免費程式。<code>bws</code> 是它的命令列。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>查詢 Windows 不信任的驅動程式</h2>
+    <p>空清單是好的回答。它表示 Windows 信任每個能夠檢查的驅動程式的簽章。</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver !signed:trusted"</span></code></pre>
+    <p>要查看所有驅動程式以及分別為它們簽署的公司，請使用：</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver" --signatures</span></code></pre>
+    <p>在視窗中開啟 <em>Drivers</em> 索引標籤，在搜尋方塊中輸入 <code>!signed:trusted</code>。簽章在你查詢時才會檢查，所以可能要等幾秒才有回答。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>各種回答的含義</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>在查詢中</th><th>含義</th></tr></thead>
+        <tbody>
+          <tr><td><code>signed:notSigned</code></td><td>沒有簽章</td></tr>
+          <tr><td><code>signed:untrustedRoot</code></td><td>有簽章，但這台電腦不信任憑證的簽發者</td></tr>
+          <tr><td><code>signed:expired</code></td><td>簽章所用的憑證已過期</td></tr>
+          <tr><td><code>signed:tampered</code></td><td>檔案在簽署後被改動過。請先查看它</td></tr>
+          <tr><td><code>file:missing</code></td><td>驅動程式仍在登錄中，但它的檔案已經不在了。解除安裝的程式會留下這樣的項目</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>找到之後</h2>
+    <ul class="points">
+      <li><strong>沒有簽章不一定代表危險。</strong> 看看檔案在哪裡、屬於什麼：<code>bws show NAME</code></li>
+      <li><strong>只有在受信任的簽章旁邊，公司名稱才可信。</strong> 在其他任何回答旁邊，它只是檔案對自己的說法。</li>
+      <li><strong>本程式不變更驅動程式。</strong> 它只顯示它們。要移除某個驅動程式，請解除安裝帶來它的程式或裝置。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>這份清單不包括什麼</h2>
+    <p>清單中是在 Windows 中登錄的驅動程式，無論是否已載入。Windows 只是存放備用的驅動程式套件不在其中。它不檢查憑證是否已被撤銷，因為那需要連線到網際網路。</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">下載 Windows 版</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">完整參考</a>
+    </div>
+  </div>
+</section>

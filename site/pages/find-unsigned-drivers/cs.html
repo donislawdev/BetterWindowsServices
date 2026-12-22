@@ -1,0 +1,64 @@
+<meta name="title" content="Seznam ovladačů ve Windows 11 a jak najít nepodepsané">
+<meta name="description" content="Podívejte se na každý ovladač ve Windows 11 nebo 10 i s firmou, která ho podepsala, a najděte ty, kterým Windows nedůvěřuje. Co která odpověď znamená.">
+<meta name="nav" content="Nepodepsané ovladače">
+<meta name="translated-from" content="cdd06d55e744">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Průvodce</span>
+    <h1>Najděte ovladače bez podpisu</h1>
+    <p class="lede">Ovladače běží s nejvyššími právy ve Windows. Podpis říká, kdo soubor vytvořil a že ho od té doby nikdo nezměnil. <code>services.msc</code> ovladače vůbec neukazuje. Tady mají vlastní seznam a můžete se ptát na jejich podpisy.</p>
+    <p>Tato stránka používá <a href="{{url:download}}">Better Windows Services</a>, bezplatný program pro správu služeb Windows. <code>bws</code> je jeho příkazový řádek.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Zeptejte se na ty, kterým Windows nedůvěřuje</h2>
+    <p>Prázdný seznam je dobrá odpověď. Znamená, že Windows důvěřuje podpisu každého ovladače, který šlo ověřit.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver !signed:trusted"</span></code></pre>
+    <p>Všechny ovladače i s firmou, která každý z nich podepsala, ukáže tohle:</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver" --signatures</span></code></pre>
+    <p>V okně otevřete kartu <em>Drivers</em> a do vyhledávacího pole napište <code>!signed:trusted</code>. Podpisy se ověřují, až když se na ně zeptáte, takže odpověď může trvat několik sekund.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Co odpovědi znamenají</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>V dotazu</th><th>Co to znamená</th></tr></thead>
+        <tbody>
+          <tr><td><code>signed:notSigned</code></td><td>Žádný podpis tam není</td></tr>
+          <tr><td><code>signed:untrustedRoot</code></td><td>Podpis tam je, ale tento počítač nedůvěřuje tomu, kdo vydal certifikát</td></tr>
+          <tr><td><code>signed:expired</code></td><td>Platnost certifikátu k podpisu vypršela</td></tr>
+          <tr><td><code>signed:tampered</code></td><td>Soubor byl po podepsání změněn. Podívejte se nejdřív na něj</td></tr>
+          <tr><td><code>file:missing</code></td><td>Ovladač je stále zaregistrovaný, ale jeho soubor je pryč. Takové položky po sobě nechávají odinstalované programy</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Když nějaký najdete</h2>
+    <ul class="points">
+      <li><strong>Chybějící podpis nemusí znamenat nebezpečí.</strong> Podívejte se, kde soubor leží a k čemu patří: <code>bws show NAME</code></li>
+      <li><strong>Názvu firmy věřte jen vedle důvěryhodného podpisu.</strong> Vedle každé jiné odpovědi je to jen to, co o sobě říká sám soubor.</li>
+      <li><strong>Tento program ovladače nemění.</strong> Ukazuje je. Chcete-li některý odebrat, odinstalujte program nebo zařízení, se kterým přišel.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Co tento seznam neobsahuje</h2>
+    <p>Jsou na něm ovladače zaregistrované ve Windows, načtené i nenačtené. Balíčky ovladačů, které Windows jen drží v zásobě, na něm nejsou. Neověřuje se, jestli byl certifikát odvolán, protože k tomu by byl potřeba internet.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Stáhnout pro Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Úplná reference</a>
+    </div>
+  </div>
+</section>

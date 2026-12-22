@@ -1,0 +1,74 @@
+<meta name="title" content="Hàng đợi máy in bị kẹt? Khởi động lại Print Spooler">
+<meta name="description" content="Một tài liệu bị kẹt trong hàng đợi in trên Windows 11 hoặc 10. Khởi động lại Print Spooler, xem trước điều sẽ xảy ra, và cách xử lý nếu tài liệu quay lại.">
+<meta name="nav" content="Hàng đợi máy in bị kẹt">
+<meta name="translated-from" content="2dd159e56077">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Hướng dẫn</span>
+    <h1>Hàng đợi máy in bị kẹt</h1>
+    <p class="lede">Một tài liệu báo <em>Printing</em> hoặc <em>Spooling</em> mãi không xong, và mọi thứ phía sau phải chờ. Windows giao mọi tài liệu cho một dịch vụ là <em>Print Spooler</em> (<code>Spooler</code>). Khởi động lại dịch vụ này là cách Microsoft đề xuất để xóa các tài liệu bị kẹt.</p>
+    <p>Trang này dùng <a href="{{url:download}}">Better Windows Services</a>, một chương trình miễn phí để quản lý dịch vụ Windows. <code>bws</code> là dòng lệnh của nó.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Sửa trong cửa sổ</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Tải Better Windows Services</a>, giải nén rồi chạy. Không cần cài đặt gì.</li>
+      <li>Mở thẻ <em>Tools</em> và chọn <em>The printer does not print</em> (máy in không in).</li>
+      <li>Đọc kế hoạch. Kế hoạch nêu theo thứ tự từng dịch vụ sẽ bị dừng và được khởi động. Đến đây chưa có gì thay đổi.</li>
+      <li>Nhấn nút bên dưới kế hoạch. Thay đổi một dịch vụ cần quyền quản trị viên, và <em>Restart as admin</em> trong cửa sổ sẽ xin quyền đó từ Windows.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Làm như vậy từ terminal</h2>
+    <p>Lệnh đầu chỉ hiển thị kế hoạch. Lệnh thứ hai thực hiện nó, trong terminal được mở với quyền quản trị viên.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix printer --dry-run</span>
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)
+  2. start  Spooler   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix printer</span></code></pre>
+    <p><code>net stop spooler</code> và <code>net start spooler</code> khởi động lại cùng dịch vụ đó. Nếu một dịch vụ khác phải dừng theo, chúng để dịch vụ ấy dừng luôn. Kế hoạch sẽ khởi động lại nó.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Nếu tài liệu quay lại</h2>
+    <p>Tài liệu đang chờ in là một tệp trên ổ đĩa, và khởi động lại không xóa tệp đó. Một tệp hỏng có thể quay lại và làm kẹt hàng đợi lần nữa. Bước tiếp theo của Microsoft là dọn trống thư mục nơi tài liệu chờ. Chương trình này không xóa tệp, nên phần đó bạn tự làm:</p>
+    <ol class="prose-list">
+      <li>Dừng Print Spooler. Trong cửa sổ, gõ <code>spooler</code> vào ô tìm kiếm, chọn dịch vụ rồi nhấn <em>Stop...</em>. Trong terminal, lệnh là <code>bws stop Spooler --dependents</code>.</li>
+      <li>Trong File Explorer, mở <code>C:\Windows\System32\spool\PRINTERS</code> và xóa các tệp bên trong. Giữ lại thư mục.</li>
+      <li>Khởi động lại bằng <em>Start...</em> hoặc bằng <code>bws start Spooler</code>, rồi in thử một trang.</li>
+    </ol>
+    <p class="note">Các tệp đó là những tài liệu đang chờ in. Tài liệu nào bạn còn cần thì phải gửi lại đến máy in.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Nếu Print Spooler cứ tự dừng</h2>
+    <ul class="points">
+      <li><strong>Tìm tệp hỏng trong thư mục đó.</strong> Microsoft cho biết chúng có thể gây sự cố cho Print Spooler. Dọn trống thư mục như mô tả ở trên.</li>
+      <li><strong>Cập nhật trình điều khiển máy in.</strong> Trình điều khiển cũ có thể khiến dịch vụ ngừng phản hồi, và khởi động lại không sửa được trình điều khiển. Tải bản mới từ trang web của hãng máy in.</li>
+      <li><strong>Để Windows tự khởi động lại nó.</strong> Dịch vụ nào cũng có thiết lập này, và ở một số dịch vụ nó đang tắt. <a href="{{url:windows-service-recovery-options}}">Cách thiết lập</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Thông tin này lấy từ đâu</h2>
+    <p>Các trang của Microsoft: <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/printer-not-responding">Printer isn't responding</a> và <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/print-spooler-service-not-running">Print Spooler service not running</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Tải về cho Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Tham chiếu đầy đủ</a>
+    </div>
+  </div>
+</section>

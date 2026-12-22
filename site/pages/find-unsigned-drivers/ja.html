@@ -1,0 +1,64 @@
+<meta name="title" content="Windows 11 のドライバー一覧と署名のないドライバーの探し方">
+<meta name="description" content="Windows 11 や 10 のすべてのドライバーを、署名した会社と一緒に表示し、Windows が信頼していないものを見つけます。それぞれの答えの意味と次にすることを説明します。">
+<meta name="nav" content="署名のないドライバー">
+<meta name="translated-from" content="cdd06d55e744">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">ガイド</span>
+    <h1>署名のないドライバーを見つける</h1>
+    <p class="lede">ドライバーは Windows で最も高い権限で動きます。署名は、誰がファイルを作ったか、その後誰も変更していないことを示します。<code>services.msc</code> にはドライバーがまったく表示されません。ここでは専用の一覧があり、署名について尋ねることができます。</p>
+    <p>このページでは、Windows のサービスを管理する無料のプログラム <a href="{{url:download}}">Better Windows Services</a> を使います。<code>bws</code> はそのコマンドラインです。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Windows が信頼していないものを尋ねる</h2>
+    <p>一覧が空なら、よい答えです。確認できたすべてのドライバーの署名を Windows が信頼しているという意味です。</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver !signed:trusted"</span></code></pre>
+    <p>すべてのドライバーを、それぞれに署名した会社と一緒に見るには、次のコマンドを使います。</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver" --signatures</span></code></pre>
+    <p>ウィンドウで <em>Drivers</em> タブを開き、検索ボックスに <code>!signed:trusted</code> と入力します。署名は尋ねたときに確認されるので、答えが出るまで数秒かかることがあります。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>答えの意味</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>クエリでの書き方</th><th>意味</th></tr></thead>
+        <tbody>
+          <tr><td><code>signed:notSigned</code></td><td>署名がありません</td></tr>
+          <tr><td><code>signed:untrustedRoot</code></td><td>署名はありますが、このコンピューターは証明書の発行元を信頼していません</td></tr>
+          <tr><td><code>signed:expired</code></td><td>署名に使われた証明書の有効期限が切れています</td></tr>
+          <tr><td><code>signed:tampered</code></td><td>署名のあとにファイルが変更されています。まずこれを確認してください</td></tr>
+          <tr><td><code>file:missing</code></td><td>ドライバーは登録されたままですが、ファイルがありません。アンインストールしたプログラムがこうしたエントリを残します</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>見つかったときは</h2>
+    <ul class="points">
+      <li><strong>署名がないからといって、危険とは限りません。</strong>ファイルの場所と、何に属しているかを確認します。<code>bws show NAME</code></li>
+      <li><strong>会社名は、信頼済みの署名の横にあるときだけ信じてください。</strong>ほかの答えの横にある会社名は、ファイルが自分について述べているだけのものです。</li>
+      <li><strong>このプログラムはドライバーを変更しません。</strong>表示するだけです。取り除くには、一緒に入ってきたプログラムやデバイスをアンインストールします。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>この一覧に含まれないもの</h2>
+    <p>Windows に登録されているドライバーが、読み込まれているかどうかにかかわらず載っています。Windows が保管しているだけのドライバー パッケージは載りません。証明書が失効しているかどうかは確認しません。確認にはインターネットが必要になるからです。</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Windows 版をダウンロード</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">リファレンス全体</a>
+    </div>
+  </div>
+</section>

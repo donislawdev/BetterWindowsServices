@@ -1,0 +1,64 @@
+<meta name="title" content="Danh sách driver trong Windows 11 và cách tìm driver chưa ký">
+<meta name="description" content="Xem từng trình điều khiển trong Windows 11 hoặc 10 cùng công ty đã ký nó, và tìm những cái Windows không tin cậy. Ý nghĩa của từng câu trả lời.">
+<meta name="nav" content="Trình điều khiển chưa ký">
+<meta name="translated-from" content="cdd06d55e744">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Hướng dẫn</span>
+    <h1>Tìm trình điều khiển chưa được ký</h1>
+    <p class="lede">Trình điều khiển (driver) chạy với quyền cao nhất trong Windows. Chữ ký cho biết ai làm ra tệp và từ đó chưa ai sửa nó. <code>services.msc</code> không hề hiển thị trình điều khiển. Ở đây chúng có danh sách riêng, và bạn có thể hỏi về chữ ký của chúng.</p>
+    <p>Trang này dùng <a href="{{url:download}}">Better Windows Services</a>, một chương trình miễn phí để quản lý dịch vụ Windows. <code>bws</code> là dòng lệnh của nó.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Hỏi những cái Windows không tin cậy</h2>
+    <p>Danh sách trống là câu trả lời tốt. Nó nghĩa là Windows tin cậy chữ ký của mọi trình điều khiển mà nó kiểm tra được.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver !signed:trusted"</span></code></pre>
+    <p>Để xem tất cả trình điều khiển cùng công ty đã ký từng cái, hãy dùng lệnh này:</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver" --signatures</span></code></pre>
+    <p>Trong cửa sổ, mở thẻ <em>Drivers</em> và gõ <code>!signed:trusted</code> vào ô tìm kiếm. Chữ ký được kiểm tra khi bạn hỏi đến, nên câu trả lời có thể mất vài giây.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Ý nghĩa của các câu trả lời</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Trong truy vấn</th><th>Ý nghĩa</th></tr></thead>
+        <tbody>
+          <tr><td><code>signed:notSigned</code></td><td>Không có chữ ký</td></tr>
+          <tr><td><code>signed:untrustedRoot</code></td><td>Có chữ ký, nhưng máy tính này không tin cậy bên đã cấp chứng chỉ</td></tr>
+          <tr><td><code>signed:expired</code></td><td>Chứng chỉ của chữ ký đã hết hạn</td></tr>
+          <tr><td><code>signed:tampered</code></td><td>Tệp đã bị sửa sau khi ký. Hãy xem mục này trước</td></tr>
+          <tr><td><code>file:missing</code></td><td>Trình điều khiển vẫn còn đăng ký, nhưng tệp của nó không còn. Các chương trình đã gỡ để lại những mục như vậy</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Khi bạn tìm thấy một cái</h2>
+    <ul class="points">
+      <li><strong>Không có chữ ký chưa chắc là nguy hiểm.</strong> Hãy xem tệp nằm ở đâu và thuộc về cái gì: <code>bws show NAME</code></li>
+      <li><strong>Chỉ tin tên công ty khi nó đứng cạnh chữ ký đáng tin cậy.</strong> Cạnh mọi câu trả lời khác, đó chỉ là điều tệp tự nói về mình.</li>
+      <li><strong>Chương trình này không thay đổi trình điều khiển.</strong> Nó chỉ hiển thị chúng. Muốn bỏ một cái, hãy gỡ chương trình hoặc thiết bị đi kèm với nó.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Danh sách này không bao gồm gì</h2>
+    <p>Danh sách có các trình điều khiển đã đăng ký trong Windows, dù đã nạp hay chưa. Các gói trình điều khiển mà Windows chỉ cất sẵn thì không có. Việc chứng chỉ có bị thu hồi hay không thì không được kiểm tra, vì cần đến internet.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Tải về cho Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Tham chiếu đầy đủ</a>
+    </div>
+  </div>
+</section>

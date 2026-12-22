@@ -1,0 +1,68 @@
+<meta name="title" content="Windows Search ใช้ไม่ได้? สองปัญหา สองวิธีแก้">
+<meta name="description" content="ค้นหาแล้วไม่เจอไฟล์ หรือพิมพ์แล้วช่องค้นหาไม่ตอบสนองใช่ไหม ใน Windows 11 และ 10 แต่ละปัญหามีวิธีแก้ของตัวเอง ดูวิธีแยกและบริการที่ต้องเริ่มใหม่">
+<meta name="nav" content="การค้นหาของ Windows ใช้ไม่ได้">
+<meta name="translated-from" content="4faad5e90788">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">คู่มือ</span>
+    <h1>การค้นหาของ Windows ใช้ไม่ได้</h1>
+    <p class="lede">ที่นี่มีสองอย่างที่เสียได้และเป็นคนละเรื่องกัน การค้นหาเปิดได้แต่ไม่เจอไฟล์ของคุณ หรือช่องค้นหาไม่ตอบสนองเลย แต่ละกรณีต้องเริ่มบริการคนละตัว</p>
+    <p>หน้านี้ใช้ <a href="{{url:download}}">Better Windows Services</a> โปรแกรมฟรีสำหรับจัดการบริการของ Windows ส่วน <code>bws</code> คือบรรทัดคำสั่งของโปรแกรม</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ค้นหาแล้วไม่เจอไฟล์</h2>
+    <p>Windows หาไฟล์ในดัชนี และบริการ <em>Windows Search</em> (<code>WSearch</code>) คอยทำให้ดัชนีเป็นปัจจุบัน เมื่อการทำดัชนีหยุดชั่วคราว Microsoft แนะนำให้เริ่มบริการนี้ใหม่เพื่อให้ทำต่อเร็วขึ้น ในโปรแกรมคือ <em>Search does not find files</em> (ค้นหาไม่เจอไฟล์)</p>
+    <p>ดัชนีค่อยๆ เต็มขึ้น ผลการค้นหาจึงอาจยังไม่ครบอยู่พักหนึ่งหลังเริ่มใหม่</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ช่องค้นหาไม่ตอบสนอง</h2>
+    <p>เริ่มบริการแคชฟอนต์ของ Windows ใหม่ คือ <em>Windows Font Cache Service</em> (<code>FontCache</code>) ฟังดูไม่เกี่ยวกัน แต่เป็นวิธีแรกในหน้าของ Microsoft เรื่องปัญหาการค้นหา ในโปรแกรมคือ <em>The search box does not respond</em> (ช่องค้นหาไม่ตอบสนอง)</p>
+    <p>ถ้ายังไม่หาย ให้สิ้นสุดตัวช่องค้นหาเอง มันเป็นโปรแกรม ไม่ใช่บริการ เปิด <em>Task Manager</em> หา <code>SearchHost.exe</code> ใน Windows 11 หรือ <code>SearchUI.exe</code> ใน Windows 10 แล้วสิ้นสุดมัน Windows จะเปิดใหม่ในครั้งต่อไปที่คุณค้นหา</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>แก้ไขในหน้าต่าง</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">ดาวน์โหลด Better Windows Services</a> แตกไฟล์แล้วเปิดโปรแกรม ไม่ต้องติดตั้งอะไร</li>
+      <li>เปิดแท็บ <em>Tools</em> แล้วเลือกการ์ดที่ตรงกับปัญหาของคุณ</li>
+      <li>อ่านแผน แผนจะบอกชื่อบริการทุกตัวที่จะถูกหยุดและเริ่มตามลำดับ จนถึงตรงนี้ยังไม่มีอะไรเปลี่ยน</li>
+      <li>กดปุ่มใต้แผน การเปลี่ยนบริการต้องใช้สิทธิ์ผู้ดูแลระบบ และ <em>Restart as admin</em> ในหน้าต่างจะขอสิทธิ์นั้นจาก Windows</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ทำแบบเดียวกันจากเทอร์มินัล</h2>
+    <p>คำสั่งทั้งสองข้างล่างแสดงแผนเท่านั้น ถ้าจะลงมือทำ ให้ตัด <code>--dry-run</code> ออก ในเทอร์มินัลที่เปิดด้วยสิทธิ์ผู้ดูแลระบบ</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix indexing --dry-run</span>
+Plan: restart WSearch  (2 steps)
+  1. stop   WSearch   (asked for)
+  2. start  WSearch   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix search --dry-run</span>
+Plan: restart FontCache  (2 steps)
+  1. stop   FontCache   (asked for)
+  2. start  FontCache   (put back)</code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ข้อมูลนี้มาจากไหน</h2>
+    <p>หน้าของ Microsoft <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/fix-problems-in-windows-search">Fix problems in Windows Search</a> และ <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/windows-search-performance-issues">Windows Search performance issues</a></p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">ดาวน์โหลดสำหรับ Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">เอกสารอ้างอิงฉบับเต็ม</a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,23 @@
+{
+  "_note": "Search page: the list of drivers and who signed them.",
+  "id": "find-unsigned-drivers",
+  "order": 170,
+  "nav": false,
+  "footer": "guides",
+  "related": ["audit-windows-services", "query-language", "snapshots-and-drift"],
+  "slug": {
+    "en": "find-unsigned-drivers",
+    "de": "nicht-signierte-treiber-finden",
+    "fr": "trouver-les-pilotes-non-signes",
+    "pl": "niepodpisane-sterowniki-windows",
+    "es": "encontrar-controladores-sin-firmar",
+    "it": "trovare-driver-non-firmati",
+    "nl": "niet-ondertekende-stuurprogrammas-vinden",
+    "pt-br": "encontrar-drivers-nao-assinados",
+    "cs": "nepodepsane-ovladace-windows",
+    "id": "menemukan-driver-tanpa-tanda-tangan",
+    "ro": "gasirea-driverelor-nesemnate",
+    "tr": "imzasiz-suruculeri-bulma",
+    "vi": "tim-trinh-dieu-khien-chua-ky"
+  }
+}

@@ -1,0 +1,65 @@
+<meta name="title" content="Check if a Windows service is running, for monitoring">
+<meta name="description" content="One command says whether Windows services are as they should be and ends with a code that a script, Task Scheduler or a monitoring tool can read. No agent.">
+<meta name="nav" content="Check that services are running">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Guide</span>
+    <h1>Check that your services are running</h1>
+    <p class="lede">Say what you expect, and one command answers yes or no. It names every service that is not as it should be, and it ends with a number that a script, Task Scheduler or a monitoring tool can read.</p>
+    <p>This page uses <a href="{{url:download}}">Better Windows Services</a>, a free program for managing Windows services. <code>bws</code> is its command line.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>One service</h2>
+    <p>Give its name and what it should be like.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check Spooler --expect status:running</span>
+As expected: 1 checked, 1 passed.</code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Everything that should be running</h2>
+    <p>A query can pick the services. This one checks every service that starts with Windows, without drivers and without the copies Windows makes for each user.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no" --expect status:running</span></code></pre>
+    <p>The first answer is often no, because some automatic services stop by themselves when they have nothing to do. Leave those out by name and keep the command:</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no !name:=sppsvc,=edgeupdate" --expect status:running</span></code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>The answer as a number</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Code</th><th>What it means</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>Every service that was checked is as you expect</td></tr>
+          <tr><td>6</td><td>At least one is not, or could not be read, or the query found nothing</td></tr>
+          <tr><td>Any other</td><td>The check was not made. <a href="{{url:cli-reference}}">All codes</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+<pre class="wrap-lines"><code>bws check Spooler --expect status:running
+if ($LASTEXITCODE -ne 0) { Write-Output "Spooler needs a look" }</code></pre>
+    <p>A service that could not be read counts as not passed, so missing rights never look like good news. Add <code>--json</code> when another program reads the answer.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>What this does not do</h2>
+    <ul class="points">
+      <li><strong>It does not watch in the background.</strong> It checks once and ends. How often it runs is up to Task Scheduler or your monitoring tool.</li>
+      <li><strong>It does not send alerts.</strong> It gives the answer to the tool that does.</li>
+      <li><strong>It checks one computer.</strong> Run it on every computer you want to check.</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Download for Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">The full reference</a>
+    </div>
+  </div>
+</section>

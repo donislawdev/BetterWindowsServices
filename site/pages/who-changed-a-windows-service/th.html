@@ -1,0 +1,63 @@
+<meta name="title" content="ใครเปลี่ยนบริการของ Windows? เหตุการณ์ 7040 และ 7045">
+<meta name="description" content="เหตุการณ์ 7040 บอกว่าใครเปลี่ยนวิธีเริ่มบริการ ส่วน 7045 บอกว่าใครติดตั้งบริการ อ่านทั้งสองเป็นรายการเดียว และรู้ว่าย้อนไปได้ไกลแค่ไหนและขาดอะไร">
+<meta name="nav" content="ใครเปลี่ยนบริการ">
+<meta name="translated-from" content="a575345bd5fb">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">คู่มือ</span>
+    <h1>ใครเปลี่ยนบริการนี้</h1>
+    <p class="lede">บริการที่เมื่อวานยังเริ่มพร้อม Windows วันนี้ถูกปิดใช้งาน และไม่มีใครจำได้ว่าเคยแตะ Windows เขียนการเปลี่ยนแปลงสองแบบลงในบันทึกระบบ (System) พร้อมบัญชีที่ทำ</p>
+    <p>หน้านี้ใช้ <a href="{{url:download}}">Better Windows Services</a> โปรแกรมฟรีสำหรับจัดการบริการของ Windows ส่วน <code>bws</code> คือบรรทัดคำสั่งของโปรแกรม</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>เหตุการณ์สองแบบ</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>เหตุการณ์</th><th>สิ่งที่เกิดขึ้น</th><th>สิ่งที่ Windows จดไว้</th></tr></thead>
+        <tbody>
+          <tr><td>7040</td><td>ประเภทการเริ่มต้นถูกเปลี่ยน</td><td>บริการ ประเภทก่อนและหลัง และบัญชี</td></tr>
+          <tr><td>7045</td><td>มีการติดตั้งบริการหรือไดรเวอร์</td><td>ชื่อที่แสดง ไฟล์ บัญชีที่ใช้ทำงาน และใครเป็นคนติดตั้ง</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>อ่านเป็นรายการเดียว</h2>
+    <p>Event Viewer แสดงทีละเหตุการณ์ คำสั่งนี้รวมไว้ในตารางเดียว เรียงจากใหม่สุด ถ้าใส่ชื่อต่อท้ายจะได้บริการเดียว ถ้าไม่ใส่จะได้ทั้งคอมพิวเตอร์</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws history Spooler</span>
+The System log reaches back to 2026-10-11 16:58:05, when HOST\admin cleared it.
+WHEN                 BY          ENTRY    CHANGE
+2026-10-15 10:26:57  HOST\admin  Spooler  start type demand start -&gt; auto start
+2026-10-15 10:26:57  HOST\admin  Spooler  start type auto start -&gt; demand start</code></pre>
+    <p>ในหน้าต่าง เลือก <em>Audit...</em> แล้วเลือก <em>Change history</em> ที่นั่นคุณซ่อนสิ่งที่ Windows ทำเองได้ ค้นหาในรายการได้ และบันทึกเป็นไฟล์ CSV ได้</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>สิ่งที่ประวัตินี้ไม่ได้บอก</h2>
+    <ul class="points">
+      <li><strong>อะไรที่เก่ากว่าบันทึก</strong> Windows เขียนทับเหตุการณ์เก่า และผู้ดูแลระบบล้างบันทึกได้ บรรทัดแรกของคำตอบบอกว่าบันทึกย้อนไปถึงเมื่อไร</li>
+      <li><strong>ใครเริ่มหรือหยุดบริการ</strong> เหตุการณ์ 7036 บอกว่าบริการเริ่มหรือหยุด แต่ไม่มีบัญชี จึงไม่อยู่ในรายการนี้</li>
+      <li><strong>บัญชีใหม่หรือการตั้งค่าการกู้คืนใหม่</strong> Windows ไม่เขียนเหตุการณ์แบบนั้น เปรียบเทียบ <a href="{{url:snapshots-and-drift}}">สแนปช็อต</a> สองชุดเพื่อดูว่าอะไรเปลี่ยน แม้จะไม่รู้ว่าใครทำ</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>แล้วเหตุการณ์ 4697 ล่ะ</h2>
+    <p>เหตุการณ์นี้ก็ถูกเขียนเมื่อติดตั้งบริการเช่นกัน แต่อยู่ในบันทึกความปลอดภัย (Security) และเฉพาะเมื่อผู้ดูแลระบบเปิด <a href="https://learn.microsoft.com/windows/client-management/mdm/policy-csp-audit">การตรวจสอบส่วนขยายของระบบความปลอดภัย</a> ไว้ เหตุการณ์ 7045 ไม่ต้องเปิดอะไร โปรแกรมนี้อ่านเฉพาะบันทึก System</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">ดาวน์โหลดสำหรับ Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">เอกสารอ้างอิงฉบับเต็ม</a>
+    </div>
+  </div>
+</section>

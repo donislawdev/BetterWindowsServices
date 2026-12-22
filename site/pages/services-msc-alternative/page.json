@@ -4,6 +4,7 @@
   "order": 60,
   "nav": true,
   "footer": "guides",
+  "related": ["automatic-vs-delayed-start", "windows-service-recovery-options", "who-changed-a-windows-service"],
   "slug": {
     "en": "services-msc-alternative",
     "pl": "alternatywa-dla-services-msc",

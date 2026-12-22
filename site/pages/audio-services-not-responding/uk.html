@@ -1,0 +1,73 @@
+<meta name="title" content="Служби звуку не відповідають? Як їх перезапустити">
+<meta name="description" content="У Windows 11 або 10 немає звуку й повідомлення, що служби звуку не відповідають. Перезапустіть обидві в правильному порядку й дізнайтеся, що перевірити далі.">
+<meta name="nav" content="Служби звуку не відповідають">
+<meta name="translated-from" content="e444a8675e44">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Посібник</span>
+    <h1>Служби звуку не відповідають</h1>
+    <p class="lede">Звук зник, і Windows повідомляє, що служби звуку не відповідають. Для звуку у Windows потрібні дві служби, <em>Windows Audio</em> (<code>Audiosrv</code>) і <em>Windows Audio Endpoint Builder</em> (<code>AudioEndpointBuilder</code>), і обидві мають працювати.</p>
+    <p>На цій сторінці використано <a href="{{url:download}}">Better Windows Services</a>, безкоштовну програму для керування службами Windows. <code>bws</code> - її командний рядок.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Виправити у вікні</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Завантажте Better Windows Services</a>, розпакуйте й запустіть. Встановлювати нічого не потрібно.</li>
+      <li>Відкрийте вкладку <em>Tools</em> і виберіть <em>There is no sound</em> (немає звуку).</li>
+      <li>Прочитайте план. Він по черзі називає кожну службу, яку буде зупинено й запущено. Поки що нічого не змінилося.</li>
+      <li>Натисніть кнопку під планом. Щоб змінити службу, потрібні права адміністратора, і <em>Restart as admin</em> у вікні запитає їх у Windows.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Те саме з термінала</h2>
+    <p>Перша команда лише показує план. Друга виконує його, у терміналі, відкритому від імені адміністратора.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix sound --dry-run</span>
+Plan: restart AudioEndpointBuilder  (4 steps)
+  1. stop   Audiosrv               (would break otherwise)
+  2. stop   AudioEndpointBuilder   (asked for)
+  3. start  AudioEndpointBuilder   (put back)
+  4. start  Audiosrv               (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix sound</span></code></pre>
+    <p>Кроків чотири, бо <em>Windows Audio</em> потребує другої служби. Windows не зупиняє службу, яка потрібна іншій запущеній, тому план зупиняє обидві й запускає їх знову в правильному порядку.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Спершу перевірте, чи вони працюють</h2>
+    <p>Це нічого не змінює й не потребує прав адміністратора.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "name:Audiosrv,AudioEndpointBuilder" --expect status:running</span>
+As expected: 2 checked, 2 passed.</code></pre>
+    <p>Якщо обидві працюють, а звуку все одно немає, спершу шукайте причину деінде. Список нижче - добрий початок.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Якщо звуку все ще немає</h2>
+    <ul class="points">
+      <li><strong>Звук може йти на інший пристрій.</strong> Відкрийте <em>Налаштування</em>, <em>Система</em>, <em>Звук</em> і подивіться на пристрій виводу. Це може бути монітор або вимкнені навушники.</li>
+      <li><strong>Річ може бути в драйвері.</strong> Перезапуск не лагодить звуковий драйвер. Встановіть його знову із сайту виробника комп'ютера або звукової карти.</li>
+      <li><strong>Одна з них може бути вимкнена.</strong> <code>bws show Audiosrv</code> скаже, як вона запускається. <code>bws start-type Audiosrv automatic --dry-run</code> покаже, що змінить її ввімкнення.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Звідки це відомо</h2>
+    <p>На сторінці Microsoft <a href="https://learn.microsoft.com/windows-hardware/drivers/audio/usb-audio-not-playing">USB audio not playing</a> сказано, що для звуку мають працювати обидві служби.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Завантажити для Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Повний довідник</a>
+    </div>
+  </div>
+</section>

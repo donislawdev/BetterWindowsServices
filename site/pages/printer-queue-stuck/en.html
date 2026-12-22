@@ -1,0 +1,73 @@
+<meta name="title" content="Printer queue stuck? Restart the Print Spooler on Windows">
+<meta name="description" content="A print job is stuck in the queue on Windows 11 or 10. Restart the Print Spooler, see first what will happen, and learn what to do if the job comes back.">
+<meta name="nav" content="A stuck printer queue">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Guide</span>
+    <h1>The printer queue is stuck</h1>
+    <p class="lede">One job says <em>Printing</em> or <em>Spooling</em> and never finishes, and everything behind it waits. Windows hands every job to one service, the <em>Print Spooler</em> (<code>Spooler</code>). Restarting it is what Microsoft suggests for clearing stuck jobs.</p>
+    <p>This page uses <a href="{{url:download}}">Better Windows Services</a>, a free program for managing Windows services. <code>bws</code> is its command line.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Fix it in the window</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Download Better Windows Services</a>, unzip it and run it. There is nothing to install.</li>
+      <li>Open the <em>Tools</em> tab and choose <em>The printer does not print</em>.</li>
+      <li>Read the plan. It names every service that will be stopped and started, in order. Nothing has changed yet.</li>
+      <li>Press the button under the plan. Changing a service needs administrator rights, and <em>Restart as admin</em> in the window asks Windows for them.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>The same from a terminal</h2>
+    <p>The first command only shows the plan. The second one carries it out, from a prompt opened as administrator.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix printer --dry-run</span>
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)
+  2. start  Spooler   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix printer</span></code></pre>
+    <p><code>net stop spooler</code> and <code>net start spooler</code> restart the same service. If another service had to stop with it, they leave that one stopped. The plan starts it again.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>If the job comes back</h2>
+    <p>A job waiting to be printed is a file on the disk, and a restart does not delete it. A damaged one can come back and block the queue again. Microsoft's next step is to empty the folder where jobs wait. This program does not delete files, so that part is yours:</p>
+    <ol class="prose-list">
+      <li>Stop the Print Spooler. In the window type <code>spooler</code> in the search box, pick the service and press <em>Stop...</em>. In a terminal it is <code>bws stop Spooler --dependents</code>.</li>
+      <li>In File Explorer open <code>C:\Windows\System32\spool\PRINTERS</code> and delete the files in it. Keep the folder itself.</li>
+      <li>Start it again with <em>Start...</em>, or with <code>bws start Spooler</code>, and print one page as a test.</li>
+    </ol>
+    <p class="note">Those files are the documents waiting to be printed. Whatever you still need has to be sent to the printer again.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>If the Print Spooler keeps stopping</h2>
+    <ul class="points">
+      <li><strong>Look for damaged files in that folder.</strong> Microsoft says they can cause problems with the Print Spooler. Empty the folder as described above.</li>
+      <li><strong>Update the printer driver.</strong> An outdated one can make the service stop responding, and a restart does not repair a driver. Take the new one from the website of the printer maker.</li>
+      <li><strong>Let Windows start it again by itself.</strong> That is a setting of every service, and it is off for some. <a href="{{url:windows-service-recovery-options}}">How to set it</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Where this comes from</h2>
+    <p>Microsoft's pages <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/printer-not-responding">Printer isn't responding</a> and <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/print-spooler-service-not-running">Print Spooler service not running</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Download for Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">The full reference</a>
+    </div>
+  </div>
+</section>

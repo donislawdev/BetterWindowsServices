@@ -7,6 +7,8 @@
 
   "chrome.footer.product": "Product",
   "chrome.footer.guides": "Guides",
+  "chrome.footer.problems": "Common problems",
+  "chrome.related": "Read next",
   "chrome.footer.project": "Project",
   "chrome.footer.source": "Source on GitHub",
   "chrome.footer.releases": "Releases",

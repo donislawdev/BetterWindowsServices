@@ -1,0 +1,69 @@
+<meta name="title" content="विफल Windows सेवा को अपने-आप फिर से शुरू करना">
+<meta name="description" content="क्रैश हुई सेवा को Windows से फिर शुरू करवाएँ। पहली, दूसरी और बाद की विफलता का मतलब, गिनती कब शून्य होती है, और कई सेवाएँ एक साथ कैसे सेट करें।">
+<meta name="nav" content="विफल सेवा को फिर से शुरू करना">
+<meta name="translated-from" content="1a4c7c232ffd">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">गाइड</span>
+    <h1>विफल सेवा को Windows से फिर शुरू करवाएँ</h1>
+    <p class="lede">कोई सेवा रात में क्रैश होकर तब तक बंद रह सकती है जब तक किसी का ध्यान न जाए। Windows उसे ख़ुद फिर से शुरू कर सकता है। यह सेटिंग <code>services.msc</code> के <em>Recovery</em> टैब में है, एक बार में एक सेवा के लिए। यहाँ आप कई सेवाएँ एक साथ सेट कर सकते हैं और पहले देख सकते हैं कि क्या बदलेगा।</p>
+    <p>यह पृष्ठ <a href="{{url:download}}">Better Windows Services</a> का उपयोग करता है, जो Windows सेवाएँ प्रबंधित करने का मुफ़्त प्रोग्राम है। <code>bws</code> इसकी कमांड लाइन है।</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Windows क्या कर सकता है</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>क्या होता है</th><th>कमांड लाइन में</th></tr></thead>
+        <tbody>
+          <tr><td>आपके चुने समय के बाद Windows सेवा को फिर से शुरू करता है</td><td><code>restart:1m</code></td></tr>
+          <tr><td>Windows आपका बताया प्रोग्राम चलाता है</td><td><code>program:30s</code></td></tr>
+          <tr><td>Windows कंप्यूटर को फिर से शुरू करता है</td><td><code>reboot:5m</code></td></tr>
+          <tr><td>Windows कुछ नहीं करता</td><td><code>nothing</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>पहली, दूसरी और बाद की विफलताएँ</h2>
+    <p>Windows गिनता है कि कंप्यूटर शुरू होने के बाद सेवा कितनी बार विफल हुई। पहली क्रिया पहली विफलता के लिए है, दूसरी क्रिया दूसरी के लिए, और आख़िरी क्रिया उसके बाद की हर विफलता के लिए। आपकी चुनी अवधि तक कोई विफलता न हो, तो गिनती शून्य पर लौट आती है।</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>इसे कैसे सेट करें</h2>
+    <p>यह उदाहरण एक मिनट बाद फिर से शुरू करने को कहता है, अगली बार पाँच मिनट बाद, और उसके बाद कुछ नहीं। एक दिन तक विफलता न होने पर गिनती मिट जाती है।</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m nothing --reset 1d --dry-run</span></code></pre>
+    <p>इसे लागू करने के लिए <code>--dry-run</code> हटाएँ, व्यवस्थापक के रूप में खोले गए टर्मिनल में। जो आप नहीं बताते वह वैसा ही रहता है, और रिपोर्ट वह कमांड देती है जो पुरानी सेटिंग लौटाता है।</p>
+    <p>विंडो में एक या अधिक सेवाएँ चुनें, फिर <em>Edit...</em> और <em>Set recovery...</em> चुनें। लिखते समय फ़ॉर्म के नीचे की योजना बदलती रहती है।</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>जानने योग्य बातें</h2>
+    <ul class="points">
+      <li><strong>त्रुटि के साथ रुकना क्रैश नहीं है।</strong> आम तौर पर Windows तभी कुछ करता है जब सेवा यह बताए बिना ख़त्म हो जाए कि वह रुक गई है। <code>--on-error-stops yes</code> उस सेवा को भी शामिल करता है जो रुकते हुए त्रुटि बताती है।</li>
+      <li><strong>फिर से शुरू करने से कारण ठीक नहीं होता।</strong> अगर सेवा बार-बार विफल हो, तो कारण System लॉग में खोजें। आख़िरी क्रिया <code>nothing</code> हो, तो Windows लगातार कोशिश करने के बजाय रुक जाता है।</li>
+      <li><strong>Windows यह बदलाव दर्ज नहीं करता।</strong> रिकवरी सेटिंग बदलने पर कोई घटना नहीं लिखी जाती। केवल पहले से बनाया गया <a href="{{url:snapshots-and-drift}}">स्नैपशॉट</a> बाद में दिखा सकता है कि क्या अलग था।</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>यह जानकारी कहाँ से है</h2>
+    <p>Microsoft का विवरण कि <a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_failure_actionsw">सेवा विफल होने पर क्या होता है</a>।</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Windows के लिए डाउनलोड करें</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">पूरा संदर्भ</a>
+    </div>
+  </div>
+</section>

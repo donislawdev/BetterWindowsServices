@@ -1,0 +1,23 @@
+{
+  "_note": "Search page: two different search problems that look alike.",
+  "id": "windows-search-not-working",
+  "order": 130,
+  "nav": false,
+  "footer": "problems",
+  "related": ["printer-queue-stuck", "audio-services-not-responding", "automatic-vs-delayed-start"],
+  "slug": {
+    "en": "windows-search-not-working",
+    "de": "windows-suche-funktioniert-nicht",
+    "fr": "recherche-windows-ne-fonctionne-pas",
+    "pl": "wyszukiwanie-w-windows-nie-dziala",
+    "es": "la-busqueda-de-windows-no-funciona",
+    "it": "la-ricerca-di-windows-non-funziona",
+    "nl": "windows-zoeken-werkt-niet",
+    "pt-br": "a-pesquisa-do-windows-nao-funciona",
+    "cs": "hledani-ve-windows-nefunguje",
+    "id": "pencarian-windows-tidak-berfungsi",
+    "ro": "cautarea-in-windows-nu-functioneaza",
+    "tr": "windows-arama-calismiyor",
+    "vi": "tim-kiem-windows-khong-hoat-dong"
+  }
+}

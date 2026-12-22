@@ -1,0 +1,67 @@
+<meta name="title" content="Windows Search not working? Two problems, two fixes">
+<meta name="description" content="Search does not find your files, or the search box does not respond when you type. Each problem has its own fix on Windows 11 and 10. How to tell them apart.">
+<meta name="nav" content="Windows Search not working">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Guide</span>
+    <h1>Windows Search is not working</h1>
+    <p class="lede">Two different things go wrong here. Either search opens and does not find your files, or the search box does not respond at all. Each one has a different service to restart.</p>
+    <p>This page uses <a href="{{url:download}}">Better Windows Services</a>, a free program for managing Windows services. <code>bws</code> is its command line.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Search does not find your files</h2>
+    <p>Windows looks for files in an index, and the <em>Windows Search</em> service (<code>WSearch</code>) keeps that index up to date. When indexing is paused, Microsoft suggests restarting this service so that it resumes sooner. In the program this is <em>Search does not find files</em>.</p>
+    <p>The index is filled gradually, so results can stay incomplete for a while after the restart.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>The search box does not respond</h2>
+    <p>Restart the <em>Windows Font Cache Service</em> (<code>FontCache</code>). It sounds unrelated, but it is the first solution on Microsoft's page about search problems. In the program this is <em>The search box does not respond</em>.</p>
+    <p>If that does not help, end the search box itself. It is a program, not a service. Open <em>Task Manager</em>, find <code>SearchHost.exe</code> on Windows 11 or <code>SearchUI.exe</code> on Windows 10, and end it. Windows starts it again the next time you search.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Fix it in the window</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Download Better Windows Services</a>, unzip it and run it. There is nothing to install.</li>
+      <li>Open the <em>Tools</em> tab and choose the card that matches your problem.</li>
+      <li>Read the plan. It names every service that will be stopped and started, in order. Nothing has changed yet.</li>
+      <li>Press the button under the plan. Changing a service needs administrator rights, and <em>Restart as admin</em> in the window asks Windows for them.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>The same from a terminal</h2>
+    <p>Both commands below only show the plan. Leave out <code>--dry-run</code> to carry it out, from a prompt opened as administrator.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix indexing --dry-run</span>
+Plan: restart WSearch  (2 steps)
+  1. stop   WSearch   (asked for)
+  2. start  WSearch   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix search --dry-run</span>
+Plan: restart FontCache  (2 steps)
+  1. stop   FontCache   (asked for)
+  2. start  FontCache   (put back)</code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Where this comes from</h2>
+    <p>Microsoft's pages <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/fix-problems-in-windows-search">Fix problems in Windows Search</a> and <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/windows-search-performance-issues">Windows Search performance issues</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Download for Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">The full reference</a>
+    </div>
+  </div>
+</section>

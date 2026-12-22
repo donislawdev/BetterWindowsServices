@@ -1,0 +1,64 @@
+<meta name="title" content="Windows 11 sürücü listesi ve imzasız sürücüleri bulma">
+<meta name="description" content="Windows 11 veya 10'daki her sürücüyü imzalayan şirketle birlikte görün ve Windows'un güvenmediklerini bulun. Her yanıtın anlamı ve sonra ne yapılacağı.">
+<meta name="nav" content="İmzasız sürücüler">
+<meta name="translated-from" content="cdd06d55e744">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Kılavuz</span>
+    <h1>İmzasız sürücüleri bulun</h1>
+    <p class="lede">Sürücüler Windows'taki en yüksek haklarla çalışır. İmza, dosyayı kimin yaptığını ve o zamandan beri kimsenin onu değiştirmediğini söyler. <code>services.msc</code> sürücüleri hiç göstermez. Burada kendi listeleri vardır ve imzalarını sorabilirsiniz.</p>
+    <p>Bu sayfa <a href="{{url:download}}">Better Windows Services</a> kullanır. Windows hizmetlerini yönetmek için ücretsiz bir programdır. <code>bws</code> onun komut satırıdır.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Windows'un güvenmediklerini sorun</h2>
+    <p>Boş liste iyi bir yanıttır. Windows'un, denetleyebildiği her sürücünün imzasına güvendiği anlamına gelir.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver !signed:trusted"</span></code></pre>
+    <p>Tüm sürücüleri her birini imzalayan şirketle görmek için bunu kullanın:</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver" --signatures</span></code></pre>
+    <p>Pencerede <em>Drivers</em> sekmesini açın ve arama kutusuna <code>!signed:trusted</code> yazın. İmzalar siz sorunca denetlenir, bu yüzden yanıt birkaç saniye sürebilir.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Yanıtların anlamı</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Bir sorguda</th><th>Anlamı</th></tr></thead>
+        <tbody>
+          <tr><td><code>signed:notSigned</code></td><td>İmza yok</td></tr>
+          <tr><td><code>signed:untrustedRoot</code></td><td>İmza var, ama bu bilgisayar sertifikayı verene güvenmiyor</td></tr>
+          <tr><td><code>signed:expired</code></td><td>İmzanın sertifikasının süresi dolmuş</td></tr>
+          <tr><td><code>signed:tampered</code></td><td>Dosya imzalandıktan sonra değiştirilmiş. Önce buna bakın</td></tr>
+          <tr><td><code>file:missing</code></td><td>Sürücü hâlâ kayıtlı, ama dosyası yok. Kaldırılan programlar geride böyle öğeler bırakır</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Bir tane bulduğunuzda</h2>
+    <ul class="points">
+      <li><strong>İmza olmaması mutlaka tehlike demek değildir.</strong> Dosyanın nerede olduğuna ve neye ait olduğuna bakın: <code>bws show NAME</code></li>
+      <li><strong>Şirket adına yalnızca güvenilen bir imzanın yanında inanın.</strong> Başka her yanıtın yanında bu, yalnızca dosyanın kendisi hakkında söylediğidir.</li>
+      <li><strong>Bu program sürücüleri değiştirmez.</strong> Onları gösterir. Birini kaldırmak için birlikte geldiği programı veya aygıtı kaldırın.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Bu listenin kapsamadıkları</h2>
+    <p>Listede Windows'a kayıtlı sürücüler vardır, yüklü olsun olmasın. Windows'un yalnızca yedekte tuttuğu sürücü paketleri yoktur. Bir sertifikanın iptal edilip edilmediği denetlenmez, çünkü bunun için internet gerekir.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Windows için indirin</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Tam başvuru</a>
+    </div>
+  </div>
+</section>

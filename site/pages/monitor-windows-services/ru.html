@@ -1,0 +1,66 @@
+<meta name="title" content="Проверка, что служба Windows работает, для мониторинга">
+<meta name="description" content="Одна команда говорит, такие ли службы Windows, какими должны быть, и завершается кодом, который прочтёт скрипт, Планировщик заданий или мониторинг. Без агента.">
+<meta name="nav" content="Проверка, что службы работают">
+<meta name="translated-from" content="2487cab148ef">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Руководство</span>
+    <h1>Проверьте, что ваши службы работают</h1>
+    <p class="lede">Скажите, чего вы ожидаете, и одна команда ответит да или нет. Она назовёт каждую службу, которая не такая, как должна, и завершится числом, которое прочтёт скрипт, Планировщик заданий или система мониторинга.</p>
+    <p>На этой странице используется <a href="{{url:download}}">Better Windows Services</a>, бесплатная программа для управления службами Windows. <code>bws</code> - её командная строка.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Одна служба</h2>
+    <p>Укажите её имя и какой она должна быть.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check Spooler --expect status:running</span>
+As expected: 1 checked, 1 passed.</code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Всё, что должно работать</h2>
+    <p>Службы может выбрать запрос. Этот проверяет каждую службу, которая запускается вместе с Windows, без драйверов и без копий, которые Windows создаёт для каждого пользователя.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no" --expect status:running</span></code></pre>
+    <p>Первый ответ часто - нет, потому что некоторые автоматические службы останавливаются сами, когда им нечего делать. Исключите их по имени и сохраните команду:</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no !name:=sppsvc,=edgeupdate" --expect status:running</span></code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Ответ в виде числа</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Код</th><th>Что он значит</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>Каждая проверенная служба такая, как вы ожидаете</td></tr>
+          <tr><td>6</td><td>Хотя бы одна не такая, её не удалось прочитать или запрос ничего не нашёл</td></tr>
+          <tr><td>Любой другой</td><td>Проверка не состоялась. <a href="{{url:cli-reference}}">Все коды</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+<pre class="wrap-lines"><code>bws check Spooler --expect status:running
+if ($LASTEXITCODE -ne 0) { Write-Output "Spooler needs a look" }</code></pre>
+    <p>Служба, которую не удалось прочитать, считается не прошедшей проверку, поэтому нехватка прав никогда не выглядит хорошей новостью. Добавьте <code>--json</code>, если ответ читает другая программа.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Чего это не делает</h2>
+    <ul class="points">
+      <li><strong>Не следит в фоне.</strong> Проверяет один раз и завершается. Как часто запускать, решает Планировщик заданий или ваша система мониторинга.</li>
+      <li><strong>Не отправляет оповещений.</strong> Даёт ответ инструменту, который их отправляет.</li>
+      <li><strong>Проверяет один компьютер.</strong> Запускайте на каждом, который хотите проверить.</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Скачать для Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Полный справочник</a>
+    </div>
+  </div>
+</section>

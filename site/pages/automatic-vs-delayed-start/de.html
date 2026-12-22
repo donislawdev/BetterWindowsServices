@@ -1,0 +1,71 @@
+<meta name="title" content="Automatisch oder Automatisch (Verzögerter Start) - der Unterschied">
+<meta name="description" content="Automatisch startet einen Dienst beim Start von Windows, der verzögerte Start kurz nach den anderen. Wann was passt und warum Windows es manchmal ablehnt.">
+<meta name="nav" content="Automatisch oder verzögert">
+<meta name="translated-from" content="4ed6daf27c2e">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Leitfaden</span>
+    <h1>Automatisch oder Automatisch (Verzögerter Start)?</h1>
+    <p class="lede">Beide starten den Dienst bei jedem Windows-Start von selbst. Der Unterschied ist, wann. <em>Automatisch</em> startet ihn, während Windows startet. <em>Automatisch (Verzögerter Start)</em> wartet auf die anderen automatischen Dienste und dann noch etwas länger.</p>
+    <p>Diese Seite verwendet <a href="{{url:download}}">Better Windows Services</a>, ein kostenloses Programm zum Verwalten von Windows-Diensten. <code>bws</code> ist seine Befehlszeile.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Alle Starttypen</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Starttyp</th><th>Wann der Dienst startet</th><th>In einer Abfrage</th></tr></thead>
+        <tbody>
+          <tr><td>Automatisch</td><td>Während Windows startet</td><td><code>start:auto</code></td></tr>
+          <tr><td>Automatisch (Verzögerter Start)</td><td>Kurz nach den anderen automatischen Diensten</td><td><code>start:delayed</code></td></tr>
+          <tr><td>Manuell</td><td>Wenn ein Programm, ein Mensch oder ein Ereignis es verlangt</td><td><code>start:manual</code></td></tr>
+          <tr><td>Deaktiviert</td><td>Nie, bis jemand die Einstellung ändert</td><td><code>start:disabled</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>In einer Abfrage findet <code>start:auto</code> beide automatischen Typen und <code>start:delayed</code> nur den verzögerten.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Wann der verzögerte Start passt</h2>
+    <ul class="points">
+      <li><strong>Gut für alles, was warten kann,</strong> etwa Updater und Cloud-Synchronisierung. Windows hat dann beim Start weniger zu tun.</li>
+      <li><strong>Nicht für das, was sofort gebraucht wird.</strong> Ein Programm, das den Dienst anspricht, bevor er an der Reihe war, bekommt einen Fehler.</li>
+      <li><strong>Es gibt keine zugesagte Zeit.</strong> Microsoft nennt keine. Ein verzögerter Dienst, der direkt nach dem Start nicht läuft, wartet vielleicht nur, bis er an der Reihe ist.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Ansehen und ändern</h2>
+    <p>Der erste Befehl listet verzögerte Dienste auf, die nicht laufen. Der zweite zeigt, was die Änderung eines Dienstes bewirken würde, und ändert nichts.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "start:delayed !status:running"</span>
+<span class="c">$</span> <span class="k">bws start-type DiagTrack delayed --dry-run</span></code></pre>
+    <p>Wählen Sie im Fenster einen oder mehrere Dienste und dann <em>Set startup type...</em>. Der neue Typ gilt ab dem nächsten Start von Windows. Er startet oder beendet den Dienst nicht sofort.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Warum Windows manchmal ablehnt</h2>
+    <p>Manche Dienste gehören zu einer Gruppe, die Windows in fester Reihenfolge startet, und ein solcher Dienst lässt sich nicht verzögern. Der Print Spooler ist einer davon. Das Programm sagt es Ihnen, bevor sich etwas ändert.</p>
+    <p class="note">Hängt ein normaler automatischer Dienst von einem verzögerten ab, startet Windows auch den verzögerten früh. Dann bewirkt die Verzögerung nichts.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Woher das stammt</h2>
+    <p>Microsofts Beschreibung des <a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_delayed_auto_start_info">verzögerten Starts</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Für Windows herunterladen</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Die vollständige Referenz</a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,63 @@
+<meta name="title" content="Windows सेवा किसने बदली? घटना 7040 और 7045">
+<meta name="description" content="घटना 7040 बताती है कि सेवा के शुरू होने का तरीका किसने बदला, और 7045 कि सेवा किसने इंस्टॉल की। दोनों को एक सूची में पढ़ें और जानें कि क्या छूटता है।">
+<meta name="nav" content="सेवा किसने बदली">
+<meta name="translated-from" content="a575345bd5fb">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">गाइड</span>
+    <h1>यह सेवा किसने बदली?</h1>
+    <p class="lede">जो सेवा कल Windows के साथ शुरू होती थी, वह आज अक्षम है, और किसी को याद नहीं कि उसने इसे छुआ था। Windows दो तरह के बदलाव System लॉग में लिखता है, उस खाते के साथ जिसने उन्हें किया।</p>
+    <p>यह पृष्ठ <a href="{{url:download}}">Better Windows Services</a> का उपयोग करता है, जो Windows सेवाएँ प्रबंधित करने का मुफ़्त प्रोग्राम है। <code>bws</code> इसकी कमांड लाइन है।</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>दो घटनाएँ</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>घटना</th><th>क्या हुआ</th><th>Windows ने क्या लिखा</th></tr></thead>
+        <tbody>
+          <tr><td>7040</td><td>स्टार्टअप प्रकार बदला गया</td><td>सेवा, पहले और बाद का प्रकार, और खाता</td></tr>
+          <tr><td>7045</td><td>सेवा या ड्राइवर इंस्टॉल किया गया</td><td>प्रदर्शन नाम, फ़ाइल, जिस खाते से वह चलती है, और उसे किसने इंस्टॉल किया</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>दोनों को एक सूची में पढ़ें</h2>
+    <p>Event Viewer इन्हें एक-एक करके दिखाता है। यह कमांड इन्हें एक तालिका में रखता है, सबसे नए पहले। अंत में नाम हो तो एक सेवा मिलती है, नाम न हो तो पूरा कंप्यूटर।</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws history Spooler</span>
+The System log reaches back to 2026-10-11 16:58:05, when HOST\admin cleared it.
+WHEN                 BY          ENTRY    CHANGE
+2026-10-15 10:26:57  HOST\admin  Spooler  start type demand start -&gt; auto start
+2026-10-15 10:26:57  HOST\admin  Spooler  start type auto start -&gt; demand start</code></pre>
+    <p>विंडो में <em>Audit...</em> और फिर <em>Change history</em> चुनें। वहाँ आप Windows के अपने किए बदलाव छिपा सकते हैं, सूची में खोज सकते हैं और उसे CSV फ़ाइल में सहेज सकते हैं।</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>यह इतिहास क्या नहीं बताता</h2>
+    <ul class="points">
+      <li><strong>लॉग से पुरानी कोई बात।</strong> Windows पुरानी घटनाओं के ऊपर लिख देता है, और व्यवस्थापक उन्हें मिटा सकता है। उत्तर की पहली पंक्ति बताती है कि लॉग कितना पीछे तक जाता है।</li>
+      <li><strong>सेवा किसने शुरू की या रोकी।</strong> घटना 7036 बताती है कि सेवा शुरू हुई या रुकी, पर उसमें कोई खाता नहीं होता। इसलिए वह इस सूची में नहीं है।</li>
+      <li><strong>नया खाता या नई रिकवरी सेटिंग।</strong> Windows ऐसी घटना नहीं लिखता। क्या बदला यह देखने के लिए दो <a href="{{url:snapshots-and-drift}}">स्नैपशॉट</a> की तुलना करें, हालाँकि यह पता नहीं चलेगा कि किसने बदला।</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>और घटना 4697?</h2>
+    <p>यह भी सेवा इंस्टॉल होने पर लिखी जाती है, पर Security लॉग में, और तभी जब व्यवस्थापक ने <a href="https://learn.microsoft.com/windows/client-management/mdm/policy-csp-audit">सुरक्षा सिस्टम एक्सटेंशन का ऑडिट</a> चालू किया हो। घटना 7045 के लिए कुछ भी चालू नहीं करना पड़ता। यह प्रोग्राम केवल System लॉग पढ़ता है।</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Windows के लिए डाउनलोड करें</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">पूरा संदर्भ</a>
+    </div>
+  </div>
+</section>

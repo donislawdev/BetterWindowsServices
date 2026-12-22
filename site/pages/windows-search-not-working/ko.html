@@ -1,0 +1,68 @@
+<meta name="title" content="Windows 검색이 안 되나요? 두 가지 문제와 두 가지 해결 방법">
+<meta name="description" content="검색이 파일을 찾지 못하거나 입력해도 검색 상자가 응답하지 않나요? Windows 11과 10에서 두 문제는 해결 방법이 서로 다릅니다. 구별하는 방법을 알아보세요.">
+<meta name="nav" content="Windows 검색이 작동하지 않음">
+<meta name="translated-from" content="4faad5e90788">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">가이드</span>
+    <h1>Windows 검색이 작동하지 않습니다</h1>
+    <p class="lede">여기서 고장 나는 것은 서로 다른 두 가지입니다. 검색은 열리는데 파일을 찾지 못하거나, 검색 상자가 아예 응답하지 않습니다. 경우마다 다시 시작할 서비스가 다릅니다.</p>
+    <p>이 페이지는 Windows 서비스를 관리하는 무료 프로그램 <a href="{{url:download}}">Better Windows Services</a>를 사용합니다. <code>bws</code>는 그 명령줄입니다.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>검색이 파일을 찾지 못할 때</h2>
+    <p>Windows는 색인에서 파일을 찾으며, <em>Windows Search</em> 서비스(<code>WSearch</code>)가 색인을 최신 상태로 유지합니다. 색인 작업이 일시 중지되면 Microsoft는 더 빨리 재개되도록 이 서비스를 다시 시작하라고 제안합니다. 프로그램에서는 <em>Search does not find files</em>(검색이 파일을 찾지 못함)입니다.</p>
+    <p>색인은 조금씩 채워지므로 다시 시작한 뒤 한동안은 결과가 완전하지 않을 수 있습니다.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>검색 상자가 응답하지 않을 때</h2>
+    <p>Windows 글꼴 캐시 서비스, 곧 <em>Windows Font Cache Service</em>(<code>FontCache</code>)를 다시 시작하세요. 관련이 없어 보이지만 검색 문제에 관한 Microsoft 페이지의 첫 번째 해결 방법입니다. 프로그램에서는 <em>The search box does not respond</em>(검색 상자가 응답하지 않음)입니다.</p>
+    <p>그래도 안 되면 검색 상자 자체를 끝내세요. 검색 상자는 서비스가 아니라 프로그램입니다. <em>작업 관리자</em>를 열고 Windows 11에서는 <code>SearchHost.exe</code>, Windows 10에서는 <code>SearchUI.exe</code>를 찾아 끝내세요. 다음에 검색할 때 Windows가 다시 시작합니다.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>창에서 해결하기</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Better Windows Services를 다운로드</a>하여 압축을 풀고 실행하세요. 설치할 것은 없습니다.</li>
+      <li><em>Tools</em> 탭을 열고 문제에 맞는 카드를 선택하세요.</li>
+      <li>계획을 읽어 보세요. 중지되고 시작될 서비스를 순서대로 모두 알려 줍니다. 아직은 아무것도 바뀌지 않았습니다.</li>
+      <li>계획 아래의 버튼을 누르세요. 서비스를 변경하려면 관리자 권한이 필요하며, 창의 <em>Restart as admin</em>이 Windows에 권한을 요청합니다.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>터미널에서 똑같이 하기</h2>
+    <p>아래 두 명령은 계획만 보여 줍니다. 실행하려면 관리자 권한으로 연 터미널에서 <code>--dry-run</code>을 빼세요.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix indexing --dry-run</span>
+Plan: restart WSearch  (2 steps)
+  1. stop   WSearch   (asked for)
+  2. start  WSearch   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix search --dry-run</span>
+Plan: restart FontCache  (2 steps)
+  1. stop   FontCache   (asked for)
+  2. start  FontCache   (put back)</code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>이 내용의 출처</h2>
+    <p>Microsoft의 <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/fix-problems-in-windows-search">Fix problems in Windows Search</a> 및 <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/windows-search-performance-issues">Windows Search performance issues</a> 페이지.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Windows용 다운로드</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">전체 참조</a>
+    </div>
+  </div>
+</section>

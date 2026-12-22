@@ -1,0 +1,64 @@
+<meta name="title" content="Windows 11 के ड्राइवरों की सूची और बिना हस्ताक्षर वाले">
+<meta name="description" content="Windows 11 या 10 का हर ड्राइवर उस कंपनी के साथ देखें जिसने उस पर हस्ताक्षर किए, और वे ढूँढें जिन पर Windows भरोसा नहीं करता। हर जवाब का मतलब।">
+<meta name="nav" content="बिना हस्ताक्षर वाले ड्राइवर">
+<meta name="translated-from" content="cdd06d55e744">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">गाइड</span>
+    <h1>बिना हस्ताक्षर वाले ड्राइवर ढूँढें</h1>
+    <p class="lede">ड्राइवर Windows में सबसे ऊँचे अधिकारों के साथ चलते हैं। हस्ताक्षर बताता है कि फ़ाइल किसने बनाई और उसके बाद किसी ने उसे नहीं बदला। <code>services.msc</code> ड्राइवर बिल्कुल नहीं दिखाता। यहाँ उनकी अपनी सूची है, और आप उनके हस्ताक्षर के बारे में पूछ सकते हैं।</p>
+    <p>यह पृष्ठ <a href="{{url:download}}">Better Windows Services</a> का उपयोग करता है, जो Windows सेवाएँ प्रबंधित करने का मुफ़्त प्रोग्राम है। <code>bws</code> इसकी कमांड लाइन है।</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>वे पूछें जिन पर Windows भरोसा नहीं करता</h2>
+    <p>ख़ाली सूची अच्छा जवाब है। इसका मतलब है कि Windows हर उस ड्राइवर के हस्ताक्षर पर भरोसा करता है जिसे वह जाँच सका।</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver !signed:trusted"</span></code></pre>
+    <p>सभी ड्राइवर उन कंपनियों के साथ देखने के लिए जिन्होंने उन पर हस्ताक्षर किए, यह चलाएँ:</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver" --signatures</span></code></pre>
+    <p>विंडो में <em>Drivers</em> टैब खोलें और खोज बॉक्स में <code>!signed:trusted</code> लिखें। हस्ताक्षर तभी जाँचे जाते हैं जब आप पूछते हैं, इसलिए जवाब आने में कुछ सेकंड लग सकते हैं।</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>जवाबों का मतलब</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>क्वेरी में</th><th>इसका मतलब</th></tr></thead>
+        <tbody>
+          <tr><td><code>signed:notSigned</code></td><td>कोई हस्ताक्षर नहीं है</td></tr>
+          <tr><td><code>signed:untrustedRoot</code></td><td>हस्ताक्षर है, पर यह कंप्यूटर प्रमाणपत्र जारी करने वाले पर भरोसा नहीं करता</td></tr>
+          <tr><td><code>signed:expired</code></td><td>हस्ताक्षर के प्रमाणपत्र की अवधि ख़त्म हो चुकी है</td></tr>
+          <tr><td><code>signed:tampered</code></td><td>हस्ताक्षर के बाद फ़ाइल बदली गई। इसे सबसे पहले देखें</td></tr>
+          <tr><td><code>file:missing</code></td><td>ड्राइवर अब भी पंजीकृत है, पर उसकी फ़ाइल नहीं है। अनइंस्टॉल किए गए प्रोग्राम ऐसी प्रविष्टियाँ छोड़ जाते हैं</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>जब ऐसा कोई मिले</h2>
+    <ul class="points">
+      <li><strong>हस्ताक्षर न होने का मतलब हमेशा ख़तरा नहीं होता।</strong> देखें कि फ़ाइल कहाँ है और किसकी है: <code>bws show NAME</code></li>
+      <li><strong>कंपनी के नाम पर तभी भरोसा करें जब वह विश्वसनीय हस्ताक्षर के साथ हो।</strong> किसी और जवाब के साथ वह केवल वही है जो फ़ाइल अपने बारे में कहती है।</li>
+      <li><strong>यह प्रोग्राम ड्राइवर नहीं बदलता।</strong> यह उन्हें दिखाता है। किसी ड्राइवर को हटाने के लिए वह प्रोग्राम या डिवाइस अनइंस्टॉल करें जिसके साथ वह आया।</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>इस सूची में क्या नहीं है</h2>
+    <p>इसमें Windows में पंजीकृत ड्राइवर हैं, लोड हुए हों या नहीं। जो ड्राइवर पैकेज Windows केवल भंडार में रखता है, वे इसमें नहीं हैं। प्रमाणपत्र रद्द हुआ है या नहीं, यह नहीं जाँचा जाता, क्योंकि उसके लिए इंटरनेट चाहिए।</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Windows के लिए डाउनलोड करें</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">पूरा संदर्भ</a>
+    </div>
+  </div>
+</section>

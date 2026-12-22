@@ -1,0 +1,74 @@
+<meta name="title" content="Antrean printer macet? Mulai ulang Print Spooler di Windows">
+<meta name="description" content="Satu dokumen macet di antrean cetak di Windows 11 atau 10. Mulai ulang Print Spooler, lihat dulu apa yang akan terjadi, dan apa yang dilakukan bila macet lagi.">
+<meta name="nav" content="Antrean printer macet">
+<meta name="translated-from" content="2dd159e56077">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Panduan</span>
+    <h1>Antrean printer macet</h1>
+    <p class="lede">Satu dokumen berstatus <em>Printing</em> atau <em>Spooling</em> dan tidak pernah selesai, dan semua di belakangnya menunggu. Windows menyerahkan setiap dokumen ke satu layanan, <em>Print Spooler</em> (<code>Spooler</code>). Memulai ulang layanan itu adalah saran Microsoft untuk membersihkan dokumen yang macet.</p>
+    <p>Halaman ini memakai <a href="{{url:download}}">Better Windows Services</a>, program gratis untuk mengelola layanan Windows. <code>bws</code> adalah baris perintahnya.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Perbaiki di jendela</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Unduh Better Windows Services</a>, ekstrak, lalu jalankan. Tidak ada yang perlu dipasang.</li>
+      <li>Buka tab <em>Tools</em> dan pilih <em>The printer does not print</em> (printer tidak mencetak).</li>
+      <li>Baca rencananya. Di situ tertulis berurutan setiap layanan yang akan dihentikan dan dimulai. Sampai di sini belum ada yang berubah.</li>
+      <li>Tekan tombol di bawah rencana. Mengubah layanan memerlukan hak administrator, dan <em>Restart as admin</em> di jendela memintanya dari Windows.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Hal yang sama dari terminal</h2>
+    <p>Perintah pertama hanya menampilkan rencana. Perintah kedua menjalankannya, di terminal yang dibuka sebagai administrator.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix printer --dry-run</span>
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)
+  2. start  Spooler   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix printer</span></code></pre>
+    <p><code>net stop spooler</code> dan <code>net start spooler</code> memulai ulang layanan yang sama. Jika layanan lain harus ikut berhenti, keduanya membiarkannya berhenti. Rencana ini memulainya lagi.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Jika dokumennya kembali</h2>
+    <p>Dokumen yang menunggu dicetak adalah berkas di disk, dan memulai ulang tidak menghapusnya. Berkas yang rusak bisa kembali dan memacetkan antrean lagi. Langkah Microsoft berikutnya adalah mengosongkan folder tempat dokumen menunggu. Program ini tidak menghapus berkas, jadi bagian itu Anda lakukan sendiri:</p>
+    <ol class="prose-list">
+      <li>Hentikan Print Spooler. Di jendela, ketik <code>spooler</code> di kotak pencarian, pilih layanannya, lalu tekan <em>Stop...</em>. Di terminal perintahnya <code>bws stop Spooler --dependents</code>.</li>
+      <li>Di File Explorer buka <code>C:\Windows\System32\spool\PRINTERS</code> dan hapus berkas di dalamnya. Foldernya jangan dihapus.</li>
+      <li>Mulai lagi dengan <em>Start...</em> atau dengan <code>bws start Spooler</code>, lalu cetak satu halaman percobaan.</li>
+    </ol>
+    <p class="note">Berkas-berkas itu adalah dokumen yang menunggu dicetak. Yang masih Anda perlukan harus dikirim lagi ke printer.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Jika Print Spooler terus berhenti</h2>
+    <ul class="points">
+      <li><strong>Cari berkas rusak di folder itu.</strong> Menurut Microsoft, berkas seperti itu bisa menimbulkan masalah pada Print Spooler. Kosongkan folder seperti dijelaskan di atas.</li>
+      <li><strong>Perbarui driver printer.</strong> Driver lama bisa membuat layanan tidak merespons, dan memulai ulang tidak memperbaiki driver. Ambil yang baru dari situs web pembuat printer.</li>
+      <li><strong>Biarkan Windows memulainya lagi sendiri.</strong> Setiap layanan punya setelan ini, dan pada beberapa layanan setelannya mati. <a href="{{url:windows-service-recovery-options}}">Cara menyetelnya</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Dari mana ini berasal</h2>
+    <p>Halaman Microsoft <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/printer-not-responding">Printer isn't responding</a> dan <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/print-spooler-service-not-running">Print Spooler service not running</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Unduh untuk Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Referensi lengkap</a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,69 @@
+<meta name="title" content="Een Windows-service automatisch herstarten na een fout">
+<meta name="description" content="Laat Windows een vastgelopen service opnieuw starten. Wat de eerste, tweede en latere fouten betekenen en hoe u veel services tegelijk instelt.">
+<meta name="nav" content="Een service herstarten na een fout">
+<meta name="translated-from" content="1a4c7c232ffd">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Gids</span>
+    <h1>Laat Windows een mislukte service opnieuw starten</h1>
+    <p class="lede">Een service kan 's nachts vastlopen en gestopt blijven tot iemand het merkt. Windows kan die zelf weer starten. De instelling staat op het tabblad <em>Herstel</em> (Recovery) van <code>services.msc</code>, voor één service tegelijk. Hier stelt u er meerdere tegelijk in en ziet u vooraf wat er verandert.</p>
+    <p>Deze pagina gebruikt <a href="{{url:download}}">Better Windows Services</a>, een gratis programma om Windows-services te beheren. <code>bws</code> is de opdrachtregel ervan.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Wat Windows kan doen</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Wat er gebeurt</th><th>Op de opdrachtregel</th></tr></thead>
+        <tbody>
+          <tr><td>Windows start de service weer na de tijd die u kiest</td><td><code>restart:1m</code></td></tr>
+          <tr><td>Windows voert een programma uit dat u opgeeft</td><td><code>program:30s</code></td></tr>
+          <tr><td>Windows start de computer opnieuw op</td><td><code>reboot:5m</code></td></tr>
+          <tr><td>Windows doet niets</td><td><code>nothing</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Eerste, tweede en latere fouten</h2>
+    <p>Windows telt hoe vaak de service is mislukt sinds de computer is gestart. De eerste actie hoort bij de eerste fout, de tweede bij de tweede, en de laatste bij elke fout daarna. Na een periode zonder fout, die u kiest, begint de telling weer bij nul.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Zo stelt u het in</h2>
+    <p>Dit voorbeeld vraagt om opnieuw starten na één minuut, de volgende keer na vijf minuten en daarna niets meer. De telling wordt gewist na een dag zonder fout.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m nothing --reset 1d --dry-run</span></code></pre>
+    <p>Laat <code>--dry-run</code> weg om het uit te voeren, in een terminal die als administrator is geopend. Wat u niet noemt, blijft zoals het was, en het verslag geeft u de opdracht die de oude instellingen terugzet.</p>
+    <p>Selecteer in het venster een of meer services en kies <em>Edit...</em> en daarna <em>Set recovery...</em>. Het plan onder het formulier verandert terwijl u typt.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Goed om te weten</h2>
+    <ul class="points">
+      <li><strong>Stoppen met een fout is geen crash.</strong> Normaal grijpt Windows alleen in als een service eindigt zonder te melden dat die is gestopt. Met <code>--on-error-stops yes</code> telt ook een service mee die stopt en een fout meldt.</li>
+      <li><strong>Opnieuw starten verhelpt de oorzaak niet.</strong> Mislukt een service telkens weer, zoek de reden dan in het logboek Systeem. Met <code>nothing</code> als laatste actie geeft Windows op in plaats van het eindeloos te proberen.</li>
+      <li><strong>Windows legt deze wijziging niet vast.</strong> Er wordt geen gebeurtenis geschreven als het herstel verandert. Alleen een eerder gemaakte <a href="{{url:snapshots-and-drift}}">momentopname</a> kan u later tonen wat er anders was.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Waar dit vandaan komt</h2>
+    <p>De beschrijving van Microsoft van <a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_failure_actionsw">wat er gebeurt als een service mislukt</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Downloaden voor Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">De volledige naslag</a>
+    </div>
+  </div>
+</section>

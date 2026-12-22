@@ -1,0 +1,71 @@
+<meta name="title" content="Automatic और Automatic (Delayed Start) में क्या अंतर है">
+<meta name="description" content="Automatic सेवा को Windows शुरू होते समय शुरू करता है, और Automatic (Delayed Start) बाकी के थोड़ी देर बाद। कब कौन-सा चुनें और Windows कभी मना क्यों करता है।">
+<meta name="nav" content="स्वचालित या विलंबित प्रारंभ">
+<meta name="translated-from" content="4ed6daf27c2e">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">गाइड</span>
+    <h1>Automatic या Automatic (Delayed Start)?</h1>
+    <p class="lede">दोनों हर बार Windows शुरू होने पर सेवा को ख़ुद शुरू करते हैं। अंतर समय का है। <em>Automatic</em> (स्वचालित) उसे Windows शुरू होते समय शुरू करता है। <em>Automatic (Delayed Start)</em> (विलंबित प्रारंभ) बाकी स्वचालित सेवाओं का इंतज़ार करता है, और फिर थोड़ा और।</p>
+    <p>यह पृष्ठ <a href="{{url:download}}">Better Windows Services</a> का उपयोग करता है, जो Windows सेवाएँ प्रबंधित करने का मुफ़्त प्रोग्राम है। <code>bws</code> इसकी कमांड लाइन है।</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>सभी स्टार्टअप प्रकार</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>स्टार्टअप प्रकार</th><th>सेवा कब शुरू होती है</th><th>क्वेरी में</th></tr></thead>
+        <tbody>
+          <tr><td>Automatic (स्वचालित)</td><td>Windows शुरू होते समय</td><td><code>start:auto</code></td></tr>
+          <tr><td>Automatic (Delayed Start) (विलंबित प्रारंभ)</td><td>बाकी स्वचालित सेवाओं के थोड़ी देर बाद</td><td><code>start:delayed</code></td></tr>
+          <tr><td>Manual (मैन्युअल)</td><td>जब कोई प्रोग्राम, व्यक्ति या घटना माँगे</td><td><code>start:manual</code></td></tr>
+          <tr><td>Disabled (अक्षम)</td><td>कभी नहीं, जब तक कोई सेटिंग न बदले</td><td><code>start:disabled</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>क्वेरी में <code>start:auto</code> दोनों स्वचालित प्रकार ढूँढता है, और <code>start:delayed</code> केवल विलंबित वाला।</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>विलंबित प्रारंभ कब चुनें</h2>
+    <ul class="points">
+      <li><strong>उन चीज़ों के लिए अच्छा है जो इंतज़ार कर सकती हैं,</strong> जैसे अपडेट और क्लाउड सिंक। शुरू होते समय Windows के पास कम काम रहता है।</li>
+      <li><strong>जो तुरंत चाहिए, उसके लिए नहीं।</strong> जो प्रोग्राम सेवा की बारी आने से पहले उसे बुलाता है, उसे त्रुटि मिलती है।</li>
+      <li><strong>समय का कोई वादा नहीं है।</strong> Microsoft कोई समय नहीं बताता। जो विलंबित सेवा शुरू होने के तुरंत बाद नहीं चल रही, वह शायद बस अपनी बारी का इंतज़ार कर रही है।</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>देखें और बदलें</h2>
+    <p>पहला कमांड वे विलंबित सेवाएँ दिखाता है जो नहीं चल रहीं। दूसरा दिखाता है कि एक सेवा बदलने से क्या होगा, और कुछ नहीं बदलता।</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "start:delayed !status:running"</span>
+<span class="c">$</span> <span class="k">bws start-type DiagTrack delayed --dry-run</span></code></pre>
+    <p>विंडो में एक या अधिक सेवाएँ चुनें और <em>Set startup type...</em> चुनें। नया प्रकार अगली बार Windows शुरू होने से लागू होता है। यह सेवा को अभी न शुरू करता है, न रोकता है।</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Windows कभी-कभी मना क्यों करता है</h2>
+    <p>कुछ सेवाएँ ऐसे समूह में हैं जिसे Windows तय क्रम में शुरू करता है, और ऐसी सेवा में विलंब नहीं किया जा सकता। Print Spooler उनमें से एक है। प्रोग्राम कुछ भी बदलने से पहले आपको यह बता देता है।</p>
+    <p class="note">अगर कोई सामान्य स्वचालित सेवा किसी विलंबित सेवा पर निर्भर है, तो Windows विलंबित सेवा को भी जल्दी शुरू करता है। तब विलंब का कोई असर नहीं होता।</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>यह जानकारी कहाँ से है</h2>
+    <p>Microsoft का <a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_delayed_auto_start_info">विलंबित प्रारंभ</a> का विवरण।</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Windows के लिए डाउनलोड करें</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">पूरा संदर्भ</a>
+    </div>
+  </div>
+</section>

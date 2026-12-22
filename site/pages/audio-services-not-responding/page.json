@@ -1,0 +1,23 @@
+{
+  "_note": "Search page: the sentence Windows shows when there is no sound.",
+  "id": "audio-services-not-responding",
+  "order": 120,
+  "nav": false,
+  "footer": "problems",
+  "related": ["printer-queue-stuck", "windows-search-not-working", "automatic-vs-delayed-start"],
+  "slug": {
+    "en": "audio-services-not-responding",
+    "de": "audiodienste-reagieren-nicht",
+    "fr": "les-services-audio-ne-repondent-pas",
+    "pl": "uslugi-audio-nie-odpowiadaja",
+    "es": "los-servicios-de-audio-no-responden",
+    "it": "i-servizi-audio-non-rispondono",
+    "nl": "audioservices-reageren-niet",
+    "pt-br": "os-servicos-de-audio-nao-estao-respondendo",
+    "cs": "zvukove-sluzby-neodpovidaji",
+    "id": "layanan-audio-tidak-merespons",
+    "ro": "serviciile-audio-nu-raspund",
+    "tr": "ses-hizmetleri-yanit-vermiyor",
+    "vi": "dich-vu-am-thanh-khong-phan-hoi"
+  }
+}

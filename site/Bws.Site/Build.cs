@@ -145,6 +145,8 @@ internal sealed class Build
             linked.Add(page.Id);
         }
 
+        linked.UnionWith(pages.SelectMany(page => page.Related));
+
         foreach (var page in pages)
         {
             foreach (var language in site.Languages)

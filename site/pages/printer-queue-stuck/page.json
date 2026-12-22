@@ -1,0 +1,23 @@
+{
+  "_note": "Search page: a stuck print job and a Print Spooler that keeps stopping.",
+  "id": "printer-queue-stuck",
+  "order": 110,
+  "nav": false,
+  "footer": "problems",
+  "related": ["windows-service-recovery-options", "stop-a-service-that-will-not-stop", "audio-services-not-responding", "windows-search-not-working"],
+  "slug": {
+    "en": "printer-queue-stuck",
+    "de": "druckerwarteschlange-haengt",
+    "fr": "file-d-attente-imprimante-bloquee",
+    "pl": "zablokowana-kolejka-drukowania",
+    "es": "cola-de-impresion-atascada",
+    "it": "coda-di-stampa-bloccata",
+    "nl": "afdrukwachtrij-vastgelopen",
+    "pt-br": "fila-de-impressao-travada",
+    "cs": "zaseknuta-tiskova-fronta",
+    "id": "antrean-printer-macet",
+    "ro": "coada-de-imprimare-blocata",
+    "tr": "yazdirma-kuyrugu-takildi",
+    "vi": "hang-doi-may-in-bi-ket"
+  }
+}

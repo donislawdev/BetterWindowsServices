@@ -1,0 +1,64 @@
+<meta name="title" content="列出 Windows 11 的驱动程序并找出未签名的">
+<meta name="description" content="查看 Windows 11 或 10 中的每个驱动程序以及为它签名的公司，找出 Windows 不信任的那些。这里说明每种回答的含义，以及接下来该做什么。">
+<meta name="nav" content="未签名的驱动程序">
+<meta name="translated-from" content="cdd06d55e744">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">指南</span>
+    <h1>找出没有签名的驱动程序</h1>
+    <p class="lede">驱动程序以 Windows 中最高的权限运行。签名说明文件由谁制作，以及此后没有人改动过它。<code>services.msc</code> 完全不显示驱动程序。在这里它们有自己的列表，你还可以查询它们的签名。</p>
+    <p>本页使用 <a href="{{url:download}}">Better Windows Services</a>，一个用于管理 Windows 服务的免费程序。<code>bws</code> 是它的命令行。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>查询 Windows 不信任的驱动程序</h2>
+    <p>空列表是好的回答。它表示 Windows 信任每个能够检查的驱动程序的签名。</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver !signed:trusted"</span></code></pre>
+    <p>要查看所有驱动程序以及分别为它们签名的公司，请使用：</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver" --signatures</span></code></pre>
+    <p>在窗口中打开 <em>Drivers</em> 选项卡，在搜索框中输入 <code>!signed:trusted</code>。签名在你查询时才会检查，所以可能要等几秒才有回答。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>各种回答的含义</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>在查询中</th><th>含义</th></tr></thead>
+        <tbody>
+          <tr><td><code>signed:notSigned</code></td><td>没有签名</td></tr>
+          <tr><td><code>signed:untrustedRoot</code></td><td>有签名，但这台计算机不信任证书的颁发者</td></tr>
+          <tr><td><code>signed:expired</code></td><td>签名所用的证书已过期</td></tr>
+          <tr><td><code>signed:tampered</code></td><td>文件在签名后被改动过。请先查看它</td></tr>
+          <tr><td><code>file:missing</code></td><td>驱动程序仍在注册，但它的文件已经不在了。卸载的程序会留下这样的条目</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>找到之后</h2>
+    <ul class="points">
+      <li><strong>没有签名不一定意味着危险。</strong> 看看文件在哪里、属于什么：<code>bws show NAME</code></li>
+      <li><strong>只有在受信任的签名旁边，公司名称才可信。</strong> 在其他任何回答旁边，它只是文件对自己的说法。</li>
+      <li><strong>本程序不更改驱动程序。</strong> 它只显示它们。要移除某个驱动程序，请卸载带来它的程序或设备。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>这个列表不包括什么</h2>
+    <p>列表中是在 Windows 中注册的驱动程序，无论是否已加载。Windows 只是存放备用的驱动程序包不在其中。它不检查证书是否已被吊销，因为那需要连接互联网。</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">下载 Windows 版</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">完整参考</a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,74 @@
+<meta name="title" content="Fila de impressão travada? Reinicie o spooler de impressão">
+<meta name="description" content="Um documento fica preso na fila no Windows 11 ou 10. Reinicie o spooler de impressão, veja antes o que vai acontecer e saiba o que fazer se o documento voltar.">
+<meta name="nav" content="Fila de impressão travada">
+<meta name="translated-from" content="2dd159e56077">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Guia</span>
+    <h1>A fila de impressão está travada</h1>
+    <p class="lede">Um documento mostra <em>Imprimindo</em> ou <em>Em spool</em> e nunca termina, e tudo o que vem depois espera. O Windows entrega cada impressão a um único serviço, o <em>Spooler de Impressão</em> (Print Spooler, <code>Spooler</code>). Reiniciá-lo é o que a Microsoft sugere para limpar documentos presos.</p>
+    <p>Esta página usa o <a href="{{url:download}}">Better Windows Services</a>, um programa gratuito para gerenciar serviços do Windows. <code>bws</code> é a linha de comando dele.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Resolver na janela</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Baixe o Better Windows Services</a>, descompacte e execute. Não há nada para instalar.</li>
+      <li>Abra a guia <em>Tools</em> e escolha <em>The printer does not print</em> (a impressora não imprime).</li>
+      <li>Leia o plano. Ele cita em ordem cada serviço que será parado e iniciado. Até aqui nada mudou.</li>
+      <li>Pressione o botão abaixo do plano. Alterar um serviço exige direitos de administrador, e <em>Restart as admin</em> na janela os pede ao Windows.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>O mesmo em um terminal</h2>
+    <p>O primeiro comando só mostra o plano. O segundo o executa, em um terminal aberto como administrador.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix printer --dry-run</span>
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)
+  2. start  Spooler   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix printer</span></code></pre>
+    <p><code>net stop spooler</code> e <code>net start spooler</code> reiniciam o mesmo serviço. Se outro serviço teve de parar junto, eles o deixam parado. O plano o inicia de novo.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Se o documento voltar</h2>
+    <p>Um documento à espera de impressão é um arquivo no disco, e uma reinicialização não o exclui. Um danificado pode voltar e travar a fila de novo. O próximo passo da Microsoft é esvaziar a pasta em que os documentos esperam. Este programa não exclui arquivos, então essa parte é sua:</p>
+    <ol class="prose-list">
+      <li>Pare o spooler de impressão. Na janela, digite <code>spooler</code> na caixa de pesquisa, selecione o serviço e pressione <em>Stop...</em>. Em um terminal é <code>bws stop Spooler --dependents</code>.</li>
+      <li>No Explorador de Arquivos, abra <code>C:\Windows\System32\spool\PRINTERS</code> e exclua os arquivos que estão ali. Mantenha a pasta.</li>
+      <li>Inicie-o de novo com <em>Start...</em> ou com <code>bws start Spooler</code> e imprima uma página de teste.</li>
+    </ol>
+    <p class="note">Esses arquivos são os documentos à espera de impressão. Os que você ainda precisa terão de ser enviados à impressora outra vez.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Se o spooler de impressão continua parando</h2>
+    <ul class="points">
+      <li><strong>Procure arquivos danificados nessa pasta.</strong> A Microsoft diz que eles podem causar problemas no spooler de impressão. Esvazie a pasta como descrito acima.</li>
+      <li><strong>Atualize o driver da impressora.</strong> Um driver desatualizado pode fazer o serviço parar de responder, e uma reinicialização não conserta um driver. Pegue o novo no site do fabricante da impressora.</li>
+      <li><strong>Deixe o Windows iniciá-lo de novo sozinho.</strong> Todo serviço tem essa configuração, e em alguns ela está desativada. <a href="{{url:windows-service-recovery-options}}">Como configurar</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>De onde vem isto</h2>
+    <p>As páginas da Microsoft <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/printer-not-responding">Printer isn't responding</a> e <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/print-spooler-service-not-running">Print Spooler service not running</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Baixar para Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">A referência completa</a>
+    </div>
+  </div>
+</section>

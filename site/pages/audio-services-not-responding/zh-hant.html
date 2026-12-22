@@ -1,0 +1,73 @@
+<meta name="title" content="音訊服務沒有回應？重新啟動這兩個服務">
+<meta name="description" content="Windows 11 或 10 沒有聲音，還顯示音訊服務沒有回應？請依正確順序重新啟動兩個服務，並了解仍然沒有聲音時該檢查什麼。">
+<meta name="nav" content="音訊服務沒有回應">
+<meta name="translated-from" content="e444a8675e44">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">指南</span>
+    <h1>音訊服務沒有回應</h1>
+    <p class="lede">聲音不見了，Windows 顯示音訊服務沒有回應。Windows 的聲音需要兩個服務，<em>Windows Audio</em>（<code>Audiosrv</code>）和 <em>Windows Audio Endpoint Builder</em>（<code>AudioEndpointBuilder</code>），而且兩個都必須正在執行。</p>
+    <p>本頁使用 <a href="{{url:download}}">Better Windows Services</a>，一個管理 Windows 服務的免費程式。<code>bws</code> 是它的命令列。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>在視窗中修復</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">下載 Better Windows Services</a>，解壓縮後執行。不需要安裝。</li>
+      <li>開啟 <em>Tools</em> 索引標籤，選擇 <em>There is no sound</em>（沒有聲音）。</li>
+      <li>閱讀計畫。它會依序列出即將停止和啟動的每個服務。到這一步還沒有任何變更。</li>
+      <li>按下計畫下方的按鈕。變更服務需要系統管理員權限，視窗中的 <em>Restart as admin</em> 會向 Windows 要求權限。</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>在終端機中完成同樣的操作</h2>
+    <p>第一個命令只顯示計畫。第二個命令會在以系統管理員身分開啟的終端機中執行計畫。</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix sound --dry-run</span>
+Plan: restart AudioEndpointBuilder  (4 steps)
+  1. stop   Audiosrv               (would break otherwise)
+  2. stop   AudioEndpointBuilder   (asked for)
+  3. start  AudioEndpointBuilder   (put back)
+  4. start  Audiosrv               (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix sound</span></code></pre>
+    <p>步驟有四個，因為 <em>Windows Audio</em> 需要另一個服務。Windows 不會停止執行中服務所需要的服務，所以計畫會把兩個都停止，再依正確順序重新啟動。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>先看看它們是否正在執行</h2>
+    <p>這不會變更任何內容，也不需要系統管理員權限。</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "name:Audiosrv,AudioEndpointBuilder" --expect status:running</span>
+As expected: 2 checked, 2 passed.</code></pre>
+    <p>如果兩個都在執行卻仍然沒有聲音，請先從別處尋找原因。可以從下面的清單開始。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>如果仍然沒有聲音</h2>
+    <ul class="points">
+      <li><strong>聲音可能輸出到其他裝置。</strong> 開啟 <em>設定</em>、<em>系統</em>、<em>音效</em>，查看輸出裝置。它可能是螢幕，也可能是一副沒開的耳機。</li>
+      <li><strong>問題可能出在驅動程式。</strong> 重新啟動無法修好音訊驅動程式。請從電腦或音效卡製造商的網站重新安裝。</li>
+      <li><strong>其中一個可能被停用了。</strong> <code>bws show Audiosrv</code> 會告訴你它的啟動方式。<code>bws start-type Audiosrv automatic --dry-run</code> 會顯示重新啟用它會改變什麼。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>依據來源</h2>
+    <p>Microsoft 的頁面 <a href="https://learn.microsoft.com/windows-hardware/drivers/audio/usb-audio-not-playing">USB audio not playing</a> 說明，兩個服務都必須正在執行才會有聲音。</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">下載 Windows 版</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">完整參考</a>
+    </div>
+  </div>
+</section>

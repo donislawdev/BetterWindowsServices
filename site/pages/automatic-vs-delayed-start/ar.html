@@ -1,0 +1,71 @@
+<meta name="title" content="الفرق بين Automatic و Automatic (Delayed Start)">
+<meta name="description" content="يشغّل Automatic الخدمة أثناء بدء Windows، ويشغّلها Automatic (Delayed Start) بعد غيرها بقليل. متى تستخدم كلًا منهما ولماذا يرفض Windows أحيانًا.">
+<meta name="nav" content="تلقائي أم بدء متأخر">
+<meta name="translated-from" content="4ed6daf27c2e">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">دليل</span>
+    <h1>تلقائي أم تلقائي مع بدء متأخر؟</h1>
+    <p class="lede">كلاهما يشغّل الخدمة من تلقاء نفسه كلما بدأ Windows. الفرق في التوقيت. يشغّلها <em dir="ltr">Automatic</em> (تلقائي) أثناء بدء Windows. أما <em dir="ltr">Automatic (Delayed Start)</em> (بدء متأخر) فينتظر الخدمات التلقائية الأخرى ثم ينتظر قليلًا بعد ذلك.</p>
+    <p>تستخدم هذه الصفحة <a href="{{url:download}}">Better Windows Services</a>، وهو برنامج مجاني لإدارة خدمات Windows. أما <code>bws</code> فهو سطر الأوامر الخاص به.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>كل أنواع بدء التشغيل</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>نوع بدء التشغيل</th><th>متى تبدأ الخدمة</th><th>في الاستعلام</th></tr></thead>
+        <tbody>
+          <tr><td>تلقائي (Automatic)</td><td>أثناء بدء Windows</td><td><code>start:auto</code></td></tr>
+          <tr><td>بدء متأخر (Delayed Start)</td><td>بعد الخدمات التلقائية الأخرى بقليل</td><td><code>start:delayed</code></td></tr>
+          <tr><td>يدوي (Manual)</td><td>عندما يطلب ذلك برنامج أو شخص أو حدث</td><td><code>start:manual</code></td></tr>
+          <tr><td>معطّل (Disabled)</td><td>لا تبدأ أبدًا، إلى أن يغيّر أحدهم الإعداد</td><td><code>start:disabled</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>في الاستعلام يجد <code>start:auto</code> كلا النوعين التلقائيين، ويجد <code>start:delayed</code> النوع المتأخر فقط.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>متى تختار البدء المتأخر</h2>
+    <ul class="points">
+      <li><strong>مناسب لما يمكنه الانتظار،</strong> مثل برامج التحديث والمزامنة مع السحابة. فيكون لدى Windows عمل أقل عند البدء.</li>
+      <li><strong>غير مناسب لما تحتاج إليه فورًا.</strong> البرنامج الذي يستدعي الخدمة قبل دورها يحصل على خطأ.</li>
+      <li><strong>لا يوجد وقت موعود.</strong> لا تذكر Microsoft أي وقت. قد تكون الخدمة المتأخرة التي لا تعمل بعد البدء مباشرة تنتظر دورها فحسب.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>اطّلع عليه وغيّره</h2>
+    <p>يعرض الأمر الأول الخدمات المتأخرة التي لا تعمل. ويعرض الثاني ما سيفعله تغيير خدمة واحدة، ولا يغيّر شيئًا.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "start:delayed !status:running"</span>
+<span class="c">$</span> <span class="k">bws start-type DiagTrack delayed --dry-run</span></code></pre>
+    <p>في النافذة حدد خدمة واحدة أو أكثر واختر <em dir="ltr">Set startup type...</em>. يسري النوع الجديد من البدء التالي لنظام Windows. ولا يشغّل الخدمة أو يوقفها الآن.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>لماذا يرفض Windows أحيانًا</h2>
+    <p>تنتمي بعض الخدمات إلى مجموعة يشغّلها Windows بترتيب ثابت، ولا يمكن تأخير خدمة كهذه. Print Spooler واحدة منها. يخبرك البرنامج بذلك قبل أن يتغير أي شيء.</p>
+    <p class="note">إذا كانت خدمة تلقائية عادية تعتمد على خدمة متأخرة، يشغّل Windows المتأخرة مبكرًا أيضًا. عندها لا يكون للتأخير أي أثر.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>مصدر هذه المعلومات</h2>
+    <p>كيف تصف Microsoft <a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_delayed_auto_start_info">البدء المتأخر</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">تنزيل لنظام Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">المرجع الكامل</a>
+    </div>
+  </div>
+</section>

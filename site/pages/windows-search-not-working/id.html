@@ -1,0 +1,68 @@
+<meta name="title" content="Pencarian Windows tidak berfungsi? Dua masalah, dua solusi">
+<meta name="description" content="Pencarian tidak menemukan berkas Anda, atau kotak pencarian tidak merespons saat Anda mengetik. Tiap masalah punya solusinya di Windows 11 dan 10.">
+<meta name="nav" content="Pencarian Windows tidak berfungsi">
+<meta name="translated-from" content="4faad5e90788">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Panduan</span>
+    <h1>Pencarian Windows tidak berfungsi</h1>
+    <p class="lede">Ada dua hal berbeda yang rusak di sini. Pencarian terbuka tetapi tidak menemukan berkas Anda, atau kotak pencarian sama sekali tidak merespons. Layanan yang perlu dimulai ulang berbeda untuk tiap masalah.</p>
+    <p>Halaman ini memakai <a href="{{url:download}}">Better Windows Services</a>, program gratis untuk mengelola layanan Windows. <code>bws</code> adalah baris perintahnya.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Pencarian tidak menemukan berkas Anda</h2>
+    <p>Windows mencari berkas di sebuah indeks, dan layanan <em>Windows Search</em> (<code>WSearch</code>) menjaganya tetap terbaru. Saat pengindeksan dijeda, Microsoft menyarankan memulai ulang layanan ini agar lebih cepat berlanjut. Di program ini namanya <em>Search does not find files</em> (pencarian tidak menemukan berkas).</p>
+    <p>Indeks terisi sedikit demi sedikit, jadi hasilnya bisa belum lengkap selama beberapa waktu setelah dimulai ulang.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Kotak pencarian tidak merespons</h2>
+    <p>Mulai ulang layanan cache font Windows, <em>Windows Font Cache Service</em> (<code>FontCache</code>). Kedengarannya tidak berhubungan, tetapi ini solusi pertama di halaman Microsoft tentang masalah pencarian. Di program ini namanya <em>The search box does not respond</em> (kotak pencarian tidak merespons).</p>
+    <p>Jika tidak membantu, akhiri kotak pencarian itu sendiri. Itu program, bukan layanan. Buka <em>Task Manager</em>, cari <code>SearchHost.exe</code> di Windows 11 atau <code>SearchUI.exe</code> di Windows 10, lalu akhiri. Windows memulainya lagi saat Anda mencari berikutnya.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Perbaiki di jendela</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">Unduh Better Windows Services</a>, ekstrak, lalu jalankan. Tidak ada yang perlu dipasang.</li>
+      <li>Buka tab <em>Tools</em> dan pilih kartu yang sesuai dengan masalah Anda.</li>
+      <li>Baca rencananya. Di situ tertulis berurutan setiap layanan yang akan dihentikan dan dimulai. Sampai di sini belum ada yang berubah.</li>
+      <li>Tekan tombol di bawah rencana. Mengubah layanan memerlukan hak administrator, dan <em>Restart as admin</em> di jendela memintanya dari Windows.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Hal yang sama dari terminal</h2>
+    <p>Kedua perintah di bawah ini hanya menampilkan rencana. Hilangkan <code>--dry-run</code> untuk menjalankannya, di terminal yang dibuka sebagai administrator.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix indexing --dry-run</span>
+Plan: restart WSearch  (2 steps)
+  1. stop   WSearch   (asked for)
+  2. start  WSearch   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix search --dry-run</span>
+Plan: restart FontCache  (2 steps)
+  1. stop   FontCache   (asked for)
+  2. start  FontCache   (put back)</code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Dari mana ini berasal</h2>
+    <p>Halaman Microsoft <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/fix-problems-in-windows-search">Fix problems in Windows Search</a> dan <a href="https://learn.microsoft.com/troubleshoot/windows-client/shell-experience/windows-search-performance-issues">Windows Search performance issues</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Unduh untuk Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Referensi lengkap</a>
+    </div>
+  </div>
+</section>

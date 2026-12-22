@@ -1,0 +1,66 @@
+<meta name="title" content="Controleren of een Windows-service draait, voor monitoring">
+<meta name="description" content="Eén opdracht zegt of Windows-services zijn zoals ze horen en eindigt met een code voor een script, Taakplanner of monitoring. Zonder agent.">
+<meta name="nav" content="Controleren of services draaien">
+<meta name="translated-from" content="2487cab148ef">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Gids</span>
+    <h1>Controleer of uw services draaien</h1>
+    <p class="lede">Zeg wat u verwacht, en één opdracht antwoordt ja of nee. Die noemt elke service die niet is zoals het hoort, en eindigt met een getal dat een script, Taakplanner of een monitoringprogramma kan lezen.</p>
+    <p>Deze pagina gebruikt <a href="{{url:download}}">Better Windows Services</a>, een gratis programma om Windows-services te beheren. <code>bws</code> is de opdrachtregel ervan.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Eén service</h2>
+    <p>Geef de naam op en hoe de service hoort te zijn.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check Spooler --expect status:running</span>
+As expected: 1 checked, 1 passed.</code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Alles wat hoort te draaien</h2>
+    <p>Een query kan de services kiezen. Deze controleert elke service die met Windows start, zonder stuurprogramma's en zonder de kopieën die Windows voor elke gebruiker maakt.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no" --expect status:running</span></code></pre>
+    <p>Het eerste antwoord is vaak nee, want sommige automatische services stoppen vanzelf als ze niets te doen hebben. Sluit die uit op naam en bewaar de opdracht:</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no !name:=sppsvc,=edgeupdate" --expect status:running</span></code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Het antwoord als getal</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Code</th><th>Wat het betekent</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>Elke gecontroleerde service is zoals u verwacht</td></tr>
+          <tr><td>6</td><td>Minstens één is dat niet, kon niet worden gelezen, of de query vond niets</td></tr>
+          <tr><td>Elke andere</td><td>Er is niet gecontroleerd. <a href="{{url:cli-reference}}">Alle codes</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+<pre class="wrap-lines"><code>bws check Spooler --expect status:running
+if ($LASTEXITCODE -ne 0) { Write-Output "Spooler needs a look" }</code></pre>
+    <p>Een service die niet kon worden gelezen, telt als niet geslaagd, dus ontbrekende rechten lijken nooit goed nieuws. Voeg <code>--json</code> toe als een ander programma het antwoord leest.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Wat dit niet doet</h2>
+    <ul class="points">
+      <li><strong>Het houdt niets in de gaten op de achtergrond.</strong> Het controleert één keer en eindigt. Hoe vaak het draait, bepaalt Taakplanner of uw monitoringprogramma.</li>
+      <li><strong>Het stuurt geen waarschuwingen.</strong> Het geeft het antwoord aan het programma dat dat wel doet.</li>
+      <li><strong>Het controleert één computer.</strong> Voer het uit op elke computer die u wilt controleren.</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Downloaden voor Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">De volledige naslag</a>
+    </div>
+  </div>
+</section>

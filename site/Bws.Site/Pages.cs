@@ -26,8 +26,15 @@ internal sealed record PageDefinition
     /// <summary>Whether the page is in the header navigation.</summary>
     public bool Nav { get; init; }
 
-    /// <summary>The footer group the page is listed in, or null for none: <c>product</c> or <c>guides</c>.</summary>
+    /// <summary>The footer group the page is listed in, or null for none. The groups are <c>Renderer.FooterGroups</c>.</summary>
     public string? Footer { get; init; }
+
+    /// <summary>
+    /// The pages offered at the end of this one, by id. They are drawn from each page's own nav
+    /// line, so a link to another page needs no sentence in any language and cannot say something
+    /// other than what that page calls itself.
+    /// </summary>
+    public List<string> Related { get; init; } = [];
 
     /// <summary>Structured data to emit: <c>software</c> on the front page, <c>faq</c> on a question page, or null.</summary>
     public string? Schema { get; init; }
@@ -105,6 +112,7 @@ internal static class Pages
         }
 
         CheckSlugsAreDistinct(pages, site, problems);
+        CheckPlaces(pages, problems);
         return pages.OrderBy(page => page.Order).ThenBy(page => page.Id, StringComparer.Ordinal).ToList();
     }
 
@@ -195,6 +203,27 @@ internal static class Pages
             if (slug.Length == 0 ? !allowedEmpty : !SlugShape.IsMatch(slug))
             {
                 problems.Add($"pages: {path} slug '{slug}' for '{language}' is not lower case words joined by hyphens.");
+            }
+        }
+    }
+
+    /// <summary>
+    /// A footer group nobody draws and a related page that is not there would both be silent: the
+    /// page builds, and the link is simply missing from it.
+    /// </summary>
+    private static void CheckPlaces(List<PageDefinition> pages, Problems problems)
+    {
+        var known = pages.Where(page => !page.IsNotFound).Select(page => page.Id).ToHashSet(StringComparer.Ordinal);
+        foreach (var page in pages)
+        {
+            if (page.Footer is not null && !Renderer.FooterGroups.Contains(page.Footer, StringComparer.Ordinal))
+            {
+                problems.Add($"pages: {page.Id} is in the footer group '{page.Footer}', which the footer does not have.");
+            }
+
+            foreach (var other in page.Related.Where(other => other == page.Id || !known.Contains(other)))
+            {
+                problems.Add($"pages: {page.Id} names '{other}' as related, which is not another page of this site.");
             }
         }
     }

@@ -1,0 +1,74 @@
+<meta name="title" content="قائمة انتظار الطابعة عالقة؟ أعد تشغيل Print Spooler">
+<meta name="description" content="مستند عالق في قائمة انتظار الطباعة في Windows 11 أو 10؟ أعد تشغيل Print Spooler بعد أن ترى ما سيحدث، واعرف ما تفعله إذا عاد المستند.">
+<meta name="nav" content="قائمة انتظار الطابعة عالقة">
+<meta name="translated-from" content="2dd159e56077">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">دليل</span>
+    <h1>قائمة انتظار الطابعة عالقة</h1>
+    <p class="lede">يظهر مستند واحد بحالة <em dir="ltr">Printing</em> أو <em dir="ltr">Spooling</em> ولا ينتهي أبدًا، وينتظر كل ما بعده. يسلّم Windows كل مهمة طباعة إلى خدمة واحدة هي <em dir="ltr">Print Spooler</em> (<code>Spooler</code>). وإعادة تشغيلها هي ما تقترحه Microsoft لإزالة المهام العالقة.</p>
+    <p>تستخدم هذه الصفحة <a href="{{url:download}}">Better Windows Services</a>، وهو برنامج مجاني لإدارة خدمات Windows. أما <code>bws</code> فهو سطر الأوامر الخاص به.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>الإصلاح في النافذة</h2>
+    <ol class="prose-list">
+      <li><a href="{{url:download}}">نزّل Better Windows Services</a> ثم فك ضغطه وشغّله. لا شيء يحتاج إلى تثبيت.</li>
+      <li>افتح علامة التبويب <em dir="ltr">Tools</em> واختر <em dir="ltr">The printer does not print</em> (الطابعة لا تطبع).</li>
+      <li>اقرأ الخطة. فهي تذكر بالترتيب كل خدمة ستُوقَف وتُشغَّل. حتى الآن لم يتغير شيء.</li>
+      <li>اضغط الزر الموجود أسفل الخطة. يتطلب تغيير خدمة صلاحيات المسؤول، ويطلبها <em dir="ltr">Restart as admin</em> في النافذة من Windows.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>الشيء نفسه من الطرفية</h2>
+    <p>الأمر الأول يعرض الخطة فقط. والثاني ينفّذها، في طرفية مفتوحة بصلاحيات المسؤول.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix printer --dry-run</span>
+Plan: restart Spooler  (2 steps)
+  1. stop   Spooler   (asked for)
+  2. start  Spooler   (put back)
+
+<span class="c">$</span> <span class="k">bws tool fix printer</span></code></pre>
+    <p>يعيد <code>net stop spooler</code> و <code>net start spooler</code> تشغيل الخدمة نفسها. لكن إذا اضطرت خدمة أخرى إلى التوقف معها، فإنهما يتركانها متوقفة. أما الخطة فتعيد تشغيلها.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>إذا عاد المستند</h2>
+    <p>المهمة التي تنتظر الطباعة ملف على القرص، وإعادة التشغيل لا تحذفه. وقد يعود ملف تالف ويوقف القائمة من جديد. الخطوة التالية لدى Microsoft هي إفراغ المجلد الذي تنتظر فيه المهام. هذا البرنامج لا يحذف الملفات، لذا يبقى هذا الجزء عليك:</p>
+    <ol class="prose-list">
+      <li>أوقف Print Spooler. في النافذة اكتب <code>spooler</code> في مربع البحث وحدد الخدمة واضغط <em dir="ltr">Stop...</em>. وفي الطرفية الأمر هو <code>bws stop Spooler --dependents</code>.</li>
+      <li>في مستكشف الملفات افتح <code>C:\Windows\System32\spool\PRINTERS</code> واحذف الملفات الموجودة فيه. أبقِ المجلد نفسه.</li>
+      <li>شغّلها من جديد باستخدام <em dir="ltr">Start...</em> أو <code>bws start Spooler</code> واطبع صفحة واحدة للتجربة.</li>
+    </ol>
+    <p class="note">هذه الملفات هي المستندات التي تنتظر الطباعة. وما زلت تحتاج إليه منها يجب إرساله إلى الطابعة مرة أخرى.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>إذا ظل Print Spooler يتوقف</h2>
+    <ul class="points">
+      <li><strong>ابحث عن ملفات تالفة في ذلك المجلد.</strong> تقول Microsoft إنها قد تسبب مشكلات في Print Spooler. أفرغ المجلد كما هو موضح أعلاه.</li>
+      <li><strong>حدّث برنامج تشغيل الطابعة.</strong> قد يجعل البرنامج القديم الخدمة تتوقف عن الاستجابة، وإعادة التشغيل لا تصلح برنامج التشغيل. احصل على الجديد من موقع الشركة المصنّعة للطابعة.</li>
+      <li><strong>دع Windows يشغّلها من جديد بنفسه.</strong> لكل خدمة هذا الإعداد، وهو معطّل في بعضها. <a href="{{url:windows-service-recovery-options}}">كيفية ضبطه</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>مصدر هذه المعلومات</h2>
+    <p>صفحتا Microsoft: <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/printer-not-responding">Printer isn't responding</a> و <a href="https://learn.microsoft.com/troubleshoot/windows-server/printing/print-spooler-service-not-running">Print Spooler service not running</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">تنزيل لنظام Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">المرجع الكامل</a>
+    </div>
+  </div>
+</section>

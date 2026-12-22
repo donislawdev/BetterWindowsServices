@@ -1,0 +1,23 @@
+{
+  "_note": "Search page: is a service running, asked by a script.",
+  "id": "monitor-windows-services",
+  "order": 160,
+  "nav": false,
+  "footer": "guides",
+  "related": ["what-should-be-running", "windows-service-recovery-options", "query-language"],
+  "slug": {
+    "en": "monitor-windows-services",
+    "de": "windows-dienste-ueberwachen",
+    "fr": "surveiller-les-services-windows",
+    "pl": "monitorowanie-uslug-windows",
+    "es": "supervisar-servicios-de-windows",
+    "it": "monitorare-i-servizi-windows",
+    "nl": "windows-services-bewaken",
+    "pt-br": "monitorar-servicos-do-windows",
+    "cs": "monitorovani-sluzeb-windows",
+    "id": "memantau-layanan-windows",
+    "ro": "monitorizarea-serviciilor-windows",
+    "tr": "windows-hizmetlerini-izleme",
+    "vi": "giam-sat-dich-vu-windows"
+  }
+}

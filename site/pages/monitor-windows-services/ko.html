@@ -1,0 +1,66 @@
+<meta name="title" content="Windows 서비스가 실행 중인지 확인하기: 모니터링용">
+<meta name="description" content="명령 하나로 Windows 서비스가 제대로 되어 있는지 확인하세요. 스크립트, 작업 스케줄러, 모니터링 도구가 읽을 수 있는 종료 코드로 끝납니다. 에이전트가 필요 없습니다.">
+<meta name="nav" content="서비스 실행 여부 확인">
+<meta name="translated-from" content="2487cab148ef">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">가이드</span>
+    <h1>서비스가 실행 중인지 확인하세요</h1>
+    <p class="lede">기대하는 상태를 말하면 명령 하나가 예 또는 아니요로 답합니다. 기대와 다른 서비스를 모두 알려 주고, 스크립트나 작업 스케줄러, 모니터링 도구가 읽을 수 있는 숫자로 끝납니다.</p>
+    <p>이 페이지는 Windows 서비스를 관리하는 무료 프로그램 <a href="{{url:download}}">Better Windows Services</a>를 사용합니다. <code>bws</code>는 그 명령줄입니다.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>서비스 하나</h2>
+    <p>이름과 어떤 상태여야 하는지 적으세요.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check Spooler --expect status:running</span>
+As expected: 1 checked, 1 passed.</code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>실행 중이어야 하는 모든 것</h2>
+    <p>쿼리로 서비스를 고를 수 있습니다. 이 쿼리는 Windows와 함께 시작되는 모든 서비스를 확인하며, 드라이버와 Windows가 사용자마다 만드는 복사본은 제외합니다.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no" --expect status:running</span></code></pre>
+    <p>첫 답은 아니요인 경우가 많습니다. 일부 자동 서비스는 할 일이 없으면 스스로 중지되기 때문입니다. 그런 서비스를 이름으로 제외하고 명령을 저장해 두세요.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no !name:=sppsvc,=edgeupdate" --expect status:running</span></code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>숫자로 된 답</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>코드</th><th>의미</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>확인한 모든 서비스가 기대한 대로입니다</td></tr>
+          <tr><td>6</td><td>하나 이상이 기대와 다르거나, 읽을 수 없었거나, 쿼리가 아무것도 찾지 못했습니다</td></tr>
+          <tr><td>그 밖의 코드</td><td>확인이 이루어지지 않았습니다. <a href="{{url:cli-reference}}">모든 코드</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+<pre class="wrap-lines"><code>bws check Spooler --expect status:running
+if ($LASTEXITCODE -ne 0) { Write-Output "Spooler needs a look" }</code></pre>
+    <p>읽을 수 없었던 서비스는 통과하지 못한 것으로 칩니다. 그래서 권한이 부족한 상황이 좋은 소식처럼 보이는 일은 없습니다. 다른 프로그램이 답을 읽는다면 <code>--json</code>을 추가하세요.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>이 명령이 하지 않는 일</h2>
+    <ul class="points">
+      <li><strong>백그라운드에서 감시하지 않습니다.</strong> 한 번 확인하고 끝납니다. 얼마나 자주 실행할지는 작업 스케줄러나 모니터링 도구가 정합니다.</li>
+      <li><strong>알림을 보내지 않습니다.</strong> 알림을 보내는 도구에 답을 전달합니다.</li>
+      <li><strong>컴퓨터 한 대만 확인합니다.</strong> 확인하려는 컴퓨터마다 실행하세요.</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Windows용 다운로드</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">전체 참조</a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,71 @@
+<meta name="title" content="Automat sau Automat (pornire întârziată) - diferența">
+<meta name="description" content="Automat pornește un serviciu în timp ce pornește Windows, pornirea întârziată la scurt timp după celelalte. Când folosiți fiecare și de ce Windows refuză uneori.">
+<meta name="nav" content="Automat sau pornire întârziată">
+<meta name="translated-from" content="4ed6daf27c2e">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Ghid</span>
+    <h1>Automat sau Automat (pornire întârziată)?</h1>
+    <p class="lede">Amândouă pornesc serviciul singure la fiecare pornire a Windows. Diferența este când. <em>Automat</em> îl pornește în timp ce pornește Windows. <em>Automat (pornire întârziată)</em> așteaptă celelalte servicii automate și apoi încă puțin.</p>
+    <p>Această pagină folosește <a href="{{url:download}}">Better Windows Services</a>, un program gratuit pentru gestionarea serviciilor Windows. <code>bws</code> este linia lui de comandă.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Toate tipurile de pornire</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Tip de pornire</th><th>Când pornește serviciul</th><th>Într-o interogare</th></tr></thead>
+        <tbody>
+          <tr><td>Automat</td><td>În timp ce pornește Windows</td><td><code>start:auto</code></td></tr>
+          <tr><td>Automat (pornire întârziată)</td><td>La scurt timp după celelalte servicii automate</td><td><code>start:delayed</code></td></tr>
+          <tr><td>Manual</td><td>Când o cere un program, o persoană sau un eveniment</td><td><code>start:manual</code></td></tr>
+          <tr><td>Dezactivat</td><td>Niciodată, până când cineva schimbă setarea</td><td><code>start:disabled</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Într-o interogare, <code>start:auto</code> găsește ambele tipuri automate, iar <code>start:delayed</code> doar pe cel întârziat.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Când alegeți pornirea întârziată</h2>
+    <ul class="points">
+      <li><strong>Bună pentru ce poate aștepta,</strong> cum sunt actualizările și sincronizarea cu cloudul. Windows are mai puțin de făcut la pornire.</li>
+      <li><strong>Nu pentru ce este necesar imediat.</strong> Un program care apelează serviciul înainte să îi vină rândul primește o eroare.</li>
+      <li><strong>Nu există o oră promisă.</strong> Microsoft nu dă niciuna. Un serviciu întârziat care nu rulează imediat după pornire poate că doar își așteaptă rândul.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Vedeți și schimbați</h2>
+    <p>Prima comandă listează serviciile întârziate care nu rulează. A doua arată ce ar face schimbarea unui serviciu și nu schimbă nimic.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "start:delayed !status:running"</span>
+<span class="c">$</span> <span class="k">bws start-type DiagTrack delayed --dry-run</span></code></pre>
+    <p>În fereastră selectați unul sau mai multe servicii și alegeți <em>Set startup type...</em>. Noul tip contează de la următoarea pornire a Windows. Nu pornește și nu oprește serviciul acum.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>De ce refuză Windows uneori</h2>
+    <p>Unele servicii aparțin unui grup pe care Windows îl pornește într-o ordine fixă, iar un astfel de serviciu nu poate fi întârziat. Print Spooler este unul dintre ele. Programul vă spune asta înainte să se schimbe ceva.</p>
+    <p class="note">Dacă un serviciu automat obișnuit depinde de unul întârziat, Windows îl pornește devreme și pe cel întârziat. Atunci întârzierea nu are niciun efect.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>De unde știm</h2>
+    <p>Descrierea Microsoft a <a href="https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_delayed_auto_start_info">pornirii întârziate</a>.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Descărcați pentru Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Referința completă</a>
+    </div>
+  </div>
+</section>

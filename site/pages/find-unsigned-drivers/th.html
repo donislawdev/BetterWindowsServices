@@ -1,0 +1,64 @@
+<meta name="title" content="รายชื่อไดรเวอร์ใน Windows 11 และวิธีหาตัวที่ไม่มีลายเซ็น">
+<meta name="description" content="ดูไดรเวอร์ทุกตัวใน Windows 11 หรือ 10 พร้อมบริษัทที่ลงลายเซ็น และหาตัวที่ Windows ไม่เชื่อถือ คำตอบแต่ละแบบหมายถึงอะไรและควรทำอะไรต่อ">
+<meta name="nav" content="ไดรเวอร์ที่ไม่มีลายเซ็น">
+<meta name="translated-from" content="cdd06d55e744">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">คู่มือ</span>
+    <h1>หาไดรเวอร์ที่ไม่มีลายเซ็น</h1>
+    <p class="lede">ไดรเวอร์ทำงานด้วยสิทธิ์สูงสุดใน Windows ลายเซ็นบอกว่าใครสร้างไฟล์ และตั้งแต่นั้นไม่มีใครแก้ไฟล์ <code>services.msc</code> ไม่แสดงไดรเวอร์เลย ที่นี่ไดรเวอร์มีรายชื่อของตัวเอง และคุณถามเรื่องลายเซ็นได้</p>
+    <p>หน้านี้ใช้ <a href="{{url:download}}">Better Windows Services</a> โปรแกรมฟรีสำหรับจัดการบริการของ Windows ส่วน <code>bws</code> คือบรรทัดคำสั่งของโปรแกรม</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ถามหาตัวที่ Windows ไม่เชื่อถือ</h2>
+    <p>รายชื่อว่างเป็นคำตอบที่ดี แปลว่า Windows เชื่อถือลายเซ็นของไดรเวอร์ทุกตัวที่ตรวจได้</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver !signed:trusted"</span></code></pre>
+    <p>ถ้าอยากดูไดรเวอร์ทั้งหมดพร้อมบริษัทที่ลงลายเซ็นแต่ละตัว ใช้คำสั่งนี้:</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "type:driver" --signatures</span></code></pre>
+    <p>ในหน้าต่าง เปิดแท็บ <em>Drivers</em> แล้วพิมพ์ <code>!signed:trusted</code> ในช่องค้นหา ลายเซ็นจะถูกตรวจเมื่อคุณถามเท่านั้น คำตอบจึงอาจใช้เวลาหลายวินาที</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ความหมายของคำตอบ</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>ในคิวรี</th><th>ความหมาย</th></tr></thead>
+        <tbody>
+          <tr><td><code>signed:notSigned</code></td><td>ไม่มีลายเซ็น</td></tr>
+          <tr><td><code>signed:untrustedRoot</code></td><td>มีลายเซ็น แต่คอมพิวเตอร์เครื่องนี้ไม่เชื่อถือผู้ออกใบรับรอง</td></tr>
+          <tr><td><code>signed:expired</code></td><td>ใบรับรองของลายเซ็นหมดอายุแล้ว</td></tr>
+          <tr><td><code>signed:tampered</code></td><td>ไฟล์ถูกแก้หลังลงลายเซ็น ดูตัวนี้ก่อน</td></tr>
+          <tr><td><code>file:missing</code></td><td>ไดรเวอร์ยังลงทะเบียนอยู่ แต่ไฟล์หายไปแล้ว โปรแกรมที่ถอนการติดตั้งทิ้งรายการแบบนี้ไว้</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>เมื่อเจอสักตัว</h2>
+    <ul class="points">
+      <li><strong>ไม่มีลายเซ็นไม่ได้แปลว่าอันตรายเสมอไป</strong> ดูว่าไฟล์อยู่ที่ไหนและเป็นของอะไร: <code>bws show NAME</code></li>
+      <li><strong>เชื่อชื่อบริษัทเฉพาะเมื่ออยู่ข้างลายเซ็นที่เชื่อถือได้</strong> ข้างคำตอบอื่น ชื่อนั้นเป็นเพียงสิ่งที่ไฟล์บอกเกี่ยวกับตัวเอง</li>
+      <li><strong>โปรแกรมนี้ไม่เปลี่ยนไดรเวอร์</strong> แค่แสดงให้ดู ถ้าอยากเอาตัวไหนออก ให้ถอนการติดตั้งโปรแกรมหรืออุปกรณ์ที่มากับมัน</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>สิ่งที่รายชื่อนี้ไม่ครอบคลุม</h2>
+    <p>รายชื่อมีไดรเวอร์ที่ลงทะเบียนใน Windows ไม่ว่าจะโหลดอยู่หรือไม่ แพ็กเกจไดรเวอร์ที่ Windows เก็บสำรองไว้เฉยๆ ไม่อยู่ในนี้ โปรแกรมไม่ได้ตรวจว่าใบรับรองถูกเพิกถอนหรือไม่ เพราะต้องใช้อินเทอร์เน็ต</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">ดาวน์โหลดสำหรับ Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">เอกสารอ้างอิงฉบับเต็ม</a>
+    </div>
+  </div>
+</section>

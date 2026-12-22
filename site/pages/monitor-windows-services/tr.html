@@ -1,0 +1,66 @@
+<meta name="title" content="Bir Windows hizmeti çalışıyor mu? İzleme için denetim">
+<meta name="description" content="Tek komut, Windows hizmetlerinin olması gerektiği gibi olup olmadığını söyler ve betiğin, Görev Zamanlayıcı'nın veya izleme aracının okuyacağı bir kodla biter.">
+<meta name="nav" content="Hizmetler çalışıyor mu denetimi">
+<meta name="translated-from" content="2487cab148ef">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Kılavuz</span>
+    <h1>Hizmetlerinizin çalıştığını denetleyin</h1>
+    <p class="lede">Ne beklediğinizi söyleyin, tek komut evet ya da hayır der. Olması gerektiği gibi olmayan her hizmeti adlandırır ve bir betiğin, Görev Zamanlayıcı'nın veya izleme aracının okuyabileceği bir sayıyla biter.</p>
+    <p>Bu sayfa <a href="{{url:download}}">Better Windows Services</a> kullanır. Windows hizmetlerini yönetmek için ücretsiz bir programdır. <code>bws</code> onun komut satırıdır.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Tek hizmet</h2>
+    <p>Adını ve nasıl olması gerektiğini yazın.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check Spooler --expect status:running</span>
+As expected: 1 checked, 1 passed.</code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Çalışması gereken her şey</h2>
+    <p>Hizmetleri bir sorgu seçebilir. Bu sorgu Windows ile başlayan her hizmeti denetler, sürücüler ve Windows'un her kullanıcı için yaptığı kopyalar olmadan.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no" --expect status:running</span></code></pre>
+    <p>İlk yanıt çoğu zaman hayırdır, çünkü bazı otomatik hizmetler yapacak işleri olmadığında kendiliğinden durur. Onları adlarıyla dışarıda bırakın ve komutu saklayın:</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no !name:=sppsvc,=edgeupdate" --expect status:running</span></code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Yanıt bir sayı olarak</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Kod</th><th>Anlamı</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>Denetlenen her hizmet beklediğiniz gibi</td></tr>
+          <tr><td>6</td><td>En az biri öyle değil, okunamadı ya da sorgu hiçbir şey bulmadı</td></tr>
+          <tr><td>Başka herhangi biri</td><td>Denetim yapılmadı. <a href="{{url:cli-reference}}">Tüm kodlar</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+<pre class="wrap-lines"><code>bws check Spooler --expect status:running
+if ($LASTEXITCODE -ne 0) { Write-Output "Spooler needs a look" }</code></pre>
+    <p>Okunamayan bir hizmet geçmemiş sayılır, bu yüzden eksik haklar hiçbir zaman iyi haber gibi görünmez. Yanıtı başka bir program okuyorsa <code>--json</code> ekleyin.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Bunun yapmadıkları</h2>
+    <ul class="points">
+      <li><strong>Arka planda izlemez.</strong> Bir kez denetler ve biter. Ne sıklıkla çalışacağına Görev Zamanlayıcı veya izleme aracınız karar verir.</li>
+      <li><strong>Uyarı göndermez.</strong> Yanıtı, uyarı gönderen araca verir.</li>
+      <li><strong>Tek bilgisayarı denetler.</strong> Denetlemek istediğiniz her bilgisayarda çalıştırın.</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Windows için indirin</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Tam başvuru</a>
+    </div>
+  </div>
+</section>

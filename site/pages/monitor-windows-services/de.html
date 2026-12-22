@@ -1,0 +1,66 @@
+<meta name="title" content="Läuft ein Windows-Dienst? Prüfung für die Überwachung">
+<meta name="description" content="Ein Befehl sagt, ob Windows-Dienste so sind, wie sie sein sollen, und endet mit einem Code für Skript, Aufgabenplanung oder Monitoring. Ohne Agent.">
+<meta name="nav" content="Prüfen, ob Dienste laufen">
+<meta name="translated-from" content="2487cab148ef">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Leitfaden</span>
+    <h1>Prüfen Sie, ob Ihre Dienste laufen</h1>
+    <p class="lede">Sie sagen, was Sie erwarten, und ein Befehl antwortet mit Ja oder Nein. Er nennt jeden Dienst, der nicht so ist, wie er sein soll, und endet mit einer Zahl, die ein Skript, die Aufgabenplanung oder ein Monitoring-Werkzeug lesen kann.</p>
+    <p>Diese Seite verwendet <a href="{{url:download}}">Better Windows Services</a>, ein kostenloses Programm zum Verwalten von Windows-Diensten. <code>bws</code> ist seine Befehlszeile.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Ein Dienst</h2>
+    <p>Geben Sie seinen Namen an und wie er sein soll.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check Spooler --expect status:running</span>
+As expected: 1 checked, 1 passed.</code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Alles, was laufen sollte</h2>
+    <p>Eine Abfrage kann die Dienste auswählen. Diese prüft jeden Dienst, der mit Windows startet, ohne Treiber und ohne die Kopien, die Windows für jeden Benutzer anlegt.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no" --expect status:running</span></code></pre>
+    <p>Die erste Antwort ist oft Nein, denn manche automatischen Dienste halten von selbst an, wenn sie nichts zu tun haben. Schließen Sie diese über den Namen aus und behalten Sie den Befehl:</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no !name:=sppsvc,=edgeupdate" --expect status:running</span></code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Die Antwort als Zahl</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Code</th><th>Bedeutung</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>Jeder geprüfte Dienst ist so, wie Sie es erwarten</td></tr>
+          <tr><td>6</td><td>Mindestens einer ist es nicht, ließ sich nicht lesen, oder die Abfrage hat nichts gefunden</td></tr>
+          <tr><td>Jeder andere</td><td>Es wurde nicht geprüft. <a href="{{url:cli-reference}}">Alle Codes</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+<pre class="wrap-lines"><code>bws check Spooler --expect status:running
+if ($LASTEXITCODE -ne 0) { Write-Output "Spooler needs a look" }</code></pre>
+    <p>Ein Dienst, der sich nicht lesen ließ, gilt als nicht bestanden, fehlende Rechte sehen also nie wie eine gute Nachricht aus. Fügen Sie <code>--json</code> hinzu, wenn ein anderes Programm die Antwort liest.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Was das nicht tut</h2>
+    <ul class="points">
+      <li><strong>Es überwacht nicht im Hintergrund.</strong> Es prüft einmal und endet. Wie oft es läuft, bestimmt die Aufgabenplanung oder Ihr Monitoring-Werkzeug.</li>
+      <li><strong>Es verschickt keine Warnungen.</strong> Es gibt die Antwort dem Werkzeug, das es tut.</li>
+      <li><strong>Es prüft einen Computer.</strong> Führen Sie es auf jedem aus, den Sie prüfen möchten.</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Für Windows herunterladen</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Die vollständige Referenz</a>
+    </div>
+  </div>
+</section>
