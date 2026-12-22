@@ -11,7 +11,7 @@ namespace Bws.Gui;
 /// <b>A type of its own rather than a partial of the window, and the shape guard is what decided
 /// it:</b> MainWindow stood exactly on its ceiling of methods, and another partial file is not a
 /// smaller type. The seam is real, too - nothing here needs the grid, the columns or the plan, only
-/// the window as the owner of a dialog and one way to rearrange the middle of it.
+/// the window as the owner of a dialog.
 ///
 /// <b>The dialogs are the one part nothing here can drive from a test</b> - measured 2026-08-25 for
 /// the export: a file dialog opened from a session in the background never appears. So everything on
@@ -22,36 +22,30 @@ internal sealed class SnapshotDoors
 {
     private readonly Window _owner;
     private readonly MainViewModel _model;
-    private readonly Middle _middle;
-    private readonly Action _arrange;
+    private readonly Views _views;
 
-    private SnapshotDoors(Window owner, MainViewModel model, Middle middle, Action arrange)
+    private SnapshotDoors(Window owner, MainViewModel model, Views views)
     {
         _owner = owner;
         _model = model;
-        _middle = middle;
-        _arrange = arrange;
+        _views = views;
     }
 
     /// <summary>
-    /// Wires the bar's three snapshot items, the form's and the comparison's buttons, and what the
-    /// window shows when a reading starts or a view comes and goes.
+    /// Wires the bar's three snapshot items, the form's and the comparison's buttons, and what the bar
+    /// shows while a reading is out.
     /// </summary>
-    /// <param name="middle">The two views snapshots put where the list was.</param>
-    /// <param name="arrange">
-    /// What the window does to give the middle to whatever should have it now - the window owns that
-    /// cell, so it is asked rather than reached into.
-    /// </param>
-    internal static void Open(Window owner, ActionBar actions, Middle middle, MainViewModel model, Action arrange)
+    /// <param name="views">The two views snapshots put where the list was.</param>
+    internal static void Open(Window owner, ActionBar actions, Views views, MainViewModel model)
     {
-        var doors = new SnapshotDoors(owner, model, middle, arrange);
-        var comparison = middle.Comparison;
+        var doors = new SnapshotDoors(owner, model, views);
+        var comparison = views.Comparison;
 
         actions.TakeSnapshotRequest += (_, _) => model.Snapshotting.Prepare();
         actions.CompareRequest += async (_, _) => await doors.CompareWithThisMachine().ConfigureAwait(true);
         actions.CompareTwoRequest += async (_, _) => await doors.CompareTwoSnapshots().ConfigureAwait(true);
-        middle.Form.SaveRequest += async (_, _) => await doors.TakeSnapshot().ConfigureAwait(true);
-        middle.Form.Finished += (_, _) => model.Snapshotting.PutAway();
+        views.Form.SaveRequest += async (_, _) => await doors.TakeSnapshot().ConfigureAwait(true);
+        views.Form.Finished += (_, _) => model.Snapshotting.PutAway();
         comparison.ExportRequest += async (_, _) => await doors.Export().ConfigureAwait(true);
         comparison.Finished += (_, _) => model.Snapshotting.PutAway();
 
@@ -61,37 +55,13 @@ internal sealed class SnapshotDoors
             {
                 actions.ReadingForASnapshot(model.Snapshotting.Busy);
             }
-            else if (changed.PropertyName is nameof(Snapshotting.Shown) or nameof(Snapshotting.Form))
+            else if (changed.PropertyName == nameof(Snapshotting.Form) && model.Snapshotting.Form is not null)
             {
-                doors.Comparing();
+                // The person who opened the form is about to type, so the keyboard goes into its note. The form
+                // is on screen already - Middle hears of a view before anybody here does.
+                views.Form.TakeTheKeyboard();
             }
         };
-    }
-
-    /// <summary>
-    /// A comparison or the form that just arrived takes the middle, and the overview goes if it was
-    /// there - the newer thing somebody asked for wins. One put away gives the list back. The form
-    /// takes the keyboard into its note, because the person who opened it is about to type.
-    /// </summary>
-    private void Comparing()
-    {
-        if (_model.Snapshotting.InTheMiddle)
-        {
-            _model.ShowingOverview = false;
-
-            // And the change history, since 2026-10-20 - one view in the middle at a time, the newer
-            // one wins (MainViewModel.OpenHistory makes the same argument the other way round). The tags
-            // and note form too, since 2026-12-02 (backlog 556).
-            _model.History.PutAway();
-            _model.Notes.PutAway();
-        }
-
-        _arrange();
-
-        if (_model.Snapshotting.Form is not null && _model.Snapshotting.Shown is null)
-        {
-            _middle.Form.TakeTheKeyboard();
-        }
     }
 
     /// <summary>
@@ -153,10 +123,10 @@ internal sealed class SnapshotDoors
         var dialog = FileDialogs.Save(DiffExporting.FileName(), ".csv", Texts.Of("gui.export.kind"));
 
         return dialog.ShowDialog(_owner) == true
-            ? _model.Snapshotting.ExportAsync(dialog.FileName, _middle.Comparison.InTheOrderOnScreen())
+            ? _model.Snapshotting.ExportAsync(dialog.FileName, _views.Comparison.InTheOrderOnScreen())
             : Task.CompletedTask;
     }
 
     /// <summary>The two views snapshots put where the list was, handed over together.</summary>
-    internal sealed record Middle(DiffView Comparison, SnapshotFormView Form);
+    internal sealed record Views(DiffView Comparison, SnapshotFormView Form);
 }

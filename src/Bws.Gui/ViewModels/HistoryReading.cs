@@ -51,7 +51,7 @@ internal interface IEntryHistory
 /// <b>ONE READING AT A TIME.</b> A second ask while one is out waits for that one, rather than reading the
 /// log twice for one question - the rule Snapshotting.Busy keeps for the same reason.
 /// </summary>
-public sealed partial class HistoryReading : Observable, IEntryHistory
+public sealed partial class HistoryReading : Observable, IEntryHistory, IMiddleView
 {
     private readonly IChangeHistoryReader? _reader;
     private readonly IClock _clock;
@@ -94,8 +94,11 @@ public sealed partial class HistoryReading : Observable, IEntryHistory
     /// </summary>
     internal Task Out { get; private set; } = Task.CompletedTask;
 
-    /// <summary>Whether the view of the whole machine stands where the list was.</summary>
-    internal bool InTheMiddle => Shown is not null;
+    /// <inheritdoc />
+    MiddleView IMiddleView.Stands => Shown is null ? MiddleView.List : MiddleView.History;
+
+    /// <inheritdoc />
+    IRowChoices? IMiddleView.Choices => Shown?.Filter;
 
     /// <summary>
     /// Puts the view of the whole machine in the middle of the window and reads the log again, so what it
@@ -123,7 +126,7 @@ public sealed partial class HistoryReading : Observable, IEntryHistory
     }
 
     /// <summary>Takes the view out of the middle of the window - true when there was one, for Escape.</summary>
-    internal bool PutAway()
+    public bool PutAway()
     {
         if (Shown is null)
         {

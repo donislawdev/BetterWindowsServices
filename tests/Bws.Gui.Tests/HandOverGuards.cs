@@ -29,7 +29,7 @@ public sealed class HandOverGuards
         await WpfHost.On(() => window.TakeOverAsync(carried, refused: false));
         WpfHost.Until(() => window.PlanPanel.Visibility == Visibility.Visible, "the plan the old window had open came back");
 
-        Assert.False(WpfHost.On(() => model.ShowingOverview));
+        Assert.False(WpfHost.On(() => model.OverviewScreen.Showing));
         Assert.Equal(EntryScope.Everything, WpfHost.On(() => model.Scope));
         Assert.Equal("Spool", WpfHost.On(() => model.QueryText));
 

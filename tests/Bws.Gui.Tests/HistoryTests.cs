@@ -134,7 +134,7 @@ public sealed class HistoryTests
         var log = new HistoryLog(HistoryLog.Ordinary());
         var model = Model(log);
 
-        await model.OpenHistory();
+        await model.History.Open();
 
         var sheet = Assert.IsType<HistorySheet>(model.History.Shown);
 
@@ -154,7 +154,7 @@ public sealed class HistoryTests
 
         log.Hold();
 
-        var opening = model.OpenHistory();
+        var opening = model.History.Open();
 
         Assert.Equal(Texts.Of("gui.history.reading"), model.History.Shown?.Said);
         Assert.Empty(model.History.Shown!.Filter.Rows);
@@ -171,7 +171,7 @@ public sealed class HistoryTests
         var log = new HistoryLog(HistoryLog.Ordinary()) { FailWith = new Win32Exception(5) };
         var model = Model(log);
 
-        await model.OpenHistory();
+        await model.History.Open();
 
         var sheet = model.History.Shown!;
 
@@ -188,7 +188,7 @@ public sealed class HistoryTests
         var log = new HistoryLog(HistoryLog.Ordinary());
         var model = Model(log);
 
-        await model.OpenHistory();
+        await model.History.Open();
 
         log.FailWith = new InvalidDataException("An event too large to render.");
         await model.LoadAsync();
@@ -230,7 +230,7 @@ public sealed class HistoryTests
         var log = new HistoryLog(HistoryLog.Ordinary());
         var model = Model(log);
 
-        await model.OpenHistory();
+        await model.History.Open();
 
         var first = model.History.SectionFor("BITS");
 
@@ -252,7 +252,7 @@ public sealed class HistoryTests
 
         log.Hold();
 
-        var opening = model.OpenHistory();
+        var opening = model.History.Open();
         var again = model.History.Open();
 
         log.Release();
@@ -271,7 +271,7 @@ public sealed class HistoryTests
 
         Assert.Equal(0, log.Reads);
 
-        await model.OpenHistory();
+        await model.History.Open();
         await model.LoadAsync();
 
         Assert.Equal(2, log.Reads);
@@ -282,7 +282,7 @@ public sealed class HistoryTests
     {
         var model = Model(new HistoryLog(HistoryLog.Ordinary()));
 
-        await model.OpenHistory();
+        await model.History.Open();
 
         Assert.True(model.PutAwayAView());
         Assert.Null(model.History.Shown);

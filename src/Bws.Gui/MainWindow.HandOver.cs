@@ -115,7 +115,7 @@ public partial class MainWindow
         // first content rather than a list moving under somebody's hand, which is what the hold is for.
         _model.Interacting = false;
 
-        _model.ShowingOverview = false;
+        _model.OverviewScreen.Showing = false;
         _model.Scope = carried.Scope;
         _model.QueryText = carried.Query;
 

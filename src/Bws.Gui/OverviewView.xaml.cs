@@ -73,7 +73,7 @@ public partial class OverviewView : UserControl
         // out (MainWindow.Overview.cs) lands in a box that is already empty.
         model.ClearQuery();
 
-        model.ShowingOverview = false;
+        model.OverviewScreen.Showing = false;
 
         Finished?.Invoke(this, EventArgs.Empty);
     }

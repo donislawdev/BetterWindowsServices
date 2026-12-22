@@ -25,7 +25,7 @@ namespace Bws.Gui.ViewModels;
 /// stands in front of a change to the machine. Writing a file the person chose changes no service,
 /// which is the argument the command line makes at the same place.
 /// </summary>
-public sealed partial class Snapshotting : Observable
+public sealed partial class Snapshotting : Observable, IMiddleView
 {
     private readonly IScmCatalog _catalog;
     private readonly IBinaryInspector? _inspector;
@@ -78,12 +78,12 @@ public sealed partial class Snapshotting : Observable
         private set => Set(ref _form, value);
     }
 
-    /// <summary>
-    /// Whether something of this class stands where the list was - a comparison, or the form before a
-    /// snapshot. The list's model asks this rather than either, so a third view here would not leave
-    /// the line under the window speaking about a list nobody can see.
-    /// </summary>
-    internal bool InTheMiddle => Shown is not null || Form is not null;
+    /// <inheritdoc />
+    MiddleView IMiddleView.Stands =>
+        Shown is not null ? MiddleView.Comparison : Form is not null ? MiddleView.SnapshotForm : MiddleView.List;
+
+    /// <inheritdoc />
+    IRowChoices? IMiddleView.Choices => Shown?.Filter;
 
     /// <summary>
     /// Opens the form before a snapshot, saying what rights the reading will run with - the same fact
@@ -277,35 +277,6 @@ public sealed partial class Snapshotting : Observable
         {
             Busy = false;
         }
-    }
-
-    /// <summary>
-    /// Takes the comparison, or the form before a snapshot, out of the middle of the window. True when
-    /// there was one to take - the window's Escape asks this in line with everything else Escape backs
-    /// out of. The two never stand there together (<see cref="Prepare"/> puts a comparison away), so
-    /// one answer covers both.
-    ///
-    /// <b>The form goes even while the machine is read for it</b> - the reading finishes and says what
-    /// it wrote at the foot of the window, which is where that sentence goes whether or not the form
-    /// is still up.
-    ///
-    /// <b>Counted even when there was nothing to take</b>, because that is what going to another tab
-    /// looks like while a comparison is still being read: nothing stands in the middle yet, and the
-    /// comparison must not arrive there afterwards (<see cref="_turn"/>).
-    /// </summary>
-    internal bool PutAway()
-    {
-        _turn++;
-
-        if (Shown is null && Form is null)
-        {
-            return false;
-        }
-
-        Shown = null;
-        Form = null;
-
-        return true;
     }
 
     /// <summary>

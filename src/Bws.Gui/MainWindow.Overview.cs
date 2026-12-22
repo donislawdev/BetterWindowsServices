@@ -9,7 +9,7 @@ namespace Bws.Gui;
 ///
 /// <b>A partial rather than a class of its own, and the boundary is where the state stops.</b>
 /// Which numbers there are is <see cref="ViewModels.Overview"/>, whether the screen is showing is
-/// <see cref="MainViewModel.ShowingOverview"/>, and whether this profile has seen it is
+/// <see cref="OverviewScreen.Showing"/>, and whether this profile has seen it is
 /// <see cref="KeptColumns.OverviewSeen"/> - three classes that know nothing about each other. What
 /// is here is the introduction of the parties, which needs a grid, a bar, a model and a file at
 /// once, and is therefore exactly what a window is for. The same argument
@@ -51,29 +51,24 @@ public partial class MainWindow
             GiveTheBoxTheKeyboard();
         };
 
-        // THE TOOLS TAB MOVES THE SAME CONTROLS, since 2026-10-20, so it is arranged by the same lines
-        // rather than by a copy of them - one place owns the cell the pages compete for.
+        // ONE PLACE OWNS THE CELL THE VIEWS COMPETE FOR, so they are all arranged by the same lines: a view
+        // comes or goes (Middle), or a page of the bar takes the window (Tabs).
+        _model.Middle.PropertyChanged += (_, _) => arrange();
+
         _model.Tabs.PropertyChanged += (_, changed) =>
         {
-            // And the settings page the same way since 2026-11-17 - `docs/PROJEKT-USTAWIENIA-20261117.md`.
             if (changed.PropertyName is nameof(Tabs.ShowingTools) or nameof(Tabs.ShowingSettings))
             {
                 arrange();
             }
         };
 
-        _model.PropertyChanged += (_, changed) =>
+        // THE OVERVIEW IS SEEN THE MOMENT IT GOES, BY WHATEVER ROAD, since 2026-10-20. Its own two
+        // buttons say so through Finished below, and a view or a page that arrives over it puts it away as
+        // well (T-e). Written once: KeepTheProfile writes nothing when the fact is already written.
+        _model.OverviewScreen.PropertyChanged += (_, changed) =>
         {
-            if (changed.PropertyName == nameof(MainViewModel.ShowingOverview))
-            {
-                arrange();
-            }
-
-            // THE OVERVIEW IS SEEN THE MOMENT IT GOES, BY WHATEVER ROAD, since 2026-10-20. Its own two
-            // buttons say so through Finished below, and the tabs over it (T-e) are a third and fourth road -
-            // a list tab and the Tools tab both put it away. Written once: KeepTheProfile writes nothing when
-            // the fact is already written.
-            if (changed.PropertyName == nameof(MainViewModel.ShowingOverview) && !_model.ShowingOverview)
+            if (changed.PropertyName == nameof(OverviewScreen.Showing) && !_model.OverviewScreen.Showing)
             {
                 _kept?.TheOverviewWasSeen(_model.Says);
             }
@@ -87,62 +82,44 @@ public partial class MainWindow
         // AND THE WAY BACK TO IT, which `G` does not ask for and which the screen needs - the
         // argument is beside the button, in ActionBar.xaml. It asks and the window answers, the
         // same arrangement every other button on that bar uses.
-        Actions.OverviewRequest += (_, _) => _model.ShowingOverview = true;
+        Actions.OverviewRequest += (_, _) => _model.OverviewScreen.Showing = true;
 
-        _model.ShowingOverview = _kept is { OverviewSeen: false };
+        _model.OverviewScreen.Showing = _kept is { OverviewSeen: false };
 
         ArrangeTheMiddle();
         ArrangeTheChrome();
     }
 
     /// <summary>
-    /// Puts either the list or the machine overview in the middle of the window, never both.
+    /// Puts the one view that has the middle of the window on screen, or the list when none has it.
     ///
-    /// <b>Three controls rather than two, and the empty state is the one that is easy to forget.</b>
+    /// <b>And the empty state, which is the one that is easy to forget.</b>
     /// It sits OVER the grid rather than instead of it, so collapsing the grid alone would leave a
     /// sentence about a list nobody can see floating across the overview - and on a first run the
     /// sentence it would be saying is "reading the service control manager".
     ///
-    /// <b>Arranged by the window rather than by any of the three</b>, exactly as the details and
-    /// plan panels are, because none of them has any business knowing the others exist. The window
-    /// is what owns the cell they compete for.
+    /// <b>Arranged by the window rather than by any of the views</b>, because none of them has any business
+    /// knowing the others exist. Which of them it is, is <see cref="Middle"/>'s answer and not worked out here.
     /// </summary>
     private void ArrangeTheMiddle()
     {
-        // FOUR CONTROLS SINCE 2026-10-14 - a comparison with a snapshot takes the middle the way the
-        // overview does (MainWindow.Snapshots.cs). It arrives only from the action bar, which the
-        // overview hides, and it puts the overview away when it comes - so the two never stand there
-        // together, and if they ever did the comparison is the newer thing somebody asked for.
-        //
-        // AND FIVE SINCE 2026-10-15 - the form before a snapshot (W2-d) stands there the same way. It
-        // comes only from the bar too, and Snapshotting never holds it and a comparison at once.
-        //
-        // AND SIX SINCE 2026-10-20 - the change history (J2). It comes from the same menu, and whichever
-        // arrives puts the others away (MainViewModel.OpenHistory, SnapshotDoors.Comparing), so this only
-        // has to rank them for the instant in between: what Snapshotting holds first, then the history.
-        //
-        // AND THE TOOLS PAGE SINCE 2026-10-20, which puts every one of them away when it arrives (Tabs), so
-        // it needs no rank among them. Whether anything at all stands where the list was is the question
-        // ListOnScreen already answers for the rest of the window - asked here rather than spelled out a
-        // second time beside it.
-        //
-        // AND SEVEN SINCE 2026-12-02 - the tags and note form (backlog 556), with no rank at all: opening it puts
-        // every other one away and the overview with it (MainViewModel.OpenNotes), and every other one puts it away
-        // as it arrives (OpenHistory, SnapshotDoors.Comparing, the Tools page) - so it never shares the instant.
-        var comparing = _model.Snapshotting.Shown is not null;
-        var preparing = _model.Snapshotting.Form is not null && !comparing;
-        var history = _model.History.InTheMiddle && !_model.Snapshotting.InTheMiddle;
-        var overview = _model.ShowingOverview && !_model.Snapshotting.InTheMiddle && !history;
+        var stands = _model.Middle.Stands;
         var elsewhere = !_model.ListOnScreen;
 
-        Toolbox.Visibility = _model.Tabs.ShowingTools ? Visibility.Visible : Visibility.Collapsed;
-        Preferences.Visibility = _model.Tabs.ShowingSettings ? Visibility.Visible : Visibility.Collapsed;
-        Overview.Visibility = overview ? Visibility.Visible : Visibility.Collapsed;
-        Comparison.Visibility = comparing ? Visibility.Visible : Visibility.Collapsed;
-        TakeForm.Visibility = preparing ? Visibility.Visible : Visibility.Collapsed;
-        ChangeHistory.Visibility = history ? Visibility.Visible : Visibility.Collapsed;
-        NotesPage.Visibility = _model.Notes.InTheMiddle ? Visibility.Visible : Visibility.Collapsed;
-        Entries.Visibility = elsewhere ? Visibility.Collapsed : Visibility.Visible;
+        foreach (var (control, up) in new (UIElement Control, bool Up)[]
+        {
+            (Toolbox, _model.Tabs.ShowingTools),
+            (Preferences, _model.Tabs.ShowingSettings),
+            (Overview, stands == MiddleView.Overview),
+            (Comparison, stands == MiddleView.Comparison),
+            (TakeForm, stands == MiddleView.SnapshotForm),
+            (ChangeHistory, stands == MiddleView.History),
+            (NotesPage, stands == MiddleView.Notes),
+            (Entries, !elsewhere)
+        })
+        {
+            control.Visibility = up ? Visibility.Visible : Visibility.Collapsed;
+        }
 
         // THE EMPTY STATE IS PUT BACK BY CLEARING RATHER THAN BY SETTING, AND THE DIFFERENCE IS A
         // FAULT THIS METHOD SHIPPED FOR ONE BUILD. That control decides its own visibility from a

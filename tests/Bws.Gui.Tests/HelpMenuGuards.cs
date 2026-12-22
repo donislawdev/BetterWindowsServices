@@ -86,7 +86,7 @@ public sealed class HelpMenuGuards
     {
         var window = WpfHost.Window();
 
-        WpfHost.On(() => ((ViewModels.MainViewModel)window.DataContext).ShowingOverview = true);
+        WpfHost.On(() => ((ViewModels.MainViewModel)window.DataContext).OverviewScreen.Showing = true);
 
         Assert.Equal(System.Windows.Visibility.Visible, WpfHost.On(() => window.Scope.Visibility));
         Assert.True(WpfHost.On(() => window.Act(Shortcut.Help, out _)));

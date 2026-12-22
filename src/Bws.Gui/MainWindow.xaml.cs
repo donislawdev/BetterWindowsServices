@@ -201,24 +201,16 @@ public partial class MainWindow : Window
         IntroduceTheHelp();
 
         // SNAPSHOTS, 2026-10-14 - taking one and comparing one with this machine, and since 2026-10-15
-        // two files, the export and the form with a note (W2). SnapshotDoors.cs, and the window is asked
-        // to rearrange its middle the way the overview asks it.
-        Action rearrange = () =>
-        {
-            ArrangeTheMiddle();
-            ArrangeTheChrome();
-            GiveTheBoxTheKeyboard();
-        };
-
-        SnapshotDoors.Open(this, Actions, new SnapshotDoors.Middle(Comparison, TakeForm), _model, rearrange);
+        // two files, the export and the form with a note (W2). SnapshotDoors.cs.
+        SnapshotDoors.Open(this, Actions, new SnapshotDoors.Views(Comparison, TakeForm), _model);
 
         // AND THE CHANGE HISTORY, 2026-10-20 (J2) - from the same menu, into the same middle, the same way.
-        HistoryDoors.Open(this, Actions, ChangeHistory, _model, rearrange);
+        HistoryDoors.Open(this, Actions, ChangeHistory, _model);
 
         // AND THE TAGS AND NOTE OF ONE ENTRY, 2026-12-02 (backlog 556) - from "Edit..." and the row's menu, into the
         // same middle. Handed the window's own way of reading the picked rows, so NotesDoors asks no method of a type
         // that stands on its ceiling of methods, and the status row's way to rights for the form's own button.
-        NotesDoors.Open(Actions, NotesPage, _model, (rearrange, PickedRows, RestartAsAdministrator));
+        NotesDoors.Open(Actions, NotesPage, _model, (PickedRows, RestartAsAdministrator));
 
         // A card on the Tools tab opens the ordinary plan sheet for its entry, through the door a plan for
         // one named entry comes through - OpenFresh says why one door rather than two.

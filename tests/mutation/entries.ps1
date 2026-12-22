@@ -4728,10 +4728,10 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
         From = @'
         _model.Interacting = false;
 
-        _model.ShowingOverview = false;
+        _model.OverviewScreen.Showing = false;
 '@
         To = @'
-        _model.ShowingOverview = false;
+        _model.OverviewScreen.Showing = false;
 '@
         Test = 'HandOverGuards.The_hand_over_lands_even_with_the_pointer_resting_on_the_list'
     },
@@ -4758,9 +4758,9 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     },
     @{
         Name = 'overview: counts only once a reading has arrived'
-        File = 'src\Bws.Gui\ViewModels\MainViewModel.Overview.cs'
-        From = 'counted: _readings.EverRead'
-        To = 'counted: !_readings.FirstLook'
+        File = 'src\Bws.Gui\ViewModels\MainViewModel.cs'
+        From = 'new OverviewScreen(() => _index.Ordered, () => _readings.EverRead)'
+        To = 'new OverviewScreen(() => _index.Ordered, () => !_readings.FirstLook)'
         Test = 'OverviewEdgeGuards.A_first_reading_that_failed_counts_nothing_rather_than_zero'
     },
     @{

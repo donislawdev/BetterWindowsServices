@@ -40,7 +40,7 @@ public sealed class OverviewGuards
                     [new ServiceTrigger(TriggerKind.Unknown, Bws.Core.TriggerAction.Start)])
             });
 
-        var lines = model.Overview;
+        var lines = model.OverviewScreen.Lines;
 
         var headline = lines.Single(line => line.Label.Contains("did not come up", StringComparison.Ordinal));
 
@@ -75,8 +75,8 @@ public sealed class OverviewGuards
     {
         var model = await Looking(Rows.Entry("Spooler"));
 
-        var orphans = model.Overview.Single(line => line.Label.Contains("orphans", StringComparison.Ordinal));
-        var running = model.Overview.Single(line => line.Label.Contains("services running", StringComparison.Ordinal));
+        var orphans = model.OverviewScreen.Lines.Single(line => line.Label.Contains("orphans", StringComparison.Ordinal));
+        var running = model.OverviewScreen.Lines.Single(line => line.Label.Contains("services running", StringComparison.Ordinal));
 
         Assert.Equal(0, orphans.Count);
         Assert.True(orphans.Nothing);
@@ -95,13 +95,13 @@ public sealed class OverviewGuards
     {
         var model = await Looking(Rows.Stopped("AsusUpdateCheck"), Rows.Stopped("Spooler"));
 
-        var headline = model.Overview.Single(line =>
+        var headline = model.OverviewScreen.Lines.Single(line =>
             line.Label.Contains("did not come up", StringComparison.Ordinal));
 
         Assert.Equal(2, headline.Count);
 
         Assert.All(
-            model.Overview.Where(line => !line.Leading),
+            model.OverviewScreen.Lines.Where(line => !line.Leading),
             line => Assert.Equal(0, line.Count));
     }
 
@@ -117,10 +117,10 @@ public sealed class OverviewGuards
             Rows.Entry("Spooler"),
             Rows.Driver("tapnordvpn") with { Status = EntryStatus.Running });
 
-        var running = model.Overview.Single(line => line.Label.Contains("services running", StringComparison.Ordinal));
+        var running = model.OverviewScreen.Lines.Single(line => line.Label.Contains("services running", StringComparison.Ordinal));
 
         Assert.Equal(1, running.Count);
-        Assert.All(model.Overview, line => Assert.Contains("!type:driver", line.Query, StringComparison.Ordinal));
+        Assert.All(model.OverviewScreen.Lines, line => Assert.Contains("!type:driver", line.Query, StringComparison.Ordinal));
     }
 
     /// <summary>
@@ -146,8 +146,8 @@ public sealed class OverviewGuards
             },
             Rows.Stopped("Orphaned") with { BinaryOnDisk = Reading<bool>.Present(false) });
 
-        var orphans = model.Overview.Single(line => line.Label.Contains("orphans", StringComparison.Ordinal));
-        var gone = model.Overview.Single(line => line.Label.Contains("not set to start automatically", StringComparison.Ordinal));
+        var orphans = model.OverviewScreen.Lines.Single(line => line.Label.Contains("orphans", StringComparison.Ordinal));
+        var gone = model.OverviewScreen.Lines.Single(line => line.Label.Contains("not set to start automatically", StringComparison.Ordinal));
 
         Assert.Equal(1, orphans.Count);
         Assert.Equal(1, gone.Count);
@@ -181,7 +181,7 @@ public sealed class OverviewGuards
 
         BackToTheOverview();
 
-        var running = WpfHost.On(() => model.Overview.Single(line =>
+        var running = WpfHost.On(() => model.OverviewScreen.Lines.Single(line =>
             line.Label.Contains("services running", StringComparison.Ordinal)));
 
         WpfHost.On(() => model.Ask(running));
@@ -193,7 +193,7 @@ public sealed class OverviewGuards
             new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent)));
         WpfHost.Settled();
 
-        Assert.False(model.ShowingOverview);
+        Assert.False(model.OverviewScreen.Showing);
         Assert.Equal(string.Empty, model.QueryText);
         Assert.Equal(["BITS", "Spooler"], model.Rows.Select(row => row.ServiceName).Order(StringComparer.Ordinal));
     }
@@ -208,8 +208,8 @@ public sealed class OverviewGuards
     {
         var model = await Looking(Rows.Entry("Spooler"));
 
-        Assert.False(string.IsNullOrWhiteSpace(model.OverviewMissing));
-        Assert.DoesNotContain(model.Overview, line => line.Label.Contains("stock", StringComparison.Ordinal));
+        Assert.False(string.IsNullOrWhiteSpace(model.OverviewScreen.Missing));
+        Assert.DoesNotContain(model.OverviewScreen.Lines, line => line.Label.Contains("stock", StringComparison.Ordinal));
     }
 
     /// <summary>
@@ -222,11 +222,11 @@ public sealed class OverviewGuards
     {
         var model = await Looking(Rows.Entry("Spooler"), Rows.Driver("tapnordvpn"));
 
-        var running = model.Overview.Single(line => line.Label.Contains("services running", StringComparison.Ordinal));
+        var running = model.OverviewScreen.Lines.Single(line => line.Label.Contains("services running", StringComparison.Ordinal));
 
         model.Ask(running);
 
-        Assert.False(model.ShowingOverview);
+        Assert.False(model.OverviewScreen.Showing);
         Assert.Equal(running.Query, model.QueryText);
         Assert.Equal(["Spooler"], model.Rows.Select(row => row.ServiceName));
     }
@@ -240,7 +240,7 @@ public sealed class OverviewGuards
         await WpfHost.On(model.LoadAsync);
         WpfHost.Settled();
 
-        Assert.True(model.ShowingOverview);
+        Assert.True(model.OverviewScreen.Showing);
 
         // THE LIST IS OFF THE SCREEN RATHER THAN BEHIND IT, which is what `G` asks for in as many
         // words - not the raw alphabetical list. Asked of the control rather than of the state,
@@ -262,7 +262,7 @@ public sealed class OverviewGuards
         await WpfHost.On(model.LoadAsync);
         WpfHost.Settled();
 
-        Assert.False(model.ShowingOverview);
+        Assert.False(model.OverviewScreen.Showing);
         Assert.Equal(Visibility.Visible, WpfHost.On(() => window.Entries.Visibility));
         Assert.Equal(Visibility.Collapsed, WpfHost.On(() => window.Overview.Visibility));
     }
@@ -280,14 +280,14 @@ public sealed class OverviewGuards
 
         await WpfHost.On(model.LoadAsync);
 
-        Assert.False(model.ShowingOverview);
+        Assert.False(model.OverviewScreen.Showing);
 
         WpfHost.On(() => window.Actions.OverviewBack.RaiseEvent(
             new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent)));
 
         WpfHost.Settled();
 
-        Assert.True(model.ShowingOverview);
+        Assert.True(model.OverviewScreen.Showing);
         Assert.Equal(Visibility.Collapsed, WpfHost.On(() => window.Entries.Visibility));
     }
 
@@ -367,15 +367,15 @@ public sealed class OverviewGuards
             Says = new Says { Elevated = true }
         };
 
-        model.ShowingOverview = true;
+        model.OverviewScreen.Showing = true;
 
-        Assert.All(model.Overview, line => Assert.Equal(0, line.Count));
+        Assert.All(model.OverviewScreen.Lines, line => Assert.Equal(0, line.Count));
 
         var told = 0;
 
-        model.PropertyChanged += (_, changed) =>
+        model.OverviewScreen.PropertyChanged += (_, changed) =>
         {
-            if (changed.PropertyName == nameof(MainViewModel.Overview))
+            if (changed.PropertyName == nameof(OverviewScreen.Lines))
             {
                 told++;
             }
@@ -388,7 +388,7 @@ public sealed class OverviewGuards
         // same claim EntryRow's cells are guarded by, for the same reason.
         Assert.True(told > 0, "Nothing announced that the overview had changed, so a bound screen would still read zero.");
 
-        Assert.Equal(1, model.Overview.Single(line =>
+        Assert.Equal(1, model.OverviewScreen.Lines.Single(line =>
             line.Label.Contains("services running", StringComparison.Ordinal)).Count);
     }
 
@@ -407,7 +407,7 @@ public sealed class OverviewGuards
 
         await model.LoadAsync();
 
-        model.ShowingOverview = true;
+        model.OverviewScreen.Showing = true;
 
         return model;
     }

@@ -46,7 +46,7 @@ public sealed class Tabs : Observable
     /// <param name="clearTheMiddle">
     /// Puts away whatever stands where the list was - the overview, a comparison, the form before a
     /// snapshot, the change history - and the panel about one entry. Asked when a page arrives, because the
-    /// newer thing somebody asked for wins, the rule MainViewModel.OpenHistory follows.
+    /// newer thing somebody asked for wins, the rule <see cref="Middle"/> holds.
     /// </param>
     /// <param name="moved">
     /// Tells the list's model the page moved, so the line under the window says again whether it may speak
@@ -75,6 +75,9 @@ public sealed class Tabs : Observable
 
     /// <summary>What the Tools page holds.</summary>
     public ToolsPage Tools { get; }
+
+    /// <summary>Whether the page is one of the lists rather than the Tools page or the settings.</summary>
+    internal bool OnAList => _page == Page.List;
 
     /// <summary>
     /// Whether the Tools page is up. Arriving puts away whatever stands where the list was, so leaving lands
