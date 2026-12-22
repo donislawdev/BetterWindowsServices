@@ -1,0 +1,81 @@
+<UserControl x:Class="Bws.Gui.CheckAnswerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False"
+             IsTabStop="False">
+
+    <!--
+        THE ANSWER OF A CHECK - yes or no, when the machine was read, what did not pass, and the same check for a script.
+        Bound to a ViewModels.CheckAnswer, and gone while there is none. A part of CheckView with a state of its own, so
+        a component of its own from the start: GUI rule 9.
+
+        THE BLOCK WITH THE MARK IS THE PLAN SHEET'S (PlanResult and PlanResultMark in Themes/PlanRun.xaml): green and a
+        tick when everything is as expected, amber and an exclamation when something is not. One meaning, one look, and
+        the colour is never the only signal.
+
+        THE COMMAND STAYS AT THE FOOT, UNDER A TABLE THAT SCROLLS, so forty entries that did not pass do not push it off
+        the window.
+    -->
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="WhenTrue" />
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.Style>
+            <Style TargetType="Grid">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding}" Value="{x:Null}">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Grid.Style>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Style="{StaticResource PlanResult}">
+            <DockPanel>
+                <Path DockPanel.Dock="Left" Style="{StaticResource PlanResultMark}" />
+
+                <Button DockPanel.Dock="Right" AutomationProperties.AutomationId="checkShowThese" Content="{DynamicResource gui.check.showThese}"
+                        ToolTip="{DynamicResource gui.check.showThese.hint}" VerticalAlignment="Center"
+                        Visibility="{Binding HasRows, Converter={StaticResource WhenTrue}}" Click="ShowThese" />
+
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock AutomationProperties.AutomationId="checkVerdict" Text="{Binding Verdict}" Style="{StaticResource PlanNoticeText}" />
+                    <TextBlock AutomationProperties.AutomationId="checkRead" Text="{Binding Notes}" Style="{StaticResource FormNote}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- One line for every entry that did not pass, wearing the list's own row, cell and heading. Read only. -->
+        <DataGrid Grid.Row="1" x:Name="Lines" AutomationProperties.AutomationId="checkLines" ItemsSource="{Binding Rows}"
+                  VerticalAlignment="Top" Visibility="{Binding HasRows, Converter={StaticResource WhenTrue}}" Style="{StaticResource ReadOnlyTable}">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="{DynamicResource gui.column.displayName}" Binding="{Binding DisplayName}"
+                                    ElementStyle="{StaticResource CellText}" Width="2*" />
+                <DataGridTextColumn Header="{DynamicResource gui.column.name}" Binding="{Binding ServiceName}"
+                                    ElementStyle="{StaticResource CellText}" Width="*" />
+                <DataGridTextColumn Header="{DynamicResource gui.check.column.now}" Binding="{Binding Now}"
+                                    ElementStyle="{StaticResource CellText}" Width="2*" />
+                <DataGridTextColumn Header="{DynamicResource gui.check.column.finding}" Binding="{Binding Finding}"
+                                    ElementStyle="{StaticResource CellText}" Width="Auto" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!--
+            THE SAME CHECK FOR A SCRIPT - the plan sheet's box with its copy button, which catches the press here because
+            a template in a theme file has no code behind it (Themes/PlanLines.xaml).
+        -->
+        <StackPanel Grid.Row="2" Margin="{StaticResource MarginAboveStatus}" Button.Click="CopyCommandRequested"
+                    Visibility="{Binding HasCommand, Converter={StaticResource WhenTrue}}">
+            <TextBlock Text="{DynamicResource gui.check.command}" Style="{StaticResource PlanCommandsHeading}" />
+            <ContentControl AutomationProperties.AutomationId="checkCommand" Focusable="False" Content="{Binding Command}"
+                            ContentTemplate="{StaticResource PlanCommandTemplate}" />
+        </StackPanel>
+    </Grid>
+</UserControl>

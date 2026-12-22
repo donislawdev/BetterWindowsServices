@@ -232,6 +232,22 @@ public static class QueryMembers
     public static bool Carries(string? text, string field, string value, bool negated) =>
         QueryAsTyped.Of(text).Carries(field, value, negated);
 
+    /// <summary>
+    /// The member that picks exactly these entries, by internal name - <c>name:=Spooler,=Themes</c>. In quotes, a
+    /// name with a space or a comma in it stays one name, and a mark inside it stays a mark.
+    /// </summary>
+    public static string Exactly(IEnumerable<string> serviceNames)
+    {
+        ArgumentNullException.ThrowIfNull(serviceNames);
+
+        return Member("name", string.Join(',', serviceNames.Select(name => "=" + Quoted(name))), negated: false);
+    }
+
+    private static string Quoted(string name) =>
+        name.Any(character => QueryScanner.IsSpecial(character) || char.IsWhiteSpace(character))
+            ? "\"" + name.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal) + "\""
+            : name;
+
     /// <summary>How this member is written when a chip puts it there.</summary>
     public static string Member(string field, string value, bool negated) =>
         (negated ? "!" : string.Empty) + field + ":" + value;

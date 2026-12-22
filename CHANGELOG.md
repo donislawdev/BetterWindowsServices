@@ -11,6 +11,17 @@ is not part of this repository.
 
 ## [Unreleased]
 
+### Added
+
+- *Check this list...* under *Audit...*: ask whether every entry on the list is as it should be, and
+  get one answer, yes or no. The check is about what the list shows, with its tab, filters and search.
+  Say what the entries should be, for example `status:running`, or press one of the ready answers:
+  *Running*, *Stopped*, *Automatic*, *Disabled*, *Trusted* or *Running when it should be*. The window
+  reads the computer again and names every entry that did not pass, with what it is now. An entry it
+  could not read does not count as passed, and a search that finds nothing is a *no* too. *Show these
+  in the list* goes back to exactly the entries that did not pass, and under the answer stands the same
+  check as a `bws check` command, ready for a script. The check changes nothing.
+
 ### Fixed
 
 - `bws snapshot diff FILE --live` in a terminal without administrator rights now says that Windows

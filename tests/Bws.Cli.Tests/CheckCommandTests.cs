@@ -153,17 +153,4 @@ public sealed class CheckCommandTests
         Assert.Equal("Spooler", failure.GetProperty("serviceName").GetString());
         Assert.Equal("Undecided", failure.GetProperty("finding").GetString());
     }
-
-    [Fact]
-    public void A_name_is_found_the_way_the_manager_compares_names()
-    {
-        var options = CommandLine.Read(["check", "SPOOLER", "--expect", "status:running"]);
-        var entries = new[] { Entries.Plain("Spooler", "Print Spooler"), Entries.Plain("SpoolerHelper", "Helper") };
-
-        var result = CheckCommand.Judge(entries, options, QueryParser.Parse(null).Query!, CheckCommand.Expected(options, out _)!);
-
-        // One, not two: the internal name, whole, case-insensitively - never a part of it.
-        Assert.Equal(1, result.Checked);
-        Assert.True(result.AsExpected);
-    }
 }

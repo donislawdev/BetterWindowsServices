@@ -104,6 +104,23 @@ public sealed class Query
         [.. _terms.Where(term => term.Field is null).SelectMany(term => term.Written)];
 
     /// <summary>
+    /// The fields this query asks about, each once, in the order they were written - so an answer about an entry
+    /// can say what those fields hold.
+    /// </summary>
+    public IReadOnlyList<string> Fields =>
+        [.. _terms.Select(term => term.Field?.Name).OfType<string>().Distinct(StringComparer.Ordinal)];
+
+    /// <summary>
+    /// Whether this query asks for a value of a field, rather than only turning values of it away.
+    ///
+    /// <b>For joining something of one's own to a query somebody wrote.</b> Values of one field asked for are
+    /// alternatives, so <c>type:driver</c> joined to <c>type:kernelDriver</c> widens the query instead of narrowing
+    /// it. Values turned away narrow it whatever else is there.
+    /// </summary>
+    public bool AsksFor(string field) =>
+        QueryFields.Find(field) is { } wanted && _terms.Any(term => !term.Negated && term.Field == wanted);
+
+    /// <summary>
     /// Whether this query carries one value of one field, written the way a person would write
     /// it, on the side asked about.
     /// </summary>

@@ -156,6 +156,10 @@ public static partial class Catalogue
                 // other of the two orders the template can take.
                 new Suggestion(LongName[..40] + ":", LongDescription[..200], 0..0, LongName[..40] + ":", IsQuestion: true)),
 
+            "FilterChipTemplate" => (
+                Chips("status:running", "status", ("gui.filter.running", "running"))[0],
+                FilterChip.Spelled("name", LongName, () => Bws.Core.Querying.QueryAsTyped.Of(string.Empty), _ => { })),
+
             "FilterGroupTemplate" => (
                 new FilterGroup("gui.filter.group.state", Chips("status:running", "status", ("gui.filter.running", "running"), ("gui.filter.stopped", "stopped"), ("gui.filter.paused", "paused"))),
                 new FilterGroup("gui.filter.group.start", Chips("start:automatic,manual", "start",

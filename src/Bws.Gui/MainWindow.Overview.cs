@@ -115,6 +115,7 @@ public partial class MainWindow
             (TakeForm, stands == MiddleView.SnapshotForm),
             (ChangeHistory, stands == MiddleView.History),
             (NotesPage, stands == MiddleView.Notes),
+            (CheckPage, stands == MiddleView.Check),
             (Entries, !elsewhere)
         })
         {

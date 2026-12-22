@@ -165,13 +165,19 @@ public sealed class TextKeyGuards
         new(
             @"RecoveryColumn\(\s*""[^""]+""\s*,\s*""(gui\.[^""]+)""",
             RegexOptions.Compiled | RegexOptions.Singleline,
-            TimeSpan.FromSeconds(5))
+            TimeSpan.FromSeconds(5)),
+
+        // A FIFTEENTH, 2026-12-22: the third shape through a factory. The ready answers of the check are chips that all
+        // write into one box, so CheckForm makes them by one method, and each call carries its label key.
+        new(@"Answered\(\s*""(gui\.[^""]+)""", RegexOptions.Compiled, TimeSpan.FromSeconds(5))
     ];
 
     [Fact]
     public void Every_sentence_the_window_can_say_is_said_somewhere()
     {
-        var orphans = Declared().Where(key => !Used().Contains(key)).Order(StringComparer.Ordinal).ToList();
+        // Read once: asked inside the condition, it read every source file again for every key - 195 s on 2026-12-22.
+        var used = Used();
+        var orphans = Declared().Where(key => !used.Contains(key)).Order(StringComparer.Ordinal).ToList();
 
         Assert.True(
             orphans.Count == 0,

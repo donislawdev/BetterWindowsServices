@@ -165,6 +165,9 @@ internal static class QueryScanner
     /// </summary>
     private const string Special = "\"\\,:!*?/= \t";
 
+    /// <summary>Whether a character means something in a query, and so needs a backslash to stand for itself.</summary>
+    internal static bool IsSpecial(char character) => Special.Contains(character, StringComparison.Ordinal);
+
     /// <summary>
     /// Splits into members on unquoted whitespace. Returns false and points at the opening
     /// quote when one never closes.
@@ -241,7 +244,7 @@ internal static class QueryScanner
 
             if (character == '\\'
                 && index + 1 < query.Length
-                && Special.Contains(query[index + 1], StringComparison.Ordinal))
+                && IsSpecial(query[index + 1]))
             {
                 text.Append(query[index + 1], literal: true, escaped: true, at: index + 1);
                 index++;

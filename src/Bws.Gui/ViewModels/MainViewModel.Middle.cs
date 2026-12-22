@@ -25,6 +25,9 @@ public sealed partial class MainViewModel
     /// <summary>The tags and note form where the list was, and its saving.</summary>
     public NotesEditing Notes { get; }
 
+    /// <summary>The check of what the list shows, where the list was.</summary>
+    public Checking Checking { get; }
+
     /// <summary>The bar of tabs - which page is up, and the Tools page.</summary>
     public Tabs Tabs { get; }
 
@@ -92,6 +95,25 @@ public sealed partial class MainViewModel
         Notes.Open(picked[0], elevated: !Says.NotElevated);
 
         return true;
+    }
+
+    /// <summary>Opens the check over what the list shows now, the tab and the search together (owner's decision CK-1).</summary>
+    internal void OpenTheCheck() => Checking.Open(Scope, QueryText);
+
+    /// <summary>
+    /// The list of exactly the entries the last check found wanting (owner's decision CK-2) - to stop, start or read
+    /// them there. By internal name, so nothing else answers, and the search goes in before the check goes away, for
+    /// the reason <see cref="Ask"/> gives.
+    /// </summary>
+    internal void ShowWhatDidNotPass()
+    {
+        if (Checking.Form?.Answer is not { HasRows: true } answer)
+        {
+            return;
+        }
+
+        QueryText = Bws.Core.Querying.QueryMembers.Exactly(answer.Rows.Select(row => row.ServiceName));
+        Checking.PutAway();
     }
 
     /// <summary>

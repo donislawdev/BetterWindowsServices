@@ -362,6 +362,9 @@
         <!-- The tags and note of one entry, in the same cell and the same way - NotesFormView.xaml (556). -->
         <local:NotesFormView Grid.Row="4" Grid.ColumnSpan="2" x:Name="NotesPage" DataContext="{Binding Notes.Form}" Visibility="Collapsed" />
 
+        <!-- Whether every entry on the list is as it should be, in the same cell and the same way - CheckView.xaml (669). -->
+        <local:CheckView Grid.Row="4" Grid.ColumnSpan="2" x:Name="CheckPage" DataContext="{Binding Checking.Form}" Visibility="Collapsed" />
+
         <!--
             EVERYTHING ABOUT ONE ENTRY, `S7`. Opened with Enter from the list and closed with
             Escape - which is the last of the three keys `docs/11` 9.1 asked for on 2026-08-05 and
