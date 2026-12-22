@@ -1,7 +1,7 @@
 <meta name="title" content="查询语言 - 向你的 Windows 服务提问">
 <meta name="description" content="一种查询语言，同时用于搜索框和 bws list --query。每个字段、每个取值，以及 services.msc 无法提出的问题：哪些内容无法读取。">
 <meta name="nav" content="查询语言">
-<meta name="translated-from" content="65b2fc0cf319">
+<meta name="translated-from" content="8d0e288e76be">
 
 <!--
   字段表由 Bws.Core 生成：QueryFields.Names 和 QueryFields.ValuesOf 是面向任何要把字段呈现给
@@ -60,6 +60,8 @@
     <h3>每个字段都接受的三个词</h3>
     {{list:reserved-words}}
     <p class="note"><strong>输错的值会报错，而不是返回空结果。</strong><code>status:runing</code> 会回答 <em>Did you mean running?</em>，并以代码 <code>2</code> 结束。空列表看起来就像一个答案，而“没有任何匹配”与“你输错了”之间的差别，就是一台干净的计算机与一次什么也没证明的审计之间的差别。在命令行中，任何不会缩小范围的查询同样会被拒绝，所以脚本不会因为一个拼写错误而对整台计算机进行操作。</p>
+    <h3>搜索框会帮你写查询</h3>
+    <p>它会在你输入时提示词语，按 Tab 或 Enter 写入突出显示的那个。框末尾的 <code>?</code>，或者输入时按 F1，会打开 <em>How to search</em>，里面有每种写值方式的示例和所有字段，单击就能加入查询。无法读懂的部分会加上红色波浪线，旁边写着原因。在框为空时单击它，会列出你最近的五次搜索。</p>
   </div>
 </section>
 

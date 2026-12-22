@@ -1,7 +1,7 @@
 <meta name="title" content="A linguagem de consulta - pergunte aos seus serviços do Windows">
 <meta name="description" content="Uma linguagem de consulta para a busca e para o bws list --query. Cada campo, cada valor e a pergunta que o services.msc não sabe fazer: o que não deu para ler.">
 <meta name="nav" content="Linguagem de consulta">
-<meta name="translated-from" content="65b2fc0cf319">
+<meta name="translated-from" content="8d0e288e76be">
 
 <!--
   A tabela de campos é CONSTRUÍDA a partir do Bws.Core - QueryFields.Names e QueryFields.ValuesOf
@@ -61,6 +61,8 @@
     <h3>Três palavras que todo campo aceita</h3>
     {{list:reserved-words}}
     <p class="note"><strong>Um valor digitado errado é um erro, nunca um resultado vazio.</strong> <code>status:runing</code> responde <em>Did you mean running?</em> e termina com o código <code>2</code>. Uma lista vazia pareceria uma resposta, e a diferença entre "nada corresponde" e "você digitou errado" é a diferença entre uma máquina limpa e uma auditoria que não provou nada. Uma consulta que não restringiria nada também é recusada na linha de comando, para que um script não opere sobre a máquina inteira por causa de um erro de digitação.</p>
+    <h3>A caixa de pesquisa ajuda você a escrevê-la</h3>
+    <p>Ela sugere palavras enquanto você digita, e Tab ou Enter escreve a que está destacada. O <code>?</code> no fim dela, ou F1 enquanto você digita, abre <em>How to search</em>, com um exemplo de cada jeito de escrever um valor e com todos os campos, cada um acrescentado com um clique. Uma parte que não pode ser lida recebe uma linha vermelha ondulada, e o motivo fica ao lado. Clicada quando está vazia, a caixa oferece suas últimas cinco pesquisas.</p>
   </div>
 </section>
 

@@ -59,6 +59,8 @@
     <h3>Three words every field accepts</h3>
     {{list:reserved-words}}
     <p class="note"><strong>A mistyped value is an error, never an empty result.</strong> <code>status:runing</code> answers <em>Did you mean running?</em> and ends with code <code>2</code>. An empty list would look like an answer, and the difference between "nothing matches" and "you typed it wrong" is the difference between a machine that is clean and an audit that proved nothing. A query that would narrow nothing is refused on the command line too, so a script does not operate on the whole machine because of a typo.</p>
+    <h3>The search box helps you write it</h3>
+    <p>It suggests words as you type, and Tab or Enter writes the highlighted one. The <code>?</code> at its end, or F1 while you type, opens <em>How to search</em>, with an example of every way to write a value and with every field, each added by a click. A part that cannot be read gets a wavy red line under it, and the reason stands beside it. Clicked while empty, the box offers your last five searches.</p>
   </div>
 </section>
 

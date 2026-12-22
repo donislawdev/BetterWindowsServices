@@ -1,7 +1,7 @@
 <meta name="title" content="Limbajul de interogare - puneți serviciilor Windows o întrebare">
 <meta name="description" content="Un singur limbaj de interogare pentru caseta de căutare și pentru bws list --query. Fiecare câmp, fiecare valoare și întrebarea pe care services.msc nu o poate pune.">
 <meta name="nav" content="Limbaj de interogare">
-<meta name="translated-from" content="65b2fc0cf319">
+<meta name="translated-from" content="8d0e288e76be">
 
 <!--
   Tabelul de câmpuri este CONSTRUIT din Bws.Core - QueryFields.Names și QueryFields.ValuesOf sunt
@@ -61,6 +61,8 @@
     <h3>Trei cuvinte pe care le acceptă fiecare câmp</h3>
     {{list:reserved-words}}
     <p class="note"><strong>O valoare scrisă greșit este o eroare, niciodată un rezultat gol.</strong> <code>status:runing</code> răspunde <em>Did you mean running?</em> și se încheie cu codul <code>2</code>. O listă goală ar arăta ca un răspuns, iar diferența dintre "nimic nu se potrivește" și "ați scris greșit" este diferența dintre o mașină curată și un audit care n-a dovedit nimic. O interogare care n-ar restrânge nimic este refuzată și în linia de comandă, ca un script să nu opereze pe toată mașina din cauza unei greșeli de tastare.</p>
+    <h3>Caseta de căutare vă ajută să o scrieți</h3>
+    <p>Sugerează cuvinte pe măsură ce scrieți, iar Tab sau Enter îl scrie pe cel evidențiat. Semnul <code>?</code> de la capătul ei, sau F1 în timp ce scrieți, deschide <em>How to search</em>, cu un exemplu pentru fiecare mod de a scrie o valoare și cu toate câmpurile, adăugate printr-un clic. O parte care nu poate fi citită primește o linie roșie ondulată, iar motivul stă alături. Dacă faceți clic în caseta goală, vă oferă ultimele cinci căutări.</p>
   </div>
 </section>
 

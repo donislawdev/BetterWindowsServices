@@ -1,7 +1,7 @@
 <meta name="title" content="Pytania o Better Windows Services i uczciwa lista ograniczeń">
 <meta name="description" content="Czy potrzebuje internetu? Praw administratora? Czy zepsuje mi serwer? Co robi i czego świadomie nie będzie robić.">
 <meta name="nav" content="FAQ">
-<meta name="translated-from" content="051397fcfb24">
+<meta name="translated-from" content="06bc11b7d344">
 
 <section class="band page-title">
   <div class="wrap">
@@ -24,7 +24,7 @@
       </div>
       <div>
         <h3>Czy potrzebuje praw administratora?</h3>
-        <p>Do patrzenia nie. Do zmieniania tak. Bez nich menedżer pokazuje mniej wpisów i odmawia częściej, i obie połowy mówią to na górze, zamiast udawać, że lista jest całą maszyną. Okno proponuje <em>Restart as admin</em>. Nigdy nie podnosi sobie uprawnień samo.</p>
+        <p>Do patrzenia nie. Do zmieniania tak. Bez nich menedżer pokazuje mniej wpisów i odmawia częściej, i obie połowy mówią to na górze, zamiast udawać, że lista jest całą maszyną. Okno proponuje <em>Restart as admin</em>. W <em>Settings</em> możesz ustawić, żeby pytało o nie przy każdym otwarciu. W obu przypadkach Windows pokazuje swoje zwykłe pytanie, więc nic nie dzieje się bez Twojej zgody.</p>
       </div>
       <div>
         <h3>Czy jest darmowy? Czy mogę go używać w pracy?</h3>
@@ -40,7 +40,7 @@
       </div>
       <div>
         <h3>Czy program jest po polsku?</h3>
-        <p>Nie - program mówi po angielsku, i właśnie dlatego ta strona jest przetłumaczona. Okno czyta plik językowy <code>languages\gui.&lt;kod&gt;.json</code> położony obok pliku wykonywalnego i wybiera go według języka systemu, bez przełącznika, więc tłumaczenie jest wkładem, który da się dodać bez przebudowy programu. Nazwy usług, które widzisz na liście, są tym, co mówi Twój Windows - to znaczy po polsku na polskim Windowsie.</p>
+        <p>Na razie po polsku i po angielsku. Na polskim Windowsie okno otwiera się po polsku, na każdym innym po angielsku, a <em>Settings</em> przełącza między nimi. Wiersz poleceń zawsze mówi po angielsku. Kolejny język da się dodać bez przebudowy programu, jako plik <code>languages\gui.&lt;kod&gt;.json</code> położony obok niego. Okno uruchomione jako administrator tego pliku nie czyta, bo mógł go zmienić inny program. Nazwy usług, które widzisz na liście, są tym, co mówi Twój Windows - to znaczy po polsku na polskim Windowsie.</p>
       </div>
       <div>
         <h3>Dlaczego okno jest ciemne, gdy mój Windows jest jasny?</h3>
@@ -57,10 +57,11 @@
       <li><strong>Tylko maszyna lokalna.</strong> Zarządzania zdalnego w tej wersji nie ma. Żeby porównać dwie maszyny, zrób snapshot na każdej i porównaj pliki.</li>
       <li><strong>Tylko Windows, tylko 64 bity</strong>, Windows 10 1809 albo Windows Server 2019 i nowsze.</li>
       <li><strong>Operacje na sterownikach są odmawiane, a nie próbowane</strong>, bo zatrzymanie sterownika jądra często nie jest odwracalne bez restartu.</li>
-      <li><strong>Program nie podnosi sobie uprawnień.</strong> Gdy menedżer odmawia, mówi to i kończy kodem <code>3</code>. Okno proponuje restart jako administrator i nie robi z tym nic więcej.</li>
-      <li><strong>Unieważnienie certyfikatu nie jest sprawdzane.</strong> Wymagałoby to sięgnięcia do sieci, a ten program nie sięga nigdy. Dlatego <em>Trusted</em> znaczy, że łańcuch był ważny na tej maszynie, a nie, że nikt od tamtej pory certyfikatu nie unieważnił.</li>
+      <li><strong>Program nie podnosi sobie uprawnień bez pytania.</strong> Gdy menedżer odmawia, mówi to i kończy kodem <code>3</code>. Okno proponuje restart jako administrator, a przy otwieraniu pyta o uprawnienia tylko wtedy, gdy zaznaczysz to w <em>Settings</em>. Wiersz poleceń nigdy nie pyta.</li>
+      <li><strong>Unieważnienie certyfikatu nie jest sprawdzane.</strong> Wymagałoby to pytania wystawcy każdego certyfikatu przez internet. Dlatego <em>Trusted</em> znaczy, że łańcuch był ważny na tej maszynie, a nie, że nikt od tamtej pory certyfikatu nie unieważnił.</li>
       <li><strong>Okno rozpakowuje część biblioteki interfejsu Windows, zanim wystartuje.</strong> Jako jeden plik niesie kilka bibliotek natywnych, które Windows potrafi załadować tylko z dysku. Bez uprawnień administratora zapisuje je przy pierwszym uruchomieniu każdej wersji do katalogu <code>.net</code> w katalogu tymczasowym konta i stamtąd je ładuje. Z uprawnieniami administratora używa zamiast niego folderu <code>ProgramData\BetterWindowsServices</code> na dysku Windows - zakłada go tak, żeby zmienić go mogli tylko administratorzy, i sprawdza przy każdym starcie. Jeśli tego folderu nie da się założyć albo mogą go zmieniać inni, okno nie startuje i mówi, który folder i co zrobić. Przeniesienie tam oznacza, że okno z uprawnieniami uruchamia się drugi raz, co zajmuje ułamek sekundy, a każda wersja zostawia tam swoje biblioteki (około 8 MB), dopóki ktoś nie usunie folderu. Wiersz poleceń takich bibliotek nie ma i niczego nie rozpakowuje.</li>
       <li><strong>Sesja z uprawnieniami administratora nazywa ustawienia .NET, które odziedziczyła, zamiast ich odmawiać.</strong> Profilera, przełącznika zapisu śladu albo zrzutu ani portu diagnostycznego ustawionego w środowisku nie da się wyłączyć z wnętrza programu .NET, więc z uprawnieniami administratora obie połowy wymieniają te, które znajdą. Haki startowe są wyłączone całkowicie.</li>
+      <li><strong>Okno uruchomione jako administrator zapisuje ustawienia w Twoim profilu, jak każde inne okno.</strong> Program, który już działa na Twoim koncie bez tych uprawnień, mógłby zmienić ten plik albo skierować zapis gdzie indziej. Najgorsze, co może w ten sposób zrobić, to sprawić, że okno zapisze swoje ustawienia w miejscu innego pliku, otworzy się w drugim wbudowanym języku albo przy otwieraniu zapyta Cię o uprawnienia administratora. Nie może sprawić, żeby okno cokolwiek uruchomiło.</li>
     </ul>
   </div>
 </section>

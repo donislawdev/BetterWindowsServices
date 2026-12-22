@@ -1,7 +1,7 @@
 <meta name="title" content="Il linguaggio di query - faccia una domanda ai suoi servizi Windows">
 <meta name="description" content="Un linguaggio di query per la ricerca e per bws list --query. Ogni campo, ogni valore e la domanda che services.msc non sa porre: cosa non si è potuto leggere.">
 <meta name="nav" content="Linguaggio di query">
-<meta name="translated-from" content="65b2fc0cf319">
+<meta name="translated-from" content="8d0e288e76be">
 
 <!--
   La tabella dei campi viene COSTRUITA da Bws.Core - QueryFields.Names e QueryFields.ValuesOf sono
@@ -61,6 +61,8 @@
     <h3>Tre parole che ogni campo accetta</h3>
     {{list:reserved-words}}
     <p class="note"><strong>Un valore digitato male è un errore, mai un risultato vuoto.</strong> <code>status:runing</code> risponde <em>Did you mean running?</em> e termina con il codice <code>2</code>. Un elenco vuoto sembrerebbe una risposta, e la differenza tra "nulla corrisponde" e "ha digitato male" è la differenza tra una macchina pulita e un audit che non ha dimostrato nulla. Una query che non restringerebbe nulla viene rifiutata anche sulla riga di comando, perché uno script non operi sull'intera macchina a causa di un refuso.</p>
+    <h3>La casella di ricerca aiuta a scriverla</h3>
+    <p>Suggerisce parole mentre scrive, e Tab o Invio inserisce quella evidenziata. Il <code>?</code> alla sua estremità, o F1 mentre scrive, apre <em>How to search</em>, con un esempio di ogni modo di scrivere un valore e con tutti i campi, ognuno aggiunto con un clic. Una parte che non si può leggere viene sottolineata con una linea rossa ondulata, e il motivo è accanto. Se fa clic nella casella vuota, propone le sue ultime cinque ricerche.</p>
   </div>
 </section>
 

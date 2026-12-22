@@ -1,7 +1,7 @@
 <meta name="title" content="El lenguaje de consulta - haga una pregunta a sus servicios de Windows">
 <meta name="description" content="Un lenguaje de consulta para el cuadro de búsqueda y bws list --query. Cada campo, cada valor y la pregunta que services.msc no puede hacer: qué no se pudo leer.">
 <meta name="nav" content="Lenguaje de consulta">
-<meta name="translated-from" content="65b2fc0cf319">
+<meta name="translated-from" content="8d0e288e76be">
 
 <!--
   La tabla de campos se CONSTRUYE desde Bws.Core: QueryFields.Names y QueryFields.ValuesOf son
@@ -61,6 +61,8 @@
     <h3>Tres palabras que acepta cualquier campo</h3>
     {{list:reserved-words}}
     <p class="note"><strong>Un valor mal escrito es un error, nunca un resultado vacío.</strong> <code>status:runing</code> responde <em>Did you mean running?</em> y termina con el código <code>2</code>. Una lista vacía parecería una respuesta, y la diferencia entre "nada coincide" y "lo escribió mal" es la diferencia entre un equipo limpio y una auditoría que no demostró nada. Una consulta que no acotaría nada también se rechaza en la línea de comandos, para que un script no opere sobre todo el equipo por una errata.</p>
+    <h3>El cuadro de búsqueda le ayuda a escribirla</h3>
+    <p>Sugiere palabras mientras escribe, y Tab o Intro escribe la resaltada. El <code>?</code> de su extremo, o F1 mientras escribe, abre <em>How to search</em>, con un ejemplo de cada forma de escribir un valor y con todos los campos, que se añaden con un clic. Una parte que no se puede leer aparece subrayada con una línea roja ondulada, y el motivo está al lado. Si hace clic en el cuadro vacío, ofrece sus últimas cinco búsquedas.</p>
   </div>
 </section>
 

@@ -1,7 +1,7 @@
 <meta name="title" content="Ngôn ngữ truy vấn - đặt câu hỏi cho các dịch vụ Windows của bạn">
 <meta name="description" content="Một ngôn ngữ truy vấn cho ô tìm kiếm và cho bws list --query. Mọi trường, mọi giá trị, và câu hỏi mà services.msc không thể đặt ra: điều gì không đọc được.">
 <meta name="nav" content="Ngôn ngữ truy vấn">
-<meta name="translated-from" content="65b2fc0cf319">
+<meta name="translated-from" content="8d0e288e76be">
 
 <!--
   Bảng các trường được DỰNG từ Bws.Core - QueryFields.Names và QueryFields.ValuesOf là API công
@@ -60,6 +60,8 @@
     <h3>Ba từ mà mọi trường đều chấp nhận</h3>
     {{list:reserved-words}}
     <p class="note"><strong>Một giá trị gõ sai là một lỗi, không bao giờ là một kết quả trống.</strong> <code>status:runing</code> trả lời <em>Did you mean running?</em> và kết thúc với mã <code>2</code>. Một danh sách trống sẽ trông như một câu trả lời, và sự khác biệt giữa "không có gì khớp" và "bạn gõ sai" là sự khác biệt giữa một máy sạch và một cuộc kiểm toán không chứng minh được gì. Một truy vấn không thu hẹp được gì cũng bị từ chối trên dòng lệnh, để một script không thao tác trên cả máy chỉ vì một lỗi gõ.</p>
+    <h3>Ô tìm kiếm giúp bạn viết nó</h3>
+    <p>Nó gợi ý từ khi bạn gõ, và Tab hoặc Enter viết từ đang được chọn. Dấu <code>?</code> ở cuối ô, hoặc F1 khi bạn đang gõ, mở <em>How to search</em>, với ví dụ cho mọi cách viết một giá trị và mọi trường, mỗi thứ được thêm bằng một cú nhấp. Phần nào không đọc được sẽ có đường lượn sóng màu đỏ bên dưới, và lý do nằm bên cạnh. Nhấp vào khi ô đang trống, nó đưa ra năm lần tìm kiếm gần nhất của bạn.</p>
   </div>
 </section>
 

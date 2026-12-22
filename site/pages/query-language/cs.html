@@ -1,7 +1,7 @@
 <meta name="title" content="Dotazovací jazyk - položte svým službám Windows otázku">
 <meta name="description" content="Jeden dotazovací jazyk pro vyhledávací pole i pro bws list --query. Každé pole, každá hodnota a otázka, kterou services.msc neumí položit: co nešlo přečíst.">
 <meta name="nav" content="Dotazovací jazyk">
-<meta name="translated-from" content="65b2fc0cf319">
+<meta name="translated-from" content="8d0e288e76be">
 
 <!--
   Tabulka polí se SESTAVUJE z Bws.Core - QueryFields.Names a QueryFields.ValuesOf jsou veřejné
@@ -60,6 +60,8 @@
     <h3>Tři slova, která přijímá každé pole</h3>
     {{list:reserved-words}}
     <p class="note"><strong>Špatně napsaná hodnota je chyba, nikdy prázdný výsledek.</strong> <code>status:runing</code> odpoví <em>Did you mean running?</em> a skončí kódem <code>2</code>. Prázdný seznam by vypadal jako odpověď a rozdíl mezi "nic neodpovídá" a "napsali jste to špatně" je rozdíl mezi čistým strojem a auditem, který nic neprokázal. Dotaz, který by nic nezúžil, se odmítne i na příkazovém řádku, takže skript neoperuje s celým strojem kvůli překlepu.</p>
+    <h3>Vyhledávací pole vám ho pomůže napsat</h3>
+    <p>Během psaní nabízí slova a Tab nebo Enter zapíše to zvýrazněné. Znak <code>?</code> na jeho konci nebo F1 během psaní otevře <em>How to search</em> s příkladem každého způsobu zápisu hodnoty a se všemi poli, která přidáte kliknutím. Část, kterou nelze přečíst, dostane červenou vlnovku a důvod stojí vedle ní. Když kliknete do prázdného pole, nabídne vašich posledních pět hledání.</p>
   </div>
 </section>
 
