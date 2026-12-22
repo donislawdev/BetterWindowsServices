@@ -3,7 +3,7 @@ using Bws.Core.Planning;
 namespace Bws.Gui.ViewModels;
 
 /// <summary>
-/// Which parts of the plan panel are on the screen at all, and the one call that says they moved.
+/// Which parts of the plan panel are on the screen at all.
 ///
 /// <b>Its own file since 2026-08-19, and the size ratchet is what asked - for the sixth time in this
 /// window and the sixth time pointing at a real seam.</b> The rest of <see cref="Planned"/> decides
@@ -42,8 +42,12 @@ public sealed partial class Planned
     public bool HasSubtitle => Subtitle.Length > 0;
 
     /// <summary>
-    /// The command that would ask for the same thing, as the sheet shows it - and nothing once
-    /// something was asked.
+    /// The command that would ask for the same thing from a terminal, one line per entry, as the sheet shows
+    /// it - and nothing once something was asked.
+    ///
+    /// Rendered by the core, so these are commands this tool really accepts rather than text that looks like
+    /// them - a guard in the command line's own tests holds that, and it caught a switch rendered onto a
+    /// verb that refuses it.
     ///
     /// <b>Empty once there is a result, and that is `E5` read as it was written rather than as a
     /// field that happens to be full.</b> The equivalent command is part of the PREVIEW - the plan
@@ -56,7 +60,9 @@ public sealed partial class Planned
     /// what the sheet shows past twenty lines became one field. <see cref="ViewModels.CommandBlock"/>
     /// says why, and the section binds it as its data so the same markup serves the way back.
     /// </summary>
-    public CommandBlock CommandBlock => _run is null ? _commandBlock : CommandBlock.None;
+    public CommandBlock CommandBlock => _run is null && _plan is { } plan ? _commands.For(plan) : CommandBlock.None;
+
+    private readonly Once<BulkPlan, CommandBlock> _commands = new(plan => new CommandBlock(EquivalentCommand.For(plan)));
 
     /// <summary>
     /// Whether each section has anything in it.
@@ -78,98 +84,15 @@ public sealed partial class Planned
     public bool HasFailures => Failures.Count > 0;
 
     /// <summary>
-    /// The way back, as the sheet shows it - empty before a run.
+    /// What somebody would type to put the machine back where this run found it, as the sheet shows it -
+    /// empty before a run. `ADR-11`'s reversible promise, in the cheapest honest form it has.
     ///
-    /// <b>Made once per run and kept</b>, so the reversals are rendered once rather than on every
-    /// read, and the section keeps the same block through every raise that is not a new run.
+    /// One answer for the whole selection rather than one per plan, worked out as a net effect per entry - so
+    /// a restart that ended where it began says nothing, and a selection dealt with dependants first hands
+    /// the lines back in an order whose first line works. All of that is `NetEffect` in the core.
     /// </summary>
-    public CommandBlock WayBackBlock
-    {
-        get
-        {
-            if (_run is not { } run)
-            {
-                return CommandBlock.None;
-            }
+    public CommandBlock WayBackBlock => _run is { } run ? _wayBack.For(run) : CommandBlock.None;
 
-            if (!ReferenceEquals(_wayBack.Of, run))
-            {
-                _wayBack = (run, new CommandBlock([.. run.Reversal.Select(EquivalentCommand.For)]));
-            }
-
-            return _wayBack.Block;
-        }
-    }
-
-    /// <summary>
-    /// That every section may have appeared or gone.
-    ///
-    /// One call rather than six lines wherever the plan or the run changes, because a section that
-    /// keeps its heading after its content went is the fault these properties exist to prevent, and
-    /// it would arrive by somebody adding a Raise in three places out of four.
-    /// </summary>
-    private void RaiseTheCounts()
-    {
-        Raise(nameof(HasBlocked));
-
-        // The line itself as well as whether it is there, because this one carries text rather
-        // than only deciding a visibility - and it changes with the plan, not with a count.
-        Raise(nameof(Subtitle));
-        Raise(nameof(HasSubtitle));
-
-        // What the button says about itself moves with every one of these: elevation is fixed for
-        // the session, but running, finished and nothing-to-run all change here.
-        Raise(nameof(CarryOutTip));
-
-        // AND WHAT IT SAYS ON ITS FACE, which changes with the plan rather than with a count -
-        // "End process 1408" on a forcing plan, "Stop Windows Search" or "Set 3 entries to Manual"
-        // on every other. A button whose label was raised nowhere would keep naming the entry of
-        // the plan before this one.
-        Raise(nameof(CarryOutLabel));
-
-        // THE CONFIRMATION BOX AND ITS LABEL, WHICH APPEAR AND GO WITH THE PLAN. This is the
-        // heading-over-nothing fault of backlog 203 in its most expensive form: a box asking for a
-        // name left standing over a plan that never wanted one would keep the button grey with no
-        // way for anybody to work out why.
-        Raise(nameof(AsksHeavily));
-        Raise(nameof(NeedsTyping));
-        Raise(nameof(RefusesSelection));
-        Raise(nameof(TypeTheName));
-        Raise(nameof(TypeToConfirm));
-
-        // And the reason for the box, which appears and goes with it.
-        Raise(nameof(Danger));
-        Raise(nameof(HasDanger));
-
-        // AND THE WAITING ROW, FOR THE SAME REASON AND WITH THE SAME COST WHEN IT IS FORGOTTEN -
-        // which it was, for the length of one build on 2026-09-09. The binding was written, the
-        // markup was right, the property answered correctly when asked - and nothing asked, so the
-        // row was evaluated once while no plan was showing and never again. It came up in a
-        // screenshot rather than in a test, which is `docs/08` position 19 arriving on schedule:
-        // a binding that silently keeps a stale answer reddens nothing in this project.
-        Raise(nameof(Waits));
-        Raise(nameof(OffersWaiting));
-
-        // AND WHAT THE RUN CAME TO - the block at the top of the sheet and the button under it,
-        // which change with a result and with nothing else.
-        Raise(nameof(HasResult));
-        Raise(nameof(Outcome));
-
-        // AND WHAT THE BOX SAYS ABOUT ITSELF, WHICH FOLLOWS Waits: a word left in it by the last
-        // sheet stops being a problem the moment a plan with nothing to wait for hides the box,
-        // and becomes one again when the next plan shows it.
-        RaiseTheProblem();
-        Raise(nameof(CommandBlock));
-        Raise(nameof(HasWarnings));
-
-        // The lines as well as whether there are any, since 2026-09-24: one of them carries an
-        // offer that has to go the moment the plan runs, and a run changes no warning.
-        Raise(nameof(Warnings));
-        Raise(nameof(HasProblems));
-        Raise(nameof(HasFailures));
-
-        // Whether each block is there, how it is shown and what "Copy all" carries all come with
-        // the block itself since 2026-09-29, so one raise each says all of it.
-        Raise(nameof(WayBackBlock));
-    }
+    private readonly Once<BulkRun, CommandBlock> _wayBack = new(run =>
+        new CommandBlock([.. run.Reversal.Select(EquivalentCommand.For)]));
 }

@@ -235,7 +235,7 @@ public sealed class PlanResultGuards
                 .. names.Select(name => new OperationPlan
                 {
                     Action = new ServiceAction(kind, name, To: to, AlsoStop: alsoStop),
-                    Steps = [new PlanStep(name, name, operation, StepReason.Requested)],
+                    Steps = [new PlanStep(name, name, operation, StepReason.Requested, To: to)],
                     Warnings = [],
                     Problems = []
                 })

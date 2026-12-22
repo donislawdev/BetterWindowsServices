@@ -113,14 +113,11 @@ public sealed partial class Planned
         get => _typed;
         set
         {
-            if (Set(ref _typed, value ?? string.Empty))
-            {
-                // THE BUTTON AND ITS REASON, ON EVERY KEYSTROKE. Without this the box accepts the
-                // name and the button stays grey - which reads as the confirmation not working,
-                // and is the one failure that would make somebody type it again harder.
-                Raise(nameof(CanCarryOut));
-                Raise(nameof(CarryOutTip));
-            }
+            // THE BUTTON AND ITS REASON MOVE WITH IT, ON EVERY KEYSTROKE. Without that the box accepts the name
+            // and the button stays grey - which reads as the confirmation not working, and is the one failure
+            // that would make somebody type it again harder.
+            _typed = value ?? string.Empty;
+            Announce();
         }
     }
 
@@ -291,11 +288,14 @@ public sealed partial class Planned
     /// <see cref="Notice"/> already carry them, so a line each would bury the one or two lines
     /// somebody has to act on.
     /// </summary>
-    public IReadOnlyList<PlanFailure> Failures => _run is not { } run
-        ? []
-        : [.. run.Runs.SelectMany(one => one.Results
+    public IReadOnlyList<PlanFailure> Failures => _run is { } run ? _failures.For(run) : [];
+
+    private readonly Once<BulkRun, IReadOnlyList<PlanFailure>> _failures = new(run =>
+    [
+        .. run.Runs.SelectMany(one => one.Results
             .Where(Failed)
-            .Select(result => new PlanFailure(PlanWords.Describe(result), Offered(one, result))))];
+            .Select(result => new PlanFailure(PlanWords.Describe(result), Offered(one, result))))
+    ]);
 
     /// <summary>
     /// Whether a stronger ask belongs under this failure, and what it would be.

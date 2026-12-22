@@ -33,22 +33,22 @@ internal static class SizeCeilings
 {
     /// <summary>
     /// 275 lines of code, Gui/ViewModels/Catalogue.Views.cs, since 2026-12-01 - when <c>--note</c> left
-    /// Cli/CommandLine.Reading.cs, 278 until then, for TextSwitches.cs beside the new <c>--expect</c> (backlog
-    /// 556 part c). PlanBuilder.cs, named here before that day, stood at 265.
+    /// Cli/CommandLine.Reading.cs, 278 until then. PlanBuilder.cs, named here before that day, stood at 265.
     /// </summary>
     internal const int LongestShippedFile = 275;
 
     /// <summary>
-    /// Thirteen at 193 or more (70% of 275 is 192.5): Catalogue.Views, Suggesting, PlanBuilder, Columns,
-    /// QueryFields, PlanRunner, WindowsBinaryInspector, WindowsScmControl, ForcedStop, ColumnLayout, ListColumns,
-    /// QueryValueReader and Planned. Fifteen until 2026-12-22, when the command line's Program became one class
-    /// per command and its reader two small ones, and both left the band. Seven until 2026-11-25, when the
+    /// Twelve at 193 or more (70% of 275 is 192.5): Catalogue.Views, Suggesting, PlanBuilder, Columns,
+    /// QueryFields, PlanRunner, WindowsBinaryInspector, WindowsScmControl, ForcedStop, ColumnLayout, ListColumns and
+    /// QueryValueReader. Fifteen until 2026-12-22, when the command line's Program became one class per command,
+    /// its reader two small ones, and the plan sheet's Planned stopped listing what has moved - all three left the
+    /// band. Seven until 2026-11-25, when the
     /// ceiling came down ten lines and the band followed it - no file grew, and the owner's decision that day was
     /// to count what the band now holds (`docs/PROJEKT-LUKI-SERVICES-MSC-20261123.md` section 8, P5). Fourteen
     /// until 2026-12-01, when the ceiling came down three more and Planned.cs, at 194 and untouched, was inside
     /// the band that followed it - the same case, counted the same way.
     /// </summary>
-    internal const int ShippedFilesNearLongest = 13;
+    internal const int ShippedFilesNearLongest = 12;
 
     /// <summary>
     /// 176 lines of markup, Themes/Controls.xaml, since 2026-09-29 - PlanView.xaml stood on 178 and

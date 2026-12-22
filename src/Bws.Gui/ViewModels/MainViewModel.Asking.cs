@@ -20,7 +20,7 @@ namespace Bws.Gui.ViewModels;
 /// account.
 ///
 /// <b>A partial rather than a class of its own</b>, for the reason MainViewModel.Folding.cs and
-/// MainViewModel.Overview.cs are: every member here reads a field of the view model - the query,
+/// MainViewModel.Middle.cs are: every member here reads a field of the view model - the query,
 /// the reading - and a separate type would take them as arguments and be this class wearing a
 /// different name.
 /// </summary>

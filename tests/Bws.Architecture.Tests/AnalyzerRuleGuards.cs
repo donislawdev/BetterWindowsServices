@@ -96,7 +96,8 @@ public sealed class AnalyzerRuleGuards
     /// it went its catch - and the one SYSLIB0057, the obsolete call that read it, went too. Eleven
     /// on 2026-10-16: QueryShapePropertyTests, the properties over shaped query text, catch
     /// everything for the reason ParserPropertyTests and QueryCompletionTests already do - nothing
-    /// of any kind escaping is the property, and the catch adds the text that broke it.
+    /// of any kind escaping is the property, and the catch adds the text that broke it. Twelve on
+    /// 2026-12-22: Answers.cs, argued in BroadCatchGuards.
     ///
     /// CA1031 - catching everything - is also held file by file in <see cref="BroadCatchGuards"/>,
     /// which says WHERE each one is allowed. This says HOW MANY, which that guard cannot: a second
@@ -109,7 +110,7 @@ public sealed class AnalyzerRuleGuards
     /// </summary>
     private static readonly Dictionary<string, int> Escapes = new(StringComparer.Ordinal)
     {
-        ["#pragma warning disable CA1031"] = 11,
+        ["#pragma warning disable CA1031"] = 12,
         ["[SuppressMessage] IL3000"] = 1,
     };
 

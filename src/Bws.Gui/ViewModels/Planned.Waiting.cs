@@ -57,27 +57,9 @@ public sealed partial class Planned
         get => _waitingText;
         set
         {
-            if (Set(ref _waitingText, value ?? string.Empty))
-            {
-                Raise(nameof(Waiting));
-                RaiseTheProblem();
-                Raise(nameof(CanCarryOut));
-                Raise(nameof(CarryOutTip));
-            }
+            _waitingText = value ?? string.Empty;
+            Announce();
         }
-    }
-
-    /// <summary>
-    /// Everything that changes when the box's answer about itself changes: the sentence, the flag,
-    /// and the binding's own error state - which is what colours the box's edge. One method because
-    /// three places raise it and a fourth that forgot one of the three would leave the edge red
-    /// under a box that says sixty.
-    /// </summary>
-    private void RaiseTheProblem()
-    {
-        Raise(nameof(WaitingProblem));
-        Raise(nameof(HasWaitingProblem));
-        RaiseErrors(nameof(WaitingText));
     }
 
     /// <summary>The box is the one thing here somebody can get wrong, so it is the one thing with errors.</summary>

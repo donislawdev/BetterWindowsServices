@@ -57,18 +57,18 @@ internal static class ShapeCeilings
     internal const int MethodsNearLongest = 15;
 
     /// <summary>
-    /// 23 forks, EntryDocument.From. Catalogue.Make is next at 22 - measured 2026-10-05, when this
-    /// sentence still named PlanBuilder.AddWarnings at 23 and Execution.Report at 21, and the guard's
-    /// own list said 20 and nothing. No method is exempt on this axis since 2026-12-22, when CommandLine.Read
+    /// 23 forks, Catalogue.Make, which picks a specimen for every kind of control on the component sheet. The
+    /// next is at 20. No method is exempt on this axis since 2026-12-22, when CommandLine.Read
     /// (50 forks) became two small readers over two tables (backlog 24).
     /// </summary>
     internal const int MostComplexMethod = 23;
 
     /// <summary>
-    /// Four at 17 forks or more. Five until 2026-10-05, when Execution.Report handed its timing lines
-    /// to a method of its own (stability report C-4) and left the crowd.
+    /// Three at 17 forks or more: Catalogue.Make, PlanBuilder.AddWarnings and PlanWords.Describe. Five until
+    /// 2026-10-05, when Execution.Report handed its timing lines to a method of its own (stability report C-4),
+    /// and four until 2026-12-22, when EntryDocument.From stopped asking twice about every field it copies.
     /// </summary>
-    internal const int MethodsNearMostComplex = 4;
+    internal const int MethodsNearMostComplex = 3;
 
     /// <summary>
     /// 4 levels, shared by the command line's top-level statements and QueryScanner.TryScan - a
@@ -104,15 +104,15 @@ internal static class ShapeCeilings
     internal const int SignaturesNearWidest = 3;
 
     /// <summary>
-    /// 73 members with code in them, the plan sheet's view model Planned across eight partial files. The window
-    /// itself was the largest until 2026-12-22, when the preview of a plan and the middle of the window became
-    /// classes of their own (PlanDoors, Middle). Neither type was ever near a file ceiling, which is the point of
-    /// measuring the type rather than the file.
+    /// 72 members with code in them, the window across fourteen files and the plan sheet's view model Planned across
+    /// eight. 77 until 2026-12-22, when the preview of a plan and the middle of the window became classes of their
+    /// own (PlanDoors, Middle), and 73 until the sheet stopped listing by hand what has moved (Answers). Neither
+    /// type was ever near a file ceiling, which is the point of measuring the type rather than the file.
     /// </summary>
-    internal const int MostMethodsInType = 73;
+    internal const int MostMethodsInType = 72;
 
     /// <summary>
-    /// Three: Planned (73), MainWindow (72) and the component catalogue (53). The catalogue grew by nothing - it
+    /// Three: MainWindow and Planned (72 each) and the component catalogue (53). The catalogue grew by nothing - it
     /// came into the band on 2026-12-22, when the ceiling above came down from 77 and the band followed it. The
     /// same case as the file length band in SizeCeilings, counted the same way.
     /// </summary>

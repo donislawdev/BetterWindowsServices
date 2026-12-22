@@ -17,21 +17,21 @@ public sealed class PlanSheetListsTests
 
         Assert.True(panel.Show(Over(ActionKind.Stop, "Spooler", "W32Time")));
 
-        Assert.NotEmpty(panel.Commands);
+        Assert.NotEmpty(panel.CommandBlock.Lines);
         Assert.NotEmpty(panel.Warnings);
-        Assert.Same(panel.Commands, panel.Commands);
+        Assert.Same(panel.CommandBlock.Lines, panel.CommandBlock.Lines);
         Assert.Same(panel.Warnings, panel.Warnings);
-        Assert.Equal(EquivalentCommand.For(panel.Plan!), panel.Commands);
+        Assert.Equal(EquivalentCommand.For(panel.Plan!), panel.CommandBlock.Lines);
 
         // Kept beside the plan and never past it: a new plan is a new list.
-        var first = panel.Commands;
+        var first = panel.CommandBlock.Lines;
 
         Assert.True(panel.Show(Over(ActionKind.Start, "Spooler")));
-        Assert.NotSame(first, panel.Commands);
-        Assert.Equal(EquivalentCommand.For(panel.Plan!), panel.Commands);
+        Assert.NotSame(first, panel.CommandBlock.Lines);
+        Assert.Equal(EquivalentCommand.For(panel.Plan!), panel.CommandBlock.Lines);
 
         Assert.True(panel.Hide());
-        Assert.Empty(panel.Commands);
+        Assert.Empty(panel.CommandBlock.Lines);
         Assert.Empty(panel.Warnings);
     }
 
@@ -64,13 +64,13 @@ public sealed class PlanSheetListsTests
 
         Assert.True(panel.Show(Over(ActionKind.Stop, [.. Enumerable.Range(1, 21).Select(n => $"Entry{n}")])));
         Assert.True(panel.CommandBlock.AtOnce);
-        Assert.Equal(panel.Commands, panel.CommandBlock.Lines);
+        Assert.Equal(21, panel.CommandBlock.Lines.Count);
     }
 
     /// <summary>
     /// The way back is rendered once per run and kept - the block the sheet binds is the same one
     /// however often it is read, a new run makes a new one, and the commands that would ask for the
-    /// same thing go once something was asked (`E5`) while the plan's own list stays.
+    /// same thing go once something was asked (`E5`).
     /// </summary>
     [Fact]
     public void The_way_back_is_made_once_per_run_and_the_commands_go_once_something_was_asked()
@@ -88,7 +88,6 @@ public sealed class PlanSheetListsTests
         Assert.NotEmpty(first.Lines);
         Assert.Same(first, panel.WayBackBlock);
         Assert.Same(CommandBlock.None, panel.CommandBlock);
-        Assert.NotEmpty(panel.Commands);
 
         panel.Finished(PlanFixture.Ran(panel));
 

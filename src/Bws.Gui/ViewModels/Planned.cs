@@ -58,23 +58,11 @@ public sealed class PlanLine
 /// </summary>
 public sealed partial class Planned : Checked
 {
-    private bool _showing;
     private BulkPlan? _plan;
     private BulkRun? _run;
 
-    /// <summary>The equivalent commands of the plan on screen - see <see cref="Commands"/>.</summary>
-    private CommandBlock _commandBlock = CommandBlock.None;
-
-    /// <summary>
-    /// The way back of the run it was made for. Kept rather than made on every read, so the reversals
-    /// are rendered once per run rather than once per read - the fault G-7 found in the commands
-    /// above - and the section bound to it keeps the same block, and its boxes, through every raise
-    /// that is not a new run.
-    /// </summary>
-    private (BulkRun? Of, CommandBlock Block) _wayBack = (null, CommandBlock.None);
-
-    /// <summary>How many steps the plan on screen has, counted once when it is shown rather than on every step of a run.</summary>
-    private int _stepsInPlan;
+    /// <summary>What the screen was last told - see <see cref="Announce"/>.</summary>
+    private readonly Answers _answers;
 
     /// <summary>
     /// What a person calls the one entry this plan is about, handed over by whoever is looking at
@@ -82,12 +70,10 @@ public sealed partial class Planned : Checked
     /// </summary>
     private string _shownAs = string.Empty;
 
-    /// <summary>Whether the panel is on screen. Closed until somebody asks.</summary>
-    public bool Showing
-    {
-        get => _showing;
-        private set => Set(ref _showing, value);
-    }
+    public Planned() => _answers = new Answers(this);
+
+    /// <summary>Whether the panel is on screen: while there is a plan on it, or a form that will ask for one.</summary>
+    public bool Showing => _plan is not null || _question is not null;
 
     /// <summary>
     /// The plan on screen, for whoever carries it out.
@@ -218,11 +204,12 @@ public sealed partial class Planned : Checked
         : Texts.Of("gui.plan.carryOut.hint");
 
     /// <summary>Every step, in the order it would happen, numbered as a person would count them.</summary>
-    public IReadOnlyList<PlanLine> Steps => _plan is not { } plan
-        ? []
-        : [.. plan.Steps.Select((step, index) => new PlanLine(
-            Line(step, index + 1),
-            step.Reason == StepReason.Requested))];
+    public IReadOnlyList<PlanLine> Steps => _plan is { } plan ? _steps.For(plan) : [];
+
+    private readonly Once<BulkPlan, IReadOnlyList<PlanLine>> _steps = new(plan =>
+    [
+        .. plan.Steps.Select((step, index) => new PlanLine(Line(step, index + 1), step.Reason == StepReason.Requested))
+    ]);
 
     /// <summary>
     /// One step as a person reads it.
@@ -298,32 +285,20 @@ public sealed partial class Planned : Checked
     ///
     /// <b>Built once for each plan and each state of the offer, since 2026-09-28</b> - G-7 of the
     /// external performance report counted three builds on every showing, one for each binding that
-    /// asks. Kept beside the plan and the offer it was built for, so it cannot outlive either.
+    /// asks.
     /// </summary>
-    public IReadOnlyList<PlanSentence> Warnings
-    {
-        get
-        {
-            if (_plan is not { } plan)
-            {
-                return [];
-            }
+    public IReadOnlyList<PlanSentence> Warnings => _plan is { } plan ? _warnings.For((plan, StillAQuestion)) : [];
 
-            var offering = _run is null && !Busy;
+    // "Offered" rather than "Offering" for the element, which DeadCodeGuards reads by name and would take for a
+    // caller of ActionBar.Offering.
+    private readonly Once<(BulkPlan Plan, bool Offered), IReadOnlyList<PlanSentence>> _warnings = new(on =>
+        PlanSentence.Of([.. on.Plan.Warnings.Where(warning => !Heavy(warning))], on.Plan.Action.Kind, on.Offered));
 
-            if (_warnings is not { } kept || !ReferenceEquals(kept.Plan, plan) || kept.Offered != offering)
-            {
-                kept = (plan, offering, PlanSentence.Of([.. plan.Warnings.Where(warning => !Heavy(warning))], plan.Action.Kind, offering));
-                _warnings = kept;
-            }
-
-            return kept.Lines;
-        }
-    }
-
-    // "Offered" rather than "Offering" for the element, which DeadCodeGuards reads by name and would
-    // take for a caller of ActionBar.Offering.
-    private (BulkPlan Plan, bool Offered, IReadOnlyList<PlanSentence> Lines)? _warnings;
+    /// <summary>
+    /// Whether the plan may still be asked differently - nothing has been carried out and nothing is being. A
+    /// sentence offers to build the plan again only then, because after that the sheet is a record.
+    /// </summary>
+    private bool StillAQuestion => _run is null && !Busy;
 
     /// <summary>
     /// The entries that get no plan at all, and why.
@@ -332,31 +307,19 @@ public sealed partial class Planned : Checked
     /// said out loud.</b> A refusal belongs to its own entry and the rest of the selection carries on,
     /// so the panel has to show what will happen AND what will not. Quietly dropping them would make
     /// a selection of twenty with three refused look exactly like a selection of twenty.
-    /// </summary>
+    ///
     /// <b>Refusals that say the same thing are gathered into one sentence and a count</b>, which is
     /// the whole of what changed here on 2026-08-25 - the list itself is unchanged, and so is the
     /// decision that put it on screen. How the gathering works and what it deliberately does not
     /// fold together is beside the code that does it.
     ///
     /// <b>Lines rather than strings since 2026-09-30</b>, for the offer under the one refusal a person
-    /// can answer from here - dependants in the way of ending a process (W-4, backlog 496). Built on
-    /// every read, as the strings were: a sheet of refusals has no run to rebuild it once a second.
-    public IReadOnlyList<PlanSentence> Problems => _plan is not { } plan
-        ? []
-        : PlanSentence.Of(plan.Problems, offering: _run is null && !Busy);
-
-    /// <summary>
-    /// The same thing from a terminal, one line per entry. `E5`.
-    ///
-    /// Rendered by the core, so these are commands this tool really accepts rather than text that
-    /// looks like them - a guard in the command line's own tests holds that, and it caught a switch
-    /// rendered onto a verb that refuses it.
-    ///
-    /// <b>Rendered once, when the plan is shown, since 2026-09-28</b> - G-7 of the external
-    /// performance report: four bindings read this, and each read rendered every command again.
-    /// Held in a <see cref="ViewModels.CommandBlock"/> since 2026-09-29, which is what the sheet binds.
+    /// can answer from here - dependants in the way of ending a process (W-4, backlog 496).
     /// </summary>
-    public IReadOnlyList<string> Commands => _commandBlock.Lines;
+    public IReadOnlyList<PlanSentence> Problems => _plan is { } plan ? _problems.For((plan, StillAQuestion)) : [];
+
+    private readonly Once<(BulkPlan Plan, bool Offered), IReadOnlyList<PlanSentence>> _problems = new(on =>
+        PlanSentence.Of(on.Plan.Problems, offering: on.Offered));
 
     /// <summary>
     /// Where this panel is in the only sequence it has: nothing done, doing it, done.
@@ -392,20 +355,6 @@ public sealed partial class Planned : Checked
             : PlanWords.ThenComingBack(FinishedRun.Read(run, Named(run.Plan)).Sentence, run);
 
     /// <summary>
-    /// What somebody would type to put the machine back where this run found it. `ADR-11`'s
-    /// reversible promise, in the cheapest honest form it has.
-    ///
-    /// One answer for the whole selection rather than one per plan, worked out as a net effect per
-    /// entry - so a restart that ended where it began says nothing, and a selection dealt with
-    /// dependants first hands the lines back in an order whose first line works. All of that is
-    /// `NetEffect` in the core, and none of it is decided here.
-    ///
-    /// <b>Rendered once per run since 2026-09-29</b>, kept in <see cref="WayBackBlock"/> - which is
-    /// what the sheet binds, for the reason <see cref="Commands"/> gives.
-    /// </summary>
-    public IReadOnlyList<string> WayBack => WayBackBlock.Lines;
-
-    /// <summary>
     /// Puts a plan on screen, and says whether there was anything to put there.
     ///
     /// <b>The answer is worth having rather than a courtesy.</b> A selection of nothing, or one where
@@ -433,65 +382,57 @@ public sealed partial class Planned : Checked
             return false;
         }
 
-        _shownAs = shownAs ?? string.Empty;
-        _because = because ?? string.Empty;
-
-        // WHATEVER WAS TYPED INTO THE OLD SHEET GOES WITH IT, and this is the line that would be
-        // easiest to leave out and worst to. A name typed to confirm ending one process, still
-        // sitting in the box under a plan about a different one, is a heavy confirmation that
-        // somebody has already answered without being asked.
-        Typed = string.Empty;
-
-        // A NEW PLAN DROPS THE OLD RUN, and getting this wrong would be the worst bug this panel
-        // could have: a report of what happened to five services, sitting under the steps of a plan
-        // for five different ones, with nothing on screen to say the two do not belong together.
-        _plan = plan;
-        _stepsInPlan = plan.Steps.Count();
-        _commandBlock = new CommandBlock(EquivalentCommand.For(plan));
-        _wayBack = (null, CommandBlock.None);
-        _run = null;
-        Busy = false;
-        Underway.End();
-        Showing = true;
-
-        // The plan catches up with the form that asked for it, and any other plan takes the form away.
-        if (_question?.Asking.Kind == plan.Action.Kind)
-        {
-            _question.Outdated = false;
-        }
-        else
-        {
-            _question = null;
-        }
-
-        RaiseTheSheet();
+        // The form that asked for this plan stays above it, and any other plan takes the form away.
+        Put(plan, _question?.Asking.Kind == plan.Action.Kind ? _question : null, shownAs, because);
 
         return true;
     }
 
-    /// <summary>Everything the sheet shows, said again - once a plan, a form or nothing is put on it.</summary>
-    private void RaiseTheSheet()
+    /// <summary>
+    /// What the sheet holds from now on, all of it replaced together: a plan, a form still waiting for one, or
+    /// nothing, which is the sheet put away.
+    ///
+    /// <b>ONE METHOD, BECAUSE A LEFTOVER IS THE WORST FAULT THIS PANEL COULD HAVE.</b> A report of what happened to
+    /// five services, sitting under the steps of a plan for five different ones, with nothing on screen to say the
+    /// two do not belong together - so the last run goes whenever the subject changes. And so does whatever was
+    /// typed: a name typed to confirm ending one process, still in the box under a plan about a different one, is a
+    /// heavy confirmation somebody has already answered without being asked.
+    /// </summary>
+    private void Put(BulkPlan? plan, SheetQuestion? question, string? shownAs = null, string? because = null)
     {
-        Raise(nameof(CanCarryOut));
-        Raise(nameof(Blocked));
-        Raise(nameof(Failures));
-        Raise(nameof(WayBack));
-        RaiseTheCounts();
-        Raise(nameof(Heading));
-        Raise(nameof(Steps));
-        Raise(nameof(Extra));
-        Raise(nameof(Overlapping));
-        Raise(nameof(Warnings));
-        Raise(nameof(Problems));
-        Raise(nameof(Commands));
-        Raise(nameof(Notice));
+        _plan = plan;
+        _question = question;
+        _shownAs = shownAs ?? string.Empty;
+        _because = because ?? string.Empty;
+        _run = null;
+        _typed = string.Empty;
+        Underway.End();
 
-        // The recovery form and the three things a question decides while there is no plan.
-        Raise(nameof(Question));
-        Raise(nameof(Subtitle));
-        Raise(nameof(CarryOutLabel));
-        Raise(nameof(CarryOutTip));
+        // A plan under a form has caught up with what the form says.
+        if (plan is not null && question is not null)
+        {
+            question.Outdated = false;
+        }
+
+        Announce();
     }
+
+    /// <summary>
+    /// Tells the screen every answer that has moved since it was last told - called once, after whatever moved them.
+    ///
+    /// <b>The one place this sheet speaks from</b>, whatever changed: what it holds, a run, a form, or a key in one
+    /// of its two boxes. <see cref="Answers"/> says why nobody lists the names.
+    /// </summary>
+    private void Announce() => _answers.Tell(answer =>
+    {
+        Raise(answer);
+
+        // The box's own error state is asked for apart from its text - Planned.Waiting.cs.
+        if (answer == nameof(WaitingProblem))
+        {
+            RaiseErrors(nameof(WaitingText));
+        }
+    });
 
     /// <summary>
     /// Puts the panel away, and says whether there was one to put away.
@@ -510,24 +451,7 @@ public sealed partial class Planned : Checked
             return false;
         }
 
-        _plan = null;
-        _stepsInPlan = 0;
-        _commandBlock = CommandBlock.None;
-        _warnings = null;
-        _wayBack = (null, CommandBlock.None);
-        _run = null;
-        _shownAs = string.Empty;
-        _because = string.Empty;
-
-        // For the reason given at Show: a name typed to confirm one thing must never be waiting
-        // in the box for the next.
-        Typed = string.Empty;
-        Busy = false;
-        Underway.End();
-        Showing = false;
-        _question = null;
-
-        RaiseTheSheet();
+        Put(plan: null, question: null);
 
         return true;
     }

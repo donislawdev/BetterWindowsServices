@@ -73,7 +73,13 @@ public sealed class BroadCatchGuards
             "it must not leave the lines saying 'not read' as though nobody had tried: the failure " +
             "is kept against the entry it happened to and said by the panel whenever that entry is " +
             "shown. It stood in Chosen.cs for one commit - the review of PR #16 found the failure " +
-            "following the panel to the next entry, and it moved here, beside the claims it lives with."
+            "following the panel to the next entry, and it moved here, beside the claims it lives with.",
+
+        ["Answers.cs"] =
+            "Not a silence but a delay. The plan sheet asks its model for every answer after a change, " +
+            "and one that throws must not take the others with it, because the sheet is the report of " +
+            "what was done to services. Whatever it was is thrown again, as it was, once the rest is on " +
+            "the screen - from there it reaches the line under the list like any other failure. 2026-12-22."
     };
 
     [Fact]

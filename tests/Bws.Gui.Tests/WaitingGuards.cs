@@ -141,10 +141,9 @@ public sealed class WaitingGuards
     /// <summary>
     /// <b>THE NOTIFICATION, NOT THE VALUE - and this is the guard that was missing since 2026-09-09.</b>
     /// <c>A_run_takes_the_box_out_of_reach</c> below reads <c>Waits</c> after <c>Starting</c>
-    /// and it went false, correctly. But Busy announces only itself, so the binding on the box's
-    /// visibility was never told to look again, and the value that was right never reached the
-    /// screen - `docs/08` position 19 in this panel. Found 2026-09-15 while the box was being
-    /// rewritten, by reading Starting rather than by any test.
+    /// and it went false, correctly - while the binding on the box's visibility was never told to look
+    /// again, and the value that was right never reached the screen. Found 2026-09-15 by reading Starting
+    /// rather than by any test. SheetAnnouncementTests asks the same of every answer on the sheet.
     /// </summary>
     [Fact]
     public void Starting_a_run_announces_that_the_box_is_going_so_the_screen_hears_it()
@@ -158,7 +157,6 @@ public sealed class WaitingGuards
         panel.Starting();
 
         Assert.Contains(nameof(Planned.Waits), announced);
-        Assert.Contains(nameof(Planned.HasWaitingProblem), announced);
     }
 
     /// <summary>A plan that moves a service has something to wait for, so the box is offered.</summary>
@@ -330,7 +328,8 @@ public sealed class WaitingGuards
     {
         Action = new BulkAction(
             operation == StepOperation.SetStartType ? ActionKind.SetStartType : ActionKind.Stop,
-            ["Spooler"]),
+            ["Spooler"],
+            To: operation == StepOperation.SetStartType ? StartSetting.Manual : null),
         Plans =
         [
             new OperationPlan
@@ -339,7 +338,15 @@ public sealed class WaitingGuards
                     operation == StepOperation.SetStartType ? ActionKind.SetStartType : ActionKind.Stop,
                     "Spooler",
                     To: operation == StepOperation.SetStartType ? StartSetting.Manual : null),
-                Steps = [new PlanStep("Spooler", "Spooler", operation, StepReason.Requested)],
+                Steps =
+                [
+                    new PlanStep(
+                        "Spooler",
+                        "Spooler",
+                        operation,
+                        StepReason.Requested,
+                        To: operation == StepOperation.SetStartType ? StartSetting.Manual : null)
+                ],
                 Warnings = [],
                 Problems = []
             }

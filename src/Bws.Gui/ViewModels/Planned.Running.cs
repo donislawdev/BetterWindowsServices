@@ -24,24 +24,10 @@ namespace Bws.Gui.ViewModels;
 /// </summary>
 public sealed partial class Planned
 {
-    private bool _busy;
     private Underway? _underway;
 
     /// <summary>Whether a run is happening right now.</summary>
-    public bool Busy
-    {
-        get => _busy;
-        private set
-        {
-            if (Set(ref _busy, value))
-            {
-                Raise(nameof(CanClose));
-
-                // The recovery form leaves the sheet when the run begins - Planned.Recovery.cs says why.
-                Raise(nameof(Question));
-            }
-        }
-    }
+    public bool Busy { get; private set; }
 
     /// <summary>
     /// Whether the sheet may be put away - never while a run it carries is going on.
@@ -62,7 +48,7 @@ public sealed partial class Planned
     /// <see cref="Clock"/> is set by an initialiser that runs after any field initialiser would. The
     /// clock is handed over as a question rather than a value for the same reason.
     /// </summary>
-    public Underway Underway => _underway ??= new Underway(() => Clock, () => Raise(nameof(Notice)));
+    public Underway Underway => _underway ??= new Underway(() => Clock, Announce);
 
     /// <summary>
     /// A run has begun.
@@ -75,30 +61,10 @@ public sealed partial class Planned
     {
         Busy = true;
 
-        // THE LIMIT IS READ HERE, AT THE PRESS, for the line that quotes it - the box it comes from
-        // leaves the sheet in the line below, so nothing can change it for the rest of the run.
-        Underway.Begin(_stepsInPlan, Waiting);
-
-        // The button goes quiet here, so what it says about itself has to move with it - otherwise
-        // a person resting on a greyed button mid-run reads the sentence describing what it would
-        // do, which is the state it has just left.
-        Raise(nameof(CarryOutTip));
-        Raise(nameof(CanCarryOut));
-        Raise(nameof(Notice));
-
-        // AND THE BOX OF SECONDS GOES WITH IT, AND UNTIL 2026-09-15 NOTHING SAID SO. Waits reads
-        // Busy, but Busy announces only itself, so the binding that hides the box during a run was
-        // never told to look again - the value was right and the screen was not, which is `docs/08`
-        // position 19 in this panel. The guard for it asks about the NOTIFICATION, not the value.
-        Raise(nameof(Waits));
-        RaiseTheProblem();
-
-        // AND THE OFFERS UNDER A SENTENCE, THE SAME FAULT A THIRD TIME, found by review of PR #17.
-        // Both lists offer only while nothing runs, but they were told to look again only when the
-        // run ended - so "Also stop it" stayed live for the whole run, and pressing it rebuilt the
-        // plan under a run still going. PlanDoors.TakeTheOffer refuses on the same answer.
-        Raise(nameof(Warnings));
-        Raise(nameof(Problems));
+        // THE LIMIT IS READ HERE, AT THE PRESS, for the line that quotes it - the box it comes from is out of
+        // reach from the line above, so nothing can change it for the rest of the run.
+        Underway.Begin(Steps.Count, Waiting);
+        Announce();
     }
 
     /// <summary>
@@ -115,18 +81,7 @@ public sealed partial class Planned
         _run = run;
         Busy = false;
         Underway.End();
-
-        Raise(nameof(CanCarryOut));
-        Raise(nameof(Notice));
-
-        // THE TITLE CHANGES TENSE HERE AND NOWHERE ELSE, so it has to be said here. Without this
-        // line the panel reports a finished run under a heading asking what would happen - which is
-        // exactly the sentence this raise exists to retire, still on screen because nothing asked
-        // the binding to look again.
-        Raise(nameof(Heading));
-        Raise(nameof(Failures));
-        Raise(nameof(WayBack));
-        RaiseTheCounts();
+        Announce();
     }
 
     /// <summary>
@@ -175,14 +130,6 @@ public sealed partial class Planned
 
         Busy = false;
         Underway.End();
-
-        Raise(nameof(CanCarryOut));
-        Raise(nameof(CarryOutTip));
-        Raise(nameof(Notice));
-
-        // The sheet is a question again rather than a record, so the offers Starting took away
-        // come back with the button.
-        Raise(nameof(Warnings));
-        Raise(nameof(Problems));
+        Announce();
     }
 }

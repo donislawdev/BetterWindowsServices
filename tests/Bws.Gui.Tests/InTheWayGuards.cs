@@ -35,7 +35,7 @@ public sealed class InTheWayGuards
         Assert.Equal("Spooler", names[^1]);
         Assert.Equal(["Dnscache", "W32Time"], names.Take(2).Order(StringComparer.Ordinal).ToList());
         Assert.Empty(WpfHost.On(() => window.PlanPanel.SentenceOffers.ToList()));
-        Assert.Contains(panel.Commands, line => line.Contains("--dependents", StringComparison.Ordinal));
+        Assert.Contains(panel.CommandBlock.Lines, line => line.Contains("--dependents", StringComparison.Ordinal));
         Assert.True(WpfHost.On(() => window.HandOverNow().Dependents));
 
         // Asked for once, so offered no more.
