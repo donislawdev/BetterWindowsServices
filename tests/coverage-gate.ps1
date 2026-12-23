@@ -175,6 +175,7 @@ function Measure-Coverage([string[]] $Projects) {
         # KEPT IN A VARIABLE RATHER THAN PIPED INTO Out-Null, and that one word is the whole of
         # backlog 267. The redirection is unchanged - only where the text lands is - so the exit
         # code still arrives the same way it did before.
+        $clock = [Diagnostics.Stopwatch]::StartNew()
         $said = & dotnet test (Join-Path $root $project) -c Debug --nologo `
             --collect:"XPlat Code Coverage" --results-directory $results 2>&1
 
@@ -182,8 +183,12 @@ function Measure-Coverage([string[]] $Projects) {
             Show-RedSuite -Project $project -Said $said
             throw "$project did not pass. Coverage of a red suite says nothing. What it said is above."
         }
+
+        # The longest job of a pull request, so where its minutes go is said on every run.
+        Write-Host ("{0,5:N0} s  {1}" -f $clock.Elapsed.TotalSeconds, $project)
     }
 
+    $clock = [Diagnostics.Stopwatch]::StartNew()
     $hits = @{}
 
     foreach ($report in Get-ChildItem $results -Recurse -Filter 'coverage.cobertura.xml') {
@@ -229,6 +234,9 @@ function Measure-Coverage([string[]] $Projects) {
             Percent = [math]::Floor(1000 * $covered / $group.Count) / 10
         }
     }
+
+    Write-Host ("{0,5:N0} s  reading the reports" -f $clock.Elapsed.TotalSeconds)
+    Write-Host ""
 
     # A floor, like every other sweep in this directory: an empty measurement would clear every
     # threshold at once and read exactly like a pass.
