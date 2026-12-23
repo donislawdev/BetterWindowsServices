@@ -6,38 +6,16 @@ using Bws.Core.Tools;
 namespace Bws.Gui.ViewModels;
 
 /// <summary>
-/// What the driver check says in the window - the sentences over the table and the cells in it. The command line
-/// has its own copy in its own file of texts, the way every other answer the two share does.
-///
-/// <b>An arm per member with its key written out</b>, so a member without words refuses rather than drawing an
-/// empty cell, and the guard over text keys finds every key where it is used.
+/// What the driver check says in the window - the sentences over the table and the cells in it. Which sentence an
+/// answer calls for is the core's (<see cref="MemoryIntegritySentences"/>), the words are the window's own.
 /// </summary>
 internal static class MemoryIntegrityWords
 {
     /// <summary>Whether Memory integrity is on now, or that Windows did not say.</summary>
-    internal static string State(Reading<MemoryIntegrityState> state) => state.Outcome != ReadOutcome.Present
-        ? Texts.Of("gui.memoryIntegrity.state.unknown", state.Reason ?? string.Empty, state.ErrorCode)
-        : state.Value switch
-        {
-            MemoryIntegrityState.On => Texts.Of("gui.memoryIntegrity.state.on"),
-            MemoryIntegrityState.AuditOnly => Texts.Of("gui.memoryIntegrity.state.auditOnly"),
-            _ => Texts.Of("gui.memoryIntegrity.state.off")
-        };
+    internal static string State(Reading<MemoryIntegrityState> state) => Said(MemoryIntegritySentences.State(state));
 
     /// <summary>The answer in one sentence, with how many files it is about.</summary>
-    internal static string Verdict(MemoryIntegrityReport report)
-    {
-        var (blocked, recorded) = (report.Count(DriverFinding.WouldBeBlocked), report.Count(DriverFinding.RecordedByWindows));
-
-        return (report.Checked, blocked, recorded) switch
-        {
-            (0, _, _) => Texts.Of("gui.memoryIntegrity.verdict.nothing"),
-            (_, 0, 0) => Texts.Of("gui.memoryIntegrity.verdict.none", report.Checked),
-            (_, _, 0) => Texts.Of("gui.memoryIntegrity.verdict.blocked", report.Checked, blocked),
-            (_, 0, _) => Texts.Of("gui.memoryIntegrity.verdict.recorded", report.Checked, recorded),
-            _ => Texts.Of("gui.memoryIntegrity.verdict.both", report.Checked, blocked, recorded)
-        };
-    }
+    internal static string Verdict(MemoryIntegrityReport report) => Said(MemoryIntegritySentences.Verdict(report));
 
     /// <summary>
     /// What to do, when there is something to do, and then what the answer cannot speak for. <b>The last sentence is
@@ -94,7 +72,7 @@ internal static class MemoryIntegrityWords
     /// </summary>
     internal static string Why(CheckedDriver driver)
     {
-        var reasons = driver.Header.Faults.Select(Of).ToList();
+        var reasons = driver.Header.Faults.Select(fault => Said(MemoryIntegritySentences.Of(fault))).ToList();
 
         if (driver.Refusal is { } refusal)
         {
@@ -110,7 +88,7 @@ internal static class MemoryIntegrityWords
 
         if (driver.Finding == DriverFinding.NotChecked)
         {
-            reasons.Add(Unchecked(driver.Header));
+            reasons.Add(Said(MemoryIntegritySentences.Unchecked(driver.Header)));
         }
 
         return string.Join(" ", reasons);
@@ -130,21 +108,6 @@ internal static class MemoryIntegrityWords
 
     private static string Separator => Texts.Of("gui.cell.list.separator");
 
-    private static string Of(DriverFault fault) => fault switch
-    {
-        DriverFault.SectionsNotAligned => Texts.Of("gui.memoryIntegrity.fault.sectionsNotAligned"),
-        DriverFault.WritableCode => Texts.Of("gui.memoryIntegrity.fault.writableCode"),
-        DriverFault.ImportsInCode => Texts.Of("gui.memoryIntegrity.fault.importsInCode"),
-        _ => throw new ArgumentOutOfRangeException(nameof(fault), fault, "No sentence is written for this fault.")
-    };
-
-    private static string Unchecked(DriverHeader header) => header.Unchecked switch
-    {
-        UncheckedReason.CouldNotRead => Texts.Of("gui.memoryIntegrity.why.couldNotRead", header.Refusal ?? string.Empty, header.ErrorCode),
-        UncheckedReason.NotAProgram => Texts.Of("gui.memoryIntegrity.why.notAProgram"),
-        UncheckedReason.OtherProcessor => Texts.Of("gui.memoryIntegrity.why.otherProcessor"),
-        UncheckedReason.NotLookedAt => Texts.Of("gui.memoryIntegrity.why.notLookedAt"),
-        UncheckedReason.NoFileNamed => Texts.Of("gui.memoryIntegrity.why.noFileNamed"),
-        _ => throw new ArgumentOutOfRangeException(nameof(header), header.Unchecked, "No sentence is written for this reason.")
-    };
+    /// <summary>A sentence the core chose, in the window's own words.</summary>
+    private static string Said(Sentence sentence) => Texts.Of("gui.memoryIntegrity." + sentence.Name, sentence.Facts);
 }

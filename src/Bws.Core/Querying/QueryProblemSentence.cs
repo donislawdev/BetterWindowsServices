@@ -1,20 +1,15 @@
 namespace Bws.Core.Querying;
 
 /// <summary>
-/// Which sentence a mistake in a query calls for, and the facts that fill it, in the order of its holes.
-///
-/// <b>The words are not here.</b> The window and the command line each look <paramref name="Name"/> up in a language
-/// file of their own, so the two can say the same mistake differently. What they share is this table, because which
-/// facts belong to which mistake is true of the mistake and not of the place it is shown in.
+/// Which sentence a mistake in a query calls for: what was written, and what would have worked. The words are each
+/// interface's own (<see cref="Sentence"/>).
 /// </summary>
-/// <param name="Name">The last part of the key both language files know the sentence by.</param>
-/// <param name="Facts">What stands in the sentence's holes: what was written, and what would have worked.</param>
-public sealed record QueryProblemSentence(string Name, params object[] Facts)
+public static class QueryProblemSentence
 {
     /// <summary>Enough of a value to recognise it, for the one sentence whose value can be enormous.</summary>
     private const int LongestExcerpt = 40;
 
-    public static QueryProblemSentence Of(QueryProblem problem)
+    public static Sentence Of(QueryProblem problem)
     {
         ArgumentNullException.ThrowIfNull(problem);
 

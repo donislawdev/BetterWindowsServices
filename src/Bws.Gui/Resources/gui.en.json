@@ -280,7 +280,7 @@
   "gui.memoryIntegrity.show.counted": "{0} ({1})",
   "gui.memoryIntegrity.show.all": "All drivers",
   "gui.memoryIntegrity.show.noEntry": "Not run by any entry",
-  "gui.memoryIntegrity.showing": "Showing {0} of {1} driver files.",
+  "gui.memoryIntegrity.showing": "Driver files shown: {0} of {1}.",
   "gui.memoryIntegrity.search.hint": "Search the drivers",
   "gui.memoryIntegrity.search.tip": "Narrow the table to the drivers with every word you type somewhere in their line - a name, a publisher, a version, a file, a result. Upper and lower case are the same. Escape empties the search.",
   "gui.memoryIntegrity.search.nothing": "No driver matches \"{0}\". Empty the search to see the drivers again.",

@@ -47,7 +47,11 @@ internal static class MemoryIntegrityText
     {
         ArgumentNullException.ThrowIfNull(report);
 
-        var lines = new List<string> { State(report.State), Verdict(report) };
+        var lines = new List<string>
+        {
+            Said(MemoryIntegritySentences.State(report.State)),
+            Said(MemoryIntegritySentences.Verdict(report))
+        };
 
         AddSection(lines, report, DriverFinding.WouldBeBlocked, "cli.memoryIntegrity.heading.blocked");
         AddSection(lines, report, DriverFinding.RecordedByWindows, "cli.memoryIntegrity.heading.recorded");
@@ -61,29 +65,6 @@ internal static class MemoryIntegrityText
         AddSection(lines, report, DriverFinding.NoFile, "cli.memoryIntegrity.heading.noFile");
 
         return string.Join(Environment.NewLine, lines);
-    }
-
-    private static string State(Reading<MemoryIntegrityState> state) => state.Outcome != ReadOutcome.Present
-        ? Texts.Of("cli.memoryIntegrity.state.unknown", state.Reason ?? string.Empty, state.ErrorCode)
-        : state.Value switch
-        {
-            MemoryIntegrityState.On => Texts.Of("cli.memoryIntegrity.state.on"),
-            MemoryIntegrityState.AuditOnly => Texts.Of("cli.memoryIntegrity.state.auditOnly"),
-            _ => Texts.Of("cli.memoryIntegrity.state.off")
-        };
-
-    private static string Verdict(MemoryIntegrityReport report)
-    {
-        var (blocked, recorded) = (report.Count(DriverFinding.WouldBeBlocked), report.Count(DriverFinding.RecordedByWindows));
-
-        return (report.Checked, blocked, recorded) switch
-        {
-            (0, _, _) => Texts.Of("cli.memoryIntegrity.verdict.nothing"),
-            (_, 0, 0) => Texts.Of("cli.memoryIntegrity.verdict.none", report.Checked),
-            (_, _, 0) => Texts.Of("cli.memoryIntegrity.verdict.blocked", report.Checked, blocked),
-            (_, 0, _) => Texts.Of("cli.memoryIntegrity.verdict.recorded", report.Checked, recorded),
-            _ => Texts.Of("cli.memoryIntegrity.verdict.both", report.Checked, blocked, recorded)
-        };
     }
 
     private static void AddSection(List<string> lines, MemoryIntegrityReport report, DriverFinding finding, string heading)
@@ -136,7 +117,7 @@ internal static class MemoryIntegrityText
 
         foreach (var fault in driver.Header.Faults)
         {
-            yield return Texts.Of(FaultKey(fault));
+            yield return Said(MemoryIntegritySentences.Of(fault));
         }
 
         if (driver.Refusal is { } refusal)
@@ -148,28 +129,12 @@ internal static class MemoryIntegrityText
 
         if (driver.Finding == DriverFinding.NotChecked)
         {
-            yield return Why(driver.Header);
+            yield return Said(MemoryIntegritySentences.Unchecked(driver.Header));
         }
     }
 
-    /// <summary>The sentence for one fault, written out per member so a missing key fails loudly.</summary>
-    private static string FaultKey(DriverFault fault) => fault switch
-    {
-        DriverFault.SectionsNotAligned => "cli.memoryIntegrity.fault.sectionsNotAligned",
-        DriverFault.WritableCode => "cli.memoryIntegrity.fault.writableCode",
-        DriverFault.ImportsInCode => "cli.memoryIntegrity.fault.importsInCode",
-        _ => throw new ArgumentOutOfRangeException(nameof(fault), fault, "No sentence is written for this fault.")
-    };
-
-    private static string Why(DriverHeader header) => header.Unchecked switch
-    {
-        UncheckedReason.CouldNotRead => Texts.Of("cli.memoryIntegrity.why.couldNotRead", header.Refusal ?? string.Empty, header.ErrorCode),
-        UncheckedReason.NotAProgram => Texts.Of("cli.memoryIntegrity.why.notAProgram"),
-        UncheckedReason.OtherProcessor => Texts.Of("cli.memoryIntegrity.why.otherProcessor"),
-        UncheckedReason.NotLookedAt => Texts.Of("cli.memoryIntegrity.why.notLookedAt"),
-        UncheckedReason.NoFileNamed => Texts.Of("cli.memoryIntegrity.why.noFileNamed"),
-        _ => throw new ArgumentOutOfRangeException(nameof(header), header.Unchecked, "No sentence is written for this reason.")
-    };
+    /// <summary>A sentence the core chose, in this program's own words.</summary>
+    private static string Said(Sentence sentence) => Texts.Of("cli.memoryIntegrity." + sentence.Name, sentence.Facts);
 
     private static string Counted(string key, int count) => Texts.Of(key + (count == 1 ? ".one" : ".many"), count);
 }

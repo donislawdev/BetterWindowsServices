@@ -27,7 +27,7 @@ namespace Bws.Gui.ViewModels;
 /// row, and the list measured a notification per row at about 285 ms for 810 rows (RowList), which a
 /// comparison of two different machines reaches.
 /// </summary>
-public sealed class DiffFilter : Observable, IRowChoices
+public sealed class DiffFilter : RowFilter
 {
     private readonly RowChoiceSet<DiffLine> _choices;
 
@@ -39,10 +39,7 @@ public sealed class DiffFilter : Observable, IRowChoices
     private readonly (IReadOnlyList<DiffLine> Rows, string[] Said) _each;
 
     private readonly IReadOnlyList<RowChoice> _arrangements;
-    private IReadOnlyList<IReadOnlyList<RowChoice>> _groups;
     private (IReadOnlyList<DiffLine> Rows, string[] Said) _all;
-    private string _searchText = string.Empty;
-    private string[] _words = [];
 
     /// <param name="brief">The rows without what another one already says - what the table opens with.</param>
     /// <param name="each">Every row there is, or nothing when the two would be the same table.</param>
@@ -53,32 +50,25 @@ public sealed class DiffFilter : Observable, IRowChoices
         _all = _brief;
         _choices = new RowChoiceSet<DiffLine>((name, count) => Texts.Of("gui.diff.show.counted", name, count), Show);
         _arrangements = Arrangements();
-        _groups = Grouped();
+        Groups = Grouped();
 
         Rows = new ShownRows<DiffLine>(brief);
     }
 
-    /// <summary>Which rows can be asked for in this arrangement, "All rows" first - the last group of <see cref="Groups"/>.</summary>
+    /// <summary>Which rows can be asked for in this arrangement, "All rows" first - the last group of <see cref="RowFilter.Groups"/>.</summary>
     public IReadOnlyList<RowChoice> Choices => Groups[^1];
-
-    /// <inheritdoc />
-    public IReadOnlyList<IReadOnlyList<RowChoice>> Groups
-    {
-        get => _groups;
-        private set => Set(ref _groups, value);
-    }
 
     /// <summary>The rows the table shows - every row of the arrangement until somebody chooses otherwise.</summary>
     public ShownRows<DiffLine> Rows { get; }
 
     /// <summary>The words on the button, naming what is shown.</summary>
-    public string Button => Texts.Of("gui.diff.show", _choices.Chosen);
+    public override string Button => Texts.Of("gui.diff.show", _choices.Chosen);
 
     /// <inheritdoc />
-    public string Hint => Texts.Of("gui.diff.show.hint");
+    public override string Hint => Texts.Of("gui.diff.show.hint");
 
     /// <summary>A comparison that found nothing has no table under it, and no button over one.</summary>
-    public bool Offered => Total > 0;
+    public override bool Offered => Total > 0;
 
     /// <summary>How many rows this arrangement has when nothing narrows it.</summary>
     internal int Total => _all.Rows.Count;
@@ -95,27 +85,10 @@ public sealed class DiffFilter : Observable, IRowChoices
     };
 
     /// <inheritdoc />
-    public string SearchText
-    {
-        get => _searchText;
-        set
-        {
-            if (!Set(ref _searchText, value ?? string.Empty))
-            {
-                return;
-            }
-
-            _words = RowSearch.Words(_searchText);
-
-            Show();
-        }
-    }
+    public override string SearchHint => Texts.Of("gui.diff.search.hint");
 
     /// <inheritdoc />
-    public string SearchHint => Texts.Of("gui.diff.search.hint");
-
-    /// <inheritdoc />
-    public string SearchTip => Texts.Of("gui.diff.search.tip");
+    public override string SearchTip => Texts.Of("gui.diff.search.tip");
 
     /// <summary>
     /// How many of the rows are on screen while some are not, and what the arrangement leaves out - or
@@ -124,7 +97,7 @@ public sealed class DiffFilter : Observable, IRowChoices
     /// <b>What is left out is said over a search that finds nothing too</b>: a file hash typed into the
     /// search is exactly what this arrangement does not show.
     /// </summary>
-    public string Showing => string.Join(" ", new[] { Narrowed(), LeftOut }.Where(sentence => sentence.Length > 0));
+    public override string Showing => string.Join(" ", new[] { Narrowed(), LeftOut }.Where(sentence => sentence.Length > 0));
 
     /// <summary>
     /// A new program file on one line, or every field - the first group's tick. The second group is made
@@ -152,14 +125,11 @@ public sealed class DiffFilter : Observable, IRowChoices
     /// The rows the ticks and the search leave, in the comparison's own order - the grid lays its sort
     /// over that.
     /// </summary>
-    private void Show()
+    private protected override void Fill()
     {
         var (rows, said) = _all;
 
-        Rows.ShowOnly(rows.Where((line, i) => _choices.Takes(line) && RowSearch.Finds(said[i], _words)));
-
-        Raise(nameof(Button));
-        Raise(nameof(Showing));
+        Rows.ShowOnly(rows.Where((line, i) => _choices.Takes(line) && RowSearch.Finds(said[i], Words)));
     }
 
     /// <summary>
@@ -171,7 +141,7 @@ public sealed class DiffFilter : Observable, IRowChoices
     /// tick in the menu always leaves something (`docs/11` 3.8). The table gives way to it (DiffTable).
     /// </summary>
     private string Narrowed() =>
-        _words.Length > 0 && Rows.Count == 0 && Total > 0 ? Texts.Of("gui.diff.search.nothing", RowSearch.Typed(_words))
+        Words.Length > 0 && Rows.Count == 0 && Total > 0 ? Texts.Of("gui.diff.search.nothing", RowSearch.Typed(Words))
         : Rows.Count == Total ? string.Empty
         : Total == 1 ? Texts.Of("gui.diff.showing.one", Rows.Count, Total)
         : Texts.Of("gui.diff.showing.many", Rows.Count, Total);
