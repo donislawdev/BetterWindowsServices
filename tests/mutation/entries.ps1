@@ -3590,8 +3590,8 @@ $mutations = @(
         # The other half: whatever went stale since the last F5 goes away at the next one.
         Name = 'kept files: F5 keeps nothing'
         File = 'src\Bws.Gui\ViewModels\MainViewModel.cs'
-        From = 'Task.WhenAll(ReadMachineAsync(Relisting.Afresh), History.Fresh(), Checking.Fresh());'
-        To = 'Task.WhenAll(ReadMachineAsync(Relisting.Keeping), History.Fresh(), Checking.Fresh());'
+        From = 'Task.WhenAll(ReadMachineAsync(Relisting.Afresh),'
+        To = 'Task.WhenAll(ReadMachineAsync(Relisting.Keeping),'
         Test = 'KeptFileAnswersTests.F5_verifies_every_file_again'
     },
     @{
@@ -4253,8 +4253,8 @@ $mutations = @(
         # had nothing to redden. The integration test edits one field of a real snapshot.
         Name = 'diff: exit code 5 answers drift'
         File = 'src\Bws.Cli\SnapshotDiffCommand.cs'
-        From = 'options.ExitCodeOnDifference && difference.Drifted ? ExitCode.Differences : ExitCode.Ok'
-        To = 'options.ExitCodeOnDifference && difference.Reported ? ExitCode.Differences : ExitCode.Ok'
+        From = 'options.ExitCodeAsked && difference.Drifted ? ExitCode.Differences : ExitCode.Ok'
+        To = 'options.ExitCodeAsked && difference.Reported ? ExitCode.Differences : ExitCode.Ok'
         Test = 'DiffContractTests.The_exit_code_answers_about_configuration_and_never_about_running_state_alone'
     },
     @{
@@ -5661,7 +5661,7 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
         # AdjustToUniversal away and came back MISSED: the trailing Z already keeps the offset at zero,
         # so it removed nothing - the comment it stood on was wrong, and is corrected.
         Name = 'history: the time is never moved to this machine zone'
-        File = 'src\Bws.Core\History\ChangeEvents.cs'
+        File = 'src\Bws.Core\History\RenderedEvent.cs'
         From = '? at'
         To = '? at.ToLocalTime()'
         Test = 'ChangeEventsTests.The_time_is_the_instant_windows_wrote_in_utc_to_the_full_precision'
@@ -5693,7 +5693,7 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     @{
         # Review of #70: what is parsed has a bound, one record in a 64 KB chunk. Zero means no limit.
         Name = 'history: an event bigger than one event can be is refused'
-        File = 'src\Bws.Core\History\ChangeEvents.cs'
+        File = 'src\Bws.Core\History\RenderedEvent.cs'
         From = 'MaxCharactersInDocument = LargestRendering / sizeof(char)'
         To = 'MaxCharactersInDocument = 0'
         Test = 'ChangeEventsTests.An_event_bigger_than_one_event_can_be_is_refused_rather_than_read'
@@ -5784,7 +5784,7 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
         # The history refuses an event as XML and in no other way. A number read with Parse throws a
         # FormatException on a damaged event identifier, and nothing in bws history plans for that.
         Name = 'search: a damaged event is refused only as xml'
-        File = 'src\Bws.Core\History\ChangeEvents.cs'
+        File = 'src\Bws.Core\History\RenderedEvent.cs'
         From = 'int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var number) ? number : null;'
         To = 'int.Parse(text!, NumberStyles.None, CultureInfo.InvariantCulture);'
         Test = 'ChangeEventPropertyTests.A_damaged_event_is_read_or_refused_as_xml_and_never_otherwise'
@@ -5793,7 +5793,7 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
         # An empty field is no value, so a driver installed with no account says none rather than
         # an empty string beside a null - and the events written from any values draw empty ones often.
         Name = 'search: an empty field in an event is no value'
-        File = 'src\Bws.Core\History\ChangeEvents.cs'
+        File = 'src\Bws.Core\History\RenderedEvent.cs'
         From = 'Values.TryGetValue(name, out var value) && value.Length > 0 ? value : null;'
         To = 'Values.TryGetValue(name, out var value) ? value : null;'
         Test = 'ChangeEventPropertyTests.An_event_written_from_any_values_gives_those_values_back'
@@ -6801,6 +6801,22 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
         From = 'SavedQueries = Replayed(Bws.Core.Querying.SavedQueries.From(onDisk[Bws.Core.Querying.SavedQueries.Key])),'
         To = 'SavedQueries = _layouts.SavedQueries,'
         Test = 'SavedSearchFileGuards.Two_windows_keep_each_others_saved_searches'
+    },
+    @{
+        # What the driver check tells a person about their machine, and what a script reads as allClear and code 7: a
+        # file nobody could look into, and an answer with no file in it, are never the good answer.
+        Name = 'driver check: a file that could not be checked is not a clean one'
+        File = 'src\Bws.Core\Tools\MemoryIntegrityReport.cs'
+        From = 'driver.Finding is DriverFinding.NoProblemFound or DriverFinding.NoFile)'
+        To = 'driver.Finding is DriverFinding.NoProblemFound or DriverFinding.NoFile or DriverFinding.NotChecked)'
+        Test = 'MemoryIntegrityCheckTests.All_clear_is_said_only_when_nothing_was_found_and_nothing_left_unasked'
+    },
+    @{
+        Name = 'driver check: nothing checked is not a clean answer'
+        File = 'src\Bws.Core\Tools\MemoryIntegrityReport.cs'
+        From = 'Checked > 0'
+        To = 'Checked >= 0'
+        Test = 'MemoryIntegrityCheckTests.An_answer_with_no_file_judged_is_never_the_clean_one'
     }
 )
 

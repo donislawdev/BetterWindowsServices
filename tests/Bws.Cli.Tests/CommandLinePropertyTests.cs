@@ -37,12 +37,14 @@ public sealed class CommandLinePropertyTests
     public void The_words_drawn_above_reach_every_kind_of_command()
     {
         // "snapshot" is a noun and reaches nothing alone - the two words after it are what it reaches.
-        // "tool" reaches its list alone, and the list of fixes and one fix by the words after it.
+        // "tool" reaches its list alone, and the rest by the words after it: the list of fixes, one fix, and the
+        // tool that checks the drivers.
         var reached = Verbs.Words
             .Select(verb => CommandLine.Read([verb]).Kind)
             .Concat(new[] { "create", "diff" }.Select(word => CommandLine.Read(["snapshot", word]).Kind))
             .Append(CommandLine.Read(["tool", "fix"]).Kind)
             .Append(CommandLine.Read(["tool", "fix", "printer"]).Kind)
+            .Append(CommandLine.Read(["tool", "memory-integrity"]).Kind)
             .ToHashSet();
 
         var missing = Enum.GetValues<CommandKind>().Where(kind => kind != CommandKind.None && !reached.Contains(kind)).ToArray();
@@ -124,7 +126,7 @@ public sealed class CommandLinePropertyTests
         (3, Gen.OneOf([.. Enum.GetValues<StartSetting>().Select(setting => StartTypeWords.Of(setting) ?? "none")])),
         (3, Gen.OneOf("5", "0", "-1", "600", "601", "99999999999", "1.5", "abc", "", " ", "\t")),
         (2, Gen.OneOf("status:running", "!!!", "name:\"x", "\"\"", "name:spool*", "pid:>4")),
-        (2, Gen.OneOf("Spooler", "AMD Crash Defender Service", "MSSQL$SQLEXPRESS", "-leading", "a.json", "create", "diff", "restore", "fix", "printer", "prnter")),
+        (2, Gen.OneOf("Spooler", "AMD Crash Defender Service", "MSSQL$SQLEXPRESS", "-leading", "a.json", "create", "diff", "restore", "fix", "printer", "prnter", "memory-integrity")),
         (2, Gen.OneOf("restart:1m", "restart", "nothing", "nothing:5s", "none", "reboot:0", "program:99999999999d", "never", "1d", "2026-12-01", "yes", "maybe")),
         (2, Gen.OneOf(@".\BwsLabAcct", "LocalService", @"NT AUTHORITY\Local Service", "user@host", @"CONTOSO\gmsa$")));
 

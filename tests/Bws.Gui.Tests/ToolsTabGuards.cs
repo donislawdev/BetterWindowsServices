@@ -206,7 +206,7 @@ public sealed class ToolsTabGuards
             window.Toolbox.UpdateLayout();
 
             var card = Descendants(window.Toolbox).OfType<Button>()
-                .Single(button => button.DataContext is ToolCard { Fix: var fix } && fix == QuickFixes.Printer);
+                .Single(button => button.DataContext is QuickFixCard { Fix: var fix } && fix == QuickFixes.Printer);
 
             card.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
         });
@@ -233,8 +233,14 @@ public sealed class ToolsTabGuards
         var model = new MainViewModel(new LiveMachine(), new SteppedClock());
 
         Assert.Equal(ToolCatalog.All.Count, model.Tabs.Tools.Sections.Count);
-        Assert.Equal(QuickFixes.All, model.Tabs.Tools.Sections.Single().Cards.Select(card => card.Fix));
-        Assert.All(model.Tabs.Tools.Sections.Single().Cards, card => Assert.Equal(card.Fix.Typed, card.Command));
+        Assert.Equal(QuickFixes.All, Fixes(model).Select(card => card.Fix));
+        Assert.All(Fixes(model), card => Assert.Equal(card.Fix.Typed, card.Command));
+
+        // The tool that only reads is live before anything has been read: it reads the machine itself.
+        var check = Assert.Single(model.Tabs.Tools.Sections.SelectMany(section => section.Cards).OfType<DriverCheckCard>());
+
+        Assert.True(check.Available);
+        Assert.Equal("bws tool memory-integrity", check.Command);
     }
 
     [Fact]
@@ -271,8 +277,10 @@ public sealed class ToolsTabGuards
     private static void Press(MainWindow window) =>
         WpfHost.On(() => ((RadioButton)window.Scope.FindName("ToolsTabButton")).IsChecked = true);
 
-    private static ToolCard Card(MainViewModel model, QuickFix fix) =>
-        model.Tabs.Tools.Sections.SelectMany(section => section.Cards).Single(card => card.Fix == fix);
+    private static QuickFixCard Card(MainViewModel model, QuickFix fix) => Fixes(model).Single(card => card.Fix == fix);
+
+    private static IEnumerable<QuickFixCard> Fixes(MainViewModel model) =>
+        model.Tabs.Tools.Sections.SelectMany(section => section.Cards).OfType<QuickFixCard>();
 
     private static IEnumerable<DependencyObject> Descendants(DependencyObject root)
     {

@@ -143,9 +143,12 @@ public static class SecondPass
     /// by sixteen. Something that reaches the plateau on the machinery the platform already
     /// has is worth more over ten years than something that manages its own threads to reach
     /// the same number.
+    ///
+    /// Handed files by the Memory integrity check as well since 2026-12-23 (MemoryIntegrityCheck), which looks at
+    /// files no entry names. The list has to hold each file once - that is the caller's to settle.
     /// </summary>
-    private static Dictionary<string, FileInspection> Ask(
-        List<string> files, IBinaryInspector inspector, int degreeOfParallelism)
+    internal static Dictionary<string, FileInspection> Ask(
+        IReadOnlyList<string> files, IBinaryInspector inspector, int degreeOfParallelism)
     {
         var answers = new FileInspection[files.Count];
 

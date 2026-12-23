@@ -29,8 +29,11 @@ namespace Bws.Gui;
 ///
 /// Editing is left to the base class on purpose. This list does not edit in place, and a column
 /// that quietly lost its editing element would be a worse trade than three elements are worth.
+///
+/// <b>Public because markup names it</b> (MemoryIntegrityTable.xaml): for an internal type in markup WPF writes a
+/// helper that builds types by name, which is what LayeringGuards keeps out of this assembly.
 /// </summary>
-internal sealed class UnwrappedColumn : DataGridTemplateColumn
+public sealed class UnwrappedColumn : DataGridTemplateColumn
 {
     /// <summary>
     /// The template's content, or the base class's presenter when there is no template.

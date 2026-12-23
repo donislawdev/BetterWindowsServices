@@ -157,7 +157,8 @@ internal sealed partial record CommandLine
     internal string Against { get; private init; } = string.Empty;
 
     /// <summary>
-    /// Report differences through the exit code as well as on screen.
+    /// Report what was found through the exit code as well as on screen - differences, or drivers Windows would
+    /// block.
     ///
     /// Off by default, and that is a decision rather than caution. The table of exit codes in
     /// `docs/02` says what it says on purpose: an empty result is 0 and an incomplete result
@@ -165,7 +166,7 @@ internal sealed partial record CommandLine
     /// that failed by default would be the only command breaking that rule, and would trip
     /// every script that only wanted to print the differences. Asking for it is one word.
     /// </summary>
-    internal bool ExitCodeOnDifference { get; private init; }
+    internal bool ExitCodeAsked { get; private init; }
 
     /// <summary>
     /// Compare the file against this machine as it is right now.

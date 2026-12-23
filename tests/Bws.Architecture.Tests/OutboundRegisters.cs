@@ -77,6 +77,16 @@ internal static class OutboundRegisters
                 "(package SB): the version a file carries in its own resource, asked with no flags so " +
                 "no language file is consulted. Reads a local file the inspection already holds open.",
 
+            ["ntdll.dll"] =
+                "NtQuerySystemInformation with one question, since 2026-12-23: whether Memory integrity is on in " +
+                "the Windows that is running (SystemCodeIntegrityInformation). A question to the kernel of this " +
+                "computer, answered from its own memory.",
+
+            ["SETUPAPI.dll"] =
+                "SetupGetInfDriverStoreLocation, since 2026-12-23: the folder on this disk a driver package " +
+                "stands in, for the check of drivers no service runs. It looks a name up in the driver store " +
+                "of this Windows - the argument naming another place to look is always left out.",
+
             ["dwmapi.dll"] =
                 "DwmSetWindowAttribute: telling the window manager that the title bar above this " +
                 "window is a dark one. It was the whole of what the window touched in the " +

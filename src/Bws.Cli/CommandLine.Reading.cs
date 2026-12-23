@@ -72,7 +72,7 @@ internal sealed partial record CommandLine
             Force = switches.Has("--force"),
             Restart = switches.Has("--restart"),
             Full = switches.Has("--full"),
-            ExitCodeOnDifference = switches.Has("--exit-code"),
+            ExitCodeAsked = switches.Has("--exit-code"),
             Live = switches.Has("--live"),
             Components = switches.Has("--components"),
 

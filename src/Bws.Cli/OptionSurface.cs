@@ -201,6 +201,13 @@ internal enum CommandKind
     Fix,
 
     /// <summary>
+    /// Which drivers Windows would block with Memory integrity on - <c>bws tool memory-integrity</c>, since
+    /// 2026-12-23. The first tool that only reads, and the name is the one Windows itself puts on the switch
+    /// (Windows Security, Core isolation) - the owner's decision that day, over <c>hvci</c> and <c>drivers</c>.
+    /// </summary>
+    MemoryIntegrity,
+
+    /// <summary>
     /// What this program is licensed under, and what it carries that somebody else wrote.
     ///
     /// <b>The one verb here that reads nothing at all</b> - no service manager, no disk, no
@@ -343,7 +350,7 @@ internal static class OptionSurface
         // taken for an oversight. They are read by people, and a JSON shape of the catalogue would be a
         // second public contract nobody has asked for yet. Adding it later is additive - taking it back
         // would not be.
-        ("--json", [CommandKind.List, CommandKind.Show, CommandKind.Check, CommandKind.Stop, CommandKind.Start, CommandKind.Restart, CommandKind.SetStartType, CommandKind.SetRecovery, CommandKind.Pause, CommandKind.Resume, CommandKind.SetAccount, CommandKind.SnapshotCreate, CommandKind.SnapshotDiff, CommandKind.Kill, CommandKind.History, CommandKind.Fix]),
+        ("--json", [CommandKind.List, CommandKind.Show, CommandKind.Check, CommandKind.Stop, CommandKind.Start, CommandKind.Restart, CommandKind.SetStartType, CommandKind.SetRecovery, CommandKind.Pause, CommandKind.Resume, CommandKind.SetAccount, CommandKind.SnapshotCreate, CommandKind.SnapshotDiff, CommandKind.Kill, CommandKind.History, CommandKind.Fix, CommandKind.MemoryIntegrity]),
 
         // Only where there is a snapshot to annotate. A note is the thing that makes a file
         // from three weeks ago mean something, so it belongs to the verb that writes one.
@@ -351,7 +358,9 @@ internal static class OptionSurface
 
         // Only where there is something to find. Everywhere else the answer to "did it work"
         // is the whole of what a code can say, and this switch adds a second meaning to it.
-        ("--exit-code", [CommandKind.SnapshotDiff]),
+        // On memory-integrity since 2026-12-23 with a code of its own, 7 - somebody checking many machines before
+        // Windows turns it on needs one number from each.
+        ("--exit-code", [CommandKind.SnapshotDiff, CommandKind.MemoryIntegrity]),
 
         // Only where there is a machine worth comparing against. Everywhere else the live
         // state is what the command already reads.
@@ -361,7 +370,7 @@ internal static class OptionSurface
         // applies to every command. It used to be accepted everywhere and only honoured for
         // the listing, which is the same silence from the other side. history reads the System log
         // instead of the manager, and says how long that took.
-        ("--timing", [CommandKind.List, CommandKind.Show, CommandKind.Check, CommandKind.Stop, CommandKind.Start, CommandKind.Restart, CommandKind.SetStartType, CommandKind.SetRecovery, CommandKind.Pause, CommandKind.Resume, CommandKind.SetAccount, CommandKind.SnapshotCreate, CommandKind.SnapshotDiff, CommandKind.Kill, CommandKind.History, CommandKind.Fix]),
+        ("--timing", [CommandKind.List, CommandKind.Show, CommandKind.Check, CommandKind.Stop, CommandKind.Start, CommandKind.Restart, CommandKind.SetStartType, CommandKind.SetRecovery, CommandKind.Pause, CommandKind.Resume, CommandKind.SetAccount, CommandKind.SnapshotCreate, CommandKind.SnapshotDiff, CommandKind.Kill, CommandKind.History, CommandKind.Fix, CommandKind.MemoryIntegrity]),
 
         ("--dry-run", [CommandKind.Stop, CommandKind.Start, CommandKind.Restart, CommandKind.SetStartType,
             CommandKind.SetRecovery, CommandKind.Pause, CommandKind.Resume, CommandKind.SetAccount, CommandKind.Kill, CommandKind.Fix]),

@@ -347,3 +347,17 @@ POLICY_CREATE_ACCOUNT
 LogonUser
 LOGON32_LOGON
 LOGON32_PROVIDER
+
+// Which drivers Memory integrity would block (bws tool memory-integrity, 2026-12-23). Reading only.
+//
+// Whether it is on now: the information class 103 of this call, SystemCodeIntegrityInformation, documented on
+// learn.microsoft.com with the two flags the check reads, and it answers an ordinary account. Microsoft's own page
+// about driver compatibility sends drivers to the same call. The switch in the registry was not used on purpose -
+// it says what the next start will do.
+NtQuerySystemInformation
+SYSTEM_CODEINTEGRITY_INFORMATION
+
+// Where Windows keeps the files of a driver package somebody added, from the name it gave the package. The folder's
+// own name is Windows' business and not a thing to guess at.
+SetupGetInfDriverStoreLocation
+MAX_PATH

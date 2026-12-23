@@ -96,33 +96,50 @@
         </DataTemplate>
     </UserControl.Resources>
 
-    <ScrollViewer x:Name="Scroll"
-                  VerticalScrollBarVisibility="Auto"
-                  HorizontalScrollBarVisibility="Disabled">
-        <StackPanel MaxWidth="{StaticResource WidthOverviewFindings}"
-                    HorizontalAlignment="Left"
-                    Margin="{StaticResource PadPanel}">
+    <!-- THE CARDS, OR THE ANSWER OF THE TOOL THAT WAS PRESSED IN THEIR PLACE - since 2026-12-23. One or the other. -->
+    <Grid>
+        <Grid>
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Tabs.Tools.MemoryIntegrity.Shown}" Value="{x:Null}">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <ScrollViewer x:Name="Scroll"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <StackPanel MaxWidth="{StaticResource WidthOverviewFindings}"
+                            HorizontalAlignment="Left"
+                            Margin="{StaticResource PadPanel}">
 
-            <TextBlock AutomationProperties.AutomationId="toolsTitle"
-                       Text="{DynamicResource gui.tools.title}"
-                       Style="{StaticResource HeadingText}" />
+                    <TextBlock AutomationProperties.AutomationId="toolsTitle"
+                               Text="{DynamicResource gui.tools.title}"
+                               Style="{StaticResource HeadingText}" />
 
-            <TextBlock Text="{DynamicResource gui.tools.what}"
-                       TextWrapping="Wrap"
-                       MaxWidth="{StaticResource WidthOverview}"
-                       HorizontalAlignment="Left"
-                       Margin="{StaticResource MarginAboveStatus}"
-                       Style="{StaticResource BodyText}" />
+                    <TextBlock Text="{DynamicResource gui.tools.what}"
+                               TextWrapping="Wrap"
+                               MaxWidth="{StaticResource WidthOverview}"
+                               HorizontalAlignment="Left"
+                               Margin="{StaticResource MarginAboveStatus}"
+                               Style="{StaticResource BodyText}" />
 
-            <!--
-                The AutomationId on the ItemsControl and not on a panel: WPF builds an automation peer for
-                controls, not for layout panels - the lesson ScopeBar.xaml records as paid five times.
-            -->
-            <ItemsControl AutomationProperties.AutomationId="toolsSections"
-                          AutomationProperties.Name="{DynamicResource gui.tools.title}"
-                          Focusable="False"
-                          ItemsSource="{Binding Tabs.Tools.Sections}"
-                          ItemTemplate="{StaticResource ToolSectionTemplate}" />
-        </StackPanel>
-    </ScrollViewer>
+                    <!--
+                        The AutomationId on the ItemsControl and not on a panel: WPF builds an automation peer for
+                        controls, not for layout panels - the lesson ScopeBar.xaml records as paid five times.
+                    -->
+                    <ItemsControl AutomationProperties.AutomationId="toolsSections"
+                                  AutomationProperties.Name="{DynamicResource gui.tools.title}"
+                                  Focusable="False"
+                                  ItemsSource="{Binding Tabs.Tools.Sections}"
+                                  ItemTemplate="{StaticResource ToolSectionTemplate}" />
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <gui:MemoryIntegrityView x:Name="Report" DataContext="{Binding Tabs.Tools.MemoryIntegrity.Shown}" />
+    </Grid>
 </UserControl>

@@ -39,7 +39,8 @@ public sealed record QuickFix(string Name, string ServiceName)
 }
 
 /// <summary>
-/// The quick fixes this build carries - four, the owner's decision T-f of 2026-10-20.
+/// The quick fixes this build carries - four since the owner's decision T-f of 2026-10-20, and two more since
+/// 2026-12-23.
 ///
 /// <b>EACH ONE STANDS ON A MICROSOFT PAGE, NOT ON A FORUM ANSWER</b>, and the page is named beside it.
 /// A fix tells somebody "this should help", which is a claim about the world, and rule 3 of the project
@@ -55,7 +56,10 @@ public sealed record QuickFix(string Name, string ServiceName)
 /// <b>WHAT WAS LEFT OUT, SO IT IS NOT ADDED BACK BY SOMEBODY READING THE IDEAS REPORT:</b> Bluetooth
 /// (no Microsoft page says to restart its service - only forum answers do), WMI (on a machine with
 /// Hyper-V its dependants include the virtual machine management service) and the clock (the report
-/// itself says the fix is <c>w32tm /resync</c>, which this does not do).
+/// itself says the fix is <c>w32tm /resync</c>, which this does not do). And, looked up on 2026-12-23: Hyper-V's
+/// management service (the page restarts it only as the third step, after a process is ended by hand), Remote
+/// Desktop (the restart cuts the session of whoever asked), and Windows Update, the Store, Windows Hello,
+/// network discovery and WSL, for which no Microsoft page says that a restart of the service helps.
 /// </summary>
 public static class QuickFixes
 {
@@ -97,9 +101,28 @@ public static class QuickFixes
     public static QuickFix Search { get; } = new("search", "FontCache");
 
     /// <summary>
+    /// Downloads in the background stand still.
+    ///
+    /// learn.microsoft.com/troubleshoot/mem/configmgr/update-management/troubleshoot-issues-with-wsus-client-agents,
+    /// "Check for issues relating to BITS": "Usually it's possible to resolve BITS issues by stopping the service and
+    /// restarting it". <b>The sentence on screen does not promise to repair Windows Update</b>: newer versions of
+    /// Windows fetch most updates another way, and a restart of this service does nothing for those.
+    /// </summary>
+    public static QuickFix Downloads { get; } = new("downloads", "BITS");
+
+    /// <summary>
+    /// Windows does not see a smart card.
+    ///
+    /// learn.microsoft.com/windows/security/identity-protection/smart-cards/smart-card-events, event 515: "The smart
+    /// card service may not operate properly. Restarting the service or computer may resolve this issue." The same
+    /// pages carry the commands for it, on the one about debugging.
+    /// </summary>
+    public static QuickFix SmartCard { get; } = new("smartcard", "SCardSvr");
+
+    /// <summary>
     /// Every fix, in the order both interfaces show them.
     /// </summary>
-    public static IReadOnlyList<QuickFix> All { get; } = [Printer, Sound, Indexing, Search];
+    public static IReadOnlyList<QuickFix> All { get; } = [Printer, Sound, Indexing, Search, Downloads, SmartCard];
 
     /// <summary>
     /// The fix somebody named, or nothing. Without case, like every other word on the command line.

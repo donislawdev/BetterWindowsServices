@@ -4,7 +4,6 @@ using System.IO;
 using System.Xml;
 using Bws.Core;
 using Bws.Core.History;
-using Bws.Core.Snapshots;
 
 namespace Bws.Gui.ViewModels;
 
@@ -164,12 +163,8 @@ public sealed partial class HistoryReading : Observable, IEntryHistory, IMiddleV
 
     /// <summary>
     /// Writes the history on screen to a file - its sentences, then the lines the table shows in the order
-    /// it shows them - and says how many went where, or why none did (AS-c). Hands back the sentence about
-    /// a failure, for a guard to read, the way the comparison's export does.
-    ///
-    /// <b>The text is made here and written off the window's thread</b>, atomically - the comparison's
-    /// argument: the folder somebody chose may be a share on the network, and a file cut off half way
-    /// must not stand where a whole one stood (rule 24 of the project notes).
+    /// it shows them - and says how many went where, or why none did (AS-c, <see cref="ExportedTable"/>).
+    /// Hands back the sentence about a failure, for a guard to read.
     /// </summary>
     /// <param name="rows">The lines as the table has them, sorted the way somebody sorted them.</param>
     internal async Task<string?> ExportAsync(string path, IReadOnlyList<HistoryRow> rows)
@@ -179,34 +174,12 @@ public sealed partial class HistoryReading : Observable, IEntryHistory, IMiddleV
             return null;
         }
 
-        var text = Exporting.Mark + HistoryExporting.AsCsv(sheet, rows, Exporting.Separator(CultureInfo.CurrentCulture));
-        string? trouble;
-
-        try
-        {
-            await Task.Run(() => AtomicFile.Write(path, text)).ConfigureAwait(true);
-
-            trouble = null;
-        }
-        catch (IOException failure)
-        {
-            trouble = Texts.Of("gui.history.export.failed", failure.Message);
-        }
-        catch (UnauthorizedAccessException failure)
-        {
-            trouble = Texts.Of("gui.history.export.failed", failure.Message);
-        }
-
-        if (trouble is null)
-        {
-            _says?.Invoke().Did(HistoryExporting.Done(rows.Count, Path.GetFileName(path)));
-        }
-        else
-        {
-            _says?.Invoke().CouldNotDo(trouble);
-        }
-
-        return trouble;
+        return await ExportedTable.WriteAsync(
+            path,
+            HistoryExporting.AsCsv(sheet, rows, Exporting.Separator(CultureInfo.CurrentCulture)),
+            _says?.Invoke(),
+            HistoryExporting.Done(rows.Count, Path.GetFileName(path)),
+            why => Texts.Of("gui.history.export.failed", why)).ConfigureAwait(true);
     }
 
     /// <summary>The panel's heading for the section, a key like every other section's.</summary>
