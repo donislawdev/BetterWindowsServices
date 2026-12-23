@@ -124,6 +124,8 @@ public static partial class Catalogue
         public Task ReadAsync(EntryRow row, Bws.Core.Querying.ExtraRead families) => new TaskCompletionSource().Task;
 
         public string FailureOf(EntryRow row) => string.Empty;
+
+        public bool Found(EntryRow row) => true;
     }
 
     /// <summary>

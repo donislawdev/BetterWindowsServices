@@ -82,7 +82,32 @@ internal static class LayoutTexts
     private static readonly Gen<string> Version = Gen.Frequency(
         (8, Gen.Int[ColumnLayout.OldestSchemaVersionRead, ColumnLayout.CurrentSchemaVersion]
             .Select(version => version.ToString(CultureInfo.InvariantCulture))),
-        (1, Gen.OneOf("0", "6", "99", "-1", "5.0", "\"5\"", "null", "2147483648")));
+        (1, Gen.OneOf("0", "10", "99", "-1", "5.0", "\"5\"", "null", "2147483648")));
+
+    /// <summary>A text somebody typed or could have, one with half of a character in it, and one longer than any the file keeps.</summary>
+    private static readonly Gen<string> Typed = Gen.Frequency(
+        (6, Gen.OneOf("status:running", " status:running ", "tag:ours", "STATUS:RUNNING", "", "  ", "a\nb", new string('q', 501)).Select(Quoted)),
+        (1, Anything.Select(Quoted)),
+        (1, Gen.Const("\"\\ud800\"")),
+        (1, Odd));
+
+    private static readonly Gen<string> Recent = Gen.Frequency(
+        (8, Typed.Array[0, 25].Select(entries => "[" + string.Join(",", entries) + "]")), (1, Odd));
+
+    /// <summary>Few names, so the same one comes twice, and now and then more searches than the file keeps.</summary>
+    private static readonly Gen<string> Saved = Gen.Frequency(
+        (8, Object(
+            Gen.Frequency(
+                (4, Member("name", Gen.OneOf(Gen.OneOf("Ours", "ours", " Ours ", new string('n', 61)).Select(Quoted), Typed))),
+                (4, Member("query", Typed)),
+                (1, Member("x", Odd))),
+            most: 3).Array[0, 6].Select(entries => "[" + string.Join(",", entries) + "]")),
+        (1, Gen.Int[45, 60].Select(count =>
+            "[" + string.Join(",", Enumerable.Range(0, count).Select(at => $$"""{"name":"Search {{at}}","query":"spool"}""")) + "]")),
+        (1, Odd));
+
+    private static readonly Gen<string> Language = Gen.OneOf(
+        Gen.OneOf("en", "PL", "de", "xyz", "e", "polski", "p1").Select(Quoted), Typed);
 
     /// <summary>
     /// Each key with the value it should hold. A table rather than a switch, because the switch put
@@ -92,7 +117,9 @@ internal static class LayoutTexts
     [
         ("columns", ColumnList), ("driverColumns", ColumnList), ("everythingColumns", ColumnList),
         ("sort", Sort), ("driverSort", Sort), ("everythingSort", Sort),
-        ("overviewSeen", Flag), ("filtersFolded", Flag), ("schemaVersion", Version), ("somethingElse", Odd)
+        ("overviewSeen", Flag), ("filtersFolded", Flag), ("schemaVersion", Version), ("somethingElse", Odd),
+        ("language", Language), ("rememberRecentQueries", Flag), ("startAsAdministrator", Flag),
+        ("recentQueries", Recent), ("savedQueries", Saved)
     ];
 
     private static readonly Gen<string> AnyMember = Gen.OneOf([.. Members.Select(member => Member(member.Key, member.Value))]);

@@ -33,6 +33,13 @@ public sealed class LayoutFilePropertyTests
 
     [Fact]
     [Trait("search", "weekly")]
+    public void A_layout_file_with_one_odd_value_is_read_or_named_and_what_is_read_is_whole()
+    {
+        Damaged.Swapped(Arranged().Render()).Searched(Holds, new(5_000) { Print = text => text });
+    }
+
+    [Fact]
+    [Trait("search", "weekly")]
     public void A_layout_file_written_by_hand_is_read_or_named_and_what_is_read_is_whole()
     {
         LayoutTexts.Shaped.Searched(Holds, new(10_000));
@@ -134,7 +141,7 @@ public sealed class LayoutFilePropertyTests
         }
 
         var broken = reading.Layouts is { } layouts
-            ? Scopes.Select(scope => Broken(ColumnPlan.Of(layouts.For(scope), scope), scope)).FirstOrDefault(said => said is not null)
+            ? Scopes.Select(scope => Broken(ColumnPlan.Of(layouts.For(scope), scope), scope)).FirstOrDefault(said => said is not null) ?? Choices(layouts)
             : null;
 
         if (broken is not null)
@@ -159,6 +166,38 @@ public sealed class LayoutFilePropertyTests
     }
 
     /// <summary>
+    /// What is wrong with the choices kept beside the columns, or nothing - the language, the recent searches
+    /// and the saved ones, whose bounds are written out here a second time. And the file this window writes over
+    /// the one it read says the same of every one of them, or somebody's search would go at the next close.
+    /// </summary>
+    private static string? Choices(ColumnLayouts layouts)
+    {
+        var said = Said(layouts);
+        var recent = layouts.RecentQueries;
+        var saved = layouts.SavedQueries;
+
+        (bool Held, string Rule)[] rules =
+        [
+            (said == Said(ColumnLayouts.Read(layouts.Render()).Layouts!), "written again they read the same"),
+            (recent.Count <= 5 && recent.All(one => one.Trim().Length is > 0 and <= 500), "at most five recent searches of a length somebody typed"),
+            (recent.Distinct(StringComparer.Ordinal).Count() == recent.Count, "no recent search twice"),
+            (saved.Count <= 50 && saved.All(one => one.Name.Length is > 0 and <= 60 && one.Query.Length is > 0 and <= 500), "at most fifty saved searches, each whole"),
+            (saved.Select(one => one.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count() == saved.Count, "no name twice"),
+            (layouts.Language is null or { Length: 2 or 3 }, "a language of two or three letters")
+        ];
+
+        // Nothing when every rule held, because the default of the pair has no words in it.
+        return Array.Find(rules, rule => !rule.Held).Rule;
+    }
+
+    private static string Said(ColumnLayouts layouts) => string.Join(
+        '\n',
+        [
+            $"{layouts.Language} {layouts.RememberRecent} {layouts.StartAsAdministrator} {layouts.OverviewSeen} {layouts.FiltersFolded}",
+            .. layouts.RecentQueries, .. layouts.SavedQueries.Select(one => $"{one.Name}={one.Query}")
+        ]);
+
+    /// <summary>
     /// A layout somebody has used: widths dragged on a third of the columns, shares on another third,
     /// columns turned on, a sort on two lists and both flags set - so that damage can land inside every
     /// kind of value the file holds, not only inside the default one.
@@ -169,7 +208,12 @@ public sealed class LayoutFilePropertyTests
         Used(EntryScope.Everything) with { Sort = new KeptSort("serviceName", Descending: false) })
     {
         OverviewSeen = true,
-        FiltersFolded = true
+        FiltersFolded = true,
+        Language = "pl",
+        RememberRecent = false,
+        RecentQueries = ["status:stopped start:auto", "spool"],
+        SavedQueries = [new("Ours", "tag:ours"), new("Not running", "start:auto status:stopped")],
+        StartAsAdministrator = true
     };
 
     private static ColumnLayout Used(EntryScope scope)

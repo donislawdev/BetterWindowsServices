@@ -35,6 +35,9 @@ public sealed record FieldDifference(string Field, DifferenceGroup Group, string
     /// document maps its fields one by one, so it does not reach it.
     /// </summary>
     public TriggerChange? Triggers { get; init; }
+
+    /// <summary>What a person is told this difference is about - see <see cref="DifferenceKind"/>.</summary>
+    public DifferenceKind Kind => DifferenceKinds.Of(this);
 }
 
 /// <summary>
@@ -57,7 +60,7 @@ public sealed record EntryPresence(string ServiceName, string DisplayName);
 /// change". A field Windows refused to BOTH sides is not here since 2026-10-14 - it is in
 /// <see cref="SnapshotDiff.RefusedByBoth"/>, said once for the comparison.
 /// </param>
-public sealed record ChangedEntry(
+public sealed partial record ChangedEntry(
     string ServiceName,
     string DisplayName,
     IReadOnlyList<FieldDifference> Differences,
@@ -309,11 +312,12 @@ public sealed partial record SnapshotDiff(
 
         var earlier = Kept(before.Entries, out var leftOutEarlier);
         var later = Kept(after.Entries, out var leftOutLater);
+        var copies = Copies(before.Entries).Concat(Copies(after.Entries)).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         // Case-insensitively, because that is how Windows treats a service name, so two
         // spellings are the same service rather than two. What used to stand here was a note
         // saying nothing checked for two entries matching this way - the caller above now does.
-        var left = earlier.ToDictionary(entry => entry.ServiceName, StringComparer.OrdinalIgnoreCase);
+        var left = earlier.ToDictionary(entry => entry.ServiceName, entry => WithoutCopies(entry, copies), StringComparer.OrdinalIgnoreCase);
         var right = later.ToDictionary(entry => entry.ServiceName, StringComparer.OrdinalIgnoreCase);
 
         var added = new List<EntryPresence>();
@@ -327,7 +331,7 @@ public sealed partial record SnapshotDiff(
         {
             if (left.TryGetValue(entry.ServiceName, out var was))
             {
-                var difference = Compare(was, entry, unseen, ignored, caveats.TriggerDetailDiffers);
+                var difference = Compare(was, WithoutCopies(entry, copies), unseen, ignored, caveats.TriggerDetailDiffers);
 
                 if (difference is not null)
                 {
@@ -365,28 +369,6 @@ public sealed partial record SnapshotDiff(
             caveats,
             new InstancesLeftOut(leftOutEarlier, leftOutLater),
             unlisted);
-    }
-
-    /// <summary>
-    /// The entries a comparison looks at: everything but the per-user session copies, and how many
-    /// of those there were.
-    ///
-    /// <b>By the role, never by the name</b> - stability report D-1, owner's decision of 2026-09-30.
-    /// A copy's name carries a session suffix, and a rule reading that shape would take a real
-    /// service whose name happens to end the same way for one. The role comes from the type bits the
-    /// manager hands over with every entry (docs/03, "Rola per-uzytkownik"), and it is spelled the
-    /// way the enumeration spells it, like every value in the file. The template the copies are made
-    /// from is not a copy and is compared field by field as before.
-    /// </summary>
-    private static List<EntryDocument> Kept(IReadOnlyList<EntryDocument> entries, out int leftOut)
-    {
-        var kept = entries
-            .Where(entry => !string.Equals(entry.PerUserRole, nameof(PerUserRole.Instance), StringComparison.Ordinal))
-            .ToList();
-
-        leftOut = entries.Count - kept.Count;
-
-        return kept;
     }
 
     /// <summary>
@@ -484,9 +466,11 @@ public sealed partial record SnapshotDiff(
             }
         }
 
+        var version = SharedVersion(was, now, skip.Concat(ignored));
+
         return differences.Count == 0 && incomparable.Count == 0
             ? null
-            : new ChangedEntry(after.ServiceName, after.DisplayName, differences, incomparable);
+            : new ChangedEntry(after.ServiceName, after.DisplayName, differences, incomparable) { VersionOnBothSides = version };
     }
 
     private static bool Comparable(string field) =>

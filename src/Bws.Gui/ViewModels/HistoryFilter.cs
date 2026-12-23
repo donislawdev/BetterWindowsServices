@@ -6,9 +6,12 @@ namespace Bws.Gui.ViewModels;
 /// Which lines of the change history the table shows - owner's decision J2-b of 2026-10-20, and the
 /// window's answer to backlog 578.
 ///
-/// <b>TWO QUESTIONS, TWO GROUPS IN ONE MENU.</b> The first is how: identical changes together on one
+/// <b>THREE QUESTIONS, THREE GROUPS IN ONE MENU.</b> The first is how: identical changes together on one
 /// line, or each change on its own. The second is whose and what: every change, the ones not made by
-/// SYSTEM, installations, start type changes. Measured on the owner's machine that day: 328 changes, 262
+/// SYSTEM, installations, start type changes. The third, since 2026-12-22, is when: any time, or the last
+/// day, week or month, counted back from the moment the log was read - "what happened here last night" is
+/// the question somebody opens this with, and typing a date into the search only answers it for one day.
+/// Measured on the owner's machine that day: 328 changes, 262
 /// of them Windows switching three services by itself, 56 one driver installed again by a Python tool.
 /// Together they make 21 lines, and without SYSTEM fewer still.
 ///
@@ -31,12 +34,20 @@ public sealed class HistoryFilter : Observable, IRowChoices
     /// <summary>The account Windows changes itself under - well known, the same on every machine.</summary>
     internal const string SystemSid = "S-1-5-18";
 
+    /// <summary>How far back the third group reaches, in days, and what each step is called.</summary>
+    private static readonly (int Days, Func<string> Name)[] Periods =
+    [
+        (1, () => Texts.Of("gui.history.show.day")),
+        (7, () => Texts.Of("gui.history.show.week")),
+        (30, () => Texts.Of("gui.history.show.month"))
+    ];
+
     private readonly RowChoiceSet<ServiceChange> _whose;
+    private readonly RowChoiceSet<ServiceChange> _when;
     private readonly RowChoice _together;
     private IReadOnlyList<ServiceChange> _all;
     private IReadOnlyList<IReadOnlyList<RowChoice>> _groups;
     private RowChoice _arranged;
-    private RowChoice _chosen;
     private int _shown;
     private string _searchText = string.Empty;
     private string[] _words = [];
@@ -47,24 +58,23 @@ public sealed class HistoryFilter : Observable, IRowChoices
     /// </summary>
     private string[] _said;
 
-    internal HistoryFilter(IReadOnlyList<ServiceChange> all)
+    /// <param name="read">When the log was read, which the last day, week and month are counted back from.</param>
+    internal HistoryFilter(IReadOnlyList<ServiceChange> all, DateTimeOffset read)
     {
         ArgumentNullException.ThrowIfNull(all);
 
         _all = all;
         _said = Said(all);
-        _whose = new RowChoiceSet<ServiceChange>((name, count) => Texts.Of("gui.history.show.counted", name, count), Choose);
+        _whose = new RowChoiceSet<ServiceChange>((name, count) => Texts.Of("gui.history.show.counted", name, count), Show);
+        _when = new RowChoiceSet<ServiceChange>((name, count) => Texts.Of("gui.history.show.counted", name, count), Show);
         _together = new RowChoice(Texts.Of("gui.history.show.together"), Texts.Of("gui.history.show.together"), Arrange);
 
         var each = new RowChoice(Texts.Of("gui.history.show.each"), Texts.Of("gui.history.show.each"), Arrange);
-        var whose = WhoseOf(all);
 
-        _groups = [[_together, each], whose];
+        _groups = Grouped([_together, each], WhoseOf(all), WhenOf(all, read));
 
         _arranged = _together;
         _arranged.Mark(chosen: true);
-        _chosen = whose[0];
-        _chosen.Mark(chosen: true);
 
         Rows = new ShownRows<HistoryRow>(Made());
     }
@@ -79,8 +89,15 @@ public sealed class HistoryFilter : Observable, IRowChoices
     /// <summary>The lines the table shows.</summary>
     public ShownRows<HistoryRow> Rows { get; }
 
-    /// <inheritdoc />
-    public string Button => Texts.Of("gui.history.show", _chosen.Name);
+    /// <summary>
+    /// The words on the button, naming what is shown - whose changes, and the period too once one is
+    /// chosen. The export writes this line, so a file of one week says that it is one.
+    /// </summary>
+    public string Button => Texts.Of(
+        "gui.history.show",
+        _when.Chosen == Texts.Of("gui.history.show.anyTime")
+            ? _whose.Chosen
+            : _whose.Chosen + Texts.Of("gui.cell.list.separator") + _when.Chosen);
 
     /// <inheritdoc />
     public string Hint => Texts.Of("gui.history.show.hint");
@@ -156,28 +173,21 @@ public sealed class HistoryFilter : Observable, IRowChoices
     }
 
     /// <summary>
-    /// The log read again - F5, or the view opened again - with the table and both ticks kept.
+    /// The log read again - F5, or the view opened again - with the table and every tick kept.
     ///
     /// <b>The same collection, so the order somebody sorted the table into stays</b> - GUI rule 3 of the
-    /// project notes: nothing resets on a refresh. The second group is made again, because its counts
-    /// are this reading's, and the tick goes back to the choice of the same name - or to every change,
-    /// when this reading no longer offers it.
+    /// project notes: nothing resets on a refresh. The second and the third group are made again, because
+    /// their counts are this reading's, and each tick goes back to the choice of the same name - or to
+    /// every change, when this reading no longer offers it.
     /// </summary>
-    internal void Renew(IReadOnlyList<ServiceChange> all)
+    internal void Renew(IReadOnlyList<ServiceChange> all, DateTimeOffset read)
     {
         ArgumentNullException.ThrowIfNull(all);
-
-        var name = _chosen.Name;
 
         _all = all;
         _said = Said(all);
 
-        var whose = WhoseOf(all);
-
-        _chosen = whose.FirstOrDefault(choice => string.Equals(choice.Name, name, StringComparison.Ordinal)) ?? whose[0];
-        _chosen.Mark(chosen: true);
-
-        Groups = [Groups[0], whose];
+        Groups = Grouped(Groups[0], WhoseOf(all), WhenOf(all, read));
 
         Show();
         Raise(nameof(Offered));
@@ -198,20 +208,12 @@ public sealed class HistoryFilter : Observable, IRowChoices
         Show();
     }
 
-    /// <summary>Whose and what - the second group's tick.</summary>
-    private void Choose(RowChoice choice)
-    {
-        if (!_whose.TryTakes(choice, out _))
-        {
-            return;
-        }
-
-        _chosen.Mark(chosen: false);
-        _chosen = choice;
-        _chosen.Mark(chosen: true);
-
-        Show();
-    }
+    /// <summary>
+    /// The groups the menu draws. A history no period would narrow - an empty one, or one all from today -
+    /// has no third group, because "any time" alone is a question with one answer.
+    /// </summary>
+    private static IReadOnlyList<IReadOnlyList<RowChoice>> Grouped(IReadOnlyList<RowChoice> how, List<RowChoice> whose, List<RowChoice> when) =>
+        when.Count > 1 ? [how, whose, when] : [how, whose];
 
     private void Show()
     {
@@ -221,15 +223,14 @@ public sealed class HistoryFilter : Observable, IRowChoices
         Raise(nameof(Showing));
     }
 
-    /// <summary>The lines for the two ticks and the search as they stand, in the history's own order - newest first.</summary>
+    /// <summary>The lines for the ticks and the search as they stand, in the history's own order - newest first.</summary>
     private List<HistoryRow> Made()
     {
-        var takes = _whose.TryTakes(_chosen, out var rule) ? rule : (_ => true);
         var shown = new List<ServiceChange>();
 
         for (var i = 0; i < _all.Count; i++)
         {
-            if (takes(_all[i]) && RowSearch.Finds(_said[i], _words))
+            if (_whose.Takes(_all[i]) && _when.Takes(_all[i]) && RowSearch.Finds(_said[i], _words))
             {
                 shown.Add(_all[i]);
             }
@@ -274,4 +275,15 @@ public sealed class HistoryFilter : Observable, IRowChoices
             (Texts.Of("gui.history.show.installed"), change => change.Kind == ChangeKind.Installed),
             (Texts.Of("gui.history.show.startType"), change => change.Kind == ChangeKind.StartTypeChanged)
         ]);
+
+    /// <summary>
+    /// When, after any time: the last day, week and month. A change the log holds no time for is in each of
+    /// them, the rule <c>bws history --since</c> has too (<see cref="ServiceChange.MayBeSince"/>).
+    /// </summary>
+    private List<RowChoice> WhenOf(IReadOnlyList<ServiceChange> all, DateTimeOffset read) => _when.Offered(
+        all,
+        Texts.Of("gui.history.show.anyTime"),
+        Periods.Select(period => (period.Name(), Within(read, period.Days))));
+
+    private static Func<ServiceChange, bool> Within(DateTimeOffset read, int days) => change => change.MayBeSince(read.AddDays(-days));
 }

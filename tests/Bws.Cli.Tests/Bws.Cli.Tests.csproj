@@ -64,6 +64,7 @@
       without anybody knowing how much.
     -->
     <Compile Include="..\Searching.cs" Link="Searching.cs" />
+    <Compile Include="..\Damaged.cs" Link="Damaged.cs" />
   </ItemGroup>
 
 </Project>

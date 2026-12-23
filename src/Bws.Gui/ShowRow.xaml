@@ -52,6 +52,7 @@
         -->
         <Grid Grid.Column="0"
               x:Name="SearchField"
+              VerticalAlignment="Center"
               Margin="{StaticResource MarginBetweenControls}">
             <Border Style="{StaticResource FieldFrame}">
                 <Grid>

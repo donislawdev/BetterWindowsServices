@@ -69,7 +69,7 @@ public sealed partial class HistoryReading : Observable, IEntryHistory, IMiddleV
     private (ChangeHistory History, string Name, DetailSection Section)? _made;
 
     /// <param name="reader">The log, or nothing for a model built without one - a test's state, which says so.</param>
-    /// <param name="clock">What the wait for the log is measured on, so a test does not wait it (<see cref="LogWrites"/>).</param>
+    /// <param name="clock">What the wait for the log is measured on, so a test does not wait it (<see cref="LogWrites"/>), and what the last day, week and month are counted back from.</param>
     /// <param name="says">The line under the window, for what an export did - Snapshotting is handed the same.</param>
     internal HistoryReading(IChangeHistoryReader? reader, IClock clock, Func<Says>? says = null)
     {
@@ -300,7 +300,7 @@ public sealed partial class HistoryReading : Observable, IEntryHistory, IMiddleV
     {
         if (_latest is { } history)
         {
-            sheet.Read(history);
+            sheet.Read(history, _clock.Now);
         }
         else if (_failure.Length > 0)
         {

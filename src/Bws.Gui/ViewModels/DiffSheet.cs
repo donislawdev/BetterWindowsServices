@@ -1,5 +1,6 @@
 using System.Globalization;
 using Bws.Core;
+using Bws.Core.History;
 using Bws.Core.Snapshots;
 
 namespace Bws.Gui.ViewModels;
@@ -32,17 +33,31 @@ public sealed class DiffSheet
     /// <summary>The sides as the head of the view describes them - one for a snapshot against this machine, two for two snapshots.</summary>
     public required IReadOnlyList<DiffSide> Sides { get; init; }
 
-    /// <summary>How many entries were added, removed and changed - the command line's summary line.</summary>
+    /// <summary>
+    /// How many entries were added and removed, and how many differ in each part of the comparison - the
+    /// command line's summary line, word for word in English. An entry whose program was replaced and
+    /// which also stopped is in two of the counts, so they do not add up to a number of entries.
+    /// </summary>
     public required string Counts { get; init; }
 
     /// <summary>Everything that makes this comparison less than exact, one sentence each, first on screen.</summary>
     public required IReadOnlyList<string> Caveats { get; init; }
 
-    /// <summary>Every row of the table - <see cref="DiffLines"/> says what one row is.</summary>
+    /// <summary>
+    /// The rows the table opens with - <see cref="DiffLines"/> says what one row is, and <see cref="Filter"/>
+    /// has the ones another row already says.
+    /// </summary>
     public required IReadOnlyList<DiffLine> Lines { get; init; }
 
     /// <summary>Which of the rows are on screen - all of them until somebody chooses otherwise.</summary>
     public required DiffFilter Filter { get; init; }
+
+    /// <summary>
+    /// Whether any row says who made its change - the column for it is there only then, because the System
+    /// log speaks only for this machine and only for some changes, and a column of blanks would read as
+    /// "nobody".
+    /// </summary>
+    public bool NamesWho => Lines.Any(line => line.By.Length > 0);
 
     /// <summary>The heading over the earlier side's values.</summary>
     public required string BeforeHeading { get; init; }
@@ -57,13 +72,14 @@ public sealed class DiffSheet
     public required string Same { get; init; }
 
     /// <summary>The sheet for a snapshot somebody opened, against this machine read now.</summary>
-    internal static DiffSheet Of(SnapshotMetadata earlier, SnapshotDiff diff)
+    /// <param name="trail">Who made the changes, as far as this machine's System log says - or nothing for a comparison that never asked.</param>
+    internal static DiffSheet Of(SnapshotMetadata earlier, SnapshotDiff diff, ChangeTrail? trail = null)
     {
         ArgumentNullException.ThrowIfNull(earlier);
         ArgumentNullException.ThrowIfNull(diff);
 
         const DiffSides between = DiffSides.WithThisMachine;
-        var lines = DiffLines.Of(diff, between);
+        var lines = DiffLines.Of(diff, between, trail);
         var machine = Printable.Of(earlier.Machine);
         var by = Printable.Of(earlier.TakenBy);
         var about = earlier.Elevated
@@ -75,9 +91,9 @@ public sealed class DiffSheet
             Title = Texts.Of("gui.diff.title"),
             Sides = [new DiffSide(about, Noted(earlier))],
             Counts = Counted(diff),
-            Caveats = DiffCaveats.Of(diff, between),
+            Caveats = [.. DiffCaveats.Of(diff, between), .. DiffCaveats.Of(trail ?? ChangeTrail.None)],
             Lines = lines,
-            Filter = new DiffFilter(lines),
+            Filter = new DiffFilter(lines, DiffLines.Of(diff, between, trail, DiffDetail.EveryField)),
             BeforeHeading = Texts.Of("gui.diff.column.before"),
             AfterHeading = Texts.Of("gui.diff.column.after"),
             Same = diff.Reported ? string.Empty : Texts.Of("gui.diff.same")
@@ -108,15 +124,20 @@ public sealed class DiffSheet
             Counts = Counted(diff),
             Caveats = DiffCaveats.Of(diff, between),
             Lines = lines,
-            Filter = new DiffFilter(lines),
+            Filter = new DiffFilter(lines, DiffLines.Of(diff, between, detail: DiffDetail.EveryField)),
             BeforeHeading = Texts.Of("gui.diff.column.earlier"),
             AfterHeading = Texts.Of("gui.diff.column.later"),
             Same = diff.Reported ? string.Empty : Texts.Of("gui.diff.files.same")
         };
     }
 
-    private static string Counted(SnapshotDiff diff) =>
-        Texts.Of("gui.diff.counts", diff.Added.Count, diff.Removed.Count, diff.Changed.Count);
+    private static string Counted(SnapshotDiff diff) => Texts.Of(
+        "gui.diff.counts",
+        diff.Added.Count,
+        diff.Removed.Count,
+        diff.Changed.Count(entry => entry.Kind == DifferenceKind.Setting),
+        diff.Changed.Count(entry => entry.Kind == DifferenceKind.ProgramFile),
+        diff.Changed.Count(entry => entry.State is not null));
 
     /// <summary>One snapshot of a pair, the way the second half of its side's sentence says it - rights and all.</summary>
     private static string Described(SnapshotMetadata metadata)

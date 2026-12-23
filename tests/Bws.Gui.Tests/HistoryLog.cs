@@ -98,5 +98,8 @@ internal sealed class HistoryLog : IChangeHistoryReader
         Words = new WindowsWords(null, null, "kernel mode driver", "demand start")
     };
 
+    /// <summary>When <see cref="Ordinary"/> is read: an hour after its newest change.</summary>
+    internal static DateTimeOffset Now => Day(20, 13);
+
     internal static DateTimeOffset Day(int day, int hour) => new(2026, 10, day, hour, 0, 0, TimeSpan.Zero);
 }

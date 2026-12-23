@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text.Json;
 using Bws.Core;
 using Bws.Core.Snapshots;
 
@@ -19,8 +18,6 @@ namespace Bws.Cli;
 /// </summary>
 internal static class RecoveryWords
 {
-    private static readonly JsonSerializerOptions Read = new(JsonSerializerDefaults.Web);
-
     /// <summary>
     /// The list as the lines <c>bws show</c> prints: "Failure 1: restart the service after 120 s", and the
     /// last item as "Failure 3 and later", because the manager repeats it past the end of the list
@@ -104,7 +101,7 @@ internal static class RecoveryWords
     /// </summary>
     internal static string? Line(string? json)
     {
-        if (json is null || Parsed(json) is not { } recovery || recovery.Actions is null || recovery.Actions.Any(action => action is null))
+        if (RecoveryDocument.Read(json) is not { } recovery)
         {
             return null;
         }
@@ -191,16 +188,4 @@ internal static class RecoveryWords
 
     /// <summary>Whether some item of the list does this - the question behind "not used".</summary>
     private static bool Uses(RecoveryDocument recovery, string action) => recovery.Actions.Any(item => item.Action == action);
-
-    private static RecoveryDocument? Parsed(string json)
-    {
-        try
-        {
-            return JsonSerializer.Deserialize<RecoveryDocument>(json, Read);
-        }
-        catch (JsonException)
-        {
-            return null;
-        }
-    }
 }

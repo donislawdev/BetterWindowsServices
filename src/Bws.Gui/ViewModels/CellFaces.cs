@@ -370,17 +370,8 @@ internal static class CellFaces
     /// showed it as blank would read as "not read yet", which is the one thing the four states of
     /// a Reading exist to keep apart.
     /// </summary>
-    public static string SignatureLabel(Reading<BinarySignature> reading) => Say(reading, signature =>
-        signature.Status switch
-        {
-            SignatureStatus.Trusted => Texts.Of("gui.cell.signature.trusted"),
-            SignatureStatus.NotSigned => Texts.Of("gui.cell.signature.notSigned"),
-            SignatureStatus.UntrustedRoot => Texts.Of("gui.cell.signature.untrustedRoot"),
-            SignatureStatus.Expired => Texts.Of("gui.cell.signature.expired"),
-            SignatureStatus.Revoked => Texts.Of("gui.cell.signature.revoked"),
-            SignatureStatus.Tampered => Texts.Of("gui.cell.signature.tampered"),
-            _ => Texts.Of("gui.cell.unknown")
-        });
+    public static string SignatureLabel(Reading<BinarySignature> reading) =>
+        Say(reading, signature => SignatureWords.Of(signature.Status));
 
     /// <summary>
     /// Who signed it, in a column of its own rather than in brackets beside the verdict.

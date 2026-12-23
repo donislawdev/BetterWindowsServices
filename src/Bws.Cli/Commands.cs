@@ -30,6 +30,7 @@ internal static class Commands
             CommandKind.History => HistoryCommand.Run(
                 options,
                 new WindowsChangeHistoryReader(),
+                new SystemClock(),
                 () => new WindowsScmCatalog(MachineRun.Followed(options)).ReadStatuses().Select(entry => entry.ServiceName),
                 Session.IsElevated()),
 
@@ -48,7 +49,7 @@ internal static class Commands
         {
             CommandKind.Tag or CommandKind.Note =>
                 NotesCommand.Run(options, machine.Entries, AdministratorsFolder.Home, Session.IsElevated()),
-            CommandKind.SnapshotDiff => SnapshotDiffCommand.Run(options, machine),
+            CommandKind.SnapshotDiff => SnapshotDiffCommand.Run(options, machine, new WindowsChangeHistoryReader()),
             CommandKind.SnapshotCreate => SnapshotCreateCommand.Run(options, machine),
             CommandKind.Show => ShowCommand.Run(options, machine),
             CommandKind.Check => CheckCommand.Run(options, machine, query, expected!),

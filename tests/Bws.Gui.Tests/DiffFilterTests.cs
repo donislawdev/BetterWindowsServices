@@ -15,15 +15,17 @@ public sealed class DiffFilterTests
     [Fact]
     public void Each_choice_carries_its_count_and_only_choices_that_narrow_anything_are_offered()
     {
-        // No "Not compared" - nothing here is - and no "Status", which did not move.
+        // No "Program files" and no "Running state" - neither moved - and no "Startup type", which is the one
+        // setting that did, so it would say "Settings" again.
         var filter = Mixed().Filter;
 
         Assert.Equal(
             [
                 Counted("gui.diff.show.all", 3),
                 Counted("gui.diff.show.differences", 2),
-                Texts.Of("gui.diff.show.counted", DiffLines.Label("startType"), 1),
-                Counted("gui.diff.show.uncertain", 1)
+                Counted("gui.diff.show.entries", 1),
+                Counted("gui.diff.show.settings", 1),
+                Counted("gui.diff.show.notCompared", 1)
             ],
             filter.Choices.Select(choice => choice.Label));
         Assert.True(filter.Choices[0].IsChosen);
@@ -74,11 +76,11 @@ public sealed class DiffFilterTests
         var sheet = Mixed();
         var raised = new List<string?>();
 
-        sheet.Filter.Choices[2].IsChosen = true;
-        sheet.Filter.Choices[2].PropertyChanged += (_, changed) => raised.Add(changed.PropertyName);
-        sheet.Filter.Choices[2].IsChosen = false;
+        sheet.Filter.Choices[3].IsChosen = true;
+        sheet.Filter.Choices[3].PropertyChanged += (_, changed) => raised.Add(changed.PropertyName);
+        sheet.Filter.Choices[3].IsChosen = false;
 
-        Assert.True(sheet.Filter.Choices[2].IsChosen);
+        Assert.True(sheet.Filter.Choices[3].IsChosen);
         Assert.Contains(nameof(RowChoice.IsChosen), raised);
         Assert.Equal(["Moved"], sheet.Filter.Rows.Select(row => row.ServiceName));
     }

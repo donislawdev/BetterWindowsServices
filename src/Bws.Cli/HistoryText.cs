@@ -6,7 +6,8 @@ namespace Bws.Cli;
 
 /// <summary>
 /// The human readable shape of the change history: what the log can speak for, said on the error
-/// channel, and one line per change on the data channel, newest first.
+/// channel, and one line per change on the data channel, newest first - or per group of identical ones,
+/// owner's decision of 2026-12-22, because Windows switching BITS back and forth filled 250 lines of 391.
 ///
 /// <b>The sentences go to the error channel because they are about the answer rather than part of
 /// it</b> - the contract in docs/02 keeps the data channel for data, so a pipe gets rows and a person
@@ -20,7 +21,9 @@ internal static class HistoryText
     /// <param name="history">The whole history, for what the log can speak for.</param>
     /// <param name="shown">The changes about to be shown - all of them, or one entry's.</param>
     /// <param name="serviceName">The name asked about, or null for the whole machine.</param>
-    internal static IReadOnlyList<string> Admissions(ChangeHistory history, IReadOnlyList<ServiceChange> shown, string? serviceName)
+    /// <param name="since">How far back somebody asked to look, or null for as far as the log goes.</param>
+    internal static IReadOnlyList<string> Admissions(
+        ChangeHistory history, IReadOnlyList<ServiceChange> shown, string? serviceName, DateTimeOffset? since = null)
     {
         var lines = new List<string> { Reach(history.Log) };
 
@@ -39,6 +42,11 @@ internal static class HistoryText
         if (history.Log.Mode == LogMode.AutoBackup)
         {
             lines.Add(Texts.Of("cli.history.log.autoBackup"));
+        }
+
+        if (since is not null)
+        {
+            lines.Add(Texts.Of("cli.history.since", When(since)));
         }
 
         if (serviceName is null && history.HasInstallations)
@@ -64,54 +72,63 @@ internal static class HistoryText
             }
         }
 
-        if (shown.Count == 0)
-        {
-            lines.Add(serviceName is null
-                ? Texts.Of("cli.history.nothing")
-                : Texts.Of("cli.history.nothingFor", serviceName));
-        }
-        else
-        {
-            lines.Add(Texts.Of("cli.history.windowsWords"));
-        }
+        lines.Add(shown.Count == 0 ? Nothing(serviceName, since) : Texts.Of("cli.history.windowsWords"));
 
         return lines;
     }
 
-    /// <summary>One line per change, newest first, under a header - or nothing at all for no changes.</summary>
-    internal static string Render(IReadOnlyList<ServiceChange> changes)
+    /// <summary>A history with no line in it, said by what was asked for.</summary>
+    private static string Nothing(string? serviceName, DateTimeOffset? since) => (serviceName, since) switch
     {
-        if (changes.Count == 0)
+        (null, null) => Texts.Of("cli.history.nothing"),
+        (null, _) => Texts.Of("cli.history.nothingSince"),
+        (_, null) => Texts.Of("cli.history.nothingFor", serviceName),
+        _ => Texts.Of("cli.history.nothingForSince", serviceName)
+    };
+
+    /// <summary>
+    /// One line per group, newest first, under a header - or nothing at all for no changes. How many times and
+    /// since when are columns only when some change came more than once, so a history without one reads
+    /// exactly as it always has.
+    /// </summary>
+    internal static string Render(IReadOnlyList<ChangeGroup> groups)
+    {
+        if (groups.Count == 0)
         {
             return string.Empty;
         }
 
-        var rows = new List<string[]>(changes.Count + 1)
+        var repeats = groups.Any(group => group.Times > 1);
+
+        var rows = new List<string[]>(groups.Count + 1)
         {
-            new[]
-            {
-                Texts.Of("cli.column.when"),
-                Texts.Of("cli.column.by"),
-                Texts.Of("cli.column.entry"),
-                Texts.Of("cli.column.change")
-            }
+            Row(
+                Texts.Of(repeats ? "cli.column.last" : "cli.column.when"),
+                repeats ? [Texts.Of("cli.column.times"), Texts.Of("cli.column.first")] : [],
+                [Texts.Of("cli.column.by"), Texts.Of("cli.column.entry"), Texts.Of("cli.column.change")])
         };
 
-        foreach (var change in changes)
+        foreach (var group in groups)
         {
-            // Every cell through Printable, before the widths are counted - the values were written
-            // by whoever installed a service, and a line break in one turns one row into two.
-            rows.Add(
-            [
-                Printable.Of(When(change.At)),
-                Printable.Of(Who(change.By)),
-                Printable.Of(Entry(change)),
-                Printable.Of(What(change))
-            ]);
+            rows.Add(Row(
+                When(group.Last),
+                repeats ? Repeated(group) : [],
+                [Who(group.Latest.By), Entry(group.Latest), What(group.Latest)]));
         }
 
         return ListingTable.Layout(rows);
     }
+
+    /// <summary>How many times and the first of them - empty for a change that came once, which is its own first.</summary>
+    private static string[] Repeated(ChangeGroup group) =>
+        group.Times == 1 ? [string.Empty, string.Empty] : [group.Times.ToString(CultureInfo.InvariantCulture), When(group.First)];
+
+    /// <summary>
+    /// Every cell through Printable, before the widths are counted - the values were written by whoever
+    /// installed a service, and a line break in one turns one row into two.
+    /// </summary>
+    private static string[] Row(string when, string[] repeated, string[] rest) =>
+        [.. new[] { when }.Concat(repeated).Concat(rest).Select(Printable.Of)];
 
     /// <summary>
     /// How far back the log reaches, as the first sentence - and only that.
@@ -141,13 +158,13 @@ internal static class HistoryText
     /// The time on this machine's clock, to the second - two changes a person makes in one minute
     /// are two lines, and with minutes only they would look like one change printed twice.
     /// </summary>
-    private static string When(DateTimeOffset? at) =>
+    internal static string When(DateTimeOffset? at) =>
         at is { } time
             ? time.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)
             : Texts.Of("cli.history.notRecorded");
 
     /// <summary>The name when this machine could give one, and the SID itself otherwise.</summary>
-    private static string Who(Actor? by) => by?.Name ?? by?.Sid ?? Texts.Of("cli.history.notRecorded");
+    internal static string Who(Actor? by) => by?.Name ?? by?.Sid ?? Texts.Of("cli.history.notRecorded");
 
     /// <summary>
     /// The entry by its service name - or its display name IN QUOTES when that is all the event has,

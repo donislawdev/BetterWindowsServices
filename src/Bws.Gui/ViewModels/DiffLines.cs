@@ -1,41 +1,8 @@
 using Bws.Core;
+using Bws.Core.History;
 using Bws.Core.Snapshots;
 
 namespace Bws.Gui.ViewModels;
-
-/// <summary>
-/// One row of the comparison table: an entry, one thing about it, and what that thing was on the
-/// earlier side and is on the later one.
-/// </summary>
-/// <param name="ServiceName">The identity the two sides were matched by - `ADR-14`.</param>
-/// <param name="What">
-/// The field, in the words the list's column heading uses for it - or, for an entry that came or
-/// went, a sentence saying so.
-/// </param>
-public sealed record DiffLine(string ServiceName, string DisplayName, string What, string Before, string After)
-{
-    /// <summary>
-    /// What kind of row this is - the question the filter over the table asks (W2-b). Kept beside the
-    /// words rather than read back out of them, because the words are a translation and this is not.
-    /// </summary>
-    internal DiffLineKind Kind { get; init; }
-
-    /// <summary>
-    /// The snapshot's own name for the field a row is about, or null for a row about a whole entry -
-    /// what the filter groups the changed rows by.
-    /// </summary>
-    internal string? Field { get; init; }
-}
-
-/// <summary>The five kinds of row the comparison table holds, in the order <see cref="DiffLines.Of"/> lays them out.</summary>
-internal enum DiffLineKind
-{
-    Added,
-    Removed,
-    Uncertain,
-    Changed,
-    NotCompared
-}
 
 /// <summary>
 /// The table under a comparison: one row per field that differs, one per entry that came, went or
@@ -53,25 +20,32 @@ internal enum DiffLineKind
 /// </summary>
 internal static class DiffLines
 {
-    internal static IReadOnlyList<DiffLine> Of(SnapshotDiff diff, DiffSides sides) =>
-    [
-        .. diff.Added.Select(entry => Presence(
-            entry, DiffLineKind.Added, Added(sides), Texts.Of("gui.diff.row.notThere"), Texts.Of("gui.diff.row.there"))),
-        .. diff.Removed.Select(entry => Presence(
-            entry, DiffLineKind.Removed, Removed(sides), Texts.Of("gui.diff.row.there"), Texts.Of("gui.diff.row.notThere"))),
+    /// <param name="detail">Whether a row another one already says is left out - <see cref="DiffDetail"/>.</param>
+    internal static IReadOnlyList<DiffLine> Of(SnapshotDiff diff, DiffSides sides, ChangeTrail? trail = null, DiffDetail detail = DiffDetail.Brief)
+    {
+        var made = new Making(trail ?? ChangeTrail.None, detail);
 
-        // Its own rows rather than among the removals or the additions, for the reason the command
-        // line gives its own heading: "these are gone" and "one side could not see them" are
-        // different sentences, and only one of them is a fact.
-        .. diff.Uncertain.Select(entry => Presence(
-            entry, DiffLineKind.Uncertain, Texts.Of("gui.diff.row.uncertain"), Texts.Of("gui.diff.row.cannotTell"), Texts.Of("gui.diff.row.cannotTell"))),
+        return
+        [
+            .. diff.Added.Select(entry => Presence(
+                entry, DiffLineKind.Added, Added(sides), Texts.Of("gui.diff.row.notThere"), Texts.Of("gui.diff.row.there"))
+                with { By = By(made.Trail.InstallationOf(entry.ServiceName)) }),
+            .. diff.Removed.Select(entry => Presence(
+                entry, DiffLineKind.Removed, Removed(sides), Texts.Of("gui.diff.row.there"), Texts.Of("gui.diff.row.notThere"))),
+            .. diff.Changed.Concat(diff.NotFullyCompared).SelectMany(entry => Fields(entry, made)),
 
-        // Seen on one side only too, and filtered with those - but the manager says it still holds these,
-        // so the row says so rather than "cannot tell" (logic report S03, 2026-10-27).
-        .. diff.Unlisted.Select(entry => Presence(
-            entry, DiffLineKind.Uncertain, Texts.Of("gui.diff.row.unlisted"), Texts.Of("gui.diff.row.there"), Texts.Of("gui.diff.row.notListed"))),
-        .. diff.Changed.Concat(diff.NotFullyCompared).SelectMany(Fields)
-    ];
+            // Its own rows rather than among the removals or the additions, for the reason the command
+            // line gives its own heading: "these are gone" and "one side could not see them" are
+            // different sentences, and only one of them is a fact.
+            .. diff.Uncertain.Select(entry => Presence(
+                entry, DiffLineKind.Uncertain, Texts.Of("gui.diff.row.uncertain"), Texts.Of("gui.diff.row.cannotTell"), Texts.Of("gui.diff.row.cannotTell"))),
+
+            // Seen on one side only too, and filtered with those - but the manager says it still holds these,
+            // so the row says so rather than "cannot tell" (logic report S03, 2026-10-27).
+            .. diff.Unlisted.Select(entry => Presence(
+                entry, DiffLineKind.Uncertain, Texts.Of("gui.diff.row.unlisted"), Texts.Of("gui.diff.row.there"), Texts.Of("gui.diff.row.notListed")))
+        ];
+    }
 
     /// <summary>
     /// The heading the list puts over this field, or the field's own name when the list has no column
@@ -100,18 +74,24 @@ internal static class DiffLines
     private static DiffLine Presence(EntryPresence entry, DiffLineKind kind, string what, string before, string after) =>
         new(Printable.Of(entry.ServiceName), Printable.Of(entry.DisplayName), what, before, after) { Kind = kind };
 
-    private static IEnumerable<DiffLine> Fields(ChangedEntry entry)
+    private static IEnumerable<DiffLine> Fields(ChangedEntry entry, Making made)
     {
         var name = Printable.Of(entry.ServiceName);
         var shown = Printable.Of(entry.DisplayName);
+        var brief = entry.InBrief;
 
-        foreach (var row in entry.Differences.SelectMany(Rows))
+        foreach (var difference in made.Detail == DiffDetail.EveryField ? entry.Differences : brief)
         {
-            yield return new DiffLine(name, shown, What(row.Difference), row.Before, row.After)
+            foreach (var row in made.Detail == DiffDetail.Brief && InShort(entry, difference) is { } one ? [one] : Rows(difference))
             {
-                Kind = DiffLineKind.Changed,
-                Field = row.Difference.Field
-            };
+                yield return new DiffLine(name, shown, row.What, row.Before, row.After)
+                {
+                    Kind = KindOf(difference),
+                    Field = difference.Field,
+                    Unexplained = difference.Kind == DifferenceKind.ProgramFile && difference.Field != Version && brief.Contains(difference),
+                    By = By(made.Trail.Of(entry.ServiceName, difference.Field))
+                };
+            }
         }
 
         // Named, never counted as a change - the rule 8 argument the command line makes at the same
@@ -127,14 +107,40 @@ internal static class DiffLines
         }
     }
 
+    /// <summary>What every row of one table is made with: who changed what, and how much of an entry to show.</summary>
+    private readonly record struct Making(ChangeTrail Trail, DiffDetail Detail);
+
+    private const string Version = "fileVersion";
+
+    private static DiffLineKind KindOf(FieldDifference difference) => difference.Kind switch
+    {
+        DifferenceKind.Setting => DiffLineKind.Setting,
+        DifferenceKind.ProgramFile => DiffLineKind.ProgramFile,
+        _ => DiffLineKind.RunningState
+    };
+
     /// <summary>
-    /// The field, marked when it is about what was running rather than how the machine is set up -
-    /// the distinction `--exit-code` draws since 2026-09-30, and the one a person most needs to see.
+    /// The row a program file gets while every field is not asked for, or null for a difference that reads
+    /// the same either way.
+    ///
+    /// <b>A version is its number</b>, without the name of the Windows build some makers write after it. <b>A hash
+    /// nothing else explains is a sentence</b>, because two times sixty four characters say only that they
+    /// differ - and whether the two files call themselves the same version is the thing to know about them.
+    /// The hashes themselves are one tick away, under "Show".
     /// </summary>
-    private static string What(FieldDifference difference) =>
-        difference.Group == DifferenceGroup.RunningState
-            ? Texts.Of("gui.diff.row.state", Label(difference.Field))
-            : Label(difference.Field);
+    private static ChangedRow? InShort(ChangedEntry entry, FieldDifference difference) => difference.Field switch
+    {
+        Version when entry.OnlyVersion is { } step => new ChangedRow(Label(Version), Value(step.Before), Value(step.After)),
+        "binaryHash" when entry.VersionOnBothSides is { } version => new ChangedRow(
+            Texts.Of("gui.diff.row.contents"), Printable.Of(version), Texts.Of("gui.diff.row.sameVersion")),
+        "binaryHash" => new ChangedRow(
+            Texts.Of("gui.diff.row.contents"), Texts.Of("gui.diff.row.versionNotKnown"), Texts.Of("gui.diff.row.differentFile")),
+        _ => null
+    };
+
+    /// <summary>Who and when, in one cell of its own, or empty when the log holds nothing about it.</summary>
+    private static string By(ServiceChange? change) =>
+        change is null ? string.Empty : Texts.Of("gui.diff.by", HistoryWords.Who(change.By), HistoryWords.When(change.At));
 
     /// <summary>
     /// The before and the after of each row one difference makes: one row, or for the triggers a row per
@@ -150,27 +156,29 @@ internal static class DiffLines
     /// </summary>
     private static IEnumerable<ChangedRow> Rows(FieldDifference difference)
     {
-        // The recovery in words, one row, since 2026-11-23 (backlog 555) - as JSON it is a few hundred
-        // characters of braces. A side that is not a recovery is shown as it is, and so are both when the
-        // words would read the same.
-        if (difference.Field == "recovery")
-        {
-            var (before, after) = RecoveryWords.Sides(difference.Before, difference.After);
+        var what = Label(difference.Field);
 
-            return [new ChangedRow(difference, Value(before ?? difference.Before), Value(after ?? difference.After))];
+        if (difference.Triggers is { } change && change.Removed.Count + change.Added.Count > 0)
+        {
+            return change.Removed.Select(trigger => new ChangedRow(what, TriggerLines.Line(trigger), Value(null)))
+                .Concat(change.Added.Select(trigger => new ChangedRow(what, Value(null), TriggerLines.Line(trigger))));
         }
 
-        if (difference.Triggers is not { } change || change.Removed.Count + change.Added.Count == 0)
+        // The recovery in words, one row, since 2026-11-23 (backlog 555), and the signature since 2026-12-22 -
+        // as JSON each is braces. A side that is not one is shown as it is, and so are both when the words
+        // would read the same.
+        var (before, after) = difference.Field switch
         {
-            return [new ChangedRow(difference, Value(difference.Before), Value(difference.After))];
-        }
+            "recovery" => RecoveryWords.Sides(difference.Before, difference.After),
+            "signature" => SignatureWords.Sides(difference.Before, difference.After),
+            _ => (null, null)
+        };
 
-        return change.Removed.Select(trigger => new ChangedRow(difference, TriggerLines.Line(trigger), Value(null)))
-            .Concat(change.Added.Select(trigger => new ChangedRow(difference, Value(null), TriggerLines.Line(trigger))));
+        return [new ChangedRow(what, Value(before ?? difference.Before), Value(after ?? difference.After))];
     }
 
     /// <summary>One row a difference makes, before it is a <see cref="DiffLine"/>.</summary>
-    private readonly record struct ChangedRow(FieldDifference Difference, string Before, string After);
+    private readonly record struct ChangedRow(string What, string Before, string After);
 
     /// <summary>A missing value in a word rather than a blank cell, which reads as the window running out of room.</summary>
     private static string Value(string? value) =>

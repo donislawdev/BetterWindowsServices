@@ -1,4 +1,5 @@
 using Bws.Core;
+using Bws.Core.History;
 using Bws.Core.Snapshots;
 
 namespace Bws.Gui.ViewModels;
@@ -13,7 +14,9 @@ public static partial class Catalogue
     /// Three comparisons of the catalogue's own specimens, made by <see cref="SnapshotDiff"/> exactly as
     /// the window makes one.
     ///
-    /// <b>Data</b> is the ordinary case - a startup type and a state that moved, one entry gone.
+    /// <b>Data</b> is the ordinary case, a row of every kind - one entry gone, a startup type changed by
+    /// somebody the log names, a program updated and one that is other contents under the same version, a
+    /// state that moved.
     /// <b>Empty</b> is a snapshot against itself, which is a sentence rather than a table.
     /// <b>Extreme</b> is everything a comparison can admit at once: another machine, a side read
     /// without administrator rights, a field refused to both sides, the longest name and the longest
@@ -27,14 +30,8 @@ public static partial class Catalogue
     internal static (DiffSheet Data, DiffSheet Empty, DiffSheet Extreme) Comparisons()
     {
         var specimens = Specimens();
-        var earlier = Taken(specimens, "CATALOGUE", elevated: true);
-
-        var moved = specimens
-            .Where(entry => entry.ServiceName != "Ghost")
-            .Select(entry => entry.ServiceName == "Spooler"
-                ? entry with { StartType = Reading<StartType>.Present(StartType.Manual), Status = EntryStatus.Stopped }
-                : entry)
-            .ToList();
+        var earlier = Taken([.. specimens.Select(entry => WithFile(entry, "10.0.26200.6899 (WinBuild.160101.0800)", 'a'))], "CATALOGUE", elevated: true);
+        var moved = specimens.Where(entry => entry.ServiceName != "Ghost").Select(Later).ToList();
 
         var refused = specimens
             .Select(entry => entry with
@@ -50,6 +47,31 @@ public static partial class Catalogue
             Sheet(earlier, earlier),
             Narrowed(Files(Taken(refused, "ANOTHER-MACHINE", elevated: false), Taken(refused.Select(Changed).ToList(), "CATALOGUE", elevated: true))));
     }
+
+    /// <summary>What a week and a Windows update did to one specimen.</summary>
+    private static ScmEntry Later(ScmEntry entry)
+    {
+        var unchanged = WithFile(entry, "10.0.26200.6899 (WinBuild.160101.0800)", 'a');
+
+        return entry.ServiceName switch
+        {
+            "Spooler" => unchanged with { StartType = Reading<StartType>.Present(StartType.Manual), Status = EntryStatus.Stopped },
+            "disk" => WithFile(entry, "10.0.26200.7171 (WinBuild.160101.0800)", 'b'),
+            "NTFS" => WithFile(entry, "10.0.26200.6899 (WinBuild.160101.0800)", 'c') with
+            {
+                Signature = Reading<BinarySignature>.Present(new BinarySignature(SignatureStatus.Tampered, 0, "Microsoft Windows"))
+            },
+            _ => unchanged
+        };
+    }
+
+    /// <summary>The specimen with its program file read, which the list's own specimens leave to a second pass.</summary>
+    private static ScmEntry WithFile(ScmEntry entry, string version, char hash) => entry with
+    {
+        FileVersion = Reading<string>.Present(version),
+        BinaryHash = Reading<string>.Present(new string(hash, 64)),
+        Signature = Reading<BinarySignature>.Present(new BinarySignature(SignatureStatus.Trusted, 0, "Microsoft Windows"))
+    };
 
     /// <summary>
     /// The form before a snapshot (W2-d) in the states it has: a note typed, none, the machine being
@@ -74,10 +96,10 @@ public static partial class Catalogue
         return form;
     }
 
-    /// <summary>The last choice under "Show", so the cell shows a table narrowed and the line saying by how much.</summary>
+    /// <summary>The first narrower choice under "Show", so the cell shows a table narrowed and the line saying by how much.</summary>
     private static DiffSheet Narrowed(DiffSheet sheet)
     {
-        sheet.Filter.Choose(sheet.Filter.Choices[^1]);
+        sheet.Filter.Choices[1].IsChosen = true;
 
         return sheet;
     }
@@ -114,11 +136,16 @@ public static partial class Catalogue
     /// <summary>The rows of a comparison under a search that finds none of them.</summary>
     private static DiffFilter Unmatched(DiffSheet compared) => new(compared.Lines) { SearchText = "nothing like this" };
 
-    /// <summary>The longest specimen with its description moved, so the extreme cell has a long value in a cell.</summary>
-    private static ScmEntry Changed(ScmEntry entry) =>
-        entry.ServiceName == LongestSpecimen().ServiceName
-            ? entry with { Description = Reading<string>.Present(LongDescription) }
-            : entry;
+    /// <summary>
+    /// The longest specimen with its description moved, so the extreme cell has a long value in a cell - and
+    /// one that stopped, so there is something for the narrowed table to hide.
+    /// </summary>
+    private static ScmEntry Changed(ScmEntry entry) => entry.ServiceName switch
+    {
+        "Spooler" => entry with { Status = EntryStatus.Stopped },
+        _ when entry.ServiceName == LongestSpecimen().ServiceName => entry with { Description = Reading<string>.Present(LongDescription) },
+        _ => entry
+    };
 
     private static Snapshot Taken(IReadOnlyList<ScmEntry> entries, string machine, bool elevated) =>
         new(
@@ -140,10 +167,14 @@ public static partial class Catalogue
             },
             [.. entries.Select(EntryDocument.From)]);
 
+    /// <summary>The later one read a week after the earlier, with the catalogue's own log asked who - the week the log's changes are in.</summary>
     private static DiffSheet Sheet(Snapshot earlier, Snapshot later) =>
         SnapshotDiff.TryBetween(earlier, later, out var diff, out var failure)
-            ? DiffSheet.Of(earlier.Metadata, diff)
+            ? DiffSheet.Of(earlier.Metadata, diff, ChangeTrail.Read(diff, earlier, AWeekOn(later), new Recorded(Recorded.Ordinary())))
             : throw new InvalidOperationException("The catalogue's own snapshots would not compare: " + failure);
+
+    private static Snapshot AWeekOn(Snapshot snapshot) =>
+        snapshot with { Metadata = snapshot.Metadata with { TakenAt = snapshot.Metadata.TakenAt.AddDays(7) } };
 
     /// <summary>Two of the catalogue's snapshots as two files, the second name long enough to wrap.</summary>
     private static DiffSheet Files(Snapshot earlier, Snapshot later) =>

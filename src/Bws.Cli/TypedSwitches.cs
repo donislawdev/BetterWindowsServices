@@ -20,7 +20,8 @@ internal sealed class TypedSwitches
     /// after it, because a script with a typo in its query must not receive the whole machine and a green exit
     /// code. <c>--query=</c> and <c>--query ""</c> are the same mistake one layer out, usually a shell that expanded
     /// a variable to nothing. An empty <c>--expect</c> would expect nothing and so pass everything, no search can be
-    /// saved under an empty name, a period of nothing is not a period, and an empty account is not an account.
+    /// saved under an empty name, a period of nothing is not a period, neither is a time to look back to, and an
+    /// empty account is not an account.
     /// <b>No --query means everything, and an EMPTY one means somebody typed something that came to nothing.</b>
     /// Spaces alone count as empty, for the reason the query language treats them so.
     ///
@@ -33,6 +34,7 @@ internal sealed class TypedSwitches
         ("--query", false),
         ("--saved", false),
         ("--expect", false),
+        ("--since", false),
         ("--note", true),
         ("--timeout", true),
         ("--remove-logon-right", false),

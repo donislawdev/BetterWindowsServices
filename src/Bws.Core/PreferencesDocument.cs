@@ -147,7 +147,7 @@ public static class PreferencesDocument
         }
         catch (JsonException problem)
         {
-            return new PreferencesTree { Unreadable = problem.Message };
+            return new PreferencesTree { Unreadable = JsonTrouble.Said(problem) };
         }
         catch (InvalidOperationException problem)
         {

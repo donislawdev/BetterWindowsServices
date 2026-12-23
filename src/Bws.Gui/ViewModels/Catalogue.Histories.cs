@@ -52,7 +52,8 @@ public static partial class Catalogue
     {
         var sheet = new HistorySheet();
 
-        sheet.Read(history);
+        // Counted back from the evening of the newest change, so the periods under "Show" have something to offer.
+        sheet.Read(history, new DateTimeOffset(2026, 10, 20, 20, 0, 0, TimeSpan.Zero));
 
         return sheet;
     }

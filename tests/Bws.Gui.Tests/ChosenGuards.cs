@@ -259,6 +259,62 @@ public sealed class ChosenGuards
         Assert.NotEmpty(chosen.Notice);
     }
 
+    /// <summary>
+    /// A service that went while the list was held still under the pointer is still a row somebody can press Enter
+    /// on, and the panel says at once that it has gone. A quiet tick asks the panel nothing, so until 2026-12-23
+    /// it described the service with no word about it for as long as the pointer stayed on the list.
+    /// </summary>
+    [Fact]
+    public async Task Opening_a_row_whose_service_has_already_gone_says_so_at_once()
+    {
+        var machine = new LiveMachine(Rows.Entry("Spooler"), Rows.Entry("BITS"));
+        var model = new MainViewModel(machine, new SteppedClock());
+
+        await model.LoadAsync();
+
+        model.Interacting = true;
+        machine.Remove("BITS");
+        await model.RefreshAsync();
+
+        // The control: the row is still there to press Enter on, which is what holding the list means.
+        model.Chosen.Row = Assert.Single(model.Rows, row => row.ServiceName == "BITS");
+        model.Chosen.Show();
+
+        Assert.True(model.Chosen.Gone);
+
+        model.Chosen.Row = Assert.Single(model.Rows, row => row.ServiceName == "Spooler");
+        model.Chosen.Show();
+
+        Assert.False(model.Chosen.Gone);
+    }
+
+    /// <summary>
+    /// Removed and installed again under a new display name, which is what an update of a program does: the name is
+    /// the entry (`ADR-14`), so the panel goes on with the new row rather than calling the service gone.
+    /// </summary>
+    [Fact]
+    public async Task A_service_installed_again_is_the_one_the_panel_was_open_on()
+    {
+        var machine = new LiveMachine(Rows.Entry("Spooler"), Rows.Entry("BITS"));
+        var model = new MainViewModel(machine, new SteppedClock());
+
+        await model.LoadAsync();
+
+        model.Chosen.Row = model.Rows.First(row => row.ServiceName == "BITS");
+        model.Chosen.Show();
+
+        machine.Remove("BITS");
+        await model.RefreshAsync();
+
+        Assert.True(model.Chosen.Gone);
+
+        machine.Install(Rows.Entry("BITS", "Installed again"));
+        await model.RefreshAsync();
+
+        Assert.False(model.Chosen.Gone);
+        Assert.Equal("Installed again", model.Chosen.ShownLabel);
+    }
+
     /// <summary>Closing puts the admission away with the panel, or the next one opens wearing it.</summary>
     [Fact]
     public void Closing_takes_the_admission_with_it()

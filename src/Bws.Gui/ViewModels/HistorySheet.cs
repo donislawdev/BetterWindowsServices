@@ -24,7 +24,7 @@ public sealed class HistorySheet : Observable
 
     internal HistorySheet()
     {
-        Filter = new HistoryFilter([]);
+        Filter = new HistoryFilter([], default);
     }
 
     /// <summary>The lines the table shows and the choices over it.</summary>
@@ -72,11 +72,12 @@ public sealed class HistorySheet : Observable
     }
 
     /// <summary>A reading came back.</summary>
-    internal void Read(ChangeHistory history)
+    /// <param name="now">What the periods under "Show" are counted back from.</param>
+    internal void Read(ChangeHistory history, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(history);
 
-        Filter.Renew(history.Changes);
+        Filter.Renew(history.Changes, now);
         Admissions = HistoryWords.Admissions(history, history.Changes, oneEntry: false);
         Said = string.Empty;
     }
@@ -84,7 +85,7 @@ public sealed class HistorySheet : Observable
     /// <summary>A reading failed - the sentence says why, and nothing from an earlier reading stays.</summary>
     internal void Failed(string why)
     {
-        Filter.Renew([]);
+        Filter.Renew([], default);
         Admissions = [];
         Said = why;
     }

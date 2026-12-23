@@ -295,7 +295,7 @@ internal static class ListingTable
     /// a listing column is worth today. `CLAUDE.md` says not to assume an English Windows, and
     /// this is the one place that still does.
     /// </summary>
-    private static int Wide(string cell)
+    internal static int Wide(string cell)
     {
         var elements = System.Globalization.StringInfo.GetTextElementEnumerator(cell);
         var width = 0;

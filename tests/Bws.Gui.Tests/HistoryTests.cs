@@ -15,7 +15,7 @@ public sealed class HistoryTests
     public void Identical_changes_share_a_line_by_default_and_the_line_under_show_says_so()
     {
         // Seven changes: BITS twice each way by SYSTEM, a driver installed twice, Spooler once.
-        var filter = new HistoryFilter(HistoryLog.Ordinary().Changes);
+        var filter = new HistoryFilter(HistoryLog.Ordinary().Changes, HistoryLog.Now);
 
         Assert.Equal(4, filter.Rows.Count);
         Assert.Equal(Texts.Of("gui.history.showing.grouped.many", 7, 4), filter.Showing);
@@ -28,7 +28,7 @@ public sealed class HistoryTests
     [Fact]
     public void Each_change_on_its_own_line_shows_all_of_them_and_hides_nothing()
     {
-        var filter = new HistoryFilter(HistoryLog.Ordinary().Changes);
+        var filter = new HistoryFilter(HistoryLog.Ordinary().Changes, HistoryLog.Now);
 
         filter.Groups[0][1].IsChosen = true;
 
@@ -40,7 +40,7 @@ public sealed class HistoryTests
     [Fact]
     public void The_second_group_counts_each_choice_and_not_by_system_says_how_many_of_how_many()
     {
-        var filter = new HistoryFilter(HistoryLog.Ordinary().Changes);
+        var filter = new HistoryFilter(HistoryLog.Ordinary().Changes, HistoryLog.Now);
 
         Assert.Equal(
             [
@@ -67,7 +67,8 @@ public sealed class HistoryTests
         [
             HistoryLog.BySystem("BITS", HistoryLog.Day(20, 11)),
             HistoryLog.BySystem("BITS", HistoryLog.Day(20, 10), back: true)
-        ]);
+        ],
+        HistoryLog.Now);
 
         Assert.Equal([Counted("gui.history.show.all", 2)], filter.Groups[1].Select(choice => choice.Label));
     }
@@ -75,7 +76,7 @@ public sealed class HistoryTests
     [Fact]
     public void A_log_with_no_change_offers_no_button_and_no_rows()
     {
-        var filter = new HistoryFilter([]);
+        var filter = new HistoryFilter([], HistoryLog.Now);
 
         Assert.False(filter.Offered);
         Assert.Empty(filter.Rows);
@@ -86,7 +87,7 @@ public sealed class HistoryTests
     public void A_new_reading_keeps_the_table_and_both_ticks()
     {
         // GUI rule 3: nothing resets on a refresh - the collection a sort lies over, and the two ticks.
-        var filter = new HistoryFilter(HistoryLog.Ordinary().Changes);
+        var filter = new HistoryFilter(HistoryLog.Ordinary().Changes, HistoryLog.Now);
         var rows = filter.Rows;
 
         filter.Groups[0][1].IsChosen = true;
@@ -96,7 +97,7 @@ public sealed class HistoryTests
             .Prepend(HistoryLog.ByPerson("Spooler", HistoryLog.Day(21, 9), back: true))
             .ToList();
 
-        filter.Renew(more);
+        filter.Renew(more, HistoryLog.Now);
 
         Assert.Same(rows, filter.Rows);
         Assert.True(filter.Groups[0][1].IsChosen);
@@ -107,10 +108,10 @@ public sealed class HistoryTests
     [Fact]
     public void A_new_reading_that_no_longer_offers_the_tick_goes_back_to_every_change()
     {
-        var filter = new HistoryFilter(HistoryLog.Ordinary().Changes);
+        var filter = new HistoryFilter(HistoryLog.Ordinary().Changes, HistoryLog.Now);
 
         filter.Groups[1][1].IsChosen = true;
-        filter.Renew([HistoryLog.BySystem("BITS", HistoryLog.Day(21, 9))]);
+        filter.Renew([HistoryLog.BySystem("BITS", HistoryLog.Day(21, 9))], HistoryLog.Now);
 
         Assert.True(filter.Groups[1][0].IsChosen);
         Assert.Single(filter.Rows);
@@ -119,11 +120,11 @@ public sealed class HistoryTests
     [Fact]
     public void A_new_reading_says_the_choices_changed_so_the_menu_is_made_again()
     {
-        var filter = new HistoryFilter(HistoryLog.Ordinary().Changes);
+        var filter = new HistoryFilter(HistoryLog.Ordinary().Changes, HistoryLog.Now);
         var raised = new List<string?>();
 
         filter.PropertyChanged += (_, changed) => raised.Add(changed.PropertyName);
-        filter.Renew(HistoryLog.Ordinary().Changes);
+        filter.Renew(HistoryLog.Ordinary().Changes, HistoryLog.Now);
 
         Assert.Contains(nameof(IRowChoices.Groups), raised);
     }

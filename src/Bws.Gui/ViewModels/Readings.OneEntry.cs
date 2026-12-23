@@ -78,6 +78,14 @@ internal sealed partial class Readings : IEntryReads
         return _failures.TryGetValue(row.ServiceName, out var failed) ? failed.Why : string.Empty;
     }
 
+    /// <inheritdoc />
+    public bool Found(EntryRow row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+
+        return _index.Has(row.ServiceName);
+    }
+
     /// <summary>A reading of these families failed for this row - added to whatever it already failed at.</summary>
     private void FailedAt(EntryRow row, ExtraRead families, Exception failure) =>
         _failures[row.ServiceName] = (

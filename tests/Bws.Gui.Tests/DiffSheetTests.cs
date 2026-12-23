@@ -19,7 +19,7 @@ public sealed class DiffSheetTests
 
         Assert.Empty(sheet.Lines);
         Assert.Equal(Texts.Of("gui.diff.same"), sheet.Same);
-        Assert.Equal(Texts.Of("gui.diff.counts", 0, 0, 0), sheet.Counts);
+        Assert.Equal(Texts.Of("gui.diff.counts", 0, 0, 0, 0, 0), sheet.Counts);
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public sealed class DiffSheetTests
     }
 
     [Fact]
-    public void A_field_about_what_was_running_says_so_beside_its_name()
+    public void A_field_about_what_was_running_says_so_in_the_column_for_its_kind()
     {
         // The distinction --exit-code draws since 2026-09-30, and the one a person most needs: a
         // service that stopped by itself is not somebody changing the machine.
@@ -47,7 +47,8 @@ public sealed class DiffSheetTests
 
         var line = Assert.Single(sheet.Lines, each => each.Before == "Running");
 
-        Assert.Equal(Texts.Of("gui.diff.row.state", Texts.Of(Columns.Of("status")!.LabelKey)), line.What);
+        Assert.Equal(Texts.Of(Columns.Of("status")!.LabelKey), line.What);
+        Assert.Equal(Texts.Of("gui.diff.part.runningState"), line.Part);
     }
 
     [Fact]
@@ -57,7 +58,7 @@ public sealed class DiffSheetTests
 
         Assert.Contains(sheet.Lines, line => line.ServiceName == "Arrived" && line.What == Texts.Of("gui.diff.row.added"));
         Assert.Contains(sheet.Lines, line => line.ServiceName == "Gone" && line.What == Texts.Of("gui.diff.row.removed"));
-        Assert.Equal(Texts.Of("gui.diff.counts", 1, 1, 0), sheet.Counts);
+        Assert.Equal(Texts.Of("gui.diff.counts", 1, 1, 0, 0, 0), sheet.Counts);
     }
 
     [Fact]

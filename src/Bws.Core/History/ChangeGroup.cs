@@ -22,7 +22,8 @@ namespace Bws.Core.History;
 /// write - NOT CHECKED against the names on any machine. Where the two rules would part, the cost is a
 /// change on a line of its own that could have shared one, never a change lost.
 ///
-/// <b>Not a contract.</b> <c>bws history</c> lists every change separately and its JSON has no groups.
+/// <b>Not a contract.</b> The text of <c>bws history</c> gathers this way since 2026-12-22 and lists every
+/// change separately with <c>--full</c>. Its JSON has no groups and never leaves a change out.
 /// </summary>
 /// <param name="Latest">
 /// The member that came first in the order the changes were handed in - for a history, which lists

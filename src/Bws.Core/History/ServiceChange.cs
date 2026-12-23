@@ -102,4 +102,10 @@ public sealed record ServiceChange
     public string? Account { get; init; }
 
     public WindowsWords Words { get; init; } = WindowsWords.None;
+
+    /// <summary>
+    /// Whether this happened at that moment or later, as far as the log can say. <b>True for a change the log
+    /// holds no time for</b> - it may belong, and leaving it out would be saying that it does not.
+    /// </summary>
+    public bool MayBeSince(DateTimeOffset from) => At is not { } at || at >= from;
 }

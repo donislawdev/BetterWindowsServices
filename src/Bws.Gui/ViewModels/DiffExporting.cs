@@ -44,14 +44,27 @@ internal static class DiffExporting
 
         text.Append("\r\n");
 
+        // The table's columns, so who changed it is one of them only when the table has it.
+        string[] who = sheet.NamesWho ? [Texts.Of("gui.diff.column.by")] : [];
+
         Exporting.Line(
             text,
-            [Texts.Of("gui.diff.column.entry"), Texts.Of("gui.column.displayName"), Texts.Of("gui.diff.column.what"), sheet.BeforeHeading, sheet.AfterHeading],
+            [
+                Texts.Of("gui.diff.column.entry"),
+                Texts.Of("gui.column.displayName"),
+                Texts.Of("gui.diff.column.part"),
+                Texts.Of("gui.diff.column.what"),
+                sheet.BeforeHeading,
+                sheet.AfterHeading,
+                .. who
+            ],
             separator);
 
         foreach (var row in rows)
         {
-            Exporting.Line(text, [row.ServiceName, row.DisplayName, row.What, row.Before, row.After], separator);
+            string[] by = sheet.NamesWho ? [row.By] : [];
+
+            Exporting.Line(text, [row.ServiceName, row.DisplayName, row.Part, row.What, row.Before, row.After, .. by], separator);
         }
 
         return text.ToString();
@@ -96,11 +109,16 @@ internal static class DiffExporting
             yield return Texts.Of("gui.diff.export.searched", RowSearch.Typed(words));
         }
 
-        if (shown < sheet.Lines.Count)
+        if (shown < sheet.Filter.Total)
         {
-            yield return sheet.Lines.Count == 1
-                ? Texts.Of("gui.diff.export.shown.one", sheet.Filter.Button, shown, sheet.Lines.Count)
-                : Texts.Of("gui.diff.export.shown.many", sheet.Filter.Button, shown, sheet.Lines.Count);
+            yield return sheet.Filter.Total == 1
+                ? Texts.Of("gui.diff.export.shown.one", sheet.Filter.Button, shown, sheet.Filter.Total)
+                : Texts.Of("gui.diff.export.shown.many", sheet.Filter.Button, shown, sheet.Filter.Total);
+        }
+
+        if (sheet.Filter.LeftOut is { Length: > 0 } leftOut)
+        {
+            yield return leftOut;
         }
 
         if (sheet.Same.Length > 0)

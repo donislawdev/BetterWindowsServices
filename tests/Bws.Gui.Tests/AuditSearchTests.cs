@@ -17,7 +17,7 @@ public sealed class AuditSearchTests
     public void A_search_narrows_the_changes_before_they_are_grouped()
     {
         // BITS switched twice each way by SYSTEM: four changes on two lines, out of seven.
-        var filter = new HistoryFilter(HistoryLog.Ordinary().Changes);
+        var filter = new HistoryFilter(HistoryLog.Ordinary().Changes, HistoryLog.Now);
 
         filter.SearchText = "system";
 
@@ -29,7 +29,7 @@ public sealed class AuditSearchTests
     [Fact]
     public void A_search_and_a_tick_narrow_together_and_a_search_that_finds_nothing_says_so()
     {
-        var filter = new HistoryFilter(HistoryLog.Ordinary().Changes);
+        var filter = new HistoryFilter(HistoryLog.Ordinary().Changes, HistoryLog.Now);
         var installations = filter.Groups[1].Single(choice => choice.Name == Texts.Of("gui.history.show.installed"));
 
         installations.IsChosen = true;
@@ -55,7 +55,7 @@ public sealed class AuditSearchTests
         // The day as the table writes it, in this machine's time - the way somebody reads it off the screen.
         var changes = HistoryLog.Ordinary().Changes;
         var day = HistoryWords.When(HistoryLog.Day(16, 7))[..10];
-        var filter = new HistoryFilter(changes) { SearchText = day };
+        var filter = new HistoryFilter(changes, HistoryLog.Now) { SearchText = day };
 
         var expected = changes.Count(change => HistoryWords.When(change.At).StartsWith(day, StringComparison.Ordinal));
 
@@ -72,7 +72,7 @@ public sealed class AuditSearchTests
             HistoryLog.ByPerson("Spooler", HistoryLog.Day(18, 9)) with { DisplayName = "Print Spooler" },
             HistoryLog.BySystem("BITS", HistoryLog.Day(18, 8))
         ];
-        var filter = new HistoryFilter(changes);
+        var filter = new HistoryFilter(changes, HistoryLog.Now);
 
         filter.SearchText = "print";
         Assert.Equal("Spooler", Assert.Single(filter.Rows).Entry);
@@ -84,10 +84,10 @@ public sealed class AuditSearchTests
     [Fact]
     public void The_search_stays_when_the_log_is_read_again_and_says_nothing_over_an_empty_log()
     {
-        var filter = new HistoryFilter(HistoryLog.Ordinary().Changes) { SearchText = "spooler" };
+        var filter = new HistoryFilter(HistoryLog.Ordinary().Changes, HistoryLog.Now) { SearchText = "spooler" };
         var rows = filter.Rows;
 
-        filter.Renew(HistoryLog.Ordinary().Changes);
+        filter.Renew(HistoryLog.Ordinary().Changes, HistoryLog.Now);
 
         Assert.Same(rows, filter.Rows);
         Assert.Equal("spooler", filter.SearchText);
@@ -96,7 +96,7 @@ public sealed class AuditSearchTests
         // A log just cleared: no table, no row over one, and no sentence about a search finding nothing
         // - the sentences above the table already say the log is empty.
         filter.SearchText = "nothing like this";
-        filter.Renew([]);
+        filter.Renew([], HistoryLog.Now);
 
         Assert.False(filter.Offered);
         Assert.Equal(string.Empty, filter.Showing);
@@ -126,7 +126,7 @@ public sealed class AuditSearchTests
     }
 
     [Fact]
-    public void The_comparison_opens_sorted_by_entry_and_gives_way_when_the_search_leaves_nothing()
+    public void The_comparison_opens_sorted_by_kind_and_then_entry_and_gives_way_when_the_search_leaves_nothing()
     {
         _ = WpfHost.Resources;
         var sheet = DiffFilterTests.Mixed();
@@ -134,16 +134,12 @@ public sealed class AuditSearchTests
 
         WpfHost.Settled();
 
-        var (path, direction, mark) = WpfHost.On(() =>
-        {
-            var sort = Assert.Single(table.Lines.Items.SortDescriptions);
+        var (paths, marks) = WpfHost.On(() => (
+            table.Lines.Items.SortDescriptions.Select(sort => (sort.PropertyName, sort.Direction)).ToList(),
+            table.Lines.Columns.Where(column => column.SortDirection is not null).Select(column => column.Header).ToList()));
 
-            return (sort.PropertyName, sort.Direction, table.Lines.Columns[0].SortDirection);
-        });
-
-        Assert.Equal(nameof(DiffLine.ServiceName), path);
-        Assert.Equal(ListSortDirection.Ascending, direction);
-        Assert.Equal(ListSortDirection.Ascending, mark);
+        Assert.Equal([(nameof(DiffLine.Order), ListSortDirection.Ascending), (nameof(DiffLine.ServiceName), ListSortDirection.Ascending)], paths);
+        Assert.Equal([Texts.Of("gui.diff.column.part")], marks);
 
         WpfHost.On(() => sheet.Filter.SearchText = "nothing like this");
         WpfHost.Settled();

@@ -23,7 +23,7 @@ public sealed class DiffExportingTests : IDisposable
         // without administrator rights before reading a single row.
         var sheet = DiffFilterTests.Mixed();
         var lines = Lines(DiffExporting.AsCsv(sheet, sheet.Filter.Rows, ","));
-        var heading = lines.IndexOf(string.Join(",", Texts.Of("gui.diff.column.entry"), Texts.Of("gui.column.displayName"), Texts.Of("gui.diff.column.what"), Texts.Of("gui.diff.column.earlier"), Texts.Of("gui.diff.column.later")));
+        var heading = lines.IndexOf(string.Join(",", Texts.Of("gui.diff.column.entry"), Texts.Of("gui.column.displayName"), Texts.Of("gui.diff.column.part"), Texts.Of("gui.diff.column.what"), Texts.Of("gui.diff.column.earlier"), Texts.Of("gui.diff.column.later")));
 
         Assert.Equal(sheet.Title, lines[0]);
         Assert.True(heading > 0, "no heading row");

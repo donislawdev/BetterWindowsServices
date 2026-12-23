@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.IO;
 using Bws.Core;
+using Bws.Core.History;
 using Bws.Core.Snapshots;
 
 namespace Bws.Gui.ViewModels;
@@ -29,6 +30,7 @@ public sealed partial class Snapshotting : Observable, IMiddleView
 {
     private readonly IScmCatalog _catalog;
     private readonly IBinaryInspector? _inspector;
+    private readonly IChangeHistoryReader? _history;
     private readonly IClock _clock;
     private readonly Func<Says> _says;
 
@@ -36,10 +38,12 @@ public sealed partial class Snapshotting : Observable, IMiddleView
     private DiffSheet? _shown;
     private SnapshotForm? _form;
 
-    internal Snapshotting(IScmCatalog catalog, IBinaryInspector? inspector, IClock clock, Func<Says> says)
+    /// <param name="history">The System log, asked who made the changes a comparison with this machine finds - or nothing, and then nobody is named.</param>
+    internal Snapshotting(IScmCatalog catalog, IBinaryInspector? inspector, IChangeHistoryReader? history, IClock clock, Func<Says> says)
     {
         _catalog = catalog;
         _inspector = inspector;
+        _history = history;
         _clock = clock;
         _says = says;
     }
@@ -193,11 +197,11 @@ public sealed partial class Snapshotting : Observable, IMiddleView
 
         try
         {
-            var (earlier, diff, trouble) = await Task.Run(() => Compared(path, inspector)).ConfigureAwait(true);
+            var (earlier, diff, trail, trouble) = await Task.Run(() => Compared(path, inspector)).ConfigureAwait(true);
 
-            // Trouble and the two halves are one answer told three ways - Compared fills either the
-            // trouble or both halves, never a mix - so asking all three keeps the compiler and the
-            // reader on the same page without telling either to be quiet.
+            // Trouble and the rest are one answer told two ways - Compared fills either the trouble or
+            // the comparison, never a mix - so asking all of them keeps the compiler and the reader on
+            // the same page without telling either to be quiet.
             if (earlier is null || diff is null)
             {
                 _says().CouldNotDo(trouble ?? string.Empty);
@@ -210,7 +214,7 @@ public sealed partial class Snapshotting : Observable, IMiddleView
                 return;
             }
 
-            Shown = DiffSheet.Of(earlier.Metadata, diff);
+            Shown = DiffSheet.Of(earlier.Metadata, diff, trail);
 
             // The line at the foot said what was being read, and the sheet is the answer to it - so
             // it goes, rather than standing under the answer as though the reading were still out.
@@ -324,16 +328,23 @@ public sealed partial class Snapshotting : Observable, IMiddleView
     private Snapshot Read(IBinaryInspector inspector, string? note) =>
         Snapshot.Of(SnapshotPasses.Fill(_catalog.ReadAll(), _catalog, inspector, out _, out _), note, _clock);
 
-    private (Snapshot? Earlier, SnapshotDiff? Diff, string? Trouble) Compared(string path, IBinaryInspector inspector)
+    private (Snapshot? Earlier, SnapshotDiff? Diff, ChangeTrail? Trail, string? Trouble) Compared(string path, IBinaryInspector inspector)
     {
         if (!SnapshotOnDisk.TryLoad(path, out var earlier, out var refusal))
         {
-            return (null, null, SnapshotWords.Of(refusal));
+            return (null, null, null, SnapshotWords.Of(refusal));
         }
 
+        var now = Read(inspector, note: null);
+
         // Against this machine, so the manager is asked by name about what the reading lacks (logic report S03).
-        return SnapshotDiff.TryAgainstMachine(earlier, Read(inspector, note: null), _catalog, out var diff, out var failure)
-            ? (earlier, diff, null)
-            : (null, null, Texts.Of("gui.snapshot.cannotCompare", failure ?? string.Empty));
+        if (!SnapshotDiff.TryAgainstMachine(earlier, now, _catalog, out var diff, out var failure))
+        {
+            return (null, null, null, Texts.Of("gui.snapshot.cannotCompare", failure ?? string.Empty));
+        }
+
+        // And its log is asked who made the changes - here, off the window's thread and on one thread from
+        // start to finish, which a query handle of the event log asks for (HistoryReading says so).
+        return (earlier, diff, _history is { } log ? ChangeTrail.Read(diff, earlier, now, log) : null, null);
     }
 }

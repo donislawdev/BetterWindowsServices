@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Bws.Core;
+using Bws.Core.History;
 using Bws.Core.Snapshots;
 
 namespace Bws.Cli;
@@ -12,7 +13,8 @@ internal static class SnapshotDiffCommand
     /// <summary>Compare, and say what moved.</summary>
     /// <param name="options">What was typed. Two sides and not three was settled before anything was read.</param>
     /// <param name="machine">This machine, for <c>--live</c>. Null when both sides are files.</param>
-    internal static (string? Data, int Exit) Run(CommandLine options, MachineRun? machine)
+    /// <param name="history">Where this machine keeps who changed what, asked only when a change it records was found.</param>
+    internal static (string? Data, int Exit) Run(CommandLine options, MachineRun? machine, IChangeHistoryReader? history = null)
     {
         ArgumentNullException.ThrowIfNull(options);
 
@@ -42,10 +44,15 @@ internal static class SnapshotDiffCommand
             return (null, refused);
         }
 
+        // Not beside --json: that document has no field for it, and its shape is frozen.
+        var trail = machine is null || history is null || options.Json
+            ? ChangeTrail.None
+            : ChangeTrail.Read(difference, before!, after!, history);
+
         machine?.Stop();
         clock.Stop();
 
-        var data = options.Json ? DiffJson.Render(difference) : DiffText.Render(difference);
+        var data = options.Json ? DiffJson.Render(difference) : DiffText.Render(difference, trail, options.Full);
 
         if (machine is not null && OwesTheRights(difference, after!.Metadata.Elevated))
         {

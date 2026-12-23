@@ -36,7 +36,12 @@ internal static class NotesJson
         Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
     };
 
-    private static readonly JsonDocumentOptions Reading = new() { MaxDepth = 8 };
+    /// <summary>
+    /// A key written twice is refused, for the reason a name written twice is: this program never writes one,
+    /// and reading either of the two would drop the other from the file at the next change - a note somebody
+    /// wrote, gone because a merge kept both sides.
+    /// </summary>
+    private static readonly JsonDocumentOptions Reading = new() { MaxDepth = 8, AllowDuplicateProperties = false };
 
     internal static string Write(NotesBook book)
     {
@@ -81,8 +86,29 @@ internal static class NotesJson
     /// <exception cref="NotesContentException">The text is not a tags and notes file this build reads.</exception>
     internal static NotesBook Read(string text)
     {
-        using var document = Parse(text);
-        var root = document.RootElement;
+        try
+        {
+            using var document = JsonDocument.Parse(text, Reading);
+
+            return Read(document.RootElement);
+        }
+        catch (JsonException broken)
+        {
+            throw new NotesContentException(NotesFault.NotNotes, JsonTrouble.Said(broken));
+        }
+        catch (InvalidOperationException broken)
+        {
+            // HALF OF A SURROGATE PAIR, written as an escape, is valid JSON and is no text, and the reader
+            // throws this the moment it makes one a string. Every kind below is asked before a value is
+            // read, so nothing else here can throw it. Found on 2026-12-22 by the first property over this
+            // file: one such escape ended every bws list with code 1 and no list. PreferencesDocument.Open
+            // meets the same thing in the same way.
+            throw new NotesContentException(NotesFault.NotNotes, broken.Message);
+        }
+    }
+
+    private static NotesBook Read(JsonElement root)
+    {
         var schema = Schema(root);
 
         if (schema > SchemaVersion)
@@ -136,18 +162,6 @@ internal static class NotesJson
         }
 
         return NotesBook.Of(entries);
-    }
-
-    private static JsonDocument Parse(string text)
-    {
-        try
-        {
-            return JsonDocument.Parse(text, Reading);
-        }
-        catch (JsonException broken)
-        {
-            throw new NotesContentException(NotesFault.NotNotes, broken.Message);
-        }
     }
 
     private static ServiceNotes Entry(JsonProperty service)

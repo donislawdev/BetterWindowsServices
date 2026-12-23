@@ -108,6 +108,9 @@ internal sealed partial record CommandLine
     ///
     /// It never governs a field nobody could read. Those print either way - rule 8 of CLAUDE.md,
     /// and a switch able to hide one would be that rule broken and spelled as an option.
+    ///
+    /// On a comparison and on the history it lists each entry and each change where the report would
+    /// otherwise gather the ones that are alike.
     /// </summary>
     internal bool Full { get; private init; }
 
@@ -197,6 +200,9 @@ internal sealed partial record CommandLine
     /// nobody said. SavedQueryLookup reads what it stands for.
     /// </summary>
     internal string? Saved => Text.Saved;
+
+    /// <summary>How far back the history should go, as typed. HistoryCommand reads it, because that needs the clock.</summary>
+    internal string? Since => Text.Since;
 
     /// <summary>
     /// The longest to watch any one step.

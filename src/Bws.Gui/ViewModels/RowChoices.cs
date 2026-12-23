@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
-using System.Diagnostics.CodeAnalysis;
 
 namespace Bws.Gui.ViewModels;
 
@@ -14,10 +13,10 @@ namespace Bws.Gui.ViewModels;
 /// history needed the same button (J2-b), and a second copy of the file would have been a second place
 /// to change the look of one control.
 ///
-/// <b>GROUPS, BECAUSE A TABLE CAN BE NARROWED ALONG MORE THAN ONE LINE.</b> A comparison has one group
-/// - which rows. The change history has two - identical changes together or each on its own, and whose
-/// changes. One tick per group, and the menu draws a line between groups so the two ticks read as two
-/// answers to two questions.
+/// <b>GROUPS, BECAUSE A TABLE CAN BE NARROWED ALONG MORE THAN ONE LINE.</b> A comparison has two - how much
+/// of an entry, and which rows. The change history has three - identical changes together or each on its
+/// own, whose changes, and since when. One tick per group, and the menu draws a line between groups so
+/// each tick reads as an answer to a question of its own.
 ///
 /// <b>AND THE SEARCH BESIDE THE BUTTON, since 2026-10-20 (AS-a)</b> - the same question, which rows are
 /// on screen, asked by typing rather than by choosing, so it narrows together with the ticks and
@@ -114,8 +113,11 @@ public sealed class RowChoice : Observable
 ///
 /// <b>One copy of that rule, since a review of 2026-10-20 (#81)</b>: the comparison's filter and the
 /// change history's had it line for line, and a rule in two places is two places for it to drift - the
-/// mutation registry had to hold both. Each filter keeps only what is its own: the rules that narrow,
-/// the words they are called, and what happens when one is ticked.
+/// mutation registry had to hold both. Each filter keeps only what is its own: the rules that narrow and
+/// the words they are called.
+///
+/// <b>And the one tick of the group</b>, since 2026-12-23, when the change history got a second group of
+/// this kind and moving the tick was about to stand in three places.
 ///
 /// <b>The counted label comes in as a function rather than a key</b>, so each key stays whole at its own
 /// call to Texts.Of - the shape TextKeyGuards finds a key in.
@@ -125,20 +127,28 @@ internal sealed class RowChoiceSet<TRow>
 {
     private readonly Dictionary<RowChoice, Func<TRow, bool>> _takes = new();
     private readonly Func<string, int, string> _counted;
-    private readonly Action<RowChoice> _chosen;
+    private readonly Action _changed;
+    private RowChoice? _chosen;
 
     /// <param name="counted">The words for a choice and how many rows it shows.</param>
-    /// <param name="chosen">What ticking a choice of this group does.</param>
-    internal RowChoiceSet(Func<string, int, string> counted, Action<RowChoice> chosen)
+    /// <param name="changed">What happens once the tick has moved to another choice of this group.</param>
+    internal RowChoiceSet(Func<string, int, string> counted, Action changed)
     {
         _counted = counted;
-        _chosen = chosen;
+        _changed = changed;
     }
+
+    /// <summary>What the ticked choice is called.</summary>
+    internal string Chosen => _chosen?.Name ?? string.Empty;
+
+    /// <summary>Whether the ticked choice shows this row. Before there is any choice, every row is shown.</summary>
+    internal bool Takes(TRow row) => _chosen is null || _takes[_chosen](row);
 
     /// <summary>
     /// The choices this table can offer now - every row, then each narrower rule that leaves something
     /// out and keeps something in. Made again from nothing each time, because the counts are this
-    /// table's.
+    /// table's - and the tick stays on the choice of the same name, or goes back to every row when there is
+    /// no such choice now.
     /// </summary>
     internal List<RowChoice> Offered(
         IReadOnlyList<TRow> all, string everything, IEnumerable<(string Name, Func<TRow, bool> Takes)> narrower)
@@ -157,16 +167,34 @@ internal sealed class RowChoiceSet<TRow>
             }
         }
 
+        _chosen = offered.Find(choice => string.Equals(choice.Name, _chosen?.Name, StringComparison.Ordinal)) ?? offered[0];
+        _chosen.Mark(chosen: true);
+
         return offered;
     }
 
-    /// <summary>The rule behind a choice of this group, or false for a choice that is not one of them.</summary>
-    internal bool TryTakes(RowChoice choice, [MaybeNullWhen(false)] out Func<TRow, bool> takes) =>
-        _takes.TryGetValue(choice, out takes);
+    /// <summary>
+    /// The choice somebody ticked becomes the one the table shows. Ticking the one already shown puts the
+    /// tick back, and a choice that is not of this group - one the menu held before it was made again -
+    /// does nothing.
+    /// </summary>
+    private void Choose(RowChoice choice)
+    {
+        if (!_takes.ContainsKey(choice))
+        {
+            return;
+        }
+
+        _chosen?.Mark(chosen: false);
+        _chosen = choice;
+        _chosen.Mark(chosen: true);
+
+        _changed();
+    }
 
     private RowChoice Made(string name, int count, Func<TRow, bool> takes)
     {
-        var choice = new RowChoice(name, _counted(name, count), _chosen);
+        var choice = new RowChoice(name, _counted(name, count), Choose);
 
         _takes[choice] = takes;
 

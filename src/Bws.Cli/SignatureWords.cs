@@ -1,4 +1,5 @@
 using Bws.Core;
+using Bws.Core.Snapshots;
 
 namespace Bws.Cli;
 
@@ -39,4 +40,32 @@ internal static class SignatureWords
         SignatureStatus.Tampered => Texts.Of("cli.cell.signature.tampered"),
         _ => Texts.Of("cli.cell.unknown")
     };
+
+    /// <summary>
+    /// Both sides of a changed signature in words when the words tell them apart, and neither when they do
+    /// not - the rule <see cref="RecoveryWords.Sides"/> states, for the same reason: two different values
+    /// must never be printed as two equal ones. The number Windows answered with is what the words leave out.
+    /// </summary>
+    internal static (string? Before, string? After) Sides(string? before, string? after)
+    {
+        var (worded, otherWorded) = (Line(before), Line(after));
+
+        return worded == otherWorded ? (null, null) : (worded, otherWorded);
+    }
+
+    /// <summary>The verdict and who signed, or null for a text that is not a signature.</summary>
+    private static string? Line(string? json)
+    {
+        if (SignatureDocument.Read(json) is not { } signature)
+        {
+            return null;
+        }
+
+        return signature switch
+        {
+            { Publisher: null or "" } => Of(signature.Status),
+            { VouchesForPublisher: true } => Texts.Of("cli.diff.signature", Of(signature.Status), signature.Publisher),
+            _ => Texts.Of("cli.diff.signature", Of(signature.Status), Texts.Of("cli.show.publisherNotVerified", signature.Publisher))
+        };
+    }
 }

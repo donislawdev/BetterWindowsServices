@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using CsCheck;
 
 // Linked into every test project that damages a stored file, for the reason Searching.cs gives: a
@@ -27,6 +28,55 @@ internal static class Damaged
     internal static Gen<Damage> In(string original) =>
         Gen.Select(Gen.Int[0, original.Length - 1], Gen.Int[0, 40], Gen.Int[0, Damage.Kinds - 1])
             .Select(drawn => new Damage(drawn.Item1, drawn.Item2, drawn.Item3));
+
+    /// <summary>
+    /// A JSON document with one value somewhere inside it replaced by one that is wrong where it stands.
+    ///
+    /// <b>The other half of the five ways above.</b> Those are good at files that stop parsing and almost
+    /// never build one that parses and lies: a number no clock can count, a list with nothing in it, a word
+    /// where a yes or no belongs. That file passes the reader and reaches whatever words it for a person -
+    /// which is where a comparison was found ending with an exception on 2026-12-23.
+    /// </summary>
+    internal static Gen<string> Swapped(string original)
+    {
+        var places = Places(JsonNode.Parse(original)).Count();
+
+        return Gen.Select(Gen.Int[0, places - 1], Gen.OneOf(Odd)).Select(drawn =>
+        {
+            var tree = JsonNode.Parse(original)!;
+
+            Places(tree).ElementAt(drawn.Item1)(JsonValue.Create(Mark));
+
+            return tree.ToJsonString().Replace("\"" + Mark + "\"", drawn.Item2, StringComparison.Ordinal);
+        });
+    }
+
+    /// <summary>Whether a refusal is a sentence for a person: something said, and no word from inside the reader.</summary>
+    internal static bool IsASentence(string? refusal) =>
+        refusal is { Length: > 0 } && !Array.Exists(Internals, word => refusal.Contains(word, StringComparison.Ordinal));
+
+    private static readonly string[] Internals = ["System.", "LineNumber", "BytePositionInLine", "isFinalBlock", "Path: $", "Exception"];
+
+    private const string Mark = "the odd value goes here";
+
+    /// <summary>
+    /// Each a value a hand or a tool can leave: the wrong type, the largest numbers a field can hold and one
+    /// past what the service manager can, half of a character, a list of nothing.
+    /// </summary>
+    private static readonly string[] Odd =
+    [
+        "null", "true", "false", "0", "1", "-1", "1.5", "2147483647", "4294967295", "4294967296", "9223372036854775807",
+        "-9223372036854775808", "\"\"", "\"5\"", "\"0001-01-01T00:00:00+00:00\"", "\"9999-12-31T23:59:59+00:00\"",
+        "\"\\ud800\"", "[]", "[null]", "[[]]", "{}", "{\"a\":1}"
+    ];
+
+    /// <summary>Every place a value stands, as what puts another one there.</summary>
+    private static IEnumerable<Action<JsonNode>> Places(JsonNode? node) => node switch
+    {
+        JsonObject members => members.ToList().SelectMany(member => Places(member.Value).Prepend(odd => members[member.Key] = odd)),
+        JsonArray elements => Enumerable.Range(0, elements.Count).SelectMany(at => Places(elements[at]).Prepend(odd => elements[at] = odd)),
+        _ => []
+    };
 }
 
 /// <summary>

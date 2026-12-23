@@ -41,6 +41,52 @@ public sealed class ComparisonScopeTests
         Assert.Equal(new InstancesLeftOut(1, 1), diff.LeftOut);
     }
 
+    /// <summary>
+    /// The copies were left out as entries and still counted by name in the list of what needs a driver -
+    /// owner's decision of 2026-12-22. Five entries on the owner's machine were reported as changed for
+    /// nothing but somebody signing in again, and a script asking for the exit code was told of drift.
+    /// </summary>
+    [Fact]
+    public void A_session_copy_in_the_list_of_what_needs_an_entry_is_not_a_change()
+    {
+        var diff = Between(
+            [NeededBy("Mup", "CDPUserSvc_1036d1", "Netlogon"), Copy("CDPUserSvc_1036d1")],
+            [NeededBy("Mup", "Netlogon", "CDPUserSvc_5c01f"), Copy("CDPUserSvc_5c01f")]);
+
+        Assert.Empty(diff.Changed);
+        Assert.False(diff.Drifted);
+    }
+
+    [Fact]
+    public void An_entry_only_a_session_copy_needed_is_the_same_as_one_nothing_needs()
+    {
+        // A snapshot holds "nothing needs it" as no list rather than an empty one, so taking the copy out must
+        // leave that - or the entry differs the moment somebody signs out.
+        var diff = Between(
+            [NeededBy("Mup", "CDPUserSvc_1036d1"), Copy("CDPUserSvc_1036d1")],
+            [Entry("Mup") with { RequiredBy = Reading<IReadOnlyList<string>>.Absent() }]);
+
+        Assert.Empty(diff.Changed);
+        Assert.False(diff.Drifted);
+    }
+
+    [Fact]
+    public void Everything_else_in_that_list_still_is()
+    {
+        // The other half, or the test above would pass with the field not compared at all. The last name has
+        // the shape of a copy and nobody lists a copy called that, so it counts - by the role, never the name.
+        var diff = Between(
+            [NeededBy("Mup", "CDPUserSvc_1036d1", "Netlogon"), Copy("CDPUserSvc_1036d1")],
+            [NeededBy("Mup", "Netlogon", "Vendor_1036d1")]);
+
+        var difference = Assert.Single(Assert.Single(diff.Changed).Differences);
+
+        Assert.Equal("requiredBy", difference.Field);
+        Assert.DoesNotContain("CDPUserSvc", difference.Before, StringComparison.Ordinal);
+        Assert.Contains("Vendor_1036d1", difference.After, StringComparison.Ordinal);
+        Assert.True(diff.Drifted);
+    }
+
     [Fact]
     public void The_template_the_copies_are_made_from_is_still_compared()
     {
@@ -115,6 +161,9 @@ public sealed class ComparisonScopeTests
 
     private static ScmEntry Entry(string name) =>
         Entries.Any with { ServiceName = name, DisplayName = $"{name} display name" };
+
+    private static ScmEntry NeededBy(string name, params string[] needing) =>
+        Entry(name) with { RequiredBy = Reading<IReadOnlyList<string>>.Present(needing) };
 
     private static ScmEntry Copy(string name) =>
         Entry(name) with { PerUserRole = PerUserRole.Instance };

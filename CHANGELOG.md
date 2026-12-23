@@ -21,9 +21,48 @@ is not part of this repository.
   could not read does not count as passed, and a search that finds nothing is a *no* too. *Show these
   in the list* goes back to exactly the entries that did not pass, and under the answer stands the same
   check as a `bws check` command, ready for a script. The check changes nothing.
+- A comparison with this computer says who changed a startup type and who installed a new entry, and
+  when, as far back as the System log goes. In the window it is the *Changed by* column. When the log
+  does not reach back far enough, or holds nothing about a change, the comparison says so.
+- `bws history --since 24h`, `--since 7d` or `--since 2026-12-01` shows only the changes made since
+  then. The *Show* menu of *Change history* in the window has the same: *Last 24 hours*, *Last 7 days*
+  and *Last 30 days*.
+- `bws snapshot diff --full` prints every field of every entry, as `bws snapshot diff` did until now.
+  `bws history --full` lists every change on a line of its own.
+
+### Changed
+
+- A comparison of two snapshots is easier to read. It has three parts: entries whose settings changed,
+  entries where only the program was replaced (an update of Windows or of a driver), and entries that
+  merely started or stopped. After an update of Windows the one startup type somebody changed used to
+  stand among hundreds of lines about new files. Now a new program file is one line with the version
+  before and after, and entries that went from the same version to the same version are listed
+  together. A program file that changed while its version stayed the same is named separately. In the
+  window the table has a *Kind* column, and *Show* can leave only one kind on it. `--json` has the same
+  shape as before.
+- `bws history` puts the same change made more than once on one line, with how many times and when the
+  first one was, the way the window already did. `--json` still lists every change.
+- A comparison no longer reports a difference in *Required by* when all that changed is the name of a
+  service copy Windows makes for each person who signs in. Those copies were already left out of the
+  comparison, but their names stayed in that field, so signing out and in was enough for
+  `bws snapshot diff --exit-code` to end with 5.
 
 ### Fixed
 
+- A snapshot, settings or tags and notes file that cannot be read is refused with a sentence that says
+  where in the file the problem is. The sentence used to carry internal names of the program's own
+  parts.
+- Comparing in the window with a damaged snapshot that has an entry without a display name, or does not
+  name its computer, now says what is missing instead of failing.
+- One damaged character in the tags and notes file no longer stops `bws list` from showing the list.
+  It shows it and says what is wrong with that file. A file that holds two notes for one service, which
+  a merge can leave behind, is refused rather than losing one of the two at the next change.
+- A language file of your own beside the program no longer keeps the window from opening when it is not
+  saved as UTF-8 or has a damaged character in it. The window opens in English.
+- The details of a service that was removed while the pointer rested on the list now say that it is no
+  longer there. They used to describe it as if it still were.
+- A service removed and installed again, as an update of a program does, is shown as it is now even
+  while the pointer rests on the list, and details left open on it no longer say that it is gone.
 - The *Copy* button beside a command says *Not copied* when another program is holding the clipboard.
   It used to say *Copied* either way, so the next paste could put something else into your terminal.
 - `bws snapshot diff FILE --live` in a terminal without administrator rights now says that Windows
