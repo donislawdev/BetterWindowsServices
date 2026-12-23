@@ -6,7 +6,7 @@ namespace Bws.Architecture.Tests;
 
 /// <summary>
 /// Every action a workflow runs is named by a commit, not by a tag, and no workflow hands a permission
-/// to write to every job it has.
+/// to write to every job it has. And the one job a merge waits for says no when any part of it did.
 ///
 /// <b>What the difference is, because it does not look like much in a diff.</b>
 /// <c>uses: actions/checkout@v4</c> and <c>uses: actions/checkout@11d5960...</c> read almost the
@@ -207,6 +207,112 @@ public sealed class WorkflowGuards
             + "and put a permission to write under the one job that needs it:"
             + Environment.NewLine + string.Join(Environment.NewLine, loose));
     }
+
+    /// <summary>
+    /// The default branch waits for one job of build.yml by name, and that job answers for the parts beside it.
+    ///
+    /// GitHub skips a job whose <c>needs</c> failed and counts a skipped check as a passed one, so without
+    /// <c>if: always()</c> and a question about each part a red suite could be merged with every light green.
+    /// </summary>
+    [Fact]
+    public void The_job_a_merge_waits_for_always_runs_and_asks_every_part_how_it_ended()
+    {
+        // Canaries: a job that keeps the promise, and each way of breaking it.
+        string[] parts = ["jobs:", "  one:", "    name: a", "  two:", "    name: b", "  build:"];
+
+        Assert.Empty(Unasked([.. parts, "    needs: [one, two]", "    if: always()", "      A: ${{ needs.one.result }}", "      B: ${{ needs.two.result }}"]));
+        Assert.Equal(["if: always()"], Unasked([.. parts, "    needs: [one, two]", "      A: ${{ needs.one.result }}", "      B: ${{ needs.two.result }}"]));
+        Assert.Equal(["needs.two.result"], Unasked([.. parts, "    needs: [one, two]", "    if: always()", "      A: ${{ needs.one.result }}"]));
+        Assert.Equal(["needs: two"], Unasked([.. parts, "    needs: [one]", "    if: always()", "      A: ${{ needs.one.result }}", "      B: ${{ needs.two.result }}"]));
+
+        var lines = File.ReadAllLines(Path.Combine(SourceTree.Root(), ".github", "workflows", "build.yml"));
+
+        Assert.Contains("    name: build and the tests that do not need this machine", JobOf(lines, "build"));
+        Assert.True(JobsOf(lines).Count >= 3, "This guard found fewer than three jobs in build.yml, so it is reading it wrong.");
+        Assert.True(
+            Unasked(lines).Count == 0,
+            "The job named `build` in build.yml is the one a merge waits for, and it lets a red part through without: "
+            + string.Join(", ", Unasked(lines)));
+    }
+
+    /// <summary>
+    /// A step of build.yml that names a part nobody listed never runs, and nothing is red for it: the suite it
+    /// holds is simply not run any more. So the parts the steps name are exactly the parts of the list.
+    /// </summary>
+    [Fact]
+    public void Every_step_of_the_build_belongs_to_a_part_there_is_and_every_part_has_one()
+    {
+        // Canaries: the two lists the same, a step misspelt, and a part with nothing to do.
+        Assert.Empty(PartsApart(["        part: [one, two]", "if: ${{ matrix.part == 'one' }}", "if: ${{ matrix.part == 'two' }}"]));
+        Assert.Equal(["one", "onee"], PartsApart(["        part: [one]", "if: ${{ matrix.part == 'onee' }}"]));
+        Assert.Equal(["two"], PartsApart(["        part: [one, two]", "if: ${{ matrix.part == 'one' }}"]));
+
+        var lines = File.ReadAllLines(Path.Combine(SourceTree.Root(), ".github", "workflows", "build.yml"));
+
+        Assert.True(lines.Count(line => line.Contains("matrix.part == '", StringComparison.Ordinal)) >= 5, "No step of build.yml names its part.");
+        Assert.Empty(PartsApart(lines));
+    }
+
+    /// <summary>The parts only the list has, or only a step has.</summary>
+    private static List<string> PartsApart(string[] lines)
+    {
+        const string List = "        part: [";
+        const string Step = "matrix.part == '";
+
+        var listed = lines
+            .Where(line => line.StartsWith(List, StringComparison.Ordinal))
+            .SelectMany(line => line[List.Length..].TrimEnd(']').Split(", "))
+            .ToHashSet(StringComparer.Ordinal);
+
+        listed.SymmetricExceptWith(lines
+            .Where(line => line.Contains(Step, StringComparison.Ordinal))
+            .Select(line => line.Split(Step)[1].Split('\'')[0]));
+
+        return listed.Order(StringComparer.Ordinal).ToList();
+    }
+
+    /// <summary>What the job named build leaves out: running always, waiting for a part, or asking how it ended.</summary>
+    private static List<string> Unasked(string[] lines)
+    {
+        var job = JobOf(lines, "build");
+        var needs = (job.Find(line => line.StartsWith("    needs:", StringComparison.Ordinal)) ?? string.Empty)
+            .Split([' ', ',', '[', ']'], StringSplitOptions.RemoveEmptyEntries);
+        var left = new List<string>();
+
+        if (!job.Contains("    if: always()"))
+        {
+            left.Add("if: always()");
+        }
+
+        foreach (var part in JobsOf(lines).Where(name => name != "build"))
+        {
+            if (!needs.Contains(part, StringComparer.Ordinal))
+            {
+                left.Add("needs: " + part);
+            }
+
+            if (!job.Exists(line => line.Contains("${{ needs." + part + ".result }}", StringComparison.Ordinal)))
+            {
+                left.Add("needs." + part + ".result");
+            }
+        }
+
+        return left;
+    }
+
+    /// <summary>The names of the jobs, which stand two spaces in under <c>jobs:</c>.</summary>
+    private static List<string> JobsOf(string[] lines) => lines
+        .SkipWhile(line => line != "jobs:")
+        .Where(line => line.Length > 3 && line.StartsWith("  ", StringComparison.Ordinal) && line[2] is not (' ' or '#') && line.EndsWith(':'))
+        .Select(line => line.Trim(' ', ':'))
+        .ToList();
+
+    private static List<string> JobOf(string[] lines, string name) => lines
+        .SkipWhile(line => line != "jobs:")
+        .SkipWhile(line => line != "  " + name + ":")
+        .Skip(1)
+        .TakeWhile(line => line.Length < 3 || line[2] is ' ')
+        .ToList();
 
     private const string Unstated = "no permissions stated, so its jobs get whatever the repository's setting gives";
 

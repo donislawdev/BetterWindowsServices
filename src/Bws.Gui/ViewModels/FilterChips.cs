@@ -267,98 +267,103 @@ internal static class FilterChips
     /// Adding the field is a change to a surface people write scripts against, which is a decision
     /// rather than a slice of this one.
     /// </summary>
-    internal static IReadOnlyList<FilterGroup> Grouped(Func<QueryAsTyped> read, Action<string> write) =>
-    [
-        new FilterGroup("gui.filter.group.state",
+    internal static IReadOnlyList<FilterGroup> Grouped(Func<QueryAsTyped> read, Action<string> write)
+    {
+        return
         [
-            new FilterChip("gui.filter.running", "status", "running", negated: false, read, write),
-            new FilterChip("gui.filter.stopped", "status", "stopped", negated: false, read, write),
-            new FilterChip("gui.filter.paused", "status", "paused", negated: false, read, write),
+            new FilterGroup("gui.filter.group.state",
+            [
+                Chip("gui.filter.running", "status", "running"),
+                Chip("gui.filter.stopped", "status", "stopped"),
+                Chip("gui.filter.paused", "status", "paused"),
 
-            // One word for the four pending states, added to the language for this chip. Nobody
-            // arrives asking whether something is specifically continue-pending - they ask what is
-            // in the middle of something, and that is one question with four answers.
-            new FilterChip("gui.filter.pending", "status", "pending", negated: false, read, write)
-        ]),
+                // One word for the four pending states, added to the language for this chip. Nobody
+                // arrives asking whether something is specifically continue-pending - they ask what is
+                // in the middle of something, and that is one question with four answers.
+                Chip("gui.filter.pending", "status", "pending")
+            ]),
 
-        new FilterGroup("gui.filter.group.start",
-        [
-            new FilterChip("gui.filter.automatic", "start", "automatic", negated: false, read, write),
+            new FilterGroup("gui.filter.group.start",
+            [
+                Chip("gui.filter.automatic", "start", "automatic"),
 
-            // Its own value in the language rather than a qualifier on "automatic", which is what
-            // made it expressible at all - checked before this chip was written rather than assumed.
-            new FilterChip("gui.filter.delayed", "start", "delayed", negated: false, read, write),
+                // Its own value in the language rather than a qualifier on "automatic", which is what
+                // made it expressible at all - checked before this chip was written rather than assumed.
+                Chip("gui.filter.delayed", "start", "delayed"),
 
-            new FilterChip("gui.filter.manual", "start", "manual", negated: false, read, write),
-            new FilterChip("gui.filter.disabled", "start", "disabled", negated: false, read, write),
+                Chip("gui.filter.manual", "start", "manual"),
+                Chip("gui.filter.disabled", "start", "disabled"),
 
-            // The two that belong to drivers and had no control at all. They are a large share of
-            // the list and the row that hides drivers is right beside them, so somebody who does
-            // not want them can say so in one click either way.
-            new FilterChip("gui.filter.boot", "start", "boot", negated: false, read, write),
-            new FilterChip("gui.filter.system", "start", "system", negated: false, read, write)
-        ]),
+                // The two that belong to drivers and had no control at all. They are a large share of
+                // the list and the row that hides drivers is right beside them, so somebody who does
+                // not want them can say so in one click either way.
+                Chip("gui.filter.boot", "start", "boot"),
+                Chip("gui.filter.system", "start", "system")
+            ]),
 
-        // THE SEVENTH OF THE EIGHT FAMILIES `A5` ASKED FOR - backlog 162, unblocked by backlog 21.
-        // It could not exist while the window read no signatures: a chip filtering on something
-        // nobody had looked at answers with an empty list plus a sentence saying nobody looked,
-        // which reads as "there are none". The window reads them now, ON DEMAND - and one of these
-        // chips is exactly what asks. Clicking one is what sends the window to open eight hundred
-        // files, which is why that pass is not paid by anybody who never asks.
-        //
-        // THREE CHIPS AND NONE OF THEM IS A SUBSET OF ANOTHER, which is the whole reason there are
-        // three. `no` is already a GROUP - an expired signature is a signature, and the question
-        // somebody has is "would Windows run this quietly" - so a chip for `notSigned` beside it
-        // would OR into exactly what `no` already covers and teach that clicking more does more.
-        // The third is not a narrower `no`: it asks what could not be CHECKED, which in an audit
-        // tool is a question in its own right and the only way to see what a partial answer left
-        // out. The individual verdicts stay askable by typing.
-        new FilterGroup("gui.filter.group.signature",
-        [
-            new FilterChip("gui.filter.signedYes", "signed", "yes", negated: false, read, write),
-            new FilterChip("gui.filter.signedNo", "signed", "no", negated: false, read, write),
-            new FilterChip("gui.filter.signedUnknown", "signed", QueryFields.Unreadable, negated: false, read, write)
-        ]),
-
-        // A FAMILY OF ITS OWN, AND THE GUARD IS WHAT DECIDED THAT - backlog 162, 170 and 172.
-        // These two were written into the group above first, where they reddened
-        // FilterChipTests.No_group_says_its_chips_add_up_while_the_query_narrows_them: chips of ONE
-        // field are ORed by the language and chips of different fields are ANDed, so a group
-        // holding both makes its own hint true for half of itself. Two chips on `mismatch` add up -
-        // "show me either kind of disagreement" - and that is a different promise from the group
-        // beside it.
-        //
-        // TWO CHIPS RATHER THAN ONE, because the directions are opposites and so are the remedies -
-        // backlog 170. One is a service that ought to be running and is not - the other is switched
-        // off and running anyway. A single chip saying "something disagrees here" would be shorter
-        // and would send somebody to start a service they may need to stop.
-        new FilterGroup("gui.filter.group.mismatch",
-        [
-            new FilterChip("gui.filter.shouldRun", "mismatch", "stopped", negated: false, read, write),
-            new FilterChip("gui.filter.runsDisabled", "mismatch", "running", negated: false, read, write)
-        ]),
-
-        new FilterGroup("gui.filter.group.about",
-        [
-            // NOT A START TYPE, WHICH IS WHY IT MOVED. A service can be Manual and trigger-started
-            // at once - services.msc writes that as "Manual (Trigger Start)" and so does this
-            // window's Start column. It is an orthogonal fact about the entry, and standing it
-            // among the start types said it was one of them.
+            // THE SEVENTH OF THE EIGHT FAMILIES `A5` ASKED FOR - backlog 162, unblocked by backlog 21.
+            // It could not exist while the window read no signatures: a chip filtering on something
+            // nobody had looked at answers with an empty list plus a sentence saying nobody looked,
+            // which reads as "there are none". The window reads them now, ON DEMAND - and one of these
+            // chips is exactly what asks. Clicking one is what sends the window to open eight hundred
+            // files, which is why that pass is not paid by anybody who never asks.
             //
-            // "any" is the language's reserved word for "this was read and there is something in
-            // it", so this asks for entries that have a trigger at all rather than one of the
-            // eleven kinds.
-            new FilterChip("gui.filter.triggered", "trigger", QueryFields.Any, negated: false, read, write)
+            // THREE CHIPS AND NONE OF THEM IS A SUBSET OF ANOTHER, which is the whole reason there are
+            // three. `no` is already a GROUP - an expired signature is a signature, and the question
+            // somebody has is "would Windows run this quietly" - so a chip for `notSigned` beside it
+            // would OR into exactly what `no` already covers and teach that clicking more does more.
+            // The third is not a narrower `no`: it asks what could not be CHECKED, which in an audit
+            // tool is a question in its own right and the only way to see what a partial answer left
+            // out. The individual verdicts stay askable by typing.
+            new FilterGroup("gui.filter.group.signature",
+            [
+                Chip("gui.filter.signedYes", "signed", "yes"),
+                Chip("gui.filter.signedNo", "signed", "no"),
+                Chip("gui.filter.signedUnknown", "signed", QueryFields.Unreadable)
+            ]),
 
-            // THE DRIVERS CHIP STOOD HERE UNTIL 2026-08-19 AND IS NOW THE SCOPE SWITCH - owner's
-            // decision. The comment it left behind said the right thing and then waited a week for
-            // somebody to act on it: "a segmented services / drivers / all control is an IA change
-            // rather than a grouping. Named, not smuggled." It has been named and it has arrived.
+            // A FAMILY OF ITS OWN, AND THE GUARD IS WHAT DECIDED THAT - backlog 162, 170 and 172.
+            // These two were written into the group above first, where they reddened
+            // FilterChipTests.No_group_says_its_chips_add_up_while_the_query_narrows_them: chips of ONE
+            // field are ORed by the language and chips of different fields are ANDed, so a group
+            // holding both makes its own hint true for half of itself. Two chips on `mismatch` add up -
+            // "show me either kind of disagreement" - and that is a different promise from the group
+            // beside it.
             //
-            // WHAT IS GONE WITH IT is the one property of the old arrangement worth mourning: while
-            // the switch was a chip it could not disagree with the box, because it WAS the box.
-            // Scope has state now, so it can - see ScopeChoice, which carries that cost and what is
-            // done about it. `docs/07` part 429 has been rewritten rather than left contradicted.
-        ])
-    ];
+            // TWO CHIPS RATHER THAN ONE, because the directions are opposites and so are the remedies -
+            // backlog 170. One is a service that ought to be running and is not - the other is switched
+            // off and running anyway. A single chip saying "something disagrees here" would be shorter
+            // and would send somebody to start a service they may need to stop.
+            new FilterGroup("gui.filter.group.mismatch",
+            [
+                Chip("gui.filter.shouldRun", "mismatch", "stopped"),
+                Chip("gui.filter.runsDisabled", "mismatch", "running")
+            ]),
+
+            new FilterGroup("gui.filter.group.about",
+            [
+                // NOT A START TYPE, WHICH IS WHY IT MOVED. A service can be Manual and trigger-started
+                // at once - services.msc writes that as "Manual (Trigger Start)" and so does this
+                // window's Start column. It is an orthogonal fact about the entry, and standing it
+                // among the start types said it was one of them.
+                //
+                // "any" is the language's reserved word for "this was read and there is something in
+                // it", so this asks for entries that have a trigger at all rather than one of the
+                // eleven kinds.
+                Chip("gui.filter.triggered", "trigger", QueryFields.Any)
+
+                // THE DRIVERS CHIP STOOD HERE UNTIL 2026-08-19 AND IS NOW THE SCOPE SWITCH - owner's
+                // decision. The comment it left behind said the right thing and then waited a week for
+                // somebody to act on it: "a segmented services / drivers / all control is an IA change
+                // rather than a grouping. Named, not smuggled." It has been named and it has arrived.
+                //
+                // WHAT IS GONE WITH IT is the one property of the old arrangement worth mourning: while
+                // the switch was a chip it could not disagree with the box, because it WAS the box.
+                // Scope has state now, so it can - see ScopeChoice, which carries that cost and what is
+                // done about it. `docs/07` part 429 has been rewritten rather than left contradicted.
+            ])
+        ];
+
+        FilterChip Chip(string key, string field, string value) => new(key, field, value, negated: false, read, write);
+    }
 }

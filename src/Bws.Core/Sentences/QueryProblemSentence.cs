@@ -1,4 +1,6 @@
-namespace Bws.Core.Querying;
+using Bws.Core.Querying;
+
+namespace Bws.Core.Sentences;
 
 /// <summary>
 /// Which sentence a mistake in a query calls for: what was written, and what would have worked. The words are each
@@ -17,34 +19,34 @@ public static class QueryProblemSentence
 
         return problem.Kind switch
         {
-            QueryProblemKind.UnknownField => new("unknownField", problem.Text, Accepted(problem)),
-            QueryProblemKind.LeadingMinus => new("leadingMinus", problem.Text, field),
+            QueryProblemKind.UnknownField => new("query.unknownField", problem.Text, Accepted(problem)),
+            QueryProblemKind.LeadingMinus => new("query.leadingMinus", problem.Text, field),
             QueryProblemKind.UnknownValue when problem.Nearest is { } nearest =>
-                new("unknownValueNearest", problem.Text, field, nearest, Accepted(problem)),
-            QueryProblemKind.UnknownValue => new("unknownValue", problem.Text, field, Accepted(problem)),
-            QueryProblemKind.BadPattern => new("badPattern", problem.Text, problem.Detail ?? string.Empty),
-            QueryProblemKind.UnclosedQuote => new("unclosedQuote", problem.Text),
+                new("query.unknownValueNearest", problem.Text, field, nearest, Accepted(problem)),
+            QueryProblemKind.UnknownValue => new("query.unknownValue", problem.Text, field, Accepted(problem)),
+            QueryProblemKind.BadPattern => new("query.badPattern", problem.Text, problem.Detail ?? string.Empty),
+            QueryProblemKind.UnclosedQuote => new("query.unclosedQuote", problem.Text),
 
             // Its own sentence rather than the number one. Somebody who wrote memory:>500 wrote a perfectly good
             // number and left off the unit, and being told their number is not a number would send them to check
             // the digits.
-            QueryProblemKind.BadSize => new("badSize", problem.Text, field),
+            QueryProblemKind.BadSize => new("query.badSize", problem.Text, field),
 
             // Its own sentence, because "there is nothing here" is not a kind of typo and naming it one would
             // send somebody looking at characters that are correct.
-            QueryProblemKind.EmptyTerm => new("emptyTerm", problem.Text),
+            QueryProblemKind.EmptyTerm => new("query.emptyTerm", problem.Text),
 
             // Shortened, unlike every other one: the text that causes this is about two thousand characters long,
             // so echoing it whole would bury the one sentence that says what to do about it. The engine's own
             // words are left out, because they are about the size of an automaton, which explains nothing to
             // anybody who did not pick the engine.
-            QueryProblemKind.PatternTooComplex => new("patternTooComplex", Excerpt(problem.Text)),
+            QueryProblemKind.PatternTooComplex => new("query.patternTooComplex", Excerpt(problem.Text)),
 
             // Its own sentence rather than the one for a bad expression: the engine never saw this, and what
             // somebody needs is the way to close it - or to search for the slash itself.
-            QueryProblemKind.UnclosedPattern => new("unclosedPattern", problem.Text),
+            QueryProblemKind.UnclosedPattern => new("query.unclosedPattern", problem.Text),
 
-            _ => new("badNumber", problem.Text, field)
+            _ => new("query.badNumber", problem.Text, field)
         };
     }
 

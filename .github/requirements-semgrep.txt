@@ -14,11 +14,10 @@
 #
 # WHY ONLY SEMGREP IS PINNED AND NOT THE 66 PACKAGES IT BRINGS. They are what pip resolves on the
 # day, and that is a choice. Pinned here, each of them would stay at its version until somebody moved
-# it, and OSV-Scanner is a required check: the first advisory in any of them would stop every pull
-# request until this file was rebuilt by hand. Left to pip, a fixed release arrives by itself, and
-# osv-scanner.yml scans the very set that would be installed on every pull request and every week.
-# The price is that a new release of one of them is used here the day it comes out. The job that
-# installs them can only read this public repository and holds no secret.
+# it. Left to pip, a fixed release arrives by itself. The price is that a new release of one of them is
+# used here the day it comes out, and that nothing here reports an advisory in one of them -
+# osv-scanner.yml says why it does not scan them. The job that installs them can only read this public
+# repository and holds no secret.
 #
 # THE GATE'S NUMBERS ARE MEASURED WITH THE VERSION BELOW. Measured on 2026-12-21 with 1.189.0: the
 # Semgrep job of Dependabot's pull request for that bump (run 50815941755, on the merge of its branch
@@ -33,9 +32,6 @@
 # WHY 1.189.0 AND NOT THE NEWEST. 1.190.0 was uploaded on 2026-12-17, inside the seven days of
 # cooldown .github/dependabot.yml asks for, and 1.189.0 (uploaded on 2026-12-09) is the release whose
 # run is measured above. Choosing a newer one would mean pinning a version nobody has measured here.
-# It would also not change the entries in osv-scanner.toml: on 2026-12-21 the package index showed
-# 1.189.0 and 1.190.0 requiring the same mcp==1.29.0 and wcmatch~=8.3. What 1.189.0 does change is
-# opentelemetry-api, now ~=1.45.2, which fixes both advisories that file used to settle for it.
 #
 # 856 OF 1333 FILES, AND THAT IS NOT A FAULT. Semgrep's own default ignore patterns exclude
 # tests/, which is 469 of this repository's files at 60e4e97 - semgrep's summary says 469 files

@@ -91,7 +91,7 @@ public sealed class CellFaceTests
     [InlineData(TriggerKind.Unknown, "gui.cell.unknown")]
     public void Each_trigger_kind_reads_as_its_word(TriggerKind kind, string key)
     {
-        Assert.Equal(Bws.Gui.Texts.Of(key), CellFaces.TriggerKindLabel(kind));
+        Assert.Equal(Bws.Gui.Texts.Of(key), Phrases.Trigger.Of(kind));
     }
 
     /// <summary>
@@ -102,7 +102,7 @@ public sealed class CellFaceTests
     public void Every_trigger_kind_the_core_names_has_a_word_of_its_own()
     {
         var named = Enum.GetValues<TriggerKind>().Where(kind => kind != TriggerKind.Unknown).ToList();
-        var words = named.Select(CellFaces.TriggerKindLabel).ToList();
+        var words = named.Select(Phrases.Trigger.Of).ToList();
 
         Assert.DoesNotContain(Bws.Gui.Texts.Of("gui.cell.unknown"), words);
         Assert.Equal(named.Count, words.Distinct(StringComparer.Ordinal).Count());

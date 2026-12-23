@@ -24,10 +24,10 @@ internal static partial class PlanText
 
         if (change.Writes(RecoveryParts.Actions))
         {
-            parts.Add(RecoveryWords.Actions(document).Replace("\n", ", ", StringComparison.Ordinal));
+            parts.Add(Phrases.Recovery.Actions(document, ", "));
         }
 
-        if (change.Writes(RecoveryParts.ResetPeriod) && RecoveryWords.Reset(document) is { } reset)
+        if (change.Writes(RecoveryParts.ResetPeriod) && Phrases.Recovery.Reset(document) is { } reset)
         {
             parts.Add(Texts.Of("cli.plan.recovery.resets", reset));
         }

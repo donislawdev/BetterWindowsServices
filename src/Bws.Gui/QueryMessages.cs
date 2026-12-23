@@ -1,4 +1,5 @@
 using Bws.Core.Querying;
+using Bws.Core.Sentences;
 
 namespace Bws.Gui;
 
@@ -15,10 +16,5 @@ namespace Bws.Gui;
 /// </summary>
 internal static class QueryMessages
 {
-    internal static string Of(QueryProblem problem)
-    {
-        var sentence = QueryProblemSentence.Of(problem);
-
-        return Texts.Of("gui.query." + sentence.Name, sentence.Facts);
-    }
+    internal static string Of(QueryProblem problem) => Texts.Said(QueryProblemSentence.Of(problem));
 }

@@ -1,5 +1,6 @@
 using System.Globalization;
 using Bws.Core;
+using Bws.Core.Sentences;
 using Bws.Core.Tools;
 
 namespace Bws.Cli;
@@ -49,8 +50,8 @@ internal static class MemoryIntegrityText
 
         var lines = new List<string>
         {
-            Said(MemoryIntegritySentences.State(report.State)),
-            Said(MemoryIntegritySentences.Verdict(report))
+            Texts.Said(MemoryIntegritySentences.State(report.State)),
+            Texts.Said(MemoryIntegritySentences.Verdict(report))
         };
 
         AddSection(lines, report, DriverFinding.WouldBeBlocked, "cli.memoryIntegrity.heading.blocked");
@@ -115,7 +116,7 @@ internal static class MemoryIntegrityText
 
         foreach (var fault in driver.Header.Faults)
         {
-            yield return Said(MemoryIntegritySentences.Of(fault));
+            yield return Texts.Said(MemoryIntegritySentences.Of(fault));
         }
 
         if (driver.Refusal is { } refusal)
@@ -128,7 +129,7 @@ internal static class MemoryIntegrityText
         // Asked of the header and not of the finding: a file Windows recorded can be one nobody could open now.
         if (driver.Header.Unchecked is not null)
         {
-            yield return Said(MemoryIntegritySentences.Unchecked(driver.Header));
+            yield return Texts.Said(MemoryIntegritySentences.Unchecked(driver.Header));
         }
     }
 
@@ -142,7 +143,7 @@ internal static class MemoryIntegrityText
 
         if (signature.IsPresent)
         {
-            var line = SignatureWords.Line(signature.Value!);
+            var line = Phrases.Signature.Line(signature.Value!);
 
             yield return version.IsPresent ? Texts.Of("cli.memoryIntegrity.signedVersion", line, version.Value!) : line;
         }
@@ -166,9 +167,6 @@ internal static class MemoryIntegrityText
             yield return Texts.Of("cli.memoryIntegrity.versionUnread", version.Reason ?? string.Empty, version.ErrorCode);
         }
     }
-
-    /// <summary>A sentence the core chose, in this program's own words.</summary>
-    private static string Said(Sentence sentence) => Texts.Of("cli.memoryIntegrity." + sentence.Name, sentence.Facts);
 
     private static string Counted(string key, int count) => Texts.Of(key + (count == 1 ? ".one" : ".many"), count);
 }

@@ -5,16 +5,8 @@
 # file, and every one of them ran only when somebody chose to run it. A check that depends on
 # somebody's memory is a check with a bad day built into it.
 #
-# WHAT IT CANNOT DO, and this is not a limitation of continuous integration - it follows
-# directly from decisions recorded in CLAUDE.md:
-#
-#   Points 11 and 12 of the definition of done are tools/mutate/mutate.ps1 and
-#   tools/audit/audit.ps1. BOTH LIVE IN tools/, WHICH IS OUTSIDE THE REPOSITORY. A checkout
-#   gets the code and the tests and nothing else, so this workflow carries TEN of the twelve
-#   points, not twelve. Mutation and the document bridge stay with the owner.
-#
-#   tools/gui-probe/check.ps1 is a third one it cannot carry, for a different reason: it needs
-#   a desktop session, a real window and a service to move.
+# WHAT IT DOES NOT DO: the mutation registry has a workflow of its own, mutation.yml, once a week and on
+# request. What needs a desktop session, a real window or a service to move stays with the owner.
 #
 # MEASURED BEFORE THIS FILE WAS WRITTEN, rather than assumed: a fresh clone into a temporary
 # directory builds with zero warnings and passes all 530 tests. So this is not aspirational.
@@ -33,9 +25,8 @@ permissions:
 # ONE RUN PER BRANCH, and a superseded one is cancelled rather than finished.
 #
 # Added 2026-09-22 after it was noticed that this workflow had no such rule while pages.yml did.
-# This job is twelve minutes on a Windows runner, so three pushes to a pull request in quick
-# succession were three of those running side by side, and two of them were already answering a
-# question about code nobody would look at again.
+# Three pushes to a pull request in quick succession would be three runs side by side, and two of
+# them would be answering a question about code nobody will look at again.
 #
 # NOT on main, and that is the point of the expression rather than a plain `true`. A push to the
 # default branch is the run whose result is recorded against the commit that is now deployed and
@@ -45,10 +36,25 @@ concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
+# THE PARTS STAND SIDE BY SIDE, AND NOTHING IS CHECKED LESS THAN IT WAS IN ONE LINE.
+#
+# Measured 2026-12-23 over the last pull requests with every check green: this workflow took 9 to 15
+# minutes, 13:34 in the middle, and every other one was done in about four, so a pull request waited for
+# this file alone. The tests ran one project after another, and then the coverage gate ran most of them
+# again, because it has to build Debug. The second run stays - what ships is Release, and the floor means
+# something only in Debug - and it does not have to wait for the first.
+#
+# It also shows every red suite at once. In one line the first red step hid the ones after it.
 jobs:
-  build:
-    name: build and the tests that do not need this machine
+  tests:
+    name: tests - ${{ matrix.part }}
     runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      # The other parts go on when one is red, so one push says everything that is wrong.
+      fail-fast: false
+      matrix:
+        part: [core and architecture, window, website and command line]
 
     steps:
       # Nothing here pushes. The tests read this tree and the publish step writes into the
@@ -67,44 +73,43 @@ jobs:
 
       # Warnings are already errors, set once in Directory.Build.props rather than here - a
       # second place saying it would be a second place to change and a first place to forget.
+      #
+      # The whole solution in every part, though each needs a piece of it: one line that builds everything
+      # is a line nobody has to keep in step with the projects, and the parts build at the same time.
       - name: build
+        id: build
         run: dotnet build BetterWindowsServices.slnx -c Release --no-restore
 
-      # THREE PROJECTS, NOT FOUR, and the missing one is deliberate.
+      # ONE PROJECT IS MISSING HERE, and that is deliberate.
       #
       # Bws.Integration.Tests reads the live service control manager of whatever machine it runs
       # on, compares against that machine's sc.exe, and holds performance budgets from section
       # 8.1 of the specification. A runner is a different machine: fewer services, different
       # rights, and two or four processors where docs/04 already records that the snapshot
       # budget lands at 99.6% of its promise on two. Those tests belong on a machine somebody
-      # can look at, and there is a job below for asking a runner what it thinks.
+      # can look at, and integration-on-a-runner.yml asks a runner what it thinks.
       #
       # A guard that goes red for reasons unrelated to the change teaches people to ignore it,
       # which is worse than not having it. That sentence is in docs/04 about a different test
       # and it applies here without modification.
-      # ONE PROJECT PER STEP, AND THAT IS A FIX RATHER THAN A LAYOUT PREFERENCE.
       #
-      # These three used to be three lines of one `run:` block, and in that shape the step
-      # reported the exit code of the LAST command only. GitHub runs a `run:` block as
-      # `pwsh -command ". 'script.ps1'"` with `$ErrorActionPreference = 'stop'` and an appended
-      # `exit $LASTEXITCODE` - and that preference governs PowerShell cmdlets, not the exit code
-      # of a native program. `dotnet test` is a native program.
+      # ONE PROJECT PER STEP, because a `run:` block answers with the exit code of its LAST command. The
+      # shell stops on an error of a PowerShell command and not on the exit code of a program, so three
+      # `dotnet test` lines in one block pass when only the third one does (measured 2026-08-03).
       #
-      # MEASURED 2026-08-03 by reproducing the documented shell shape locally on pwsh 7.6.4: a
-      # first command exiting 1 did not stop the script, the second still ran, and the runner
-      # would have seen 0. So a red Bws.Core.Tests - 325 of the 401 tests that run here - passed
-      # this workflow as long as the GUI project was green.
-      #
-      # Separate steps have no such rule to remember. Each one is its own exit code, and a
-      # failure names which project failed in the job summary rather than in a log somebody has
-      # to open.
+      # Every step runs once the build is there, also after a red one before it in the same part. A part
+      # spelled differently here than in the list above would never run and never be red, so WorkflowGuards
+      # compares the two.
       - name: tests that hold anywhere - core
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && matrix.part == 'core and architecture' }}
         run: dotnet test tests/Bws.Core.Tests/Bws.Core.Tests.csproj -c Release --no-build --nologo --logger "trx;LogFileName=core.trx" --results-directory results
 
       - name: tests that hold anywhere - architecture
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && matrix.part == 'core and architecture' }}
         run: dotnet test tests/Bws.Architecture.Tests/Bws.Architecture.Tests.csproj -c Release --no-build --nologo --logger "trx;LogFileName=architecture.trx" --results-directory results
 
       - name: tests that hold anywhere - window
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && matrix.part == 'window' }}
         run: dotnet test tests/Bws.Gui.Tests/Bws.Gui.Tests.csproj -c Release --no-build --nologo --logger "trx;LogFileName=window.trx" --results-directory results
 
       # The website generator, added 2026-09-22 with the site itself. It reads files and writes
@@ -112,6 +117,7 @@ jobs:
       # broken generator should turn a push red here, where somebody is already looking, rather
       # than at deployment time in another workflow.
       - name: tests that hold anywhere - the website generator
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && matrix.part == 'website and command line' }}
         run: dotnet test tests/Bws.Site.Tests/Bws.Site.Tests.csproj -c Release --no-build --nologo --logger "trx;LogFileName=site.trx" --results-directory results
 
       # THE PART OF THE INTEGRATION PROJECT THAT IS NOT ABOUT THIS MACHINE, added 2026-08-03.
@@ -128,39 +134,19 @@ jobs:
       # a guard that goes red for the wrong reason teaches people to ignore it, and that costs
       # more than the coverage is worth.
       - name: tests that hold anywhere - the command line surface
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && matrix.part == 'website and command line' }}
         run: dotnet test tests/Bws.Integration.Tests/Bws.Integration.Tests.csproj -c Release --no-build --nologo --filter "runs=anywhere" --logger "trx;LogFileName=surface.trx" --results-directory results
-
-      # THE COVERAGE FLOOR ADR-10 PROMISED, running where it cannot be forgotten.
-      #
-      # The scope is "anywhere" and that word is doing real work. The integration project reads
-      # this machine's service control manager and does not run here, and it accounts for
-      # NINETEEN POINTS of Bws.Core's coverage - 91.2% with it, 71.7% without. So this job holds
-      # a genuinely different floor from the one a developer sees locally, and both are written
-      # in tests/coverage-floor.json under their own names rather than one number pretending to
-      # mean the same thing in two places.
-      #
-      # The gate is a script in the repository rather than steps in this file, so that the
-      # comparison exists once. tools/check.ps1 runs the same script with the other scope.
-      #
-      # Measured before it was trusted: three consecutive runs gave identical figures, which
-      # matters because the property tests draw random seeds and a gate that wobbles teaches
-      # everybody to ignore it.
-      - name: coverage against its floor
-        run: pwsh -File tests/coverage-gate.ps1 -Scope anywhere
 
       # SOMETHING TO OPEN WHEN A RUN GOES RED, which until 2026-08-03 there was not: a failed
       # job left a log in a web page and nothing to take away from it.
       #
       # On failure only. A green run has nothing anybody wants, and an artifact uploaded on every
       # push is storage spent to make the interesting case slightly easier to find.
-      #
-      # `if: failure()` rather than `always()` for the same reason, and it runs even though the
-      # steps above stop the job - that is what the condition is for.
       - name: what the failing run said
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: test-results
+          name: test-results-${{ strategy.job-index }}
           path: results
           retention-days: 14
 
@@ -169,5 +155,59 @@ jobs:
       # a problem written down as backlog item 6 - but a publish that stops working entirely is
       # a different and worse surprise, and this is the cheapest place to find out.
       - name: the single file still publishes
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && matrix.part == 'website and command line' }}
         run: dotnet publish src/Bws.Cli/Bws.Cli.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
 
+  # THE COVERAGE FLOOR ADR-10 PROMISED, running where it cannot be forgotten.
+  #
+  # The scope is "anywhere" and that word is doing real work. The integration project reads this
+  # machine's service control manager and does not run here, so this job holds a different floor from the
+  # one a developer sees locally, and both are written in tests/coverage-floor.json under their own names
+  # rather than one number pretending to mean the same thing in two places.
+  #
+  # The gate is a script in the repository rather than steps in this file, so that the comparison exists
+  # once and runs the same on a developer's machine.
+  #
+  # Measured before it was trusted: three consecutive runs gave identical figures, which matters because
+  # the property tests draw random seeds and a gate that wobbles teaches everybody to ignore it.
+  coverage:
+    name: coverage against its floor
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: coverage against its floor
+        run: pwsh -File tests/coverage-gate.ps1 -Scope anywhere
+
+  # THE ONE NAME THE DEFAULT BRANCH WAITS FOR, so the parts above can be cut differently without anybody
+  # touching the settings of the repository.
+  #
+  # `always()` AND THE QUESTION BELOW ARE THE WHOLE POINT. A job whose `needs` failed is skipped, and a
+  # skipped check counts as a passed one (GitHub, "Troubleshooting required status checks", read
+  # 2026-12-23). Without them a red suite would be a green light. `!cancelled()` would leave the same
+  # hole for a run somebody stopped halfway. WorkflowGuards holds both.
+  build:
+    name: build and the tests that do not need this machine
+    needs: [tests, coverage]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: every part passed
+        env:
+          TESTS: ${{ needs.tests.result }}
+          COVERAGE: ${{ needs.coverage.result }}
+        run: |
+          echo "tests: $TESTS"
+          echo "coverage: $COVERAGE"
+          test "$TESTS" = success
+          test "$COVERAGE" = success

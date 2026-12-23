@@ -371,7 +371,7 @@ internal static class CellFaces
     /// a Reading exist to keep apart.
     /// </summary>
     public static string SignatureLabel(Reading<BinarySignature> reading) =>
-        Say(reading, signature => SignatureWords.Of(signature.Status));
+        Say(reading, signature => Phrases.Signature.Of(signature.Status));
 
     /// <summary>
     /// Who signed it, in a column of its own rather than in brackets beside the verdict.
@@ -442,21 +442,7 @@ internal static class CellFaces
     /// wrong, and one qualifying every kind would be twice the width for a rare case.
     /// </summary>
     public static string TriggerList(Reading<IReadOnlyList<ServiceTrigger>> reading) =>
-        Say(reading, triggers => Join(triggers.Select(trigger => TriggerKindLabel(trigger.Kind)).Distinct(StringComparer.Ordinal)));
-
-    internal static string TriggerKindLabel(TriggerKind kind) => kind switch
-    {
-        TriggerKind.DeviceArrival => Texts.Of("gui.cell.trigger.deviceArrival"),
-        TriggerKind.IpAddress => Texts.Of("gui.cell.trigger.ipAddress"),
-        TriggerKind.DomainJoin => Texts.Of("gui.cell.trigger.domainJoin"),
-        TriggerKind.FirewallPort => Texts.Of("gui.cell.trigger.firewallPort"),
-        TriggerKind.GroupPolicy => Texts.Of("gui.cell.trigger.groupPolicy"),
-        TriggerKind.NetworkEndpoint => Texts.Of("gui.cell.trigger.networkEndpoint"),
-        TriggerKind.Custom => Texts.Of("gui.cell.trigger.custom"),
-        TriggerKind.CustomSystemStateChange => Texts.Of("gui.cell.trigger.systemState"),
-        TriggerKind.Aggregate => Texts.Of("gui.cell.trigger.aggregate"),
-        _ => Texts.Of("gui.cell.unknown")
-    };
+        Say(reading, triggers => Join(triggers.Select(trigger => Phrases.Trigger.Of(trigger.Kind)).Distinct(StringComparer.Ordinal)));
 
     /// <summary>
     /// The separator between one item and the next, from the language file rather than written

@@ -19,9 +19,9 @@ public sealed class UnvouchedPublisherTests
         var changed = EntryReport.Render(Signed(SignatureStatus.Tampered), full: false);
         var genuine = EntryReport.Render(Signed(SignatureStatus.Trusted), full: false);
 
-        Assert.Contains(Texts.Of("cli.show.publisherNotVerified", Microsoft), changed, StringComparison.Ordinal);
+        Assert.Contains(Texts.Of("cli.cell.publisherNotVerified", Microsoft), changed, StringComparison.Ordinal);
         Assert.Contains(Microsoft, genuine, StringComparison.Ordinal);
-        Assert.DoesNotContain(Texts.Of("cli.show.publisherNotVerified", Microsoft), genuine, StringComparison.Ordinal);
+        Assert.DoesNotContain(Texts.Of("cli.cell.publisherNotVerified", Microsoft), genuine, StringComparison.Ordinal);
     }
 
     [Fact]

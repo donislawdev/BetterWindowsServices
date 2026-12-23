@@ -169,25 +169,22 @@ public sealed class TextKeyGuards
 
         // A FIFTEENTH, 2026-12-22: the third shape through a factory. The ready answers of the check are chips that all
         // write into one box, so CheckForm makes them by one method, and each call carries its label key.
-        new(@"Answered\(\s*""(gui\.[^""]+)""", RegexOptions.Compiled, TimeSpan.FromSeconds(5))
+        new(@"Answered\(\s*""(gui\.[^""]+)""", RegexOptions.Compiled, TimeSpan.FromSeconds(5)),
+
+        // The same again, 2026-12-23: every chip over the list asks for a value and none asks to leave one out, so
+        // FilterChips says that once, in one method, and each call carries its label key.
+        new(@"\bChip\(\s*""(gui\.[^""]+)""", RegexOptions.Compiled, TimeSpan.FromSeconds(5))
     ];
 
     /// <summary>
-    /// A SIXTEENTH SHAPE, 2026-12-23, and the first in two halves. Which sentence an answer calls for is chosen in the
-    /// core, in one table the command line reads too, so the name stands there and the window writes only what goes
-    /// before it: <c>Texts.Of("gui.query." + sentence.Name, sentence.Facts)</c>.
+    /// A SIXTEENTH SHAPE, 2026-12-23, and the only one written outside the window. Which sentence an answer calls for is
+    /// chosen in the core for both interfaces (<see cref="Bws.Core.Sentences.Sentence"/>), so the name stands there, and
+    /// <c>Texts.Said</c> puts "gui." in front of it.
     ///
-    /// <b>Both halves are still literals where somebody chooses them</b>, and the pairs are named here one by one. A
-    /// key put together from anything else is reported as it always was: its first half is asked for and no sentence
-    /// has that name.
+    /// <b>Still a literal where somebody chooses it</b>, and the one folder that holds them is read file by file.
     /// </summary>
-    private static readonly (string FirstHalf, string Table)[] Halves =
-    [
-        ("gui.query.", @"Bws.Core\Querying\QueryProblemSentence.cs"),
-        ("gui.memoryIntegrity.", @"Bws.Core\Tools\MemoryIntegritySentences.cs")
-    ];
-
-    private static readonly Regex Named = new(@"new\(\s*""([^""]+)""", RegexOptions.Compiled, TimeSpan.FromSeconds(5));
+    private static readonly Regex Named = new(
+        @"\b(?:new|Say)\(\s*""([^""]+)""", RegexOptions.Compiled, TimeSpan.FromSeconds(5));
 
     [Fact]
     public void Every_sentence_the_window_can_say_is_said_somewhere()
@@ -276,16 +273,26 @@ public sealed class TextKeyGuards
             }
         }
 
-        // The first half goes and the whole keys come in its place. A window that stopped asking keeps neither, so the
-        // sentences of a table nobody reads are orphans like any other.
-        foreach (var (firstHalf, table) in Halves)
-        {
-            if (used.Remove(firstHalf))
-            {
-                used.UnionWith(Named.Matches(File.ReadAllText(Path.Combine(source, table))).Select(match => firstHalf + match.Groups[1].Value));
-            }
-        }
+        used.UnionWith(ChosenInTheCore(source));
 
         return used;
+    }
+
+    /// <summary>
+    /// The keys the core chooses for the window - only from a class some file of the window names, so the sentences of
+    /// one it stopped asking are orphans like any other.
+    /// </summary>
+    private static IEnumerable<string> ChosenInTheCore(string source)
+    {
+        var window = string.Concat(Directory
+            .EnumerateFiles(Path.Combine(source, "Bws.Gui"), "*.cs", SearchOption.AllDirectories)
+            .Where(path => !path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
+            .Select(File.ReadAllText));
+
+        return Directory
+            .EnumerateFiles(Path.Combine(source, "Bws.Core", "Sentences"), "*.cs")
+            .Where(path => window.Contains(Path.GetFileNameWithoutExtension(path), StringComparison.Ordinal))
+            .SelectMany(path => Named.Matches(File.ReadAllText(path)))
+            .Select(match => "gui." + match.Groups[1].Value);
     }
 }

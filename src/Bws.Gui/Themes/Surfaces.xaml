@@ -191,7 +191,7 @@
 
     <!--
         THE PLAN PANEL'S OWN SURFACE, 2026-08-19, and it exists because the owner looked at the
-        panel for the first time and the first thing he said was that it looks bad.
+        panel for the first time and the first thing they said was that it looks bad.
 
         HE WAS RIGHT AND THE CAUSE WAS THIS: the panel had no fill at all, so it was drawn
         straight over the list. The Account column ran under its first line and a selected row

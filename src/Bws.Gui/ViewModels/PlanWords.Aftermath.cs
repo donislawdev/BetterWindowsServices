@@ -1,4 +1,3 @@
-using System.Globalization;
 using Bws.Core.Planning;
 
 namespace Bws.Gui.ViewModels;
@@ -57,7 +56,7 @@ internal static partial class PlanWords
     {
         var names = Later(warning.Related, warning.Restarts);
 
-        return (warning.Related.Count == 1, Counted(warning.Restarts)) switch
+        return (warning.Related.Count == 1, Phrases.ComingBack.Counted(warning.Restarts)) switch
         {
             (true, null) => Texts.Of("gui.plan.warning.recoveryRestarts.one", warning.ServiceName, warning.Related.Count, names),
             (false, null) => Texts.Of("gui.plan.warning.recoveryRestarts.many", warning.ServiceName, warning.Related.Count, names),
@@ -146,7 +145,7 @@ internal static partial class PlanWords
         var target = run.Plan.Action.ServiceName;
         var names = Later([.. back.Select(one => one.ServiceName)], back);
 
-        return (back.Count == 1, Counted(back)) switch
+        return (back.Count == 1, Phrases.ComingBack.Counted(back)) switch
         {
             (true, null) => Texts.Of("gui.plan.notice.comesBack.one", target, names),
             (false, null) => Texts.Of("gui.plan.notice.comesBack.many", target, back.Count, names),
@@ -163,71 +162,5 @@ internal static partial class PlanWords
     /// reads as it did before they were read.
     /// </summary>
     private static string Later(IReadOnlyList<string> names, IReadOnlyList<RecoveryRestart> restarts) =>
-        Listed([.. names.Select(name =>
-            restarts.FirstOrDefault(one => string.Equals(one.ServiceName, name, StringComparison.OrdinalIgnoreCase))
-                is { After.Count: > 0 } restart
-                ? When(name, restart)
-                : name)]);
-
-    private static string When(string name, RecoveryRestart restart) => restart.Only switch
-    {
-        null => Texts.Of("gui.plan.recovery.later", name, Delays(restart.After)),
-        { AndLater: true } only => Texts.Of("gui.plan.recovery.laterOrLater", name, Delays(restart.After), Failures(only)),
-        { } only => Texts.Of("gui.plan.recovery.laterOnly", name, Delays(restart.After), Failures(only))
-    };
-
-    /// <summary>"1", "1 or 2", "1, 2 or 3" - and "2" or "1, 3" for a list whose last item repeats, which the sentence ends with "or later".</summary>
-    private static string Failures(SomeFailures only)
-    {
-        string[] numbers = [.. only.Numbers.Select(number => number.ToString(CultureInfo.InvariantCulture))];
-
-        return only.AndLater || numbers.Length == 1
-            ? string.Join(", ", numbers)
-            : Texts.Of("gui.plan.recovery.either", string.Join(", ", numbers[..^1]), numbers[^1]);
-    }
-
-    /// <summary>
-    /// When the count starts again, one clause per reset period among the entries restarted on some failures
-    /// only - or nothing when every entry is restarted on every failure.
-    /// </summary>
-    private static string? Counted(IReadOnlyList<RecoveryRestart> restarts)
-    {
-        string[] clauses =
-        [
-            .. restarts
-                .Where(one => one.Only is not null)
-                .GroupBy(one => one.Only!.ResetPeriod)
-                .Select(same => Clause([.. same.Select(one => one.ServiceName)], same.Key))
-        ];
-
-        return clauses.Length == 0 ? null : string.Join(", ", clauses);
-    }
-
-    private static string Clause(IReadOnlyList<string> names, TimeSpan resetPeriod) =>
-        (names.Count == 1, resetPeriod == Timeout.InfiniteTimeSpan) switch
-        {
-            (true, true) => Texts.Of("gui.plan.recovery.countAtBoot.one", names[0]),
-            (false, true) => Texts.Of("gui.plan.recovery.countAtBoot.many", Both(names)),
-            (true, false) => Texts.Of("gui.plan.recovery.count.one", names[0], Period(resetPeriod)),
-            (false, false) => Texts.Of("gui.plan.recovery.count.many", Both(names), Period(resetPeriod))
-        };
-
-    private static string Both(IReadOnlyList<string> names) =>
-        Texts.Of("gui.plan.recovery.and", string.Join(", ", names.Take(names.Count - 1)), names[^1]);
-
-    /// <summary>The period in <see cref="RecoveryWords"/>' units, shared with the details panel since 2026-11-23.</summary>
-    private static string Period(TimeSpan period) => RecoveryWords.Period(period);
-
-    /// <summary>
-    /// "60 s", or "1 s, 2 s, 4 s, 8 s or 16 s" - every delay, because which item runs depends on a count of
-    /// failures nothing hands out (<see cref="RecoveryRestart"/>). Always seconds, one decimal place.
-    /// </summary>
-    private static string Delays(IReadOnlyList<TimeSpan> after) => after.Count == 1
-        ? Seconds(after[0])
-        : Texts.Of(
-            "gui.plan.recovery.either",
-            string.Join(", ", after.Take(after.Count - 1).Select(Seconds)),
-            Seconds(after[^1]));
-
-    private static string Seconds(TimeSpan delay) => RecoveryWords.Seconds(delay);
+        Listed([.. names.Select(name => Phrases.ComingBack.Later(name, restarts))]);
 }

@@ -414,6 +414,23 @@ def references(text, where):
     return found
 
 
+def refuse_incomplete(listed_by, tracked, own, shared):
+    """Refuses a listing that leaves out a tracked project, or a package some file names.
+
+    listed_by holds the lower case package ids the listing gives each project."""
+    missing = sorted(set(tracked) - set(listed_by))
+    if missing:
+        raise Unreadable("the listing has no entry for %s, which git tracks" % ", ".join(missing))
+    for name, named in sorted(own.items()):
+        lost = sorted(original for lower, original in named.items() if lower not in listed_by.get(name, set()))
+        if lost:
+            raise Unreadable("%s names %s and its listing does not have it" % (name, ", ".join(lost)))
+    everywhere = set().union(*listed_by.values()) if listed_by else set()
+    lost = sorted(original for lower, original in shared.items() if lower not in everywhere)
+    if lost:
+        raise Unreadable("a props or targets file names %s and the listing does not have it" % ", ".join(lost))
+
+
 def tree(listing, root, tracked, own, shared):
     """{(id, version): projects} from a dotnet list package listing, refused when incomplete.
 
@@ -438,17 +455,7 @@ def tree(listing, root, tracked, own, shared):
                 resolved = field(package, "resolvedVersion", str, name + " " + package_id)
                 found.setdefault((package_id, resolved), set()).add(name)
                 listed_by[name].add(package_id.lower())
-    missing = sorted(set(tracked) - set(listed_by))
-    if missing:
-        raise Unreadable("the listing has no entry for %s, which git tracks" % ", ".join(missing))
-    for name, named in sorted(own.items()):
-        lost = sorted(original for lower, original in named.items() if lower not in listed_by.get(name, set()))
-        if lost:
-            raise Unreadable("%s names %s and its listing does not have it" % (name, ", ".join(lost)))
-    everywhere = set().union(*listed_by.values()) if listed_by else set()
-    lost = sorted(original for lower, original in shared.items() if lower not in everywhere)
-    if lost:
-        raise Unreadable("a props or targets file names %s and the listing does not have it" % ", ".join(lost))
+    refuse_incomplete(listed_by, tracked, own, shared)
     if not found:
         raise Unreadable("the listing has no package at all")
     return found
@@ -591,19 +598,41 @@ def summary_table(judgements, found, hold_problems):
     return "\n".join(lines) + "\n"
 
 
+def named_in_git(root):
+    """What each tracked project file names, by its path, and what the props and targets files name."""
+    own = {}
+    shared = {}
+    for path in git_files(root, "*.csproj", "*.props", "*.targets"):
+        named = references(read_text(os.path.join(root, path)), path)
+        if path.endswith(".csproj"):
+            own[path] = named
+        else:
+            shared.update(named)
+    return own, shared
+
+
+def empty_holds(held, judgements):
+    """The holds that cover nothing at all, each as the sentence to print.
+
+    A hold a newer version went past is not one of them - that package is already behind, with
+    the reason in its note."""
+    problems = []
+    for lower, hold in sorted(held.items()):
+        states = {j.state for j in judgements if j.package.lower() == lower}
+        if not states:
+            problems.append("held.toml holds %s, which no project uses - remove the entry" % hold.package)
+        elif states <= {"current", "cooling"}:
+            problems.append("held.toml holds %s through %s and nothing is held by it any more - "
+                            "remove the entry" % (hold.package, hold.through))
+    return problems
+
+
 def verdict(listing_path, held_path, summary_path, fetch=fetch_json, now=None):
     now = now or datetime.datetime.now(datetime.timezone.utc)
     try:
         root = repository_root()
         listing = json.loads(read_text(listing_path))
-        own = {}
-        shared = {}
-        for path in git_files(root, "*.csproj", "*.props", "*.targets"):
-            named = references(read_text(os.path.join(root, path)), path)
-            if path.endswith(".csproj"):
-                own[path] = named
-            else:
-                shared.update(named)
+        own, shared = named_in_git(root)
         found = tree(listing, root, git_files(root, "*.csproj"), own, shared)
         days = cooldown_days(read_text(os.path.join(root, ".github", "dependabot.yml")))
         held = holds(read_text(held_path))
@@ -618,18 +647,7 @@ def verdict(listing_path, held_path, summary_path, fetch=fetch_json, now=None):
     except (Malformed, Unreadable, OSError, json.JSONDecodeError, subprocess.CalledProcessError) as exc:
         return refused(exc)
 
-    in_tree = {package.lower() for package, _ in found}
-    hold_problems = []
-    for lower, hold in sorted(held.items()):
-        # A hold a newer version went past is not listed here - that package is already behind,
-        # with the reason in its note. These two are the holds that cover nothing at all.
-        states = {j.state for j in judgements if j.package.lower() == lower}
-        if lower not in in_tree:
-            hold_problems.append("held.toml holds %s, which no project uses - remove the entry" % hold.package)
-        elif states <= {"current", "cooling"}:
-            hold_problems.append("held.toml holds %s through %s and nothing is held by it any more - "
-                                 "remove the entry" % (hold.package, hold.through))
-
+    hold_problems = empty_holds(held, judgements)
     judgements.sort(key=lambda j: (STATE_ORDER[j.state], j.package.lower()))
     print("cooldown: %d days, read from .github/dependabot.yml" % days)
     for judgement in judgements:

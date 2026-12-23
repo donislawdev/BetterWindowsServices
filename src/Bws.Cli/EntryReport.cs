@@ -84,9 +84,9 @@ internal static class EntryReport
             new Field("cli.show.binaryPath", entry => Say(entry.BinaryPath, value => value)),
             new Field("cli.show.binaryFile", entry => Say(entry.BinaryFile, value => value)),
             new Field("cli.show.binaryOnDisk", entry => Say(entry.BinaryOnDisk, YesOrNo)),
-            // SignatureWords rather than ToString - backlog 260. The listing table carries the same
+            // A word rather than ToString - backlog 260. The listing table carries the same
             // repair, and this is the second of its two surfaces.
-            new Field("cli.show.signature", entry => Say(entry.Signature, value => SignatureWords.Of(value.Status))),
+            new Field("cli.show.signature", entry => Say(entry.Signature, value => Phrases.Signature.Of(value.Status))),
             new Field("cli.show.publisher", entry => Publisher(entry)),
             new Field("cli.show.fileVersion", entry => Say(entry.FileVersion, value => value)),
             new Field("cli.show.binaryHash", entry => Say(entry.BinaryHash, value => value))
@@ -104,14 +104,14 @@ internal static class EntryReport
 
         // services.msc's recovery tab, backlog 555 (2026-11-23). Last, as the tab is last there, and in the
         // window's details panel in the same order. Every part is worded from the document's form, so this
-        // reads the same as a comparison of two snapshots (RecoveryWords).
+        // reads the same as a comparison of two snapshots.
         (Recovery,
         [
-            new Field("cli.show.recovery.actions", entry => Part(entry, RecoveryWords.Actions), Lines: true),
-            new Field("cli.show.recovery.reset", entry => Part(entry, RecoveryWords.Reset)),
-            new Field("cli.show.recovery.onNonCrashFailures", entry => Part(entry, RecoveryWords.OnNonCrashFailures)),
-            new Field("cli.show.recovery.command", entry => Part(entry, RecoveryWords.Command)),
-            new Field("cli.show.recovery.rebootMessage", entry => Part(entry, RecoveryWords.RebootMessage))
+            new Field("cli.show.recovery.actions", entry => Part(entry, recovery => Phrases.Recovery.Actions(recovery, "\n")), Lines: true),
+            new Field("cli.show.recovery.reset", entry => Part(entry, Phrases.Recovery.Reset)),
+            new Field("cli.show.recovery.onNonCrashFailures", entry => Part(entry, OnNonCrashFailures)),
+            new Field("cli.show.recovery.command", entry => Part(entry, Phrases.Recovery.Command)),
+            new Field("cli.show.recovery.rebootMessage", entry => Part(entry, Phrases.Recovery.RebootMessage))
         ])
     ];
 
@@ -253,26 +253,34 @@ internal static class EntryReport
 
         return signature.Value.VouchesForPublisher
             ? new Told(ReadOutcome.Present, publisher, 0)
-            : new Told(ReadOutcome.Present, Texts.Of("cli.show.publisherNotVerified", publisher), 0);
+            : new Told(ReadOutcome.Present, Texts.Of("cli.cell.publisherNotVerified", publisher), 0);
     }
 
     private static string YesOrNo(bool value) => Texts.Of(value ? "cli.show.yes" : "cli.show.no");
+
+    /// <summary>Whether a stop with an error counts as a failure too - null with no items, where it decides nothing.</summary>
+    private static string? OnNonCrashFailures(RecoveryDocument recovery) =>
+        recovery.Actions.Count == 0 ? null : YesOrNo(recovery.OnNonCrashFailures);
 
     private static string List(IReadOnlyList<string> values) => string.Join(", ", values);
 
     // THE KIND GETS A WORD AND THE ACTION KEEPS ITS NAME, and that asymmetry is measured rather
     // than careless - backlog 260. Seven of the nine kinds read as words jammed together, so they
-    // go through TriggerWords the way the state and the signature do. The action has three members
+    // get words the way the state and the signature do. The action has three members
     // - Unknown, Start and Stop - so its value name and the word for a person are the same string
     // and there is nothing to disagree about. Turning it into a lookup would buy one more file and
     // three more keys to say what it already says.
     //
     // A TRIGGER PER LINE WITH ITS SUBTYPE AND DATA SINCE 2026-10-27 (backlog 625), where it used to be
     // the kinds and actions joined by commas - through the document form, so a live entry reads the
-    // way a comparison reads the same trigger.
+    // way a comparison reads the same trigger. The kind, the action and the subtype stand on the first line
+    // and each data item on a line of its own under it, indented (owner's decision "B - data under the
+    // trigger", 2026-10-27).
     private static string Triggers(IReadOnlyList<ServiceTrigger> triggers) => string.Join(
         '\n',
-        triggers.SelectMany(trigger => TriggerWords.Lines(TriggerDocument.Of(trigger))));
+        triggers.Select(TriggerDocument.Of).SelectMany(trigger => Phrases.Trigger.Items(trigger)
+            .Select(item => Texts.Of("cli.show.trigger.data", item))
+            .Prepend(Phrases.Trigger.Head(trigger))));
 
     /// <summary>
     /// Megabytes with one decimal, the same as the listing, so the two agree about one entry.

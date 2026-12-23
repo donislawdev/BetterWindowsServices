@@ -1,4 +1,5 @@
 using Bws.Core.Tests.Fakes;
+using Bws.Core.Sentences;
 using Bws.Core.Tools;
 
 namespace Bws.Core.Tests;
@@ -105,8 +106,8 @@ public sealed class MemoryIntegrityCheckTests
         var report = Check(facts, Driver("locked"));
 
         Assert.Equal((0, 1), (report.Checked, report.Count(DriverFinding.RecordedByWindows)));
-        Assert.Equal("verdict.recorded", MemoryIntegritySentences.Verdict(report).Name);
-        Assert.Equal("verdict.nothing", MemoryIntegritySentences.Verdict(Check(new FakeMemoryIntegrityFacts())).Name);
+        Assert.Equal("memoryIntegrity.verdict.recorded", MemoryIntegritySentences.Verdict(report).Name);
+        Assert.Equal("memoryIntegrity.verdict.nothing", MemoryIntegritySentences.Verdict(Check(new FakeMemoryIntegrityFacts())).Name);
     }
 
     [Fact]

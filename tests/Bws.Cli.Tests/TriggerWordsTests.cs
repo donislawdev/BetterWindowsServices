@@ -28,14 +28,14 @@ public sealed class TriggerWordsTests
     [InlineData(TriggerKind.Unknown, "cli.cell.unknown")]
     public void Each_kind_reads_as_its_word(TriggerKind kind, string key)
     {
-        Assert.Equal(Texts.Of(key), TriggerWords.Of(kind));
+        Assert.Equal(Texts.Of(key), Phrases.Trigger.Of(kind));
     }
 
     [Fact]
     public void Every_kind_the_core_names_has_a_word_of_its_own()
     {
         var named = Enum.GetValues<TriggerKind>().Where(kind => kind != TriggerKind.Unknown).ToList();
-        var words = named.Select(TriggerWords.Of).ToList();
+        var words = named.Select(Phrases.Trigger.Of).ToList();
 
         Assert.DoesNotContain(Texts.Of("cli.cell.unknown"), words);
         Assert.Equal(named.Count, words.Distinct(StringComparer.Ordinal).Count());
