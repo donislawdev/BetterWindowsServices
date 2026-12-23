@@ -1,7 +1,7 @@
 <meta name="title" content="Справочник командной строки - каждый параметр и код завершения bws">
 <meta name="description" content="Каждая команда, параметр и код завершения bws, от list и show до recovery и account, где работает каждый ключ и что значит каждый код.">
 <meta name="nav" content="Справочник CLI">
-<meta name="translated-from" content="e4e82a31cfaa">
+<meta name="translated-from" content="99ab0ade3425">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -295,7 +295,7 @@ Example: bws tool fix printer --dry-run</code></pre>
 <h3 id="tool-memory-integrity"><a href="#tool-memory-integrity"><code>tool memory-integrity</code></a></h3>
 <p class="does">Показывает, какие драйверы Windows блокирует при включенной целостности памяти.</p>
 <pre class="usage"><code><span class="k">bws tool memory-integrity</span> [--exit-code] [--json] [--timing]</code></pre>
-<p>Целостность памяти - это параметр в приложении Безопасность Windows, в разделе <em>Безопасность устройства</em>, <em>Сведения об изоляции ядра</em>. Когда он включен, Windows отказывается загружать драйвер, который нарушает его правила, и устройство с этим драйвером может перестать работать. Эта команда читает файл каждого драйвера на компьютере, в том числе тех, которые не запускает ни одна служба, и называет те, что были бы заблокированы. Она ничего не меняет.</p>
+<p>Целостность памяти - это параметр в приложении Безопасность Windows, в разделе <em>Безопасность устройства</em>, <em>Сведения об изоляции ядра</em>. Когда он включен, Windows отказывается загружать драйвер, который нарушает его правила, и устройство с этим драйвером может перестать работать. Эта команда читает файл каждого установленного драйвера, в том числе тех, которые не запускает ни одна служба, и называет те, что были бы заблокированы. Она ничего не меняет.</p>
 {{table:switches:tool-memory-integrity}}
 <pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws tool memory-integrity</span>
 Memory integrity is off.

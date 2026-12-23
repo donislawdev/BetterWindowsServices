@@ -1,7 +1,7 @@
 <meta name="title" content="Referencia de la línea de comandos - opciones y códigos de bws">
 <meta name="description" content="Cada comando, opción y código de salida de bws, de list y show a recovery y account, con dónde actúa cada opción y qué significa cada código.">
 <meta name="nav" content="Referencia CLI">
-<meta name="translated-from" content="e4e82a31cfaa">
+<meta name="translated-from" content="99ab0ade3425">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -295,7 +295,7 @@ Example: bws tool fix printer --dry-run</code></pre>
 <h3 id="tool-memory-integrity"><a href="#tool-memory-integrity"><code>tool memory-integrity</code></a></h3>
 <p class="does">Dice qué controladores bloquea Windows cuando la Integridad de memoria está activada.</p>
 <pre class="usage"><code><span class="k">bws tool memory-integrity</span> [--exit-code] [--json] [--timing]</code></pre>
-<p>La Integridad de memoria es un ajuste de Seguridad de Windows, en <em>Seguridad del dispositivo</em>, <em>Detalles de aislamiento del núcleo</em>. Cuando está activada, Windows se niega a cargar un controlador que incumple sus reglas, y el dispositivo que depende de él puede dejar de funcionar. Este comando lee el archivo de cada controlador del equipo, incluidos los que ningún servicio ejecuta, y nombra los que se bloquearían. No cambia nada.</p>
+<p>La Integridad de memoria es un ajuste de Seguridad de Windows, en <em>Seguridad del dispositivo</em>, <em>Detalles de aislamiento del núcleo</em>. Cuando está activada, Windows se niega a cargar un controlador que incumple sus reglas, y el dispositivo que depende de él puede dejar de funcionar. Este comando lee el archivo de cada controlador instalado, incluidos los que ningún servicio ejecuta, y nombra los que se bloquearían. No cambia nada.</p>
 {{table:switches:tool-memory-integrity}}
 <pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws tool memory-integrity</span>
 Memory integrity is off.

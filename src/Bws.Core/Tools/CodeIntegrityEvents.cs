@@ -50,12 +50,15 @@ internal static class CodeIntegrityEvents
     /// <summary>
     /// Where a recorded path is on the disk Windows runs from, or null when it does not say.
     ///
-    /// The log names a volume by its number (<c>\Device\HarddiskVolume4\Windows\...</c>), and drivers live under
-    /// the Windows folder, so the rest of the path on Windows' own disk is the place to look. A file on another
-    /// volume with the same path would be taken for this one - and a driver standing outside the Windows
-    /// folder at a path that also exists there is not a machine anybody has shown us.
+    /// The log names a volume by its number (<c>\Device\HarddiskVolume4\Windows\...</c>), and the number is not
+    /// kept: Windows' device objects "don't persist when the system restarts" (learn.microsoft.com, "Supporting
+    /// Mount Manager requests in a Storage Class Driver"), and the record may be months old. So a path inside the
+    /// Windows folder is looked for on Windows' own disk whatever its number, because this log is written by the
+    /// Windows that is running. Any other path only when the number is the one that disk has now - a driver on
+    /// another disk must not be taken for the file standing at the same path on this one.
     /// </summary>
-    internal static string? OnThisDisk(string recorded, string windowsDirectory)
+    /// <param name="windowsVolume">What the disk of the Windows folder is called now, or null when nobody said.</param>
+    internal static string? OnThisDisk(string recorded, string windowsDirectory, string? windowsVolume)
     {
         if (!recorded.StartsWith(Volume, StringComparison.OrdinalIgnoreCase)
             || Path.GetPathRoot(windowsDirectory) is not { Length: > 0 } disk)
@@ -65,6 +68,16 @@ internal static class CodeIntegrityEvents
 
         var rest = recorded.IndexOf('\\', Volume.Length);
 
-        return rest < 0 || rest == recorded.Length - 1 ? null : disk + recorded[(rest + 1)..];
+        if (rest < 0 || rest == recorded.Length - 1)
+        {
+            return null;
+        }
+
+        var here = disk + recorded[(rest + 1)..];
+
+        return string.Equals(recorded[..rest], windowsVolume, StringComparison.OrdinalIgnoreCase)
+               || here.StartsWith(windowsDirectory.TrimEnd('\\') + '\\', StringComparison.OrdinalIgnoreCase)
+            ? here
+            : null;
     }
 }

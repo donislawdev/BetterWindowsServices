@@ -1,5 +1,3 @@
-using System.Text;
-
 namespace Bws.Gui.ViewModels;
 
 /// <summary>
@@ -17,19 +15,9 @@ internal static class MemoryIntegrityExporting
 
     /// <summary>The whole answer as it stands on screen, as comma separated values.</summary>
     internal static string AsCsv(
-        MemoryIntegrityAnswer answer, MemoryIntegrityFilter filter, IReadOnlyList<CheckedDriverRow> rows, string separator)
-    {
-        var text = new StringBuilder();
-
-        foreach (var sentence in Sentences(answer, filter))
-        {
-            Exporting.Line(text, [sentence], separator);
-        }
-
-        text.Append("\r\n");
-
-        Exporting.Line(
-            text,
+        MemoryIntegrityAnswer answer, MemoryIntegrityFilter filter, IReadOnlyList<CheckedDriverRow> rows, string separator) =>
+        Exporting.Said(
+            Sentences(answer, filter),
             [
                 Texts.Of("gui.memoryIntegrity.column.result"),
                 Texts.Of("gui.memoryIntegrity.column.driver"),
@@ -40,18 +28,8 @@ internal static class MemoryIntegrityExporting
                 Texts.Of("gui.column.fileVersion"),
                 Texts.Of("gui.memoryIntegrity.column.file")
             ],
+            rows.Select(row => (string[])[row.Result, row.Driver, row.Why, row.Entry, row.Package, row.Publisher, row.Version, row.File]),
             separator);
-
-        foreach (var row in rows)
-        {
-            Exporting.Line(
-                text,
-                [row.Result, row.Driver, row.Why, row.Entry, row.Package, row.Publisher, row.Version, row.File],
-                separator);
-        }
-
-        return text.ToString();
-    }
 
     /// <summary>What the window says once the file is written.</summary>
     internal static string Done(int lines, string file) =>

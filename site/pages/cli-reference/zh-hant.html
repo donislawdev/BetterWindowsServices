@@ -1,7 +1,7 @@
 <meta name="title" content="命令列參考 - bws 的所有選項和結束代碼">
 <meta name="description" content="bws 的所有命令、選項和結束代碼，從 list 和 show 到 recovery 和 account，以及每個選項在哪裡可用、每個代碼是什麼意思。">
 <meta name="nav" content="CLI 參考">
-<meta name="translated-from" content="e4e82a31cfaa">
+<meta name="translated-from" content="99ab0ade3425">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -295,7 +295,7 @@ Example: bws tool fix printer --dry-run</code></pre>
 <h3 id="tool-memory-integrity"><a href="#tool-memory-integrity"><code>tool memory-integrity</code></a></h3>
 <p class="does">說明開啟記憶體完整性後，Windows 會封鎖哪些驅動程式。</p>
 <pre class="usage"><code><span class="k">bws tool memory-integrity</span> [--exit-code] [--json] [--timing]</code></pre>
-<p>記憶體完整性是 Windows 安全性中的一項設定，位於<em>裝置安全性</em>的<em>核心隔離詳細資料</em>中。開啟後，Windows 會拒絕載入違反其規則的驅動程式，使用該驅動程式的裝置可能無法運作。此命令讀取電腦上每個驅動程式的檔案，包括沒有任何服務執行的那些，並列出會被封鎖的驅動程式。它不會變更任何內容。</p>
+<p>記憶體完整性是 Windows 安全性中的一項設定，位於<em>裝置安全性</em>的<em>核心隔離詳細資料</em>中。開啟後，Windows 會拒絕載入違反其規則的驅動程式，使用該驅動程式的裝置可能無法運作。此命令讀取每個已安裝驅動程式的檔案，包括沒有任何服務執行的那些，並列出會被封鎖的驅動程式。它不會變更任何內容。</p>
 {{table:switches:tool-memory-integrity}}
 <pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws tool memory-integrity</span>
 Memory integrity is off.

@@ -294,7 +294,7 @@ Example: bws tool fix printer --dry-run</code></pre>
 <h3 id="tool-memory-integrity"><a href="#tool-memory-integrity"><code>tool memory-integrity</code></a></h3>
 <p class="does">Say which drivers Windows blocks when Memory integrity is on.</p>
 <pre class="usage"><code><span class="k">bws tool memory-integrity</span> [--exit-code] [--json] [--timing]</code></pre>
-<p>Memory integrity is a setting in Windows Security, under <em>Device security</em>, <em>Core isolation details</em>. With it on, Windows refuses to load a driver that breaks its rules, and the device behind that driver may stop working. This command reads the file of every driver on the computer, the ones no service runs included, and names the ones that would be blocked. It changes nothing.</p>
+<p>Memory integrity is a setting in Windows Security, under <em>Device security</em>, <em>Core isolation details</em>. With it on, Windows refuses to load a driver that breaks its rules, and the device behind that driver may stop working. This command reads the file of every installed driver, the ones no service runs included, and names the ones that would be blocked. It changes nothing.</p>
 {{table:switches:tool-memory-integrity}}
 <pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws tool memory-integrity</span>
 Memory integrity is off.

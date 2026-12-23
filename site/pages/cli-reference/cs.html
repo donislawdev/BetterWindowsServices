@@ -1,7 +1,7 @@
 <meta name="title" content="Reference příkazového řádku - každý přepínač a návratový kód bws">
 <meta name="description" content="Každý příkaz, přepínač a návratový kód bws, od list a show po recovery a account, s tím, kde který přepínač funguje a co který kód znamená.">
 <meta name="nav" content="Reference CLI">
-<meta name="translated-from" content="e4e82a31cfaa">
+<meta name="translated-from" content="99ab0ade3425">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -295,7 +295,7 @@ Example: bws tool fix printer --dry-run</code></pre>
 <h3 id="tool-memory-integrity"><a href="#tool-memory-integrity"><code>tool memory-integrity</code></a></h3>
 <p class="does">Řekne, které ovladače Windows zablokuje, když je zapnutá Integrita paměti.</p>
 <pre class="usage"><code><span class="k">bws tool memory-integrity</span> [--exit-code] [--json] [--timing]</code></pre>
-<p>Integrita paměti je nastavení v aplikaci Zabezpečení Windows, v části <em>Zabezpečení zařízení</em>, <em>Podrobnosti o izolaci jádra</em>. Když je zapnutá, Windows odmítne načíst ovladač, který porušuje její pravidla, a zařízení za ním může přestat fungovat. Tento příkaz přečte soubor každého ovladače v počítači, i těch, které nespouští žádná služba, a vyjmenuje ty, které by byly zablokované. Nic nemění.</p>
+<p>Integrita paměti je nastavení v aplikaci Zabezpečení Windows, v části <em>Zabezpečení zařízení</em>, <em>Podrobnosti o izolaci jádra</em>. Když je zapnutá, Windows odmítne načíst ovladač, který porušuje její pravidla, a zařízení za ním může přestat fungovat. Tento příkaz přečte soubor každého nainstalovaného ovladače, i těch, které nespouští žádná služba, a vyjmenuje ty, které by byly zablokované. Nic nemění.</p>
 {{table:switches:tool-memory-integrity}}
 <pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws tool memory-integrity</span>
 Memory integrity is off.

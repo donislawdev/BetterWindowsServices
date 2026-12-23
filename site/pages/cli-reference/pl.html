@@ -1,7 +1,7 @@
 <meta name="title" content="Dokumentacja wiersza poleceń - przełączniki i kody wyjścia bws">
 <meta name="description" content="Każda komenda, przełącznik i kod wyjścia programu bws, od list i show po recovery i account, z tym, gdzie działa każdy przełącznik i co znaczy każdy kod.">
 <meta name="nav" content="Dokumentacja CLI">
-<meta name="translated-from" content="e4e82a31cfaa">
+<meta name="translated-from" content="99ab0ade3425">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -295,7 +295,7 @@ Example: bws tool fix printer --dry-run</code></pre>
 <h3 id="tool-memory-integrity"><a href="#tool-memory-integrity"><code>tool memory-integrity</code></a></h3>
 <p class="does">Mówi, które sterowniki Windows zablokuje, gdy Integralność pamięci jest włączona.</p>
 <pre class="usage"><code><span class="k">bws tool memory-integrity</span> [--exit-code] [--json] [--timing]</code></pre>
-<p>Integralność pamięci to ustawienie w Zabezpieczeniach Windows: <em>Zabezpieczenia urządzenia</em>, <em>Szczegóły usługi Izolacja rdzenia</em>. Gdy jest włączona, Windows nie wczytuje sterownika, który łamie jej zasady, a urządzenie, które go używa, może przestać działać. To polecenie czyta plik każdego sterownika na komputerze, także tych, których nie uruchamia żadna usługa, i wymienia te, które zostałyby zablokowane. Niczego nie zmienia.</p>
+<p>Integralność pamięci to ustawienie w Zabezpieczeniach Windows: <em>Zabezpieczenia urządzenia</em>, <em>Szczegóły usługi Izolacja rdzenia</em>. Gdy jest włączona, Windows nie wczytuje sterownika, który łamie jej zasady, a urządzenie, które go używa, może przestać działać. To polecenie czyta plik każdego zainstalowanego sterownika, także tych, których nie uruchamia żadna usługa, i wymienia te, które zostałyby zablokowane. Niczego nie zmienia.</p>
 {{table:switches:tool-memory-integrity}}
 <pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws tool memory-integrity</span>
 Memory integrity is off.

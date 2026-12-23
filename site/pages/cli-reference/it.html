@@ -1,7 +1,7 @@
 <meta name="title" content="Riferimento della riga di comando - opzioni e codici di bws">
 <meta name="description" content="Ogni comando, opzione e codice di uscita di bws, da list e show a recovery e account, con dove agisce ogni opzione e cosa significa ogni codice.">
 <meta name="nav" content="Riferimento CLI">
-<meta name="translated-from" content="e4e82a31cfaa">
+<meta name="translated-from" content="99ab0ade3425">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -295,7 +295,7 @@ Example: bws tool fix printer --dry-run</code></pre>
 <h3 id="tool-memory-integrity"><a href="#tool-memory-integrity"><code>tool memory-integrity</code></a></h3>
 <p class="does">Dice quali driver Windows blocca quando l'Integrità della memoria è attiva.</p>
 <pre class="usage"><code><span class="k">bws tool memory-integrity</span> [--exit-code] [--json] [--timing]</code></pre>
-<p>L'Integrità della memoria è un'impostazione di Sicurezza di Windows, in <em>Sicurezza del dispositivo</em>, <em>Dettagli isolamento core</em>. Quando è attiva, Windows rifiuta di caricare un driver che viola le sue regole, e il dispositivo che ne dipende può smettere di funzionare. Questo comando legge il file di ogni driver del computer, compresi quelli che nessun servizio esegue, e nomina quelli che verrebbero bloccati. Non cambia nulla.</p>
+<p>L'Integrità della memoria è un'impostazione di Sicurezza di Windows, in <em>Sicurezza del dispositivo</em>, <em>Dettagli isolamento core</em>. Quando è attiva, Windows rifiuta di caricare un driver che viola le sue regole, e il dispositivo che ne dipende può smettere di funzionare. Questo comando legge il file di ogni driver installato, compresi quelli che nessun servizio esegue, e nomina quelli che verrebbero bloccati. Non cambia nulla.</p>
 {{table:switches:tool-memory-integrity}}
 <pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws tool memory-integrity</span>
 Memory integrity is off.

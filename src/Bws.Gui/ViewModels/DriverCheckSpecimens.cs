@@ -9,6 +9,9 @@ namespace Bws.Gui.ViewModels;
 /// </summary>
 internal static class DriverCheckSpecimens
 {
+    private const string Folder = @"C:\Windows\System32\drivers\";
+    private const string Store = @"C:\Windows\System32\DriverStore\FileRepository\oldcard.inf_amd64\";
+
     private static readonly DateTimeOffset At = new(2026, 12, 23, 13, 45, 10, TimeSpan.Zero);
 
     /// <summary>One line of every result, with Memory integrity off and something to do about it.</summary>
@@ -17,16 +20,16 @@ internal static class DriverCheckSpecimens
         Log(),
         Reading<int>.Present(1),
         [
-            Driver(@"C:\Windows\System32\drivers\npf.sys", Named(entries, "npf"),
-                DriverHeader.Judged([DriverFault.SectionsNotAligned, DriverFault.WritableCode]), "10.0.1.7"),
-            Driver(@"C:\Windows\System32\DriverStore\FileRepository\oldcard.inf_amd64\oldcard.sys", [],
-                DriverHeader.Judged([DriverFault.ImportsInCode]), "2.4.0.0") with { Package = "oem12.inf" },
-            Driver(@"C:\Windows\System32\drivers\disk.sys", Named(entries, "disk"), DriverHeader.Judged([]), "10.0.26200.7171") with
+            Driver(Folder + "npf.sys", Named(entries, "npf"),
+                DriverHeader.Judged([DriverFault.SectionsNotAligned, DriverFault.WritableCode]), "4.1.0.2980"),
+            Driver(Store + "oldcard.sys", [],
+                DriverHeader.Judged([DriverFault.ImportsInCode]), "2.4.0.1021") with { Package = "oem12.inf" },
+            Driver(Folder + "disk.sys", Named(entries, "disk"), DriverHeader.Judged([]), "10.0.26200.7171") with
             {
                 Refusal = new RecordedRefusal(At.AddDays(-3), @"\Device\HarddiskVolume3\Windows\System32\drivers\disk.sys")
             },
             Driver(null, Named(entries, "Ghost"), DriverHeader.NotChecked(UncheckedReason.NoFileNamed), version: null),
-            Driver(@"C:\Windows\System32\drivers\gone.sys", Named(entries, "Fax"), DriverHeader.Gone, version: null),
+            Driver(Folder + "gone.sys", Named(entries, "Fax"), DriverHeader.Gone, version: null),
             Good(entries)
         ]));
 
@@ -71,7 +74,7 @@ internal static class DriverCheckSpecimens
             Reading<CodeIntegrityLog>.Denied(15001, "The specified query is invalid."),
             Reading<int>.Denied(5, "Access is denied."),
             [
-                Driver(@"C:\Windows\System32\drivers\" + longest.ServiceName + ".sys", [longest],
+                Driver(Folder + longest.ServiceName + ".sys", [longest],
                     DriverHeader.Judged([DriverFault.SectionsNotAligned, DriverFault.WritableCode, DriverFault.ImportsInCode]), "10.0.26200.7171"),
                 Good(entries)
             ]));
@@ -107,7 +110,7 @@ internal static class DriverCheckSpecimens
     private static ScmEntry[] Named(IReadOnlyList<ScmEntry> entries, string name) => [.. entries.Where(entry => entry.ServiceName == name)];
 
     private static CheckedDriver Good(IReadOnlyList<ScmEntry> entries) => Driver(
-        @"C:\Windows\System32\drivers\ntfs.sys", Named(entries, "NTFS"), DriverHeader.Judged([]), "10.0.26200.7171");
+        Folder + "ntfs.sys", Named(entries, "NTFS"), DriverHeader.Judged([]), "10.0.26200.7171");
 
     private static CheckedDriver Driver(string? file, IReadOnlyList<ScmEntry> entries, DriverHeader header, string? version) => new()
     {

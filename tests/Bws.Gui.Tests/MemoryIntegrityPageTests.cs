@@ -94,6 +94,30 @@ public sealed class MemoryIntegrityPageTests : IDisposable
         Assert.Equal(CellShapes.Unknown, locked.DriverShape);
     }
 
+    /// <summary>A file Windows recorded can be one nobody could open now, and the line says both - in the export too.</summary>
+    [Fact]
+    public void A_recorded_file_that_could_not_be_read_says_both_and_an_unread_version_is_not_an_empty_one()
+    {
+        var refused = Reading<string>.Denied(5, "Access is denied.");
+        var driver = new CheckedDriver
+        {
+            File = DriverChecks.Folder + "locked.sys",
+            Entries = [DriverChecks.Driver("locked")],
+            Package = null,
+            Header = DriverHeader.NotChecked(UncheckedReason.CouldNotRead, 32, "It is in use."),
+            Inspection = new FileInspection(Reading<BinarySignature>.Denied(5, "Access is denied."), refused, refused),
+            Refusal = new RecordedRefusal(At: null, "as Windows wrote it")
+        };
+
+        var row = new CheckedDriverRow(driver);
+
+        Assert.Equal(
+            Texts.Of("gui.memoryIntegrity.recorded") + " " + Texts.Of("gui.memoryIntegrity.why.couldNotRead", "It is in use.", 32),
+            row.Why);
+        Assert.Equal(Texts.Of("gui.cell.noAccess"), row.Version);
+        Assert.Empty(new CheckedDriverRow(driver with { Inspection = driver.Inspection with { Version = Reading<string>.Absent() } }).Version);
+    }
+
     [Fact]
     public void The_choices_name_only_what_is_there_and_the_tick_and_the_search_outlive_a_new_answer()
     {

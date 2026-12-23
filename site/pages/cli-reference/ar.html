@@ -1,7 +1,7 @@
 <meta name="title" content="مرجع سطر الأوامر - كل خيار ورمز خروج في bws">
 <meta name="description" content="كل أمر وخيار ورمز خروج في bws، من list وshow إلى recovery وaccount، مع بيان مكان عمل كل خيار ومعنى كل رمز.">
 <meta name="nav" content="مرجع CLI">
-<meta name="translated-from" content="e4e82a31cfaa">
+<meta name="translated-from" content="99ab0ade3425">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -295,7 +295,7 @@ Example: bws tool fix printer --dry-run</code></pre>
 <h3 id="tool-memory-integrity"><a href="#tool-memory-integrity"><code>tool memory-integrity</code></a></h3>
 <p class="does">يبيّن برامج التشغيل التي يحظرها Windows عندما يكون تكامل الذاكرة قيد التشغيل.</p>
 <pre class="usage"><code><span class="k">bws tool memory-integrity</span> [--exit-code] [--json] [--timing]</code></pre>
-<p>تكامل الذاكرة إعداد في أمن Windows، ضمن <em>أمان الجهاز</em> ثم <em>تفاصيل العزل الأساسي</em>. عند تشغيله يرفض Windows تحميل برنامج تشغيل يخالف قواعده، وقد يتوقف الجهاز الذي يعتمد عليه عن العمل. يقرأ هذا الأمر ملف كل برنامج تشغيل على الكمبيوتر، بما فيها التي لا تشغّلها أي خدمة، ويسمّي ما سيُحظر منها. ولا يغيّر شيئًا.</p>
+<p>تكامل الذاكرة إعداد في أمن Windows، ضمن <em>أمان الجهاز</em> ثم <em>تفاصيل العزل الأساسي</em>. عند تشغيله يرفض Windows تحميل برنامج تشغيل يخالف قواعده، وقد يتوقف الجهاز الذي يعتمد عليه عن العمل. يقرأ هذا الأمر ملف كل برنامج تشغيل مثبّت، بما فيها التي لا تشغّلها أي خدمة، ويسمّي ما سيُحظر منها. ولا يغيّر شيئًا.</p>
 {{table:switches:tool-memory-integrity}}
 <pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws tool memory-integrity</span>
 Memory integrity is off.

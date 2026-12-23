@@ -1,7 +1,7 @@
 <meta name="title" content="Naslag van de opdrachtregel - elke optie en afsluitcode van bws">
 <meta name="description" content="Elke opdracht, optie en afsluitcode van bws, van list en show tot recovery en account, met waar elke optie werkt en wat elke code betekent.">
 <meta name="nav" content="CLI-naslag">
-<meta name="translated-from" content="e4e82a31cfaa">
+<meta name="translated-from" content="99ab0ade3425">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -295,7 +295,7 @@ Example: bws tool fix printer --dry-run</code></pre>
 <h3 id="tool-memory-integrity"><a href="#tool-memory-integrity"><code>tool memory-integrity</code></a></h3>
 <p class="does">Zegt welke stuurprogramma's Windows blokkeert wanneer Geheugenintegriteit aan staat.</p>
 <pre class="usage"><code><span class="k">bws tool memory-integrity</span> [--exit-code] [--json] [--timing]</code></pre>
-<p>Geheugenintegriteit is een instelling in Windows-beveiliging, onder <em>Apparaatbeveiliging</em>, <em>Kernisolatiedetails</em>. Als die aan staat, weigert Windows een stuurprogramma te laden dat de regels overtreedt, en het apparaat dat ervan afhangt kan ophouden te werken. Deze opdracht leest het bestand van elk stuurprogramma op de computer, ook die geen enkele service uitvoert, en noemt de stuurprogramma's die geblokkeerd zouden worden. De opdracht verandert niets.</p>
+<p>Geheugenintegriteit is een instelling in Windows-beveiliging, onder <em>Apparaatbeveiliging</em>, <em>Kernisolatiedetails</em>. Als die aan staat, weigert Windows een stuurprogramma te laden dat de regels overtreedt, en het apparaat dat ervan afhangt kan ophouden te werken. Deze opdracht leest het bestand van elk geïnstalleerd stuurprogramma, ook die geen enkele service uitvoert, en noemt de stuurprogramma's die geblokkeerd zouden worden. De opdracht verandert niets.</p>
 {{table:switches:tool-memory-integrity}}
 <pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws tool memory-integrity</span>
 Memory integrity is off.

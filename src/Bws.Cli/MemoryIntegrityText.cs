@@ -90,14 +90,14 @@ internal static class MemoryIntegrityText
         driver.Entries.Count > 0 ? string.Join(", ", driver.Entries.Select(Entry))
         : driver.Package is { } package
             ? Texts.Of("cli.memoryIntegrity.inPackage", Path.GetFileName(driver.File) ?? string.Empty, package)
-        : Path.GetFileName(driver.File) ?? string.Empty;
+        : Printable.Of(Path.GetFileName(driver.File) ?? string.Empty);
 
     private static string Entry(ScmEntry entry)
     {
         var shown = ServiceDisplayName.Of(entry.DisplayName, entry.ServiceName);
 
         return string.Equals(entry.ServiceName, shown, StringComparison.OrdinalIgnoreCase)
-            ? entry.ServiceName
+            ? Printable.Of(entry.ServiceName)
             : Texts.Of("cli.memoryIntegrity.named", entry.ServiceName, shown);
     }
 
@@ -105,14 +105,12 @@ internal static class MemoryIntegrityText
     {
         if (driver.File is { } file)
         {
-            yield return file;
+            yield return Printable.Of(file);
         }
 
-        if (driver.Finding != DriverFinding.NoFile && driver.Inspection.Signature.IsPresent)
+        foreach (var line in Signed(driver))
         {
-            yield return driver.Inspection.Version.IsPresent
-                ? Texts.Of("cli.memoryIntegrity.signedVersion", SignatureWords.Line(driver.Inspection.Signature.Value!), driver.Inspection.Version.Value!)
-                : SignatureWords.Line(driver.Inspection.Signature.Value!);
+            yield return line;
         }
 
         foreach (var fault in driver.Header.Faults)
@@ -127,9 +125,45 @@ internal static class MemoryIntegrityText
                 : Texts.Of("cli.memoryIntegrity.recorded");
         }
 
-        if (driver.Finding == DriverFinding.NotChecked)
+        // Asked of the header and not of the finding: a file Windows recorded can be one nobody could open now.
+        if (driver.Header.Unchecked is not null)
         {
             yield return Said(MemoryIntegritySentences.Unchecked(driver.Header));
+        }
+    }
+
+    /// <summary>
+    /// Who signed the file and which version it is, on one line when both are known. What could not be read is said
+    /// - unless the whole file could not be, which has a sentence of its own.
+    /// </summary>
+    private static IEnumerable<string> Signed(CheckedDriver driver)
+    {
+        var (signature, version) = (driver.Inspection.Signature, driver.Inspection.Version);
+
+        if (signature.IsPresent)
+        {
+            var line = SignatureWords.Line(signature.Value!);
+
+            yield return version.IsPresent ? Texts.Of("cli.memoryIntegrity.signedVersion", line, version.Value!) : line;
+        }
+        else if (version.IsPresent)
+        {
+            yield return Texts.Of("cli.memoryIntegrity.version", version.Value!);
+        }
+
+        if (driver.Header.Unchecked == UncheckedReason.CouldNotRead)
+        {
+            yield break;
+        }
+
+        if (signature.Outcome == ReadOutcome.Denied)
+        {
+            yield return Texts.Of("cli.memoryIntegrity.signatureUnread", signature.Reason ?? string.Empty, signature.ErrorCode);
+        }
+
+        if (version.Outcome == ReadOutcome.Denied)
+        {
+            yield return Texts.Of("cli.memoryIntegrity.versionUnread", version.Reason ?? string.Empty, version.ErrorCode);
         }
     }
 

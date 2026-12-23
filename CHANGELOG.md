@@ -16,9 +16,9 @@ is not part of this repository.
 - A new tool says which drivers Memory integrity would block, before Windows turns it on or before you do.
   Memory integrity is a setting in Windows Security that keeps Windows from loading drivers that break its
   rules, and the device behind such a driver may stop working. The card *Which drivers would Memory
-  integrity block?* on the *Tools* tab and `bws tool memory-integrity` look into every driver file on the
-  computer, the ones no service runs included, and name each one that breaks a rule, with the reason, the
-  publisher and the version. What Windows has already written about a driver in its own log is there too.
+  integrity block?* on the *Tools* tab and `bws tool memory-integrity` look into the file of every
+  installed driver, the ones no service runs included, and name each one that breaks a rule, with the reason,
+  the publisher and the version. What Windows has already written about a driver in its own log is there too.
   The answer says what it cannot see: what a driver does while it runs, and the list of known bad drivers
   Windows keeps. In the window it is a table with a search, a filter and an export, and *Show in the list*
   leads from a driver to its entry. `--json` gives a script the whole answer, and `--exit-code` ends with

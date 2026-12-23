@@ -1,7 +1,7 @@
 <meta name="title" content="Tham chiếu dòng lệnh - mọi tùy chọn và mã thoát của bws">
 <meta name="description" content="Mọi lệnh, tùy chọn và mã thoát của bws, từ list và show đến recovery và account, cùng nơi mỗi tùy chọn hoạt động và ý nghĩa của mỗi mã.">
 <meta name="nav" content="Tham chiếu CLI">
-<meta name="translated-from" content="e4e82a31cfaa">
+<meta name="translated-from" content="99ab0ade3425">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -295,7 +295,7 @@ Example: bws tool fix printer --dry-run</code></pre>
 <h3 id="tool-memory-integrity"><a href="#tool-memory-integrity"><code>tool memory-integrity</code></a></h3>
 <p class="does">Cho biết Windows chặn những trình điều khiển nào khi Tính toàn vẹn bộ nhớ được bật.</p>
 <pre class="usage"><code><span class="k">bws tool memory-integrity</span> [--exit-code] [--json] [--timing]</code></pre>
-<p>Tính toàn vẹn bộ nhớ là một thiết đặt trong Bảo mật Windows, ở mục <em>Bảo mật thiết bị</em>, <em>Chi tiết phân tách lõi</em>. Khi bật, Windows từ chối tải trình điều khiển vi phạm quy tắc của nó, và thiết bị dùng trình điều khiển đó có thể ngừng hoạt động. Lệnh này đọc tệp của mọi trình điều khiển trên máy tính, kể cả những trình điều khiển mà không dịch vụ nào chạy, và nêu tên những trình điều khiển sẽ bị chặn. Lệnh không thay đổi gì.</p>
+<p>Tính toàn vẹn bộ nhớ là một thiết đặt trong Bảo mật Windows, ở mục <em>Bảo mật thiết bị</em>, <em>Chi tiết phân tách lõi</em>. Khi bật, Windows từ chối tải trình điều khiển vi phạm quy tắc của nó, và thiết bị dùng trình điều khiển đó có thể ngừng hoạt động. Lệnh này đọc tệp của mọi trình điều khiển đã cài đặt, kể cả những trình điều khiển mà không dịch vụ nào chạy, và nêu tên những trình điều khiển sẽ bị chặn. Lệnh không thay đổi gì.</p>
 {{table:switches:tool-memory-integrity}}
 <pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws tool memory-integrity</span>
 Memory integrity is off.

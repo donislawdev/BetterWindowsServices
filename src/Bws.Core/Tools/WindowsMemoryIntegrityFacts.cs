@@ -196,5 +196,17 @@ public sealed class WindowsMemoryIntegrityFacts : IMemoryIntegrityFacts
         }
     }
 
-    public string? OnThisDisk(string recorded) => CodeIntegrityEvents.OnThisDisk(recorded, _windows);
+    public string? OnThisDisk(string recorded) => CodeIntegrityEvents.OnThisDisk(recorded, _windows, VolumeOf(_windows));
+
+    /// <summary>What Windows calls the disk of a folder now, <c>\Device\HarddiskVolume3</c>, or null when it does not say.</summary>
+    internal static string? VolumeOf(string folder)
+    {
+        Span<char> buffer = stackalloc char[(int)PInvoke.MAX_PATH];
+
+        // Several names can come back, the one in use first, each closed by a null character.
+        var length = (int)PInvoke.QueryDosDevice(Path.GetPathRoot(folder)?.TrimEnd('\\'), buffer);
+        var end = buffer[..length].IndexOf('\0');
+
+        return end > 0 ? new string(buffer[..end]) : null;
+    }
 }

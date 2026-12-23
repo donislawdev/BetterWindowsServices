@@ -86,7 +86,8 @@ internal static class MemoryIntegrityWords
             reasons.Add(Texts.Of("gui.memoryIntegrity.why.noFile"));
         }
 
-        if (driver.Finding == DriverFinding.NotChecked)
+        // Asked of the header and not of the finding: a file Windows recorded can be one nobody could open now.
+        if (driver.Header.Unchecked is not null)
         {
             reasons.Add(Said(MemoryIntegritySentences.Unchecked(driver.Header)));
         }

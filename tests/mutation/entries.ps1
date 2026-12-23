@@ -5355,8 +5355,8 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     @{
         # W2-c, rule 8 in a file: the caveats travel with the rows or the file claims more than it knows.
         Name = 'window diff export: the sentences go in before the table'
-        File = 'src\Bws.Gui\ViewModels\DiffExporting.cs'
-        From = '            Exporting.Line(text, [sentence], separator);'
+        File = 'src\Bws.Gui\ViewModels\Exporting.cs'
+        From = '            Line(text, [sentence], separator);'
         To = '            _ = sentence;'
         Test = 'DiffExportingTests.The_file_says_everything_said_above_the_table_before_the_table'
     },
@@ -5996,8 +5996,8 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
         # AS-c and rule 3: the account in the file is its SID beside its name.
         Name = 'window history export: the account goes in by sid'
         File = 'src\Bws.Gui\ViewModels\HistoryExporting.cs'
-        From = '                    row.Group.Latest.By?.Sid ?? string.Empty'
-        To = '                    string.Empty'
+        From = '                row.Group.Latest.By?.Sid ?? string.Empty'
+        To = '                string.Empty'
         Test = 'HistoryExportingTests.A_line_carries_its_count_as_a_number_and_the_account_by_sid'
     },
     @{

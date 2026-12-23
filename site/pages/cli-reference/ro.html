@@ -1,7 +1,7 @@
 <meta name="title" content="Referința liniei de comandă - fiecare opțiune și cod de ieșire bws">
 <meta name="description" content="Toate comenzile, opțiunile și codurile de ieșire ale lui bws, de la list și show la recovery și account, și unde acționează fiecare opțiune.">
 <meta name="nav" content="Referință CLI">
-<meta name="translated-from" content="e4e82a31cfaa">
+<meta name="translated-from" content="99ab0ade3425">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -295,7 +295,7 @@ Example: bws tool fix printer --dry-run</code></pre>
 <h3 id="tool-memory-integrity"><a href="#tool-memory-integrity"><code>tool memory-integrity</code></a></h3>
 <p class="does">Spune ce drivere blochează Windows când Integritatea memoriei este activată.</p>
 <pre class="usage"><code><span class="k">bws tool memory-integrity</span> [--exit-code] [--json] [--timing]</code></pre>
-<p>Integritatea memoriei este o setare din Securitate Windows, la <em>Securitate dispozitiv</em>, <em>Detalii izolare nucleu</em>. Când este activată, Windows refuză să încarce un driver care îi încalcă regulile, iar dispozitivul care depinde de el poate să nu mai funcționeze. Comanda citește fișierul fiecărui driver de pe computer, inclusiv al celor pe care nu le rulează niciun serviciu, și le numește pe cele care ar fi blocate. Nu schimbă nimic.</p>
+<p>Integritatea memoriei este o setare din Securitate Windows, la <em>Securitate dispozitiv</em>, <em>Detalii izolare nucleu</em>. Când este activată, Windows refuză să încarce un driver care îi încalcă regulile, iar dispozitivul care depinde de el poate să nu mai funcționeze. Comanda citește fișierul fiecărui driver instalat, inclusiv al celor pe care nu le rulează niciun serviciu, și le numește pe cele care ar fi blocate. Nu schimbă nimic.</p>
 {{table:switches:tool-memory-integrity}}
 <pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws tool memory-integrity</span>
 Memory integrity is off.

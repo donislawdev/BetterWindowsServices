@@ -63,7 +63,9 @@ internal static class MemoryIntegrityJson
         driver.Inspection.Signature.Value is { } signature
             ? new SignatureDocument(signature.Status.ToString(), signature.ResultCode, signature.Publisher)
             : null,
-        driver.Inspection.Version.ValueOr(null));
+        Refusal(driver.Inspection.Signature),
+        driver.Inspection.Version.ValueOr(null),
+        Refusal(driver.Inspection.Version));
 
     private static RefusalDocument? Refusal<T>(Reading<T> reading) =>
         reading.Outcome == ReadOutcome.Denied ? new RefusalDocument(reading.ErrorCode, reading.Reason ?? string.Empty) : null;
@@ -89,6 +91,7 @@ internal static class MemoryIntegrityJson
     private sealed record PackagesDocument(int? Unread, RefusalDocument? Error);
 
     /// <param name="Signature">In the shape bws list --json writes one in.</param>
+    /// <param name="FileVersion">Null for a file that names none, and for one that would not say - then the error says why.</param>
     private sealed record DriverDocument(
         string? File,
         IReadOnlyList<string> ServiceNames,
@@ -99,7 +102,9 @@ internal static class MemoryIntegrityJson
         string? NotCheckedReason,
         RefusalDocument? Error,
         SignatureDocument? Signature,
-        string? FileVersion);
+        RefusalDocument? SignatureError,
+        string? FileVersion,
+        RefusalDocument? FileVersionError);
 
     /// <summary>What Windows wrote down, with the path in its own spelling.</summary>
     private sealed record RecordedDocument(DateTimeOffset? At, string File);

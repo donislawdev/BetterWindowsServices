@@ -79,22 +79,24 @@ public sealed record MemoryIntegrityReport(
     public int Count(DriverFinding finding) => Drivers.Count(driver => driver.Finding == finding);
 
     /// <summary>
-    /// How many files were judged - everything but the ones nothing could be said about and the ones that are
-    /// not there.
+    /// How many files were looked into. <b>By what was read and not by the finding</b>: Windows can have recorded a
+    /// problem with a file that could not be opened now, and that one is not a checked one.
     /// </summary>
-    public int Checked => Drivers.Count - Count(DriverFinding.NotChecked) - Count(DriverFinding.NoFile);
+    public int Checked => Drivers.Count(driver => driver.Header is { Unchecked: null, Missing: false });
 
     /// <summary>
     /// Nothing was found and nothing was left unasked - the only answer a script may read as "go ahead".
     ///
     /// <b>A missing file does not spoil it</b>, because Windows has nothing to load there, and an ordinary
     /// machine has a couple. <b>Neither does a log that is switched off</b>: that is how the machine is set up,
-    /// said in a sentence, and it would otherwise answer no for ever. A log that refused to be read does, and
-    /// so does an answer with no file judged in it, which has nothing to say yes about.
+    /// said in a sentence, and it would otherwise answer no for ever. A log that refused to be read does, so does
+    /// Windows not saying whether Memory integrity is on, and so does an answer with no file judged in it, which
+    /// has nothing to say yes about.
     /// </summary>
     public bool AllClear =>
         Checked > 0
         && Drivers.All(driver => driver.Finding is DriverFinding.NoProblemFound or DriverFinding.NoFile)
+        && State.IsPresent
         && Log.IsPresent
         && UnreadPackages is { IsPresent: true, Value: 0 };
 }

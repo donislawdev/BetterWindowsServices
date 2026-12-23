@@ -1,7 +1,7 @@
 <meta name="title" content="Komut satırı başvurusu - bws'nin her seçeneği ve çıkış kodu">
 <meta name="description" content="bws'nin her komutu, seçeneği ve çıkış kodu, list ve show'dan recovery ve account'a kadar, her seçeneğin nerede çalıştığı ve her kodun ne anlama geldiğiyle.">
 <meta name="nav" content="CLI başvurusu">
-<meta name="translated-from" content="e4e82a31cfaa">
+<meta name="translated-from" content="99ab0ade3425">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -295,7 +295,7 @@ Example: bws tool fix printer --dry-run</code></pre>
 <h3 id="tool-memory-integrity"><a href="#tool-memory-integrity"><code>tool memory-integrity</code></a></h3>
 <p class="does">Bellek bütünlüğü açıkken Windows'un hangi sürücüleri engellediğini söyler.</p>
 <pre class="usage"><code><span class="k">bws tool memory-integrity</span> [--exit-code] [--json] [--timing]</code></pre>
-<p>Bellek bütünlüğü, Windows Güvenliği'nde <em>Cihaz güvenliği</em>, <em>Çekirdek yalıtım ayrıntıları</em> altındaki bir ayardır. Açıkken Windows, kurallarını çiğneyen bir sürücüyü yüklemeyi reddeder ve o sürücüyü kullanan aygıt çalışmayı bırakabilir. Bu komut, hiçbir hizmetin çalıştırmadıkları da dahil olmak üzere bilgisayardaki her sürücünün dosyasını okur ve engellenecek olanları adlarıyla söyler. Hiçbir şeyi değiştirmez.</p>
+<p>Bellek bütünlüğü, Windows Güvenliği'nde <em>Cihaz güvenliği</em>, <em>Çekirdek yalıtım ayrıntıları</em> altındaki bir ayardır. Açıkken Windows, kurallarını çiğneyen bir sürücüyü yüklemeyi reddeder ve o sürücüyü kullanan aygıt çalışmayı bırakabilir. Bu komut, hiçbir hizmetin çalıştırmadıkları da dahil olmak üzere yüklü her sürücünün dosyasını okur ve engellenecek olanları adlarıyla söyler. Hiçbir şeyi değiştirmez.</p>
 {{table:switches:tool-memory-integrity}}
 <pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws tool memory-integrity</span>
 Memory integrity is off.

@@ -1,7 +1,7 @@
 <meta name="title" content="Довідник командного рядка - усі параметри й коди завершення bws">
 <meta name="description" content="Усі команди, параметри й коди завершення bws, від list і show до recovery і account - де працює кожен прапорець і що означає кожен код.">
 <meta name="nav" content="Довідник CLI">
-<meta name="translated-from" content="e4e82a31cfaa">
+<meta name="translated-from" content="99ab0ade3425">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -295,7 +295,7 @@ Example: bws tool fix printer --dry-run</code></pre>
 <h3 id="tool-memory-integrity"><a href="#tool-memory-integrity"><code>tool memory-integrity</code></a></h3>
 <p class="does">Показує, які драйвери Windows блокує, коли ввімкнено цілісність пам'яті.</p>
 <pre class="usage"><code><span class="k">bws tool memory-integrity</span> [--exit-code] [--json] [--timing]</code></pre>
-<p>Цілісність пам'яті - це параметр у програмі Безпека у Windows, у розділі <em>Безпека пристрою</em>, <em>Відомості про ізоляцію ядра</em>. Коли його ввімкнено, Windows відмовляється завантажувати драйвер, який порушує його правила, і пристрій із цим драйвером може перестати працювати. Ця команда читає файл кожного драйвера на комп'ютері, зокрема тих, яких не запускає жодна служба, і називає ті, що були б заблоковані. Вона нічого не змінює.</p>
+<p>Цілісність пам'яті - це параметр у програмі Безпека у Windows, у розділі <em>Безпека пристрою</em>, <em>Відомості про ізоляцію ядра</em>. Коли його ввімкнено, Windows відмовляється завантажувати драйвер, який порушує його правила, і пристрій із цим драйвером може перестати працювати. Ця команда читає файл кожного встановленого драйвера, зокрема тих, яких не запускає жодна служба, і називає ті, що були б заблоковані. Вона нічого не змінює.</p>
 {{table:switches:tool-memory-integrity}}
 <pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws tool memory-integrity</span>
 Memory integrity is off.

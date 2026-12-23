@@ -47,8 +47,8 @@ next administrator finds out it exists.
   behind a printer that does not print, sound that is gone or a search that is stuck, together with
   what depends on it, through the same plan as everything else.
 - **See which drivers Memory integrity would block** - before Windows turns it on, or before you do.
-  The *Tools* tab and `bws tool memory-integrity` look into every driver file and name the ones
-  Windows would refuse to load.
+  The *Tools* tab and `bws tool memory-integrity` look into the file of every installed driver
+  and name the ones Windows would refuse to load.
 - **Remember what you know about a service** - tags and a note of your own, kept on this computer,
   shown in the list and found again with `tag:prod` or `note:billing`.
 - **Stop a service that will not stop** - it asks politely first and ends the process only if that
@@ -386,8 +386,8 @@ service got stuck. It does not repair a driver or a setting, and the cards say s
 **Which drivers would Memory integrity block?** Memory integrity is a setting in Windows Security,
 under *Device security*, *Core isolation details*. With it on, Windows refuses to load a driver that
 breaks its rules, and the device behind that driver may stop working. The tool reads the file of
-every driver on the computer, the ones no service runs included, and names the ones that break a
-rule. It changes nothing.
+every installed driver, the ones no service runs included, and names the ones that break a rule. It
+changes nothing.
 
 ```
 $ bws tool memory-integrity

@@ -28,7 +28,7 @@ public static class MemoryIntegritySentences
 
         return (report.Checked, blocked, recorded) switch
         {
-            (0, _, _) => new("verdict.nothing"),
+            (0, 0, 0) => new("verdict.nothing"),
             (_, 0, 0) => new("verdict.none", report.Checked),
             (_, _, 0) => new("verdict.blocked", report.Checked, blocked),
             (_, 0, _) => new("verdict.recorded", report.Checked, recorded),

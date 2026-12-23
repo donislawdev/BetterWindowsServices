@@ -48,13 +48,33 @@ public sealed class CodeIntegrityEventsTests
     [Theory]
     [InlineData(Recorded, @"D:\Windows\System32\drivers\old.sys")]
     [InlineData(@"\device\harddiskvolume12\a.sys", @"D:\a.sys")]
+    [InlineData(@"\Device\HarddiskVolume3\a.sys", null)]
+    [InlineData(@"\Device\HarddiskVolume1\a.sys", null)]
+    [InlineData(@"\Device\HarddiskVolume3\Windows.old\a.sys", null)]
     [InlineData(@"\Device\HarddiskVolume3\", null)]
     [InlineData(@"\Device\HarddiskVolume3", null)]
     [InlineData(@"\Device\Mup\server\share\a.sys", null)]
     [InlineData(@"C:\Windows\a.sys", null)]
     [InlineData("", null)]
     public void A_recorded_path_is_looked_for_on_the_disk_Windows_runs_from(string recorded, string? expected) =>
-        Assert.Equal(expected, CodeIntegrityEvents.OnThisDisk(recorded, @"D:\Windows"));
+        Assert.Equal(expected, CodeIntegrityEvents.OnThisDisk(recorded, @"D:\Windows", @"\Device\HarddiskVolume12"));
+
+    /// <summary>
+    /// Outside the Windows folder the number decides, so without it such a path leads nowhere. The real disk of the
+    /// real Windows has a name in the log's own spelling, which is what makes the comparison above mean something.
+    /// </summary>
+    [Fact]
+    public void A_volume_nobody_could_name_leads_only_into_the_Windows_folder()
+    {
+        Assert.Null(CodeIntegrityEvents.OnThisDisk(@"\Device\HarddiskVolume12\a.sys", @"D:\Windows", windowsVolume: null));
+        Assert.Equal(@"D:\Windows\a.sys", CodeIntegrityEvents.OnThisDisk(@"\Device\HarddiskVolume12\Windows\a.sys", @"D:\Windows", windowsVolume: null));
+
+        Assert.StartsWith(
+            @"\Device\HarddiskVolume",
+            WindowsMemoryIntegrityFacts.VolumeOf(Environment.GetFolderPath(Environment.SpecialFolder.Windows)),
+            StringComparison.OrdinalIgnoreCase);
+        Assert.Null(WindowsMemoryIntegrityFacts.VolumeOf(@"\\server\share\Windows"));
+    }
 
     /// <summary>
     /// The name of a file is whatever somebody called it, and an event can be damaged. Either way it comes back
@@ -84,7 +104,7 @@ public sealed class CodeIntegrityEventsTests
         {
             if (CodeIntegrityEvents.Refusal(xml) is { } refusal)
             {
-                _ = CodeIntegrityEvents.OnThisDisk(refusal.File, @"C:\Windows");
+                _ = CodeIntegrityEvents.OnThisDisk(refusal.File, @"C:\Windows", @"\Device\HarddiskVolume3");
             }
         }
         catch (XmlException)

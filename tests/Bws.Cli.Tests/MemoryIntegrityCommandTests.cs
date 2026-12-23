@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Reflection.PortableExecutable;
 using System.Text.Json;
 using Bws.Core;
@@ -58,11 +59,73 @@ public sealed class MemoryIntegrityCommandTests
         var alone = MemoryIntegrityText.Render(Report(recorded));
         var both = MemoryIntegrityText.Render(Report(Driver("old", AllWrong), recorded));
 
-        Assert.Contains("Windows has recorded a problem with 1 of them.", alone, StringComparison.Ordinal);
-        Assert.Contains("Windows recorded it on 2026-12-01", alone, StringComparison.Ordinal);
+        Assert.Contains("Windows has recorded a problem with this many files: 1.", alone, StringComparison.Ordinal);
+        Assert.Contains(
+            "Windows recorded it on " + Recorded.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
+            alone,
+            StringComparison.Ordinal);
         Assert.Contains("Windows blocks 1 of them, and it has recorded a problem with 1 more.", both, StringComparison.Ordinal);
         Assert.Contains("Windows recorded it, without a time.", MemoryIntegrityText.Render(
             Report(recorded with { Refusal = recorded.Refusal! with { At = null } })), StringComparison.Ordinal);
+    }
+
+    /// <summary>What was recorded about a file and that the file could not be read now are two facts, and both are said.</summary>
+    [Fact]
+    public void A_recorded_file_that_could_not_be_read_now_says_both()
+    {
+        var text = MemoryIntegrityText.Render(Report(
+            Driver("locked", DriverHeader.NotChecked(UncheckedReason.CouldNotRead, 32, "It is in use."), Refused) with
+            {
+                Refusal = new RecordedRefusal(Recorded, "as Windows wrote it")
+            }));
+
+        Assert.Contains("Windows recorded it on ", text, StringComparison.Ordinal);
+        Assert.Contains("It could not be read: It is in use. (error 32)", text, StringComparison.Ordinal);
+
+        // The file as a whole could not be read, so who signed it and its version are not two more complaints.
+        Assert.DoesNotContain("Who signed it", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Who_signed_a_file_and_its_version_are_each_said_or_said_to_be_unread()
+    {
+        var known = Driver("any").Inspection;
+        var unsigned = MemoryIntegrityText.Render(Report(Driver("old", AllWrong, known with { Signature = Refused.Signature })));
+        var unversioned = MemoryIntegrityText.Render(Report(Driver("old", AllWrong, known with { Version = Refused.Version })));
+
+        Assert.Contains("    Version 1.2.3.4", unsigned, StringComparison.Ordinal);
+        Assert.Contains("    Who signed it could not be read: Access is denied. (error 5)", unsigned, StringComparison.Ordinal);
+        Assert.Contains("Some Maker" + Environment.NewLine, unversioned, StringComparison.Ordinal);
+        Assert.Contains("    Its version could not be read: Access is denied. (error 5)", unversioned, StringComparison.Ordinal);
+        Assert.DoesNotContain("could not be read", MemoryIntegrityText.Render(Report(Driver("old", AllWrong))), StringComparison.Ordinal);
+
+        var driver = Written(Report(Driver("old", AllWrong, Refused))).GetProperty("drivers")[0];
+
+        Assert.Equal(JsonValueKind.Null, driver.GetProperty("signature").ValueKind);
+        Assert.Equal(5, driver.GetProperty("signatureError").GetProperty("errorCode").GetInt32());
+        Assert.Equal(JsonValueKind.Null, driver.GetProperty("fileVersion").ValueKind);
+        Assert.Equal(5, driver.GetProperty("fileVersionError").GetProperty("errorCode").GetInt32());
+
+        var plain = Written(Report(Driver("good", inspection: known with { Version = Reading<string>.Absent() }))).GetProperty("drivers")[0];
+
+        // No version at all is not a version that would not be read.
+        Assert.Equal(
+            (JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null),
+            (plain.GetProperty("fileVersion").ValueKind, plain.GetProperty("fileVersionError").ValueKind, plain.GetProperty("signatureError").ValueKind));
+    }
+
+    /// <summary>A driver is named by whoever made it, so no name or path of one may move the cursor or turn the text around.</summary>
+    [Fact]
+    public void No_name_and_no_path_of_a_driver_reaches_the_terminal_as_an_order()
+    {
+        const char Escape = (char)0x1B;
+        var odd = "odd" + Escape + "[2J" + (char)0x202E;
+        var entry = Driver("old", AllWrong) with { File = @"C:\drivers\" + odd + ".sys", Entries = [Entries.Plain(odd, odd)] };
+        var texts = new[] { entry, entry with { Entries = [] }, entry with { Entries = [], Package = odd } }
+            .Select(driver => MemoryIntegrityText.Render(Report(driver)));
+
+        Assert.All(texts, text => Assert.DoesNotContain(text, sign => sign is Escape or (char)0x202E));
+        Assert.All(texts, text => Assert.Contains("odd<U+001B>[2J", text, StringComparison.Ordinal));
     }
 
     [Fact]
@@ -228,13 +291,19 @@ public sealed class MemoryIntegrityCommandTests
         Reading<int>.Present(0),
         drivers);
 
-    private static CheckedDriver Driver(string name, DriverHeader? header = null) => new()
+    /// <summary>A file that was there for its header and would not open for the rest.</summary>
+    private static FileInspection Refused => new(
+        Reading<BinarySignature>.Denied(5, "Access is denied."),
+        Reading<string>.Denied(5, "Access is denied."),
+        Reading<string>.Denied(5, "Access is denied."));
+
+    private static CheckedDriver Driver(string name, DriverHeader? header = null, FileInspection? inspection = null) => new()
     {
         File = $@"C:\drivers\{name}.sys",
         Entries = [Entries.Plain(name, $"The {name} driver")],
         Package = null,
         Header = header ?? DriverImage.Good.Header(),
-        Inspection = new FileInspection(
+        Inspection = inspection ?? new FileInspection(
             Reading<BinarySignature>.Present(new BinarySignature(SignatureStatus.Trusted, 0, "Some Maker")),
             Reading<string>.Present("1.2.3.4"),
             Reading<string>.Absent())

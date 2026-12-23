@@ -361,3 +361,6 @@ SYSTEM_CODEINTEGRITY_INFORMATION
 // own name is Windows' business and not a thing to guess at.
 SetupGetInfDriverStoreLocation
 MAX_PATH
+
+// What the disk Windows runs from is called in the log above, which names a disk by its number and not by its letter.
+QueryDosDevice

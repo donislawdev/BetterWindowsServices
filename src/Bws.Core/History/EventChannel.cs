@@ -148,7 +148,7 @@ internal sealed class EventChannel(string name)
     {
         var direction = newestFirst ? EVT_QUERY_FLAGS.EvtQueryReverseDirection : EVT_QUERY_FLAGS.EvtQueryForwardDirection;
 
-        using var results = PInvoke.EvtQuery(null, name, query, (uint)(EVT_QUERY_FLAGS.EvtQueryChannelPath | direction));
+        using var results = PInvoke.EvtQuery(null, name, query, (uint)EVT_QUERY_FLAGS.EvtQueryChannelPath | (uint)direction);
 
         if (results.IsInvalid)
         {

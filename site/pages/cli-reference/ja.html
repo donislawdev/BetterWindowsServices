@@ -1,7 +1,7 @@
 <meta name="title" content="コマンドライン リファレンス - bws のすべてのオプションと終了コード">
 <meta name="description" content="bws のすべてのコマンド、オプション、終了コード。list と show から recovery と account まで、各オプションが使える場所と各コードの意味。">
 <meta name="nav" content="CLI リファレンス">
-<meta name="translated-from" content="e4e82a31cfaa">
+<meta name="translated-from" content="99ab0ade3425">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -295,7 +295,7 @@ Example: bws tool fix printer --dry-run</code></pre>
 <h3 id="tool-memory-integrity"><a href="#tool-memory-integrity"><code>tool memory-integrity</code></a></h3>
 <p class="does">メモリ整合性をオンにしたときに、Windows がどのドライバーをブロックするかを示します。</p>
 <pre class="usage"><code><span class="k">bws tool memory-integrity</span> [--exit-code] [--json] [--timing]</code></pre>
-<p>メモリ整合性は Windows セキュリティの設定で、<em>デバイスのセキュリティ</em>の<em>コア分離の詳細</em>にあります。オンにすると、Windows は規則に反するドライバーの読み込みを拒否し、そのドライバーを使うデバイスが動かなくなることがあります。このコマンドは、どのサービスも実行していないものも含めて、コンピューターにあるすべてのドライバーのファイルを読み取り、ブロックされるものを挙げます。何も変更しません。</p>
+<p>メモリ整合性は Windows セキュリティの設定で、<em>デバイスのセキュリティ</em>の<em>コア分離の詳細</em>にあります。オンにすると、Windows は規則に反するドライバーの読み込みを拒否し、そのドライバーを使うデバイスが動かなくなることがあります。このコマンドは、どのサービスも実行していないものも含めて、インストールされているすべてのドライバーのファイルを読み取り、ブロックされるものを挙げます。何も変更しません。</p>
 {{table:switches:tool-memory-integrity}}
 <pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws tool memory-integrity</span>
 Memory integrity is off.

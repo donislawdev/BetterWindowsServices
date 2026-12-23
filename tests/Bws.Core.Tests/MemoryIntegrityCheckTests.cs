@@ -95,6 +95,20 @@ public sealed class MemoryIntegrityCheckTests
         Assert.Equal(@"\Device\HarddiskVolume3\WINDOWS\System32\drivers\elsewhere.sys", row.File);
     }
 
+    /// <summary>Windows recorded it and nobody could open it now: a finding, and not one of the checked files.</summary>
+    [Fact]
+    public void A_recorded_file_that_could_not_be_read_is_not_counted_as_checked()
+    {
+        var facts = new FakeMemoryIntegrityFacts { Written = FakeMemoryIntegrityFacts.Records(Record("locked.sys")) }
+            .Has(Folder + "locked.sys", DriverHeader.NotChecked(UncheckedReason.CouldNotRead, 32, "It is in use."));
+
+        var report = Check(facts, Driver("locked"));
+
+        Assert.Equal((0, 1), (report.Checked, report.Count(DriverFinding.RecordedByWindows)));
+        Assert.Equal("verdict.recorded", MemoryIntegritySentences.Verdict(report).Name);
+        Assert.Equal("verdict.nothing", MemoryIntegritySentences.Verdict(Check(new FakeMemoryIntegrityFacts())).Name);
+    }
+
     [Fact]
     public void A_file_that_is_gone_is_gone_whatever_was_once_written_about_it()
     {
@@ -144,6 +158,7 @@ public sealed class MemoryIntegrityCheckTests
         Assert.True(Clear(new FakeMemoryIntegrityFacts { Written = switchedOff }));
         Assert.True(Clear(new FakeMemoryIntegrityFacts(), Driver("gone")));
 
+        Assert.False(Clear(new FakeMemoryIntegrityFacts { Now = Reading<MemoryIntegrityState>.Denied(5, "Access is denied.") }));
         Assert.False(Clear(new FakeMemoryIntegrityFacts { Written = refusedLog }));
         Assert.False(Clear(new FakeMemoryIntegrityFacts { UnreadPackages = 1 }));
         Assert.False(Clear(new FakeMemoryIntegrityFacts { RefusedPackages = Reading<DriverPackages>.Denied(5, "Access is denied.") }));

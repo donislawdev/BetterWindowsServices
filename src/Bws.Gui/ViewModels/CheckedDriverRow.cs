@@ -20,7 +20,7 @@ public sealed class CheckedDriverRow
         Entry = MemoryIntegrityWords.Entry(driver);
         Why = MemoryIntegrityWords.Why(driver);
         Publisher = Cell(driver.Finding, () => CellFaces.PublisherLabel(driver.Inspection.Signature));
-        Version = Cell(driver.Finding, () => driver.Inspection.Version.ValueOr(null) ?? string.Empty);
+        Version = Cell(driver.Finding, () => CellFaces.Say(driver.Inspection.Version, version => version));
         File = driver.File ?? string.Empty;
         Package = driver.Package ?? string.Empty;
         ServiceNames = [.. driver.Entries.Select(entry => entry.ServiceName)];

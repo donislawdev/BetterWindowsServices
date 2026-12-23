@@ -1,7 +1,7 @@
 <meta name="title" content="Referensi baris perintah - setiap opsi dan kode keluar bws">
 <meta name="description" content="Setiap perintah, opsi, dan kode keluar bws, dari list dan show sampai recovery dan account, beserta tempat setiap opsi berfungsi dan arti setiap kode.">
 <meta name="nav" content="Referensi CLI">
-<meta name="translated-from" content="e4e82a31cfaa">
+<meta name="translated-from" content="99ab0ade3425">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -295,7 +295,7 @@ Example: bws tool fix printer --dry-run</code></pre>
 <h3 id="tool-memory-integrity"><a href="#tool-memory-integrity"><code>tool memory-integrity</code></a></h3>
 <p class="does">Menyebutkan driver mana yang diblokir Windows ketika Integritas memori aktif.</p>
 <pre class="usage"><code><span class="k">bws tool memory-integrity</span> [--exit-code] [--json] [--timing]</code></pre>
-<p>Integritas memori adalah pengaturan di Keamanan Windows, di bawah <em>Keamanan perangkat</em>, <em>Detail isolasi inti</em>. Ketika aktif, Windows menolak memuat driver yang melanggar aturannya, dan perangkat yang bergantung padanya bisa berhenti bekerja. Perintah ini membaca berkas setiap driver di komputer, termasuk yang tidak dijalankan layanan mana pun, dan menyebutkan yang akan diblokir. Perintah ini tidak mengubah apa pun.</p>
+<p>Integritas memori adalah pengaturan di Keamanan Windows, di bawah <em>Keamanan perangkat</em>, <em>Detail isolasi inti</em>. Ketika aktif, Windows menolak memuat driver yang melanggar aturannya, dan perangkat yang bergantung padanya bisa berhenti bekerja. Perintah ini membaca berkas setiap driver yang terpasang, termasuk yang tidak dijalankan layanan mana pun, dan menyebutkan yang akan diblokir. Perintah ini tidak mengubah apa pun.</p>
 {{table:switches:tool-memory-integrity}}
 <pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws tool memory-integrity</span>
 Memory integrity is off.

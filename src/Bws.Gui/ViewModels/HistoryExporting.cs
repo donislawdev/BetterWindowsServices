@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text;
 
 namespace Bws.Gui.ViewModels;
 
@@ -38,17 +37,8 @@ internal static class HistoryExporting
         ArgumentNullException.ThrowIfNull(sheet);
         ArgumentNullException.ThrowIfNull(rows);
 
-        var text = new StringBuilder();
-
-        foreach (var sentence in Sentences(sheet))
-        {
-            Exporting.Line(text, [sentence], separator);
-        }
-
-        text.Append("\r\n");
-
-        Exporting.Line(
-            text,
+        return Exporting.Said(
+            Sentences(sheet),
             [
                 Texts.Of("gui.history.column.when"),
                 Texts.Of("gui.history.column.times"),
@@ -58,25 +48,17 @@ internal static class HistoryExporting
                 Texts.Of("gui.history.column.by"),
                 Texts.Of("gui.history.export.sid")
             ],
+            rows.Select(row => (string[])
+            [
+                HistoryWords.Exact(row.At),
+                row.Count.ToString(CultureInfo.InvariantCulture),
+                row.FirstAt is null ? string.Empty : HistoryWords.Exact(row.FirstAt),
+                row.Entry,
+                row.Change,
+                row.By,
+                row.Group.Latest.By?.Sid ?? string.Empty
+            ]),
             separator);
-
-        foreach (var row in rows)
-        {
-            Exporting.Line(
-                text,
-                [
-                    HistoryWords.Exact(row.At),
-                    row.Count.ToString(CultureInfo.InvariantCulture),
-                    row.FirstAt is null ? string.Empty : HistoryWords.Exact(row.FirstAt),
-                    row.Entry,
-                    row.Change,
-                    row.By,
-                    row.Group.Latest.By?.Sid ?? string.Empty
-                ],
-                separator);
-        }
-
-        return text.ToString();
     }
 
     /// <summary>What the window says once the file is written - how many lines, and where.</summary>

@@ -1,7 +1,7 @@
 <meta name="title" content="Référence de la ligne de commande - options et codes de sortie de bws">
 <meta name="description" content="Chaque commande, option et code de sortie de bws, de list et show à recovery et account, avec où chaque option agit et ce que signifie chaque code.">
 <meta name="nav" content="Référence CLI">
-<meta name="translated-from" content="e4e82a31cfaa">
+<meta name="translated-from" content="99ab0ade3425">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -295,7 +295,7 @@ Example: bws tool fix printer --dry-run</code></pre>
 <h3 id="tool-memory-integrity"><a href="#tool-memory-integrity"><code>tool memory-integrity</code></a></h3>
 <p class="does">Dit quels pilotes Windows bloque quand l'Intégrité de la mémoire est activée.</p>
 <pre class="usage"><code><span class="k">bws tool memory-integrity</span> [--exit-code] [--json] [--timing]</code></pre>
-<p>L'Intégrité de la mémoire est un réglage de Sécurité Windows, sous <em>Sécurité de l'appareil</em>, <em>Détails de l'isolation du noyau</em>. Quand elle est activée, Windows refuse de charger un pilote qui enfreint ses règles, et l'appareil qui en dépend peut cesser de fonctionner. Cette commande lit le fichier de chaque pilote de l'ordinateur, y compris ceux qu'aucun service n'exécute, et nomme ceux qui seraient bloqués. Elle ne change rien.</p>
+<p>L'Intégrité de la mémoire est un réglage de Sécurité Windows, sous <em>Sécurité de l'appareil</em>, <em>Détails de l'isolation du noyau</em>. Quand elle est activée, Windows refuse de charger un pilote qui enfreint ses règles, et l'appareil qui en dépend peut cesser de fonctionner. Cette commande lit le fichier de chaque pilote installé, y compris ceux qu'aucun service n'exécute, et nomme ceux qui seraient bloqués. Elle ne change rien.</p>
 {{table:switches:tool-memory-integrity}}
 <pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws tool memory-integrity</span>
 Memory integrity is off.
