@@ -1,7 +1,7 @@
 <meta name="title" content="Référence de la ligne de commande - options et codes de sortie de bws">
 <meta name="description" content="Chaque commande, option et code de sortie de bws, de list et show à recovery et account, avec où chaque option agit et ce que signifie chaque code.">
 <meta name="nav" content="Référence CLI">
-<meta name="translated-from" content="61eba5e5a527">
+<meta name="translated-from" content="d45e8726fd28">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -139,9 +139,10 @@ Not as expected: 1 checked, 1 failed.
 
 <h3 id="history"><a href="#history"><code>history</code></a></h3>
 <p class="does">Affiche qui a changé un type de démarrage ou installé un service, et quand.</p>
-<pre class="usage"><code><span class="k">bws history</span> [NAME] [--json] [--timing]</code></pre>
+<pre class="usage"><code><span class="k">bws history</span> [NAME] [--since TIME] [--full] [--json] [--timing]</code></pre>
 <p>Les changements de type de démarrage et les installations tirés du journal Système, les plus récents d'abord, avec le compte enregistré par Windows. La première ligne dit jusqu'où remonte le journal et s'il a été effacé, car un historique n'est jamais plus long que le journal.</p>
 <p>Avec un nom, ce sont les changements de type de démarrage de ce service. Les installations ne sont listées que sans nom, parce que Windows enregistre une installation sous le nom complet et jamais sous le nom du service.</p>
+{{table:switches:history}}
 <pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws history Spooler</span>
 The System log reaches back to 2026-11-02 14:15:03.
 <span class="c">...</span>
@@ -304,19 +305,21 @@ Wrote C:\baselines\before.json, holding 667 entries.</code></pre>
 
 <h3 id="snapshot-diff"><a href="#snapshot-diff"><code>snapshot diff</code></a></h3>
 <p class="does">Affiche ce qui a changé entre deux instantanés, ou depuis que l'un d'eux a été pris.</p>
-<pre class="usage"><code><span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
-<span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]</code></pre>
+<pre class="usage"><code><span class="k">bws snapshot diff</span> EARLIER LATER [--full] [--exit-code] [--json] [--timing]
+<span class="k">bws snapshot diff</span> EARLIER --live [--full] [--exit-code] [--json] [--timing]</code></pre>
 <p>Les réglages et ce qui tournait sont présentés à part, parce que deux instantanés pris à un jour d'intervalle diffèrent toujours par ce qui tournait. <a href="{{url:snapshots-and-drift}}">La page sur les instantanés</a> décrit le format et les raisons de ces choix.</p>
 {{table:switches:snapshot-diff}}
 <pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live</span>
 <span class="c">...</span>
-Changed (2):
-  FileInfo  File Information FS MiniFilter
-    status: Running -&gt; Stopped  (running state, not configuration)
+Settings changed (1):
   Spooler  Print Spooler
     startType: Automatic -&gt; Manual
+      last recorded 2026-12-22 10:13:13 by WEB01\Administrator: auto start -&gt; demand start
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 1 in running state.</code></pre>
+Running or stopped (1):
+  Stopped -&gt; Running (1): wlidsvc
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.</code></pre>
 </section>
 
 <section>

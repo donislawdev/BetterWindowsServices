@@ -1,7 +1,7 @@
 <meta name="title" content="命令行参考 - bws 的所有选项和退出代码">
 <meta name="description" content="bws 的所有命令、选项和退出代码，从 list 和 show 到 recovery 和 account，以及每个选项在哪里可用、每个代码是什么意思。">
 <meta name="nav" content="CLI 参考">
-<meta name="translated-from" content="61eba5e5a527">
+<meta name="translated-from" content="d45e8726fd28">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -139,9 +139,10 @@ Not as expected: 1 checked, 1 failed.
 
 <h3 id="history"><a href="#history"><code>history</code></a></h3>
 <p class="does">显示谁在什么时候更改了启动类型或安装了服务。</p>
-<pre class="usage"><code><span class="k">bws history</span> [NAME] [--json] [--timing]</code></pre>
+<pre class="usage"><code><span class="k">bws history</span> [NAME] [--since TIME] [--full] [--json] [--timing]</code></pre>
 <p>列出系统日志中的启动类型更改和安装记录，最新的在前，并附上 Windows 记录的账户。第一行会说明日志能追溯到什么时候，以及是否被清除过，因为历史记录最多只有日志那么长。</p>
 <p>加上名称后，显示的是该服务的启动类型更改。安装记录只在不加名称时列出，因为 Windows 用显示名称记录安装，从不使用服务名称。</p>
+{{table:switches:history}}
 <pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws history Spooler</span>
 The System log reaches back to 2026-11-02 14:15:03.
 <span class="c">...</span>
@@ -304,19 +305,21 @@ Wrote C:\baselines\before.json, holding 667 entries.</code></pre>
 
 <h3 id="snapshot-diff"><a href="#snapshot-diff"><code>snapshot diff</code></a></h3>
 <p class="does">显示两个快照之间，或自创建某个快照以来发生了什么变化。</p>
-<pre class="usage"><code><span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
-<span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]</code></pre>
+<pre class="usage"><code><span class="k">bws snapshot diff</span> EARLIER LATER [--full] [--exit-code] [--json] [--timing]
+<span class="k">bws snapshot diff</span> EARLIER --live [--full] [--exit-code] [--json] [--timing]</code></pre>
 <p>设置和当时正在运行的内容会分开报告，因为相隔一天的两个快照在运行内容上总是不同。格式和理由见<a href="{{url:snapshots-and-drift}}">快照页面</a>。</p>
 {{table:switches:snapshot-diff}}
 <pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live</span>
 <span class="c">...</span>
-Changed (2):
-  FileInfo  File Information FS MiniFilter
-    status: Running -&gt; Stopped  (running state, not configuration)
+Settings changed (1):
   Spooler  Print Spooler
     startType: Automatic -&gt; Manual
+      last recorded 2026-12-22 10:13:13 by WEB01\Administrator: auto start -&gt; demand start
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 1 in running state.</code></pre>
+Running or stopped (1):
+  Stopped -&gt; Running (1): wlidsvc
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.</code></pre>
 </section>
 
 <section>

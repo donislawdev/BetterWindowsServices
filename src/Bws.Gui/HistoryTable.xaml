@@ -56,7 +56,6 @@
                 <DataGridTextColumn Header="{DynamicResource gui.history.column.change}"
                                     Binding="{Binding Change}"
                                     ElementStyle="{StaticResource CellText}"
-                                    MinWidth="{StaticResource WidthTextColumnLeast}"
                                     Width="*" />
                 <DataGridTextColumn Header="{DynamicResource gui.history.column.by}"
                                     Binding="{Binding By}"

@@ -30,7 +30,7 @@ public sealed class ReferencePageTests : SiteTestBase
             "syntax: bws --help shows --dependents beside 'bws start', which refuses it.",
             "syntax: cli-reference/en.html shows 'bws show' without --full, which it takes.",
             "syntax: README.md does not show how 'bws license' is typed.",
-            "syntax: bws --help shows 'bws histories [NAME] [--json] [--timing]', and the program has no such command.",
+            "syntax: bws --help shows 'bws histories [NAME] [--since TIME] [--full] [--json] [--timing]', and the program has no such command.",
             "syntax: bws --help does not show how 'bws history' is typed.");
     }
 

@@ -279,23 +279,25 @@ Then change something, wait a week, or apply the patch. Ask what is different:
 
 ```
 $ bws snapshot diff before.json --live --exit-code
-Changed (2):
+Settings changed (1):
   Spooler  Print Spooler
-    startType: Manual -> Automatic
-    status: Stopped -> Running  (running state, not configuration)
-  wlidsvc  Microsoft Account Sign-in Assistant
-    status: Stopped -> Running  (running state, not configuration)
+    startType: Automatic -> Manual
+      last recorded 2026-12-22 10:13:13 by HOST\admin: auto start -> demand start
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in running state.
+Running or stopped (1):
+  Stopped -> Running (1): wlidsvc
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.
 ```
 
-Two things about that output are the point. **Configuration and running state are reported
-apart**, because two snapshots taken a day apart differ in what happens to be running and almost
-none of it is drift - the start type that changed is the line to read. And **what could not be
-compared is listed, not hidden**: a field one of the two snapshots never read, because that
-session had no rights to it, comes out as *not compared* under its entry, and the summary counts
-those entries, so a diff that says *nothing changed* means nothing changed in what both sides
-could see.
+Two things about that output are the point. **Settings, replaced programs and running state are
+reported apart**, because two snapshots taken a day apart differ in what happens to be running, a
+Windows update replaces hundreds of files at once, and almost none of it is drift - the start type
+that changed is the line to read. `--full` prints every field of every entry instead. And **what
+could not be compared is listed, not hidden**: a field one of the two snapshots never read,
+because that session had no rights to it, comes out as *not compared* under its entry, and the
+summary counts those entries, so a diff that says *nothing changed* means nothing changed in what
+both sides could see.
 
 `--exit-code` ends with `5` when the configuration differs - an entry added or removed, or one set
 up differently - so a scheduled task can take a snapshot at deployment and page somebody the first
@@ -635,9 +637,9 @@ bws start-type NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--js
 bws recovery NAME [ACTION ...] [--reset PERIOD] [--program TEXT] [--message TEXT] [--on-error-stops yes|no] [--dry-run] [--json] [--timing]
 bws account NAME ACCOUNT [--password-stdin] [--restart [--dependents]] [--remove-logon-right ACCOUNT] [--dry-run] [--timeout SECONDS] [--json] [--timing]
 bws snapshot create [FILE] [--note TEXT] [--follow-network] [--force] [--json] [--timing]
-bws snapshot diff EARLIER LATER [--exit-code] [--json] [--timing]
-bws snapshot diff EARLIER --live [--exit-code] [--json] [--timing]
-bws history [NAME] [--json] [--timing]
+bws snapshot diff EARLIER LATER [--full] [--exit-code] [--json] [--timing]
+bws snapshot diff EARLIER --live [--full] [--exit-code] [--json] [--timing]
+bws history [NAME] [--since TIME] [--full] [--json] [--timing]
 bws tag NAME TAG ... [--remove]
 bws note NAME TEXT
 bws note NAME --remove
@@ -676,7 +678,8 @@ bws --version
 | `--exit-code` | on `snapshot diff`, end with 5 when anything differs |
 | `--live` | on `snapshot diff`, compare the file against this machine as it is now rather than against a second file |
 | `--note TEXT` | on `snapshot create`, what the snapshot was taken for, kept inside the file |
-| `--full` | on `show`, print the fields that are genuinely empty as well |
+| `--full` | on `show`, print the fields that are genuinely empty as well. On `snapshot diff`, print every field of every entry instead of gathering entries that went from one version to another together. On `history`, print every change on a line of its own instead of one line for a change made again and again |
+| `--since TIME` | on `history`, only the changes since then: a length of time such as `24h` or `7d`, or a date such as `2026-12-01`, which counts from midnight. It reaches back only as far as the System log does, and the first line says how far that is |
 | `--components` | on `license`, turn the notice into every component inside this executable with its version, its licence and where it came from. It reads nothing - no service manager, no disk, no network - so it answers on a machine with no internet |
 
 Data goes to standard output and everything else to standard error, so `bws list --json | jq`

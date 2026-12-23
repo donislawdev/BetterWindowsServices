@@ -1,5 +1,5 @@
 {
-  "_translated_from": "e0fb09b2677c",
+  "_translated_from": "242edd5d07ab",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Перейти до вмісту",
@@ -62,6 +62,9 @@
   "switch.remove.tag": "Зняти ці теги, а не поставити їх.",
   "switch.remove.note": "Видалити нотатку.",
   "switch.full": "Вивести й поля, які справді порожні. Поле, яке ніхто не зміг прочитати, виводиться в будь-якому разі.",
+  "switch.full.snapshot-diff": "Вивести кожне поле кожного запису, одне за одним. Без цього ключа записи, які разом перейшли з однієї версії на іншу, займають один спільний рядок.",
+  "switch.full.history": "Вивести кожну зміну окремим рядком. Без цього ключа та сама зміна, що повторювалася, займає один рядок, де сказано, скільки разів і відколи.",
+  "switch.since": "Лише зміни від цього часу: проміжок, наприклад <code>24h</code> або <code>7d</code>, чи дата, наприклад <code>2026-12-01</code>, яка рахується від півночі. Журнал може не сягати так далеко в минуле, і перший рядок каже, як далеко він сягає.",
   "switch.components": "Перетворити повідомлення на список усіх компонентів цього виконуваного файлу з версією, ліцензією та джерелом.",
   "switch.json": "Та сама відповідь як документ JSON, щоб її прочитав скрипт, у стандартний вивід.",
   "switch.note": "Для чого було зроблено знімок, зберігається всередині файлу.",

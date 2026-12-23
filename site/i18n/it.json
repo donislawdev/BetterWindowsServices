@@ -1,5 +1,5 @@
 {
-  "_translated_from": "e0fb09b2677c",
+  "_translated_from": "242edd5d07ab",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Vai al contenuto",
@@ -62,6 +62,9 @@
   "switch.remove.tag": "Togliere questi tag invece di metterli.",
   "switch.remove.note": "Togliere la nota.",
   "switch.full": "Stampare anche i campi davvero vuoti. Un campo che nessuno ha potuto leggere viene stampato comunque.",
+  "switch.full.snapshot-diff": "Stampare ogni campo di ogni voce, uno dopo l'altro. Senza, le voci passate insieme da una versione a un'altra condividono una riga.",
+  "switch.full.history": "Stampare ogni cambiamento su una riga propria. Senza, lo stesso cambiamento ripetuto più volte è una sola riga che dice quante volte e da quando.",
+  "switch.since": "Solo i cambiamenti da allora: un periodo come <code>24h</code> o <code>7d</code>, oppure una data come <code>2026-12-01</code>, che conta dalla mezzanotte. Il registro potrebbe non arrivare così indietro, e la prima riga dice fin dove arriva.",
   "switch.components": "Trasformare l'avviso in un elenco di tutti i componenti di questo eseguibile, con versione, licenza e provenienza.",
   "switch.json": "La stessa risposta come documento JSON, da far leggere a uno script, sullo standard output.",
   "switch.note": "Per cosa è stato preso lo snapshot, conservato dentro il file.",
