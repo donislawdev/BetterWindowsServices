@@ -46,12 +46,30 @@
     -->
     <!--
         A DockPanel SO THAT NEITHER CHILD CARRIES A NUMBERED POSITION, and the order below is the
-        order of the Tab key: the positions first, then GitHub, Donate and Help, then the search box
+        order of the Tab key: the tabs first, then Donate, Settings and Help, then the search box
         under this row.
-        The positions keep the left, and the last child takes what is left of the width and stands
+        The tabs keep the left, and the last child takes what is left of the width and stands
         at its right end.
     -->
     <DockPanel>
+        <!--
+            THE OVERVIEW IS THE FIRST TAB, since 2026-12-23 - UX-GUI-021 and 026. It was a button at the far end
+            of the bar of actions, among things that act on a service, while the tab under it went on saying
+            "Services" over a screen that shows no list. It says where somebody is, so it is a tab, and it
+            stands first because it is what a first run opens on.
+        -->
+        <RadioButton x:Name="OverviewTabButton"
+                     DockPanel.Dock="Left"
+                     Style="{StaticResource ScopePosition}"
+                     AutomationProperties.AutomationId="overviewTab"
+                     Content="{DynamicResource gui.overview.button}"
+                     ToolTip="{DynamicResource gui.overview.button.hint}"
+                     IsChecked="{Binding Tabs.OverviewTabOn, Mode=TwoWay}" />
+
+        <Rectangle DockPanel.Dock="Left"
+                   Style="{StaticResource BarRule}"
+                   Margin="{StaticResource MarginGroup}" />
+
         <ItemsControl DockPanel.Dock="Left"
                       AutomationProperties.AutomationId="scopeSwitch"
                       AutomationProperties.Name="{DynamicResource gui.scope.hint}"
@@ -73,7 +91,7 @@
                     -->
                     <!--
                         AND A PRESS IS HEARD EVEN ON THE MARKED TAB, since 2026-10-20 (T-e). The tabs stay
-                        over the overview and the views of the audit, with the list's tab marked, and a
+                        over the views of the audit, with the list's tab marked, and a
                         radio button already checked changes nothing when pressed - so the press is what
                         takes somebody back to the list from there. ScopeBar.xaml.cs forwards it.
                     -->
@@ -89,8 +107,8 @@
 
         <!--
             THE LINE BETWEEN THE LISTS AND THE TOOLS, since 2026-10-20 - owner's decision T-a: the three tabs
-            before it choose which list, and the one after it is a page of its own. The action bar's rule,
-            by name. Its margin matches the gap every tab leaves after itself, so the line stands in the
+            before it choose which list, and the one after it is a page of its own. The same line stands
+            on the other side of the three, before the overview. Its margin matches the gap every tab leaves after itself, so the line stands in the
             middle of the space rather than against the Tools tab.
         -->
         <Rectangle DockPanel.Dock="Left"
@@ -98,8 +116,8 @@
                    Margin="{StaticResource MarginGroup}" />
 
         <!--
-            THE TOOLS TAB. The same style and the same group as the three before it, so a screen reader meets
-            one choice of four pages and the look cannot drift from theirs. Nothing in Tag, so no number.
+            THE TOOLS TAB. The same style and the same group as the four before it, so a screen reader meets
+            one choice of five pages and the look cannot drift from theirs. Nothing in Tag, so no number.
             Its mark ignores false for the reason ScopeChoice.IsOn does (Tabs.ToolsTabOn).
         -->
         <RadioButton x:Name="ToolsTabButton"
@@ -117,7 +135,7 @@
             filters and the actions all sit below it. The right end lines up with Columns, the last
             control of the filters row, because neither carries a right margin.
 
-            THE LIBRARY'S OWN BUTTON, exactly as Columns and Show every instance wear it - the same
+            THE LIBRARY'S OWN BUTTON, exactly as Columns and Show every copy wear it - the same
             family of control, with nothing to make it louder than they are. The heart and the word
             are the pattern of the Filters toggle, including the name set above the content, which
             stopped being a string.
@@ -134,20 +152,6 @@
             margin, so it is Help that lines up with Columns now.
         -->
         <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal">
-            <!--
-                GITHUB SINCE 2026-10-14, owner's decision - the project's repository, LEFT of Donate so
-                that Donate and Help stay where people already find them. Text only, the way Help is:
-                the heart is Donate's because it is the one thing this window asks of anybody, and a
-                second mark beside it would make it one of two. The press is wired in MainWindow and
-                the address is a constant in ExternalLinks, exactly as Donate's is.
-            -->
-            <Button x:Name="GitHubButton"
-                    AutomationProperties.AutomationId="github"
-                    AutomationProperties.Name="{DynamicResource gui.repository.button}"
-                    ToolTip="{DynamicResource gui.repository.hint}"
-                    Margin="{StaticResource MarginBetweenControls}"
-                    Content="{DynamicResource gui.repository.button}" />
-
             <Button x:Name="DonateButton"
                     AutomationProperties.AutomationId="donate"
                     AutomationProperties.Name="{DynamicResource gui.support.button}"
@@ -162,8 +166,8 @@
 
             <!--
                 SETTINGS SINCE 2026-11-17, just left of Help - `docs/PROJEKT-USTAWIENIA-20261117.md`. The two
-                that are about this program stand together in the corner, the two about the project (GitHub,
-                Donate) before them. Text only, the way Help is. Pressed, it brings the settings page up
+                that are about this program stand together in the corner, the one about the project (Donate)
+                before them. GitHub stood here too until 2026-12-23 and is an item under Help since (UX-GUI-034). Text only, the way Help is. Pressed, it brings the settings page up
                 (SettingsDoor).
             -->
             <Button x:Name="SettingsButton"
@@ -178,6 +182,7 @@
                     AutomationProperties.AutomationId="help"
                     AutomationProperties.Name="{DynamicResource gui.help.button}"
                     ToolTip="{DynamicResource gui.help.hint}"
+                    Style="{StaticResource MenuButton}"
                     Content="{DynamicResource gui.help.button}" />
         </StackPanel>
     </DockPanel>

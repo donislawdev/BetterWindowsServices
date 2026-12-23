@@ -1,4 +1,5 @@
 using System.Windows.Controls;
+using Bws.Core.Planning;
 using Bws.Gui.ViewModels;
 
 namespace Bws.Gui.Tests;
@@ -151,15 +152,15 @@ public sealed class CatalogueViewGuards(ITestOutputHelper output)
                 var several = (ActionBar)bar.Extreme.Element!;
 
                 Assert.True(one.Stop.IsEnabled);
-                Assert.True(one.ForceStop.IsEnabled);
+                Assert.True(one.Under(ActionKind.ForceStop).IsEnabled);
 
                 Assert.False(none.Stop.IsEnabled);
-                Assert.False(none.ForceStop.IsEnabled);
+                Assert.False(none.Under(ActionKind.ForceStop).IsEnabled);
 
                 Assert.True(several.Stop.IsEnabled);
-                Assert.False(several.ForceStop.IsEnabled);
-                Assert.False(several.ForceRestart.IsEnabled);
-                Assert.Equal(Texts.Of("gui.action.force.onlyOne"), several.ForceStop.ToolTip as string);
+                Assert.False(several.Under(ActionKind.ForceStop).IsEnabled);
+                Assert.False(several.Under(ActionKind.ForceRestart).IsEnabled);
+                Assert.Equal(Texts.Of("gui.action.force.onlyOne"), several.Under(ActionKind.ForceStop).ToolTip as string);
             });
         }
     }

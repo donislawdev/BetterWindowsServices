@@ -728,6 +728,18 @@ public sealed record OperationPlan
 
     public bool IsRunnable => Problems.Count == 0 && Steps.Count > 0;
 
+    /// <summary>
+    /// Whether carrying this out would leave the machine exactly as it is - the entry is already where it was asked
+    /// to be, and nothing else rides on the ask.
+    ///
+    /// <b>One step and the sentence that says so, never the sentence alone.</b> An entry can be set the way it was
+    /// asked and still be stopped by the same plan (<see cref="ServiceAction.AlsoStop"/>), and an account that stays
+    /// the same can still lose its access to the desktop (<see cref="AccountStep.DropsInteractive"/>).
+    /// </summary>
+    public bool ChangesNothing =>
+        Steps is [{ Account: not { DropsInteractive: true } }]
+        && Warnings.Any(warning => warning.Kind == PlanWarningKind.AlreadyThere);
+
     /// <summary>Entries the plan touches that nobody asked about.</summary>
     public IEnumerable<PlanStep> Cascade => Steps.Where(step => step.Reason == StepReason.Cascade);
 }

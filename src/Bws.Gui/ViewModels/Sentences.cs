@@ -226,7 +226,7 @@ internal static class Sentences
         // folding cannot produce one - an instance only ever folds under a template that is in the
         // same answer, so the row it went under is still there.
         //
-        // The way out is named by its own label rather than by a direction, because the row that
+        // The way out is in the sentence rather than named by a direction, because the row that
         // holds the switch can be folded away itself and "the switch above" would then point at
         // nothing. Written out twice rather than picked into a variable - TextKeyGuards.
         //
@@ -245,13 +245,11 @@ internal static class Sentences
         // NOT THE ELEVATION SENTENCE ABOVE, and the line between them is what each is a fact
         // about. Elevation is a fact about the MACHINE - it is why the numbers ON THIS SCREEN are
         // short too - and backlog 16 put it first deliberately. This one is a fact about rows.
-        // THE ONE NOTE WITH A LINK IN IT, SINCE 2026-09-15 - point 8(d) of `docs/11` 2.14. The
-        // sentence used to NAME the switch ("Show every instance lists them on their own") and
-        // now the name is the switch: whoever reads the sentence can press the words. The line
-        // stays ONE string for everything that reads it as one - the tests, the automation tree,
-        // the count of what was said - and is handed out in three pieces for the view, cut from
-        // the same words, so the two cannot drift. The link's words are the switch's own key, so
-        // the sentence and the button can never call it two things.
+        // THE ONE NOTE WITH A LINK IN IT, SINCE 2026-09-15 - point 8(d) of `docs/11` 2.14. The line
+        // stays ONE string for everything that reads it as one - the tests, the automation tree, the
+        // count of what was said - and is handed out in pieces for the view, cut from the same words,
+        // so the two cannot drift. The link carried the switch's own name until 2026-12-23, and the
+        // sentence around a name read like a lesson (UX-GUI-028). It says what a press does now.
         var fold = Folded(folded, listOnScreen);
 
         // Never silent about holding still. A list that quietly stopped matching its own query
@@ -266,29 +264,18 @@ internal static class Sentences
         }
 
         return new Admitted(
-            rights,
-            reservations,
-            fold.Head + " ",
-            fold.Link,
-            " " + string.Join(" ", new[] { fold.Tail, afterwards }.Where(note => note.Length > 0)));
+            rights, reservations, fold.Said + " ", fold.Link, afterwards.Length == 0 ? string.Empty : " " + afterwards);
     }
 
     /// <summary>
-    /// The folded sentence in its three pieces, or three empty strings when nothing is folded or
+    /// The folded sentence and the words after it that unfold them, or two empty strings when nothing is folded or
     /// no list is on screen. Written out twice rather than picked into a variable - TextKeyGuards,
     /// as at the head of <see cref="Admissions"/>.
     /// </summary>
-    private static (string Head, string Link, string Tail) Folded(int folded, bool listOnScreen) =>
-        folded > 0 && listOnScreen
-            ? (
-                folded == 1
-                    ? Texts.Of("gui.status.folded.one", folded)
-                    : Texts.Of("gui.status.folded.many", folded),
-                Texts.Of("gui.instances.toggle"),
-                folded == 1
-                    ? Texts.Of("gui.status.folded.one.after")
-                    : Texts.Of("gui.status.folded.many.after"))
-            : (string.Empty, string.Empty, string.Empty);
+    private static (string Said, string Link) Folded(int folded, bool listOnScreen) =>
+        folded == 0 || !listOnScreen ? (string.Empty, string.Empty)
+        : folded == 1 ? (Texts.Of("gui.status.folded.one", folded), Texts.Of("gui.status.folded.show.one"))
+        : (Texts.Of("gui.status.folded.many", folded), Texts.Of("gui.status.folded.show.many"));
 }
 
 /// <summary>

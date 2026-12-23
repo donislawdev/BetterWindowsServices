@@ -146,6 +146,10 @@ public sealed class AppearanceGuards
     [
             "Text.xaml", "Overview.xaml", "Tools.xaml", "Settings.xaml", "Tabs.xaml", "Chips.xaml",
 
+            // Filters.xaml, 2026-12-23: the row of filters and the button folding it, out of Chips.xaml when the row
+            // learned to fold a second time. Added here in the same edit as the file.
+            "Filters.xaml",
+
             // Menus.xaml left Controls.xaml on 2026-09-05 when the markup ratchet fired on it -
             // the picker learned to nest and a column heading learned to filter, four styles in
             // one day. ADDED HERE IN THE SAME EDIT AS THE SPLIT, because a styles file this pool

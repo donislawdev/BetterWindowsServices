@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - un remplaçant de services.msc avec recherche">
 <meta name="description" content="Remplaçant libre de services.msc. Cherchez vos services avec un langage de requête, voyez chaque changement avant son exécution et ce qui a dérivé depuis hier.">
 <meta name="nav" content="Accueil">
-<meta name="translated-from" content="c5e3998b8eed">
+<meta name="translated-from" content="728d26686074">
 
 <!--
   La page d'accueil. Chaque phrase a son pendant dans README.md, qui a été vérifié contre le
@@ -94,7 +94,7 @@
     <div class="grid">
       <div class="card"><h3>Demander, au lieu de faire défiler</h3><p><code>start:auto !status:running</code> veut dire <em>ce qui devrait tourner et ne tourne pas</em>. Un seul langage, dans le champ de recherche et dans <code>bws list --query</code>, avec les champs proposés pendant la saisie.</p></div>
       <div class="card"><h3>Montrer le plan avant que quoi que ce soit n'arrive</h3><p>Chaque arrêt, démarrage, redémarrage et changement de type de démarrage est prévisualisé avec les services qu'il entraîne dans sa chute, et l'aperçu est ce qui s'exécute.</p></div>
-      <div class="card"><h3>Dire ce qui a dérivé, et qui l'a changé</h3><p><code>bws snapshot create</code> fige la machine dans un fichier, et <code>bws snapshot diff</code> dit ce qui a changé depuis, la configuration à part de ce qui a simplement démarré ou s'est arrêté. <code>bws history</code> dit, d'après le journal Système, qui a changé un type de démarrage et qui a installé un service. La fenêtre fait les trois sous <em>Audit...</em>.</p></div>
+      <div class="card"><h3>Dire ce qui a dérivé, et qui l'a changé</h3><p><code>bws snapshot create</code> fige la machine dans un fichier, et <code>bws snapshot diff</code> dit ce qui a changé depuis, la configuration à part de ce qui a simplement démarré ou s'est arrêté. <code>bws history</code> dit, d'après le journal Système, qui a changé un type de démarrage et qui a installé un service. La fenêtre fait les trois sous <em>Audit</em>.</p></div>
       <div class="card"><h3>Réparer un problème courant en un clic</h3><p>L'onglet <em>Tools</em> et <code>bws tool fix</code> redémarrent le service derrière une imprimante qui n'imprime pas, un son disparu ou une recherche bloquée, avec ce qui en dépend, par le même plan que tout le reste. Un autre outil de cet onglet nomme les pilotes que Windows bloquerait avec l'Intégrité de la mémoire activée.</p></div>
       <div class="card"><h3>Arrêter un service qui ne s'arrête pas</h3><p>Il demande poliment d'abord et ne termine le processus que si cela échoue, en nommant chaque autre service qui y vit.</p></div>
       <div class="card"><h3>Montrer ce que <code>services.msc</code> cache</h3><p>Qui a signé l'exécutable et si Windows lui fait confiance, les déclencheurs, les privilèges, le descripteur de sécurité, le processus et sa mémoire. En colonnes, et comme critères de recherche.</p></div>

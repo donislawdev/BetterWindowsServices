@@ -115,6 +115,43 @@ public sealed class PlanBodyGuards
         WpfHost.On(window.Close);
     }
 
+    /// <summary>
+    /// A plan with nothing to do draws no rule over an empty body, and a plan with steps keeps its own - seen on the
+    /// first look at the sheet of 2026-12-23, where two lines stood a finger apart with nothing between them.
+    /// Both services of the fixture run, so starting them is that plan.
+    /// </summary>
+    [Theory]
+    [InlineData(ActionKind.Start, false)]
+    [InlineData(ActionKind.Stop, true)]
+    public async Task The_rule_over_the_body_stands_only_over_something(ActionKind kind, bool something)
+    {
+        var window = await Ready();
+
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(kind)));
+        WpfHost.Settled();
+
+        var (rule, air, holds, words) = WpfHost.On(() =>
+        {
+            window.PlanPanel.Measure(new Size(1000, 800));
+            window.PlanPanel.Arrange(new Rect(0, 0, 1000, 800));
+            window.PlanPanel.UpdateLayout();
+
+            var body = (Border)window.PlanPanel.Body.Parent;
+
+            var words = Descendants(window.PlanPanel.Body).OfType<TextBlock>()
+                .Where(text => text.IsVisible && text.Text.Length > 0)
+                .Select(text => text.Text);
+
+            return (body.BorderThickness.Top, body.Padding.Top, window.PlanPanel.Body.ExtentHeight, string.Join(" | ", words));
+        });
+
+        Assert.True(something == holds > 0, $"the body is {holds} high and says: {words}");
+        Assert.Equal(something, rule > 0);
+        Assert.Equal(something, air > 0);
+
+        WpfHost.On(window.Close);
+    }
+
     private static IEnumerable<DependencyObject> Descendants(DependencyObject root)
     {
         for (var index = 0; index < VisualTreeHelper.GetChildrenCount(root); index++)

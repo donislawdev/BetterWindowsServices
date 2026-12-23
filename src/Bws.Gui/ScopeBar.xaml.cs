@@ -28,11 +28,6 @@ public partial class ScopeBar : UserControl
     internal Button Donate => DonateButton;
 
     /// <summary>
-    /// The GitHub button left of Donate, since 2026-10-14 - forwarded for the reason Donate is.
-    /// </summary>
-    internal Button GitHub => GitHubButton;
-
-    /// <summary>
     /// The Help button at the very end of this row, since 2026-09-24 - forwarded for the reason
     /// Donate is: the window hangs the menu on it and answers F1 with the same menu.
     /// </summary>
@@ -42,7 +37,7 @@ public partial class ScopeBar : UserControl
 
     /// <summary>
     /// A list tab was pressed - including the one already marked, which a radio button does not report
-    /// through its mark. Over the overview or a view of the audit that press is the way back to the list
+    /// through its mark. Over a view of the audit that press is the way back to the list
     /// (owner's decision T-e), so it is said to the position, which says it to the model.
     /// </summary>
     private void PositionPressed(object sender, System.Windows.RoutedEventArgs e)

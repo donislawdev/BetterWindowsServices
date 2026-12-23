@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - um substituto do services.msc com busca">
 <meta name="description" content="Substituto livre e gratuito do services.msc. Pesquise serviços com uma linguagem de consulta, veja cada mudança antes de executar e o que se desviou desde ontem.">
 <meta name="nav" content="Início">
-<meta name="translated-from" content="c5e3998b8eed">
+<meta name="translated-from" content="728d26686074">
 
 <!--
   A página inicial. Cada frase tem um correspondente no README.md, que foi conferido com o programa
@@ -94,7 +94,7 @@
     <div class="grid">
       <div class="card"><h3>Perguntar, em vez de rolar</h3><p><code>start:auto !status:running</code> é <em>o que deveria estar no ar e não está</em>. Uma única linguagem, na caixa de busca e em <code>bws list --query</code>, com os campos sugeridos enquanto você digita.</p></div>
       <div class="card"><h3>Mostrar o plano antes de qualquer coisa acontecer</h3><p>Cada parada, início, reinício e mudança de tipo de inicialização é pré-visualizado com os serviços que arrasta consigo, e a pré-visualização é o que executa.</p></div>
-      <div class="card"><h3>Dizer o que se desviou e quem mudou</h3><p><code>bws snapshot create</code> congela a máquina em um arquivo, e <code>bws snapshot diff</code> diz o que mudou desde então, a configuração à parte do que apenas iniciou ou parou. <code>bws history</code> diz, pelo log do Sistema, quem mudou um tipo de inicialização e quem instalou um serviço. A janela faz as três coisas em <em>Audit...</em>.</p></div>
+      <div class="card"><h3>Dizer o que se desviou e quem mudou</h3><p><code>bws snapshot create</code> congela a máquina em um arquivo, e <code>bws snapshot diff</code> diz o que mudou desde então, a configuração à parte do que apenas iniciou ou parou. <code>bws history</code> diz, pelo log do Sistema, quem mudou um tipo de inicialização e quem instalou um serviço. A janela faz as três coisas em <em>Audit</em>.</p></div>
       <div class="card"><h3>Corrigir um problema comum com um clique</h3><p>A aba <em>Tools</em> e o <code>bws tool fix</code> reiniciam o serviço por trás de uma impressora que não imprime, de um som que sumiu ou de uma busca travada, junto com o que depende dele, pelo mesmo plano de tudo o mais. Outra ferramenta dessa aba diz quais drivers o Windows bloquearia com a Integridade da memória ativada.</p></div>
       <div class="card"><h3>Parar um serviço que não para</h3><p>Pede com educação primeiro e só encerra o processo se isso falhar, nomeando todos os outros serviços que vivem nele.</p></div>
       <div class="card"><h3>Mostrar o que o <code>services.msc</code> esconde</h3><p>Quem assinou o executável e se o Windows confia nele, gatilhos, privilégios, o descritor de segurança, o processo e sua memória. Como colunas e como critérios de busca.</p></div>

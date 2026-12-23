@@ -6,8 +6,7 @@ namespace Bws.Gui.Tests;
 
 /// <summary>
 /// What `G` promises about the first screen: a handful of numbers instead of several hundred rows,
-/// every one of them a question that can be asked again, and one number named as missing rather
-/// than guessed at.
+/// every one of them a question that can be asked again.
 ///
 /// <b>THE NUMBER THIS SCREEN LIVES OR DIES BY IS THE SECOND ONE, and it is not the literal answer to
 /// acceptance scenario 1.</b> Measured on a real machine on 2026-08-25: the literal query answers 7
@@ -42,15 +41,15 @@ public sealed class OverviewGuards
 
         var lines = model.OverviewScreen.Lines;
 
-        var headline = lines.Single(line => line.Label.Contains("did not come up", StringComparison.Ordinal));
+        var headline = lines.Single(line => line.Label == Texts.Of("gui.overview.notUp"));
 
         Assert.Equal(1, headline.Count);
         Assert.True(headline.Leading);
 
         // BOTH EXCLUSIONS ARE ON SCREEN, WHICH IS WHAT MAKES THE HEADLINE HONEST RATHER THAN
         // CONVENIENT. A number of 1 with nothing under it is a window being quietly incomplete.
-        var templates = lines.Single(line => line.Label.Contains("per-user templates", StringComparison.Ordinal));
-        var waiting = lines.Single(line => line.Label.Contains("waiting for a trigger", StringComparison.Ordinal));
+        var templates = lines.Single(line => line.Label == Texts.Of("gui.overview.notUp.template"));
+        var waiting = lines.Single(line => line.Label == Texts.Of("gui.overview.notUp.trigger"));
 
         Assert.Equal(1, templates.Count);
         Assert.Equal(1, waiting.Count);
@@ -62,7 +61,7 @@ public sealed class OverviewGuards
     /// A line that found nothing says so as a question markup can ask.
     ///
     /// <b>Added 2026-09-01 after the built window showed a zero shouting as loudly as a hundred.</b>
-    /// The screen exists to show what is wrong with a machine, so "0 orphans" - the line where
+    /// The screen exists to show what is wrong with a machine, so "0 orphans", as it read then - the line where
     /// nothing is - was spending the loudest voice on the best news.
     ///
     /// <b>A bool rather than a trigger comparing the number to zero, and this test is what holds
@@ -75,7 +74,7 @@ public sealed class OverviewGuards
     {
         var model = await Looking(Rows.Entry("Spooler"));
 
-        var orphans = model.OverviewScreen.Lines.Single(line => line.Label.Contains("orphans", StringComparison.Ordinal));
+        var orphans = model.OverviewScreen.Lines.Single(line => line.Label == Texts.Of("gui.overview.orphans"));
         var running = model.OverviewScreen.Lines.Single(line => line.Label.Contains("services running", StringComparison.Ordinal));
 
         Assert.Equal(0, orphans.Count);
@@ -96,7 +95,7 @@ public sealed class OverviewGuards
         var model = await Looking(Rows.Stopped("AsusUpdateCheck"), Rows.Stopped("Spooler"));
 
         var headline = model.OverviewScreen.Lines.Single(line =>
-            line.Label.Contains("did not come up", StringComparison.Ordinal));
+            line.Label == Texts.Of("gui.overview.notUp"));
 
         Assert.Equal(2, headline.Count);
 
@@ -146,8 +145,8 @@ public sealed class OverviewGuards
             },
             Rows.Stopped("Orphaned") with { BinaryOnDisk = Reading<bool>.Present(false) });
 
-        var orphans = model.OverviewScreen.Lines.Single(line => line.Label.Contains("orphans", StringComparison.Ordinal));
-        var gone = model.OverviewScreen.Lines.Single(line => line.Label.Contains("not set to start automatically", StringComparison.Ordinal));
+        var orphans = model.OverviewScreen.Lines.Single(line => line.Label == Texts.Of("gui.overview.orphans"));
+        var gone = model.OverviewScreen.Lines.Single(line => line.Label == Texts.Of("gui.overview.fileGone"));
 
         Assert.Equal(1, orphans.Count);
         Assert.Equal(1, gone.Count);
@@ -158,7 +157,7 @@ public sealed class OverviewGuards
     /// UX-GUI-015 (c), owner's decision, 2026-09-24.
     ///
     /// <b>The road that broke it is the one this test takes.</b> A first run has an empty box, so
-    /// leaving the box alone used to be the same thing as showing the machine. The Overview button
+    /// leaving the box alone used to be the same thing as showing the machine. The Overview tab
     /// brings this screen back over a list that still holds the last number clicked, and the button
     /// then opened on that answer - measured 3 of 334 on the audit's machine.
     /// </summary>
@@ -174,8 +173,7 @@ public sealed class OverviewGuards
         // the screen is showing.
         void BackToTheOverview()
         {
-            WpfHost.On(() => window.Actions.OverviewBack.RaiseEvent(
-                new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent)));
+            WpfHost.On(() => window.Scope.OverviewTabButton.IsChecked = true);
             WpfHost.Settled();
         }
 
@@ -196,20 +194,6 @@ public sealed class OverviewGuards
         Assert.False(model.OverviewScreen.Showing);
         Assert.Equal(string.Empty, model.QueryText);
         Assert.Equal(["BITS", "Spooler"], model.Rows.Select(row => row.ServiceName).Order(StringComparer.Ordinal));
-    }
-
-    /// <summary>
-    /// `G` promises a fourth number this build cannot count - it needs `D6`, the stock baseline,
-    /// which `docs/01` puts in Phase 3 twice. Naming it is that document's own answer to its own
-    /// risk R3: mark the absence rather than quietly show a bad result.
-    /// </summary>
-    [Fact]
-    public async Task The_number_this_build_cannot_count_is_named_rather_than_left_out()
-    {
-        var model = await Looking(Rows.Entry("Spooler"));
-
-        Assert.False(string.IsNullOrWhiteSpace(model.OverviewScreen.Missing));
-        Assert.DoesNotContain(model.OverviewScreen.Lines, line => line.Label.Contains("stock", StringComparison.Ordinal));
     }
 
     /// <summary>
@@ -273,7 +257,7 @@ public sealed class OverviewGuards
     /// written for opens the tool on a new server every time.
     /// </summary>
     [Fact]
-    public async Task The_bar_can_ask_for_it_back()
+    public async Task Its_tab_brings_it_back_and_is_the_only_one_marked()
     {
         var model = new MainViewModel(new LiveMachine(Rows.Entry("Spooler")), new SteppedClock());
         var window = WpfHost.Window(model);
@@ -282,13 +266,23 @@ public sealed class OverviewGuards
 
         Assert.False(model.OverviewScreen.Showing);
 
-        WpfHost.On(() => window.Actions.OverviewBack.RaiseEvent(
-            new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent)));
+        WpfHost.On(() => window.Scope.OverviewTabButton.IsChecked = true);
 
         WpfHost.Settled();
 
         Assert.True(model.OverviewScreen.Showing);
         Assert.Equal(Visibility.Collapsed, WpfHost.On(() => window.Entries.Visibility));
+
+        // AND ONE TAB IS MARKED, the one on screen - "Services" stayed underlined over this screen until 2026-12-23
+        // (UX-GUI-026), so the row of tabs said the list was what somebody was looking at.
+        Assert.DoesNotContain(WpfHost.On(() => model.Tabs.Positions.ToList()), position => position.IsOn);
+
+        // Its number pressed, or its own button, and the list's tab has the mark back.
+        WpfHost.On(() => model.OverviewScreen.Showing = false);
+        WpfHost.Settled();
+
+        Assert.False(WpfHost.On(() => window.Scope.OverviewTabButton.IsChecked));
+        Assert.Single(WpfHost.On(() => model.Tabs.Positions.ToList()), position => position.IsOn);
     }
 
     /// <summary>

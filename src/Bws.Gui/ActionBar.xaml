@@ -6,261 +6,174 @@
 
     <!--
         WHAT SOMEBODY CAN DO TO THE ROWS THEY PICKED, where they can see it. Arriving 2026-08-25,
-        backlog 224, and the thing worth saying first is how it was found: a report written from
-        four screenshots by somebody who had never seen this project put it first on a list of ten,
-        and a search of `docs/01`, `docs/04` and `docs/11` for a bar of this kind came back empty.
-        It had never been proposed here, so it had never been refused - the window has been able to
-        change a machine since 2026-08-19 and the only way in was the right mouse button.
+        backlog 224: the window had been able to change a machine for a week and the only way in was
+        the right mouse button.
 
-        EVERY BUTTON HERE OPENS A PLAN AND NOTHING ELSE, which is rule 1 of the project notes and
-        not a temporary arrangement. The words carry it: each one ends in the three dots Windows
-        has used since the eighties to mean "this asks before it acts", and the tooltip says it in
-        a sentence. What actually changes a machine is one button, it names the act - "Stop Windows Search" - and it
-        lives at the foot of the plan.
+        EVERY BUTTON ON THE LEFT OPENS A PLAN OR A FORM AND NOTHING ELSE, rule 1 of the project notes.
+        Three dots say it where a press asks before it acts, and a down arrow says it where a press
+        opens a menu (MenuMark in Themes/Actions.xaml) - one mark or the other, never both. What
+        changes a machine is one button at the foot of the plan, and it names the act.
 
-        WHY NOT THE MENU WORDING. Under the right button these are questions - "What stopping would
-        do" - which is right there and wrong here: a bar of four questions reads as a quiz, and a
-        toolbar has room for a verb rather than a clause. The three dots carry the same promise in
-        the space a button has.
+        EIGHT BUTTONS, AND THE NUMBER IS A RULE SINCE 2026-12-23 - UX-GUI-021, owner's decision D1.
+        This bar held 9 buttons in September and 13 by the end of November, because every feature
+        brought its own and nothing said where else it could go. So: A NEW ACTION GOES UNDER "MORE".
+        ActionBudgetGuards holds the number, and raising it is the owner's decision.
 
-        WHAT IS DELIBERATELY NOT HERE, said rather than left to be noticed. The column picker stays
-        at the end of the filters row: it changes what the list SHOWS, and everything here changes
-        what the machine DOES. Putting them together would be the tidier bar and the worse one.
+        THE COLUMN PICKER STAYS AT THE END OF THE FILTERS ROW: it changes what the list SHOWS, and the
+        left half here changes what the machine DOES.
 
-        Focusable and IsTabStop are off because a UserControl IS a ContentControl and a
-        ContentControl is BOTH BY DEFAULT - measured, not assumed. Without them this row is a tab
-        stop that does nothing, in front of the buttons it holds. `docs/10` trap 8.
+        Focusable and IsTabStop are off because a UserControl IS a ContentControl and a ContentControl
+        is BOTH BY DEFAULT - measured, not assumed. `docs/10` trap 8.
     -->
 
     <!--
-        TWO GROUPS THAT WRAP, since 2026-11-17 - the day Polish was built in and the bar stood half
-        outside the window at every width below maximised (Export cut in half, Audit and Overview
-        gone). Until then this was one horizontal StackPanel, which cannot break a line
-        (docs/10 trap 18), with 17 units to spare at the narrowest window in English. A translation is a
-        file with no change in code (ADR-21), so a bar that fits only the words of one language fits
-        none - the answer is the layout, and ActionBarGuards says so in as many words.
+        TWO ENDS OF ONE ROW: what is done to the picked services on the left, what is done to the whole
+        listing on the right, under Columns, which is about the list as well. The distance between them
+        says what a rule between them used to say - and the rule, once the bar broke onto a second line,
+        stood alone at the start of it (UX-GUI-033).
 
-        THE BREAK COMES BETWEEN THE GROUPS FIRST: what is done to a service on the first line, what is
-        done to the listing on the second. Each group wraps inside itself too, for a language whose
-        verbs alone are wider than the window. A WrapPanel here gets a finite width because the bar
-        stands in a row of the window's grid - trap 18 the right way round.
+        THE LEFT END WRAPS AND THE RIGHT END DOES NOT. A WrapPanel in a star column gets a real width
+        (`docs/10` trap 18), so a language with longer verbs takes a second line instead of pushing
+        Audit out of the window, which is what happened the day Polish was built in (2026-11-17).
     -->
-    <WrapPanel>
-    <WrapPanel Margin="{StaticResource MarginActionGroup}">
-        <Button x:Name="StopButton"
-                AutomationProperties.AutomationId="actionStop"
-                Content="{DynamicResource gui.action.stop}"
-                Style="{StaticResource WriteAction}"
-                Click="StopAsked" />
-
-        <Button x:Name="StartButton"
-                AutomationProperties.AutomationId="actionStart"
-                Content="{DynamicResource gui.action.start}"
-                Style="{StaticResource WriteAction}"
-                Click="StartAsked" />
-
-        <Button x:Name="RestartButton"
-                AutomationProperties.AutomationId="actionRestart"
-                Content="{DynamicResource gui.action.restart}"
-                Style="{StaticResource WriteAction}"
-                Click="RestartAsked" />
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
 
         <!--
-            PAUSE AND RESUME, 2026-11-25 - spec C1, backlog 555 part (b). Two buttons as services.msc
-            has them, right after the three that move an entry, because these move one too. Each opens a
-            plan and nothing else, so three dots like the rest. Most services take no pause - the plan
-            says so before anything is sent, and the reason sits in the plan rather than on the button,
-            because whether an entry takes a pause is known only while it runs.
+            NOT ON THE DRIVERS TAB, since 2026-12-23 - UX-GUI-025. This tool never changes a driver, so there
+            these buttons could only ever be grey, and a row of grey buttons reads as something missing -
+            rights, for instance. On the tab with everything they stay, because a service can be picked there,
+            and over a driver each one says why it is off.
+
+            Start, Stop, Restart: the order of the toolbar in services.msc, and of the menu on a row.
         -->
-        <Button x:Name="PauseButton"
-                AutomationProperties.AutomationId="actionPause"
-                Content="{DynamicResource gui.action.pause}"
-                Style="{StaticResource WriteAction}"
-                Click="PauseAsked" />
+        <WrapPanel Grid.Column="0" Margin="{StaticResource MarginActionGroup}">
+            <WrapPanel.Style>
+                <Style TargetType="WrapPanel">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Scope, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="Drivers">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </WrapPanel.Style>
 
-        <Button x:Name="ResumeButton"
-                AutomationProperties.AutomationId="actionResume"
-                Content="{DynamicResource gui.action.resume}"
-                Style="{StaticResource WriteAction}"
-                Click="ResumeAsked" />
+            <Button x:Name="StartButton"
+                    AutomationProperties.AutomationId="actionStart"
+                    Content="{DynamicResource gui.action.start}"
+                    Style="{StaticResource WriteAction}"
+                    Click="StartAsked" />
 
-        <!--
-            THE TWO VERBS THAT CAN END A PROCESS, arriving 2026-09-16 - backlog 374, the owner's
-            decision, and the second on the owner's word that a window with the verb has the whole
-            verb. Until this line the window offered them only under a stop or a restart that had
-            already failed, so an administrator who KNEW the entry was hung had to ask politely,
-            wait the whole ceiling, and then be offered what they came for.
+            <Button x:Name="StopButton"
+                    AutomationProperties.AutomationId="actionStop"
+                    Content="{DynamicResource gui.action.stop}"
+                    Style="{StaticResource WriteAction}"
+                    Click="StopAsked" />
 
-            THE SAME PLAN AS `bws kill NAME` AND AS THE OFFER: a polite stop first, and the process
-            ended only if that does not arrive - both steps in the preview, the second marked as the
-            one standing behind the first. Three dots like the three above them: each opens a plan
-            and nothing else, and what changes the machine is still the one button at the foot of
-            the sheet, which by then can name the process by number.
+            <Button x:Name="RestartButton"
+                    AutomationProperties.AutomationId="actionRestart"
+                    Content="{DynamicResource gui.action.restart}"
+                    Style="{StaticResource WriteAction}"
+                    Click="RestartAsked" />
 
-            LAST OF THE MOVEMENT VERBS RATHER THAN NEXT TO STOP, and that is the order the analysis
-            argues: the road to forcing runs through the ordinary stop, and a bar that put Stop and
-            Force stop side by side would read as a pair to choose between. Before the startup type
-            because that one changes configuration rather than moving anything - the line the bar
-            already draws between its verbs.
+            <!--
+                WHAT THE MANAGER DOES WITH THE ENTRY AT BOOT. Four settings under one button, filled in by
+                the code behind. Boot and System are not among them: they belong to drivers, so they would
+                be menu items that always end in a refusal.
+            -->
+            <Button x:Name="StartTypeButton"
+                    AutomationProperties.AutomationId="actionStartType"
+                    Content="{DynamicResource gui.action.startType}"
+                    Style="{StaticResource WriteMenu}"
+                    Click="StartTypeAsked">
+                <Button.ContextMenu>
+                    <ContextMenu x:Name="StartTypeMenu" />
+                </Button.ContextMenu>
+            </Button>
 
-            ONE ENTRY AT A TIME, and the reason is written at length in `docs/ANALIZA-FORCE` 15.6:
-            two entries sharing one process would be two plans ending the same process, which the
-            bulk plan tells apart by service name and cannot see. Live only when the selection
-            stands for exactly one entry - a folded per-user family stands for many - and the
-            reason a button is off is on the button, like every other refusal in this bar. The
-            refusal itself lives in the window's Preview, where the row menu arrives too.
+            <!--
+                EVERYTHING ELSE THAT CAN BE DONE TO A SERVICE - OfferTheRest in the code behind lists it and
+                says why in that order. The two verbs that can end a process are last and behind a rule:
+                they used to stand beside Stop, one missed press away from it.
+            -->
+            <Button x:Name="MoreButton"
+                    AutomationProperties.AutomationId="actionMore"
+                    Content="{DynamicResource gui.action.more}"
+                    Style="{StaticResource WriteMenu}"
+                    Click="MoreAsked">
+                <Button.ContextMenu>
+                    <ContextMenu x:Name="MoreMenu" />
+                </Button.ContextMenu>
+            </Button>
+        </WrapPanel>
 
-            ORDINARY BUTTONS RATHER THAN THE RED OUTLINE THE OFFER WEARS, and that is a decision
-            rather than an omission. On the sheet the red outline answers a red sentence - it is the
-            way out of a failure already on screen. In this bar nothing is red, so a red outline here
-            would make the verbs that can lose data the loudest things above the list, which is the
-            opposite of what a rarely used destructive verb should be. The word carries it, the dots
-            keep the promise, and the sheet it opens says "end the process behind" in its steps -
-            WCAG 1.4.1, `docs/11` 3.1.
-        -->
-        <Button x:Name="ForceStopButton"
-                AutomationProperties.AutomationId="actionForceStop"
-                Content="{DynamicResource gui.action.forceStop}"
-                Style="{StaticResource WriteAction}"
-                Click="ForceStopAsked" />
-
-        <!--
-            THE SAME, AND THEN BRING IT BACK. Apart from the button above for the reason the core
-            keeps ForceRestart apart from ForceStop: what has to be put back is decided when the
-            plan is built, the entries that shared the process included, and a person choosing
-            between the two should see two words rather than a switch.
-        -->
-        <Button x:Name="ForceRestartButton"
-                AutomationProperties.AutomationId="actionForceRestart"
-                Content="{DynamicResource gui.action.forceRestart}"
-                Style="{StaticResource WriteAction}"
-                Click="ForceRestartAsked" />
-
-        <!--
-            WHAT THE MANAGER DOES WITH THE ENTRY AT BOOT, arriving 2026-08-25. A menu rather than
-            four buttons, for the reason the column picker won the same argument: three more buttons
-            in a bar of four is a bar nobody scans, and the theme already dresses a menu.
-
-            FOUR SETTINGS AND NOT SIX, and the two missing ones are a decision. Boot and System belong
-            to drivers, which this tool refuses to operate on at all - offering them would be a menu
-            item that always ends in a refusal. Automatic (delayed) is the fourth since 2026-09-24:
-            every setting writes the start type and the late-start flag together, as sc.exe does,
-            so the delayed one is a setting like the others rather than a separate call.
-
-            Three dots like the three above it: this opens a plan, and what changes the machine is
-            still the one button at the foot of it.
-        -->
-        <Button x:Name="StartTypeButton"
-                AutomationProperties.AutomationId="actionStartType"
-                Content="{DynamicResource gui.action.startType}"
-                Style="{StaticResource WriteAction}"
-                Click="StartTypeAsked">
-            <!-- THE ITEMS ARE A LIST SINCE 2026-09-24: four settings, filled in by the code behind. -->
-            <Button.ContextMenu>
-                <ContextMenu x:Name="StartTypeMenu" />
-            </Button.ContextMenu>
+        <!-- The one thing that can be done to a driver here: write something down about it. -->
+        <Button Grid.Column="0"
+                x:Name="DriverNotesButton"
+                AutomationProperties.AutomationId="actionDriverNotes"
+                Content="{DynamicResource gui.action.notes}"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Top"
+                Click="NotesAsked">
+            <Button.Style>
+                <Style TargetType="Button" BasedOn="{StaticResource WriteAction}">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Scope, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="Drivers">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Button.Style>
         </Button>
 
-        <!--
-            THE TWO FORMS ON THE SHEET, UNDER ONE BUTTON - what Windows does when the entry fails (the Recovery
-            tab of services.msc, `C7`, 2026-11-24) and what it runs as (the Log On tab, `C6`, 2026-11-30). Beside
-            the startup type because all three write a setting and move no service. One button with a menu
-            rather than two, the owner's decision of 2026-11-30, after a picture of the bar breaking onto a
-            third row in Polish - the shape "Audit..." has. The items are filled in by the code behind, each a
-            real MenuItem with the automation id the two buttons had.
-        -->
-        <Button x:Name="FormsButton"
-                AutomationProperties.AutomationId="actionForms"
-                Content="{DynamicResource gui.action.forms}"
-                Style="{StaticResource WriteAction}"
-                Click="FormsAsked">
-            <Button.ContextMenu>
-                <ContextMenu x:Name="FormsMenu" />
-            </Button.ContextMenu>
-        </Button>
-    </WrapPanel>
+        <!-- Three words and nothing that has to wrap, so a horizontal StackPanel is safe here - trap 18. -->
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="{StaticResource MarginActionGroup}" VerticalAlignment="Top">
+            <!--
+                READING THE MACHINE AGAIN. It is here because F5 is a key nobody was told about, and a
+                feature reachable only by a key you already know is a feature you do not have
+                (`docs/11` section 6).
+            -->
+            <Button x:Name="RefreshButton"
+                    AutomationProperties.AutomationId="actionRefresh"
+                    Content="{DynamicResource gui.action.refresh}"
+                    ToolTip="{DynamicResource gui.action.refresh.hint}"
+                    Margin="{StaticResource MarginBetweenControls}"
+                    Click="RefreshAsked" />
 
-    <WrapPanel Margin="{StaticResource MarginActionGroup}">
-        <!--
-            The line between what is done to a service and what is done to the listing. A shape
-            rather than a gap, because a gap at this width reads as an accident.
-        -->
-        <Rectangle Style="{StaticResource BarRule}" />
+            <!--
+                WHAT IS ON SCREEN, AS A FILE. Three dots, because it asks where to put the file. Never off: it
+                exports what the list SHOWS, so a selection of nothing is the ordinary case.
+            -->
+            <Button x:Name="ExportButton"
+                    AutomationProperties.AutomationId="actionExport"
+                    Content="{DynamicResource gui.action.export}"
+                    ToolTip="{DynamicResource gui.action.export.hint}"
+                    Margin="{StaticResource MarginBetweenControls}"
+                    Click="ExportAsked" />
 
-        <!--
-            READING THE MACHINE AGAIN, and it is not one of the three above it: nothing it does
-            reaches a service. It is here because F5 is a key nobody was told about, which is the
-            same argument the column picker won on `docs/11` section 6 - a feature reachable only
-            by a key you already know is a feature you do not have.
-        -->
-        <Button x:Name="RefreshButton"
-                AutomationProperties.AutomationId="actionRefresh"
-                Content="{DynamicResource gui.action.refresh}"
-                ToolTip="{DynamicResource gui.action.refresh.hint}"
-                Margin="{StaticResource MarginBetweenControls}"
-                Click="RefreshAsked" />
+            <!--
+                THE MACHINE AS A FILE, A FILE AGAINST THE MACHINE, WHO CHANGED WHAT, AND WHETHER THE LIST IS AS
+                IT SHOULD BE. One button with a menu, owner's decision (W-a), named by the product's own word
+                for all of it (J2-a). Nothing any item does reaches a service.
 
-        <!--
-            WHAT IS ON SCREEN, AS A FILE, and it belongs on this side of the line for the same
-            reason Refresh does: nothing it does reaches a service. Three dots again, because it
-            asks where to put the file before it writes one.
-
-            Never off. It exports what the list SHOWS rather than what somebody picked, so a
-            selection of nothing is the ordinary case rather than a reason to refuse.
-        -->
-        <Button x:Name="ExportButton"
-                AutomationProperties.AutomationId="actionExport"
-                Content="{DynamicResource gui.action.export}"
-                ToolTip="{DynamicResource gui.action.export.hint}"
-                Margin="{StaticResource MarginBetweenControls}"
-                Click="ExportAsked" />
-
-        <!--
-            THE MACHINE AS A FILE, A FILE AGAINST THE MACHINE, AND WHO CHANGED WHAT - `D1` and `D2` in the
-            window since 2026-10-14, `D7` since 2026-10-20. One button with a menu rather than several,
-            owner's decision (W-a), taken when this bar was one line that could not break (`docs/10` trap
-            18) with 17 units to spare at the narrowest window - measured 2026-10-20. The bar wraps since
-            2026-11-17, so room is no longer the reason, and the menu stays until the owner reopens the
-            decision. "Snapshots..." until the change history joined it, then "Audit..." (owner's
-            decision J2-a): the product's own word for snapshots, comparison and the change log together,
-            and a word that does not hide the history under the name of something else. On this side of the
-            line because nothing any item does reaches a service.
-
-            ShowOnDisabled because the button is off while a snapshot is being read, and the reason
-            is on it - `docs/10` trap 14.
-        -->
-        <Button x:Name="AuditButton"
-                AutomationProperties.AutomationId="actionAudit"
-                Content="{DynamicResource gui.action.audit}"
-                ToolTip="{DynamicResource gui.action.audit.hint}"
-                ToolTipService.ShowOnDisabled="True"
-                Margin="{StaticResource MarginBetweenControls}"
-                Click="AuditAsked">
-            <Button.ContextMenu>
-                <ContextMenu x:Name="AuditMenu" />
-            </Button.ContextMenu>
-        </Button>
-
-        <!--
-            WHAT THIS MACHINE LOOKS LIKE, `G`, and it belongs on this side of the line with the
-            other two: nothing it does reaches a service.
-
-            THE SPECIFICATION DOES NOT ASK FOR THIS BUTTON AND THE SCREEN NEEDS IT - owner's
-            decision, 2026-08-25. `G` describes the overview as something shown at a first run and
-            says nothing about getting back to it, and the preferences file is written the first
-            time somebody puts it away - so without this the screen would appear once in the life of
-            a profile. The person it is written for is an administrator opening this on their
-            twentieth unknown server, who wants it every time.
-
-            No three dots, because it opens nothing and asks nothing - it changes what the middle of
-            the window is showing, which is the same promise Refresh makes about the same area.
-        -->
-        <Button x:Name="OverviewButton"
-                AutomationProperties.AutomationId="actionOverview"
-                Content="{DynamicResource gui.overview.button}"
-                ToolTip="{DynamicResource gui.overview.button.hint}"
-                Margin="{StaticResource MarginBetweenControls}"
-                Click="OverviewAsked" />
-    </WrapPanel>
-    </WrapPanel>
+                ShowOnDisabled because the button is off while a snapshot is being read, and the reason is
+                on it - `docs/10` trap 14.
+            -->
+            <Button x:Name="AuditButton"
+                    AutomationProperties.AutomationId="actionAudit"
+                    Content="{DynamicResource gui.action.audit}"
+                    ToolTip="{DynamicResource gui.action.audit.hint}"
+                    ToolTipService.ShowOnDisabled="True"
+                    Style="{StaticResource MenuButton}"
+                    Click="AuditAsked">
+                <Button.ContextMenu>
+                    <ContextMenu x:Name="AuditMenu" />
+                </Button.ContextMenu>
+            </Button>
+        </StackPanel>
+    </Grid>
 </UserControl>

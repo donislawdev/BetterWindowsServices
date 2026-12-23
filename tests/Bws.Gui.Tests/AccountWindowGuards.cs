@@ -7,7 +7,7 @@ using static Bws.Gui.Tests.PlanFixture;
 namespace Bws.Gui.Tests;
 
 /// <summary>
-/// "Change account..." on a window - the item under "Edit...", the form on the sheet, the plan the
+/// "Change account..." on a window - the item under "More", the form on the sheet, the plan the
 /// form asks for and the sentence after it runs (backlog 555 part c, 2026-11-30). The model alone is
 /// <see cref="AccountFormTests"/>. Nothing touches a machine: the window has no account reader here, so only the
 /// built-in accounts are planned, which is what these ask for, and the run is a record made by hand.
@@ -24,8 +24,8 @@ public sealed class AccountWindowGuards
         var window = await Ready();
         var model = WpfHost.On(() => (MainViewModel)window.DataContext);
 
-        Assert.False(WpfHost.On(() => window.Actions.Account.IsEnabled));
-        Assert.Equal(Texts.Of("gui.action.account.onlyOne"), WpfHost.On(() => window.Actions.Account.ToolTip as string));
+        Assert.False(WpfHost.On(() => window.Actions.Under(ActionKind.SetAccount).IsEnabled));
+        Assert.Equal(Texts.Of("gui.action.account.onlyOne"), WpfHost.On(() => window.Actions.Under(ActionKind.SetAccount).ToolTip as string));
 
         Assert.False(WpfHost.On(() => window.Plans.AskForm(ActionKind.SetAccount)));
         Assert.Null(WpfHost.On(() => model.Planned.Question));
@@ -54,9 +54,9 @@ public sealed class AccountWindowGuards
         });
         WpfHost.Settled();
 
-        Assert.True(WpfHost.On(() => window.Actions.Account.IsEnabled));
+        Assert.True(WpfHost.On(() => window.Actions.Under(ActionKind.SetAccount).IsEnabled));
 
-        WpfHost.On(() => window.Actions.Account.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent)));
+        WpfHost.On(() => window.Actions.Under(ActionKind.SetAccount).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent)));
         WpfHost.Until(() => panel.Question is { Account: not null }, "the sheet opened on the account form");
 
         var form = WpfHost.On(() => panel.Question!.Account!);

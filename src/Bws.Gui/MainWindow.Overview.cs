@@ -79,11 +79,6 @@ public partial class MainWindow
         // again to somebody who had already read it. KeptColumns carries the rest of that argument.
         Overview.Finished += (_, _) => _kept?.TheOverviewWasSeen(_model.Says);
 
-        // AND THE WAY BACK TO IT, which `G` does not ask for and which the screen needs - the
-        // argument is beside the button, in ActionBar.xaml. It asks and the window answers, the
-        // same arrangement every other button on that bar uses.
-        Actions.OverviewRequest += (_, _) => _model.OverviewScreen.Showing = true;
-
         _model.OverviewScreen.Showing = _kept is { OverviewSeen: false };
 
         ArrangeTheMiddle();
@@ -176,7 +171,7 @@ public partial class MainWindow
     /// <b>NOR IS THE BAR OF TABS, SINCE 2026-10-20 - owner's decision T-e.</b> It went with the other three
     /// from 2026-09-01, and by October it held Help, GitHub and Donate as well, so the first-run screen
     /// had no Help. With the Tools tab in it, hiding it would hide the one thing the tab exists for from
-    /// the screen every new person sees first. It stays on every page, and the marked list tab over the
+    /// the screen every new person sees first. It stays on every page, and pressing a list's tab over the
     /// overview or a view of the audit is the way back to the list.
     /// </summary>
     private void ArrangeTheChrome()

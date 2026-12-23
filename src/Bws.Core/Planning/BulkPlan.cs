@@ -82,6 +82,12 @@ public sealed record BulkPlan
     /// <summary>There is something to do. An empty selection is not runnable and is not an error.</summary>
     public bool IsRunnable => Plans.Count > 0;
 
+    /// <summary>
+    /// Whether carrying this out would leave the machine exactly as it is - every plan in it would
+    /// (<see cref="OperationPlan.ChangesNothing"/>). What was refused changes nothing either way.
+    /// </summary>
+    public bool ChangesNothing => IsRunnable && Plans.All(plan => plan.ChangesNothing);
+
     /// <summary>Every step of every plan, in the order they happen.</summary>
     public IEnumerable<PlanStep> Steps => Plans.SelectMany(plan => plan.Steps);
 

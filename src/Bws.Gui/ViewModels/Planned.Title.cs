@@ -79,26 +79,19 @@ public sealed partial class Planned
     /// <summary>
     /// What the button says it will do - the act and what it acts on, never "carry this out".
     ///
-    /// <b>SINCE 2026-09-15 THE BUTTON NAMES THE ACT ON EVERY PLAN, and until then it did on one.</b>
-    /// The owner's decision of 2026-09-06 put "End process 4812" on a forcing plan with an argument
-    /// that was already general: "Carry this out" is a label that describes a plan rather than an
-    /// act, and a person should press a button naming the thing they just read. The review of
-    /// 2026-09-15 (`docs/11` 2.14, point 4) applied that sentence to the other five kinds. Point
-    /// 6 of the same review is why a start type plan says "Set Windows Search to Disabled" rather
-    /// than "Set the startup type of Windows Search": the VALUE is the part somebody has to check
-    /// before pressing, and it is what the step line above already leads with.
+    /// <b>THE BUTTON NAMES THE ACT ON EVERY PLAN, since 2026-09-15.</b> "Carry this out" is a label that
+    /// describes a plan rather than an act, and a person should press a button naming the thing they just
+    /// read. A start type plan says "Set Windows Search to Disabled" rather than "Set the startup type of
+    /// Windows Search": the VALUE is the part somebody has to check before pressing.
     ///
     /// <b>The name is the one the title uses</b> - <see cref="Named"/>, the display name when the
     /// window handed one over - so the button and the heading two blocks up agree about what they
     /// are talking about. A display name is unbounded and the button is not: the markup caps it
     /// at WidthCarryOutMost and trims with an ellipsis, and the whole name stays in the heading.
     ///
-    /// <b>Exactly one step that ends a process wins over the kind, or the kind speaks.</b> A plan
-    /// with two such steps cannot be reached in this slice - the window opens a forcing sheet from
-    /// one failure and the command line takes one name - and naming one of two processes would be
-    /// the preview and the button disagreeing about what is about to happen. A forcing plan whose
-    /// process could not be read has no number to name, so it says "Force stop" and the entry, the
-    /// same words as the offer that opened it.
+    /// <b>THE SAME WORDS FOR A FORCED STOP, since 2026-12-23</b> - the owner's decision D4, which replaced the one of
+    /// 2026-09-06. It said "End process 4812", a number nobody had picked, on the one plan where pressing the
+    /// wrong thing costs most. The number stands in the step that ends the process.
     ///
     /// <b>Every key inside its own Texts.Of, one arm per kind and per count, and an unnamed kind
     /// refuses</b> - the shape PlanWords.Doing has, for the reasons written there: a key chosen into
@@ -107,11 +100,8 @@ public sealed partial class Planned
     /// </summary>
     public string CarryOutLabel => _plan is not { } plan
         ? _question?.CarryOutLabel ?? string.Empty
-        : EndsOneProcess(plan) is { } ending
-            ? Texts.Of("gui.plan.carryOut.endProcess", ending)
-            : Asked(plan) == 1
-                ? OneOn(plan)
-                : SeveralOn(plan);
+        : Asked(plan) == 1 ? OneOn(plan)
+        : SeveralOn(plan);
 
     /// <summary>The verb and the one entry's name, one arm per kind so every key is visible where it is chosen.</summary>
     private string OneOn(BulkPlan plan) => plan.Action.Kind switch
@@ -148,19 +138,6 @@ public sealed partial class Planned
         ActionKind.SetAccount => Texts.Of("gui.plan.carryOut.account.many", Asked(plan)),
         _ => throw new ArgumentOutOfRangeException(nameof(plan), plan.Action.Kind, EquivalentCommand.Unhandled)
     };
-
-    /// <summary>
-    /// The one process this plan would end, when there is exactly one - the number already
-    /// standing in the steps above, so the button names what the preview names.
-    /// </summary>
-    private static int? EndsOneProcess(BulkPlan plan) => plan.Plans
-        .SelectMany(one => one.Steps)
-        .Where(step => step.Operation == StepOperation.Terminate && step.ProcessId is not null)
-        .Select(step => step.ProcessId!.Value)
-        .Distinct()
-        .ToList() is [var ending]
-        ? ending
-        : null;
 
     private static int Asked(BulkPlan plan) =>
         plan.Action.ServiceNames.Distinct(StringComparer.OrdinalIgnoreCase).Count();

@@ -308,11 +308,23 @@
         running into each other: the last visible line was cut through the middle by the edge of the
         scrolling region with nothing saying an edge was there. A rule turns the same pixels into
         "there is more below".
+
+        AND NO RULE OVER NOTHING, since 2026-12-23. A plan with nothing to do has no steps and no command, so the
+        body holds nothing and its rule stood a finger above the foot's own - two lines with a gap between
+        them. Asked of what the body holds rather than of the plan, because nine sections can fill it. By the name of
+        the scrolling half in PlanView.xaml: a Border's Child is no dependency property, so a path through it
+        is read once, before there is a child, and never again.
     -->
     <Style x:Key="PlanBody" TargetType="Border">
         <Setter Property="BorderBrush" Value="{StaticResource SurfacePanelEdge}" />
         <Setter Property="BorderThickness" Value="{StaticResource BorderFooterRule}" />
         <Setter Property="Padding" Value="{StaticResource PaddingFooter}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding ExtentHeight, ElementName=Body}" Value="0">
+                <Setter Property="BorderThickness" Value="{StaticResource BorderNone}" />
+                <Setter Property="Padding" Value="{StaticResource PadNone}" />
+            </DataTrigger>
+        </Style.Triggers>
     </Style>
 
     <!--

@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - ein services.msc-Ersatz mit Suche">
 <meta name="description" content="Quelloffener, kostenloser services.msc-Ersatz. Dienste per Abfragesprache durchsuchen, jede Änderung vorab ansehen, sehen, was seit gestern abgedriftet ist.">
 <meta name="nav" content="Start">
-<meta name="translated-from" content="c5e3998b8eed">
+<meta name="translated-from" content="728d26686074">
 
 <!--
   Die Startseite. Jeder Satz hat eine Entsprechung in README.md, die gegen das laufende Programm
@@ -95,7 +95,7 @@
     <div class="grid">
       <div class="card"><h3>Fragen, statt scrollen</h3><p><code>start:auto !status:running</code> heißt <em>was laufen sollte und nicht läuft</em>. Eine Sprache, im Suchfeld und in <code>bws list --query</code>, mit den Feldern als Vorschlag während der Eingabe.</p></div>
       <div class="card"><h3>Den Plan zeigen, bevor etwas passiert</h3><p>Jedes Beenden, Starten, Neustarten und jede Änderung des Starttyps wird samt den Diensten, die dabei mit heruntergehen, vorab angezeigt, und die Vorschau ist das, was ausgeführt wird.</p></div>
-      <div class="card"><h3>Sagen, was abgedriftet ist und wer es geändert hat</h3><p><code>bws snapshot create</code> friert den Rechner in eine Datei ein, und <code>bws snapshot diff</code> sagt, was sich seither geändert hat, die Konfiguration getrennt von dem, was nur gestartet oder beendet wurde. <code>bws history</code> sagt anhand des Systemprotokolls, wer einen Starttyp geändert und wer einen Dienst installiert hat. Das Fenster erledigt alle drei unter <em>Audit...</em>.</p></div>
+      <div class="card"><h3>Sagen, was abgedriftet ist und wer es geändert hat</h3><p><code>bws snapshot create</code> friert den Rechner in eine Datei ein, und <code>bws snapshot diff</code> sagt, was sich seither geändert hat, die Konfiguration getrennt von dem, was nur gestartet oder beendet wurde. <code>bws history</code> sagt anhand des Systemprotokolls, wer einen Starttyp geändert und wer einen Dienst installiert hat. Das Fenster erledigt alle drei unter <em>Audit</em>.</p></div>
       <div class="card"><h3>Ein häufiges Problem mit einem Klick beheben</h3><p>Der Reiter <em>Tools</em> und <code>bws tool fix</code> starten den Dienst hinter einem Drucker, der nicht druckt, einem verschwundenen Ton oder einer hängenden Suche samt allem, was davon abhängt, über denselben Plan wie alles andere neu. Ein weiteres Tool dort nennt die Treiber, die Windows bei eingeschalteter Speicherintegrität blockieren würde.</p></div>
       <div class="card"><h3>Einen Dienst beenden, der sich nicht beenden lässt</h3><p>Es fragt zuerst höflich und beendet den Prozess nur, wenn das fehlschlägt, und nennt dabei jeden anderen Dienst, der in ihm lebt.</p></div>
       <div class="card"><h3>Zeigen, was <code>services.msc</code> verbirgt</h3><p>Wer die Programmdatei signiert hat und ob Windows ihr vertraut, Trigger, Privilegien, den Sicherheitsdeskriptor, den Prozess und seinen Speicher. Als Spalten und als Kriterien für die Suche.</p></div>

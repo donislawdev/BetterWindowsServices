@@ -95,6 +95,7 @@
 
         <Button Grid.Column="1"
                 x:Name="ShowButton"
+                Style="{StaticResource MenuButton}"
                 Content="{Binding Button}"
                 ToolTip="{Binding Hint}"
                 VerticalAlignment="Center"

@@ -181,6 +181,7 @@
                             Visibility="{Binding OffersWaiting, Converter={StaticResource WhenTrue}}"
                             IsEnabled="{Binding Waits}">
                     <TextBlock Text="{DynamicResource gui.plan.waiting.label}"
+                               Margin="{StaticResource MarginBetweenControls}"
                                VerticalAlignment="Center"
                                Style="{StaticResource SubduedText}" />
 

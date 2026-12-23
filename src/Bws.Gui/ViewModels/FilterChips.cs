@@ -119,6 +119,17 @@ public sealed class FilterChip : Observable
     }
 
     /// <summary>
+    /// Whether the row has a reason to draw this chip, asked again every time. A chip outside that row always has one.
+    /// </summary>
+    internal Func<bool> Offered { get; init; } = () => true;
+
+    /// <summary>
+    /// Whether the chip stands in the row. <b>One that is on always does</b>, wherever it belongs: a filter narrowing
+    /// the list with nothing on screen to press off is the state this row exists to prevent.
+    /// </summary>
+    public bool IsShown => IsOn || Offered();
+
+    /// <summary>
     /// Asks the chip to look at the query again.
     ///
     /// Called for every chip whenever the text changes, because one edit can move several of
@@ -129,7 +140,11 @@ public sealed class FilterChip : Observable
     /// (there is no switching of language in flight), and raising it made every binding to it read
     /// the text catalogue again on every keystroke for sixteen chips.
     /// </summary>
-    internal void Rethink() => Raise(nameof(IsOn));
+    internal void Rethink()
+    {
+        Raise(nameof(IsOn));
+        Raise(nameof(IsShown));
+    }
 }
 
 /// <summary>
@@ -186,7 +201,7 @@ public sealed class FilterChip : Observable
 /// slipped into a group would make that untrue for one row, so the property that chose between two
 /// sentences went with them, and FilterChipTests holds the rule itself - every group, one field.
 /// </summary>
-public sealed class FilterGroup
+public sealed class FilterGroup : Observable
 {
     private readonly string _labelKey;
 
@@ -200,16 +215,55 @@ public sealed class FilterGroup
     public string Label => Texts.Of(_labelKey);
 
     public IReadOnlyList<FilterChip> Chips { get; }
+
+    /// <summary>Whether any of its chips stands in the row - a name over nothing is a line about nothing.</summary>
+    public bool IsShown => Chips.Any(chip => chip.IsShown);
+
+    /// <summary>Asks every chip to look again, and then whether there is anything left to name.</summary>
+    internal void Rethink()
+    {
+        foreach (var chip in Chips)
+        {
+            chip.Rethink();
+        }
+
+        Raise(nameof(IsShown));
+    }
 }
 
+/// <summary>
+/// The row of filters: the groups, and which of them are on screen.
+///
+/// <b>Two groups always, the rest when asked for - the owner's decision D3, 2026-12-23.</b> Five rows of chips and the
+/// buttons beside them were nineteen things to press before the first service, and the state and the startup type are
+/// what people come with. "More filters" opens the other three and is folded at every start: keeping it would take a
+/// field in the preferences file, whose shape is a contract.
+///
+/// <b>And a filter that can find nothing on the list somebody stands on is not offered there</b> - no service starts at
+/// boot, no driver is started by a trigger. Measured that day: seven of the chips answered with an empty list.
+/// </summary>
 public sealed class FilterBar : Observable
 {
     private readonly IReadOnlyList<FilterChip> _chips;
+    private bool _expanded;
 
-    internal FilterBar(Func<QueryAsTyped> read, Action<string> write)
+    internal FilterBar(Func<QueryAsTyped> read, Action<string> write, Func<EntryScope> scope)
     {
-        Groups = FilterChips.Grouped(read, write);
+        Groups = FilterChips.Grouped(read, write, scope, () => _expanded);
         _chips = [.. Groups.SelectMany(group => group.Chips)];
+    }
+
+    /// <summary>Whether the filters asked for less often are showing too.</summary>
+    public bool Expanded
+    {
+        get => _expanded;
+
+        set
+        {
+            _expanded = value;
+            Raise(nameof(Expanded));
+            Rethink();
+        }
     }
 
     /// <summary>The chips, in the order they are shown.</summary>
@@ -228,9 +282,9 @@ public sealed class FilterBar : Observable
     /// </summary>
     internal void Rethink()
     {
-        foreach (var chip in _chips)
+        foreach (var group in Groups)
         {
-            chip.Rethink();
+            group.Rethink();
         }
     }
 }
@@ -247,7 +301,7 @@ internal static class FilterChips
     /// assumed - the numbers are in <see cref="FilterGroup"/>.
     ///
     /// <b>What arrived with the groups, and each one closes something that could not be clicked at
-    /// all:</b> Paused and In transition, so that the state facet can express more than two of the
+    /// all:</b> Paused and Starting or stopping, so that the state facet can express more than two of the
     /// eight values the language accepts - on this machine "running or stopped" is 808 of 809, so
     /// exactly one entry had no chip that could reach it. Boot and System, two start types that
     /// account for a large share of the list and had no control. And Automatic (delayed) now says
@@ -267,7 +321,8 @@ internal static class FilterChips
     /// Adding the field is a change to a surface people write scripts against, which is a decision
     /// rather than a slice of this one.
     /// </summary>
-    internal static IReadOnlyList<FilterGroup> Grouped(Func<QueryAsTyped> read, Action<string> write)
+    internal static IReadOnlyList<FilterGroup> Grouped(
+        Func<QueryAsTyped> read, Action<string> write, Func<EntryScope> scope, Func<bool> expanded)
     {
         return
         [
@@ -275,12 +330,12 @@ internal static class FilterChips
             [
                 Chip("gui.filter.running", "status", "running"),
                 Chip("gui.filter.stopped", "status", "stopped"),
-                Chip("gui.filter.paused", "status", "paused"),
+                Chip("gui.filter.paused", "status", "paused", EntryScope.Drivers),
 
                 // One word for the four pending states, added to the language for this chip. Nobody
                 // arrives asking whether something is specifically continue-pending - they ask what is
                 // in the middle of something, and that is one question with four answers.
-                Chip("gui.filter.pending", "status", "pending")
+                Chip("gui.filter.pending", "status", "pending", EntryScope.Drivers)
             ]),
 
             new FilterGroup("gui.filter.group.start",
@@ -289,16 +344,15 @@ internal static class FilterChips
 
                 // Its own value in the language rather than a qualifier on "automatic", which is what
                 // made it expressible at all - checked before this chip was written rather than assumed.
-                Chip("gui.filter.delayed", "start", "delayed"),
+                Chip("gui.filter.delayed", "start", "delayed", EntryScope.Drivers),
 
                 Chip("gui.filter.manual", "start", "manual"),
                 Chip("gui.filter.disabled", "start", "disabled"),
 
-                // The two that belong to drivers and had no control at all. They are a large share of
-                // the list and the row that hides drivers is right beside them, so somebody who does
-                // not want them can say so in one click either way.
-                Chip("gui.filter.boot", "start", "boot"),
-                Chip("gui.filter.system", "start", "system")
+                // The two that belong to drivers and had no control at all. Windows gives them to nothing
+                // else, so the list of services does not offer them.
+                Chip("gui.filter.boot", "start", "boot", EntryScope.Services),
+                Chip("gui.filter.system", "start", "system", EntryScope.Services)
             ]),
 
             // THE SEVENTH OF THE EIGHT FAMILIES `A5` ASKED FOR - backlog 162, unblocked by backlog 21.
@@ -317,9 +371,9 @@ internal static class FilterChips
             // out. The individual verdicts stay askable by typing.
             new FilterGroup("gui.filter.group.signature",
             [
-                Chip("gui.filter.signedYes", "signed", "yes"),
-                Chip("gui.filter.signedNo", "signed", "no"),
-                Chip("gui.filter.signedUnknown", "signed", QueryFields.Unreadable)
+                Further("gui.filter.signedYes", "signed", "yes"),
+                Further("gui.filter.signedNo", "signed", "no"),
+                Further("gui.filter.signedUnknown", "signed", QueryFields.Unreadable)
             ]),
 
             // A FAMILY OF ITS OWN, AND THE GUARD IS WHAT DECIDED THAT - backlog 162, 170 and 172.
@@ -336,8 +390,8 @@ internal static class FilterChips
             // and would send somebody to start a service they may need to stop.
             new FilterGroup("gui.filter.group.mismatch",
             [
-                Chip("gui.filter.shouldRun", "mismatch", "stopped"),
-                Chip("gui.filter.runsDisabled", "mismatch", "running")
+                Further("gui.filter.shouldRun", "mismatch", "stopped"),
+                Further("gui.filter.runsDisabled", "mismatch", "running")
             ]),
 
             new FilterGroup("gui.filter.group.about",
@@ -350,7 +404,7 @@ internal static class FilterChips
                 // "any" is the language's reserved word for "this was read and there is something in
                 // it", so this asks for entries that have a trigger at all rather than one of the
                 // eleven kinds.
-                Chip("gui.filter.triggered", "trigger", QueryFields.Any)
+                Further("gui.filter.triggered", "trigger", QueryFields.Any, EntryScope.Drivers)
 
                 // THE DRIVERS CHIP STOOD HERE UNTIL 2026-08-19 AND IS NOW THE SCOPE SWITCH - owner's
                 // decision. The comment it left behind said the right thing and then waited a week for
@@ -364,6 +418,12 @@ internal static class FilterChips
             ])
         ];
 
-        FilterChip Chip(string key, string field, string value) => new(key, field, value, negated: false, read, write);
+        // "nowhere" is the list this chip can find nothing on, and nothing at all when it finds something on each.
+        FilterChip Chip(string key, string field, string value, EntryScope? nowhere = null) =>
+            new(key, field, value, negated: false, read, write) { Offered = () => scope() != nowhere };
+
+        // One of those behind "More filters".
+        FilterChip Further(string key, string field, string value, EntryScope? nowhere = null) =>
+            new(key, field, value, negated: false, read, write) { Offered = () => expanded() && scope() != nowhere };
     }
 }

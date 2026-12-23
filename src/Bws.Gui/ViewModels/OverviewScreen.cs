@@ -83,9 +83,6 @@ public sealed class OverviewScreen : Observable, IMiddleView
     /// </summary>
     public IReadOnlyList<OverviewFinding> Findings => Overview.Findings(Lines);
 
-    /// <summary>The number `G` promises and this build cannot count - <see cref="Overview.Missing"/>.</summary>
-    public string Missing => Overview.Missing;
-
     /// <inheritdoc />
     MiddleView IMiddleView.Stands => _showing ? MiddleView.Overview : MiddleView.List;
 

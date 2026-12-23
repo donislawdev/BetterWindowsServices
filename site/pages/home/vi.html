@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - thay thế services.msc có tìm kiếm">
 <meta name="description" content="Công cụ thay thế services.msc miễn phí, mã nguồn mở. Tìm dịch vụ bằng ngôn ngữ truy vấn, xem trước mọi thay đổi và biết điều gì đã lệch kể từ hôm qua.">
 <meta name="nav" content="Trang chủ">
-<meta name="translated-from" content="c5e3998b8eed">
+<meta name="translated-from" content="728d26686074">
 
 <!--
   Trang chủ. Mỗi câu ở đây đều có câu tương ứng trong README.md, và câu đó đã được kiểm tra với
@@ -94,7 +94,7 @@
     <div class="grid">
       <div class="card"><h3>Hỏi thay vì cuộn</h3><p><code>start:auto !status:running</code> nghĩa là <em>những gì lẽ ra phải chạy mà không chạy</em>. Một ngôn ngữ, trong ô tìm kiếm và trong <code>bws list --query</code>, với các trường được gợi ý khi bạn gõ.</p></div>
       <div class="card"><h3>Cho xem kế hoạch trước khi có gì xảy ra</h3><p>Mỗi lần dừng, khởi động, khởi động lại và đổi kiểu khởi động đều được xem trước cùng với các dịch vụ bị kéo theo, và bản xem trước chính là thứ sẽ chạy.</p></div>
-      <div class="card"><h3>Cho biết điều gì đã lệch, và ai đã thay đổi</h3><p><code>bws snapshot create</code> đóng băng máy vào một tệp, và <code>bws snapshot diff</code> cho biết điều gì đã thay đổi từ đó, cấu hình tách riêng khỏi những gì chỉ vừa khởi động hoặc dừng. <code>bws history</code> cho biết, từ nhật ký System, ai đã đổi kiểu khởi động và ai đã cài một dịch vụ. Cửa sổ làm cả ba dưới <em>Audit...</em>.</p></div>
+      <div class="card"><h3>Cho biết điều gì đã lệch, và ai đã thay đổi</h3><p><code>bws snapshot create</code> đóng băng máy vào một tệp, và <code>bws snapshot diff</code> cho biết điều gì đã thay đổi từ đó, cấu hình tách riêng khỏi những gì chỉ vừa khởi động hoặc dừng. <code>bws history</code> cho biết, từ nhật ký System, ai đã đổi kiểu khởi động và ai đã cài một dịch vụ. Cửa sổ làm cả ba dưới <em>Audit</em>.</p></div>
       <div class="card"><h3>Sửa một sự cố phổ biến chỉ bằng một lần nhấn</h3><p>Thẻ <em>Tools</em> và <code>bws tool fix</code> khởi động lại dịch vụ đằng sau máy in không in, âm thanh biến mất hoặc tìm kiếm bị treo, cùng với những gì phụ thuộc vào nó, qua cùng một kế hoạch như mọi thứ khác. Một công cụ khác ở đó nêu tên những trình điều khiển mà Windows sẽ chặn khi Tính toàn vẹn bộ nhớ được bật.</p></div>
       <div class="card"><h3>Dừng một dịch vụ không chịu dừng</h3><p>Nó hỏi lịch sự trước và chỉ kết thúc tiến trình nếu điều đó thất bại, nêu tên mọi dịch vụ khác sống trong đó.</p></div>
       <div class="card"><h3>Cho xem những gì <code>services.msc</code> giấu</h3><p>Ai đã ký tệp thực thi và Windows có tin nó không, trình kích hoạt, đặc quyền, bộ mô tả bảo mật, tiến trình và bộ nhớ của nó. Dưới dạng cột, và dưới dạng thứ để tìm kiếm.</p></div>

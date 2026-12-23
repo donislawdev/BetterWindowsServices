@@ -196,13 +196,8 @@ public partial class MainWindow : Window
         // it hands an address to the shell, which only ExternalLinks.cs may do, and a failure is a
         // sentence for the model this window holds and the row does not. An async lambda, the shape
         // the bar below uses, because the press waits for the shell off this thread. Through the
-        // OpenPage the other two presses take since 2026-10-14 (backlog 568), which a test can follow.
+        // OpenPage the help menu's two pages take since 2026-10-14 (backlog 568), which a test can follow.
         Scope.Donate.Click += async (_, _) => await OpenPage(ExternalLinks.Destination.Support).ConfigureAwait(true);
-
-        // AND GITHUB LEFT OF IT, 2026-10-14 - the project's repository, through the same OpenPage the
-        // help menu's page goes through, so a refusal reaches the status line the same way. One line
-        // here rather than a method: this type is on the ceiling of methods, and the seam is OpenPage.
-        Scope.GitHub.Click += async (_, _) => await OpenPage(ExternalLinks.Destination.Repository).ConfigureAwait(true);
 
         // AND HELP BESIDE IT, 2026-09-24 - UX-GUI-014. MainWindow.Help.cs.
         IntroduceTheHelp();
@@ -214,12 +209,12 @@ public partial class MainWindow : Window
         // AND THE CHANGE HISTORY, 2026-10-20 (J2) - from the same menu, into the same middle, the same way.
         HistoryDoors.Open(this, Actions, ChangeHistory, _model);
 
-        // AND THE TAGS AND NOTE OF ONE ENTRY, 2026-12-02 (backlog 556) - from "Edit..." and the row's menu, into the
+        // AND THE TAGS AND NOTE OF ONE ENTRY, 2026-12-02 (backlog 556) - from "More" and the row's menu, into the
         // same middle. Handed the window's own way of reading the picked rows, so NotesDoors asks no method of a type
         // that stands on its ceiling of methods, and the status row's way to rights for the form's own button.
         NotesDoors.Open(Actions, NotesPage, _model, (PickedRows, RestartAsAdministrator));
 
-        // AND THE CHECK OF WHAT THE LIST SHOWS, 2026-12-22 (backlog 669) - from "Audit...", into the same middle.
+        // AND THE CHECK OF WHAT THE LIST SHOWS, 2026-12-22 (backlog 669) - from "Audit", into the same middle.
         CheckDoors.Open(Actions, CheckPage, _model, (Search, Put));
 
         // THE TOOLS TAB - what a card opens, and the page with the driver check. ToolDoors.cs.
@@ -236,11 +231,14 @@ public partial class MainWindow : Window
             await Plans.Preview(ActionKind.SetStartType, asked.Setting).ConfigureAwait(true);
         Actions.FormRequest += (_, asked) => Plans.AskForm(asked.Kind);
 
-        // TOLD WHEN A PERSON CHANGES THE SELECTION, rather than binding to it. A binding into a
-        // list that reconciles itself once a second is another party in the middle of `A10`, and
-        // SelectedItem bound two way is what broke the window journey on 2026-08-18. This fires on
-        // the change and says one number - entries, not rows, and PickedEntries says why.
-        Entries.SelectionChanged += (_, _) => Actions.Picked(PickedEntries(), Picking.OnlyDrivers(PickedRows()));
+        // TOLD WHEN A PERSON CHANGES THE SELECTION AND WHEN THE MACHINE WAS READ AGAIN, rather than binding to
+        // either. A binding into a list that reconciles itself once a second is another party in the middle of
+        // `A10`, and SelectedItem bound two way is what broke the window journey on 2026-08-18. The second half
+        // since 2026-12-23: a button answers to the state of what is picked, and a state moves by itself.
+        Action tellTheBar = () => Actions.Picked(Selection.Of(PickedRows()));
+
+        Entries.SelectionChanged += (_, _) => tellTheBar();
+        _model.MachineRead += (_, _) => tellTheBar();
 
         // THE MENU ON A ROW, from a list rather than from the markup since 2026-09-15 - the
         // markup was on the size ratchet's ceiling. RowMenu says what is on it and why in that

@@ -226,10 +226,11 @@
                     itself. The bar and the keys still scroll a long command sideways.
                 -->
                 <ScrollViewer Grid.Column="0"
+                              x:Name="Road"
                               HorizontalScrollBarVisibility="Auto"
                               VerticalScrollBarVisibility="Disabled"
                               VerticalAlignment="Center">
-                    <TextBlock Text="{Binding}" Style="{StaticResource FixedText}" />
+                    <TextBlock x:Name="Command" Text="{Binding}" Style="{StaticResource FixedText}" />
                 </ScrollViewer>
 
                 <!--
@@ -253,6 +254,14 @@
                         Tag="{Binding}" />
             </Grid>
         </Border>
+
+        <!-- The library draws a scroll bar OVER what it scrolls, so a command too long for its box gets a strip
+             of its own for the bar - backlog 687. Only then: a command that fits keeps its box at one line. -->
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding ComputedHorizontalScrollBarVisibility, ElementName=Road}" Value="Visible">
+                <Setter TargetName="Command" Property="Margin" Value="{StaticResource MarginOverScrollBar}" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
     </DataTemplate>
 
     <!--

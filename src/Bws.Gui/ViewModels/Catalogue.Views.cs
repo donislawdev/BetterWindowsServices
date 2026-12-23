@@ -84,13 +84,8 @@ public static partial class Catalogue
 
         internal MainViewModel WithBulkPlan { get; init; } = null!;
 
-        /// <summary>
-        /// A plan over one critical entry, which asks for its name, and one over a selection holding
-        /// it, which refuses - the two states of the heavy ask, since 2026-09-29 (backlog 475).
-        /// </summary>
-        internal MainViewModel AskingForName { get; init; } = null!;
-
-        internal MainViewModel RefusingSelection { get; init; } = null!;
+        /// <summary>The plans that ask for more than a press, and the one that asks for nothing - <see cref="PreparedAsks"/>.</summary>
+        internal PreparedAsks Asks { get; init; } = null!;
 
         /// <summary>
         /// A run under way, the same run interrupted, and interrupted long enough for the second level
@@ -141,7 +136,7 @@ public static partial class Catalogue
         var plannedInBulk = Over(new Frozen(Specimens()), clock);
         var (mistaken, qualified, unelevated) = await PrepareSentencesAsync(clock).ConfigureAwait(false);
         var panels = await PreparePanelsAsync(clock).ConfigureAwait(false);
-        var (askingForName, refusingSelection) = await PrepareHeavyAsksAsync(clock).ConfigureAwait(false);
+        var asks = await PrepareAsksAsync(clock).ConfigureAwait(false);
         var (running, interrupted, abandonable) = await PrepareRunsAsync().ConfigureAwait(false);
         var (arrived, fellShort) = await PrepareFinishedAsync().ConfigureAwait(false);
         var runs = (running, interrupted, abandonable, arrived, fellShort);
@@ -192,8 +187,7 @@ public static partial class Catalogue
             WithPlan = planned,
             WithRefusedPlan = plannedInVain,
             WithBulkPlan = plannedInBulk,
-            AskingForName = askingForName,
-            RefusingSelection = refusingSelection,
+            Asks = asks,
             Runs = runs,
             Mistaken = mistaken,
             Qualified = qualified,
@@ -276,37 +270,6 @@ public static partial class Catalogue
         qualified.QueryText = "signed:no";
 
         return (mistaken, qualified, unelevated);
-    }
-
-    /// <summary>
-    /// The heavy ask in its two states: a stop of one critical entry, which asks for the name, and
-    /// a stop of a selection holding it, which refuses (backlog 475).
-    ///
-    /// <b>The critical entry is added for these two models only.</b> Putting it among the shared
-    /// specimens would move every other cell drawn over them - the list, the overview, the bulk
-    /// restart - and a catalogue whose cells change because a new one arrived is one nobody can
-    /// compare against yesterday's.
-    /// </summary>
-    private static async Task<(MainViewModel Typing, MainViewModel Refusing)> PrepareHeavyAsksAsync(IClock clock)
-    {
-        IReadOnlyList<ScmEntry> machine =
-        [
-            .. Specimens(),
-            Specimen("RpcSs", "Remote Procedure Call (RPC)", EntryType.SharedProcess, StartType.Automatic, EntryStatus.Running, @"NT AUTHORITY\NetworkService")
-        ];
-
-        var typing = new MainViewModel(new Frozen(machine), clock);
-        var refusing = new MainViewModel(new Frozen(machine), clock);
-
-        foreach (var model in new[] { typing, refusing })
-        {
-            await model.LoadAsync().ConfigureAwait(false);
-        }
-
-        await ShowPlanAsync(typing, ActionKind.Stop, "RpcSs").ConfigureAwait(false);
-        await ShowPlanAsync(refusing, ActionKind.Stop, "Spooler", "RpcSs").ConfigureAwait(false);
-
-        return (typing, refusing);
     }
 
     /// <summary>
@@ -399,20 +362,7 @@ public static partial class Catalogue
 
             .. PlanViews(ready),
 
-            // The bar reads nothing - the window tells it how many entries are picked. THE THIRD
-            // CELL IS THE BAR OVER SEVERAL, since 2026-09-16, and it borrows the "extreme" column
-            // because the sheet has no column for it: it is the one state in which the bar is not
-            // all on or all off - the four verbs that take any number are live and the two that end
-            // a process are off, each saying so on itself. Not more text than fits - a different
-            // shape, and the column that was free.
-            //
-            // THE WRONG CELL IS DRIVERS ALONE, since 2026-09-23 - UX-GUI-003. Every button off, each
-            // saying the tool does not touch drivers, which is a refusal rather than an empty pick.
-            //
-            // AND THE DATA CELL IS A SESSION WITHOUT RIGHTS, the same day - UX-GUI-004 (b). The six
-            // write buttons wear the shield there, and the extreme cell is the bar without it.
-            Made(nameof(ActionBar),
-                data: Bar(1, needsRights: true), empty: Bar(0), wrong: Bar(1, onlyDrivers: true), extreme: Bar(2)),
+            .. BarViews(),
 
             // The extreme cell is a session without rights: the rights sentence in red at the head
             // of the line, the rest of the line in the notice colour - UX-GUI-009, 2026-09-23.
@@ -510,15 +460,6 @@ public static partial class Catalogue
         var sized = Sized(view, limits);
 
         return sized.Element is null ? sized : sized with { Tall = true };
-    }
-
-    private static ActionBar Bar(int picked, bool onlyDrivers = false, bool needsRights = false)
-    {
-        var bar = new ActionBar { NeedsRights = needsRights };
-
-        bar.Picked(picked, onlyDrivers);
-
-        return bar;
     }
 
     /// <summary>

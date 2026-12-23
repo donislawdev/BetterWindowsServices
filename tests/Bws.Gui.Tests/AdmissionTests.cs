@@ -265,7 +265,7 @@ public sealed class AdmissionTests
 
         await model.LoadAsync();
 
-        Assert.Contains("folded", model.Says.Notice, StringComparison.Ordinal);
+        Assert.Contains("hidden", model.Says.Notice, StringComparison.Ordinal);
 
         model.OverviewScreen.Showing = true;
 
@@ -273,7 +273,7 @@ public sealed class AdmissionTests
 
         model.OverviewScreen.Showing = false;
 
-        Assert.Contains("folded", model.Says.Notice, StringComparison.Ordinal);
+        Assert.Contains("hidden", model.Says.Notice, StringComparison.Ordinal);
     }
 
     /// <summary>

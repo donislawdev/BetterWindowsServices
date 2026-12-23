@@ -119,15 +119,15 @@ public sealed class OverviewCardGuards
         Assert.Equal(6, findings.Sum(finding => 1 + finding.Qualifications.Count));
 
         var notUp = findings.Single(finding =>
-            finding.Headline.Label.Contains("did not come up", StringComparison.Ordinal));
+            finding.Headline.Label == Texts.Of("gui.overview.notUp"));
 
         Assert.Equal(2, notUp.Qualifications.Count);
         Assert.True(notUp.HasQualifications);
 
         Assert.Contains(notUp.Qualifications, line =>
-            line.Label.Contains("per-user templates", StringComparison.Ordinal));
+            line.Label == Texts.Of("gui.overview.notUp.template"));
         Assert.Contains(notUp.Qualifications, line =>
-            line.Label.Contains("waiting for a trigger", StringComparison.Ordinal));
+            line.Label == Texts.Of("gui.overview.notUp.trigger"));
 
         // THE EVEN CLAIM, and without it this passes on a projection that hangs every qualification
         // off every headline. The first number stands on its own and its card must draw nothing

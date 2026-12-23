@@ -15,16 +15,21 @@ namespace Bws.Gui.ViewModels;
 /// a page does to the overview, the views of the audit and the panel is handed in as one action, and moving
 /// the scope as another, so this class never reaches into the list - and a test can build it without one.
 ///
-/// <b>A TAB, NOT A VIEW IN THE MIDDLE.</b> The overview and the views of the audit stand where the list was
-/// and belong to it, so the list's tab stays marked over them. The Tools tab is a page of its own: the search,
+/// <b>A TAB, NOT A VIEW IN THE MIDDLE.</b> The views of the audit stand where the list was and belong to it, so
+/// the list's tab stays marked over them. The Tools tab is a page of its own: the search,
 /// the filters and the actions go (the window arranges that), the query and the scope wait untouched, and no
 /// list tab is marked while it is up.
+///
+/// <b>THE OVERVIEW IS A VIEW IN THE MIDDLE WITH A TAB OF ITS OWN</b>, since 2026-12-23 (UX-GUI-026): it is about the
+/// machine and not about any one list, so "Services" underlined over it was untrue. It stays a view, because it
+/// comes and goes the way the others do (<see cref="Middle"/>) - only its mark is here.
 /// </summary>
 public sealed class Tabs : Observable
 {
     private readonly Action _clearTheMiddle;
     private readonly Action<EntryScope> _scope;
     private readonly Action _moved;
+    private readonly OverviewScreen _overview;
 
     /// <summary>
     /// Which page is up. ONE VALUE RATHER THAN A FLAG PER PAGE since the settings page arrived on
@@ -40,6 +45,7 @@ public sealed class Tabs : Observable
     }
 
     /// <param name="tools">What the Tools page holds.</param>
+    /// <param name="overview">The summary of the machine, whose tab this marks and presses.</param>
     /// <param name="current">The scope the list is on.</param>
     /// <param name="count">How many entries a scope's list holds, for the number beside its tab.</param>
     /// <param name="scope">Moves the list to a scope, through the list's own setter.</param>
@@ -54,6 +60,7 @@ public sealed class Tabs : Observable
     /// </param>
     internal Tabs(
         ToolsPage tools,
+        OverviewScreen overview,
         Func<EntryScope> current,
         Func<EntryScope, int> count,
         Action<EntryScope> scope,
@@ -61,13 +68,57 @@ public sealed class Tabs : Observable
         Action moved)
     {
         Tools = tools;
+        _overview = overview;
         _scope = scope;
         _clearTheMiddle = clearTheMiddle;
         _moved = moved;
 
-        // No position is the page while the Tools page is - which is what the null says. A press on a
-        // position goes through ShowTheList, so a marked tab over the overview is a way back to the list.
-        Positions = Scopes.Positions(() => _page != Page.List ? null : current(), ShowTheList, count);
+        // No position is the page while the Tools page is, or while the overview stands where the list was -
+        // which is what the null says. A press on a position goes through ShowTheList.
+        Positions = Scopes.Positions(
+            () => _page != Page.List || _overview.Showing ? null : current(), ShowTheList, count);
+
+        // The overview comes and goes by more roads than its tab - a first run opens on it, its own buttons and
+        // a view of the audit put it away - so the marks follow it rather than the press.
+        _overview.PropertyChanged += (_, changed) =>
+        {
+            if (changed.PropertyName == nameof(OverviewScreen.Showing))
+            {
+                MarkAgain();
+            }
+        };
+    }
+
+    /// <summary>Asks every tab again whether it is the one on screen.</summary>
+    private void MarkAgain()
+    {
+        foreach (var position in Positions)
+        {
+            position.Rethink();
+        }
+
+        Raise(nameof(OverviewTabOn));
+        Raise(nameof(ToolsTabOn));
+    }
+
+    /// <summary>
+    /// The overview tab's mark, which is what the tab binds. Its setter ignores false for the reason
+    /// <see cref="ToolsTabOn"/> gives.
+    /// </summary>
+    public bool OverviewTabOn
+    {
+        get => _page == Page.List && _overview.Showing;
+
+        set
+        {
+            if (value)
+            {
+                Show(Page.List);
+                _overview.Showing = true;
+            }
+
+            Raise(nameof(OverviewTabOn));
+        }
     }
 
     /// <summary>The list tabs, in the order they are shown.</summary>
@@ -125,14 +176,10 @@ public sealed class Tabs : Observable
             Tools.Rethink();
         }
 
-        // The list tabs read this to know they are not the page any more.
-        foreach (var position in Positions)
-        {
-            position.Rethink();
-        }
+        // The other tabs read this to know they are not the page any more.
+        MarkAgain();
 
         Raise(nameof(ShowingTools));
-        Raise(nameof(ToolsTabOn));
         Raise(nameof(ShowingSettings));
         _moved();
     }
@@ -203,7 +250,7 @@ public sealed class Tabs : Observable
     /// <summary>
     /// What pressing a list tab does since the tabs stopped hiding (T-e): that list, with the Tools page, the
     /// overview and any view of the audit put away. A press on a tab that is already marked is the only way
-    /// to ask for that from the overview, so the bar hears it (ScopeBar.PositionPressed).
+    /// to ask for that from a view of the audit, so the bar hears it (ScopeBar.PositionPressed).
     /// </summary>
     private void ShowTheList(EntryScope scope)
     {

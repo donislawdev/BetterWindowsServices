@@ -53,7 +53,7 @@ public sealed class OverviewLine
     /// question disappears rather than being answered.
     ///
     /// <b>Why a zero is worth drawing quieter at all:</b> this screen exists to show what is wrong
-    /// with a machine, and "0 orphans" is the line where nothing is. Drawn at the same size and
+    /// with a machine, and "0 orphans", as it read then, is the line where nothing is. Drawn at the same size and
     /// weight as "112 services running", it spent the loudest voice on the best news.
     /// </summary>
     public bool Nothing => Count == 0;
@@ -165,8 +165,9 @@ internal static class Overview
     /// being confidently wrong, and a headline of 1 with nothing under it would be a window being
     /// quietly incomplete.
     ///
-    /// <b>THE FOURTH NUMBER THE SPECIFICATION PROMISES IS NOT HERE, AND IT IS NAMED RATHER THAN
-    /// MISSING</b> - see <see cref="Missing"/>.
+    /// <b>THE FOURTH NUMBER THE SPECIFICATION PROMISES IS NOT HERE.</b> "How many entries are not from a stock
+    /// Windows" needs `D6`, the stock baseline of Phase 3. The screen said so in a footnote until 2026-12-23, and the
+    /// footnote went on the owner's word (UX-GUI-026): it told a person meeting the program what the program lacks.
     /// </summary>
     /// <param name="rows">Every row the window holds, before any query.</param>
     /// <param name="counted">
@@ -207,9 +208,10 @@ internal static class Overview
             // at a file that is not there", which is a sentence with nothing in front of the "and".
             //
             // The three headlines had always obeyed the rule by accident - "111 services running",
-            // "1 set to start automatically and did not come up" - so the fault was invisible until
+            // "1 set to start automatically and did not come up", as they read then - so the fault was invisible until
             // the layout stopped supplying the missing half. THE TEST FOR A NEW LABEL IS TO READ IT
-            // OUT LOUD WITH A NUMBER IN FRONT and nothing else.
+            // OUT LOUD WITH A NUMBER IN FRONT and nothing else. With a 1 and with a 3, since none of these keys has
+            // a singular of its own.
             Line(Texts.Of("gui.overview.notUp.template"), $"{NotUp} peruser:template", rows, leading: false, counted),
             Line(Texts.Of("gui.overview.notUp.trigger"), $"{NotUp} peruser:no !trigger:none", rows, leading: false, counted),
 
@@ -281,23 +283,6 @@ internal static class Overview
 
         return findings;
     }
-
-    /// <summary>
-    /// The number `G` promises that this build cannot count, said out loud rather than left off.
-    ///
-    /// <b>"How many entries are not from a stock Windows" needs `D6`, the stock baseline, and `D6`
-    /// is Phase 3</b> - `docs/01` puts it there twice, in the phase bundle and in acceptance
-    /// scenario 6. So section `G` promises, on the first screen of Phase 1, a number the product
-    /// cannot produce before Phase 3.
-    ///
-    /// <b>Naming it is the specification's own answer to its own risk.</b> R3 says the baseline will
-    /// age and asks, translated, for "explicit marking of a missing baseline for this build instead of
-    /// quietly showing bad results". A missing baseline
-    /// and an ageing one are the same problem at different times, and this is the same answer.
-    ///
-    /// Owner's decision, 2026-08-25: three numbers now, the fourth with `D6`.
-    /// </summary>
-    internal static string Missing => Texts.Of("gui.overview.notYet");
 
     /// <summary>
     /// One number, asked of the query language.

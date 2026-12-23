@@ -98,8 +98,8 @@ public sealed class AnswerLineGuards
     }
 
     /// <summary>
-    /// At the foot of the window only the sentence about rights is red - the rest of the line is in
-    /// the notice colour. Until 2026-09-23 the whole line was red while the session had no rights,
+    /// At the foot of the window only the sentence about rights is red - the rest of the line is grey, since
+    /// 2026-12-23 (UX-GUI-028), because it says what the list is doing and nothing is wrong. Until 2026-09-23 the whole line was red while the session had no rights,
     /// so the sentence about folded copies wore the colour of a refusal.
     /// </summary>
     [Fact]
@@ -127,8 +127,8 @@ public sealed class AnswerLineGuards
 
         Assert.StartsWith(Texts.Of("gui.status.notElevated"), rights, StringComparison.Ordinal);
         Assert.Equal(WpfHost.Declared("MeaningRejected"), rightsBrush);
-        Assert.Equal(WpfHost.Declared("MeaningWarning"), lineBrush);
-        Assert.Contains(Texts.Of("gui.instances.toggle"), WpfHost.On(() => model.Says.NoticeLine), StringComparison.Ordinal);
+        Assert.Equal(WpfHost.Declared("TextSubdued"), lineBrush);
+        Assert.Contains(Texts.Of("gui.status.folded.show.one"), WpfHost.On(() => model.Says.NoticeLine), StringComparison.Ordinal);
 
         WpfHost.On(window.Close);
     }

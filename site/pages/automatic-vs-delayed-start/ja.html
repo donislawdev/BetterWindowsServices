@@ -1,7 +1,7 @@
 <meta name="title" content="自動と自動（遅延開始）の違いと使い分け">
 <meta name="description" content="「自動」は Windows の起動中に、「遅延開始」はほかのサービスの少しあとにサービスを開始します。どちらをいつ使うか、Windows が拒否することがある理由も説明します。">
 <meta name="nav" content="自動と遅延開始">
-<meta name="translated-from" content="4ed6daf27c2e">
+<meta name="translated-from" content="fc860534908d">
 
 <section class="band page-title">
   <div class="wrap">
@@ -47,7 +47,7 @@
     <p>最初のコマンドは、実行中でない遅延開始のサービスを一覧にします。2 番目のコマンドは、1 つのサービスを変えるとどうなるかを示し、何も変更しません。</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "start:delayed !status:running"</span>
 <span class="c">$</span> <span class="k">bws start-type DiagTrack delayed --dry-run</span></code></pre>
-    <p>ウィンドウでサービスを 1 つ以上選び、<em>Set startup type...</em> を選びます。新しい種類は次に Windows が起動するときから有効です。今サービスを開始したり停止したりはしません。</p>
+    <p>ウィンドウでサービスを 1 つ以上選び、<em>Set startup type</em> を選びます。新しい種類は次に Windows が起動するときから有効です。今サービスを開始したり停止したりはしません。</p>
   </div>
 </section>
 

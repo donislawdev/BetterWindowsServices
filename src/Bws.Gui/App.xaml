@@ -93,6 +93,7 @@
                 <ResourceDictionary Source="Themes/Settings.xaml" />
                 <ResourceDictionary Source="Themes/Tabs.xaml" />
                 <ResourceDictionary Source="Themes/Chips.xaml" />
+                <ResourceDictionary Source="Themes/Filters.xaml" />
                 <ResourceDictionary Source="Themes/Controls.xaml" />
 
                 <!--

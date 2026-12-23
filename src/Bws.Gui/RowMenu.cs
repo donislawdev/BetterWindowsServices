@@ -60,6 +60,22 @@ public sealed class RowMenuEntry
         : this(labelKey, null, () => Task.CompletedTask) => Settings = chosen;
 
     /// <summary>
+    /// An item that holds other items under it - "Force", since 2026-12-23. A constructor for the reason the one
+    /// above is.
+    /// </summary>
+    internal RowMenuEntry(string labelKey, IReadOnlyList<RowMenuEntry> under)
+        : this(labelKey, null, () => Task.CompletedTask) => Under = under;
+
+    /// <summary>The items under this one, or none for an item that does its own work.</summary>
+    internal IReadOnlyList<RowMenuEntry> Under { get; } = [];
+
+    /// <summary>
+    /// Whether the item belongs in the menu over these entries, asked every time the menu opens
+    /// (<see cref="RowMenu.Fit"/>). Over anything picked, unless the item says otherwise.
+    /// </summary>
+    internal Func<Selection, bool> Fits { get; init; } = static picked => picked.Count > 0;
+
+    /// <summary>
     /// What choosing one of the four startup settings under this item does - or nothing, for every
     /// item that does its work itself.
     /// </summary>
@@ -94,21 +110,23 @@ public sealed class RowMenuEntry
 internal static class RowMenu
 {
     /// <summary>
-    /// What the menu offers, in the order it is offered: the one thing Enter does, then the two
-    /// copies, then the six verbs of the action bar.
+    /// What the menu offers, in the order it is offered: the details, what moves the service, what sets it, and
+    /// the two copies.
+    ///
+    /// <b>ONLY WHAT FITS IS SHOWN, since 2026-12-23</b> - UX-GUI-022, the owner's decision D2. The menu had 14 items
+    /// over any row, among them Start over a running service and every verb over a driver, eleven of them in one
+    /// unbroken block. Windows says the same about a menu on a thing: leave out what cannot be done, where a bar
+    /// keeps its buttons in place and greys them. The most any state shows is held by ActionBudgetGuards at 11, and
+    /// raising it is the owner's decision.
     ///
     /// <b>"Show details" first, because it is the item the default gesture stands for.</b> Windows
     /// puts the action a double click performs at the top of a list's menu, and this menu's double
     /// click and Enter both open the panel - so the item that names them is where a person looks
     /// for it first.
     ///
-    /// <b>The verbs still open a plan and nothing else, and since 2026-09-24 they say it the way
-    /// the action bar does</b> - UX-GUI-018, owner's decision. From 2026-08-19 they were questions,
-    /// "What stopping would do", because an item called "Stop" would be a lie to somebody's hand.
-    /// The bar answered the same worry with three dots, the mark Windows has used since the eighties
-    /// for "this asks before it acts", and the audit found the two wordings reading as two different
-    /// actions. So both places say "Stop..." now, from the same key - one name per verb, changed in
-    /// one place.
+    /// <b>The verbs open a plan and nothing else, and say it the way the action bar does</b> - UX-GUI-018, the
+    /// owner's decision of 2026-09-24: three dots, the mark Windows uses for "this asks before it acts", from the
+    /// same keys as the bar. The order is the bar's too.
     /// </summary>
     internal static IReadOnlyList<IReadOnlyList<RowMenuEntry>> GroupsFor(MainWindow window) =>
     [
@@ -117,9 +135,40 @@ internal static class RowMenu
                 Task.FromResult(window.OpenDetailsOfPointed()))
         ],
         [
-            // TWO COPIES SINCE 2026-09-24, not four - owner's decision, the menu held too many
-            // actions. The display name and the description went: both are in "Copy everything"
-            // below, and the name stays on its own because a script takes it alone.
+            new RowMenuEntry("gui.action.start", null, () => window.Plans.Preview(ActionKind.Start)) { Fits = For(ActionKind.Start) },
+            new RowMenuEntry("gui.action.stop", null, () => window.Plans.Preview(ActionKind.Stop)) { Fits = For(ActionKind.Stop) },
+            new RowMenuEntry("gui.action.restart", null, () => window.Plans.Preview(ActionKind.Restart)) { Fits = For(ActionKind.Restart) },
+            new RowMenuEntry("gui.action.pause", null, () => window.Plans.Preview(ActionKind.Pause)) { Fits = For(ActionKind.Pause) },
+            new RowMenuEntry("gui.action.resume", null, () => window.Plans.Preview(ActionKind.Resume)) { Fits = For(ActionKind.Resume) },
+
+            // THE TWO VERBS THAT CAN END A PROCESS, one step further away since 2026-12-23. Both are for a
+            // service that ignored the ordinary ones, and they stood one missed press from Restart.
+            new RowMenuEntry("gui.menu.force",
+            [
+                new RowMenuEntry("gui.action.forceStop", null, () => window.Plans.Preview(ActionKind.ForceStop)),
+                new RowMenuEntry("gui.action.forceRestart", null, () => window.Plans.Preview(ActionKind.ForceRestart))
+            ]) { Fits = For(ActionKind.ForceStop) }
+        ],
+        [
+            // The same four settings as the bar's menu, put there by the same method (StartSettingChoice).
+            new RowMenuEntry("gui.menu.startType", setting =>
+                window.Plans.Preview(ActionKind.SetStartType, setting)) { Fits = For(ActionKind.SetStartType) },
+
+            new RowMenuEntry("gui.action.recovery", null, () => Task.FromResult(window.Plans.AskForm(ActionKind.SetRecovery))) { Fits = For(ActionKind.SetRecovery) },
+            new RowMenuEntry("gui.action.account", null, () => Task.FromResult(window.Plans.AskForm(ActionKind.SetAccount))) { Fits = For(ActionKind.SetAccount) },
+
+            // Over a driver too: writing something down about it changes nothing on the machine. Through the bar's
+            // own event, so every door to the form arrives at NotesDoors the same way.
+            new RowMenuEntry("gui.action.notes", null, () =>
+            {
+                window.Actions.AskNotes();
+
+                return Task.FromResult(true);
+            }) { Fits = static picked => picked.Count == 1 }
+        ],
+        [
+            // TWO COPIES SINCE 2026-09-24, not four - owner's decision. The display name and the description are
+            // in "Copy everything" below, and the name stays on its own because a script takes it alone.
             new RowMenuEntry("gui.menu.copyName", null, () => Task.FromResult(window.Copy(Copying.Name))),
 
             // THE WHOLE ENTRY, AND IT IS WHAT Ctrl+C DOES TOO - owner's request, 2026-08-13.
@@ -130,48 +179,47 @@ internal static class RowMenu
             // AND ITS KEY IS WRITTEN BESIDE IT SINCE 2026-09-24 - UX-GUI-010 found Ctrl+C named in no
             // text of the window. The press is still decided in Shortcuts.cs, this is only its name.
             new RowMenuEntry("gui.menu.copyAll", "gui.menu.copyAll.gesture", () => Task.FromResult(window.Copy(Copying.Everything)))
-        ],
-        [
-            new RowMenuEntry("gui.action.stop", null, () => window.Plans.Preview(ActionKind.Stop)),
-            new RowMenuEntry("gui.action.start", null, () => window.Plans.Preview(ActionKind.Start)),
-            new RowMenuEntry("gui.action.restart", null, () => window.Plans.Preview(ActionKind.Restart)),
-
-            // Pause and resume, 2026-11-25 - in the order services.msc's own row menu has them, and the
-            // same order as the action bar.
-            new RowMenuEntry("gui.action.pause", null, () => window.Plans.Preview(ActionKind.Pause)),
-            new RowMenuEntry("gui.action.resume", null, () => window.Plans.Preview(ActionKind.Resume)),
-
-            // THE TWO VERBS THAT CAN END A PROCESS, 2026-09-16 - backlog 374, the same order
-            // as the action bar. The same plan as `bws kill` builds. They stay live over any
-            // selection, because the reason the bar puts on its button has nowhere to stand on
-            // an item - the refusal for more than one entry lives in Preview and reaches the
-            // status line, which is how every item here reports doing nothing.
-            new RowMenuEntry("gui.action.forceStop", null, () => window.Plans.Preview(ActionKind.ForceStop)),
-            new RowMenuEntry("gui.action.forceRestart", null, () => window.Plans.Preview(ActionKind.ForceRestart)),
-
-            // THE SIXTH, SINCE 2026-09-24 - UX-GUI-018. The same four settings as the bar's menu,
-            // put there by the same method, each one asking Preview the way the bar's does - so a
-            // driver or a load order group is refused here exactly as it is there.
-            new RowMenuEntry("gui.menu.startType", setting =>
-                window.Plans.Preview(ActionKind.SetStartType, setting)),
-
-            // THE TWO FORMS, 2026-11-30 - the ones under the bar's "Edit..." (named so since 2026-12-02), the owner's decision
-            // to have both here. The account form stays live over any selection for the reason the two forcing
-            // verbs are: more than one entry is refused by the form's own door and said on the status line.
-            new RowMenuEntry("gui.action.recovery", null, () => Task.FromResult(window.Plans.AskForm(ActionKind.SetRecovery))),
-            new RowMenuEntry("gui.action.account", null, () => Task.FromResult(window.Plans.AskForm(ActionKind.SetAccount))),
-
-            // THE THIRD FORM, 2026-12-02 (backlog 556) - the one under the bar's "Edit..." beside the two above. Through
-            // the bar's own event, so both doors arrive at NotesDoors the same way and the window needs no method
-            // for it. More than one entry is refused there and said on the status line, as for the account form.
-            new RowMenuEntry("gui.action.notes", null, () =>
-            {
-                window.Actions.AskNotes();
-
-                return Task.FromResult(true);
-            })
         ]
     ];
+
+    private static Func<Selection, bool> For(ActionKind kind) => picked => picked.Fits(kind);
+
+    /// <summary>
+    /// Leaves in the menu what fits these entries as they are now, and answers whether anything does.
+    ///
+    /// <b>The items stay in the menu and only their visibility moves</b>, so nothing is built while somebody waits
+    /// for a menu to open, and an item found by a guard or a probe is the same item every time.
+    ///
+    /// <b>A rule stands only between two groups that both show something</b> - a stopped service has one verb and
+    /// a driver none, and a menu with two lines in a row reads as something that failed to appear.
+    /// </summary>
+    internal static bool Fit(ContextMenu menu, Selection picked)
+    {
+        ArgumentNullException.ThrowIfNull(menu);
+
+        var any = false;
+        FrameworkElement? owed = null;
+
+        foreach (var item in menu.Items.OfType<FrameworkElement>())
+        {
+            var fits = item is MenuItem { DataContext: RowMenuEntry entry } && entry.Fits(picked);
+
+            item.Visibility = fits ? Visibility.Visible : Visibility.Collapsed;
+
+            if (item is Separator)
+            {
+                owed = any ? item : null;
+            }
+            else if (fits)
+            {
+                any = true;
+                owed?.Visibility = Visibility.Visible;
+                owed = null;
+            }
+        }
+
+        return any;
+    }
 
     /// <summary>
     /// The menu itself: one item per entry, a rule between groups, each item wearing the style
@@ -203,7 +251,7 @@ internal static class RowMenu
 
     /// <summary>
     /// One item, carrying its entry as its data context - an action, or a header holding the four
-    /// startup settings.
+    /// startup settings or the items under it.
     ///
     /// <b>Its own method since 2026-09-24</b>, when the header arrived and put a third level of
     /// nesting into the loop above - the depth ratchet asked, and the seam is real: the loop is
@@ -219,6 +267,13 @@ internal static class RowMenu
             // tidiness: Click bubbles, so the click on a setting under this item reaches this item
             // too, and a handler here would run beside the setting's own.
             StartSettingChoice.Offer(made, item, chosen);
+        }
+        else if (entry.Under.Count > 0)
+        {
+            foreach (var under in entry.Under)
+            {
+                made.Items.Add(Made(under, item));
+            }
         }
         else
         {

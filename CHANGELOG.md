@@ -26,7 +26,7 @@ is not part of this repository.
 - Two more quick fixes on the *Tools* tab: *Downloads in the background stand still* (`bws tool fix
   downloads`, restarts BITS) and *Windows does not see your smart card* (`bws tool fix smartcard`,
   restarts SCardSvr).
-- *Check this list...* under *Audit...*: ask whether every entry on the list is as it should be, and
+- *Check this list...* under *Audit*: ask whether every entry on the list is as it should be, and
   get one answer, yes or no. The check is about what the list shows, with its tab, filters and search.
   Say what the entries should be, for example `status:running`, or press one of the ready answers:
   *Running*, *Stopped*, *Automatic*, *Disabled*, *Trusted* or *Running when it should be*. The window
@@ -47,6 +47,30 @@ is not part of this repository.
 
 ### Changed
 
+- The window has fewer things to choose from at once:
+  - The bar above the list has eight buttons, where it had thirteen. *Start*, *Stop*, *Restart* and *Set
+    startup type* come first. Pause and resume, recovery, the account, tags and a note, and a forced stop or
+    restart are under *More*. Over drivers the bar has one button on that side, *Tags and note...*,
+    because this program never starts, stops or changes a driver.
+  - A button that does not fit what you picked is grey and says why. A service that is already running
+    cannot be started, and one that takes no pause cannot be paused.
+  - The menu under a right click holds only what fits that service as it is now, in groups. *Force stop* and
+    *Force restart* moved into a submenu of their own, *Force*.
+  - The filters for the state and the startup type are always there, and the rest open with *More filters*. A
+    filter that could find nothing on the tab you are on is not shown there, such as *Boot* over services. A
+    filter that is on is always shown, so you can turn it off.
+  - *Overview* is the first of the tabs, and the page on GitHub is in the *Help* menu.
+- A plan that would leave everything as it is says *Nothing to do* and cannot be carried out. It used to show
+  a step and a live button.
+- The button that ends a service by force names the service, for example *Force stop Print Spooler*, and the
+  step says which process ends. The button used to carry only the number of the process.
+- Every button that opens a menu has a small arrow, *Show* above a table and the choice of what a failure does
+  included.
+- Clearer words in the window. The first screen says *not running, but should be* and *with the program file
+  missing*. The filters *In transition*, *Could not check* and *Disagrees with itself* are now *Starting or
+  stopping*, *Signature not checked* and *Does not match its startup type*. *Show every instance* is *Show
+  every copy*, and the *Windows will* column is *On failure*.
+- Long names of fields in the details of a service no longer push the values aside.
 - A comparison of two snapshots is easier to read. It has three parts: entries whose settings changed,
   entries where only the program was replaced (an update of Windows or of a driver), and entries that
   merely started or stopped. After an update of Windows the one startup type somebody changed used to

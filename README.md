@@ -39,7 +39,7 @@ next administrator finds out it exists.
 - **Tell you what drifted, and who changed it** - `bws snapshot create` freezes the machine into a
   file, and `bws snapshot diff` says what changed since, configuration apart from what merely started
   or stopped. `bws history` says who changed a start type and who installed a service, out of the
-  System log. The window does all three under *Audit...*.
+  System log. The window does all three under *Audit*.
 - **Answer yes or no: is everything as it should be?** - *Check this list...* in the window and
   `bws check` on the command line say what every entry should be, name the ones that are not, and
   change nothing.
@@ -315,7 +315,7 @@ A snapshot describes the whole machine, down to every launch path and security d
 it accordingly. It is written with whatever permissions its directory already has, and the tool
 narrows nothing.
 
-In the window, *Audit...* does the same. *Take snapshot...* writes the same file, with a note if you
+In the window, *Audit* does the same. *Take snapshot...* writes the same file, with a note if you
 type one, and *Compare with this machine...* or *Compare two snapshots...* shows what changed in
 place of the list, one row per field, with everything that makes the comparison less than exact
 said above the table. *Show* narrows it to the differences or to one field, and *Export...* writes
@@ -347,7 +347,7 @@ its SID otherwise - naming an account of a domain would mean asking a domain con
 tool does not go on the network. Start types come in the words Windows used, in the language of
 the machine.
 
-In the window, *Audit...* and then *Change history* shows the same history in place of the list.
+In the window, *Audit* and then *Change history* shows the same history in place of the list.
 Changes that are identical apart from their time share one line, which says how many times and
 since when - Windows switching a service back and forth by itself is two lines rather than over a
 hundred, and nothing is left out. *Show* above the table puts each change on a line of its own,
@@ -497,7 +497,7 @@ A mistyped value is an error with the nearest valid value suggested, never an em
 looks like an answer. And a query that would narrow nothing is refused on the command line, so a
 script does not silently operate on the whole machine because of a typo.
 
-**Ask whether they are all as they should be.** *Audit...* and then *Check this list...* checks every
+**Ask whether they are all as they should be.** *Audit* and then *Check this list...* checks every
 entry the list shows against what you say it should be, `status:running` for example, and answers yes
 or no with the ones that did not pass. An entry that could not be read does not count as passed. Under
 the answer stands the same question as a `bws check` command for a script.
@@ -788,14 +788,20 @@ query that cannot be read gets a wavy red line under it, beside the sentence say
 chooses what the list shows, a right-click on a column heading narrows the list to that value or
 puts the column away, and the layout you leave is the layout it opens in - unless the file holding
 it is one the window cannot use, from a newer version or held by another program, which it then
-says, leaves alone and saves nothing over. A row's menu previews every operation before offering
-it, and copies the name or everything about the entry, display name and description included.
+says, leaves alone and saves nothing over. A row's menu holds what fits that service as it is now -
+no *Start* for one that is running - shows what each operation would do before anything is changed,
+and copies the name or everything about the entry, display name and description included.
 Ctrl+C over the list copies everything about the chosen entry, and Escape backs out of the
 innermost thing first.
 
+The buttons above the list act on whatever you have picked: *Start*, *Stop*, *Restart* and *Set
+startup type*, with everything rarer under *More* - pause and resume, what Windows does after a
+failure, the account, tags and a note, and a forced stop or restart. A button that does not fit is
+grey and says why.
+
 *Export...* writes the rows on screen, in the columns you have on and the order you sorted them
 into, to a CSV file separated the way your Windows region settings separate lists, so a double
-click opens it in columns. *Audit...* beside it takes a snapshot of the machine to a file, the same
+click opens it in columns. *Audit* beside it takes a snapshot of the machine to a file, the same
 file `bws snapshot create` writes, with a note kept inside it if you type one, and compares one with
 the machine as it is now, or two with each other, showing what changed in place of the list, one
 row per field. *Show* above that table narrows it - to the differences alone, say, or to one field -
@@ -825,9 +831,9 @@ touches a network in two cases, both started by you. One is when you pass `--fol
 launch path on another machine's share, and let Windows fetch a certificate this machine does not
 already hold - off by default, and the help says why. And `bws account` with an account of a domain
 asks that domain's controller about the account and its password, because only the domain knows
-them - your own server, for a change you asked for. The *GitHub* and *Donate* buttons in the
-window and the page in its *Help* menu each hand one fixed address to your browser when you press
-them, and your browser is what connects.
+them - your own server, for a change you asked for. The *Donate* button in the window and the two
+pages in its *Help* menu each hand one fixed address to your browser when you press them, and your
+browser is what connects.
 
 ### Does it need administrator rights?
 

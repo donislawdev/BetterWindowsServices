@@ -157,6 +157,9 @@ public sealed class FilterRowGuards
             window.ShowInTaskbar = false;
             window.Left = -4000;
             window.Show();
+
+            // Every row the list of services has, those behind "More filters" as well.
+            window.Filters.Further.IsChecked = true;
             window.UpdateLayout();
 
             var atLeast = ChipSpread.Of(window);
@@ -168,9 +171,9 @@ public sealed class FilterRowGuards
         });
 
         // NOT VACUOUS, and that half matters as much as the other: a walk that found nothing would
-        // have no widest chip and no way to fail. Fifteen is under the number this build has and
-        // over any accident.
-        Assert.True(least.Count >= 15, $"Only {least.Count} filter chips were built, so this proved nothing.");
+        // have no widest chip and no way to fail. Fourteen is what the list of services offers with every row
+        // open - the two start types that belong to drivers are not among them since 2026-12-23.
+        Assert.True(least.Count >= 14, $"Only {least.Count} filter chips were built, so this proved nothing.");
 
         Assert.True(least.Right <= least.Edge, least.Outside());
         Assert.True(narrowed.Right <= narrowed.Edge, narrowed.Outside());
@@ -184,7 +187,7 @@ public sealed class FilterRowGuards
     }
 
     /// <summary>
-    /// Every filter group has a row of its own and the five labels stand in one column - point 7
+    /// Every filter group has a row of its own and the labels stand in one column - point 7
     /// of the review in `docs/11` 2.14, GUI rule 13: a form is a grid with a column of labels.
     ///
     /// <b>What was wrong is on the photograph of 2026-09-15:</b> the groups flowed in a WrapPanel,
@@ -212,6 +215,7 @@ public sealed class FilterRowGuards
             window.ShowInTaskbar = false;
             window.Left = -4000;
             window.Show();
+            window.Filters.Further.IsChecked = true;
             window.UpdateLayout();
 
             var host = window.Filters.Chips;
@@ -267,7 +271,7 @@ public sealed class FilterRowGuards
     /// <summary>
     /// The Filters button is exactly as wide folded as open - point 8(a) of the review in
     /// `docs/11` 2.14. Its triangle pointed down at 8 by 5 and right at 5 by 8, so the button
-    /// folded was three pixels narrower than open and Columns and Show every instance stepped
+    /// folded was three pixels narrower than open and Columns and Show every copy stepped
     /// sideways on every press - GUI rule 3, nothing jumps, broken by a glyph.
     ///
     /// <b>Measured off a laid-out window rather than off the geometry</b>, because the fix is a
@@ -388,7 +392,8 @@ public sealed class FilterRowGuards
         {
             var child = VisualTreeHelper.GetChild(from, index);
 
-            if (child is ToggleButton button && button.Style == dress)
+            // A chip the list on screen has no use for is in the tree and takes no room (FilterChip.IsShown).
+            if (child is ToggleButton { IsVisible: true } button && button.Style == dress)
             {
                 found.Add(button);
             }

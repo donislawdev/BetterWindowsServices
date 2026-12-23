@@ -32,15 +32,17 @@ namespace Bws.Architecture.Tests;
 internal static class SizeCeilings
 {
     /// <summary>
-    /// 275 lines of code, Gui/ViewModels/Catalogue.Views.cs, since 2026-12-01 - when <c>--note</c> left
-    /// Cli/CommandLine.Reading.cs, 278 until then. PlanBuilder.cs, named here before that day, stood at 265.
+    /// 270 lines of code, Gui/ViewModels/Suggesting.cs, since 2026-12-23 - when the bar of actions and the two heavy
+    /// asks left Catalogue.Views.cs, 275 until then. PlanBuilder.cs stands at 265.
     /// </summary>
-    internal const int LongestShippedFile = 275;
+    internal const int LongestShippedFile = 270;
 
     /// <summary>
-    /// Twelve at 193 or more (70% of 275 is 192.5): Catalogue.Views, Suggesting, PlanBuilder, Columns,
-    /// QueryFields, PlanRunner, WindowsBinaryInspector, WindowsScmControl, ForcedStop, ColumnLayout, ListColumns and
-    /// QueryValueReader. Fifteen until 2026-12-22, when the command line's Program became one class per command,
+    /// Fourteen at 189 or more (70% of 270 is 189): Suggesting, PlanBuilder, Catalogue.Views, Columns,
+    /// QueryFields, PlanRunner, WindowsBinaryInspector, WindowsScmControl, ForcedStop, ColumnLayout, ListColumns,
+    /// QueryValueReader, MainViewModel and the command line's Refusals. Twelve until 2026-12-23, when the ceiling came
+    /// down five and the last two, at 192 and 190 and no longer than before, were inside the band that followed it.
+    /// Fifteen until 2026-12-22, when the command line's Program became one class per command,
     /// its reader two small ones, and the plan sheet's Planned stopped listing what has moved - all three left the
     /// band. Seven until 2026-11-25, when the
     /// ceiling came down ten lines and the band followed it - no file grew, and the owner's decision that day was
@@ -48,12 +50,12 @@ internal static class SizeCeilings
     /// until 2026-12-01, when the ceiling came down three more and Planned.cs, at 194 and untouched, was inside
     /// the band that followed it - the same case, counted the same way.
     /// </summary>
-    internal const int ShippedFilesNearLongest = 12;
+    internal const int ShippedFilesNearLongest = 14;
 
     /// <summary>
     /// 176 lines of markup, Themes/Controls.xaml, since 2026-09-29 - PlanView.xaml stood on 178 and
     /// came down to 174 when W6 moved the look of its two sections of commands and its body into
-    /// Themes/Plan.xaml. Themes/Catalogue.xaml is 168 and OverviewView.xaml 163.
+    /// Themes/Plan.xaml. Themes/Catalogue.xaml is 168 and OverviewView.xaml 149.
     /// </summary>
     internal const int LongestShippedMarkupFile = 176;
 

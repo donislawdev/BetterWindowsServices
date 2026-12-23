@@ -172,8 +172,9 @@ public sealed class TextKeyGuards
         new(@"Answered\(\s*""(gui\.[^""]+)""", RegexOptions.Compiled, TimeSpan.FromSeconds(5)),
 
         // The same again, 2026-12-23: every chip over the list asks for a value and none asks to leave one out, so
-        // FilterChips says that once, in one method, and each call carries its label key.
-        new(@"\bChip\(\s*""(gui\.[^""]+)""", RegexOptions.Compiled, TimeSpan.FromSeconds(5))
+        // FilterChips says that once, in one method, and each call carries its label key. In two since the same day:
+        // a chip that stands behind "More filters" is made by the second.
+        new(@"\b(?:Chip|Further)\(\s*""(gui\.[^""]+)""", RegexOptions.Compiled, TimeSpan.FromSeconds(5))
     ];
 
     /// <summary>

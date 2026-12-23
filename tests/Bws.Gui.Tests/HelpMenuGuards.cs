@@ -14,13 +14,13 @@ namespace Bws.Gui.Tests;
 public sealed class HelpMenuGuards
 {
     /// <summary>
-    /// The menu holds how to search and the query language page, and nothing else - asked of the real
-    /// menu hung on the real button, so a shortcut, the project's website or the version coming back
-    /// is a red test rather than a menu that quietly grew again. The second item since 2026-11-17,
-    /// owner's decision (HelpMenu).
+    /// The menu holds how to search, the query language page and the program's page on GitHub, and nothing
+    /// else - asked of the real menu hung on the real button, so a shortcut, the project's website or the
+    /// version coming back is a red test rather than a menu that quietly grew again. GitHub had a button of
+    /// its own until 2026-12-23, owner's decision D5 (HelpMenu).
     /// </summary>
     [Fact]
-    public void The_help_menu_holds_how_to_search_and_the_query_language_page_and_nothing_else()
+    public void The_help_menu_holds_how_to_search_and_two_pages_and_nothing_else()
     {
         var window = WpfHost.Window();
 
@@ -36,7 +36,7 @@ public sealed class HelpMenuGuards
             _ => "?"
         }).ToList());
 
-        Assert.Equal(["gui.help.guide", "gui.help.queryLanguage"], shape);
+        Assert.Equal(["gui.help.guide", "gui.help.queryLanguage", "gui.repository.button"], shape);
 
         WpfHost.On(window.Close);
     }

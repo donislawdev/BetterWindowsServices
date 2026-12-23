@@ -120,7 +120,15 @@ public sealed partial class MainViewModel
         }
 
         Apply();
+
+        MachineRead?.Invoke(this, EventArgs.Empty);
     }
+
+    /// <summary>
+    /// The machine has been read again and the rows say so - for what stands beside the list and answers to the
+    /// state of the picked entries: a service stops without anybody touching the selection.
+    /// </summary>
+    internal event EventHandler? MachineRead;
 
     /// <summary>
     /// The sentence behind the empty search box, naming what the box searches - which is the list

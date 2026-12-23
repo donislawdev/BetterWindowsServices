@@ -78,12 +78,6 @@ public sealed partial class MainViewModel : Checked
     /// <summary>The answer on screen and how many copies it folded - <see cref="SayTheAnswer"/>.</summary>
     private (Narrowed Narrowed, int Instances)? _answered;
 
-    /// <summary>
-    /// The controls standing for members of the query. Declared after the text they read,
-    /// because they close over it.
-    /// </summary>
-    private readonly FilterBar _filters;
-
     /// <summary>Which list is showing, and that listing already cut down. Not a filter.</summary>
     private readonly Scoping _scoping;
 
@@ -186,12 +180,12 @@ public sealed partial class MainViewModel : Checked
         // the query, applies it and tells the list, so a chip goes through the same door a
         // keystroke does. Writing the field instead would change the box and leave the list
         // showing the answer to the previous question.
-        _filters = new FilterBar(AsTyped, text => QueryText = text);
+        FilterBar = new FilterBar(AsTyped, text => QueryText = text, () => Scope);
 
         // After the chips, because it reads their labels for the sentence beside a value - the
         // same word somebody sees in the row above the list, in the same language. The examples
         // are read through the scope for the same reason, one file over.
-        Suggesting = new Suggesting(() => _filters.Chips, () => Examples);
+        Suggesting = new Suggesting(() => FilterBar.Chips, () => Examples);
 
         _scoping = new Scoping(() => _index.Ordered);
 
@@ -209,6 +203,7 @@ public sealed partial class MainViewModel : Checked
                 name => DisplayNameOf(name) is not null,
                 () => Says.NotElevated,
                 new MemoryIntegrityChecking(catalog, inspector, drivers, clock, () => Says)),
+            OverviewScreen,
             () => _scoping.Current,
             _scoping.CountOf,
             scope => Scope = scope,
@@ -328,14 +323,11 @@ public sealed partial class MainViewModel : Checked
     /// read the query again at the end of every <see cref="Apply"/> - and none of that is what
     /// this class is about. It is the fourth seam this file has given up the same way, after
     /// <see cref="Holding"/>, <see cref="RowIndex"/> and <see cref="Narrowing"/>.
-    ///
-    /// The two below forward rather than reimplement, so the window and the tests keep the names
-    /// they had.
     /// </summary>
-    public IReadOnlyList<FilterChip> Filters => _filters.Chips;
+    public FilterBar FilterBar { get; }
 
-    /// <inheritdoc cref="FilterBar.Groups"/>
-    public IReadOnlyList<FilterGroup> FilterGroups => _filters.Groups;
+    /// <inheritdoc cref="FilterBar.Chips"/>
+    public IReadOnlyList<FilterChip> Filters => FilterBar.Chips;
 
     /// <summary>
     /// The list under the search box - what can be written where the caret stands, and the six
@@ -580,7 +572,7 @@ public sealed partial class MainViewModel : Checked
         // The controls read the query again, all of them - see FilterBar.Rethink for why every
         // one rather than the one that was clicked. The chips read the TEXT, so they follow it even
         // when the list answers an earlier one - UX-GUI-002, `stat:runing` with Running still lit.
-        _filters.Rethink();
+        FilterBar.Rethink();
     }
 
     /// <summary>

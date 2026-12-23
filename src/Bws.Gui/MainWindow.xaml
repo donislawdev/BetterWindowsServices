@@ -232,12 +232,13 @@
         -->
         <!--
             THE ONLY VISIBLE WAY TO AN OPERATION, and until this line the only way at all was the
-            right mouse button. What it holds, and why each button ends in three dots, is argued at
-            the head of ActionBar.xaml.
+            right mouse button. What it holds, and why it holds no more, is argued at the head of
+            ActionBar.xaml.
         -->
         <local:ActionBar Grid.Row="3"
                          Grid.ColumnSpan="2"
                          x:Name="Actions"
+                         Scope="{Binding Scope}"
                          Margin="{StaticResource MarginBelowSearch}" />
 
         <DataGrid Grid.Row="4"

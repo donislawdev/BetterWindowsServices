@@ -270,7 +270,7 @@ public sealed class FoldingGuards
             Rows.Instance("CDPUserSvc_7b537"),
             Rows.Entry("Spooler"));
 
-        Assert.Contains("folded", model.Says.Notice, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("hidden", model.Says.Notice, StringComparison.OrdinalIgnoreCase);
 
         // THE COUNT LINE IS UNTOUCHED, and that pair is the whole honesty of the arrangement. Three
         // entries matched, two rows are drawn, and the sentence above accounts for the difference.
@@ -363,9 +363,9 @@ public sealed class FoldingGuards
     }
 
     /// <summary>
-    /// The words "Show every instance" in the sentence under the list are the switch's own words,
-    /// cut out of the line as a link, and the line reads exactly as it did with them in it -
-    /// point 8(d) of `docs/11` 2.14.
+    /// The words after the sentence about hidden copies are a link that shows them, and the line reads as one
+    /// line with them in it - point 8(d) of `docs/11` 2.14. Until 2026-12-23 they were the switch's own name in
+    /// the middle of the sentence (UX-GUI-028).
     ///
     /// <b>One line and three pieces from the same words</b>, which is what <c>Admitted</c> is for:
     /// a test reading the line, an automation name reading the line and a view drawing the pieces
@@ -377,7 +377,7 @@ public sealed class FoldingGuards
         var model = await Looking(Rows.Template("CDPUserSvc"), Rows.Instance("CDPUserSvc_7b537"), Rows.Entry("Spooler"));
 
         Assert.True(model.Says.NoticeHasLink);
-        Assert.Equal(Bws.Gui.Texts.Of("gui.instances.toggle"), model.Says.NoticeLink);
+        Assert.Equal(Bws.Gui.Texts.Of("gui.status.folded.show.one"), model.Says.NoticeLink);
 
         // The line under the list is its pieces joined, and the whole admission ends with it -
         // since 2026-09-23 the reservations stand under the box, so they sit between the rights
@@ -387,7 +387,7 @@ public sealed class FoldingGuards
         Assert.Equal(model.Says.NoticeRights + footing, model.Says.NoticeLine);
         Assert.EndsWith(footing, model.Says.Notice, StringComparison.Ordinal);
         Assert.Contains(Bws.Gui.Texts.Of("gui.status.folded.one", 1), model.Says.NoticeBeforeLink, StringComparison.Ordinal);
-        Assert.Contains(Bws.Gui.Texts.Of("gui.status.folded.one.after"), model.Says.NoticeAfterLink, StringComparison.Ordinal);
+        Assert.Equal(string.Empty, model.Says.NoticeAfterLink);
 
         WpfHost.On(() => model.ShowingEveryInstance = true);
 
@@ -395,7 +395,7 @@ public sealed class FoldingGuards
         // of the Tab order.
         Assert.False(model.Says.NoticeHasLink);
         Assert.Equal(string.Empty, model.Says.NoticeLink);
-        Assert.DoesNotContain("folded", model.Says.Notice, StringComparison.Ordinal);
+        Assert.DoesNotContain("hidden", model.Says.Notice, StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -420,7 +420,7 @@ public sealed class FoldingGuards
 
         // NOT VACUOUS: the line really carries the sentence before the press, so an empty line
         // after it cannot pass for a changed one.
-        Assert.Contains("folded", WpfHost.On(() => Line((TextBlock)link.Parent)), StringComparison.Ordinal);
+        Assert.Contains("hidden", WpfHost.On(() => Line((TextBlock)link.Parent)), StringComparison.Ordinal);
 
         WpfHost.On(() => link.RaiseEvent(new RoutedEventArgs(System.Windows.Documents.Hyperlink.ClickEvent, link)));
         WpfHost.Settled();
@@ -437,7 +437,7 @@ public sealed class FoldingGuards
         // on nothing - and the mutation register said so, on the entry that takes one of the
         // three notifications away. The automation name is the whole line, measured the same day,
         // which is why the probes reading noticeLine are unaffected.
-        Assert.DoesNotContain("folded", WpfHost.On(() => Line((TextBlock)link.Parent)), StringComparison.Ordinal);
+        Assert.DoesNotContain("hidden", WpfHost.On(() => Line((TextBlock)link.Parent)), StringComparison.Ordinal);
 
         WpfHost.On(window.Close);
     }
