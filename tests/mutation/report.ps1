@@ -47,6 +47,51 @@ function Format-Cell([string] $Text) {
     return $Text.Replace('|', '\|').Replace("`r", ' ').Replace("`n", ' ')
 }
 
+# What one part wrote, or a throw that says which part of the shape is missing.
+function Read-Part([string] $Path) {
+    $state = Get-Content -LiteralPath $Path -Raw | ConvertFrom-Json
+
+    if ($null -eq $state -or $state -is [array] -or $null -eq $state.PSObject.Properties['results']) {
+        throw 'it is not one object with a results list'
+    }
+
+    foreach ($one in @($state.results)) {
+        if ($one -isnot [pscustomobject] -or $one.verdict -isnot [string] -or $one.name -isnot [string]) {
+            throw 'a result is not an object with a verdict and a name'
+        }
+    }
+
+    return $state
+}
+
+# Why what a part wrote is not the whole of its work, one sentence each.
+function Get-PartProblems([int] $Part, $State, [int] $Entries) {
+    $list = @($State.results)
+
+    if ([int] $State.selected -ne $Entries) {
+        "part $Part selected $($State.selected) entries and the plan counted $Entries - the parts did not agree on what to judge"
+    }
+
+    # A part whose every entry was NOT HERE builds nothing and runs no canary, rightly.
+    $notHereHere = @($list | Where-Object { $_.verdict -eq 'NOT HERE' }).Count
+    $judgedHere = [int] $State.entries -gt $notHereHere
+    $believed = (-not $judgedHere) -or ([string] $State.canary -eq 'BROKEN' -and [bool] $State.built)
+
+    if ($judgedHere -and [string] $State.canary -ne 'BROKEN') {
+        "part $Part canary came back '$($State.canary)' instead of BROKEN, so nothing it says can be believed"
+    }
+
+    if (-not [bool] $State.built) {
+        "part $Part could not build the unmutated tree"
+    }
+
+    if (-not [bool] $State.finished) {
+        "part $Part stopped after $($list.Count) of $($State.entries) entries"
+    } elseif ($believed -and $list.Count -ne [int] $State.entries) {
+        "part $Part finished with $($list.Count) results for $($State.entries) entries"
+    }
+}
+
 function Read-Run([string] $Folder, [int] $Entries, [int] $Parts) {
     $problems = [Collections.Generic.List[string]]::new()
     $results = [Collections.Generic.List[object]]::new()
@@ -62,45 +107,12 @@ function Read-Run([string] $Folder, [int] $Entries, [int] $Parts) {
         }
 
         try {
-            $state = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
-
-            if ($null -eq $state -or $state -is [array] -or $null -eq $state.PSObject.Properties['results']) {
-                throw 'it is not one object with a results list'
-            }
-
-            $list = @($state.results)
-            foreach ($one in $list) {
-                if ($one -isnot [pscustomobject] -or $one.verdict -isnot [string] -or $one.name -isnot [string]) {
-                    throw 'a result is not an object with a verdict and a name'
-                }
-            }
-
-            if ([int] $state.selected -ne $Entries) {
-                $problems.Add("part $part selected $($state.selected) entries and the plan counted $Entries - the parts did not agree on what to judge")
-            }
-
-            # A part whose every entry was NOT HERE builds nothing and runs no canary, rightly.
-            $notHereHere = @($list | Where-Object { $_.verdict -eq 'NOT HERE' }).Count
-            $judgedHere = [int] $state.entries -gt $notHereHere
-            $believed = (-not $judgedHere) -or ([string] $state.canary -eq 'BROKEN' -and [bool] $state.built)
-
-            if ($judgedHere -and [string] $state.canary -ne 'BROKEN') {
-                $problems.Add("part $part canary came back '$($state.canary)' instead of BROKEN, so nothing it says can be believed")
-            }
-
-            if (-not [bool] $state.built) {
-                $problems.Add("part $part could not build the unmutated tree")
-            }
-
-            if (-not [bool] $state.finished) {
-                $problems.Add("part $part stopped after $($list.Count) of $($state.entries) entries")
-            } elseif ($believed -and $list.Count -ne [int] $state.entries) {
-                $problems.Add("part $part finished with $($list.Count) results for $($state.entries) entries")
-            }
+            $state = Read-Part $path
+            foreach ($problem in Get-PartProblems $part $state $Entries) { $problems.Add($problem) }
 
             $counted += [int] $state.entries
             $partSeconds.Add([double] $state.seconds)
-            foreach ($one in $list) { $results.Add($one) }
+            foreach ($one in @($state.results)) { $results.Add($one) }
         } catch {
             $problems.Add("part $part wrote a file that does not have the shape this script reads: $($_.Exception.Message)")
         }

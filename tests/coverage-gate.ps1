@@ -27,8 +27,8 @@
 #
 # TWO SCOPES, AND THEY ARE TWO DIFFERENT MEASUREMENTS RATHER THAN ONE NUMBER IN TWO PLACES:
 #
-#   everything  all five test projects, including the ones that read this machine's service
-#               control manager. The figure that means something.
+#   everything  every test project that runs the program, including the one that reads this
+#               machine's service control manager. The figure that means something.
 #   anywhere    only the projects a runner can run. CI can carry this one, and it is lower by
 #               nineteen points on Bws.Core because the integration tests do that much of the
 #               work.
@@ -78,18 +78,22 @@ Set-Location $root
 
 $floorFile = Join-Path $PSScriptRoot 'coverage-floor.json'
 
+# THE ARCHITECTURE TESTS ARE NOT HERE since 2026-12-23. They read the source as text and load none
+# of the program, so their report holds no classes at all, and a minute of every pull request went
+# on writing it. They run in a job of their own.
+#
+# The longest one first, because two of them run at a time.
 $projects = @{
-    everything = @(
-        'tests\Bws.Core.Tests', 'tests\Bws.Architecture.Tests', 'tests\Bws.Gui.Tests',
-        'tests\Bws.Cli.Tests', 'tests\Bws.Integration.Tests')
+    everything = @('tests\Bws.Gui.Tests', 'tests\Bws.Core.Tests', 'tests\Bws.Cli.Tests', 'tests\Bws.Integration.Tests')
 
     # The integration project is the only one left out, and for the reason the workflow already
     # gives: it reads this machine's manager, compares against this machine's sc.exe and holds
     # budgets measured on this machine's processors.
-    anywhere = @(
-        'tests\Bws.Core.Tests', 'tests\Bws.Architecture.Tests', 'tests\Bws.Gui.Tests',
-        'tests\Bws.Cli.Tests')
+    anywhere = @('tests\Bws.Gui.Tests', 'tests\Bws.Core.Tests', 'tests\Bws.Cli.Tests')
 }
+
+# Never beside another one, because of those budgets.
+$alone = 'tests\Bws.Integration.Tests'
 
 # ---------------------------------------------------------------------------------------
 
@@ -164,61 +168,88 @@ function Show-RedSuite([string] $Project, [object[]] $Said) {
     Write-Host ''
 }
 
-function Measure-Coverage([string[]] $Projects) {
-    $results = Join-Path ([IO.Path]::GetTempPath()) ("bws-coverage-" + [guid]::NewGuid().ToString('N'))
+# Runs the suites under coverage and leaves their reports in $Results.
+function Invoke-Suites([string[]] $Projects, [string] $Results) {
+    $clock = [Diagnostics.Stopwatch]::StartNew()
 
+    # ALWAYS Debug, INCLUDING ON A RUNNER THAT JUST BUILT Release, and the extra build is the
+    # price of the floor meaning the same thing everywhere. Optimisation changes which
+    # sequence points exist, so a floor measured in one configuration and checked in the other
+    # would drift for a reason that has nothing to do with the tests.
+    #
+    # BUILT FIRST AND ONE AFTER ANOTHER, because the suites below run side by side, and two builds
+    # of Bws.Core at once write the same files.
     foreach ($project in $Projects) {
-        # ALWAYS Debug, INCLUDING ON A RUNNER THAT JUST BUILT Release, and the extra build is the
-        # price of the floor meaning the same thing everywhere. Optimisation changes which
-        # sequence points exist, so a floor measured in one configuration and checked in the other
-        # would drift for a reason that has nothing to do with the tests.
-        # KEPT IN A VARIABLE RATHER THAN PIPED INTO Out-Null, and that one word is the whole of
-        # backlog 267. The redirection is unchanged - only where the text lands is - so the exit
-        # code still arrives the same way it did before.
-        $clock = [Diagnostics.Stopwatch]::StartNew()
-        $said = & dotnet test (Join-Path $root $project) -c Debug --nologo `
-            --collect:"XPlat Code Coverage" --results-directory $results 2>&1
+        $said = & dotnet build (Join-Path $root $project) -c Debug --nologo 2>&1
 
         if ($LASTEXITCODE -ne 0) {
             Show-RedSuite -Project $project -Said $said
-            throw "$project did not pass. Coverage of a red suite says nothing. What it said is above."
+            throw "$project did not build. What it said is above."
         }
-
-        # The longest job of a pull request, so where its minutes go is said on every run.
-        Write-Host ("{0,5:N0} s  {1}" -f $clock.Elapsed.TotalSeconds, $project)
     }
+
+    Write-Host ("{0,5:N0} s  building" -f $clock.Elapsed.TotalSeconds)
+
+    # Two batches at most, and Group-Object hands out the one that is not alone first.
+    $runs = foreach ($batch in @($Projects | Group-Object { $_ -eq $alone })) {
+        $batch.Group | ForEach-Object -ThrottleLimit 2 -Parallel {
+            $clock = [Diagnostics.Stopwatch]::StartNew()
+
+            # KEPT IN A VARIABLE RATHER THAN PIPED INTO Out-Null, and that one word is the whole of
+            # backlog 267. The redirection is unchanged - only where the text lands is - so the exit
+            # code still arrives the same way it did before.
+            $said = & dotnet test (Join-Path $using:root $_) -c Debug --no-build --nologo `
+                --collect:"XPlat Code Coverage" --results-directory $using:Results 2>&1
+
+            [pscustomobject]@{ Project = $_; Code = $LASTEXITCODE; Said = $said; Seconds = $clock.Elapsed.TotalSeconds }
+        }
+    }
+
+    # The longest job of a pull request, so where its minutes go is said on every run.
+    foreach ($run in $runs) { Write-Host ("{0,5:N0} s  {1}" -f $run.Seconds, $run.Project) }
+
+    $red = @($runs | Where-Object { $_.Code -ne 0 })
+    foreach ($run in $red) { Show-RedSuite -Project $run.Project -Said $run.Said }
+
+    if ($red.Count -gt 0) {
+        throw "$($red.Project -join ', ') did not pass. Coverage of a red suite says nothing. What it said is above."
+    }
+}
+
+# Adds what one report says about each line to $Hits.
+function Add-Hits([hashtable] $Hits, [string] $Report) {
+    [xml]$xml = Get-Content $Report
+    $source = @($xml.coverage.sources.source)[0]
+
+    # A report with no source root carries no classes either. Skipping it is not silence: an
+    # assembly the floor names and no report holds is GONE below.
+    if (-not $source) { return }
+
+    foreach ($class in $xml.SelectNodes('/coverage/packages/package/classes/class')) {
+        # THE PATHS ARE MADE ABSOLUTE BEFORE THEY ARE COMPARED. Without this, the same
+        # file arrives under two names from two reports and its coverage is split
+        # between them - which is how the first measurement came out at 56% instead of
+        # 90%.
+        $relative = ([IO.Path]::GetFullPath((Join-Path $source $class.filename))).Replace("$root\", '')
+
+        # Generated interop. Not ours to be measured on.
+        if ($relative -match '\\obj\\') { continue }
+
+        foreach ($line in $class.SelectNodes('lines/line')) {
+            $Hits["$relative|$($line.number)"] += [int]$line.hits
+        }
+    }
+}
+
+function Measure-Coverage([string[]] $Projects) {
+    $results = Join-Path ([IO.Path]::GetTempPath()) ("bws-coverage-" + [guid]::NewGuid().ToString('N'))
+    Invoke-Suites $Projects $results
 
     $clock = [Diagnostics.Stopwatch]::StartNew()
     $hits = @{}
 
     foreach ($report in Get-ChildItem $results -Recurse -Filter 'coverage.cobertura.xml') {
-        [xml]$xml = Get-Content $report.FullName
-        $source = @($xml.coverage.sources.source)[0]
-
-        # A report with no source root carries no classes either - one of the four is always like
-        # this. Skipping it silently would be fine and saying so costs nothing.
-        if (-not $source) { continue }
-
-        foreach ($package in $xml.coverage.packages.package) {
-            foreach ($class in @($package.classes.class)) {
-                # THE PATHS ARE MADE ABSOLUTE BEFORE THEY ARE COMPARED. Without this, the same
-                # file arrives under two names from two reports and its coverage is split
-                # between them - which is how the first measurement came out at 56% instead of
-                # 90%.
-                $relative = ([IO.Path]::GetFullPath((Join-Path $source $class.filename))).Replace("$root\", '')
-
-                # Generated interop. Not ours to be measured on.
-                if ($relative -match '\\obj\\') { continue }
-
-                foreach ($line in @($class.lines.line)) {
-                    if ($null -eq $line) { continue }
-
-                    $key = "$relative|$($line.number)"
-                    if (-not $hits.ContainsKey($key)) { $hits[$key] = 0 }
-                    $hits[$key] += [int]$line.hits
-                }
-            }
-        }
+        Add-Hits $hits $report.FullName
     }
 
     Remove-Item $results -Recurse -Force -ErrorAction SilentlyContinue

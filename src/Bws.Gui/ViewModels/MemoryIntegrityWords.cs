@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.IO;
 using Bws.Core;
+using Bws.Core.Sentences;
 using Bws.Core.Tools;
 
 namespace Bws.Gui.ViewModels;
@@ -12,10 +13,10 @@ namespace Bws.Gui.ViewModels;
 internal static class MemoryIntegrityWords
 {
     /// <summary>Whether Memory integrity is on now, or that Windows did not say.</summary>
-    internal static string State(Reading<MemoryIntegrityState> state) => Said(MemoryIntegritySentences.State(state));
+    internal static string State(Reading<MemoryIntegrityState> state) => Texts.Said(MemoryIntegritySentences.State(state));
 
     /// <summary>The answer in one sentence, with how many files it is about.</summary>
-    internal static string Verdict(MemoryIntegrityReport report) => Said(MemoryIntegritySentences.Verdict(report));
+    internal static string Verdict(MemoryIntegrityReport report) => Texts.Said(MemoryIntegritySentences.Verdict(report));
 
     /// <summary>
     /// What to do, when there is something to do, and then what the answer cannot speak for. <b>The last sentence is
@@ -72,7 +73,7 @@ internal static class MemoryIntegrityWords
     /// </summary>
     internal static string Why(CheckedDriver driver)
     {
-        var reasons = driver.Header.Faults.Select(fault => Said(MemoryIntegritySentences.Of(fault))).ToList();
+        var reasons = driver.Header.Faults.Select(fault => Texts.Said(MemoryIntegritySentences.Of(fault))).ToList();
 
         if (driver.Refusal is { } refusal)
         {
@@ -89,7 +90,7 @@ internal static class MemoryIntegrityWords
         // Asked of the header and not of the finding: a file Windows recorded can be one nobody could open now.
         if (driver.Header.Unchecked is not null)
         {
-            reasons.Add(Said(MemoryIntegritySentences.Unchecked(driver.Header)));
+            reasons.Add(Texts.Said(MemoryIntegritySentences.Unchecked(driver.Header)));
         }
 
         return string.Join(" ", reasons);
@@ -108,7 +109,4 @@ internal static class MemoryIntegrityWords
         : Texts.Of("gui.memoryIntegrity.entry.none");
 
     private static string Separator => Texts.Of("gui.cell.list.separator");
-
-    /// <summary>A sentence the core chose, in the window's own words.</summary>
-    private static string Said(Sentence sentence) => Texts.Of("gui.memoryIntegrity." + sentence.Name, sentence.Facts);
 }

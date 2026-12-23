@@ -239,16 +239,16 @@ internal static class DiffText
             // are both when the words would read the same.
             var (before, after) = difference.Field switch
             {
-                "recovery" => RecoveryWords.Sides(difference.Before, difference.After),
-                "signature" => SignatureWords.Sides(difference.Before, difference.After),
+                "recovery" => Phrases.Recovery.Sides(difference.Before, difference.After, " "),
+                "signature" => Phrases.Signature.Sides(difference.Before, difference.After),
                 _ => (null, null)
             };
 
             return [Texts.Of(key, difference.Field, Value(before ?? difference.Before), Value(after ?? difference.After))];
         }
 
-        return change.Removed.Select(trigger => Texts.Of(key, difference.Field, TriggerWords.Line(trigger), Value(null)))
-            .Concat(change.Added.Select(trigger => Texts.Of(key, difference.Field, Value(null), TriggerWords.Line(trigger))));
+        return change.Removed.Select(trigger => Texts.Of(key, difference.Field, Phrases.Trigger.Line(trigger), Value(null)))
+            .Concat(change.Added.Select(trigger => Texts.Of(key, difference.Field, Value(null), Phrases.Trigger.Line(trigger))));
     }
 
     /// <summary>

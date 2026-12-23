@@ -167,8 +167,8 @@ internal static class DiffLines
 
         if (difference.Triggers is { } change && change.Removed.Count + change.Added.Count > 0)
         {
-            return change.Removed.Select(trigger => new ChangedRow(what, TriggerLines.Line(trigger), Value(null)))
-                .Concat(change.Added.Select(trigger => new ChangedRow(what, Value(null), TriggerLines.Line(trigger))));
+            return change.Removed.Select(trigger => new ChangedRow(what, Phrases.Trigger.Line(trigger), Value(null)))
+                .Concat(change.Added.Select(trigger => new ChangedRow(what, Value(null), Phrases.Trigger.Line(trigger))));
         }
 
         // The recovery in words, one row, since 2026-11-23 (backlog 555), and the signature since 2026-12-22 -
@@ -176,8 +176,8 @@ internal static class DiffLines
         // would read the same.
         var (before, after) = difference.Field switch
         {
-            "recovery" => RecoveryWords.Sides(difference.Before, difference.After),
-            "signature" => SignatureWords.Sides(difference.Before, difference.After),
+            "recovery" => Phrases.Recovery.Sides(difference.Before, difference.After, ", "),
+            "signature" => Phrases.Signature.Sides(difference.Before, difference.After),
             _ => (null, null)
         };
 

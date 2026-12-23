@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Reflection;
 using System.Text.Json;
 using Bws.Core;
+using Bws.Core.Sentences;
 
 namespace Bws.Cli;
 
@@ -49,6 +50,9 @@ internal static class Texts
     /// </remarks>
     internal static string Of(string key, params object[] values) =>
         string.Format(CultureInfo.InvariantCulture, Of(key), [.. values.Select(Shown)]);
+
+    /// <summary>A sentence the core chose, in this program's own words.</summary>
+    internal static string Said(Sentence sentence) => Of("cli." + sentence.Name, sentence.Facts);
 
     private static object Shown(object value) => value is string text ? Printable.Of(text) : value;
 

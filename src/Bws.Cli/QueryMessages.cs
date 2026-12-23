@@ -1,4 +1,5 @@
 using Bws.Core.Querying;
+using Bws.Core.Sentences;
 
 namespace Bws.Cli;
 
@@ -16,10 +17,5 @@ namespace Bws.Cli;
 /// </summary>
 internal static class QueryMessages
 {
-    internal static string Of(QueryProblem problem)
-    {
-        var sentence = QueryProblemSentence.Of(problem);
-
-        return Texts.Of("cli.query." + sentence.Name, sentence.Facts);
-    }
+    internal static string Of(QueryProblem problem) => Texts.Said(QueryProblemSentence.Of(problem));
 }

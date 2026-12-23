@@ -3,6 +3,7 @@ using System.IO;
 using System.Reflection;
 using System.Text.Json;
 using Bws.Core;
+using Bws.Core.Sentences;
 
 namespace Bws.Gui;
 
@@ -70,6 +71,9 @@ internal static class Texts
         Strings.TryGetValue(key, out var text) ? text : key;
 
     internal static string Of(string key, params object[] values) => Formatted(Of(key), values);
+
+    /// <summary>A sentence the core chose, in the window's own words.</summary>
+    internal static string Said(Sentence sentence) => Of("gui." + sentence.Name, sentence.Facts);
 
     /// <summary>
     /// One sentence with its values in it, or the sentence untouched when it cannot hold them.

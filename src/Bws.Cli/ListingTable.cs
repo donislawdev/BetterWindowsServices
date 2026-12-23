@@ -160,7 +160,7 @@ internal static class ListingTable
         // repair StatusWords carries for the state column. What went out of here before was
         // NotSigned and UntrustedRoot, which the window has never said. The JSON is untouched and
         // ListingJson is where that is asserted.
-        var status = SignatureWords.Of(signature.Status);
+        var status = Phrases.Signature.Of(signature.Status);
 
         return signature.Publisher is null ? status
             : signature.VouchesForPublisher ? Texts.Of("cli.cell.signedBy", status, signature.Publisher)

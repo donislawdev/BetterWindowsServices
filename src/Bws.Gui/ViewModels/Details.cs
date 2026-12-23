@@ -257,8 +257,20 @@ internal static class Details
             ? new DetailSection(
                 TriggersHeading,
                 [.. triggers.Select(TriggerDocument.Of).Select(trigger => DetailLine.Written(
-                    TriggerLines.KindAndAction(trigger), TriggerLines.Detail(trigger), TriggerFace))])
+                    Phrases.Trigger.KindAndAction(trigger), Under(trigger), TriggerFace))])
             : null;
+
+    /// <summary>
+    /// What stands under a trigger's kind and action: the subtype on the first line and each data item on a line of
+    /// its own - the command line's layout (owner's decision "B"), as one value of several lines. Empty for a trigger
+    /// with neither, which the panel then says in its word for nothing.
+    /// </summary>
+    private static string Under(TriggerDocument trigger)
+    {
+        var items = Phrases.Trigger.Items(trigger);
+
+        return string.Join('\n', trigger.Subtype is null ? items : items.Prepend(Phrases.Trigger.Subtype(trigger)));
+    }
 
     /// <summary>The heading of the triggers section. A constant for the reason <see cref="NetworkNote"/> gives.</summary>
     private const string TriggersHeading = "gui.details.section.triggers";

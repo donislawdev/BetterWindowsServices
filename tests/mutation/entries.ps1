@@ -4102,24 +4102,24 @@ $mutations = @(
         Test = 'RecoveryContractTests.The_reset_period_of_RpcSs_reads_as_sc_exe_prints_it'
     },
     @{
-        Name = 'recovery words: the terminal says or later'
-        File = 'src\Bws.Cli\PlanText.Aftermath.cs'
-        From = '{ AndLater: true } only => Texts.Of("cli.plan.recovery.laterOrLater"'
-        To = '{ AndLater: true } only => Texts.Of("cli.plan.recovery.laterOnly"'
+        Name = 'recovery words: a restart from some failure on says or later'
+        File = 'src\Bws.Core\Sentences\ComingBackPhrases.cs'
+        From = '{ AndLater: true } only => Say("plan.recovery.laterOrLater"'
+        To = '{ AndLater: true } only => Say("plan.recovery.laterOnly"'
         Test = 'ComingBackTextTests.Or_later_a_count_that_never_starts_again_and_two_names_sharing_a_period_have_their_words'
     },
     @{
         Name = 'coming back: the terminal names the failures after a run'
         File = 'src\Bws.Cli\PlanText.Aftermath.cs'
-        From = '        var counted = Counted(back) is { } clauses'
-        To = '        var counted = Counted([]) is { } clauses'
+        From = '        var counted = Phrases.ComingBack.Counted(back) is { } clauses'
+        To = '        var counted = Phrases.ComingBack.Counted([]) is { } clauses'
         Test = 'ComingBackTextTests.A_run_that_ended_the_process_names_the_failures_of_who_may_come_back'
     },
     @{
         Name = 'coming back: the notice names the failures after a run'
         File = 'src\Bws.Gui\ViewModels\PlanWords.Aftermath.cs'
-        From = '        return (back.Count == 1, Counted(back)) switch'
-        To = '        return (back.Count == 1, Counted([])) switch'
+        From = '        return (back.Count == 1, Phrases.ComingBack.Counted(back)) switch'
+        To = '        return (back.Count == 1, Phrases.ComingBack.Counted([])) switch'
         Test = 'ComingBackWordsGuards.The_notice_after_a_run_names_the_failures_of_who_may_come_back'
     },
     @{
