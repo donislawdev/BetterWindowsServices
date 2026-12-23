@@ -1,12 +1,12 @@
 # OSV-Scanner - every package the build restores, asked against the OSV database.
 #
-# The owner's decision of 2026-10-14, in his words: scan on every pull request and block it if
+# The owner's decision of 2026-10-14: scan on every pull request and block it if
 # anything is found, and scan the repository once a week, with whatever is found going to the
 # Security tab. The pull request half is the job named OSV-Scanner, and it only blocks a merge
 # because that name is a REQUIRED check in the rules of main - a red check that is not required
 # is a suggestion. The Security tab half is the second job, on the weekly schedule and on every
 # push to main, so that an alert fixed by a merged pull request closes the same day rather than a
-# week later (also his decision, the same day).
+# week later (also the owner's decision, the same day).
 #
 # WHAT THIS ADDS TO WHAT WAS ALREADY HERE, said so that a second green check is not read as more
 # than it is. NuGet packages with an advisory already fail `dotnet restore` on every push, through

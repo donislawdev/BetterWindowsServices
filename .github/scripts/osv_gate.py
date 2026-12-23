@@ -221,6 +221,21 @@ def file_path(uri):
     return unquote(urlparse(uri).path) if uri.startswith("file:") else uri
 
 
+def locations_in(log):
+    """Every artifact location a SARIF log holds, the whole shape checked before any is changed."""
+    found = []
+    for r, run in enumerate(items(log, "runs", "sarif", required=True)):
+        where = "runs[%d]" % r
+        for a, artifact in enumerate(items(run, "artifacts", where)):
+            found.append(field(artifact, "location", dict, "%s.artifacts[%d]" % (where, a)))
+        for n, result in enumerate(items(run, "results", where)):
+            for l, location in enumerate(items(result, "locations", "%s.results[%d]" % (where, n))):
+                at = "%s.results[%d].locations[%d]" % (where, n, l)
+                physical = field(location, "physicalLocation", dict, at)
+                found.append(field(physical, "artifactLocation", dict, at + ".physicalLocation"))
+    return found
+
+
 def sarif(path):
     """Move every location to the tracked file that caused it, in place."""
     log = load(path, "SARIF file")
@@ -228,18 +243,8 @@ def sarif(path):
         return 2
     try:
         mapping = owners()
-        artifact_locations = []
-        for r, run in enumerate(items(log, "runs", "sarif", required=True)):
-            where = "runs[%d]" % r
-            for a, artifact in enumerate(items(run, "artifacts", where)):
-                artifact_locations.append(field(artifact, "location", dict, "%s.artifacts[%d]" % (where, a)))
-            for n, result in enumerate(items(run, "results", where)):
-                for l, location in enumerate(items(result, "locations", "%s.results[%d]" % (where, n))):
-                    at = "%s.results[%d].locations[%d]" % (where, n, l)
-                    physical = field(location, "physicalLocation", dict, at)
-                    artifact_locations.append(field(physical, "artifactLocation", dict, at + ".physicalLocation"))
         moved, unmapped = {}, []
-        for location in artifact_locations:
+        for location in locations_in(log):
             uri = field(location, "uri", str, "artifactLocation")
             key = matching(file_path(uri), mapping)
             if key is None:

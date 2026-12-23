@@ -258,22 +258,26 @@ internal static class WpfHost
     private static int profiles;
 
     /// <summary>
-    /// The folder every test profile lives under, emptied once per process.
+    /// The folder every profile of this process lives under, made on the first call and taken away when the process ends.
     ///
-    /// <b>Lazy rather than in a static constructor, so the emptying happens on the first call rather
-    /// than whenever the runtime decides to initialise this type</b> - and once, however many
-    /// threads arrive at the same moment, which is what Lazy is for.
+    /// <b>Named after the process</b>, because two of these run side by side, and with one folder between them the second
+    /// deleted the profiles the first was reading.
     /// </summary>
     private static readonly Lazy<string> Parent = new(() =>
     {
-        var parent = Path.Combine(Path.GetTempPath(), "bws-gui-tests");
+        var parent = Directory.CreateTempSubdirectory("bws-gui-tests-").FullName;
 
-        if (Directory.Exists(parent))
+        AppDomain.CurrentDomain.ProcessExit += (_, _) =>
         {
-            Directory.Delete(parent, recursive: true);
-        }
-
-        Directory.CreateDirectory(parent);
+            try
+            {
+                Directory.Delete(parent, recursive: true);
+            }
+            catch (Exception held) when (held is IOException or UnauthorizedAccessException)
+            {
+                // Every test has given its answer by now, and a small folder left behind must not turn them red.
+            }
+        };
 
         return parent;
     });
