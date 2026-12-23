@@ -1,5 +1,5 @@
 {
-  "_translated_from": "242edd5d07ab",
+  "_translated_from": "f8d352fa4fe3",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Zum Inhalt springen",
@@ -39,6 +39,7 @@
   "exit.interrupted": "Jemand hat den Lauf von Hand gestoppt. Ungleich null, auch wenn jeder Schritt noch ankam, damit ein Wrapper einen abgebrochenen Lauf nicht als sauber behandelt.",
   "exit.differences": "Ein Vergleich lief und fand die Konfiguration abgedriftet - ein Eintrag hinzugefügt oder entfernt, oder einer anders eingerichtet. Der Laufzustand allein ist keine Drift. Nur mit <code>--exit-code</code>, denn Drift zu finden ist wofür dieses Werkzeug da ist, und sie zu finden ist kein Fehler.",
   "exit.notasexpected": "Eine Prüfung lief, und die Antwort ist nein: Ein Dienst ist nicht so, wie <code>--expect</code> es sagt, seine Antwort konnte nicht gelesen werden, oder es gab nichts zu prüfen - einen Namen, den es nicht gibt, oder eine Abfrage, die nichts auswählt. Nur bei <code>bws check</code>.",
+  "exit.found": "Es wurde etwas gefunden: ein Treiber, den die Speicherintegrität blockieren würde, oder einer, zu dem Windows ein Problem aufgezeichnet hat. Oder etwas konnte nicht geprüft werden. Nur bei <code>bws tool memory-integrity</code> mit <code>--exit-code</code>.",
 
   "switch.query.list": "Die Liste mit der Abfragesprache eingrenzen.",
   "switch.query.check": "Die zu prüfenden Dienste auswählen, anstelle eines Namens.",
@@ -69,6 +70,7 @@
   "switch.json": "Dieselbe Antwort als JSON-Dokument, für ein Skript zum Lesen, auf der Standardausgabe.",
   "switch.note": "Wofür der Snapshot erstellt wurde, in der Datei aufbewahrt.",
   "switch.exit-code": "Mit Code 5 enden, wenn sich die Konfiguration unterscheidet - ein Eintrag hinzugefügt oder entfernt, oder einer anders eingerichtet. Der Laufzustand allein zählt nicht. Standardmäßig aus, damit ein Skript, das nur die Unterschiede ausgegeben haben will, nicht darüber stolpert, welche zu finden.",
+  "switch.exit-code.tool-memory-integrity": "Mit Code 7 enden, wenn ein Treiber blockiert würde, wenn Windows zu einem ein Problem aufgezeichnet hat oder wenn etwas nicht geprüft werden konnte. Standardmäßig aus.",
   "switch.live": "Die Datei mit diesem Rechner vergleichen, wie er jetzt ist, statt mit einer zweiten Datei.",
   "switch.timing": "Wie lange jeder Teil des Lesens gedauert hat, auf der Standardfehlerausgabe.",
   "switch.dry-run": "Den Plan ausgeben und nichts ändern. Ohne diesen Schalter wird derselbe Plan ausgeführt.",

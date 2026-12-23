@@ -1,5 +1,5 @@
 {
-  "_translated_from": "242edd5d07ab",
+  "_translated_from": "f8d352fa4fe3",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Ir para o conteúdo",
@@ -39,6 +39,7 @@
   "exit.interrupted": "Alguém parou a execução à mão. Diferente de zero mesmo que cada etapa tenha chegado, para que um script em volta não trate uma execução interrompida como limpa.",
   "exit.differences": "Uma comparação rodou e encontrou a configuração desviada - uma entrada adicionada ou removida, ou uma configurada de outro jeito. O estado de execução sozinho não é deriva. Somente com <code>--exit-code</code>, porque encontrar deriva é para o que esta ferramenta serve, e encontrá-la não é uma falha.",
   "exit.notasexpected": "Uma verificação rodou e a resposta é não: um serviço não está como diz o <code>--expect</code>, a resposta dele não pôde ser lida, ou não havia nada para verificar - um nome que não existe ou uma consulta que não escolhe nada. Somente com <code>bws check</code>.",
+  "exit.found": "Algo foi encontrado: um driver que a Integridade da memória bloquearia, ou um com o qual o Windows registrou um problema. Ou algo não pôde ser verificado. Somente com <code>bws tool memory-integrity</code> e <code>--exit-code</code>.",
 
   "switch.query.list": "Restringir a listagem com a linguagem de consulta.",
   "switch.query.check": "Escolher os serviços a verificar, no lugar de um nome.",
@@ -69,6 +70,7 @@
   "switch.json": "A mesma resposta como documento JSON, para um script ler, na saída padrão.",
   "switch.note": "Para que o instantâneo foi feito, guardado dentro do arquivo.",
   "switch.exit-code": "Terminar com o código 5 quando a configuração difere - uma entrada adicionada ou removida, ou uma configurada de outro jeito. O estado de execução sozinho não conta. Desligado por padrão, para que um script que só quer as diferenças impressas não tropece em encontrar algumas.",
+  "switch.exit-code.tool-memory-integrity": "Terminar com o código 7 quando um driver seria bloqueado, quando o Windows registrou um problema com algum ou quando algo não pôde ser verificado. Desligado por padrão.",
   "switch.live": "Comparar o arquivo com esta máquina como está agora, em vez de com um segundo arquivo.",
   "switch.timing": "Quanto tempo levou cada parte da leitura, no erro padrão.",
   "switch.dry-run": "Mostrar o plano e não mudar nada. Sem essa opção, o mesmo plano é executado.",

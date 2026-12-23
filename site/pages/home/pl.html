@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - zamiennik services.msc z wyszukiwaniem">
 <meta name="description" content="Darmowy, otwarty zamiennik services.msc. Przeszukuj usługi językiem zapytań, oglądaj plan każdej zmiany przed jej wykonaniem i sprawdź, co zmieniło się od wczoraj.">
 <meta name="nav" content="Start">
-<meta name="translated-from" content="438f3356d2b2">
+<meta name="translated-from" content="c5e3998b8eed">
 
 <section class="hero">
   <div class="wrap">
@@ -81,7 +81,7 @@
       <div class="card"><h3>Pytaj, zamiast przewijać</h3><p><code>start:auto !status:running</code> to <em>co powinno chodzić i nie chodzi</em>. Jeden język, w polu wyszukiwania i w <code>bws list --query</code>, z polami podpowiadanymi w trakcie pisania.</p></div>
       <div class="card"><h3>Plan, zanim cokolwiek się stanie</h3><p>Każde zatrzymanie, uruchomienie, restart i zmiana typu uruchomienia ma podgląd razem z usługami, które pociągnie za sobą - a podgląd jest tym, co się wykona.</p></div>
       <div class="card"><h3>Powie, co się rozjechało i kto to zmienił</h3><p><code>bws snapshot create</code> zamraża maszynę w pliku, a <code>bws snapshot diff</code> mówi, co się od tego czasu zmieniło - konfiguracja osobno od tego, co się po prostu uruchomiło albo zatrzymało. <code>bws history</code> mówi z dziennika System, kto zmienił typ uruchomienia i kto zainstalował usługę. Okno robi wszystkie trzy rzeczy pod <em>Audit...</em>.</p></div>
-      <div class="card"><h3>Naprawi typowy problem jednym kliknięciem</h3><p>Zakładka <em>Tools</em> i <code>bws tool fix</code> restartują usługę stojącą za drukarką, która nie drukuje, dźwiękiem, który zniknął, albo wyszukiwaniem, które stanęło - razem z tym, co od niej zależy, przez ten sam plan co wszystko inne.</p></div>
+      <div class="card"><h3>Naprawi typowy problem jednym kliknięciem</h3><p>Zakładka <em>Tools</em> i <code>bws tool fix</code> restartują usługę stojącą za drukarką, która nie drukuje, dźwiękiem, który zniknął, albo wyszukiwaniem, które stanęło - razem z tym, co od niej zależy, przez ten sam plan co wszystko inne. Inne narzędzie na tej zakładce wymienia sterowniki, które Windows zablokuje, gdy Integralność pamięci jest włączona.</p></div>
       <div class="card"><h3>Zatrzyma usługę, która nie chce się zatrzymać</h3><p>Najpierw prosi uprzejmie, a proces kończy dopiero wtedy, gdy to nie zadziała - wymieniając po nazwie każdą inną usługę, która w nim mieszka.</p></div>
       <div class="card"><h3>Pokaże to, co <code>services.msc</code> ukrywa</h3><p>Kto podpisał plik i czy Windows temu ufa, wyzwalacze, przywileje, deskryptor bezpieczeństwa, proces i jego pamięć. Jako kolumny i jako rzeczy, po których można szukać.</p></div>
       <div class="card"><h3>Powie, czego nie zdołał odczytać</h3><p>Pole, którego nie dało się odczytać, jest zgłoszone jako nieodczytane, nigdy jako puste. Snapshot zrobiony bez praw administratora mówi to w środku pliku.</p></div>

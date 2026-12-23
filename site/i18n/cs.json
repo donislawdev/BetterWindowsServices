@@ -1,5 +1,5 @@
 {
-  "_translated_from": "242edd5d07ab",
+  "_translated_from": "f8d352fa4fe3",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Přeskočit na obsah",
@@ -39,6 +39,7 @@
   "exit.interrupted": "Někdo běh zastavil ručně. Nenulový, i když každý krok ještě dorazil, aby obalový skript nepovažoval přerušený běh za čistý.",
   "exit.differences": "Porovnání proběhlo a zjistilo, že se konfigurace odchýlila - položka přidána nebo odebrána, nebo nastavená jinak. Samotný stav běhu drift není. Jen s <code>--exit-code</code>, protože drift je to, co tento nástroj má nacházet, a jeho nalezení není selhání.",
   "exit.notasexpected": "Kontrola proběhla a odpověď zní ne: služba není taková, jak říká <code>--expect</code>, její odpověď se nepodařilo přečíst, nebo nebylo co kontrolovat - název, který neexistuje, nebo dotaz, který nic nevybere. Jen u <code>bws check</code>.",
+  "exit.found": "Něco se našlo: ovladač, který by Integrita paměti zablokovala, nebo ovladač, u kterého Windows zaznamenal problém. Nebo se něco nepodařilo zkontrolovat. Jen u <code>bws tool memory-integrity</code> s <code>--exit-code</code>.",
 
   "switch.query.list": "Zúží výpis pomocí dotazovacího jazyka.",
   "switch.query.check": "Vybere služby ke kontrole, místo názvu.",
@@ -69,6 +70,7 @@
   "switch.json": "Stejná odpověď jako dokument JSON, aby ji přečetl skript, na standardním výstupu.",
   "switch.note": "K čemu byl snímek pořízen, uloženo uvnitř souboru.",
   "switch.exit-code": "Skončí kódem 5, když se konfigurace liší - položka přidána nebo odebrána, nebo nastavená jinak. Samotný stav běhu se nepočítá. Ve výchozím stavu vypnuto, aby skript, který chce jen vypsat rozdíly, nezakopl o to, že nějaké našel.",
+  "switch.exit-code.tool-memory-integrity": "Skončí kódem 7, když by některý ovladač byl zablokovaný, když u některého Windows zaznamenal problém nebo když se něco nepodařilo zkontrolovat. Ve výchozím stavu vypnuto.",
   "switch.live": "Porovná soubor s tímto strojem, jaký je teď, místo s druhým souborem.",
   "switch.timing": "Jak dlouho trvala každá část čtení, na standardním chybovém výstupu.",
   "switch.dry-run": "Vypíše plán a nic nezmění. Bez tohoto přepínače se provede stejný plán.",

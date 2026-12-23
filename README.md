@@ -46,6 +46,9 @@ next administrator finds out it exists.
 - **Fix a common problem in one press** - the *Tools* tab and `bws tool fix` restart the service
   behind a printer that does not print, sound that is gone or a search that is stuck, together with
   what depends on it, through the same plan as everything else.
+- **See which drivers Memory integrity would block** - before Windows turns it on, or before you do.
+  The *Tools* tab and `bws tool memory-integrity` look into every driver file and name the ones
+  Windows would refuse to load.
 - **Remember what you know about a service** - tags and a note of your own, kept on this computer,
   shown in the list and found again with `tag:prod` or `note:billing`.
 - **Stop a service that will not stop** - it asks politely first and ends the process only if that
@@ -193,6 +196,7 @@ bws snapshot diff before.json --live --exit-code  what has changed since, 5 if t
 bws history Spooler                               who changed its start type, and when
 bws tag Spooler prod "do not touch"               words to find it by, kept on this computer
 bws tool fix printer --dry-run                    what the quick fix for a stuck printer would do
+bws tool memory-integrity                         which drivers Memory integrity would block
 ```
 
 A preview is the plan, printed:
@@ -358,16 +362,19 @@ with that entry's history.
 
 ## Tools - ready-made answers to common problems
 
-A *Tools* tab beside the three lists, and `bws tool` in a terminal - the same tools in both. The
-first is *Quick fixes*: a restart of one Windows service together with what depends on it, for a
-problem you can name, each one chosen because Microsoft's own troubleshooting pages suggest it.
+A *Tools* tab beside the three lists, and `bws tool` in a terminal - the same tools in both.
+
+**Quick fixes** restart one Windows service together with what depends on it, for a problem you can
+name. Each one was chosen because Microsoft's own troubleshooting pages suggest it.
 
 ```
 $ bws tool fix
-  printer    Spooler                The printer does not print, or jobs are stuck in the queue
-  sound      AudioEndpointBuilder   No sound, and Windows says the audio services are not responding
-  indexing   WSearch                Search does not find files, because indexing is paused
-  search     FontCache              The search box does not respond
+  printer     Spooler                The printer does not print, or jobs are stuck in the queue
+  sound       AudioEndpointBuilder   No sound, and Windows says the audio services are not responding
+  indexing    WSearch                Search does not find files, because indexing is paused
+  search      FontCache              The search box does not respond
+  downloads   BITS                   Downloads in the background stand still
+  smartcard   SCardSvr               Windows does not see your smart card
 ```
 
 A fix is not a new kind of operation. `bws tool fix printer` is exactly `bws restart Spooler
@@ -375,6 +382,31 @@ A fix is not a new kind of operation. `bws tool fix printer` is exactly `bws res
 the same plan sheet the Restart button does, saying which fix it came from. Nothing changes until the
 button at its foot is pressed, and `--dry-run` shows the plan from a terminal. A restart helps when a
 service got stuck. It does not repair a driver or a setting, and the cards say so.
+
+**Which drivers would Memory integrity block?** Memory integrity is a setting in Windows Security,
+under *Device security*, *Core isolation details*. With it on, Windows refuses to load a driver that
+breaks its rules, and the device behind that driver may stop working. The tool reads the file of
+every driver on the computer, the ones no service runs included, and names the ones that break a
+rule. It changes nothing.
+
+```
+$ bws tool memory-integrity
+Memory integrity is off.
+Driver files checked: 398. With Memory integrity on, Windows blocks 1 of them.
+
+Blocked when Memory integrity is on:
+  E1G60 (Intel(R) PRO/1000 NDIS 6 Adapter Driver)
+    C:\WINDOWS\System32\drivers\E1G6032E.sys
+    Trusted, Microsoft Windows, version 8.4.13.0 built by: WinDDK
+    The parts of the file are not aligned to memory pages, so Windows cannot protect them separately.
+```
+
+In the window the same answer is a table with a search, a filter and an export, and *Show in the
+list* leads from a driver to its entry. It also shows what Windows has already written about a
+driver in its Code Integrity log. **No problem found is not a promise:** three problems show in a
+driver's file, and those are the ones the tool looks for. It cannot see what a driver does while it
+runs, or the list of known bad drivers Windows keeps. In a script, `--exit-code` ends with 7 when
+something was found or could not be checked.
 
 ---
 
@@ -647,6 +679,7 @@ bws note NAME --remove
 bws tool
 bws tool fix
 bws tool fix NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
+bws tool memory-integrity [--exit-code] [--json] [--timing]
 bws license [--components]
 bws --help
 bws --version
@@ -676,7 +709,7 @@ bws --version
 | `--program TEXT` | on `recovery`, the program a `program:DELAY` action runs, word for word. `%1%` in it stands for the number of the failure, and it runs on the account the service runs as. `--program=` with nothing after the equals sign removes it. `--program ""` does too, except in Windows PowerShell 5.1, which drops an empty value in quotes before `bws` sees it |
 | `--message TEXT` | on `recovery`, the message sent to the people signed in before a `reboot:DELAY` action restarts the computer. `--message=` with nothing after the equals sign removes it. `--message ""` does too, except in Windows PowerShell 5.1 |
 | `--on-error-stops yes\|no` | on `recovery`, whether the actions also answer a service that stops with an error, not only one that crashes |
-| `--exit-code` | on `snapshot diff`, end with 5 when anything differs |
+| `--exit-code` | on `snapshot diff`, end with 5 when the configuration differs. On `tool memory-integrity`, end with 7 when a driver would be blocked, when Windows has recorded a problem with one, or when something could not be checked |
 | `--live` | on `snapshot diff`, compare the file against this machine as it is now rather than against a second file |
 | `--note TEXT` | on `snapshot create`, what the snapshot was taken for, kept inside the file |
 | `--full` | on `show`, print the fields that are genuinely empty as well. On `snapshot diff`, print every field of every entry instead of gathering entries that went from one version to another together. On `history`, print every change on a line of its own instead of one line for a change made again and again |
@@ -711,6 +744,7 @@ single quotes. In a batch file with delayed expansion turned on, cmd eats the `!
 | `4` | somebody stopped the run by hand. Non-zero even when every step still arrived, so a wrapper does not treat an interrupted run as clean |
 | `5` | a comparison ran and found differences. Only with `--exit-code`, because drift is what this tool is for finding, and finding it is not a failure |
 | `6` | a check ran and the answer is no: a service is not as `--expect` says, its answer could not be read, or there was nothing to check - a name that is not there, or a query that picks nothing. Only from `bws check` |
+| `7` | something was found: a driver Memory integrity would block, or one Windows has recorded a problem with. Or something could not be checked. Only from `bws tool memory-integrity` with `--exit-code` |
 
 Ctrl+C has three levels, each saying what the next one costs: the first stops going forward and
 still puts back what was taken, the second leaves things as they are and still prints the report,
@@ -836,9 +870,10 @@ checkbox per item, are the plan. A snapshot at deployment and a diff against the
 plans with preview, cascade, refusal and the way back, stop, start, restart, force stop, force
 restart and start type, snapshots and diffs between two files and against the live machine, in the
 window and on the command line, who changed a start type or installed a service, from the System
-log, in both, the quick fixes of the *Tools* tab and `bws tool`, signatures, privileges, security
-descriptors, triggers, memory, per-user folding, keyboard and screen reader in the window, CSV
-export of the list, a comparison and the change history, JSON and exit codes on the command line.
+log, in both, the quick fixes and the check of drivers against Memory integrity on the *Tools* tab
+and in `bws tool`, signatures, privileges, security descriptors, triggers, memory, per-user folding,
+keyboard and screen reader in the window, CSV export of the list, a comparison, the change history
+and the driver check, JSON and exit codes on the command line.
 
 **Not there yet:** everything under [Honest limits](#honest-limits), above all the stock baseline
 and restore from a snapshot.

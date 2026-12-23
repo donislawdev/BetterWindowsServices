@@ -1,5 +1,5 @@
 {
-  "_translated_from": "242edd5d07ab",
+  "_translated_from": "f8d352fa4fe3",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "انتقل إلى المحتوى",
@@ -39,6 +39,7 @@
   "exit.interrupted": "أوقف شخص التشغيل بيده. رمز غير صفري حتى لو وصلت كل الخطوات، حتى لا يعامل أي غلاف برمجي التشغيل المقطوع على أنه نظيف.",
   "exit.differences": "جرت مقارنة ووجدت أن التكوين انحرف: عنصر أُضيف أو أُزيل، أو عنصر مضبوط بشكل مختلف. وحالة التشغيل وحدها ليست انحرافًا. وذلك فقط مع <code>--exit-code</code>، لأن الانحراف هو ما صُنعت هذه الأداة لإيجاده، وإيجاده ليس فشلًا.",
   "exit.notasexpected": "جرى فحص والإجابة لا: خدمة ليست كما يقول <code>--expect</code>، أو تعذّرت قراءة إجابتها، أو لم يكن هناك ما يُفحص (اسم غير موجود، أو استعلام لا يختار شيئًا). فقط من <code>bws check</code>.",
+  "exit.found": "عُثر على شيء: برنامج تشغيل سيحظره تكامل الذاكرة، أو برنامج سجّل Windows مشكلة فيه. أو تعذّر فحص شيء ما. فقط من <code>bws tool memory-integrity</code> مع <code>--exit-code</code>.",
 
   "switch.query.list": "تضييق القائمة بلغة الاستعلام.",
   "switch.query.check": "اختيار الخدمات المطلوب فحصها، بدل اسم.",
@@ -69,6 +70,7 @@
   "switch.json": "الجواب نفسه كمستند JSON ليقرأه سكربت، على الإخراج القياسي.",
   "switch.note": "ما أُخذت اللقطة من أجله، محفوظًا داخل الملف.",
   "switch.exit-code": "انتهِ بالرمز 5 عندما يختلف التكوين: عنصر أُضيف أو أُزيل، أو عنصر مضبوط بشكل مختلف. وحالة التشغيل وحدها لا تُحتسب. معطّل افتراضيًا، حتى لا يتعثر سكربت يريد طباعة الفروق فقط حين يجد بعضها.",
+  "switch.exit-code.tool-memory-integrity": "انتهِ بالرمز 7 عندما يكون هناك برنامج تشغيل سيُحظر، أو سجّل Windows مشكلة في أحدها، أو تعذّر فحص شيء ما. معطّل افتراضيًا.",
   "switch.live": "قارن الملف بهذا الجهاز كما هو الآن، بدل مقارنته بملف ثانٍ.",
   "switch.timing": "كم استغرق كل جزء من القراءة، على الخطأ القياسي.",
   "switch.dry-run": "عرض الخطة من دون تغيير شيء. ومن دون هذا الخيار تُنفَّذ الخطة نفسها.",

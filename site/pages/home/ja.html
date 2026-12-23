@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - 検索できる services.msc の代替">
 <meta name="description" content="無料でオープンソースの services.msc の代替です。クエリ言語でサービスを検索し、変更を実行前にプレビューし、昨日から何がドリフトしたかを確認できます。">
 <meta name="nav" content="ホーム">
-<meta name="translated-from" content="438f3356d2b2">
+<meta name="translated-from" content="c5e3998b8eed">
 
 <!--
   トップページです。ここにある文はすべて README.md に対応する記述があり、書く前に実行中の
@@ -94,7 +94,7 @@
       <div class="card"><h3>スクロールではなく、質問する</h3><p><code>start:auto !status:running</code> は<em>起動しているはずなのに起動していないもの</em>です。検索ボックスでも <code>bws list --query</code> でも同じ言語で、入力中にフィールドが候補として表示されます。</p></div>
       <div class="card"><h3>何かが起きる前にプランを表示する</h3><p>停止、開始、再起動、スタートアップの種類の変更はすべて、巻き込まれるサービスとともに事前にプレビューされ、プレビューがそのまま実行されます。</p></div>
       <div class="card"><h3>何がドリフトしたか、誰が変更したかを伝える</h3><p><code>bws snapshot create</code> はマシンをファイルに固定し、<code>bws snapshot diff</code> はその後に何が変わったかを、単に開始や停止をしただけのものとは分けて構成として示します。<code>bws history</code> は System ログから、誰がスタートアップの種類を変更し、誰がサービスをインストールしたかを示します。ウィンドウでは、この 3 つすべてを <em>Audit...</em> から実行できます。</p></div>
-      <div class="card"><h3>よくある問題を 1 回の操作で修正する</h3><p><em>Tools</em> タブと <code>bws tool fix</code> は、印刷されないプリンター、出なくなった音、止まった検索の裏にあるサービスを、それに依存するものとともに、ほかの操作と同じプランで再起動します。</p></div>
+      <div class="card"><h3>よくある問題を 1 回の操作で修正する</h3><p><em>Tools</em> タブと <code>bws tool fix</code> は、印刷されないプリンター、出なくなった音、止まった検索の裏にあるサービスを、それに依存するものとともに、ほかの操作と同じプランで再起動します。同じタブの別のツールは、メモリ整合性をオンにしたときに Windows がブロックするドライバーを挙げます。</p></div>
       <div class="card"><h3>止まらないサービスを止める</h3><p>最初は丁寧に停止を要求し、それが失敗した場合にのみプロセスを終了します。同じプロセスに存在するほかのサービスはすべて名前が示されます。</p></div>
       <div class="card"><h3><code>services.msc</code> が隠しているものを表示する</h3><p>実行ファイルを誰が署名したか、Windows がそれを信頼しているか、トリガー、特権、セキュリティ記述子、プロセスとそのメモリ。列として表示でき、検索条件にもできます。</p></div>
       <div class="card"><h3>読み取れなかったときに伝える</h3><p>読み取れなかったフィールドは、空ではなく読み取れなかったものとして報告されます。管理者権限なしで取得したスナップショットには、ファイルの中にそのことが記録されます。</p></div>
