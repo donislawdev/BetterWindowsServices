@@ -156,7 +156,7 @@ internal static class DiffText
         foreach (var entry in entries)
         {
             text.AppendLine(Texts.Of("cli.diff.entry", entry.ServiceName, entry.DisplayName));
-            TrailText.Under(text, "cli.diff.installed", trail?.InstallationOf(entry.ServiceName));
+            TrailText.Installed(text, trail?.InstallationOf(entry.ServiceName));
         }
 
         text.AppendLine();
@@ -211,7 +211,7 @@ internal static class DiffText
             text.AppendLine(line);
         }
 
-        TrailText.Under(text, "cli.diff.changedBy", trail.Of(entry.ServiceName, difference.Field));
+        TrailText.Changed(text, trail.Of(entry.ServiceName, difference.Field));
 
         // Another file that calls itself the same version is not an update, so it is said beside it.
         if (difference.Field == "binaryHash" && entry.VersionOnBothSides is { } version)

@@ -4,17 +4,32 @@ using Bws.Core.History;
 namespace Bws.Cli;
 
 /// <summary>
-/// Who made a change and when, beside the change itself - and what the System log could not say about it,
-/// after the last of them. See <see cref="ChangeTrail"/> for the two changes the log can speak about.
+/// What the System log recorded about a change, by whom and when, beside the change itself - and what it
+/// could not say, after the last of them. See <see cref="ChangeTrail"/> for the two changes it can speak
+/// about, and for why the recorded change is printed whole.
 /// </summary>
 internal static class TrailText
 {
     /// <summary>The line under a changed field, or none when the log holds nothing for it.</summary>
-    internal static void Under(StringBuilder text, string key, ServiceChange? change)
+    internal static void Changed(StringBuilder text, ServiceChange? change)
     {
         if (change is not null)
         {
-            text.AppendLine(Texts.Of(key, HistoryText.When(change.At), HistoryText.Who(change.By)));
+            text.AppendLine(Texts.Of(
+                "cli.diff.changedBy",
+                HistoryText.When(change.At),
+                HistoryText.Who(change.By),
+                HistoryText.Word(change.Words.StartTypeBefore),
+                HistoryText.Word(change.Words.StartTypeAfter)));
+        }
+    }
+
+    /// <summary>The line under an entry that was not there before, or none when no installation was tied to it.</summary>
+    internal static void Installed(StringBuilder text, ServiceChange? change)
+    {
+        if (change is not null)
+        {
+            text.AppendLine(Texts.Of("cli.diff.installed", HistoryText.When(change.At), HistoryText.Who(change.By)));
         }
     }
 
@@ -25,6 +40,11 @@ internal static class TrailText
     internal static void Admissions(StringBuilder text, ChangeTrail trail)
     {
         List<string> said = [];
+
+        if (trail.TiesInstallations)
+        {
+            said.Add(Texts.Of("cli.diff.trail.tied"));
+        }
 
         if (trail.Failure is { } why)
         {

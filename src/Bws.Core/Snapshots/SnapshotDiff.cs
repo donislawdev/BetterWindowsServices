@@ -312,12 +312,13 @@ public sealed partial record SnapshotDiff(
 
         var earlier = Kept(before.Entries, out var leftOutEarlier);
         var later = Kept(after.Entries, out var leftOutLater);
-        var copies = Copies(before.Entries).Concat(Copies(after.Entries)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var copiesEarlier = Copies(before.Entries, after.Entries);
+        var copiesLater = Copies(after.Entries, before.Entries);
 
         // Case-insensitively, because that is how Windows treats a service name, so two
         // spellings are the same service rather than two. What used to stand here was a note
         // saying nothing checked for two entries matching this way - the caller above now does.
-        var left = earlier.ToDictionary(entry => entry.ServiceName, entry => WithoutCopies(entry, copies), StringComparer.OrdinalIgnoreCase);
+        var left = earlier.ToDictionary(entry => entry.ServiceName, entry => WithoutCopies(entry, copiesEarlier), StringComparer.OrdinalIgnoreCase);
         var right = later.ToDictionary(entry => entry.ServiceName, StringComparer.OrdinalIgnoreCase);
 
         var added = new List<EntryPresence>();
@@ -331,7 +332,7 @@ public sealed partial record SnapshotDiff(
         {
             if (left.TryGetValue(entry.ServiceName, out var was))
             {
-                var difference = Compare(was, WithoutCopies(entry, copies), unseen, ignored, caveats.TriggerDetailDiffers);
+                var difference = Compare(was, WithoutCopies(entry, copiesLater), unseen, ignored, caveats.TriggerDetailDiffers);
 
                 if (difference is not null)
                 {

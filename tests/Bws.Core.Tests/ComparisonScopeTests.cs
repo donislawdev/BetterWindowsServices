@@ -87,6 +87,26 @@ public sealed class ComparisonScopeTests
         Assert.True(diff.Drifted);
     }
 
+    /// <summary>
+    /// A name can be a copy on one side and an ordinary service on the other - somebody signed out, and
+    /// something was installed under the name. Each side is read by what it says itself, both ways round.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void An_ordinary_service_under_the_name_a_copy_has_on_the_other_side_still_counts(bool copyFirst)
+    {
+        ScmEntry[] copy = [NeededBy("Mup", "Vendor_1036d1", "Netlogon"), Copy("Vendor_1036d1")];
+        ScmEntry[] ordinary = [NeededBy("Mup", "Vendor_1036d1", "Netlogon"), Entry("Vendor_1036d1")];
+
+        var diff = copyFirst ? Between(copy, ordinary) : Between(ordinary, copy);
+        var difference = Assert.Single(Assert.Single(diff.Changed, entry => entry.ServiceName == "Mup").Differences);
+
+        Assert.Equal("requiredBy", difference.Field);
+        Assert.DoesNotContain("Vendor_1036d1", copyFirst ? difference.Before : difference.After, StringComparison.Ordinal);
+        Assert.Contains("Vendor_1036d1", copyFirst ? difference.After : difference.Before, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void The_template_the_copies_are_made_from_is_still_compared()
     {

@@ -155,23 +155,31 @@ internal static class DiffBrief
             return;
         }
 
-        var line = Texts.Of(key, [entries.Count, .. values]);
+        var said = Texts.Of(key, [entries.Count, .. values]);
+        var taken = ListingTable.Wide(said);
+
+        text.Append(said);
 
         for (var index = 0; index < entries.Count; index++)
         {
             var name = Printable.Of(entries[index].ServiceName) + (index < entries.Count - 1 ? "," : string.Empty);
+            var needs = ListingTable.Wide(name);
 
-            if (ListingTable.Wide(line) + 1 + ListingTable.Wide(name) > Width)
+            if (taken + 1 + needs > Width)
             {
-                text.AppendLine(line);
-                line = Continued + name;
+                text.AppendLine().Append(Continued);
+                taken = Continued.Length;
             }
             else
             {
-                line += " " + name;
+                text.Append(' ');
+                taken++;
             }
+
+            text.Append(name);
+            taken += needs;
         }
 
-        text.AppendLine(line);
+        text.AppendLine();
     }
 }

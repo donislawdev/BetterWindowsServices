@@ -161,7 +161,7 @@ public sealed class DiffBriefTests
 
         var text = DiffText.Render(diff, trail, full);
 
-        Assert.Contains(Lines("    startType: Manual -> Automatic", $"      {HistoryText.When(at)} by SYSTEM"), text, StringComparison.Ordinal);
+        Assert.Contains(Lines("    startType: Manual -> Automatic", $"      last recorded {HistoryText.When(at)} by SYSTEM: a -> b"), text, StringComparison.Ordinal);
         Assert.Contains("holds no start type change since the snapshot for: Spooler", text, StringComparison.Ordinal);
         Assert.Contains("holds no installation since the snapshot that matches: New", text, StringComparison.Ordinal);
 

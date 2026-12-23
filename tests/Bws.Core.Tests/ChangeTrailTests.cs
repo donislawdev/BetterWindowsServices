@@ -62,7 +62,12 @@ public sealed class ChangeTrailTests
 
         ScmEntry[] now = [Entry("Spooler", StartType.Manual), Installed("contoso", "Contoso Agent", Command)];
 
-        Assert.Equal("somebody", Added(now, Put("Contoso Agent", Command.ToUpperInvariant(), "somebody")).InstallationOf("contoso")?.By?.Name);
+        var tied = Added(now, Put("Contoso Agent", Command.ToUpperInvariant(), "somebody"));
+
+        Assert.Equal("somebody", tied.InstallationOf("contoso")?.By?.Name);
+
+        // Said wherever one is shown, because the log holds no service name and the tie is made without it.
+        Assert.True(tied.TiesInstallations);
 
         foreach (var near in new[]
                  {
@@ -75,6 +80,7 @@ public sealed class ChangeTrailTests
             var trail = Added(now, near);
 
             Assert.Null(trail.InstallationOf("contoso"));
+            Assert.False(trail.TiesInstallations);
             Assert.Equal(["contoso"], trail.NotTied);
             Assert.Empty(trail.NotRecorded);
         }

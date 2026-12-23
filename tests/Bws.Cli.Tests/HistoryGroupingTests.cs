@@ -39,6 +39,16 @@ public sealed class HistoryGroupingTests
     }
 
     [Fact]
+    public void A_change_nobody_knows_the_time_of_never_hides_in_a_line_that_says_when()
+    {
+        var (data, _, _) = Asked([], Changed("BITS", 5), Changed("BITS", null));
+        var rows = Rows(data);
+
+        Assert.Equal(["WHEN", "BY", "ENTRY", "CHANGE"], Cells(rows[0]));
+        Assert.Equal([When(5), Texts.Of("cli.history.notRecorded")], rows.Skip(1).Select(row => Cells(row)[0]));
+    }
+
+    [Fact]
     public void Full_and_json_list_each_change()
     {
         ServiceChange[] changes = [Changed("BITS", 5), Changed("BITS", 1)];
@@ -66,10 +76,13 @@ public sealed class HistoryGroupingTests
         Assert.Contains("BITS", table, StringComparison.Ordinal);
         Assert.DoesNotContain("Spooler", table, StringComparison.Ordinal);
         Assert.DoesNotContain("TIMES", table, StringComparison.Ordinal);
-        Assert.Contains($"Only changes since {When(4)} are shown.", said, StringComparison.Ordinal);
 
-        // A change the log holds no time for may belong here, so it is shown rather than quietly dropped.
+        // A change the log holds no time for may belong here, so it is shown rather than quietly dropped - and
+        // then "only since" would not be true of the table.
         Assert.Contains("NoTime", table, StringComparison.Ordinal);
+        Assert.Contains(Texts.Of("cli.history.sinceAndUntimed", When(4)), said, StringComparison.Ordinal);
+        Assert.DoesNotContain("Only changes since", said, StringComparison.Ordinal);
+        Assert.Contains($"Only changes since {When(4)} are shown.", Asked(["--since", "6h"], changes[..3]).Said, StringComparison.Ordinal);
 
         var (json, _, _) = Asked(["--since=6h", "--json"], changes);
         var root = JsonDocument.Parse(json!).RootElement;

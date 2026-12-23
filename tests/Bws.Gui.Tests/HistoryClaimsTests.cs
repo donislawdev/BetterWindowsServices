@@ -65,5 +65,55 @@ public sealed class HistoryClaimsTests
         Assert.Equal(Texts.Of("gui.history.show", Texts.Of("gui.history.show.notSystem")), filter.Button);
     }
 
+    [Fact]
+    public void Two_choices_that_leave_nothing_between_them_say_so_and_the_search_is_not_blamed()
+    {
+        // Each choice shows something by itself: SYSTEM was at it this morning, a person two days ago.
+        var filter = new HistoryFilter(
+            [HistoryLog.BySystem("BITS", HistoryLog.Day(20, 11)), HistoryLog.ByPerson("Spooler", HistoryLog.Day(18, 9))], HistoryLog.Now);
+        var nothing = Texts.Of("gui.history.show.nothing", Texts.Of("gui.history.show.all"), Texts.Of("gui.history.show.anyTime"));
+
+        filter.Groups[1].Single(choice => choice.Name == Texts.Of("gui.history.show.notSystem")).IsChosen = true;
+        filter.Groups[2][1].IsChosen = true;
+
+        Assert.Empty(filter.Rows);
+        Assert.Equal(nothing, filter.Showing);
+
+        // Emptying this search would bring nothing back, so that is not what is asked for.
+        filter.SearchText = "spooler";
+        Assert.Equal(nothing, filter.Showing);
+
+        // With any time again it is the search that decides.
+        filter.Groups[2][0].IsChosen = true;
+        Assert.Single(filter.Rows);
+
+        filter.SearchText = "nobody";
+        Assert.Equal(Texts.Of("gui.history.search.nothing", "nobody"), filter.Showing);
+    }
+
+    [Fact]
+    public void A_choice_from_a_menu_left_open_over_a_reading_does_what_it_says()
+    {
+        var filter = new HistoryFilter(HistoryLog.Ordinary().Changes, HistoryLog.Now);
+        var held = filter.Groups[1].Single(choice => choice.Name == Texts.Of("gui.history.show.notSystem"));
+        var gone = filter.Groups[2][1];
+
+        filter.Renew([HistoryLog.ByPerson("Spooler", HistoryLog.Day(18, 10)), .. HistoryLog.Ordinary().Changes], HistoryLog.Now.AddDays(2));
+
+        held.IsChosen = true;
+
+        Assert.NotSame(held, filter.Groups[1][1]);
+        Assert.True(filter.Groups[1][1].IsChosen);
+        Assert.False(filter.Groups[1][0].IsChosen);
+        Assert.DoesNotContain(filter.Rows, row => row.Entry == "BITS");
+
+        // The last day has nothing in it now, so there is no such choice, and clicking the old one moves nothing.
+        var shown = filter.Rows.ToList();
+
+        gone.IsChosen = true;
+
+        Assert.Equal(shown, filter.Rows);
+    }
+
     private static string Counted(string key, int count) => Texts.Of("gui.history.show.counted", Texts.Of(key), count);
 }

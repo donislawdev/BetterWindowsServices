@@ -48,6 +48,7 @@ public sealed class HistoryFilter : Observable, IRowChoices
     private IReadOnlyList<ServiceChange> _all;
     private IReadOnlyList<IReadOnlyList<RowChoice>> _groups;
     private RowChoice _arranged;
+    private int _ticked;
     private int _shown;
     private string _searchText = string.Empty;
     private string[] _words = [];
@@ -133,12 +134,15 @@ public sealed class HistoryFilter : Observable, IRowChoices
     {
         get
         {
-            // A SEARCH THAT FINDS NOTHING IS A SENTENCE, the only way this table can come out empty - a
-            // tick in the menu always leaves something (RowChoiceSet), so `docs/11` 3.8 asks it here.
-            // Never over an empty log: the sentences above the table already say there is nothing.
-            if (_words.Length > 0 && _shown == 0 && _all.Count > 0)
+            // AN EMPTY TABLE IS A SENTENCE, `docs/11` 3.8, and the sentence is about what emptied it. Each
+            // tick leaves something by itself (RowChoiceSet) and two of them together may not - and then
+            // emptying the search would bring nothing back. Never over an empty log: the sentences above the
+            // table already say there is nothing.
+            if (_shown == 0 && _all.Count > 0)
             {
-                return Texts.Of("gui.history.search.nothing", RowSearch.Typed(_words));
+                return _ticked == 0
+                    ? Texts.Of("gui.history.show.nothing", Texts.Of("gui.history.show.all"), Texts.Of("gui.history.show.anyTime"))
+                    : Texts.Of("gui.history.search.nothing", RowSearch.Typed(_words));
             }
 
             var narrowed = _shown < _all.Count;
@@ -226,16 +230,10 @@ public sealed class HistoryFilter : Observable, IRowChoices
     /// <summary>The lines for the ticks and the search as they stand, in the history's own order - newest first.</summary>
     private List<HistoryRow> Made()
     {
-        var shown = new List<ServiceChange>();
+        var ticked = Enumerable.Range(0, _all.Count).Where(at => _whose.Takes(_all[at]) && _when.Takes(_all[at])).ToList();
+        var shown = ticked.Where(at => RowSearch.Finds(_said[at], _words)).Select(at => _all[at]).ToList();
 
-        for (var i = 0; i < _all.Count; i++)
-        {
-            if (_whose.Takes(_all[i]) && _when.Takes(_all[i]) && RowSearch.Finds(_said[i], _words))
-            {
-                shown.Add(_all[i]);
-            }
-        }
-
+        _ticked = ticked.Count;
         _shown = shown.Count;
 
         var groups = ReferenceEquals(_arranged, _together) ? ChangeGroup.Of(shown) : ChangeGroup.Each(shown);

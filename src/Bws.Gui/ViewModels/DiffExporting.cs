@@ -44,8 +44,10 @@ internal static class DiffExporting
 
         text.Append("\r\n");
 
-        // The table's columns, so who changed it is one of them only when the table has it.
-        string[] who = sheet.NamesWho ? [Texts.Of("gui.diff.column.by")] : [];
+        // The table's columns, so what the log recorded is one of them only when the table has it. Asked once,
+        // because the answer goes through every row.
+        var recorded = sheet.NamesWho;
+        string[] who = recorded ? [Texts.Of("gui.diff.column.by")] : [];
 
         Exporting.Line(
             text,
@@ -62,7 +64,7 @@ internal static class DiffExporting
 
         foreach (var row in rows)
         {
-            string[] by = sheet.NamesWho ? [row.By] : [];
+            string[] by = recorded ? [row.By] : [];
 
             Exporting.Line(text, [row.ServiceName, row.DisplayName, row.Part, row.What, row.Before, row.After, .. by], separator);
         }

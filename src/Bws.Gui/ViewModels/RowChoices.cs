@@ -175,12 +175,14 @@ internal sealed class RowChoiceSet<TRow>
 
     /// <summary>
     /// The choice somebody ticked becomes the one the table shows. Ticking the one already shown puts the
-    /// tick back, and a choice that is not of this group - one the menu held before it was made again -
-    /// does nothing.
+    /// tick back.
+    ///
+    /// <b>Found by its name</b>, because a menu open while the log was being read still holds the choices from
+    /// before, and a click there means what it says. Only one this table no longer offers does nothing.
     /// </summary>
-    private void Choose(RowChoice choice)
+    private void Choose(RowChoice clicked)
     {
-        if (!_takes.ContainsKey(choice))
+        if (_takes.Keys.FirstOrDefault(one => string.Equals(one.Name, clicked.Name, StringComparison.Ordinal)) is not { } choice)
         {
             return;
         }

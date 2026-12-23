@@ -138,9 +138,16 @@ internal static class DiffLines
         _ => null
     };
 
-    /// <summary>Who and when, in one cell of its own, or empty when the log holds nothing about it.</summary>
-    private static string By(ServiceChange? change) =>
-        change is null ? string.Empty : Texts.Of("gui.diff.by", HistoryWords.Who(change.By), HistoryWords.When(change.At));
+    /// <summary>
+    /// Who, when and what the log recorded, in one cell of its own, or empty when it holds nothing. The recorded
+    /// change as well, because it may be an older one than the row shows - <see cref="ChangeTrail"/> says how.
+    /// </summary>
+    private static string By(ServiceChange? change) => change switch
+    {
+        null => string.Empty,
+        { Kind: ChangeKind.Installed } => Texts.Of("gui.diff.by.installed", HistoryWords.Who(change.By), HistoryWords.When(change.At)),
+        _ => Texts.Of("gui.diff.by.changed", HistoryWords.Who(change.By), HistoryWords.When(change.At), HistoryWords.What(change))
+    };
 
     /// <summary>
     /// The before and the after of each row one difference makes: one row, or for the triggers a row per

@@ -5,8 +5,14 @@ using Bws.Core.Snapshots;
 namespace Bws.Core.History;
 
 /// <summary>
-/// Who made the changes a comparison with this machine found, as far as its System log says - the two
-/// halves of the audit put side by side, owner's decision of 2026-12-22.
+/// What the System log recorded about the changes a comparison with this machine found, and who made
+/// them - the two halves of the audit put side by side, owner's decision of 2026-12-22.
+///
+/// <b>What the log recorded is not always what the comparison found</b>, so whoever shows a change from here
+/// shows the change itself and not only the name on it. Somebody sets a start type to automatic, and a tool
+/// then writes "disabled" straight into the registry: the comparison finds "disabled" and the last line in
+/// the log is still the first person's. The two cannot be matched here, because the log writes start types
+/// in the language of the machine - a person reading both can.
 ///
 /// <b>Two kinds of change and no more, because the log records no more</b>: a start type that differs,
 /// and an entry that was not there before. An account, a command or a recovery list changes without
@@ -54,7 +60,13 @@ public sealed record ChangeTrail
     /// <summary>Why the log could not be read, in the words of whatever refused it, or null when it was.</summary>
     public string? Failure { get; private init; }
 
-    /// <summary>The last change of this entry's start type since the snapshot, or null when the log holds none.</summary>
+    /// <summary>
+    /// Whether an entry here was tied to an installation. Whoever shows it says how that was done, because the
+    /// log holds no service name to do it by - see <see cref="Brought"/>.
+    /// </summary>
+    public bool TiesInstallations => Installations.Count > 0;
+
+    /// <summary>The last change of this entry's start type the log recorded since the snapshot, or null when it holds none.</summary>
     public ServiceChange? StartTypeOf(string serviceName) => StartTypes.GetValueOrDefault(serviceName);
 
     /// <summary>
@@ -127,9 +139,10 @@ public sealed record ChangeTrail
         entry.Differences.Any(difference => difference.Field == StartType);
 
     /// <summary>
-    /// Whether this installation is the one that brought the entry. <b>The log writes the display name and
-    /// the command, never the service name</b>, so both have to be the entry's own - a display name alone
-    /// may belong to two entries, and a guess here would name the wrong person.
+    /// Whether this installation is the one that brought the entry, as far as it can be told. <b>The log
+    /// writes the display name and the command, never the service name</b>, so both have to be the entry's
+    /// own - a display name alone may belong to two entries. Two entries with both the same, one of them gone
+    /// since, can still be taken for each other, which is why <see cref="TiesInstallations"/> is said.
     /// </summary>
     private static bool Brought(ServiceChange change, EntryDocument? entry) =>
         entry is not null

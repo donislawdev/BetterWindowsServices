@@ -54,6 +54,7 @@ internal static class DiffCaveats
     {
         (bool Says, Func<string> Line)[] lines =
         [
+            (trail.TiesInstallations, () => Texts.Of("gui.diff.trail.tied")),
             (trail.Failure is not null, () => Texts.Of("gui.diff.trail.failed", trail.Failure ?? string.Empty)),
             (trail.BeforeTheLog.Count > 0, () => trail.LogBegins is { } begins
                 ? Texts.Of("gui.diff.trail.short", HistoryWords.When(begins), Named(trail.BeforeTheLog))

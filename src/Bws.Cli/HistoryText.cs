@@ -46,7 +46,7 @@ internal static class HistoryText
 
         if (since is not null)
         {
-            lines.Add(Texts.Of("cli.history.since", When(since)));
+            lines.Add(Since(shown, since));
         }
 
         if (serviceName is null && history.HasInstallations)
@@ -76,6 +76,15 @@ internal static class HistoryText
 
         return lines;
     }
+
+    /// <summary>
+    /// From when the changes are - and that some may not be, when the log holds no time for one of them. It is
+    /// shown because it may belong (<see cref="ServiceChange.MayBeSince"/>), so "only" would not be true.
+    /// </summary>
+    private static string Since(IReadOnlyList<ServiceChange> shown, DateTimeOffset? since) =>
+        shown.Any(change => change.At is null)
+            ? Texts.Of("cli.history.sinceAndUntimed", When(since))
+            : Texts.Of("cli.history.since", When(since));
 
     /// <summary>A history with no line in it, said by what was asked for.</summary>
     private static string Nothing(string? serviceName, DateTimeOffset? since) => (serviceName, since) switch
@@ -205,5 +214,6 @@ internal static class HistoryText
             : Texts.Of("cli.history.installedWith", string.Join(", ", details), path);
     }
 
-    private static string Word(string? word) => word ?? Texts.Of("cli.history.notRecorded");
+    /// <summary>A word the way Windows wrote it, or that it wrote none.</summary>
+    internal static string Word(string? word) => word ?? Texts.Of("cli.history.notRecorded");
 }

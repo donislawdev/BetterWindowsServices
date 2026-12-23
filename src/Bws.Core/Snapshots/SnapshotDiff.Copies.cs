@@ -30,9 +30,21 @@ public sealed partial record SnapshotDiff
         return kept;
     }
 
-    /// <summary>The names of the per-user session copies among these entries.</summary>
-    private static IEnumerable<string> Copies(IReadOnlyList<EntryDocument> entries) =>
-        entries.Where(IsCopy).Select(entry => entry.ServiceName);
+    /// <summary>
+    /// The names one side's lists are read without: its own per-user session copies, and the other side's as
+    /// far as this side does not hold an entry of that name. <b>What a snapshot says about a name itself
+    /// wins</b> - an ordinary service somebody installed under the name a copy once had is a service, and a
+    /// driver needing it is a change worth reporting.
+    /// </summary>
+    private static HashSet<string> Copies(IReadOnlyList<EntryDocument> side, IReadOnlyList<EntryDocument> other)
+    {
+        var copies = other.Where(IsCopy).Select(entry => entry.ServiceName).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        copies.ExceptWith(side.Select(entry => entry.ServiceName));
+        copies.UnionWith(side.Where(IsCopy).Select(entry => entry.ServiceName));
+
+        return copies;
+    }
 
     private static bool IsCopy(EntryDocument entry) =>
         string.Equals(entry.PerUserRole, nameof(PerUserRole.Instance), StringComparison.Ordinal);
@@ -45,7 +57,7 @@ public sealed partial record SnapshotDiff
     /// on lists that copy by name, and the name gets a new suffix at every sign-in - measured that day:
     /// five entries reported as changed on a machine where nobody had touched them, and --exit-code
     /// answering 5. <b>Names of copies on either side</b>, because a copy one side was not shown is still
-    /// a copy.
+    /// a copy - <see cref="Copies"/>.
     ///
     /// <b>A list only copies were on becomes no list</b>, because that is how a snapshot holds an entry nothing
     /// needs - 715 of 801 that day, and an empty list on none. Left empty, it would differ from the same

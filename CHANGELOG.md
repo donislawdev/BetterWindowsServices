@@ -22,7 +22,9 @@ is not part of this repository.
   in the list* goes back to exactly the entries that did not pass, and under the answer stands the same
   check as a `bws check` command, ready for a script. The check changes nothing.
 - A comparison with this computer says who changed a startup type and who installed a new entry, and
-  when, as far back as the System log goes. In the window it is the *Changed by* column. When the log
+  when, as far back as the System log goes. In the window it is the *Last recorded change* column. It
+  shows the change the log recorded as well, because a program that writes a startup type straight into
+  the registry leaves nothing in the log, and the last change there is then an older one. When the log
   does not reach back far enough, or holds nothing about a change, the comparison says so.
 - `bws history --since 24h`, `--since 7d` or `--since 2026-12-01` shows only the changes made since
   then. The *Show* menu of *Change history* in the window has the same: *Last 24 hours*, *Last 7 days*

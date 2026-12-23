@@ -40,8 +40,9 @@ internal static class Searching
 
     /// <summary>
     /// Samples <paramref name="gen"/> the way <c>Gen.Sample</c> does and returns how many times the
-    /// property was called.
+    /// property was called. It fails the test that calls it, and the attribute is how SonarCloud knows.
     /// </summary>
+    [AssertionMethod]
     internal static long Searched<T>(this Gen<T> gen, Func<T, bool> holds, Draws<T> draws)
     {
         long calls = 0;
@@ -90,6 +91,13 @@ internal static class Searching
         }
     }
 }
+
+/// <summary>
+/// On a method that fails a test by itself. SonarCloud goes by the NAME of the attribute (rule S2699), so
+/// this one is ours and nothing else reads it.
+/// </summary>
+[AttributeUsage(AttributeTargets.Method)]
+internal sealed class AssertionMethodAttribute : Attribute;
 
 /// <summary>
 /// How much one property draws on a pull request, and how it reports - one argument rather than

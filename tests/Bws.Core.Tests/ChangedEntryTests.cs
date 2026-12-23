@@ -55,6 +55,8 @@ public sealed class ChangedEntryTests
     [InlineData(Older, null, false)]
     [InlineData(Older, Store, false)]
     [InlineData(Older, Store + @"_2b41ab7601e0c1d2\iaiouart.sys", false)]
+    [InlineData(@"C:\tools\host.exe " + Older, @"C:\tools\host.exe " + Newer, false)]
+    [InlineData(@"""C:\my tools\host.exe"" " + Older, @"""C:\my tools\host.exe"" " + Newer, false)]
     [InlineData(@"C:\Chrome\156.0.8078.48\elevation_service.exe", @"C:\Chrome\159.0.8154.113\elevation_service.exe", false)]
     public void Only_the_same_driver_put_into_the_store_again_is_not_a_setting(string before, string? after, bool restaged)
     {

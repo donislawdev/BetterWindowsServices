@@ -62,17 +62,25 @@ internal static class DifferenceKinds
     /// A command inside the driver store without the number that ends the folder, or nothing when it is
     /// not one. What stands before the store and the package compare without case, the way paths do. What
     /// follows compares exactly, because it holds the arguments too.
+    ///
+    /// <b>Looked for only in the part that names the file.</b> A program handed a path in the store as an
+    /// argument has that path because somebody typed it, so another one is another setting.
     /// </summary>
     private static (string Store, string Package, string Tail)? Package(string? command)
     {
-        var at = command?.IndexOf(DriverStore, StringComparison.OrdinalIgnoreCase) ?? -1;
+        if (command is null)
+        {
+            return null;
+        }
+
+        var at = command.IndexOf(DriverStore, 0, SnapshotDiff.FileEnds(command), StringComparison.OrdinalIgnoreCase);
 
         if (at < 0)
         {
             return null;
         }
 
-        var folder = command![(at + DriverStore.Length)..];
+        var folder = command[(at + DriverStore.Length)..];
         var end = folder.IndexOf('\\', StringComparison.Ordinal);
         var number = end - Digits;
 

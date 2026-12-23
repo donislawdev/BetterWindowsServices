@@ -172,21 +172,25 @@ public sealed class WindowActionsPropertyTests
         /// <summary>What the window says that the plain machine does not, or nothing.</summary>
         internal string? Wrong() => Listed() ?? Moved() ?? Told() ?? Counts() ?? Panel();
 
-        /// <summary>The rows are the ones the last reading and the last query leave, each once - or the held ones, untouched.</summary>
+        /// <summary>
+        /// The rows are the ones the last reading and the last query leave, each once - or the held ones,
+        /// untouched. An empty list has nothing under the pointer, so it takes rows even while it is held, and
+        /// those are asked for by the same rule. Only their order is taken from the window.
+        /// </summary>
         private string? Listed()
         {
             var rows = Names();
+            var held = _heldRows is { Count: > 0 };
 
-            // An empty list has nothing under the pointer, so it takes rows even while it is held.
+            var owed = held ? _heldRows! : [.. _read.Values.Where(one => InScope(one) && _asked.Takes!(one)).Select(one => one.Name)];
+            var right = held
+                ? owed.SequenceEqual(rows)
+                : owed.Order(StringComparer.Ordinal).SequenceEqual(rows.Order(StringComparer.Ordinal));
+
             if (_heldRows is { Count: 0 })
             {
                 _heldRows = rows;
             }
-
-            var owed = _heldRows ?? [.. _read.Values.Where(one => InScope(one) && _asked.Takes!(one)).Select(one => one.Name)];
-            var right = _heldRows is null
-                ? owed.Order(StringComparer.Ordinal).SequenceEqual(rows.Order(StringComparer.Ordinal))
-                : owed.SequenceEqual(rows);
 
             return right ? null : $"the list holds [{string.Join(", ", rows)}] and should hold [{string.Join(", ", owed)}]";
         }

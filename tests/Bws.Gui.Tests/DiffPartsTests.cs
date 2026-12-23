@@ -135,11 +135,14 @@ public sealed class DiffPartsTests : IDisposable
     [Fact]
     public async Task Somebody_the_log_names_is_said_beside_the_change_in_the_table_and_in_the_file()
     {
-        var sheet = await Compared(new HistoryLog(Log(HistoryLog.ByPerson("Spooler", Later))));
+        var recorded = HistoryLog.ByPerson("Spooler", Later);
+        var sheet = await Compared(new HistoryLog(Log(recorded)));
         var row = Assert.Single(sheet.Lines, row => row.ServiceName == "Spooler");
 
-        Assert.Equal(Texts.Of("gui.diff.by", @"PC\someone", HistoryWords.When(Later)), row.By);
-        Assert.Equal(Visibility.Visible, ByColumn(sheet));
+        // The log's last change is to "demand start" and the machine reads disabled, so something wrote that past
+        // the service manager. The recorded change stands in the row, or it would name somebody for the other one.
+        Assert.Equal(Texts.Of("gui.diff.by.changed", @"PC\someone", HistoryWords.When(Later), HistoryWords.What(recorded)), row.By);
+        Assert.Contains("demand start", row.By, StringComparison.Ordinal);
         Assert.Empty(sheet.Caveats);
 
         // Looked for by the person, because "what did they change" is asked too.
@@ -147,6 +150,23 @@ public sealed class DiffPartsTests : IDisposable
         Assert.Equal([row], sheet.Filter.Rows);
 
         Assert.Contains(row.By, DiffExporting.AsCsv(sheet, sheet.Filter.Rows, ","), StringComparison.Ordinal);
+
+        // Last, because a table once drawn follows the rows, and only its own thread may move them then.
+        Assert.Equal(Visibility.Visible, ByColumn(sheet));
+    }
+
+    [Fact]
+    public async Task Somebody_who_installed_an_entry_is_named_with_how_that_is_known()
+    {
+        const string Command = @"C:\Agent\agent.exe";
+
+        var agent = Rows.Entry("agent") with { DisplayName = "Contoso Agent", BinaryPath = Reading<string>.Present(Command) };
+        var sheet = await Compared(new HistoryLog(Log(HistoryLog.Installed("Contoso Agent", Command, Later))), agent);
+
+        Assert.Equal(
+            Texts.Of("gui.diff.by.installed", @"PC\someone", HistoryWords.When(Later)),
+            Assert.Single(sheet.Lines, row => row.ServiceName == "agent").By);
+        Assert.Contains(Texts.Of("gui.diff.trail.tied"), sheet.Caveats);
     }
 
     [Fact]
@@ -179,7 +199,7 @@ public sealed class DiffPartsTests : IDisposable
         [.. changes]);
 
     /// <summary>A snapshot taken, a start type changed two hours later, and the machine compared with the file.</summary>
-    private async Task<DiffSheet> Compared(HistoryLog history)
+    private async Task<DiffSheet> Compared(HistoryLog history, params ScmEntry[] came)
     {
         var clock = new SteppedClock();
         var path = Path.Combine(_folder, "before.json");
@@ -189,7 +209,7 @@ public sealed class DiffPartsTests : IDisposable
         clock.Advance(TimeSpan.FromHours(2));
 
         var changed = Rows.Entry("Spooler") with { StartType = Reading<StartType>.Present(StartType.Disabled) };
-        var model = new MainViewModel(new LiveMachine(changed), clock, new Inspector(), history: history);
+        var model = new MainViewModel(new LiveMachine([changed, .. came]), clock, new Inspector(), history: history);
 
         await model.Snapshotting.CompareAsync(path);
 
