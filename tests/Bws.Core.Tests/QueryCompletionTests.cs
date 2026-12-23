@@ -292,6 +292,18 @@ public sealed class QueryCompletionTests
         Assert.Equal(QueryFields.Names, QueryCompletions.OnRequest(null, 3).Select(offered => offered.Word));
     }
 
+    [Theory]
+    [InlineData("-")]
+    [InlineData("-sta")]
+    [InlineData("!-sta")]
+    [InlineData("-status:r")]
+    public void Nothing_is_offered_in_place_of_a_minus(string text)
+    {
+        // Taking status: from the list would put it over the minus, and turn "not these" into "these".
+        Assert.Empty(QueryCompletions.WhileTyping(text, text.Length));
+        Assert.Empty(QueryCompletions.OnRequest(text, text.Length));
+    }
+
     [Fact]
     public void The_reserved_words_are_one_list_in_the_order_they_are_offered()
     {

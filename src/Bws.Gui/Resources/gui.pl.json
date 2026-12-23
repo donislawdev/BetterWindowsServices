@@ -878,6 +878,8 @@
   "gui.diff.caveat.instancesLeftOut": "Kopie usług na użytkownika w sesjach pojawiają się i znikają razem z zalogowanymi osobami, więc nie są porównywane - w snapshocie: {0}, teraz: {1}.",
   "gui.diff.caveat.refusedByBoth.one": "Windows nie podał {0} żadnej ze stron dla {1} wpisu, więc nie porównano go pod tym kątem: {2}",
   "gui.diff.caveat.refusedByBoth.many": "Windows nie podał {0} żadnej ze stron dla części wpisów ({1}), więc nie porównano ich pod tym kątem: {2}",
+  "gui.diff.caveat.refusedFields.one": "Windows nie podał żadnej ze stron części pól wpisu {1} ({0}), więc nie porównano go pod tym kątem: {2}",
+  "gui.diff.caveat.refusedFields.many": "Windows nie podał żadnej ze stron części pól ({0}) dla części wpisów ({1}), więc nie porównano ich pod tym kątem. Pola: {2}. Wpisy: {3}",
   "gui.diff.caveat.notCompared.one": "{0} wpis ma pole, dla którego jedna strona nie ma wartości, a jego wiersz mówi „nie porównano”.",
   "gui.diff.caveat.notCompared.many": "Wpisy, które mają pole bez wartości po jednej stronie ({0}): ich wiersze mówią „nie porównano”.",
   "gui.diff.files.title": "Co różni dwa snapshoty",
@@ -1057,6 +1059,7 @@
   "gui.query.listIsPrevious": "Lista poniżej nadal pokazuje odpowiedź na ostatnie zapytanie, które dało się odczytać.",
 
   "gui.query.unknownField": "Nie ma pola o nazwie {0}. Pola, których można użyć: {1}.",
+  "gui.query.leadingMinus": "{0}: zaczyna się od minusa, który nic tu nie znaczy. Napisz !{1}:, żeby pominąć takie wpisy, albo {1}:, żeby je znaleźć.",
   "gui.query.unknownValue": "{1} nie ma wartości {0}. Przyjmuje: {2}.",
   "gui.query.unknownValueNearest": "{1} nie ma wartości {0}. Czy chodziło o {2}? Przyjmuje: {3}.",
   "gui.query.badPattern": "Nie udało się odczytać wyrażenia /{0}/. {1}",

@@ -123,9 +123,9 @@ internal static class Queries
         select name + separator + string.Join(",", values);
 
     private static readonly Gen<string> Member =
-        from negated in Gen.Int[0, 4]
+        from before in Gen.Frequency((8, Gen.Const(string.Empty)), (2, Gen.Const("!")), (1, Gen.OneOf("-", "!-", "-!")))
         from body in Gen.Frequency((6, FieldMember), (2, Text), (1, Stray))
-        select (negated == 0 ? "!" : string.Empty) + body;
+        select before + body;
 
     /// <summary>A whole line: one to four members, mostly separated the way people separate them.</summary>
     internal static readonly Gen<string> Shaped =

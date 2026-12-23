@@ -42,6 +42,15 @@ public enum QueryProblemKind
     /// <summary>A field nobody knows. <see cref="QueryProblem.Alternatives"/> lists the real ones.</summary>
     UnknownField,
 
+    /// <summary>
+    /// A field with a minus in front of it. <see cref="QueryProblem.Field"/> is the name without it.
+    ///
+    /// Its own kind rather than <see cref="UnknownField"/>, because the name is right and a list of names
+    /// would not help. The person either meant to leave those entries out, which is written with <c>!</c>, or
+    /// typed a minus they did not need - so the sentence has both.
+    /// </summary>
+    LeadingMinus,
+
     /// <summary>A value outside the set a field accepts. <see cref="QueryProblem.Nearest"/> is the closest one.</summary>
     UnknownValue,
 
@@ -119,6 +128,16 @@ public enum QueryProblemKind
 /// </summary>
 public sealed record QueryProblem
 {
+    /// <summary>What is wrong with a name that is no field: a minus stands in front of one, or nobody knows it.</summary>
+    internal static QueryProblem NoField(string name)
+    {
+        var bare = name.TrimStart('-');
+
+        return bare.Length < name.Length && QueryFields.Find(bare) is not null
+            ? new QueryProblem { Kind = QueryProblemKind.LeadingMinus, Text = name, Field = bare }
+            : new QueryProblem { Kind = QueryProblemKind.UnknownField, Text = name, Alternatives = [.. QueryFields.All.Select(known => known.Name)] };
+    }
+
     public required QueryProblemKind Kind { get; init; }
 
     /// <summary>The fragment the person wrote that caused this.</summary>

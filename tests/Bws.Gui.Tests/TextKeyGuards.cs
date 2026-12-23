@@ -172,6 +172,22 @@ public sealed class TextKeyGuards
         new(@"Answered\(\s*""(gui\.[^""]+)""", RegexOptions.Compiled, TimeSpan.FromSeconds(5))
     ];
 
+    /// <summary>
+    /// A SIXTEENTH SHAPE, 2026-12-23, and the first in two halves. Which sentence an answer calls for is chosen in the
+    /// core, in one table the command line reads too, so the name stands there and the window writes only what goes
+    /// before it: <c>Texts.Of("gui.query." + sentence.Name, sentence.Facts)</c>.
+    ///
+    /// <b>Both halves are still literals where somebody chooses them</b>, and the pairs are named here one by one. A
+    /// key put together from anything else is reported as it always was: its first half is asked for and no sentence
+    /// has that name.
+    /// </summary>
+    private static readonly (string FirstHalf, string Table)[] Halves =
+    [
+        ("gui.query.", @"Bws.Core\Querying\QueryProblemSentence.cs")
+    ];
+
+    private static readonly Regex Named = new(@"new\(\s*""([^""]+)""", RegexOptions.Compiled, TimeSpan.FromSeconds(5));
+
     [Fact]
     public void Every_sentence_the_window_can_say_is_said_somewhere()
     {
@@ -256,6 +272,16 @@ public sealed class TextKeyGuards
                 {
                     used.Add(match.Groups[1].Value);
                 }
+            }
+        }
+
+        // The first half goes and the whole keys come in its place. A window that stopped asking keeps neither, so the
+        // sentences of a table nobody reads are orphans like any other.
+        foreach (var (firstHalf, table) in Halves)
+        {
+            if (used.Remove(firstHalf))
+            {
+                used.UnionWith(Named.Matches(File.ReadAllText(Path.Combine(source, table))).Select(match => firstHalf + match.Groups[1].Value));
             }
         }
 

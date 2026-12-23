@@ -79,6 +79,25 @@ public sealed class DiffSheetTests
             sheet.Caveats);
     }
 
+    [Fact]
+    public void Fields_refused_on_the_same_entry_are_one_sentence_so_the_table_stays_on_the_screen()
+    {
+        // Seen 2026-12-23 without administrator rights: seventeen sentences about one service, and no table.
+        var closed = Rows.Entry("McmSvc") with
+        {
+            Description = Reading<string>.Denied(5, "no"),
+            Account = Reading<string>.Denied(5, "no"),
+            StartType = Reading<StartType>.Denied(5, "no")
+        };
+
+        var said = Sheet([closed], [closed]).Caveats;
+        string[] fields = ["account", "description", "startType"];
+
+        Assert.Equal(
+            Texts.Of("gui.diff.caveat.refusedFields.one", 3, "McmSvc", string.Join(", ", fields.Select(DiffLines.Label))),
+            Assert.Single(said, line => line.Contains("McmSvc", StringComparison.Ordinal)));
+    }
+
     /// <summary>
     /// <b>A row per trigger only one side holds, the other side the word for nothing</b> - backlog 625, the
     /// owner's decision "a line per trigger" of 2026-10-27, the command line's lines as rows. A value

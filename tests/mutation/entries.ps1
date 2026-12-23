@@ -5024,7 +5024,7 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     },
     @{
         Name = 'diff: the file version caveat is said in the terminal'
-        File = 'src\Bws.Cli\DiffText.cs'
+        File = 'src\Bws.Cli\DiffCaveatText.cs'
         From = '(caveats.FileVersionSourceDiffers, () => Texts.Of("cli.diff.caveat.fileVersion")),'
         To = '(false, () => Texts.Of("cli.diff.caveat.fileVersion")),'
         Test = 'Bws.Cli.Tests.DiffOutputTests.The_caveat_of_schema_six_is_said_and_written_last'
@@ -5258,9 +5258,9 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     },
     @{
         Name = 'diff text: a field refused to both sides is one line among the caveats'
-        File = 'src\Bws.Cli\DiffText.cs'
-        From = '            .Concat(diff.RefusedByBoth.Select(Refused))'
-        To = '            .Concat(diff.RefusedByBoth.Take(0).Select(Refused))'
+        File = 'src\Bws.Cli\DiffCaveatText.cs'
+        From = '            .Concat(diff.RefusedInAll.Select(Refused))'
+        To = '            .Concat(diff.RefusedInAll.Take(0).Select(Refused))'
         Test = 'DiffOutputTests.A_field_refused_to_both_snapshots_is_one_line_naming_the_entries_and_nothing_else_differs'
     },
     @{
@@ -5290,8 +5290,8 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     @{
         Name = 'window diff: a field refused to both sides is a caveat above the table'
         File = 'src\Bws.Gui\ViewModels\DiffCaveats.cs'
-        From = '        return [.. lines.Where(line => line.Says).Select(line => line.Line()), .. diff.RefusedByBoth.Select(Refused)];'
-        To = '        return [.. lines.Where(line => line.Says).Select(line => line.Line()), .. diff.RefusedByBoth.Take(0).Select(Refused)];'
+        From = '        return [.. lines.Where(line => line.Says).Select(line => line.Line()), .. diff.RefusedInAll.Select(Refused)];'
+        To = '        return [.. lines.Where(line => line.Says).Select(line => line.Line()), .. diff.RefusedInAll.Take(0).Select(Refused)];'
         Test = 'DiffSheetTests.A_field_refused_to_both_sides_is_one_sentence_above_the_table_and_no_row'
     },
     @{

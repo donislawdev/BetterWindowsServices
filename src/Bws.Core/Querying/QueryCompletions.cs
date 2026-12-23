@@ -192,8 +192,9 @@ public static class QueryCompletions
         var offered = new List<QueryCompletion>();
 
         // Every name fits an empty prefix, and twenty-one rows under a box somebody has just
-        // clicked into is noise - unless they asked for it.
-        if (prefix.Length == 0 && !asked)
+        // clicked into is noise - unless they asked for it. And no name begins with a minus: offering
+        // status: for -sta would take the minus out of the box, and with it what somebody meant by it.
+        if ((prefix.Length == 0 && !asked) || typed.StartsWith('-'))
         {
             return offered;
         }

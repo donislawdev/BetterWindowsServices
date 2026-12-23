@@ -447,8 +447,9 @@ display name, the account and the launch path. A field narrows it:
 | `sidtype`, `sddl`, `pid`, `memory`, `path`, `name`, `display`, `description` | the rest | every field and value is on the [query language page](https://betterwindowsservices.donislawdev.com/query-language/), and a mistyped field name makes `bws` list them all |
 
 Text fields match *contains* by default, `name:=spooler` is exact, `name:spool*` takes wildcards,
-and `name:/^Sql.*/` is a regular expression. `!` negates a term, a comma is *or* inside a field,
-and quotes protect anything with spaces or colons: `account:"NT SERVICE\McmSvc"`. The same field
+and `name:/^Sql.*/` is a regular expression. `!` negates a term, where many
+search boxes use a minus (`-status:running` is refused). A comma is *or* inside a field, and
+quotes protect anything with spaces or colons: `account:"NT SERVICE\McmSvc"`. The same field
 written twice means either, the way two ticked filters do - except two bounds on a number, which
 narrow: `pid:>1000 pid:<2000`. Every field accepts `none`, `any` and `?` - the last one finds the
 entries where the tool could not read that field, or has not read it, which is a question

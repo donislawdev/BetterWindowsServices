@@ -543,12 +543,15 @@
   "cli.diff.caveat.neitherRead": "On at least one entry neither snapshot holds these fields, so those entries were not compared on them: {0}",
   "cli.diff.caveat.refusedByBoth.many": "Windows would not give {0} to either snapshot for {1} entries, so they were not compared on it: {2}",
   "cli.diff.caveat.refusedByBoth.one": "Windows would not give {0} to either snapshot for {1} entry, so it was not compared on it: {2}",
+  "cli.diff.caveat.refusedFields.one": "Windows would not give {0} fields of {1} to either snapshot, so it was not compared on them: {2}",
+  "cli.diff.caveat.refusedFields.many": "Windows would not give {0} fields of {1} entries to either snapshot, so they were not compared on them. Fields: {2}. Entries: {3}",
   "cli.info.timingCompared": "Read and compared two snapshots in {0} ms.",
 
   "cli.cell.megabytes": "{0} MB",
   "cli.cell.memoryShared": "{0} (shared by {1})",
 
   "cli.query.unknownField": "There is no field called {0}. Fields you can use: {1}.",
+  "cli.query.leadingMinus": "{0}: starts with a minus, which means nothing here. Write !{1}: to leave such entries out, or {1}: to find them.",
   "cli.query.unknownValue": "{1} has no value {0}. It accepts: {2}.",
   "cli.query.unknownValueNearest": "{1} has no value {0}. Did you mean {2}? It accepts: {3}.",
   "cli.query.badPattern": "The expression /{0}/ could not be read. {1}",

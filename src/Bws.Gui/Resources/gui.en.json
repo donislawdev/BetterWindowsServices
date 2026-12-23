@@ -878,6 +878,8 @@
   "gui.diff.caveat.instancesLeftOut": "Per-user session copies come and go with the people signed in, so they are not compared - in the snapshot: {0}, now: {1}.",
   "gui.diff.caveat.refusedByBoth.one": "Windows would not give {0} to either side for {1} entry, so it was not compared on it: {2}",
   "gui.diff.caveat.refusedByBoth.many": "Windows would not give {0} to either side for {1} entries, so they were not compared on it: {2}",
+  "gui.diff.caveat.refusedFields.one": "Windows would not give {0} fields of {1} to either side, so it was not compared on them: {2}",
+  "gui.diff.caveat.refusedFields.many": "Windows would not give {0} fields of {1} entries to either side, so they were not compared on them. Fields: {2}. Entries: {3}",
   "gui.diff.caveat.notCompared.one": "{0} entry has a field one side holds no value for, and its row says not compared.",
   "gui.diff.caveat.notCompared.many": "{0} entries have a field one side holds no value for, and their rows say not compared.",
   "gui.diff.files.title": "What differs between two snapshots",
@@ -1057,6 +1059,7 @@
   "gui.query.listIsPrevious": "The list below still shows the answer to the last query that could be read.",
 
   "gui.query.unknownField": "There is no field called {0}. Fields you can use: {1}.",
+  "gui.query.leadingMinus": "{0}: starts with a minus, which means nothing here. Write !{1}: to leave such entries out, or {1}: to find them.",
   "gui.query.unknownValue": "{1} has no value {0}. It accepts: {2}.",
   "gui.query.unknownValueNearest": "{1} has no value {0}. Did you mean {2}? It accepts: {3}.",
   "gui.query.badPattern": "The expression /{0}/ could not be read. {1}",

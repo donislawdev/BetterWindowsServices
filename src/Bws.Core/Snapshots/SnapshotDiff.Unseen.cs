@@ -1,4 +1,29 @@
+using System.Globalization;
+
 namespace Bws.Core.Snapshots;
+
+/// <summary>
+/// A field Windows refused to BOTH snapshots, and the entries it refused it on.
+///
+/// <b>Its own shape since 2026-10-14 (backlog 559, owner's decision).</b> Until then a field refused
+/// on both sides was named against each entry like a field only one side could read, so a machine
+/// compared with itself a minute later listed ten entries as "not fully compared" every time - their
+/// descriptions point at a resource file that is not there, and Windows says so to both snapshots.
+/// Nothing about those entries is uncertain in a way one of the two snapshots could have settled, so
+/// it is said once for the whole comparison, the way a field neither snapshot asked about is.
+/// </summary>
+/// <param name="Entries">Service names, in the order the comparison walked them.</param>
+public sealed record RefusedField(string Field, IReadOnlyList<string> Entries);
+
+/// <summary>
+/// Every field Windows refused to both snapshots on exactly the same entries, for a person to read.
+///
+/// <b>One service that lets nobody read it is refused on every field there is.</b> Seen 2026-12-23 in a session
+/// without administrator rights: a sentence per field was twenty of them, seventeen about one entry, and at the
+/// window's least size they pushed the table off the screen. The machine-readable comparison keeps a line per
+/// field, which is the shape a script reads.
+/// </summary>
+public sealed record RefusedTogether(IReadOnlyList<string> Fields, IReadOnlyList<string> Entries);
 
 /// <summary>
 /// What a comparison could not look at: fields one side refused, fields nobody asked about, and since
@@ -10,6 +35,20 @@ namespace Bws.Core.Snapshots;
 /// </summary>
 public sealed partial record SnapshotDiff
 {
+    /// <summary>
+    /// <see cref="RefusedByBoth"/> with the fields refused on the same entries put together, in its order. The
+    /// length stands before each name, because a file from elsewhere may hold any character in one, and two
+    /// lists that only look alike would hide a refusal.
+    /// </summary>
+    public IReadOnlyList<RefusedTogether> RefusedInAll =>
+    [
+        .. RefusedByBoth
+            .GroupBy(
+                refused => string.Concat(refused.Entries.Select(name => string.Create(CultureInfo.InvariantCulture, $"{name.Length}:{name}"))),
+                StringComparer.Ordinal)
+            .Select(same => new RefusedTogether([.. same.Select(refused => refused.Field)], same.First().Entries))
+    ];
+
     /// <summary>
     /// The entries the earlier side holds and the later one does not, each put where it belongs - and the
     /// ones the manager still holds handed back, in the order they came.

@@ -203,6 +203,36 @@ public sealed class DiffOutputTests
             StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// A service nobody may read is refused on every field, and a line for each of them was twenty lines before
+    /// the first change. Fields refused on the same entries share one, and the document keeps one per field.
+    /// </summary>
+    [Fact]
+    public void Fields_refused_on_the_same_entries_share_a_line_and_the_json_keeps_one_each()
+    {
+        var diff = Of(changed: []) with
+        {
+            RefusedByBoth =
+            [
+                new RefusedField("account", ["McmSvc"]),
+                new RefusedField("description", ["IsoSessionCore", "McmSvc"]),
+                new RefusedField("recovery", ["McmSvc"]),
+                new RefusedField("requiredBy", ["BFE"]),
+                new RefusedField("triggers", ["IsoSessionCore", "McmSvc"])
+            ]
+        };
+
+        var said = DiffText.Render(diff).Split(Environment.NewLine).Where(line => line.StartsWith("Windows would not give", StringComparison.Ordinal));
+
+        Assert.Equal(
+        [
+            "Windows would not give 2 fields of McmSvc to either snapshot, so it was not compared on them: account, recovery",
+            "Windows would not give 2 fields of 2 entries to either snapshot, so they were not compared on them. Fields: description, triggers. Entries: IsoSessionCore, McmSvc",
+            Texts.Of("cli.diff.caveat.refusedByBoth.one", "requiredBy", 1, "BFE")
+        ], said);
+        Assert.Equal(5, Document(diff).GetProperty("refusedByBoth").GetArrayLength());
+    }
+
     [Fact]
     public void A_field_refused_to_both_snapshots_is_written_last_with_its_entries()
     {

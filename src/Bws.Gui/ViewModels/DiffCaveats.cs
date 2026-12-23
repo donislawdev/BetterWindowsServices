@@ -40,7 +40,7 @@ internal static class DiffCaveats
             (diff.NotFullyCompared.Count > 0, () => NotCompared(diff.NotFullyCompared.Count))
         ];
 
-        return [.. lines.Where(line => line.Says).Select(line => line.Line()), .. diff.RefusedByBoth.Select(Refused)];
+        return [.. lines.Where(line => line.Says).Select(line => line.Line()), .. diff.RefusedInAll.Select(Refused)];
     }
 
     /// <summary>
@@ -84,15 +84,21 @@ internal static class DiffCaveats
             : Texts.Of("gui.diff.caveat.notCompared.many", entries);
 
     /// <summary>
-    /// A field Windows refused to both sides, once, with the entries it refused it on - backlog 559,
-    /// the same line the command line prints since 2026-10-14.
+    /// What Windows refused to both sides, once, with the entries it refused it on - backlog 559, the same
+    /// line the command line prints since 2026-10-14. Fields refused on the same entries share the sentence,
+    /// or one entry nobody may read takes the table off the screen - <see cref="RefusedTogether"/>.
     /// </summary>
-    private static string Refused(RefusedField field)
+    private static string Refused(RefusedTogether refused)
     {
-        var entries = Named(field.Entries);
+        var fields = string.Join(", ", refused.Fields.Select(DiffLines.Label));
+        var entries = Named(refused.Entries);
 
-        return field.Entries.Count == 1
-            ? Texts.Of("gui.diff.caveat.refusedByBoth.one", DiffLines.Label(field.Field), field.Entries.Count, entries)
-            : Texts.Of("gui.diff.caveat.refusedByBoth.many", DiffLines.Label(field.Field), field.Entries.Count, entries);
+        return (refused.Fields.Count, refused.Entries.Count) switch
+        {
+            (1, 1) => Texts.Of("gui.diff.caveat.refusedByBoth.one", fields, 1, entries),
+            (1, _) => Texts.Of("gui.diff.caveat.refusedByBoth.many", fields, refused.Entries.Count, entries),
+            (_, 1) => Texts.Of("gui.diff.caveat.refusedFields.one", refused.Fields.Count, entries, fields),
+            _ => Texts.Of("gui.diff.caveat.refusedFields.many", refused.Fields.Count, refused.Entries.Count, fields, entries)
+        };
     }
 }
