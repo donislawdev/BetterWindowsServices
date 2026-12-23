@@ -10,7 +10,7 @@ namespace Bws.Gui;
 /// "Show" over a table - the markup says the rest.
 ///
 /// <b>The menu is made here, one MenuItem per choice</b>, the way the bar makes the items under
-/// "Audit..." - each a real item with its own automation peer from the moment the choices arrive,
+/// "Audit" - each a real item with its own automation peer from the moment the choices arrive,
 /// rather than containers an ItemsSource makes only once the menu opens (`docs/10` traps 7 and 19).
 /// What a choice does is the choices' own, bound through the item's style. A line goes between two
 /// groups, because each group is its own question with its own tick.

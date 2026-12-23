@@ -13,6 +13,9 @@ public partial class SettingsView : UserControl
 {
     public SettingsView() => InitializeComponent();
 
+    /// <summary>The way back to the list, the same button every view of the audit has.</summary>
+    internal Button Back => BackButton;
+
     internal Button Restart => RestartButton;
 
     internal Button ForgetRecent => ForgetButton;

@@ -142,8 +142,8 @@ public sealed class HistoryTests
         Assert.False(model.ListOnScreen);
         Assert.Equal(string.Empty, sheet.Said);
         Assert.Equal(4, sheet.Filter.Rows.Count);
-        Assert.StartsWith(Texts.Of("gui.history.log.cleared", HistoryWords.When(HistoryLog.Day(11, 16)), @"PC\someone"), sheet.Admissions[0], StringComparison.Ordinal);
-        Assert.Contains(Texts.Of("gui.history.installedUnderDisplayName"), sheet.Admissions);
+        Assert.StartsWith(Texts.Of("gui.history.log.cleared", HistoryWords.When(HistoryLog.Day(11, 16)), @"PC\someone"), sheet.Admissions[0].Text, StringComparison.Ordinal);
+        Assert.Contains(new HistoryNote(Texts.Of("gui.history.installedUnderDisplayName")), sheet.Admissions);
         Assert.Equal(1, log.Reads);
     }
 

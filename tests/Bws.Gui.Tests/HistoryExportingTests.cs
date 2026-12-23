@@ -27,7 +27,7 @@ public sealed class HistoryExportingTests : IDisposable
         Assert.Equal(Texts.Of("gui.history.title"), lines[0]);
         Assert.True(heading > 0, "no heading row");
         Assert.Equal(string.Empty, lines[heading - 1]);
-        Assert.All(sheet.Admissions, admission => Assert.InRange(Index(lines, admission), 1, heading - 2));
+        Assert.All(sheet.Admissions, admission => Assert.InRange(Index(lines, admission.Text), 1, heading - 2));
         Assert.InRange(Index(lines, sheet.Filter.Button), 1, heading - 2);
         Assert.InRange(Index(lines, sheet.Filter.Showing), 1, heading - 2);
 

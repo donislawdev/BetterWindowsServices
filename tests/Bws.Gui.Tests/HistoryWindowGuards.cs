@@ -8,7 +8,7 @@ namespace Bws.Gui.Tests;
 
 /// <summary>
 /// The change history on a built window - J2, owner's decisions J2-a and J2-b of 2026-10-20: "Change
-/// history" under "Audit..." puts it where the list was, the list's own controls go while it is there,
+/// history" under "Audit" puts it where the list was, the list's own controls go while it is there,
 /// and the way back gives them back.
 /// </summary>
 public sealed class HistoryWindowGuards

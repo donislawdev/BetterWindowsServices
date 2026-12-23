@@ -8,7 +8,7 @@ using Bws.Gui.ViewModels;
 namespace Bws.Gui.Tests;
 
 /// <summary>
-/// The check of the list on a built window (backlog 669): the item under "Audit..." puts it where the list was, the
+/// The check of the list on a built window (backlog 669): the item under "Audit" puts it where the list was, the
 /// button answers under the question, and the two presses under the answer do what they say.
 /// </summary>
 public sealed class CheckWindowGuards

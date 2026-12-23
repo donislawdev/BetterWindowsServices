@@ -4,7 +4,7 @@ using Bws.Gui.ViewModels;
 namespace Bws.Gui;
 
 /// <summary>
-/// The window's half of the tags and note form (backlog 556 part C, 2026-12-02): "Tags and note..." under "Edit..."
+/// The window's half of the tags and note form (backlog 556 part C, 2026-12-02): "Tags and note..." under "More"
 /// or in the row's menu opens it over the one entry picked, "Back to the list" and Escape put it away, and "Save"
 /// writes it.
 ///
@@ -14,7 +14,7 @@ namespace Bws.Gui;
 /// </summary>
 internal static class NotesDoors
 {
-    /// <param name="actions">The bar whose "Edit..." menu carries the form's item.</param>
+    /// <param name="actions">The bar whose "More" menu carries the form's item.</param>
     /// <param name="view">The form where the list was.</param>
     /// <param name="model">The list's model.</param>
     /// <param name="window">

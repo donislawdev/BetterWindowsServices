@@ -77,7 +77,7 @@ internal static class HistoryExporting
 
         foreach (var admission in sheet.Admissions)
         {
-            yield return admission;
+            yield return admission.Text;
         }
 
         yield return sheet.Filter.Button;

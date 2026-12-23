@@ -105,7 +105,7 @@ public static partial class Catalogue
     }
 
     /// <summary>
-    /// Everything "Audit..." opens - the comparison, the form before a snapshot, the change history and the
+    /// Everything "Audit" opens - the comparison, the form before a snapshot, the change history and the
     /// check - as one group of cells, and the driver check of the Tools page after them. One subject, an answer in
     /// place of a page, and since 2026-10-20 one call in the list of everything, which stood at the share of its
     /// ceiling the shape guard counts as near.

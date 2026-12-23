@@ -4,7 +4,7 @@ using Bws.Gui.ViewModels;
 namespace Bws.Gui;
 
 /// <summary>
-/// The window's half of the change history (J2, 2026-10-20): "Change history" under "Audit..." opens it,
+/// The window's half of the change history (J2, 2026-10-20): "Change history" under "Audit" opens it,
 /// "Back to the list" puts it away, and "Export..." writes it to a file (AS-c, the same day).
 ///
 /// <b>A type of its own rather than more lines in SnapshotDoors</b>, whose name would stop being true,

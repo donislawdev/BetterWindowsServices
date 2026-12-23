@@ -70,7 +70,8 @@ is not part of this repository.
   missing*. The filters *In transition*, *Could not check* and *Disagrees with itself* are now *Starting or
   stopping*, *Signature not checked* and *Does not match its startup type*. *Show every instance* is *Show
   every copy*, and the *Windows will* column is *On failure*.
-- Long names of fields in the details of a service no longer push the values aside.
+- *Settings* has a *Back to the list* button, and long names of fields in the details of a service no longer
+  push the values aside.
 - A comparison of two snapshots is easier to read. It has three parts: entries whose settings changed,
   entries where only the program was replaced (an update of Windows or of a driver), and entries that
   merely started or stopped. After an update of Windows the one startup type somebody changed used to

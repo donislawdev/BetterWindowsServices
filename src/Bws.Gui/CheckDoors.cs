@@ -3,7 +3,7 @@ using Bws.Gui.ViewModels;
 namespace Bws.Gui;
 
 /// <summary>
-/// The window's half of the check (backlog 669, 2026-12-22): "Check this list..." under "Audit..." opens it over what
+/// The window's half of the check (backlog 669, 2026-12-22): "Check this list..." under "Audit" opens it over what
 /// the list shows, "Back to the list" and Escape put it away, "Check" reads the machine and answers, and "Show these in
 /// the list" goes back to a list of exactly the entries that did not pass.
 ///
@@ -12,7 +12,7 @@ namespace Bws.Gui;
 /// </summary>
 internal static class CheckDoors
 {
-    /// <param name="actions">The bar whose "Audit..." menu carries the item.</param>
+    /// <param name="actions">The bar whose "Audit" menu carries the item.</param>
     /// <param name="view">The check where the list was.</param>
     /// <param name="model">The list's model.</param>
     /// <param name="window">
