@@ -24,7 +24,10 @@
         out empty while the comparison found something. The line beside the search says so
         (DiffFilter.Showing), and "no differences" stays the comparison's alone.
 
-        BY ENTRY UNTIL SOMEBODY SORTS, AND THE HEADING SAYS SO (AS-d): FirstSort.
+        BY KIND UNTIL SOMEBODY SORTS, AND THE HEADING SAYS SO (AS-d): FirstSort. Entries that came or
+        went, settings, program files, what was running, what could not be compared - and by entry within
+        each. After a Windows update some 250 rows are updated files, and by entry the one changed
+        setting stood in the middle of them (owner's decision of 2026-12-22).
     -->
     <Grid>
         <DataGrid x:Name="Lines"
@@ -47,7 +50,14 @@
                 <DataGridTextColumn Header="{DynamicResource gui.column.displayName}"
                                     Binding="{Binding DisplayName}"
                                     ElementStyle="{StaticResource CellText}"
+                                    MinWidth="{StaticResource WidthTextColumnLeast}"
                                     Width="*" />
+                <!-- Sorted by the order of the parts rather than by the words for them, which are a translation. -->
+                <DataGridTextColumn Header="{DynamicResource gui.diff.column.part}"
+                                    Binding="{Binding Part}"
+                                    SortMemberPath="Order"
+                                    ElementStyle="{StaticResource CellText}"
+                                    Width="Auto" />
                 <DataGridTextColumn Header="{DynamicResource gui.diff.column.what}"
                                     Binding="{Binding What}"
                                     ElementStyle="{StaticResource CellText}"
@@ -56,11 +66,19 @@
                 <DataGridTextColumn x:Name="BeforeColumn"
                                     Binding="{Binding Before}"
                                     ElementStyle="{StaticResource CellText}"
+                                    MinWidth="{StaticResource WidthTextColumnLeast}"
                                     Width="*" />
                 <DataGridTextColumn x:Name="AfterColumn"
                                     Binding="{Binding After}"
                                     ElementStyle="{StaticResource CellText}"
+                                    MinWidth="{StaticResource WidthTextColumnLeast}"
                                     Width="*" />
+                <!-- There only when the System log named somebody - DiffTable.xaml.cs. -->
+                <DataGridTextColumn x:Name="ByColumn"
+                                    Header="{DynamicResource gui.diff.column.by}"
+                                    Binding="{Binding By}"
+                                    ElementStyle="{StaticResource CellText}"
+                                    Width="Auto" />
             </DataGrid.Columns>
         </DataGrid>
 

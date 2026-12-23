@@ -104,17 +104,16 @@ public sealed class ChangeGroupTests
     }
 
     [Fact]
-    public void Changes_without_a_time_are_counted_and_leave_the_times_to_the_others()
+    public void Changes_without_a_time_stand_apart_from_the_same_change_with_one()
     {
+        // On one line they would read "3 times, the first on the 15th", and nobody knows when two of them were.
         var timeless = Switched("BITS", null);
 
         var groups = ChangeGroup.Of([timeless, Switched("BITS", Day(15)), timeless with { }]);
 
-        var group = Assert.Single(groups);
-
-        Assert.Equal(3, group.Times);
-        Assert.Equal(Day(15), group.First);
-        Assert.Equal(Day(15), group.Last);
+        Assert.Equal([2, 1], groups.Select(group => group.Times));
+        Assert.Equal([null, Day(15)], groups.Select(group => group.First));
+        Assert.Equal([null, Day(15)], groups.Select(group => group.Last));
     }
 
     [Fact]

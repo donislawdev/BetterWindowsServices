@@ -2,7 +2,8 @@ namespace Bws.Core.History;
 
 /// <summary>
 /// Changes the System log recorded more than once, identical in everything but their time - one
-/// line where the log has many.
+/// line where the log has many. <b>Whether there is a time at all does count</b>, so a line that says
+/// when its changes were made never stands for one nobody knows the time of.
 ///
 /// <b>WHY THIS EXISTS, MEASURED 2026-10-20 on the owner's machine</b> (docs/PROJEKT-DRUGA-POLOWA-AUDYTU-20261014.md
 /// section 10, F28 to F30): 328 changes in nine days, of which 262 were Windows switching BITS,
@@ -22,7 +23,8 @@ namespace Bws.Core.History;
 /// write - NOT CHECKED against the names on any machine. Where the two rules would part, the cost is a
 /// change on a line of its own that could have shared one, never a change lost.
 ///
-/// <b>Not a contract.</b> <c>bws history</c> lists every change separately and its JSON has no groups.
+/// <b>Not a contract.</b> The text of <c>bws history</c> gathers this way since 2026-12-22 and lists every
+/// change separately with <c>--full</c>. Its JSON has no groups and never leaves a change out.
 /// </summary>
 /// <param name="Latest">
 /// The member that came first in the order the changes were handed in - for a history, which lists
@@ -89,8 +91,8 @@ public sealed record ChangeGroup(ServiceChange Latest, int Times, DateTimeOffset
     }
 
     /// <summary>
-    /// What two identical changes share: everything but the time - see the summary of
-    /// <see cref="ChangeGroup"/> for the two fields that are not compared as written.
+    /// What two identical changes share: everything but the time, of which only its being there counts - see
+    /// the summary of <see cref="ChangeGroup"/> for the two fields that are not compared as written.
     ///
     /// <b>A value the compiler compares, rather than a comparer written by hand</b> - the record's own
     /// equality takes every field, so a field added here is compared without anybody remembering to.
@@ -98,10 +100,11 @@ public sealed record ChangeGroup(ServiceChange Latest, int Times, DateTimeOffset
     /// ignores case decides, and the account goes in as its SID alone.
     /// </summary>
     private readonly record struct Identity(
-        ChangeKind Kind, string? ServiceName, string? DisplayName, string? Sid, string? BinaryPath, string? Account, WindowsWords Words)
+        ChangeKind Kind, bool Timed, string? ServiceName, string? DisplayName, string? Sid, string? BinaryPath, string? Account, WindowsWords Words)
     {
         internal static Identity Of(ServiceChange change) => new(
             change.Kind,
+            change.At is not null,
             change.ServiceName?.ToUpperInvariant(),
             change.DisplayName,
             change.By?.Sid,

@@ -53,6 +53,13 @@ public sealed class SilentCatchGuards
         ["src/Bws.Core/Querying/QueryBudget.cs"] = 1,
         ["src/Bws.Core/Snapshots/AtomicFile.cs"] = 2,
 
+        // One side of a changed recovery or signature in a comparison that is not one - only a damaged file holds
+        // that - is answered with null, and both interfaces then show the text as it stands in the file. The
+        // difference still reaches the person, only not in words. The recovery's had a copy in each interface
+        // from 2026-11-23 (backlog 555) until both came here on 2026-12-23.
+        ["src/Bws.Core/Snapshots/EntryDocument.cs"] = 1,
+        ["src/Bws.Core/Snapshots/RecoveryDocument.cs"] = 1,
+
         // 2026-12-01, backlog 556 part (a): the tags and notes file not being there is the answer "nobody
         // has tagged anything on this machine" - absent on every entry, never a failure to say. Every other
         // refusal to open it is caught beside this one WITH its exception and goes into the reading.
@@ -87,12 +94,6 @@ public sealed class SilentCatchGuards
         // 2026-09-23, UX-GUI-004 (c): a hand-over that is not JSON becomes "refused", and the
         // window says so in the status line - the failure reaches the person, not the exception.
         ["src/Bws.Gui/ViewModels/HandOver.cs"] = 1,
-
-        // 2026-11-23, backlog 555: one side of a changed recovery in a comparison that is not a recovery
-        // document is shown as the text the file holds instead of in words - the difference still reaches
-        // the person, only not reworded. One in each interface, which keeps its own words.
-        ["src/Bws.Cli/RecoveryWords.cs"] = 1,
-        ["src/Bws.Gui/ViewModels/RecoveryWords.cs"] = 1,
     };
 
     [Fact]

@@ -81,7 +81,7 @@ public sealed class HistoryExportingTests : IDisposable
 
         Assert.False(sheet.Exportable);
 
-        sheet.Read(HistoryLog.Empty());
+        sheet.Read(HistoryLog.Empty(), HistoryLog.Now);
         Assert.True(sheet.Exportable);
 
         sheet.Failed("Access is denied.");
@@ -137,7 +137,7 @@ public sealed class HistoryExportingTests : IDisposable
     {
         var sheet = new HistorySheet();
 
-        sheet.Read(HistoryLog.Ordinary());
+        sheet.Read(HistoryLog.Ordinary(), HistoryLog.Now);
 
         return sheet;
     }

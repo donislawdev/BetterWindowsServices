@@ -1,5 +1,5 @@
 {
-  "_translated_from": "e0fb09b2677c",
+  "_translated_from": "242edd5d07ab",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "सामग्री पर जाएँ",
@@ -62,6 +62,9 @@
   "switch.remove.tag": "इन टैग को लगाने के बजाय हटाता है।",
   "switch.remove.note": "नोट हटाता है।",
   "switch.full": "वे फ़ील्ड भी दिखाता है जो सचमुच खाली हैं। जिस फ़ील्ड को कोई नहीं पढ़ सका, वह हर हाल में दिखाया जाता है।",
+  "switch.full.snapshot-diff": "हर प्रविष्टि का हर फ़ील्ड एक के बाद एक दिखाता है। इसके बिना, जो प्रविष्टियाँ एक साथ एक संस्करण से दूसरे पर गईं, वे एक ही पंक्ति में आती हैं।",
+  "switch.full.history": "हर बदलाव को अलग पंक्ति में दिखाता है। इसके बिना, बार-बार हुआ वही बदलाव एक ही पंक्ति में आता है, जो बताती है कि कितनी बार और कब से।",
+  "switch.since": "सिर्फ़ उसके बाद के बदलाव: <code>24h</code> या <code>7d</code> जैसी अवधि, या <code>2026-12-01</code> जैसी तारीख, जो आधी रात से गिनी जाती है। हो सकता है लॉग इतना पीछे तक न जाए, और पहली पंक्ति बताती है कि वह कहाँ तक जाता है।",
   "switch.components": "सूचना को इस निष्पादन योग्य फ़ाइल के हर घटक की सूची में बदलता है, संस्करण, लाइसेंस और स्रोत के साथ।",
   "switch.json": "वही जवाब JSON दस्तावेज़ के रूप में, जिसे स्क्रिप्ट पढ़ सके, मानक आउटपुट पर।",
   "switch.note": "स्नैपशॉट किस लिए लिया गया था, फ़ाइल के अंदर रखा जाता है।",

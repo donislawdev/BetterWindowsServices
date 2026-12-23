@@ -1,5 +1,5 @@
 {
-  "_translated_from": "e0fb09b2677c",
+  "_translated_from": "242edd5d07ab",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "跳到内容",
@@ -62,6 +62,9 @@
   "switch.remove.tag": "去掉这些标签，而不是加上它们。",
   "switch.remove.note": "删除备注。",
   "switch.full": "同时显示真正为空的字段。无人能读取的字段无论如何都会显示。",
+  "switch.full.snapshot-diff": "逐一显示每个条目的每个字段。不使用时，一起从一个版本变为另一个版本的条目会合并为一行。",
+  "switch.full.history": "每项更改单独显示一行。不使用时，反复出现的同一更改会合并为一行，并说明共有多少次、从什么时候开始。",
+  "switch.since": "只显示从那时起的更改：可以是 <code>24h</code> 或 <code>7d</code> 这样的时长，也可以是 <code>2026-12-01</code> 这样的日期，日期从午夜算起。日志不一定能追溯到那么早，第一行会说明它能追溯到什么时候。",
   "switch.components": "把声明变成此可执行文件中所有组件的列表，并附上版本、许可证和来源。",
   "switch.json": "把同样的回答作为 JSON 文档输出到标准输出，供脚本读取。",
   "switch.note": "这份快照是为什么而生成的，保存在文件内部。",

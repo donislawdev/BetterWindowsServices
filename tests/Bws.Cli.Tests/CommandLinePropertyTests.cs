@@ -1,3 +1,4 @@
+using Bws.Core;
 using Bws.Core.Planning;
 using CsCheck;
 
@@ -124,13 +125,13 @@ public sealed class CommandLinePropertyTests
         (3, Gen.OneOf("5", "0", "-1", "600", "601", "99999999999", "1.5", "abc", "", " ", "\t")),
         (2, Gen.OneOf("status:running", "!!!", "name:\"x", "\"\"", "name:spool*", "pid:>4")),
         (2, Gen.OneOf("Spooler", "AMD Crash Defender Service", "MSSQL$SQLEXPRESS", "-leading", "a.json", "create", "diff", "restore", "fix", "printer", "prnter")),
-        (2, Gen.OneOf("restart:1m", "restart", "nothing", "nothing:5s", "none", "reboot:0", "program:99999999999d", "never", "1d", "yes", "maybe")),
+        (2, Gen.OneOf("restart:1m", "restart", "nothing", "nothing:5s", "none", "reboot:0", "program:99999999999d", "never", "1d", "2026-12-01", "yes", "maybe")),
         (2, Gen.OneOf(@".\BwsLabAcct", "LocalService", @"NT AUTHORITY\Local Service", "user@host", @"CONTOSO\gmsa$")));
 
     private static readonly Gen<string> Switch = Gen.Frequency(
         (8, Gen.OneOf([.. OptionSurface.Surface.Select(entry => entry.Option)])),
         (2, Gen.OneOf("--help", "-h", "--version", "--", "-", "--=", "-json", (char)0x2014 + "json", "--JSON")),
-        (2, Gen.OneOf("--query=", "--expect=", "--saved=", "--note=","--timeout=", "--reset=", "--program=", "--on-error-stops=", "--remove-logon-right=")
+        (2, Gen.OneOf("--query=", "--expect=", "--saved=", "--since=", "--note=", "--timeout=", "--reset=", "--program=", "--on-error-stops=", "--remove-logon-right=")
             .SelectMany(option => Value.Select(value => option + value))),
         (1, Gen.OneOf([.. OptionSurface.Surface.Select(entry => entry.Option)]).Select(option => option[..^1])));
 
@@ -141,6 +142,67 @@ public sealed class CommandLinePropertyTests
         (1, Gen.String[Gen.Char[' ', '~'], 0, 12]));
 
     private static readonly Gen<string[]> Lines = Word.Array[0, 8];
+
+    /// <summary>
+    /// The recovery line a plan hands somebody to paste, typed back into this tool, writes the same recovery -
+    /// any list of actions, any delay and period the manager can hold, any program and message. EquivalentCommand's
+    /// property asks the same of every other verb and leaves this one out, because its ask is a list with five
+    /// parts, each of which may be there or not.
+    /// </summary>
+    [Fact]
+    [Trait("search", "weekly")]
+    public void Any_recovery_the_plan_writes_out_comes_back_through_PowerShell_as_the_same_one()
+    {
+        Changes.Searched(
+            change => Back(change, new PowerShellWords()) && Back(change, PowerShellWords.WindowsPowerShell()),
+            new(10_000) { Print = change => $"{change} as <{EquivalentCommand.For(Ask(change))}>" });
+    }
+
+    private static bool Back(RecoveryChange change, PowerShellWords shell)
+    {
+        var read = CommandLine.Read([.. shell.Of(EquivalentCommand.For(Ask(change))).Skip(1)]);
+
+        // An empty list of actions is typed as "none", and none takes no period beside it - the words leave the
+        // period out, because a period over no actions counts nothing.
+        var parts = change.Writes(RecoveryParts.Actions) && change.To.List.Items.Count == 0
+            ? change.Parts & ~RecoveryParts.ResetPeriod
+            : change.Parts;
+
+        return read.NothingWrong
+            && Refusals.Answer(read) is null
+            && read.ServiceName == "Spooler"
+            && RecoveryAsks.Change(read.Recovery) is { } back
+            && back.Parts == parts
+            && back.Agrees(change.To, back.To);
+    }
+
+    private static ServiceAction Ask(RecoveryChange change) => new(ActionKind.SetRecovery, "Spooler", Recovery: change);
+
+    /// <summary>What a program's path or a message holds - printable, and heavy on what a shell reads as its own.</summary>
+    private static readonly Gen<string?> Typed = Gen.Frequency(
+        (1, Gen.Const((string?)null)),
+        (1, Gen.OneOf("-report", "--message", "none", "=", "a=b", "\"C:\\Program Files\\x.exe\" -now", "ends\\").Select(text => (string?)text)),
+        (4, Gen.String[Gen.OneOf([.. "abcXYZ019 .:/\\\"'`$%&|<>^()[]{};,=-!?*#@~"]), 1, 30].Select(text => (string?)text)));
+
+    /// <summary>Whole units as well as odd ones, up to the 32 bits the manager holds a delay and a period in.</summary>
+    private static readonly Gen<long> Count = Gen.Frequency(
+        (4, Gen.OneOf(0L, 1, 500, 1_000, 60_000, 90_000, 3_600_000, 86_400_000, uint.MaxValue - 1)),
+        (2, Gen.UInt.Select(value => Math.Min((long)value, uint.MaxValue - 1))));
+
+    private static readonly Gen<RecoveryItem> Item =
+        from action in Gen.OneOf(RecoveryAction.RestartService, RecoveryAction.RunProgram, RecoveryAction.RestartComputer, RecoveryAction.Nothing)
+        from delay in Count
+        select new RecoveryItem(action, TimeSpan.FromMilliseconds(delay));
+
+    private static readonly Gen<RecoveryChange> Changes =
+        from parts in Gen.Int[1, 31]
+        from items in Item.List[0, 4]
+        from period in Gen.Frequency((1, Gen.Const(Timeout.InfiniteTimeSpan)), (4, Count.Select(seconds => TimeSpan.FromSeconds(seconds))))
+        from texts in Gen.Select(Typed, Typed)
+        from errors in Gen.Bool
+        select new RecoveryChange(
+            (RecoveryParts)parts,
+            new RecoverySettings(new RecoveryList(items, period) { Command = texts.Item1, RebootMessage = texts.Item2 }, errors));
 }
 
 /// <summary>

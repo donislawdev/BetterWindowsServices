@@ -56,7 +56,8 @@ internal sealed partial record CommandLine
             Path = words.Path,
             Against = words.Against,
             Values = ValuesOf(words, switches),
-            Text = new TextValues(switches.ValueOf("--note"), switches.ValueOf("--expect"), switches.ValueOf("--saved")),
+            Text = new TextValues(
+                switches.ValueOf("--note"), switches.ValueOf("--expect"), switches.ValueOf("--saved"), switches.ValueOf("--since")),
             Query = switches.ValueOf("--query"),
             Timeout = timeout,
 

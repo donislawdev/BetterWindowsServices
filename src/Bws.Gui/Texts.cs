@@ -309,35 +309,40 @@ internal static class Texts
             return;
         }
 
-        JsonDocument document;
+        foreach (var (key, text) in Sentences(source))
+        {
+            into[key] = text;
+        }
+    }
+
+    /// <summary>
+    /// Every sentence of a language file, or none of them when any part of it cannot be read.
+    ///
+    /// <b>A language file that is not one leaves the program in English rather than leaving nobody a
+    /// program</b> - 2026-08-26. `ADR-21` lets anybody drop a file beside the executable, which means a half
+    /// written or truncated one is a thing that happens, and this runs inside a static initialiser: whatever
+    /// is thrown arrives as a TypeInitializationException at the first mention of Texts, in OnStartup, and the
+    /// window never appears. Three shapes of that were found one after another: text that does not parse, a
+    /// file that parses and holds no object (G-9 of the external stability report of 2026-09-29), and a
+    /// sentence that is not text - an escape that is half of a character, or a file saved in the machine's own
+    /// code page instead of UTF-8, which is what an old editor does with the first Polish letter
+    /// (2026-12-23, found by LanguageFilePropertyTests).
+    ///
+    /// <b>None rather than what it read so far.</b> English is already in the dictionary these go into, so
+    /// returning nothing leaves every key answered by the sentence this build ships rather than by half a
+    /// translation.
+    /// </summary>
+    private static Dictionary<string, string> Sentences(Stream source)
+    {
+        var read = new Dictionary<string, string>(StringComparer.Ordinal);
 
         try
         {
-            document = JsonDocument.Parse(source);
-        }
-        catch (JsonException)
-        {
-            // A LANGUAGE FILE THAT IS NOT ONE LEAVES THE PROGRAM IN ENGLISH RATHER THAN LEAVING
-            // NOBODY A PROGRAM - 2026-08-26. `ADR-21` lets anybody drop a file beside the
-            // executable, which means a half written or truncated one is a thing that happens, and
-            // this ran inside a static initialiser: the throw arrived as a TypeInitializationException
-            // at the first mention of Texts, in OnStartup, and the window never appeared.
-            //
-            // Merging what it read so far is not the answer either. The dictionary starts with
-            // English already in it, so returning here leaves every key answered - by the sentence
-            // this build ships rather than by half a translation.
-            return;
-        }
+            using var document = JsonDocument.Parse(source);
 
-        using (document)
-        {
-            // A FILE THAT PARSES AND IS NOT AN OBJECT IS NOT A LANGUAGE EITHER - G-9 of the external
-            // stability report of 2026-09-29. `[]` or a bare string beside the executable parsed
-            // cleanly, and EnumerateObject on it threw from this static initialiser, which is the
-            // window that never appears the comment above was written to prevent.
             if (document.RootElement.ValueKind != JsonValueKind.Object)
             {
-                return;
+                return read;
             }
 
             foreach (var property in document.RootElement.EnumerateObject())
@@ -346,9 +351,18 @@ internal static class Texts
                 // one of its strings.
                 if (property.Value.ValueKind == JsonValueKind.String)
                 {
-                    into[property.Name] = property.Value.GetString()!;
+                    read[property.Name] = property.Value.GetString()!;
                 }
             }
+
+            return read;
+        }
+
+        // JsonDocument throws the second when it makes a string of what is not text - the parsing has passed
+        // by then.
+        catch (Exception refused) when (refused is JsonException or InvalidOperationException)
+        {
+            return [];
         }
     }
 }

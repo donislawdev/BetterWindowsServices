@@ -1,5 +1,5 @@
 {
-  "_translated_from": "e0fb09b2677c",
+  "_translated_from": "242edd5d07ab",
   "_note": "Polska wersja chromu strony i zdan przy tabelach, ktore generator buduje z programu. Klucze musza byc dokladnie te same co w en.json - brakujacy klucz wywala budowanie, zamiast po cichu spasc do angielskiego.",
 
   "chrome.skip": "Przejdź do treści",
@@ -62,6 +62,9 @@
   "switch.remove.tag": "Zdejmuje te tagi, zamiast je nadawać.",
   "switch.remove.note": "Usuwa notatkę.",
   "switch.full": "Wypisuje także pola, które są naprawdę puste. Pole, którego nie dało się odczytać, wypisuje się i tak.",
+  "switch.full.snapshot-diff": "Wypisuje każde pole każdego wpisu, jedno po drugim. Bez tego wpisy, które razem przeszły z jednej wersji na drugą, mają wspólną linię.",
+  "switch.full.history": "Wypisuje każdą zmianę w osobnej linii. Bez tego ta sama zmiana powtórzona wiele razy to jedna linia, która mówi, ile razy i od kiedy.",
+  "switch.since": "Tylko zmiany od tego czasu: okres, na przykład <code>24h</code> albo <code>7d</code>, lub data, na przykład <code>2026-12-01</code>, liczona od północy. Dziennik może nie sięgać tak daleko, a pierwsza linia mówi, dokąd sięga.",
   "switch.components": "Zamienia notę w listę wszystkich składników tego programu, z wersją, licencją i pochodzeniem każdego z nich.",
   "switch.json": "Ta sama odpowiedź jako dokument JSON, do odczytania przez skrypt, na wyjściu standardowym.",
   "switch.note": "Po co snapshot został zrobiony - zapisane w środku pliku.",

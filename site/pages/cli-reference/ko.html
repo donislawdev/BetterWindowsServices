@@ -1,7 +1,7 @@
 <meta name="title" content="명령줄 참조 - bws의 모든 옵션과 종료 코드">
 <meta name="description" content="bws의 모든 명령, 옵션, 종료 코드. list와 show부터 recovery와 account까지, 각 옵션이 동작하는 곳과 각 코드의 뜻.">
 <meta name="nav" content="CLI 참조">
-<meta name="translated-from" content="61eba5e5a527">
+<meta name="translated-from" content="d45e8726fd28">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -139,9 +139,10 @@ Not as expected: 1 checked, 1 failed.
 
 <h3 id="history"><a href="#history"><code>history</code></a></h3>
 <p class="does">누가 언제 시작 유형을 바꾸거나 서비스를 설치했는지 보여 줍니다.</p>
-<pre class="usage"><code><span class="k">bws history</span> [NAME] [--json] [--timing]</code></pre>
+<pre class="usage"><code><span class="k">bws history</span> [NAME] [--since TIME] [--full] [--json] [--timing]</code></pre>
 <p>시스템 로그에 있는 시작 유형 변경과 설치를 최신 것부터, Windows가 기록한 계정과 함께 보여 줍니다. 첫 줄은 로그가 어디까지 거슬러 올라가는지, 지워진 적이 있는지 알려 줍니다. 기록은 로그의 길이만큼만 존재하기 때문입니다.</p>
 <p>이름을 붙이면 그 서비스의 시작 유형 변경을 보여 줍니다. 설치는 이름 없이 실행할 때만 나열되는데, Windows가 설치를 서비스 이름이 아니라 표시 이름으로 기록하기 때문입니다.</p>
+{{table:switches:history}}
 <pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws history Spooler</span>
 The System log reaches back to 2026-11-02 14:15:03.
 <span class="c">...</span>
@@ -304,19 +305,21 @@ Wrote C:\baselines\before.json, holding 667 entries.</code></pre>
 
 <h3 id="snapshot-diff"><a href="#snapshot-diff"><code>snapshot diff</code></a></h3>
 <p class="does">두 스냅샷 사이에, 또는 하나를 만든 뒤로 무엇이 바뀌었는지 보여 줍니다.</p>
-<pre class="usage"><code><span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
-<span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]</code></pre>
+<pre class="usage"><code><span class="k">bws snapshot diff</span> EARLIER LATER [--full] [--exit-code] [--json] [--timing]
+<span class="k">bws snapshot diff</span> EARLIER --live [--full] [--exit-code] [--json] [--timing]</code></pre>
 <p>설정과 실행 중이던 것은 따로 보고됩니다. 하루 간격의 두 스냅샷은 실행 중이던 것이 항상 다르기 때문입니다. 형식과 그 이유는 <a href="{{url:snapshots-and-drift}}">스냅샷 페이지</a>에 있습니다.</p>
 {{table:switches:snapshot-diff}}
 <pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live</span>
 <span class="c">...</span>
-Changed (2):
-  FileInfo  File Information FS MiniFilter
-    status: Running -&gt; Stopped  (running state, not configuration)
+Settings changed (1):
   Spooler  Print Spooler
     startType: Automatic -&gt; Manual
+      last recorded 2026-12-22 10:13:13 by WEB01\Administrator: auto start -&gt; demand start
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 1 in running state.</code></pre>
+Running or stopped (1):
+  Stopped -&gt; Running (1): wlidsvc
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.</code></pre>
 </section>
 
 <section>

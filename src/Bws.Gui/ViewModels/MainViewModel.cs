@@ -168,7 +168,7 @@ public sealed partial class MainViewModel : Checked
         // The history section only when there is a log to read it from. A model built for a test without
         // one has a panel of fields alone, as it had before J2, rather than a fifth section apologising.
         Chosen = new Chosen(_readings, history is null ? null : History);
-        Snapshotting = new Snapshotting(catalog, inspector, clock, () => Says);
+        Snapshotting = new Snapshotting(catalog, inspector, history, clock, () => Says);
         Checking = new Checking(catalog, inspector, reader, clock, () => Says);
         OverviewScreen = new OverviewScreen(() => _index.Ordered, () => _readings.EverRead);
 

@@ -147,7 +147,7 @@ public sealed class NotesCommandTests : IDisposable
         {
             var tag = Heard(() => NotesCommand.Run(CommandLine.Read(["tag", "Nobody", "prod"]), entries, _home, elevated).Exit);
             var history = Heard(() => HistoryCommand.Run(
-                CommandLine.Read(["history", "Nobody"]), new NothingRecorded(), () => ["Spooler"], elevated).Exit);
+                CommandLine.Read(["history", "Nobody"]), new NothingRecorded(), new SystemClock(), () => ["Spooler"], elevated).Exit);
 
             Assert.Contains("Nobody", tag, StringComparison.Ordinal);
             Assert.Contains("Nobody", history, StringComparison.Ordinal);

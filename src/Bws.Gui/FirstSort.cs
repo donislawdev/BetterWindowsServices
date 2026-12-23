@@ -35,27 +35,33 @@ internal static class FirstSort
 
     /// <summary>Sorts the table by this property now, and again whenever its rows become a new collection nobody has sorted.</summary>
     /// <param name="path">The SortMemberPath of one of its columns - the property the column shows.</param>
-    internal static void Keep(DataGrid grid, string path, ListSortDirection direction)
+    /// <param name="then">What rows that are equal by the first are ordered by, ascending, or nothing when it hardly happens.</param>
+    internal static void Keep(DataGrid grid, string path, ListSortDirection direction, string? then = null)
     {
         ArgumentNullException.ThrowIfNull(grid);
 
-        Rows.AddValueChanged(grid, (_, _) => Sort(grid, path, direction));
-        Sort(grid, path, direction);
+        SortDescription[] order = then is null ? [new(path, direction)] : [new(path, direction), new(then, ListSortDirection.Ascending)];
+
+        Rows.AddValueChanged(grid, (_, _) => Sort(grid, order));
+        Sort(grid, order);
     }
 
     /// <summary>The first order on rows nobody has sorted - nothing while there are no rows, or a sort is there.</summary>
-    private static void Sort(DataGrid grid, string path, ListSortDirection direction)
+    private static void Sort(DataGrid grid, SortDescription[] order)
     {
         if (grid.ItemsSource is null || grid.Items.SortDescriptions.Count > 0)
         {
             return;
         }
 
-        grid.Items.SortDescriptions.Add(new SortDescription(path, direction));
+        foreach (var one in order)
+        {
+            grid.Items.SortDescriptions.Add(one);
+        }
 
         foreach (var column in grid.Columns)
         {
-            column.SortDirection = string.Equals(column.SortMemberPath, path, StringComparison.Ordinal) ? direction : null;
+            column.SortDirection = string.Equals(column.SortMemberPath, order[0].PropertyName, StringComparison.Ordinal) ? order[0].Direction : null;
         }
     }
 }

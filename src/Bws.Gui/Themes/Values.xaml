@@ -335,6 +335,14 @@
     -->
     <GridLength x:Key="WidthTableSearch">320</GridLength>
 
+    <!--
+        The least a column that takes what is left may be left with, in the comparison and in the change
+        history. Their other columns are as wide as what they hold, and without this a long name and an
+        account beside it left the values themselves two dots wide (photographed 2026-12-23). Below it the
+        table scrolls sideways. About twenty characters, which holds a start type and most versions whole.
+    -->
+    <system:Double x:Key="WidthTextColumnLeast">140</system:Double>
+
     <!-- The line under the search field while the keyboard is in it - twice the resting one, the way Windows draws a focused field. -->
     <Thickness x:Key="BorderFocusLine">0,0,0,2</Thickness>
 

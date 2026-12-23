@@ -1,5 +1,5 @@
 {
-  "_translated_from": "e0fb09b2677c",
+  "_translated_from": "242edd5d07ab",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Ir para o conteúdo",
@@ -62,6 +62,9 @@
   "switch.remove.tag": "Tirar essas etiquetas em vez de colocá-las.",
   "switch.remove.note": "Tirar a nota.",
   "switch.full": "Mostrar também os campos realmente vazios. Um campo que ninguém conseguiu ler é mostrado de qualquer jeito.",
+  "switch.full.snapshot-diff": "Mostrar cada campo de cada entrada, um depois do outro. Sem ela, as entradas que passaram juntas de uma versão para outra dividem uma linha.",
+  "switch.full.history": "Mostrar cada mudança em uma linha própria. Sem ela, a mesma mudança repetida várias vezes é uma única linha que diz quantas vezes e desde quando.",
+  "switch.since": "Só as mudanças desde então: um período como <code>24h</code> ou <code>7d</code>, ou uma data como <code>2026-12-01</code>, que conta a partir da meia-noite. O log pode não ir tão longe, e a primeira linha diz até onde ele vai.",
   "switch.components": "Transformar o aviso em uma lista de todos os componentes deste executável, com versão, licença e origem.",
   "switch.json": "A mesma resposta como documento JSON, para um script ler, na saída padrão.",
   "switch.note": "Para que o instantâneo foi feito, guardado dentro do arquivo.",

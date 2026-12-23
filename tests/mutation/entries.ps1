@@ -231,7 +231,7 @@ $mutations = @(
     @{
         Name = 'unreadable snapshot: the serialiser vocabulary does not reach a person'
         File = 'src\Bws.Core\Snapshots\SnapshotJson.cs'
-        From = 'failure = Said(problem);'
+        From = 'failure = JsonTrouble.Said(problem);'
         To = 'failure = problem.Message;'
         Test = 'SnapshotTests.A_parser_failure_is_said_in_this_tool_s_words_rather_than_the_serialiser_s'
     },
@@ -239,9 +239,9 @@ $mutations = @(
         # Counting from zero is the version of this that looks right and points at the wrong line -
         # confidently, which is the failure this project treats as worse than saying nothing.
         Name = 'unreadable snapshot: the position is counted the way an editor counts'
-        File = 'src\Bws.Core\Snapshots\SnapshotJson.cs'
-        From = 'var where = (line + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);'
-        To = 'var where = line.ToString(System.Globalization.CultureInfo.InvariantCulture);'
+        File = 'src\Bws.Core\JsonTrouble.cs'
+        From = 'var where = (line + 1).ToString(CultureInfo.InvariantCulture);'
+        To = 'var where = line.ToString(CultureInfo.InvariantCulture);'
         Test = 'SnapshotTests.The_position_of_the_trouble_survives_and_is_counted_from_one'
     },
     @{
@@ -4211,14 +4211,14 @@ $mutations = @(
     @{
         # D-1: per-user session copies left out by the role the type bits give.
         Name = 'diff: a session copy is left out of the comparison'
-        File = 'src\Bws.Core\Snapshots\SnapshotDiff.cs'
-        From = '.Where(entry => !string.Equals(entry.PerUserRole, nameof(PerUserRole.Instance), StringComparison.Ordinal))'
-        To = '.Where(entry => entry.PerUserRole is not null)'
+        File = 'src\Bws.Core\Snapshots\SnapshotDiff.Copies.cs'
+        From = 'entries.Where(entry => !IsCopy(entry)).ToList();'
+        To = 'entries.Where(entry => entry.PerUserRole is not null).ToList();'
         Test = 'ComparisonScopeTests.Session_copies_are_left_out_on_both_sides_and_counted'
     },
     @{
         Name = 'diff: the session copies left out are counted'
-        File = 'src\Bws.Core\Snapshots\SnapshotDiff.cs'
+        File = 'src\Bws.Core\Snapshots\SnapshotDiff.Copies.cs'
         From = 'leftOut = entries.Count - kept.Count;'
         To = 'leftOut = 0;'
         Test = 'ComparisonScopeTests.Session_copies_are_left_out_on_both_sides_and_counted'
@@ -5348,7 +5348,7 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
         Name = 'window diff filter: the line says how many rows are hidden'
         File = 'src\Bws.Gui\ViewModels\DiffFilter.cs'
         # Re-anchored 2026-10-20: a search that finds nothing is asked about first now.
-        From = '        : Rows.Count == _all.Count ? string.Empty'
+        From = '        : Rows.Count == Total ? string.Empty'
         To = '        : Rows.Count != -1 ? string.Empty'
         Test = 'DiffFilterTests.A_choice_narrows_the_rows_in_place_and_says_how_many_are_hidden'
     },
@@ -5363,7 +5363,7 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     @{
         Name = 'window diff export: a narrowed table is said in the file'
         File = 'src\Bws.Gui\ViewModels\DiffExporting.cs'
-        From = '        if (shown < sheet.Lines.Count)'
+        From = '        if (shown < sheet.Filter.Total)'
         To = '        if (shown < 0)'
         Test = 'DiffExportingTests.A_narrowed_table_is_said_in_the_file_and_only_its_rows_go_in'
     },
@@ -5678,8 +5678,8 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
         # A misspelt name must not read as "nobody touched it".
         Name = 'history: a name nothing answers to is code 2'
         File = 'src\Bws.Cli\HistoryCommand.cs'
-        From = 'if (name is not null && shown.Count == 0'
-        To = 'if (name is not null && shown.Count < 0'
+        From = 'if (name is not null && known.Count == 0'
+        To = 'if (name is not null && known.Count < 0'
         Test = 'HistoryOutputTests.A_name_nothing_answers_to_is_a_mistake_and_the_manager_is_asked_only_then'
     },
     @{
@@ -6453,8 +6453,8 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
         # S03: the window compares with the machine by asking it.
         Name = 'window live diff: the machine is asked'
         File = 'src\Bws.Gui\ViewModels\Snapshotting.cs'
-        From = 'SnapshotDiff.TryAgainstMachine(earlier, Read(inspector, note: null), _catalog, out var diff, out var failure)'
-        To = 'SnapshotDiff.TryBetween(earlier, Read(inspector, note: null), out var diff, out var failure)'
+        From = 'SnapshotDiff.TryAgainstMachine(earlier, now, _catalog, out var diff, out var failure)'
+        To = 'SnapshotDiff.TryBetween(earlier, now, out var diff, out var failure)'
         Test = 'SnapshottingTests.An_entry_the_machine_still_holds_and_no_longer_lists_is_not_a_removal'
     },
     @{

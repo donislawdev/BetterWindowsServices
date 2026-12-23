@@ -19,6 +19,9 @@ public partial class ShowRow : UserControl
 {
     private string _named = string.Empty;
 
+    /// <summary>The choices changed while the menu was open, so it is made again once it closes.</summary>
+    private bool _owed;
+
     public ShowRow()
     {
         InitializeComponent();
@@ -40,6 +43,14 @@ public partial class ShowRow : UserControl
             }
 
             OfferTheChoices();
+        };
+
+        ShowMenu.Closed += (_, _) =>
+        {
+            if (_owed)
+            {
+                OfferTheChoices();
+            }
         };
     }
 
@@ -77,7 +88,19 @@ public partial class ShowRow : UserControl
 
     private void GroupsMoved(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(IRowChoices.Groups))
+        if (e.PropertyName != nameof(IRowChoices.Groups))
+        {
+            return;
+        }
+
+        // A CHOICE CAN CHANGE THE OTHER CHOICES, since 2026-12-22 (DiffFilter.Arrange), and then this is heard
+        // in the middle of the click on it. An item taken out of the menu at that moment never finishes its
+        // click, so the menu would stay open over a table that has already changed.
+        if (ShowMenu.IsOpen)
+        {
+            _owed = true;
+        }
+        else
         {
             OfferTheChoices();
         }
@@ -86,6 +109,7 @@ public partial class ShowRow : UserControl
     /// <summary>The choices of the table now on screen, as items of the menu under the button.</summary>
     private void OfferTheChoices()
     {
+        _owed = false;
         ShowMenu.Items.Clear();
 
         if (DataContext is not IRowChoices choices)

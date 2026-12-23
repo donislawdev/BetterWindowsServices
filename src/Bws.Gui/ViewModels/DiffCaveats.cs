@@ -1,4 +1,5 @@
 using Bws.Core;
+using Bws.Core.History;
 using Bws.Core.Snapshots;
 
 namespace Bws.Gui.ViewModels;
@@ -42,6 +43,31 @@ internal static class DiffCaveats
         return [.. lines.Where(line => line.Says).Select(line => line.Line()), .. diff.RefusedByBoth.Select(Refused)];
     }
 
+    /// <summary>
+    /// What the System log could not say about who made these changes, last because it takes nothing away
+    /// from the comparison itself. Nothing at all when the log was never asked, or answered every question.
+    ///
+    /// <b>The entries are named</b>, because "not recorded" is worth looking into: a start type set in the
+    /// registry rather than through the service manager leaves no line in the log.
+    /// </summary>
+    internal static IReadOnlyList<string> Of(ChangeTrail trail)
+    {
+        (bool Says, Func<string> Line)[] lines =
+        [
+            (trail.TiesInstallations, () => Texts.Of("gui.diff.trail.tied")),
+            (trail.Failure is not null, () => Texts.Of("gui.diff.trail.failed", trail.Failure ?? string.Empty)),
+            (trail.BeforeTheLog.Count > 0, () => trail.LogBegins is { } begins
+                ? Texts.Of("gui.diff.trail.short", HistoryWords.When(begins), Named(trail.BeforeTheLog))
+                : Texts.Of("gui.diff.trail.empty", Named(trail.BeforeTheLog))),
+            (trail.NotRecorded.Count > 0, () => Texts.Of("gui.diff.trail.notRecorded", Named(trail.NotRecorded))),
+            (trail.NotTied.Count > 0, () => Texts.Of("gui.diff.trail.notTied", Named(trail.NotTied)))
+        ];
+
+        return [.. lines.Where(line => line.Says).Select(line => line.Line())];
+    }
+
+    private static string Named(IReadOnlyList<string> entries) => string.Join(", ", entries.Select(Printable.Of));
+
     /// <summary>Per-user copies left out, counted on each side by the name the side goes by.</summary>
     private static string LeftOut(InstancesLeftOut leftOut, bool files) =>
         files
@@ -63,7 +89,7 @@ internal static class DiffCaveats
     /// </summary>
     private static string Refused(RefusedField field)
     {
-        var entries = string.Join(", ", field.Entries.Select(Printable.Of));
+        var entries = Named(field.Entries);
 
         return field.Entries.Count == 1
             ? Texts.Of("gui.diff.caveat.refusedByBoth.one", DiffLines.Label(field.Field), field.Entries.Count, entries)

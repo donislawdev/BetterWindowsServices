@@ -328,7 +328,16 @@ internal static class OptionSurface
         // What it does NOT govern is the fields nobody could read. Those are printed in both
         // modes, because rule 8 of CLAUDE.md forbids swallowing a failed read - and a switch that
         // could hide one would be exactly that, spelled as an option.
-        ("--full", [CommandKind.Show]),
+        //
+        // And on the two reports that gather since 2026-12-22 - a comparison, where entries that took the same
+        // step from one version to another share a line, and the history, where the same change made again
+        // and again is one. There too it says "print each one", and nothing is hidden without it: the line
+        // that gathers names every entry or says how many times.
+        ("--full", [CommandKind.Show, CommandKind.SnapshotDiff, CommandKind.History]),
+
+        // How far back the history goes. On history alone: a comparison already has a beginning, which is
+        // when its first snapshot was taken.
+        ("--since", [CommandKind.History]),
 
         // NOT on the two lists, tool and tool fix - a decision of 2026-10-20, written down so it is not
         // taken for an oversight. They are read by people, and a JSON shape of the catalogue would be a

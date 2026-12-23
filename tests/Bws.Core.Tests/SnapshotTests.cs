@@ -314,7 +314,7 @@ public sealed class SnapshotTests
     public void A_failure_with_no_position_says_what_went_wrong_and_stops_there() =>
         Assert.Equal(
             "Something went wrong.",
-            SnapshotJson.Said(new JsonException("Something went wrong.")));
+            JsonTrouble.Said(new JsonException("Something went wrong.")));
 
     /// <summary>
     /// One sentence stays one sentence. The trim keeps the first, and a message that only has one
@@ -324,7 +324,7 @@ public sealed class SnapshotTests
     public void A_single_sentence_comes_through_whole() =>
         Assert.StartsWith(
             "The file ends too soon.",
-            SnapshotJson.Said(new JsonException("The file ends too soon. Path: $ | LineNumber: 4 | BytePositionInLine: 2.")),
+            JsonTrouble.Said(new JsonException("The file ends too soon. Path: $ | LineNumber: 4 | BytePositionInLine: 2.")),
             StringComparison.Ordinal);
 
     /// <summary>
@@ -334,7 +334,7 @@ public sealed class SnapshotTests
     [Fact]
     public void The_serialisers_own_tail_is_cut_at_its_own_separator()
     {
-        var said = SnapshotJson.Said(new JsonException(
+        var said = JsonTrouble.Said(new JsonException(
             "Bad token. Expected something else, when isFinalBlock is true. Path: $.entries | LineNumber: 0 | BytePositionInLine: 7."));
 
         Assert.DoesNotContain("isFinalBlock", said, StringComparison.Ordinal);

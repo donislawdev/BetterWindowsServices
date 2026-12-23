@@ -30,6 +30,17 @@ internal sealed class RowIndex
     /// <summary>Every row that exists, by service name, whether or not a query lets it through.</summary>
     private readonly Dictionary<string, EntryRow> _byName = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>
+    /// The rows of entries that have gone, kept so that one coming back gets the row it had.
+    ///
+    /// <b>The name is the entry (`ADR-14`), so a service removed and installed again is the same one</b> - an
+    /// update of a program does exactly that. With a new row for it, the panel left open on the old one said the
+    /// service was gone for as long as it stayed open, and a list held still under the pointer kept a row that no
+    /// reading reached any more. Found by WindowActionsPropertyTests, 2026-12-23. A few dozen rows per logon at
+    /// most, which is what a session's own copies come to.
+    /// </summary>
+    private readonly Dictionary<string, EntryRow> _left = new(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>Every row in the order the manager hands them over.</summary>
     private List<EntryRow> _order = [];
 
@@ -61,22 +72,24 @@ internal sealed class RowIndex
                 continue;
             }
 
-            if (_byName.TryGetValue(entry.ServiceName, out var row))
+            if (_byName.TryGetValue(entry.ServiceName, out var row) || _left.Remove(entry.ServiceName, out row))
             {
                 row.Absorb(entry, now);
             }
             else
             {
                 row = EntryRow.Of(entry);
-                _byName[entry.ServiceName] = row;
             }
+
+            _byName[entry.ServiceName] = row;
 
             order.Add(row);
         }
 
         foreach (var gone in _byName.Keys.Where(name => !seen.Contains(name)).ToArray())
         {
-            _byName.Remove(gone);
+            _byName.Remove(gone, out var row);
+            _left[gone] = row!;
         }
 
         _order = order;
@@ -97,6 +110,9 @@ internal sealed class RowIndex
             row.Absorb(entry, _clock.Now);
         }
     }
+
+    /// <summary>Whether the last reading found an entry of this name.</summary>
+    public bool Has(string serviceName) => _byName.ContainsKey(serviceName);
 
     /// <summary>
     /// Takes a cheap reading and moves what moved.

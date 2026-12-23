@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text.Json;
 using Bws.Core;
 using Bws.Core.Planning;
 using Bws.Core.Snapshots;
@@ -19,8 +18,6 @@ namespace Bws.Gui.ViewModels;
 /// </summary>
 internal static class RecoveryWords
 {
-    private static readonly JsonSerializerOptions Read = new(JsonSerializerDefaults.Web);
-
     /// <summary>The list on one line: "1: restart after 120 s, 2: restart after 300 s, 3+: no action".</summary>
     internal static string Actions(Reading<RecoverySettings> reading) =>
         CellFaces.Say(reading, settings => Actions(RecoveryDocument.Of(settings)));
@@ -72,7 +69,7 @@ internal static class RecoveryWords
     /// </summary>
     internal static string? Line(string? json)
     {
-        if (json is null || Parsed(json) is not { } recovery || recovery.Actions is null || recovery.Actions.Any(action => action is null))
+        if (RecoveryDocument.Read(json) is not { } recovery)
         {
             return null;
         }
@@ -206,16 +203,4 @@ internal static class RecoveryWords
 
     /// <summary>The same question of a recovery as a comparison holds it, with the kind in its written word.</summary>
     private static bool Uses(RecoveryDocument recovery, string action) => recovery.Actions.Any(item => item.Action == action);
-
-    private static RecoveryDocument? Parsed(string json)
-    {
-        try
-        {
-            return JsonSerializer.Deserialize<RecoveryDocument>(json, Read);
-        }
-        catch (JsonException)
-        {
-            return null;
-        }
-    }
 }

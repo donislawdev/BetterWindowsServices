@@ -1,5 +1,5 @@
 {
-  "_translated_from": "e0fb09b2677c",
+  "_translated_from": "242edd5d07ab",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "İçeriğe geç",
@@ -62,6 +62,9 @@
   "switch.remove.tag": "Bu etiketleri koymak yerine kaldırır.",
   "switch.remove.note": "Notu kaldırır.",
   "switch.full": "Gerçekten boş olan alanları da gösterir. Kimsenin okuyamadığı bir alan her durumda gösterilir.",
+  "switch.full.snapshot-diff": "Her öğenin her alanını tek tek gösterir. Bu anahtar olmadan, bir sürümden diğerine birlikte geçen öğeler aynı satırı paylaşır.",
+  "switch.full.history": "Her değişikliği kendi satırında gösterir. Bu anahtar olmadan, tekrarlanan aynı değişiklik kaç kez ve ne zamandan beri olduğunu söyleyen tek bir satırdır.",
+  "switch.since": "Yalnızca o zamandan beri yapılan değişiklikler: <code>24h</code> ya da <code>7d</code> gibi bir süre veya <code>2026-12-01</code> gibi, gece yarısından itibaren sayılan bir tarih. Günlük o kadar geriye gitmeyebilir, ne kadar geriye gittiğini ilk satır söyler.",
   "switch.components": "Bildirimi, bu yürütülebilir dosyanın içindeki bütün bileşenlerin sürüm, lisans ve kaynak bilgisiyle bir listesine dönüştürür.",
   "switch.json": "Aynı yanıtı, bir betiğin okuması için JSON belgesi olarak standart çıktıya yazar.",
   "switch.note": "Anlık görüntünün ne için alındığı, dosyanın içinde saklanır.",

@@ -19,6 +19,9 @@ internal interface IEntryReads
 
     /// <summary>Why the reading of this entry failed in the current listing, in the system's words, or nothing.</summary>
     string FailureOf(EntryRow row);
+
+    /// <summary>Whether the last reading found this entry on the machine, which a list held still cannot answer.</summary>
+    bool Found(EntryRow row);
 }
 
 /// <summary>
@@ -206,11 +209,12 @@ public sealed class Chosen : Observable
             return false;
         }
 
-        // A NEW OPENING STARTS WITHOUT THE LAST ONE'S SENTENCE - fixed 2026-09-24, found by reading
-        // the code: only Hide cleared it, so Enter on another row after the first had left the
-        // listing showed the new entry under "This entry is no longer in the listing". The entry
-        // somebody just pressed Enter on is on the list, which is what Gone denies.
-        Gone = false;
+        // ASKED OF THE READING RATHER THAN TAKEN FROM THE LIST ON SCREEN, since 2026-12-23. The list holds
+        // still while somebody points at it (A10), so the row they pressed Enter on may be a service that has
+        // already gone - and a tick that finds nothing moved asks the panel nothing, so it went on describing
+        // that service with no word about it. Found by WindowActionsPropertyTests. And it is a new opening, so
+        // the sentence of the last one never carries over.
+        Gone = _reads is not null && !_reads.Found(row);
 
         // The log is read the first time any panel opens, not when the window does - see HistoryReading.
         _history?.Need();

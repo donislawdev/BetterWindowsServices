@@ -280,18 +280,26 @@ public sealed record Snapshot(SnapshotMetadata Metadata, IReadOnlyList<EntryDocu
         ]);
 
     /// <summary>
-    /// Whether the two parts one of these is made of are both there.
+    /// Whether the two parts one of these is made of are both there, and say where they came from.
     ///
     /// Asked rather than trusted from the type. This is a positional record, so its two parts
     /// are constructor parameters, and <c>required</c> does not reach those - a document saying
     /// <c>"metadata": null</c> deserialises perfectly well and then fails on the first line that
-    /// reads it.
+    /// reads it. A null machine did the same one level down until 2026-12-23: the window's comparison ended
+    /// with an exception over it (found by DamagedComparisonPropertyTests).
     /// </summary>
     internal bool MissingParts(out string? failure)
     {
         if (Metadata is null || Entries is null)
         {
             failure = "The parts a snapshot is made of are missing.";
+
+            return true;
+        }
+
+        if (Metadata is { Machine: null } or { OperatingSystem: null } or { TakenBy: null } or { Tool: null })
+        {
+            failure = "It does not say where it is from: the machine, the system, the account or the program that wrote it is missing.";
 
             return true;
         }
@@ -378,7 +386,8 @@ public sealed record Snapshot(SnapshotMetadata Metadata, IReadOnlyList<EntryDocu
                 return true;
             }
 
-            if ((Contradiction(entry)
+            if ((Unsaid(entry)
+                    ?? Contradiction(entry)
                     ?? TriggerGap(entry, Metadata.SchemaVersion)
                     ?? RecoveryGap(entry, Metadata.SchemaVersion)) is { } said)
             {
@@ -496,6 +505,24 @@ public sealed record Snapshot(SnapshotMetadata Metadata, IReadOnlyList<EntryDocu
             || (recovery.Actions ?? []).Any(action => action is not null && OutsideADword(action.DelayMilliseconds))
                 ? "has a recovery with a delay or a reset period outside what Windows can keep (0 to 4294967295)."
                 : null;
+    }
+
+    /// <summary>
+    /// Which of the values every entry has always held is null here, or nothing.
+    ///
+    /// <b>Only these four, and not every value that cannot be null.</b> No schema ever let them be missing, while
+    /// an older file may hold a trigger without its data and is read all the same. A display name of null passed
+    /// until 2026-12-23 and ended the window's comparison with an exception (found by
+    /// DamagedComparisonPropertyTests).
+    /// </summary>
+    private static string? Unsaid(EntryDocument entry)
+    {
+        (string? Value, string Field)[] always =
+            [(entry.DisplayName, "displayName"), (entry.EntryType, "entryType"), (entry.PerUserRole, "perUserRole"), (entry.Status, "status")];
+
+        return Array.Find(always, one => one.Value is null).Field is { } field
+            ? $"has no value for \"{field}\", which every snapshot holds."
+            : null;
     }
 
     private static bool OutsideADword(long value) => value is < 0 or > uint.MaxValue;

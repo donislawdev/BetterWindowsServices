@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Bws.Core;
 using Bws.Core.History;
 
 namespace Bws.Cli.Tests;
@@ -97,7 +98,7 @@ public sealed class HistoryOutputTests
     [Fact]
     public void A_row_says_when_who_which_entry_and_what_changed()
     {
-        var table = HistoryText.Render([Changed("Spooler")]).Split(Environment.NewLine);
+        var table = HistoryText.Render(ChangeGroup.Each([Changed("Spooler")])).Split(Environment.NewLine);
 
         Assert.Equal(2, table.Length);
         Assert.StartsWith("WHEN", table[0], StringComparison.Ordinal);
@@ -109,7 +110,7 @@ public sealed class HistoryOutputTests
     [Fact]
     public void An_installation_shows_its_display_name_in_quotes_and_the_launch_command_last()
     {
-        var row = HistoryText.Render([Installed()]).Split(Environment.NewLine)[1];
+        var row = HistoryText.Render(ChangeGroup.Each([Installed()])).Split(Environment.NewLine)[1];
 
         Assert.Contains("\"Hostile - switched off\"", row, StringComparison.Ordinal);
         Assert.EndsWith("installed (user mode service, disabled, LocalSystem) C:\\Windows\\system32\\svchost.exe -k netsvcs", row, StringComparison.Ordinal);
@@ -120,7 +121,7 @@ public sealed class HistoryOutputTests
     {
         var change = Changed("Spooler") with { By = new Actor(Person, null) };
 
-        Assert.Contains(Person, HistoryText.Render([change]), StringComparison.Ordinal);
+        Assert.Contains(Person, HistoryText.Render(ChangeGroup.Each([change])), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -129,7 +130,7 @@ public sealed class HistoryOutputTests
         // Written by whoever installed the service - the table escapes it before laying out.
         var change = Installed() with { DisplayName = "two" + '\n' + "lines" };
 
-        Assert.Equal(2, HistoryText.Render([change]).Split(Environment.NewLine).Length);
+        Assert.Equal(2, HistoryText.Render(ChangeGroup.Each([change])).Split(Environment.NewLine).Length);
     }
 
     [Fact]
@@ -184,12 +185,12 @@ public sealed class HistoryOutputTests
 
         var reader = new Fixed(History(Log(), Changed("Spooler")));
 
-        Assert.Equal(ExitCode.Usage, HistoryCommand.Run(CommandLine.Read(["history", "Spoolr"]), reader, Names, elevated: true).Exit);
+        Assert.Equal(ExitCode.Usage, HistoryCommand.Run(CommandLine.Read(["history", "Spoolr"]), reader, new SystemClock(), Names, elevated: true).Exit);
         Assert.Equal(1, asked);
 
         // An entry with changes, and the whole machine, never open the manager.
-        Assert.Equal(ExitCode.Ok, HistoryCommand.Run(CommandLine.Read(["history", "spooler"]), reader, Names, elevated: true).Exit);
-        Assert.Equal(ExitCode.Ok, HistoryCommand.Run(CommandLine.Read(["history"]), reader, Names, elevated: true).Exit);
+        Assert.Equal(ExitCode.Ok, HistoryCommand.Run(CommandLine.Read(["history", "spooler"]), reader, new SystemClock(), Names, elevated: true).Exit);
+        Assert.Equal(ExitCode.Ok, HistoryCommand.Run(CommandLine.Read(["history"]), reader, new SystemClock(), Names, elevated: true).Exit);
         Assert.Equal(1, asked);
     }
 
@@ -197,7 +198,7 @@ public sealed class HistoryOutputTests
     public void An_entry_nobody_ever_changed_is_an_answer_rather_than_a_mistake()
     {
         var (data, exit) = HistoryCommand.Run(
-            CommandLine.Read(["history", "BITS"]), new Fixed(History(Log(), Changed("Spooler"))), () => ["BITS"], elevated: true);
+            CommandLine.Read(["history", "BITS"]), new Fixed(History(Log(), Changed("Spooler"))), new SystemClock(), () => ["BITS"], elevated: true);
 
         Assert.Equal(ExitCode.Ok, exit);
         Assert.Equal(string.Empty, data);

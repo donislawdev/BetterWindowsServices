@@ -149,8 +149,8 @@ public sealed class SearchGuards
         var methods = Methods();
 
         Assert.True(
-            methods.Count(method => method.Weekly) >= 36,
-            $"Only {methods.Count(method => method.Weekly)} weekly properties found, against 36 when " +
+            methods.Count(method => method.Weekly) >= 60,
+            $"Only {methods.Count(method => method.Weekly)} weekly properties found, against 60 when " +
             "this floor was last raised. Either properties were removed on purpose and this floor goes " +
             "down with them, or the reading stopped seeing them.");
 

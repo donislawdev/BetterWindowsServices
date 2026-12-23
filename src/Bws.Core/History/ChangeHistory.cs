@@ -125,6 +125,10 @@ public sealed record ChangeHistory(LogCoverage Log, IReadOnlyList<ServiceChange>
     public IReadOnlyList<ServiceChange> Of(string serviceName) =>
         [.. Changes.Where(change => string.Equals(change.ServiceName, serviceName, StringComparison.OrdinalIgnoreCase))];
 
+    /// <summary>The same log with only the changes made since that moment - <see cref="ServiceChange.MayBeSince"/>.</summary>
+    public ChangeHistory Since(DateTimeOffset from) =>
+        this with { Changes = [.. Changes.Where(change => change.MayBeSince(from))] };
+
     /// <summary>
     /// Start type changes that do not say which entry they are about, so that a view of one entry can
     /// say how many it could not consider instead of leaving them out without a word.
