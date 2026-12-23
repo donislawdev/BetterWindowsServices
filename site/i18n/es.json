@@ -1,5 +1,5 @@
 {
-  "_translated_from": "242edd5d07ab",
+  "_translated_from": "f8d352fa4fe3",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Saltar al contenido",
@@ -39,6 +39,7 @@
   "exit.interrupted": "Alguien detuvo la ejecución a mano. Distinto de cero aunque cada paso hubiera llegado, para que un script envolvente no trate una ejecución interrumpida como limpia.",
   "exit.differences": "Se ejecutó una comparación y encontró la configuración desviada: una entrada añadida o eliminada, o una configurada de otro modo. El estado de ejecución por sí solo no es deriva. Solo con <code>--exit-code</code>, porque encontrar deriva es para lo que sirve esta herramienta, y encontrarla no es un fallo.",
   "exit.notasexpected": "Se ejecutó una comprobación y la respuesta es no: un servicio no es como dice <code>--expect</code>, su respuesta no se pudo leer o no había nada que comprobar - un nombre que no existe o una consulta que no elige nada. Solo con <code>bws check</code>.",
+  "exit.found": "Se encontró algo: un controlador que la Integridad de memoria bloquearía, o uno con el que Windows ha registrado un problema. O algo no se pudo comprobar. Solo con <code>bws tool memory-integrity</code> y <code>--exit-code</code>.",
 
   "switch.query.list": "Acotar el listado con el lenguaje de consulta.",
   "switch.query.check": "Elegir los servicios que se comprueban, en lugar de un nombre.",
@@ -69,6 +70,7 @@
   "switch.json": "La misma respuesta como documento JSON, para que la lea un script, por la salida estándar.",
   "switch.note": "Para qué se tomó la instantánea, guardado dentro del archivo.",
   "switch.exit-code": "Terminar con el código 5 cuando la configuración difiere: una entrada añadida o eliminada, o una configurada de otro modo. El estado de ejecución por sí solo no cuenta. Desactivado por defecto, para que un script que solo quiere imprimir las diferencias no tropiece por encontrar alguna.",
+  "switch.exit-code.tool-memory-integrity": "Terminar con el código 7 cuando un controlador se bloquearía, cuando Windows ha registrado un problema con alguno o cuando algo no se pudo comprobar. Desactivado de forma predeterminada.",
   "switch.live": "Comparar el archivo con este equipo tal como está ahora, en lugar de con un segundo archivo.",
   "switch.timing": "Cuánto tardó cada parte de la lectura, por el error estándar.",
   "switch.dry-run": "Mostrar el plan y no cambiar nada. Sin esta opción se ejecuta el mismo plan.",

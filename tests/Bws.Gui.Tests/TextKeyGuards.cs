@@ -183,7 +183,8 @@ public sealed class TextKeyGuards
     /// </summary>
     private static readonly (string FirstHalf, string Table)[] Halves =
     [
-        ("gui.query.", @"Bws.Core\Querying\QueryProblemSentence.cs")
+        ("gui.query.", @"Bws.Core\Querying\QueryProblemSentence.cs"),
+        ("gui.memoryIntegrity.", @"Bws.Core\Tools\MemoryIntegritySentences.cs")
     ];
 
     private static readonly Regex Named = new(@"new\(\s*""([^""]+)""", RegexOptions.Compiled, TimeSpan.FromSeconds(5));

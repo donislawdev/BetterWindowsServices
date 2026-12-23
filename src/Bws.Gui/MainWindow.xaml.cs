@@ -222,9 +222,8 @@ public partial class MainWindow : Window
         // AND THE CHECK OF WHAT THE LIST SHOWS, 2026-12-22 (backlog 669) - from "Audit...", into the same middle.
         CheckDoors.Open(Actions, CheckPage, _model, (Search, Put));
 
-        // A card on the Tools tab opens the ordinary plan sheet for its entry, through the door a plan for
-        // one named entry comes through - OpenFresh says why one door rather than two.
-        Toolbox.CardRequest += async (_, asked) => await Plans.OpenFresh(asked.Card.Ask).ConfigureAwait(true);
+        // THE TOOLS TAB - what a card opens, and the page with the driver check. ToolDoors.cs.
+        ToolDoors.Open(this, Toolbox, _model, Plans);
 
         // THE BAR OVER THE LIST, 2026-08-25. It asks and the window answers, which is the same
         // arrangement the plan panel uses for its own two buttons - a part of the window that

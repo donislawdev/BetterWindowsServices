@@ -77,7 +77,9 @@ internal static class CountedWords
         "times", "lines",
         // 2026-12-23, a comparison: "Windows would not give {0} fields of {1}". Never said of one field - that
         // one has a sentence of its own with the field's name in it, refusedByBoth.
-        "fields"
+        "fields",
+        // 2026-12-23, the driver check: "{0} driver packages could not be read". One has a sentence of its own.
+        "packages"
     ];
 
     /// <summary>

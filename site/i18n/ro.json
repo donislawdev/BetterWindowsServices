@@ -1,5 +1,5 @@
 {
-  "_translated_from": "242edd5d07ab",
+  "_translated_from": "f8d352fa4fe3",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Salt la conținut",
@@ -39,6 +39,7 @@
   "exit.interrupted": "Cineva a oprit rularea cu mâna. Diferit de zero chiar dacă fiecare pas a ajuns, ca un script învelitor să nu trateze o rulare întreruptă drept curată.",
   "exit.differences": "O comparație a rulat și a constatat că configurația a derivat - o intrare adăugată sau eliminată ori una configurată altfel. Starea de rulare singură nu este derivă. Doar cu <code>--exit-code</code>, pentru că deriva este ceea ce acest instrument există să găsească, iar găsirea ei nu este un eșec.",
   "exit.notasexpected": "O verificare a rulat și răspunsul este nu: un serviciu nu este așa cum spune <code>--expect</code>, răspunsul lui nu a putut fi citit sau nu a fost nimic de verificat - un nume care nu există sau o interogare care nu alege nimic. Doar de la <code>bws check</code>.",
+  "exit.found": "S-a găsit ceva: un driver pe care Integritatea memoriei l-ar bloca sau unul la care Windows a înregistrat o problemă. Sau ceva nu a putut fi verificat. Doar de la <code>bws tool memory-integrity</code> cu <code>--exit-code</code>.",
 
   "switch.query.list": "Restrânge lista cu limbajul de interogare.",
   "switch.query.check": "Alege serviciile de verificat, în locul unui nume.",
@@ -69,6 +70,7 @@
   "switch.json": "Același răspuns ca document JSON, pentru a fi citit de un script, la ieșirea standard.",
   "switch.note": "Pentru ce a fost făcut instantaneul, păstrat în interiorul fișierului.",
   "switch.exit-code": "Se încheie cu codul 5 când configurația diferă - o intrare adăugată sau eliminată ori una configurată altfel. Starea de rulare singură nu contează. Dezactivat implicit, ca un script care vrea doar diferențele tipărite să nu fie dat peste cap de faptul că a găsit unele.",
+  "switch.exit-code.tool-memory-integrity": "Se încheie cu codul 7 când un driver ar fi blocat, când Windows a înregistrat o problemă la vreunul sau când ceva nu a putut fi verificat. Dezactivat implicit.",
   "switch.live": "Compară fișierul cu această mașină așa cum este acum, nu cu un al doilea fișier.",
   "switch.timing": "Cât a durat fiecare parte a citirii, la eroarea standard.",
   "switch.dry-run": "Afișează planul și nu schimbă nimic. Fără această opțiune se execută același plan.",

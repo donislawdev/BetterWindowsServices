@@ -67,7 +67,7 @@ internal static class SnapshotDiffCommand
         // Only when asked. Every other code in the table answers "did the tool work", and this is the one
         // place where a code can also answer "what did it find" - a different question, and a script has to
         // opt into being told that way. What it finds is DRIFT: configuration, never running state alone.
-        return (data, options.ExitCodeOnDifference && difference.Drifted ? ExitCode.Differences : ExitCode.Ok);
+        return (data, options.ExitCodeAsked && difference.Drifted ? ExitCode.Differences : ExitCode.Ok);
     }
 
     /// <summary>

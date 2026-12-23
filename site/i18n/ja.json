@@ -1,5 +1,5 @@
 {
-  "_translated_from": "242edd5d07ab",
+  "_translated_from": "f8d352fa4fe3",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "本文へスキップ",
@@ -39,6 +39,7 @@
   "exit.interrupted": "誰かが手動で実行を止めました。すべてのステップが届いていても 0 以外になるので、ラッパーが中断された実行を正常なものとして扱いません。",
   "exit.differences": "比較が実行され、構成がドリフトしていることがわかりました。エントリが追加または削除された、または設定が異なるものがあります。実行状態だけではドリフトではありません。<code>--exit-code</code> を付けたときのみです。ドリフトはこのツールが見つけるために存在するものであり、見つけることは失敗ではないからです。",
   "exit.notasexpected": "チェックが実行され、答えはいいえでした。<code>--expect</code> のとおりでないサービスがある、答えを読み取れなかった、またはチェックする対象がなかった（存在しない名前や、何も選ばないクエリ）のいずれかです。<code>bws check</code> のみです。",
+  "exit.found": "何かが見つかりました。メモリ整合性がブロックするドライバーか、Windows が問題を記録したドライバーです。または、チェックできなかったものがあります。<code>--exit-code</code> を付けた <code>bws tool memory-integrity</code> のみです。",
 
   "switch.query.list": "クエリ言語で一覧を絞り込みます。",
   "switch.query.check": "名前の代わりに、調べるサービスを選びます。",
@@ -69,6 +70,7 @@
   "switch.json": "同じ答えを、スクリプトが読める JSON ドキュメントとして標準出力に出します。",
   "switch.note": "スナップショットを何のために取ったかを、ファイルの中に保持します。",
   "switch.exit-code": "構成が異なる場合に、コード 5 で終了します。エントリが追加または削除された、または設定が異なるものがある場合です。実行状態だけでは数えません。既定ではオフです。差分の表示だけが目的のスクリプトが、差分を見つけたことでつまずかないようにするためです。",
+  "switch.exit-code.tool-memory-integrity": "ブロックされるドライバーがある場合、Windows が問題を記録したドライバーがある場合、またはチェックできなかったものがある場合に、コード 7 で終了します。既定ではオフです。",
   "switch.live": "ファイルを、2 つ目のファイルではなく、現在のこのマシンと比較します。",
   "switch.timing": "読み取りの各部分にかかった時間を、標準エラーに出力します。",
   "switch.dry-run": "プランを表示し、何も変更しません。このオプションがなければ、同じプランが実行されます。",

@@ -1,0 +1,138 @@
+<UserControl x:Class="Bws.Gui.MemoryIntegrityView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Bws.Gui"
+             Focusable="False"
+             IsTabStop="False">
+
+    <!--
+        WHICH DRIVERS WINDOWS WOULD BLOCK WITH MEMORY INTEGRITY ON - `bws tool memory-integrity` in the window,
+        2026-12-23 (docs/PROJEKT-INTEGRALNOSC-PAMIECI-20261223.md). Bound to a ViewModels.MemoryIntegritySheet, and
+        gone while there is none. It stands on the Tools tab in place of the cards.
+
+        READ FROM THE TOP, THE WAY SOMEBODY ASKS: the answer in one sentence with a mark beside it, whether the
+        protection is on at all, what to do and what this cannot see, and only then the files.
+
+        THE BLOCK WITH THE MARK IS THE PLAN SHEET'S (PlanResult and PlanResultMark in Themes/PlanRun.xaml), as the
+        check of a list wears it: green and a tick when nothing was found and nothing left out, amber and an
+        exclamation otherwise. One meaning, one look, and the colour is never the only signal.
+
+        THE TITLE, THE BUTTONS AND THE WAY BACK SHARE A LINE - the comparison's arrangement and its reason: the exit
+        must not depend on the height of anything below it. What waits for an answer is off rather than hidden, so
+        the line does not shift when the answer arrives, and its hint shows while it is off (`docs/10` trap 14).
+
+        Focusable and IsTabStop are off because a UserControl is both by default - `docs/10` trap 8.
+    -->
+    <Grid Margin="{StaticResource PadPanel}">
+        <Grid.Style>
+            <Style TargetType="Grid">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding}" Value="{x:Null}">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Grid.Style>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Grid.Column="0" AutomationProperties.AutomationId="driversTitle"
+                       Text="{DynamicResource gui.memoryIntegrity.title}" TextWrapping="Wrap" VerticalAlignment="Center"
+                       Style="{StaticResource HeadingText}" />
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="AgainButton" AutomationProperties.AutomationId="driversAgain"
+                        Content="{DynamicResource gui.memoryIntegrity.again}"
+                        ToolTip="{DynamicResource gui.memoryIntegrity.again.hint}" ToolTipService.ShowOnDisabled="True"
+                        IsEnabled="{Binding Idle}" Margin="{StaticResource MarginBetweenControls}" Click="Again" />
+
+                <Button AutomationProperties.AutomationId="driversExport" Content="{DynamicResource gui.history.export}"
+                        ToolTip="{DynamicResource gui.memoryIntegrity.export.hint}" ToolTipService.ShowOnDisabled="True"
+                        IsEnabled="{Binding Exportable}" Margin="{StaticResource MarginBetweenControls}" Click="Export" />
+
+                <Button x:Name="BackButton" AutomationProperties.AutomationId="driversBack"
+                        Content="{DynamicResource gui.memoryIntegrity.back}"
+                        ToolTip="{DynamicResource gui.memoryIntegrity.back.hint}" Style="{StaticResource PrimaryAction}"
+                        Click="Back" />
+            </StackPanel>
+        </Grid>
+
+        <!-- The answer, gone until there is one - the sentence in place of the table speaks until then. -->
+        <StackPanel Grid.Row="1" Margin="{StaticResource MarginAboveStatus}">
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Answer}" Value="{x:Null}">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+
+            <Border DataContext="{Binding Answer}" Style="{StaticResource PlanResult}">
+                <DockPanel>
+                    <Path DockPanel.Dock="Left" Style="{StaticResource PlanResultMark}" />
+
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock AutomationProperties.AutomationId="driversVerdict" Text="{Binding Verdict}"
+                                   Style="{StaticResource PlanNoticeText}" />
+                        <TextBlock AutomationProperties.AutomationId="driversState" Text="{Binding State}"
+                                   Style="{StaticResource FormNote}" />
+                        <TextBlock AutomationProperties.AutomationId="driversWhen"
+                                   Text="{Binding DataContext.When, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                   Style="{StaticResource FormNote}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- The AutomationId is on the ItemsControl, never on a panel: a layout panel gets no automation peer. -->
+            <ItemsControl AutomationProperties.AutomationId="driversNotes" Focusable="False" ItemsSource="{Binding Answer.Notes}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" TextWrapping="Wrap" MaxWidth="{StaticResource WidthOverviewFindings}"
+                                   HorizontalAlignment="Left" Margin="{StaticResource MarginAboveStatus}"
+                                   Style="{StaticResource BodySubduedText}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+
+        <!-- Which lines the table shows, and beside it the way from a line to its entry on the list. -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <local:ShowRow Grid.Column="0" x:Name="Choices" Named="drivers" DataContext="{Binding Filter}" />
+
+            <Button Grid.Column="1" AutomationProperties.AutomationId="driversShowInList"
+                    Content="{DynamicResource gui.memoryIntegrity.showInList}" ToolTip="{Binding ShowHint}"
+                    ToolTipService.ShowOnDisabled="True" IsEnabled="{Binding CanShow}" VerticalAlignment="Bottom"
+                    Click="ShowInTheList">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Filter.Offered}" Value="False">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+        </Grid>
+
+        <local:MemoryIntegrityTable Grid.Row="3" x:Name="Table" Margin="{StaticResource MarginTileParts}" />
+    </Grid>
+</UserControl>

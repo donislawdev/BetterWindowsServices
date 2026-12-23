@@ -33,8 +33,14 @@ public static class ToolCatalog
     /// </summary>
     public static Tool Fix { get; } = new("fix");
 
+    /// <summary>
+    /// Which drivers Windows would block with Memory integrity on - I1 of the ideas report and the first tool that
+    /// only reads, the owner's decision of 2026-12-23. The name is the one Windows puts on the switch.
+    /// </summary>
+    public static Tool MemoryIntegrity { get; } = new("memory-integrity");
+
     /// <summary>All of them, in order.</summary>
-    public static IReadOnlyList<Tool> All { get; } = [Fix];
+    public static IReadOnlyList<Tool> All { get; } = [Fix, MemoryIntegrity];
 
     /// <summary>
     /// The tool somebody named, or nothing. Without case, because nothing else on the command line

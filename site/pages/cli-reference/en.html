@@ -282,12 +282,32 @@ Warnings:
 {{table:switches:tool-fix-name}}
 <pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix</span>
 <span class="c">...</span>
-  printer    Spooler                The printer does not print, or jobs are stuck in the queue
-  sound      AudioEndpointBuilder   No sound, and Windows says the audio services are not responding
-  indexing   WSearch                Search does not find files, because indexing is paused
-  search     FontCache              The search box does not respond
+  printer     Spooler                The printer does not print, or jobs are stuck in the queue
+  sound       AudioEndpointBuilder   No sound, and Windows says the audio services are not responding
+  indexing    WSearch                Search does not find files, because indexing is paused
+  search      FontCache              The search box does not respond
+  downloads   BITS                   Downloads in the background stand still
+  smartcard   SCardSvr               Windows does not see your smart card
 
 Example: bws tool fix printer --dry-run</code></pre>
+
+<h3 id="tool-memory-integrity"><a href="#tool-memory-integrity"><code>tool memory-integrity</code></a></h3>
+<p class="does">Say which drivers Windows blocks when Memory integrity is on.</p>
+<pre class="usage"><code><span class="k">bws tool memory-integrity</span> [--exit-code] [--json] [--timing]</code></pre>
+<p>Memory integrity is a setting in Windows Security, under <em>Device security</em>, <em>Core isolation details</em>. With it on, Windows refuses to load a driver that breaks its rules, and the device behind that driver may stop working. This command reads the file of every installed driver, the ones no service runs included, and names the ones that would be blocked. It changes nothing.</p>
+{{table:switches:tool-memory-integrity}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws tool memory-integrity</span>
+Memory integrity is off.
+Driver files checked: 398. With Memory integrity on, Windows blocks 1 of them.
+
+Blocked when Memory integrity is on:
+  E1G60 (Intel(R) PRO/1000 NDIS 6 Adapter Driver)
+    C:\WINDOWS\System32\drivers\E1G6032E.sys
+    Trusted, Microsoft Windows, version 8.4.13.0 built by: WinDDK
+    The parts of the file are not aligned to memory pages, so Windows cannot protect them separately.
+
+<span class="c">...</span></code></pre>
+<p class="note"><strong>No problem found is not a promise.</strong> The command finds what is wrong inside a driver's file. It cannot see what a driver does while it runs, or the list of known bad drivers Windows keeps.</p>
 </section>
 
 <section>

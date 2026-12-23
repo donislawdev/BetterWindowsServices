@@ -54,18 +54,14 @@ internal static class SignatureWords
     }
 
     /// <summary>The verdict and who signed, or null for a text that is not a signature.</summary>
-    private static string? Line(string? json)
-    {
-        if (SignatureDocument.Read(json) is not { } signature)
-        {
-            return null;
-        }
+    private static string? Line(string? json) =>
+        SignatureDocument.Read(json) is { } signature ? Line(signature) : null;
 
-        return signature switch
-        {
-            { Publisher: null or "" } => Of(signature.Status),
-            { VouchesForPublisher: true } => Texts.Of("cli.diff.signature", Of(signature.Status), signature.Publisher),
-            _ => Texts.Of("cli.diff.signature", Of(signature.Status), Texts.Of("cli.show.publisherNotVerified", signature.Publisher))
-        };
-    }
+    /// <summary>The verdict and who signed, on one line.</summary>
+    internal static string Line(BinarySignature signature) => signature switch
+    {
+        { Publisher: null or "" } => Of(signature.Status),
+        { VouchesForPublisher: true } => Texts.Of("cli.diff.signature", Of(signature.Status), signature.Publisher),
+        _ => Texts.Of("cli.diff.signature", Of(signature.Status), Texts.Of("cli.show.publisherNotVerified", signature.Publisher))
+    };
 }

@@ -30,21 +30,29 @@ internal static class Finding
     /// screen with nothing under it, and nothing would close it but Escape.
     /// </summary>
     /// <remarks>
-    /// <b>ON THE TOOLS TAB, BACK TO THE LIST FIRST</b>, since 2026-10-20: the page has nothing to search yet,
-    /// and Ctrl+F is a person asking for the list's box. Leaving it shows the box, and the window gives it the
+    /// <b>ON THE TOOLS TAB, BACK TO THE LIST FIRST</b>, since 2026-10-20: the cards are nothing to search,
+    /// and Ctrl+F is a person asking for the list's box. <b>Not over a tool's answer</b>, which has a search of its
+    /// own, and while the answer is being worked out the press does nothing rather than take somebody away from it. Leaving it shows the box, and the window gives it the
     /// keyboard once it is laid out (GiveTheBoxTheKeyboard) - so the list under the box is not opened by this
     /// press, because a popup hung off a row that has not been laid out yet opens somewhere with nothing under it.
     /// </remarks>
-    internal static void Begin(MainViewModel model, SearchRow list, ShowRow history, ShowRow comparison)
+    internal static void Begin(MainViewModel model, SearchRow list, ShowRow history, ShowRow comparison, ShowRow drivers)
     {
+        if (model.Tabs.Choices is { } answer)
+        {
+            if (answer.Offered)
+            {
+                TakeTheCaret(drivers);
+            }
+
+            return;
+        }
+
         var leftTheTools = model.Tabs.LeaveThePage();
 
         if (model.Middle.Choices is { Offered: true })
         {
-            var box = model.Middle.Stands == MiddleView.History ? history.Box : comparison.Box;
-
-            box.Focus();
-            box.SelectAll();
+            TakeTheCaret(model.Middle.Stands == MiddleView.History ? history : comparison);
 
             return;
         }
@@ -56,5 +64,11 @@ internal static class Finding
         {
             model.Suggesting.Arrived(list.Box.Text);
         }
+    }
+
+    private static void TakeTheCaret(ShowRow row)
+    {
+        row.Box.Focus();
+        row.Box.SelectAll();
     }
 }

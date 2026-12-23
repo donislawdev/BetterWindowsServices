@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - aramalı bir services.msc alternatifi">
 <meta name="description" content="Özgür ve ücretsiz services.msc alternatifi. Hizmetlerinizi sorgu diliyle arayın, her değişikliği çalışmadan önce önizleyin, dünden beri neyin saptığını görün.">
 <meta name="nav" content="Ana sayfa">
-<meta name="translated-from" content="438f3356d2b2">
+<meta name="translated-from" content="c5e3998b8eed">
 
 <!--
   Ana sayfa. Buradaki her cümlenin README.md içinde bir karşılığı vardır; o da orada yazılmadan önce
@@ -95,7 +95,7 @@
       <div class="card"><h3>Kaydırmak yerine sorun</h3><p><code>start:auto !status:running</code>, <em>açık olması gereken ve olmayan</em> demektir. Hem arama kutusunda hem <code>bws list --query</code> içinde tek bir dil; alanlar siz yazarken önerilir.</p></div>
       <div class="card"><h3>Hiçbir şey olmadan önce planı gösterin</h3><p>Her durdurma, başlatma, yeniden başlatma ve başlangıç türü değişikliği, beraberinde indirdiği hizmetlerle birlikte önizlenir ve çalışan şey önizlemenin ta kendisidir.</p></div>
       <div class="card"><h3>Neyin saptığını ve kimin değiştirdiğini söyleyin</h3><p><code>bws snapshot create</code> makineyi bir dosyaya dondurur, <code>bws snapshot diff</code> ise o zamandan beri neyin değiştiğini söyler; yapılandırmayı yalnızca başlayan ya da duran şeyden ayrı tutar. <code>bws history</code>, System günlüğünden bir başlangıç türünü kimin değiştirdiğini ve bir hizmeti kimin kurduğunu söyler. Pencere üçünü de <em>Audit...</em> altında yapar.</p></div>
-      <div class="card"><h3>Yaygın bir sorunu tek basışta düzeltin</h3><p><em>Tools</em> sekmesi ve <code>bws tool fix</code>, yazdırmayan bir yazıcının, kaybolmuş sesin ya da takılmış bir aramanın arkasındaki hizmeti, ona bağlı olanlarla birlikte, her şeyle aynı plan üzerinden yeniden başlatır.</p></div>
+      <div class="card"><h3>Yaygın bir sorunu tek basışta düzeltin</h3><p><em>Tools</em> sekmesi ve <code>bws tool fix</code>, yazdırmayan bir yazıcının, kaybolmuş sesin ya da takılmış bir aramanın arkasındaki hizmeti, ona bağlı olanlarla birlikte, her şeyle aynı plan üzerinden yeniden başlatır. Oradaki bir başka araç, Bellek bütünlüğü açıkken Windows'un engelleyeceği sürücüleri adlarıyla söyler.</p></div>
       <div class="card"><h3>Durmayan bir hizmeti durdurun</h3><p>Önce kibarca ister ve süreci yalnızca bu başarısız olursa sonlandırır; içinde yaşayan diğer her hizmetin adını söyler.</p></div>
       <div class="card"><h3><code>services.msc</code>'nin gizlediklerini gösterin</h3><p>Yürütülebilir dosyayı kimin imzaladığı ve Windows'un ona güvenip güvenmediği, tetikleyiciler, ayrıcalıklar, güvenlik tanımlayıcısı, işlem ve belleği. Sütun olarak ve üzerinde arama yapılacak şeyler olarak.</p></div>
       <div class="card"><h3>Bir şeyi okuyamadığında söyleyin</h3><p>Okuyamadığı bir alan okunmadı olarak bildirilir, asla boş gösterilmez. Yönetici hakları olmadan alınan bir anlık görüntü bunu dosyanın içinde söyler.</p></div>

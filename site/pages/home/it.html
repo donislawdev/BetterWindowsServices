@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - un sostituto di services.msc con ricerca">
 <meta name="description" content="Sostituto libero di services.msc. Cerchi i servizi con un linguaggio di query, veda ogni modifica prima che venga eseguita e cosa è andato alla deriva da ieri.">
 <meta name="nav" content="Home">
-<meta name="translated-from" content="438f3356d2b2">
+<meta name="translated-from" content="c5e3998b8eed">
 
 <!--
   La pagina iniziale. Ogni frase ha un riscontro in README.md, che è stato verificato sul programma
@@ -95,7 +95,7 @@
       <div class="card"><h3>Chiedere, invece di scorrere</h3><p><code>start:auto !status:running</code> significa <em>ciò che dovrebbe essere attivo e non lo è</em>. Un solo linguaggio, nella casella di ricerca e in <code>bws list --query</code>, con i campi suggeriti mentre digita.</p></div>
       <div class="card"><h3>Mostrare il piano prima che accada qualcosa</h3><p>Ogni arresto, avvio, riavvio e modifica del tipo di avvio viene anticipato con i servizi che trascina con sé, e l'anteprima è ciò che viene eseguito.</p></div>
       <div class="card"><h3>Dirle cosa è andato alla deriva e chi l'ha cambiato</h3><p><code>bws snapshot create</code> congela la macchina in un file e <code>bws snapshot diff</code> dice cosa è cambiato da allora, la configurazione a parte rispetto a ciò che si è semplicemente avviato o fermato. <code>bws history</code> dice, dal registro di sistema, chi ha cambiato un tipo di avvio e chi ha installato un servizio. La finestra fa tutte e tre le cose in <em>Audit...</em>.</p></div>
-      <div class="card"><h3>Risolvere un problema comune con un clic</h3><p>La scheda <em>Tools</em> e <code>bws tool fix</code> riavviano il servizio dietro una stampante che non stampa, un audio sparito o una ricerca bloccata, insieme a ciò che ne dipende, con lo stesso piano di tutto il resto.</p></div>
+      <div class="card"><h3>Risolvere un problema comune con un clic</h3><p>La scheda <em>Tools</em> e <code>bws tool fix</code> riavviano il servizio dietro una stampante che non stampa, un audio sparito o una ricerca bloccata, insieme a ciò che ne dipende, con lo stesso piano di tutto il resto. Un altro strumento della scheda nomina i driver che Windows bloccherebbe con l'Integrità della memoria attiva.</p></div>
       <div class="card"><h3>Fermare un servizio che non si ferma</h3><p>Chiede prima con garbo e termina il processo solo se questo fallisce, nominando ogni altro servizio che vive al suo interno.</p></div>
       <div class="card"><h3>Mostrare ciò che <code>services.msc</code> nasconde</h3><p>Chi ha firmato l'eseguibile e se Windows si fida, trigger, privilegi, il descrittore di sicurezza, il processo e la sua memoria. Come colonne e come criteri di ricerca.</p></div>
       <div class="card"><h3>Dire quando non ha potuto leggere qualcosa</h3><p>Un campo che non ha potuto leggere viene segnalato come non letto, mai mostrato come vuoto. Uno snapshot preso senza diritti di amministratore lo dice dentro il file stesso.</p></div>

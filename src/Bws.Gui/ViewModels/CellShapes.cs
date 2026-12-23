@@ -86,4 +86,10 @@ public static class CellShapes
     /// column had the word alone until 2026-08-12 - backlog 165.
     /// </summary>
     public const string Against = Prefix + "against";
+
+    /// <summary>A driver Windows would block with Memory integrity on - the driver check, 2026-12-23.</summary>
+    public const string Blocked = Prefix + "blocked";
+
+    /// <summary>A driver Windows wrote down as a problem though its file shows none.</summary>
+    public const string Recorded = Prefix + "recorded";
 }

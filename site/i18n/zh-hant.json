@@ -1,5 +1,5 @@
 {
-  "_translated_from": "242edd5d07ab",
+  "_translated_from": "f8d352fa4fe3",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "跳到內容",
@@ -39,6 +39,7 @@
   "exit.interrupted": "有人手動停止了執行。即使每個步驟都已到達，結果也不是零，這樣包裝指令碼就不會把被中斷的執行當作正常結束。",
   "exit.differences": "比較已執行，並發現組態發生了漂移：項目被新增或刪除，或者某個項目的設定不同。僅有執行狀態的變化不算漂移。僅在使用 <code>--exit-code</code> 時才會這樣，因為漂移正是這個工具要找的東西，找到它並不是失敗。",
   "exit.notasexpected": "檢查已執行，答案是否：某個服務不符合 <code>--expect</code> 所說，其答案無法讀取，或者沒有可檢查的對象（不存在的名稱，或什麼都沒選中的查詢）。僅由 <code>bws check</code> 傳回。",
+  "exit.found": "發現了問題：有驅動程式會被記憶體完整性封鎖，或者 Windows 記錄過某個驅動程式的問題。或者有內容無法檢查。僅由帶 <code>--exit-code</code> 的 <code>bws tool memory-integrity</code> 傳回。",
 
   "switch.query.list": "用查詢語言縮小清單範圍。",
   "switch.query.check": "選擇要檢查的服務，代替名稱。",
@@ -69,6 +70,7 @@
   "switch.json": "把同樣的回答作為 JSON 文件輸出到標準輸出，供指令碼讀取。",
   "switch.note": "這份快照是為什麼而產生的，儲存在檔案內部。",
   "switch.exit-code": "當組態不同時以代碼 5 結束：項目被新增或刪除，或者某個項目的設定不同。僅有執行狀態的變化不計入。預設關閉，這樣只想列印差異的指令碼，就不會因為發現了差異而被絆住。",
+  "switch.exit-code.tool-memory-integrity": "當有驅動程式會被封鎖、Windows 記錄過某個驅動程式的問題，或者有內容無法檢查時，以代碼 7 結束。預設關閉。",
   "switch.live": "把檔案與這台電腦的目前狀態比較，而不是與第二個檔案比較。",
   "switch.timing": "讀取的每個部分花了多長時間，輸出到標準錯誤。",
   "switch.dry-run": "輸出計畫，不做任何變更。沒有這個選項時，會執行同一份計畫。",

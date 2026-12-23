@@ -53,6 +53,7 @@ internal static class Commands
             CommandKind.SnapshotCreate => SnapshotCreateCommand.Run(options, machine),
             CommandKind.Show => ShowCommand.Run(options, machine),
             CommandKind.Check => CheckCommand.Run(options, machine, query, expected!),
+            CommandKind.MemoryIntegrity => MemoryIntegrityCommand.Run(options, machine),
             _ when options.IsWrite => PlanCommand.Run(options, machine),
             _ => ListCommand.Run(options, machine, query)
         };

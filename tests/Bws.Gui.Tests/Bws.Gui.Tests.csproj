@@ -64,6 +64,8 @@
     -->
     <Compile Include="..\Searching.cs" Link="Searching.cs" />
     <Compile Include="..\Damaged.cs" Link="Damaged.cs" />
+    <Compile Include="..\DriverImage.cs" Link="DriverImage.cs" />
+    <Compile Include="..\Bws.Core.Tests\Fakes\FakeMemoryIntegrityFacts.cs" Link="FakeMemoryIntegrityFacts.cs" />
   </ItemGroup>
 
   <ItemGroup>

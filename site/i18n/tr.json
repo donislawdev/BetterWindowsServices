@@ -1,5 +1,5 @@
 {
-  "_translated_from": "242edd5d07ab",
+  "_translated_from": "f8d352fa4fe3",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "İçeriğe geç",
@@ -39,6 +39,7 @@
   "exit.interrupted": "Biri çalıştırmayı elle durdurdu. Her adım yine de ulaşmış olsa bile sıfır değildir; böylece bir sarmalayıcı yarıda kesilmiş bir çalıştırmayı temiz saymaz.",
   "exit.differences": "Bir karşılaştırma çalıştı ve yapılandırmanın saptığını buldu - eklenmiş ya da kaldırılmış bir öğe veya farklı kurulmuş biri. Çalışma durumu tek başına sapma değildir. Yalnızca <code>--exit-code</code> ile, çünkü sapma bu aracın bulmak için var olduğu şeydir ve onu bulmak bir başarısızlık değildir.",
   "exit.notasexpected": "Bir denetim çalıştı ve yanıt hayır: bir hizmet <code>--expect</code>'in dediği gibi değil, yanıtı okunamadı ya da denetlenecek bir şey yoktu - var olmayan bir ad ya da hiçbir şey seçmeyen bir sorgu. Yalnızca <code>bws check</code> ile.",
+  "exit.found": "Bir şey bulundu: Bellek bütünlüğünün engelleyeceği bir sürücü ya da Windows'un sorun kaydettiği bir sürücü. Ya da bir şey denetlenemedi. Yalnızca <code>--exit-code</code> kullanılan <code>bws tool memory-integrity</code> ile.",
 
   "switch.query.list": "Listeyi sorgu diliyle daraltır.",
   "switch.query.check": "Ad yerine, denetlenecek hizmetleri seçer.",
@@ -69,6 +70,7 @@
   "switch.json": "Aynı yanıtı, bir betiğin okuması için JSON belgesi olarak standart çıktıya yazar.",
   "switch.note": "Anlık görüntünün ne için alındığı, dosyanın içinde saklanır.",
   "switch.exit-code": "Yapılandırma farklı olduğunda 5 koduyla biter - eklenmiş ya da kaldırılmış bir öğe veya farklı kurulmuş biri. Yalnızca çalışma durumu sayılmaz. Varsayılan olarak kapalıdır; böylece yalnızca farklılıkların yazdırılmasını isteyen bir betik, bazılarını bulduğu için takılmaz.",
+  "switch.exit-code.tool-memory-integrity": "Bir sürücü engellenecekse, Windows bunlardan birinde sorun kaydettiyse ya da bir şey denetlenemediyse 7 koduyla biter. Varsayılan olarak kapalıdır.",
   "switch.live": "Dosyayı ikinci bir dosyayla değil, bu makineyle şu anki haliyle karşılaştırır.",
   "switch.timing": "Okumanın her bölümünün ne kadar sürdüğü, standart hatada.",
   "switch.dry-run": "Planı gösterir ve hiçbir şeyi değiştirmez. Bu seçenek olmadan aynı plan uygulanır.",

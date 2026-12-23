@@ -1,7 +1,7 @@
 <meta name="title" content="コマンドライン リファレンス - bws のすべてのオプションと終了コード">
 <meta name="description" content="bws のすべてのコマンド、オプション、終了コード。list と show から recovery と account まで、各オプションが使える場所と各コードの意味。">
 <meta name="nav" content="CLI リファレンス">
-<meta name="translated-from" content="d45e8726fd28">
+<meta name="translated-from" content="99ab0ade3425">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -283,12 +283,32 @@ Warnings:
 {{table:switches:tool-fix-name}}
 <pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws tool fix</span>
 <span class="c">...</span>
-  printer    Spooler                The printer does not print, or jobs are stuck in the queue
-  sound      AudioEndpointBuilder   No sound, and Windows says the audio services are not responding
-  indexing   WSearch                Search does not find files, because indexing is paused
-  search     FontCache              The search box does not respond
+  printer     Spooler                The printer does not print, or jobs are stuck in the queue
+  sound       AudioEndpointBuilder   No sound, and Windows says the audio services are not responding
+  indexing    WSearch                Search does not find files, because indexing is paused
+  search      FontCache              The search box does not respond
+  downloads   BITS                   Downloads in the background stand still
+  smartcard   SCardSvr               Windows does not see your smart card
 
 Example: bws tool fix printer --dry-run</code></pre>
+
+<h3 id="tool-memory-integrity"><a href="#tool-memory-integrity"><code>tool memory-integrity</code></a></h3>
+<p class="does">メモリ整合性をオンにしたときに、Windows がどのドライバーをブロックするかを示します。</p>
+<pre class="usage"><code><span class="k">bws tool memory-integrity</span> [--exit-code] [--json] [--timing]</code></pre>
+<p>メモリ整合性は Windows セキュリティの設定で、<em>デバイスのセキュリティ</em>の<em>コア分離の詳細</em>にあります。オンにすると、Windows は規則に反するドライバーの読み込みを拒否し、そのドライバーを使うデバイスが動かなくなることがあります。このコマンドは、どのサービスも実行していないものも含めて、インストールされているすべてのドライバーのファイルを読み取り、ブロックされるものを挙げます。何も変更しません。</p>
+{{table:switches:tool-memory-integrity}}
+<pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws tool memory-integrity</span>
+Memory integrity is off.
+Driver files checked: 398. With Memory integrity on, Windows blocks 1 of them.
+
+Blocked when Memory integrity is on:
+  E1G60 (Intel(R) PRO/1000 NDIS 6 Adapter Driver)
+    C:\WINDOWS\System32\drivers\E1G6032E.sys
+    Trusted, Microsoft Windows, version 8.4.13.0 built by: WinDDK
+    The parts of the file are not aligned to memory pages, so Windows cannot protect them separately.
+
+<span class="c">...</span></code></pre>
+<p class="note"><strong>問題が見つからないことは、保証ではありません。</strong>このコマンドが見つけるのは、ドライバーのファイルの中にある問題です。実行中のドライバーの動作や、Windows が持つ既知の不良ドライバーの一覧は確認できません。</p>
 </section>
 
 <section>

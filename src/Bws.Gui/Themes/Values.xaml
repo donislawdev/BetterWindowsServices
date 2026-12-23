@@ -343,6 +343,15 @@
     -->
     <system:Double x:Key="WidthTextColumnLeast">140</system:Double>
 
+    <!--
+        The two columns the driver check is read by: the result, whole with its mark in Polish, and the reason,
+        about forty letters of it. LEASTS and not widths, because beside columns that share what is left a table
+        takes width back from every column down to its least, a fixed one included - photographed 2026-12-23 at
+        1000 points, where the result read "No proble...".
+    -->
+    <system:Double x:Key="WidthDriverResultLeast">215</system:Double>
+    <system:Double x:Key="WidthDriverReasonLeast">280</system:Double>
+
     <!-- The line under the search field while the keyboard is in it - twice the resting one, the way Windows draws a focused field. -->
     <Thickness x:Key="BorderFocusLine">0,0,0,2</Thickness>
 

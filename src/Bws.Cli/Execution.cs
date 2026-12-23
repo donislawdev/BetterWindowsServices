@@ -351,6 +351,11 @@ internal static class Execution
             Console.Error.WriteLine(Texts.Of("cli.info.timingAsked", spent.Asked));
         }
 
+        if (spent.Checked > 0)
+        {
+            Console.Error.WriteLine(Texts.Of("cli.info.timingChecked", spent.Checked));
+        }
+
         if (result is not null)
         {
             // The noun follows the SECOND number here, which is the machine rather than the
@@ -376,4 +381,6 @@ internal static class Execution
 /// <param name="Inspected">Verifying signatures and hashing files.</param>
 /// <param name="Measured">Reading what each process holds in memory.</param>
 /// <param name="Asked">Asking the manager, entry by entry, who depends on it.</param>
-internal sealed record Spent(long Read, long Total, long Inspected = 0, long Measured = 0, long Asked = 0);
+/// <param name="Checked">Checking every driver file for Memory integrity, who signed it included.</param>
+internal sealed record Spent(
+    long Read, long Total, long Inspected = 0, long Measured = 0, long Asked = 0, long Checked = 0);
