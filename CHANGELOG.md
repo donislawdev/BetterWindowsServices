@@ -64,7 +64,10 @@ is not part of this repository.
 - A field with a minus in front of it, such as `-status:running`, is refused in a search and in a query on
   the command line, with a sentence that says what to write. Many search boxes use a minus to leave things
   out, and here that is `!status:running`. The minus used to be ignored, so such a search found exactly the
-  entries it was meant to leave out.
+  entries it was meant to leave out. **Breaking for scripts and saved searches with such a minus:** the
+  command now ends with exit code 2 and prints no list, where it used to end with 0. A search you saved
+  stays under its name, and says the same when you open it or ask for it with `--saved`. In both, write `!`
+  in place of the minus to leave those entries out, or remove the minus to get the list you had until now.
 - When Windows refuses several fields of the same service to both sides of a comparison, one sentence says
   so instead of one for each field. Without administrator rights there could be twenty of them, and in a
   small window they left no room for the table.

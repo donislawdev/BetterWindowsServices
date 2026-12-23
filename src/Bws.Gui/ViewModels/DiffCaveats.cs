@@ -96,9 +96,9 @@ internal static class DiffCaveats
         return (refused.Fields.Count, refused.Entries.Count) switch
         {
             (1, 1) => Texts.Of("gui.diff.caveat.refusedByBoth.one", fields, 1, entries),
-            (1, var many) => Texts.Of("gui.diff.caveat.refusedByBoth.many", fields, many, entries),
-            (var several, 1) => Texts.Of("gui.diff.caveat.refusedFields.one", several, entries, fields),
-            var (several, many) => Texts.Of("gui.diff.caveat.refusedFields.many", several, many, fields, entries)
+            (1, _) => Texts.Of("gui.diff.caveat.refusedByBoth.many", fields, refused.Entries.Count, entries),
+            (_, 1) => Texts.Of("gui.diff.caveat.refusedFields.one", refused.Fields.Count, entries, fields),
+            _ => Texts.Of("gui.diff.caveat.refusedFields.many", refused.Fields.Count, refused.Entries.Count, fields, entries)
         };
     }
 }
