@@ -271,6 +271,27 @@ def sarif(path):
     return 0
 
 
+def say_unread(files):
+    print("These files were meant to be scanned and the report holds no package from them.")
+    print("  A restore that wrote no lock file, a path that changed, or a parser that read")
+    print("  the file as empty all look like a clean scan from the exit code alone:")
+    for file in files:
+        print("  " + file)
+
+
+def say_vulnerable(found):
+    print("Packages with a published advisory - every one of them blocks:")
+    for source, p, v in found:
+        print("  %s %s %s  in %s" % (p["ecosystem"], p["name"], p["version"], source))
+        for advisory in v:
+            summary = " ".join(str(advisory.get("summary", "")).split())
+            print("      %s  %s" % (advisory.get("id", "?"), summary[:160]))
+    print("")
+    print("Raise the package past the fixed version. If one is settled rather than wrong,")
+    print("record it in an osv-scanner.toml beside the project, with the reason and an expiry")
+    print("date, so every reader of the scan sees the same decision - not just this gate.")
+
+
 def verdict(path):
     """Fail on any advisory, and on a scan that did not read every file it was meant to."""
     report = load(path, "scan report")
@@ -296,22 +317,9 @@ def verdict(path):
     for file, count in counts.items():
         print("read: %4d package(s)  %s" % (count, file))
     if unread:
-        print("These files were meant to be scanned and the report holds no package from them.")
-        print("  A restore that wrote no lock file, a path that changed, or a parser that read")
-        print("  the file as empty all look like a clean scan from the exit code alone:")
-        for file in unread:
-            print("  " + file)
+        say_unread(unread)
     if vulnerable:
-        print("Packages with a published advisory - every one of them blocks:")
-        for source, p, v in vulnerable:
-            print("  %s %s %s  in %s" % (p["ecosystem"], p["name"], p["version"], source))
-            for advisory in v:
-                summary = " ".join(str(advisory.get("summary", "")).split())
-                print("      %s  %s" % (advisory.get("id", "?"), summary[:160]))
-        print("")
-        print("Raise the package past the fixed version. If one is settled rather than wrong,")
-        print("record it in an osv-scanner.toml beside the project, with the reason and an expiry")
-        print("date, so every reader of the scan sees the same decision - not just this gate.")
+        say_vulnerable(vulnerable)
     total = sum(counts.values())
     print("osv: %d vulnerable package(s), %d of %d file(s) read, %d package(s) scanned"
           % (len(vulnerable), len(expected) - len(unread), len(expected), total))

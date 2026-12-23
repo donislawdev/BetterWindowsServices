@@ -32,9 +32,10 @@ public sealed class ChosenSentenceGuards
     [Fact]
     public void A_sentence_without_words_is_found()
     {
-        var planted = Names("return new(\"recovery.none\"); Say(\"recovery.notWritten\", 1); Say(\n    \"query.notWritten\");");
+        var planted = Names(
+            "return new(\"recovery.none\"); new(\"cell.notWritten\"); Say(\"recovery.notWritten\", 1); Say(\n    \"query.notWritten\");");
 
-        Assert.Equal(["query.notWritten", "recovery.notWritten"], Wordless(planted));
+        Assert.Equal(["cell.notWritten", "query.notWritten", "recovery.notWritten"], Wordless(planted));
     }
 
     private static IEnumerable<string> Names(string code) => Chosen.Matches(code).Select(match => match.Groups[1].Value);

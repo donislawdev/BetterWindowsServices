@@ -186,6 +186,10 @@ public sealed class TextKeyGuards
     private static readonly Regex Named = new(
         @"\b(?:new|Say)\(\s*""([^""]+)""", RegexOptions.Compiled, TimeSpan.FromSeconds(5));
 
+    /// <summary>A comment, or a string - matched so that the slashes inside an address do not start a comment.</summary>
+    private static readonly Regex CommentOrText = new(
+        @"//[^\r\n]*|/\*.*?\*/|""(?:\\.|[^""\\\r\n])*""", RegexOptions.Compiled | RegexOptions.Singleline, TimeSpan.FromSeconds(5));
+
     [Fact]
     public void Every_sentence_the_window_can_say_is_said_somewhere()
     {
@@ -229,6 +233,19 @@ public sealed class TextKeyGuards
         Assert.True(Declared().Count > 20, $"Only {Declared().Count} strings were found in the language file.");
         Assert.True(Used().Count > 20, $"Only {Used().Count} keys were found in the code and markup.");
     }
+
+    /// <summary>
+    /// The canary of <see cref="ChosenInTheCore"/>: a class the window stopped asking, and still speaks about in a
+    /// comment or inside a longer name, is not one it asks.
+    /// </summary>
+    [Theory]
+    [InlineData("return QueryProblemSentence.Of(problem);", true)]
+    [InlineData("Open(\"https://example.com\"); return QueryProblemSentence.Of(problem);", true)]
+    [InlineData("/// <see cref=\"QueryProblemSentence\"/>\nreturn string.Empty;", false)]
+    [InlineData("/* QueryProblemSentence\n */ return string.Empty;", false)]
+    [InlineData("return OldQueryProblemSentence.Of(problem);", false)]
+    public void Only_code_asks_the_core_for_a_sentence(string window, bool asks) =>
+        Assert.Equal(asks, Names(WithoutComments(window), "QueryProblemSentence"));
 
     /// <summary>Every key the language file declares, read out of the file rather than from the loader.</summary>
     private static HashSet<string> Declared()
@@ -287,12 +304,18 @@ public sealed class TextKeyGuards
         var window = string.Concat(Directory
             .EnumerateFiles(Path.Combine(source, "Bws.Gui"), "*.cs", SearchOption.AllDirectories)
             .Where(path => !path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
-            .Select(File.ReadAllText));
+            .Select(path => WithoutComments(File.ReadAllText(path))));
 
         return Directory
             .EnumerateFiles(Path.Combine(source, "Bws.Core", "Sentences"), "*.cs")
-            .Where(path => window.Contains(Path.GetFileNameWithoutExtension(path), StringComparison.Ordinal))
-            .SelectMany(path => Named.Matches(File.ReadAllText(path)))
+            .Where(path => Names(window, Path.GetFileNameWithoutExtension(path)))
+            .SelectMany(path => Named.Matches(WithoutComments(File.ReadAllText(path))))
             .Select(match => "gui." + match.Groups[1].Value);
     }
+
+    private static bool Names(string code, string type) =>
+        Regex.IsMatch(code, @"\b" + Regex.Escape(type) + @"\b", RegexOptions.None, TimeSpan.FromSeconds(5));
+
+    private static string WithoutComments(string code) =>
+        CommentOrText.Replace(code, match => match.Value[0] == '/' ? " " : match.Value);
 }

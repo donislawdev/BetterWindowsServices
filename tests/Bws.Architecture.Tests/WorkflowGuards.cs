@@ -218,12 +218,18 @@ public sealed class WorkflowGuards
     public void The_job_a_merge_waits_for_always_runs_and_asks_every_part_how_it_ended()
     {
         // Canaries: a job that keeps the promise, and each way of breaking it.
+        const string Needs = "    needs: [one, two]";
+        const string Always = "    if: always()";
         string[] parts = ["jobs:", "  one:", "    name: a", "  two:", "    name: b", "  build:"];
+        string[] one = ["      A: ${{ needs.one.result }}", "          test \"$A\" = success"];
+        string[] two = ["      B: ${{ needs.two.result }}", "          test \"$B\" = success"];
 
-        Assert.Empty(Unasked([.. parts, "    needs: [one, two]", "    if: always()", "      A: ${{ needs.one.result }}", "      B: ${{ needs.two.result }}"]));
-        Assert.Equal(["if: always()"], Unasked([.. parts, "    needs: [one, two]", "      A: ${{ needs.one.result }}", "      B: ${{ needs.two.result }}"]));
-        Assert.Equal(["needs.two.result"], Unasked([.. parts, "    needs: [one, two]", "    if: always()", "      A: ${{ needs.one.result }}"]));
-        Assert.Equal(["needs: two"], Unasked([.. parts, "    needs: [one]", "    if: always()", "      A: ${{ needs.one.result }}", "      B: ${{ needs.two.result }}"]));
+        Assert.Empty(Unasked([.. parts, Needs, Always, .. one, .. two]));
+        Assert.Equal(["if: always()"], Unasked([.. parts, Needs, .. one, .. two]));
+        Assert.Equal(["needs.two.result"], Unasked([.. parts, Needs, Always, .. one]));
+        Assert.Equal(["needs: two"], Unasked([.. parts, "    needs: [one]", Always, .. one, .. two]));
+        Assert.Equal(["a step that fails on needs.two.result"], Unasked([.. parts, Needs, Always, .. one, two[0]]));
+        Assert.Equal(["a step that fails on needs.two.result"], Unasked([.. parts, Needs, Always, .. one, two[0], two[1] + " || true"]));
 
         var lines = File.ReadAllLines(Path.Combine(SourceTree.Root(), ".github", "workflows", "build.yml"));
 
@@ -271,7 +277,10 @@ public sealed class WorkflowGuards
         return listed.Order(StringComparer.Ordinal).ToList();
     }
 
-    /// <summary>What the job named build leaves out: running always, waiting for a part, or asking how it ended.</summary>
+    /// <summary>
+    /// What the job named build leaves out: running always, waiting for a part, asking how it ended, or failing on the
+    /// answer. An answer that is only read, or printed, lets a red part through.
+    /// </summary>
     private static List<string> Unasked(string[] lines)
     {
         var job = JobOf(lines, "build");
@@ -291,9 +300,16 @@ public sealed class WorkflowGuards
                 left.Add("needs: " + part);
             }
 
-            if (!job.Exists(line => line.Contains("${{ needs." + part + ".result }}", StringComparison.Ordinal)))
+            var answer = "needs." + part + ".result";
+            var asked = job.Find(line => line.Contains("${{ " + answer + " }}", StringComparison.Ordinal));
+
+            if (asked is null)
             {
-                left.Add("needs." + part + ".result");
+                left.Add(answer);
+            }
+            else if (!job.Exists(line => line.Trim() == "test \"$" + asked.Split(':')[0].Trim() + "\" = success"))
+            {
+                left.Add("a step that fails on " + answer);
             }
         }
 

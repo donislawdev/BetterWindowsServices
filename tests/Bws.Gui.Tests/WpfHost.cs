@@ -262,25 +262,38 @@ internal static class WpfHost
     ///
     /// <b>Named after the process</b>, because two of these run side by side, and with one folder between them the second
     /// deleted the profiles the first was reading.
+    ///
+    /// <b>A run somebody stopped never reaches its own end</b>, so its folder waits here for a later one. A day old,
+    /// because a younger one may belong to a run still going on beside this.
     /// </summary>
     private static readonly Lazy<string> Parent = new(() =>
     {
-        var parent = Directory.CreateTempSubdirectory("bws-gui-tests-").FullName;
+        const string Prefix = "bws-gui-tests-";
 
-        AppDomain.CurrentDomain.ProcessExit += (_, _) =>
+        foreach (var left in new DirectoryInfo(Path.GetTempPath()).EnumerateDirectories(Prefix + "*")
+            .Where(folder => folder.LastWriteTimeUtc < DateTime.UtcNow.AddDays(-1)))
         {
-            try
-            {
-                Directory.Delete(parent, recursive: true);
-            }
-            catch (Exception held) when (held is IOException or UnauthorizedAccessException)
-            {
-                // Every test has given its answer by now, and a small folder left behind must not turn them red.
-            }
-        };
+            TakeAway(left.FullName);
+        }
+
+        var parent = Directory.CreateTempSubdirectory(Prefix).FullName;
+
+        AppDomain.CurrentDomain.ProcessExit += (_, _) => TakeAway(parent);
 
         return parent;
     });
+
+    /// <summary>A small folder that will not go must not turn a test red: it is held, and a later run tries again.</summary>
+    private static void TakeAway(string folder)
+    {
+        try
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+        catch (Exception held) when (held is IOException or UnauthorizedAccessException)
+        {
+        }
+    }
 
     /// <summary>The colour the theme declares under a name, so no expected value is written twice.</summary>
     internal static Color Declared(string name) =>
