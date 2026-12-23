@@ -67,19 +67,6 @@ public sealed partial record ChangedEntry(
     IReadOnlyList<string> Incomparable);
 
 /// <summary>
-/// A field Windows refused to BOTH snapshots, and the entries it refused it on.
-///
-/// <b>Its own shape since 2026-10-14 (backlog 559, owner's decision).</b> Until then a field refused
-/// on both sides was named against each entry like a field only one side could read, so a machine
-/// compared with itself a minute later listed ten entries as "not fully compared" every time - their
-/// descriptions point at a resource file that is not there, and Windows says so to both snapshots.
-/// Nothing about those entries is uncertain in a way one of the two snapshots could have settled, so
-/// it is said once for the whole comparison, the way a field neither snapshot asked about is.
-/// </summary>
-/// <param name="Entries">Service names, in the order the comparison walked them.</param>
-public sealed record RefusedField(string Field, IReadOnlyList<string> Entries);
-
-/// <summary>
 /// What changed between two snapshots.
 ///
 /// The engine behind all three comparisons `D2` asks for. Two of them - snapshot against

@@ -64,6 +64,9 @@ public static class QueryParser
     /// also finds a field nobody read while <c>none</c> and <c>any</c> no longer answer for one.
     /// Owner's decision, the same rule as the move from 1 to 2. No saved query carries the number
     /// yet, so nothing behaves differently because of it - it is the record that the meaning moved.
+    ///
+    /// <b>Still 3 since a minus in front of a field is refused, 2026-12-23</b>: a query kept from before, with
+    /// one in it, says what is wrong when it is asked for. Nothing that still reads means something else.
     /// </summary>
     public const int SyntaxVersion = 3;
 
@@ -443,12 +446,7 @@ public static class QueryParser
 
         if (field is null)
         {
-            problems.Add(new QueryProblem
-            {
-                Kind = QueryProblemKind.UnknownField,
-                Text = fieldName,
-                Alternatives = [.. QueryFields.All.Select(known => known.Name)]
-            });
+            problems.Add(QueryProblem.NoField(fieldName));
 
             return null;
         }

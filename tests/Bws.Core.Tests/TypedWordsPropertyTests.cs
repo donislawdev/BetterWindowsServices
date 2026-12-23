@@ -73,7 +73,7 @@ public sealed class TypedWordsPropertyTests
         new AMember("status:running", Kind.Field), new AMember("!start:disabled", Kind.Field),
         new AMember("status:running,stopped", Kind.Field), new AMember("name:\"two words\"", Kind.Field),
         new AMember("running", Kind.Word), new AMember("-spooler", Kind.Word), new AMember("\"two words\"", Kind.Word),
-        new AMember("status:runing", Kind.Mistake), new AMember("statsu:running", Kind.Mistake), new AMember("status:", Kind.Mistake));
+        new AMember("status:runing", Kind.Mistake), new AMember("-status:running", Kind.Mistake), new AMember("statsu:running", Kind.Mistake), new AMember("status:", Kind.Mistake));
 
     [Fact]
     [Trait("search", "weekly")]

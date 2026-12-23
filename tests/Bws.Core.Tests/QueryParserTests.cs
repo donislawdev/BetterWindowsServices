@@ -36,6 +36,45 @@ public sealed class QueryParserTests
         Assert.Equal(QueryFields.Names, problem.Alternatives);
     }
 
+    /// <summary>
+    /// In many search boxes a minus in front leaves things out. Here it was folded away with the ones inside a
+    /// name, so -status:running found everything that IS running and ended with a code of success.
+    /// </summary>
+    [Theory]
+    [InlineData("-status:running", "-status", "status")]
+    [InlineData("--status:running", "--status", "status")]
+    [InlineData("!-status:running", "-status", "status")]
+    [InlineData("-depends-on:rpcss", "-depends-on", "depends-on")]
+    [InlineData("spooler -status:running", "-status", "status")]
+    [InlineData("-status:", "-status", "status")]
+    public void A_minus_in_front_of_a_field_is_refused_and_the_field_is_named(string text, string written, string field)
+    {
+        var problem = OneProblem(text);
+
+        Assert.Equal(QueryProblemKind.LeadingMinus, problem.Kind);
+        Assert.Equal(written, problem.Text);
+        Assert.Equal(field, problem.Field);
+
+        // On the keystroke it is made, because the list under the box would be the opposite of what was meant.
+        Assert.Equal(QueryProblemKind.LeadingMinus, Assert.Single(QueryParser.Parse(text, QueryInput.BeingTyped).Problems).Kind);
+    }
+
+    [Theory]
+    [InlineData("-spooler")]
+    [InlineData("depends-on:rpcss")]
+    [InlineData("name:-x")]
+    [InlineData("\"-status:running\"")]
+    public void A_minus_anywhere_else_is_what_it_always_was(string text)
+    {
+        Assert.True(QueryParser.Parse(text).IsValid);
+    }
+
+    [Fact]
+    public void A_minus_in_front_of_a_name_nobody_knows_is_an_unknown_name()
+    {
+        Assert.Equal(QueryProblemKind.UnknownField, OneProblem("-stat:running").Kind);
+    }
+
     [Fact]
     public void A_misspelled_value_is_refused_with_the_nearest_real_one()
     {

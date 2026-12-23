@@ -110,9 +110,16 @@ public static class QueryFields
 
     private static readonly Dictionary<string, QueryField> ByName = BuildIndex();
 
-    /// <summary>The field for a spelling, or null when nobody knows it.</summary>
+    /// <summary>
+    /// The field for a spelling, or null when nobody knows it.
+    ///
+    /// <b>No name begins with a minus</b>, although one inside a name is folded away with the underscores -
+    /// <c>depends-on</c> is <c>dependson</c>. In many search boxes a minus in front leaves things out, and until
+    /// 2026-12-23 it was folded away here as well: <c>-status:running</c> found what IS running, the opposite of
+    /// what was meant, with a code of success. Owner's decision to refuse it.
+    /// </summary>
     internal static QueryField? Find(string name) =>
-        ByName.GetValueOrDefault(QuerySpelling.Normalise(name));
+        name.StartsWith('-') ? null : ByName.GetValueOrDefault(QuerySpelling.Normalise(name));
 
     // Normalise - one spelling, one form - lived here until 2026-09-15 and is QuerySpelling's now.
     // The size ratchet asked when ReservedWords arrived, and the seam is the one that file already

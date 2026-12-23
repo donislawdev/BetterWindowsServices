@@ -21,6 +21,8 @@ internal static class QueryMessages
         QueryProblemKind.UnknownField => Texts.Of(
             "cli.query.unknownField", problem.Text, Join(problem.Alternatives)),
 
+        QueryProblemKind.LeadingMinus => Texts.Of("cli.query.leadingMinus", problem.Text, problem.Field!),
+
         QueryProblemKind.UnknownValue when problem.Nearest is not null => Texts.Of(
             "cli.query.unknownValueNearest",
             problem.Text, problem.Field!, problem.Nearest, Join(problem.Alternatives)),

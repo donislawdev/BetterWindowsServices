@@ -74,7 +74,10 @@ internal static class CountedWords
         // 2026-10-20, the change history in the window (J2): "{2} times since {3}" on a line standing for
         // several identical changes, and "{1} lines" under "Show". Both plural nouns, both in pairs - a
         // line standing for one change says no count at all, and one line is its own sentence.
-        "times", "lines"
+        "times", "lines",
+        // 2026-12-23, a comparison: "Windows would not give {0} fields of {1}". Never said of one field - that
+        // one has a sentence of its own with the field's name in it, refusedByBoth.
+        "fields"
     ];
 
     /// <summary>
