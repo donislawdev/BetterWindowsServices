@@ -1,6 +1,7 @@
 using Bws.Core;
 using Bws.Core.History;
 using Bws.Core.Querying;
+using Bws.Core.Tools;
 
 namespace Bws.Gui.ViewModels;
 
@@ -123,7 +124,10 @@ public sealed partial class MainViewModel : Checked
 
             // Not on it either: the System log is read when somebody first asks for the change
             // history - HistoryReading says why not at start.
-            new WindowsChangeHistoryReader())
+            new WindowsChangeHistoryReader(),
+
+            // Nor these: asked when somebody presses the driver check on the Tools tab.
+            new WindowsMemoryIntegrityFacts())
     {
         // Nor this: asked while a recovery plan is built, for the whole recovery an entry has now - what
         // the run compares against and the way back is written from. Without it a plan from this window
@@ -147,7 +151,8 @@ public sealed partial class MainViewModel : Checked
         IBinaryInspector? inspector = null,
         IProcessMemoryReader? reader = null,
         IEndingFactsReader? processes = null,
-        IChangeHistoryReader? history = null)
+        IChangeHistoryReader? history = null,
+        IMemoryIntegrityFacts? drivers = null)
     {
         _index = new RowIndex(clock);
         _planAsks = (catalog, processes, null, null);
@@ -198,7 +203,12 @@ public sealed partial class MainViewModel : Checked
         // IN THE BAR OF TABS SINCE 2026-10-20, beside the Tools tab and its page - Tabs says why. Every
         // reader is fetched rather than handed over, for the reason Says is above.
         Tabs = new Tabs(
-            new ToolsPage(() => _readings.EverRead, () => _readings.Failed, name => DisplayNameOf(name) is not null, () => Says.NotElevated),
+            new ToolsPage(
+                () => _readings.EverRead,
+                () => _readings.Failed,
+                name => DisplayNameOf(name) is not null,
+                () => Says.NotElevated,
+                new MemoryIntegrityChecking(catalog, inspector, drivers, clock, () => Says)),
             () => _scoping.Current,
             _scoping.CountOf,
             scope => Scope = scope,
@@ -367,12 +377,12 @@ public sealed partial class MainViewModel : Checked
     /// <summary>
     /// Reads the machine in full and fills the list. The first reading, and whatever F5 asks for - and,
     /// once somebody has asked for the change history, the System log again with it (J2), and a check that has
-    /// been answered again (backlog 669).
+    /// been answered again (backlog 669), and the driver check while its answer is on screen.
     ///
     /// Handed straight on, because the window binds to this class and the state machine behind it
     /// is not something a window should have to know the name of.
     /// </summary>
-    public Task LoadAsync() => Task.WhenAll(ReadMachineAsync(Relisting.Afresh), History.Fresh(), Checking.Fresh());
+    public Task LoadAsync() => Task.WhenAll(ReadMachineAsync(Relisting.Afresh), History.Fresh(), Checking.Fresh(), Tabs.Fresh());
 
     /// <summary>
     /// Reads the machine in full after a plan, keeping what the window already knows about files.

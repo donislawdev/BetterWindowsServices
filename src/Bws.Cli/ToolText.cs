@@ -48,9 +48,9 @@ internal static class ToolText
     /// without a line here would print nothing beside its name - ToolCommandTests walks the catalogue.
     /// </summary>
     private static string Said(Tool tool) =>
-        tool == ToolCatalog.Fix
-            ? Texts.Of("cli.tool.fix")
-            : throw new ArgumentOutOfRangeException(nameof(tool), tool.Name, "No line is written for this tool.");
+        tool == ToolCatalog.Fix ? Texts.Of("cli.tool.fix")
+        : tool == ToolCatalog.MemoryIntegrity ? Texts.Of("cli.tool.memoryIntegrity")
+        : throw new ArgumentOutOfRangeException(nameof(tool), tool.Name, "No line is written for this tool.");
 
     /// <summary>What a fix is for, as the problem somebody has. An arm per fix, refusing the rest, as above.</summary>
     private static string Said(QuickFix fix) =>
@@ -58,5 +58,7 @@ internal static class ToolText
         : fix == QuickFixes.Sound ? Texts.Of("cli.fix.sound")
         : fix == QuickFixes.Indexing ? Texts.Of("cli.fix.indexing")
         : fix == QuickFixes.Search ? Texts.Of("cli.fix.search")
+        : fix == QuickFixes.Downloads ? Texts.Of("cli.fix.downloads")
+        : fix == QuickFixes.SmartCard ? Texts.Of("cli.fix.smartcard")
         : throw new ArgumentOutOfRangeException(nameof(fix), fix.Name, "No line is written for this fix.");
 }

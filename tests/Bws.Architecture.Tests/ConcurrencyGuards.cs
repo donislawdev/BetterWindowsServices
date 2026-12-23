@@ -55,8 +55,7 @@ public sealed class ConcurrencyGuards
             "sheet is built and shown back on the interface thread, and one reading at a time is held " +
             "by Busy, which only the interface thread sets. Since 2026-10-15 (W2) the same road reads " +
             "and compares two snapshot files, which touches no machine and can still be two files at " +
-            "the size ceiling on a share - TwoSnapshotsTests holds it - and writes a comparison's " +
-            "export, whose folder may be such a share too (DiffExportingTests).",
+            "the size ceiling on a share - TwoSnapshotsTests holds it.",
 
         ["Readings.cs"] =
             "Reading the manager off the interface thread, because a full reading takes about " +
@@ -175,10 +174,24 @@ public sealed class ConcurrencyGuards
             "query handle may only be used on the thread that made it (EvtQuery's documentation, " +
             "F21). Nothing crosses back but the history or the failure, through an await. One " +
             "reading at a time is held by the task kept in Out, which only the interface thread " +
-            "replaces - HistoryTests holds that a second ask reads once. And since 2026-10-20 (AS-c) " +
-            "the export's write, the comparison's argument in Snapshotting.cs: the text is made on " +
-            "the interface thread from what it shows, and only AtomicFile.Write goes to the pool, " +
-            "because the folder somebody chose may be a share on the network.",
+            "replaces - HistoryTests holds that a second ask reads once.",
+
+        ["ExportedTable.cs"] =
+            "The write of a table somebody exports - the comparison, the change history and the driver " +
+            "check - in one place since 2026-12-23, argued for in Snapshotting.cs on 2026-10-15 and in " +
+            "HistoryReading.cs on 2026-10-20 before that. The text is made on the interface thread from " +
+            "what it shows, and only AtomicFile.Write goes to the pool, because the folder somebody " +
+            "chose may be a share on the network. DiffExportingTests, HistoryExportingTests and " +
+            "MemoryIntegrityWindowTests hold it.",
+
+        ["MemoryIntegrityChecking.cs"] =
+            "The driver check off the interface thread, added 2026-12-23. 1.9-2.6 s over 503 files on " +
+            "sixteen processors, measured that day through bws, so a window that waited would stop " +
+            "answering for that long. One Task.Run around the reading and the judging, which is the " +
+            "core's MemoryIntegrityCheck. Nothing crosses back but the report, through an await, and the " +
+            "page is touched on the interface thread only. One check at a time is held by the task kept in " +
+            "Out, which only the interface thread replaces. MemoryIntegrityWindowTests drives a second ask " +
+            "and a page put away while a check is out.",
 
         ["Checking.cs"] =
             "The check of the list reading the machine off the interface thread, added 2026-12-22 (backlog " +

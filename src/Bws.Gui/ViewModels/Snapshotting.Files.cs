@@ -19,13 +19,8 @@ public sealed partial class Snapshotting
 {
     /// <summary>
     /// Writes the comparison on screen to a file - its sentences, then the rows the table shows in the
-    /// order it shows them - and says how many went where, or why none did (W2-c). Hands back the
-    /// sentence about a failure, for a guard to read, the way the list's export does.
-    ///
-    /// <b>The text is made here and written off the window's thread</b>, since a review of 2026-10-15:
-    /// the rows and the sentences are the window's and cost nothing to join, and the write goes to a
-    /// folder somebody chose, which may be a share on the network - the argument the snapshot's own
-    /// write was moved off the thread for.
+    /// order it shows them - and says how many went where, or why none did (W2-c,
+    /// <see cref="ExportedTable"/>). Hands back the sentence about a failure, for a guard to read.
     /// </summary>
     /// <param name="rows">The rows as the table has them, sorted the way somebody sorted them.</param>
     internal async Task<string?> ExportAsync(string path, IReadOnlyList<DiffLine> rows)
@@ -35,34 +30,12 @@ public sealed partial class Snapshotting
             return null;
         }
 
-        var text = DiffExporting.AsCsv(sheet, rows, Exporting.Separator(CultureInfo.CurrentCulture));
-        string? trouble;
-
-        try
-        {
-            await WrittenOffTheWindow(path, Exporting.Mark + text).ConfigureAwait(true);
-
-            trouble = null;
-        }
-        catch (IOException failure)
-        {
-            trouble = Texts.Of("gui.diff.export.failed", failure.Message);
-        }
-        catch (UnauthorizedAccessException failure)
-        {
-            trouble = Texts.Of("gui.diff.export.failed", failure.Message);
-        }
-
-        if (trouble is null)
-        {
-            _says().Did(DiffExporting.Done(rows.Count, Path.GetFileName(path)));
-        }
-        else
-        {
-            _says().CouldNotDo(trouble);
-        }
-
-        return trouble;
+        return await ExportedTable.WriteAsync(
+            path,
+            DiffExporting.AsCsv(sheet, rows, Exporting.Separator(CultureInfo.CurrentCulture)),
+            _says(),
+            DiffExporting.Done(rows.Count, Path.GetFileName(path)),
+            why => Texts.Of("gui.diff.export.failed", why)).ConfigureAwait(true);
     }
 
     /// <summary>

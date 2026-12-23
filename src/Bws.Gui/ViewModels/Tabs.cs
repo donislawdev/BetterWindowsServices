@@ -177,6 +177,18 @@ public sealed class Tabs : Observable
     }
 
     /// <summary>
+    /// Escape's step on a page of the bar: the answer of a tool first, which gives the tools back, then the page
+    /// itself - true when either went. An answer under a page nobody is on stays for when they come back.
+    /// </summary>
+    internal bool StepBack() => (ShowingTools && Tools.MemoryIntegrity.PutAway()) || LeaveThePage();
+
+    /// <summary>The choices over the table a tool shows on this page, or nothing when none does.</summary>
+    internal IRowChoices? Choices => ShowingTools ? Tools.MemoryIntegrity.Shown?.Filter : null;
+
+    /// <summary>What F5 asks of the page: a tool's answer worked out again, when that is what somebody is looking at.</summary>
+    internal Task Fresh() => ShowingTools ? Tools.MemoryIntegrity.Again() : Task.CompletedTask;
+
+    /// <summary>
     /// Asks the Tools page's cards again whether they can be pressed - after a reading starts, ends or fails -
     /// and only while the page is up, because the page asks them itself when it comes.
     /// </summary>

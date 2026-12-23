@@ -42,6 +42,7 @@
   <ItemGroup>
     <Compile Include="..\Searching.cs" Link="Searching.cs" />
     <Compile Include="..\Damaged.cs" Link="Damaged.cs" />
+    <Compile Include="..\DriverImage.cs" Link="DriverImage.cs" />
   </ItemGroup>
 
   <!--

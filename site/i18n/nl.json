@@ -1,5 +1,5 @@
 {
-  "_translated_from": "242edd5d07ab",
+  "_translated_from": "f8d352fa4fe3",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Naar de inhoud",
@@ -39,6 +39,7 @@
   "exit.interrupted": "Iemand heeft de uitvoering met de hand gestopt. Niet nul, ook als elke stap nog was aangekomen, zodat een wrapper een onderbroken uitvoering niet als schoon behandelt.",
   "exit.differences": "Een vergelijking is uitgevoerd en vond dat de configuratie is afgedreven - een item toegevoegd of verwijderd, of een anders ingesteld item. Alleen de uitvoeringstoestand is geen drift. Alleen met <code>--exit-code</code>, omdat drift is wat dit hulpmiddel moet vinden, en het vinden ervan geen mislukking is.",
   "exit.notasexpected": "Een controle is uitgevoerd en het antwoord is nee: een service is niet zoals <code>--expect</code> zegt, het antwoord ervan kon niet gelezen worden, of er was niets te controleren - een naam die niet bestaat, of een query die niets kiest. Alleen bij <code>bws check</code>.",
+  "exit.found": "Er is iets gevonden: een stuurprogramma dat Geheugenintegriteit zou blokkeren, of een waarbij Windows een probleem heeft vastgelegd. Of iets kon niet gecontroleerd worden. Alleen bij <code>bws tool memory-integrity</code> met <code>--exit-code</code>.",
 
   "switch.query.list": "De lijst inperken met de querytaal.",
   "switch.query.check": "De te controleren services kiezen, in plaats van een naam.",
@@ -69,6 +70,7 @@
   "switch.json": "Hetzelfde antwoord als JSON-document, voor een script om te lezen, op standaarduitvoer.",
   "switch.note": "Waarvoor de momentopname is gemaakt, bewaard in het bestand.",
   "switch.exit-code": "Eindig met code 5 wanneer de configuratie verschilt - een item toegevoegd of verwijderd, of een anders ingesteld item. Alleen de uitvoeringstoestand telt niet. Standaard uit, zodat een script dat alleen de verschillen afgedrukt wil hebben niet struikelt over het vinden ervan.",
+  "switch.exit-code.tool-memory-integrity": "Eindig met code 7 wanneer een stuurprogramma geblokkeerd zou worden, wanneer Windows er bij een een probleem heeft vastgelegd of wanneer iets niet gecontroleerd kon worden. Standaard uit.",
   "switch.live": "Vergelijk het bestand met deze machine zoals ze nu is, in plaats van met een tweede bestand.",
   "switch.timing": "Hoe lang elk deel van het lezen duurde, op de standaardfout.",
   "switch.dry-run": "Het plan tonen en niets wijzigen. Zonder deze optie wordt hetzelfde plan uitgevoerd.",

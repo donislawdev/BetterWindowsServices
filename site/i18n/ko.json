@@ -1,5 +1,5 @@
 {
-  "_translated_from": "242edd5d07ab",
+  "_translated_from": "f8d352fa4fe3",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "본문으로 건너뛰기",
@@ -39,6 +39,7 @@
   "exit.interrupted": "누군가 실행을 직접 멈췄습니다. 모든 단계가 도착했더라도 0이 아니며, 래퍼가 중단된 실행을 정상으로 취급하지 않도록 하기 위함입니다.",
   "exit.differences": "비교가 실행되어 구성이 드리프트했음을 발견했습니다. 항목이 추가되거나 제거되었거나, 하나가 다르게 설정되었습니다. 실행 상태만으로는 드리프트가 아닙니다. <code>--exit-code</code>를 줄 때만 해당하는데, 드리프트는 이 도구가 찾아내려고 있는 것이고 그것을 찾는 것은 실패가 아니기 때문입니다.",
   "exit.notasexpected": "검사가 실행되었고 답은 아니요입니다. <code>--expect</code>가 말하는 대로가 아닌 서비스가 있거나, 답을 읽을 수 없었거나, 검사할 대상이 없었습니다(없는 이름, 또는 아무것도 고르지 않는 쿼리). <code>bws check</code>에서만 나옵니다.",
+  "exit.found": "무언가를 찾았습니다. 메모리 무결성이 차단할 드라이버이거나 Windows가 문제를 기록한 드라이버입니다. 또는 검사하지 못한 것이 있습니다. <code>--exit-code</code>를 붙인 <code>bws tool memory-integrity</code>에서만 나옵니다.",
 
   "switch.query.list": "쿼리 언어로 목록을 좁힙니다.",
   "switch.query.check": "이름 대신, 확인할 서비스를 고릅니다.",
@@ -69,6 +70,7 @@
   "switch.json": "같은 답을 스크립트가 읽을 수 있는 JSON 문서로 표준 출력에 내보냅니다.",
   "switch.note": "스냅샷을 무엇을 위해 만들었는지를 파일 안에 보관합니다.",
   "switch.exit-code": "구성이 다르면 코드 5로 끝납니다. 항목이 추가되거나 제거되었거나, 하나가 다르게 설정된 경우입니다. 실행 상태만으로는 세지 않습니다. 기본값은 꺼짐이며, 출력된 차이만 원하는 스크립트가 차이를 발견했다는 이유로 걸리지 않도록 하기 위해서입니다.",
+  "switch.exit-code.tool-memory-integrity": "차단될 드라이버가 있거나, Windows가 문제를 기록한 드라이버가 있거나, 검사하지 못한 것이 있으면 코드 7로 끝납니다. 기본값은 꺼짐입니다.",
   "switch.live": "파일을 두 번째 파일이 아니라 지금 상태의 이 컴퓨터와 비교합니다.",
   "switch.timing": "읽기의 각 부분이 얼마나 걸렸는지를 표준 오류에 냅니다.",
   "switch.dry-run": "계획을 출력하고 아무것도 바꾸지 않습니다. 이 옵션이 없으면 같은 계획이 실행됩니다.",

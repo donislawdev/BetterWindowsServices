@@ -148,6 +148,30 @@ internal static class Exporting
     }
 
     /// <summary>
+    /// A file of an audit view: what the view says, one sentence to a line, an empty line, then its table. The three
+    /// exports that open with sentences (the comparison, the change history, the driver check) are all this shape.
+    /// </summary>
+    internal static string Said(IEnumerable<string> sentences, string[] columns, IEnumerable<string[]> rows, string separator)
+    {
+        var text = new StringBuilder();
+
+        foreach (var sentence in sentences)
+        {
+            Line(text, [sentence], separator);
+        }
+
+        text.Append("\r\n");
+        Line(text, columns, separator);
+
+        foreach (var row in rows)
+        {
+            Line(text, row, separator);
+        }
+
+        return text.ToString();
+    }
+
+    /// <summary>
     /// One value, made unable to be a formula in the spreadsheet that opens this.
     ///
     /// <b>THE VALUES IN THIS FILE COME FROM THE THING BEING AUDITED, and that is the whole

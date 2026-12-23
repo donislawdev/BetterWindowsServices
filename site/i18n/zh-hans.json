@@ -1,5 +1,5 @@
 {
-  "_translated_from": "242edd5d07ab",
+  "_translated_from": "f8d352fa4fe3",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "跳到内容",
@@ -39,6 +39,7 @@
   "exit.interrupted": "有人手动停止了运行。即使每个步骤都已到达，结果也不是零，这样封装脚本就不会把被中断的运行当作正常结束。",
   "exit.differences": "比较已运行，并发现配置发生了漂移：条目被添加或删除，或者某个条目的设置不同。仅有运行状态的变化不算漂移。仅在使用 <code>--exit-code</code> 时才会这样，因为漂移正是这个工具要找的东西，找到它并不是失败。",
   "exit.notasexpected": "检查已运行，答案是否：某个服务不符合 <code>--expect</code> 所说，其答案无法读取，或者没有可检查的对象（不存在的名称，或什么都没选中的查询）。仅由 <code>bws check</code> 返回。",
+  "exit.found": "发现了问题：有驱动程序会被内存完整性阻止，或者 Windows 记录过某个驱动程序的问题。或者有内容无法检查。仅由带 <code>--exit-code</code> 的 <code>bws tool memory-integrity</code> 返回。",
 
   "switch.query.list": "用查询语言缩小列表范围。",
   "switch.query.check": "选择要检查的服务，代替名称。",
@@ -69,6 +70,7 @@
   "switch.json": "把同样的回答作为 JSON 文档输出到标准输出，供脚本读取。",
   "switch.note": "这份快照是为什么而生成的，保存在文件内部。",
   "switch.exit-code": "当配置不同时以代码 5 结束：条目被添加或删除，或者某个条目的设置不同。仅有运行状态的变化不计入。默认关闭，这样只想打印差异的脚本，就不会因为发现了差异而被绊住。",
+  "switch.exit-code.tool-memory-integrity": "当有驱动程序会被阻止、Windows 记录过某个驱动程序的问题，或者有内容无法检查时，以代码 7 结束。默认关闭。",
   "switch.live": "把文件与这台计算机的当前状态比较，而不是与第二个文件比较。",
   "switch.timing": "读取的每个部分花了多长时间，输出到标准错误。",
   "switch.dry-run": "输出计划，不做任何更改。没有这个选项时，会执行同一份计划。",

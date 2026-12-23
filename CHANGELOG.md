@@ -13,6 +13,19 @@ is not part of this repository.
 
 ### Added
 
+- A new tool says which drivers Memory integrity would block, before Windows turns it on or before you do.
+  Memory integrity is a setting in Windows Security that keeps Windows from loading drivers that break its
+  rules, and the device behind such a driver may stop working. The card *Which drivers would Memory
+  integrity block?* on the *Tools* tab and `bws tool memory-integrity` look into the file of every
+  installed driver, the ones no service runs included, and name each one that breaks a rule, with the reason,
+  the publisher and the version. What Windows has already written about a driver in its own log is there too.
+  The answer says what it cannot see: what a driver does while it runs, and the list of known bad drivers
+  Windows keeps. In the window it is a table with a search, a filter and an export, and *Show in the list*
+  leads from a driver to its entry. `--json` gives a script the whole answer, and `--exit-code` ends with
+  the new code 7 when something was found or could not be checked. The tool changes nothing.
+- Two more quick fixes on the *Tools* tab: *Downloads in the background stand still* (`bws tool fix
+  downloads`, restarts BITS) and *Windows does not see your smart card* (`bws tool fix smartcard`,
+  restarts SCardSvr).
 - *Check this list...* under *Audit...*: ask whether every entry on the list is as it should be, and
   get one answer, yes or no. The check is about what the list shows, with its tab, filters and search.
   Say what the entries should be, for example `status:running`, or press one of the ready answers:

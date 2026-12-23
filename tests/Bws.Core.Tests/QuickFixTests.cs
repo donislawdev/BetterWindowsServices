@@ -33,7 +33,7 @@ public sealed class QuickFixTests
 
         Assert.All(names, name => Assert.Matches("^[a-z]+(-[a-z]+)*$", name));
         Assert.Equal(names.Count, names.Distinct(StringComparer.OrdinalIgnoreCase).Count());
-        Assert.Equal(["printer", "sound", "indexing", "search"], names);
+        Assert.Equal(["printer", "sound", "indexing", "search", "downloads", "smartcard"], names);
     }
 
     [Fact]

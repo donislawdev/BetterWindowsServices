@@ -55,7 +55,10 @@ public static partial class EquivalentCommand
     /// a test in the command line reads it back and gets the fix it names. Names rather than the fix itself,
     /// because the tools sit beside the plans in the core and the plans should not have to know they exist.
     /// </summary>
-    public static string ForTool(string tool, string item) => string.Join(' ', Tool, Tools, tool, item);
+    public static string ForTool(string tool, string item) => string.Join(' ', ForTool(tool), item);
+
+    /// <summary>The line that runs a tool that takes no item - <c>bws tool memory-integrity</c>.</summary>
+    public static string ForTool(string tool) => string.Join(' ', Tool, Tools, tool);
 
     /// <summary>
     /// Asking for the entries that break to be taken down as well.

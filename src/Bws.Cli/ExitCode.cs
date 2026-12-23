@@ -78,4 +78,16 @@ internal static class ExitCode
     /// is for - a script calls check to get this number, where it calls a diff to read the differences.
     /// </summary>
     internal const int NotAsExpected = 6;
+
+    /// <summary>
+    /// A tool that only reads found something to deal with, or could not look at everything. Only ever returned when
+    /// asked for with <c>--exit-code</c> - since 2026-12-23, for <c>bws tool memory-integrity</c>, the owner's
+    /// decision.
+    ///
+    /// <b>Its own number, because the two before it are taken by questions somebody may ask on the same
+    /// machine</b>: 5 is drift, 6 is an entry that is not as expected. And "could not look" shares it with
+    /// "found", because the script reading it wants one thing - whether this machine is safe to change -
+    /// and neither answer is a yes. Which of the two it was is in the document.
+    /// </summary>
+    internal const int Found = 7;
 }

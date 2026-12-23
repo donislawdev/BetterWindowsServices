@@ -29,7 +29,7 @@ namespace Bws.Gui.ViewModels;
 /// the table is not showing. The counts in the menu are the whole reading's: a choice says how many
 /// changes it stands for, not how many of them the search has left.
 /// </summary>
-public sealed class HistoryFilter : Observable, IRowChoices
+public sealed class HistoryFilter : RowFilter
 {
     /// <summary>The account Windows changes itself under - well known, the same on every machine.</summary>
     internal const string SystemSid = "S-1-5-18";
@@ -46,12 +46,9 @@ public sealed class HistoryFilter : Observable, IRowChoices
     private readonly RowChoiceSet<ServiceChange> _when;
     private readonly RowChoice _together;
     private IReadOnlyList<ServiceChange> _all;
-    private IReadOnlyList<IReadOnlyList<RowChoice>> _groups;
     private RowChoice _arranged;
     private int _ticked;
     private int _shown;
-    private string _searchText = string.Empty;
-    private string[] _words = [];
 
     /// <summary>
     /// What each change says, in the order of <see cref="_all"/> - worked out once per reading rather
@@ -72,19 +69,12 @@ public sealed class HistoryFilter : Observable, IRowChoices
 
         var each = new RowChoice(Texts.Of("gui.history.show.each"), Texts.Of("gui.history.show.each"), Arrange);
 
-        _groups = Grouped([_together, each], WhoseOf(all), WhenOf(all, read));
+        Groups = Grouped([_together, each], WhoseOf(all), WhenOf(all, read));
 
         _arranged = _together;
         _arranged.Mark(chosen: true);
 
         Rows = new ShownRows<HistoryRow>(Made());
-    }
-
-    /// <inheritdoc />
-    public IReadOnlyList<IReadOnlyList<RowChoice>> Groups
-    {
-        get => _groups;
-        private set => Set(ref _groups, value);
     }
 
     /// <summary>The lines the table shows.</summary>
@@ -94,43 +84,26 @@ public sealed class HistoryFilter : Observable, IRowChoices
     /// The words on the button, naming what is shown - whose changes, and the period too once one is
     /// chosen. The export writes this line, so a file of one week says that it is one.
     /// </summary>
-    public string Button => Texts.Of(
+    public override string Button => Texts.Of(
         "gui.history.show",
         _when.Chosen == Texts.Of("gui.history.show.anyTime")
             ? _whose.Chosen
             : _whose.Chosen + Texts.Of("gui.cell.list.separator") + _when.Chosen);
 
     /// <inheritdoc />
-    public string Hint => Texts.Of("gui.history.show.hint");
+    public override string Hint => Texts.Of("gui.history.show.hint");
 
     /// <summary>A log with no change in it has no table, and no button over one.</summary>
-    public bool Offered => _all.Count > 0;
+    public override bool Offered => _all.Count > 0;
 
     /// <inheritdoc />
-    public string SearchText
-    {
-        get => _searchText;
-        set
-        {
-            if (!Set(ref _searchText, value ?? string.Empty))
-            {
-                return;
-            }
-
-            _words = RowSearch.Words(_searchText);
-
-            Show();
-        }
-    }
+    public override string SearchHint => Texts.Of("gui.history.search.hint");
 
     /// <inheritdoc />
-    public string SearchHint => Texts.Of("gui.history.search.hint");
+    public override string SearchTip => Texts.Of("gui.history.search.tip");
 
     /// <inheritdoc />
-    public string SearchTip => Texts.Of("gui.history.search.tip");
-
-    /// <inheritdoc />
-    public string Showing
+    public override string Showing
     {
         get
         {
@@ -142,7 +115,7 @@ public sealed class HistoryFilter : Observable, IRowChoices
             {
                 return _ticked == 0
                     ? Texts.Of("gui.history.show.nothing", Texts.Of("gui.history.show.all"), Texts.Of("gui.history.show.anyTime"))
-                    : Texts.Of("gui.history.search.nothing", RowSearch.Typed(_words));
+                    : Texts.Of("gui.history.search.nothing", RowSearch.Typed(Words));
             }
 
             var narrowed = _shown < _all.Count;
@@ -219,19 +192,13 @@ public sealed class HistoryFilter : Observable, IRowChoices
     private static IReadOnlyList<IReadOnlyList<RowChoice>> Grouped(IReadOnlyList<RowChoice> how, List<RowChoice> whose, List<RowChoice> when) =>
         when.Count > 1 ? [how, whose, when] : [how, whose];
 
-    private void Show()
-    {
-        Rows.ShowOnly(Made());
-
-        Raise(nameof(Button));
-        Raise(nameof(Showing));
-    }
+    private protected override void Fill() => Rows.ShowOnly(Made());
 
     /// <summary>The lines for the ticks and the search as they stand, in the history's own order - newest first.</summary>
     private List<HistoryRow> Made()
     {
         var ticked = Enumerable.Range(0, _all.Count).Where(at => _whose.Takes(_all[at]) && _when.Takes(_all[at])).ToList();
-        var shown = ticked.Where(at => RowSearch.Finds(_said[at], _words)).Select(at => _all[at]).ToList();
+        var shown = ticked.Where(at => RowSearch.Finds(_said[at], Words)).Select(at => _all[at]).ToList();
 
         _ticked = ticked.Count;
         _shown = shown.Count;

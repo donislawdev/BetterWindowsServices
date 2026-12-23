@@ -91,13 +91,15 @@ public sealed class MarkDistinctionGuards
     {
         ["StatusShape"] = StatusVocabulary,
         ["StartShape"] = StartVocabulary,
-        ["AgainstShape"] = AgainstVocabulary
+        ["AgainstShape"] = AgainstVocabulary,
+        ["DriverShape"] = [CellShapes.Blocked, CellShapes.Recorded, CellShapes.Unknown, CellShapes.Ordinary]
     };
 
     [Theory]
     [InlineData("StatusMark", "StatusShape")]
     [InlineData("StartMark", "StartShape")]
     [InlineData("AgainstMark", "AgainstShape")]
+    [InlineData("DriverMark", "DriverShape")]
     public void No_two_marks_differ_only_by_a_shade_of_the_same_colour(string style, string field)
     {
         var marks = Marks(style, field, Vocabularies[field]);
@@ -183,6 +185,7 @@ public sealed class MarkDistinctionGuards
     [InlineData("StatusMark", "StatusShape")]
     [InlineData("StartMark", "StartShape")]
     [InlineData("AgainstMark", "AgainstShape")]
+    [InlineData("DriverMark", "DriverShape")]
     public void A_mark_is_moved_only_by_the_field_of_its_own_column(string style, string field)
     {
         var foreign = WpfHost.On(() =>

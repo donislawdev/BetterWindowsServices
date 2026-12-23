@@ -1,5 +1,5 @@
 {
-  "_translated_from": "242edd5d07ab",
+  "_translated_from": "f8d352fa4fe3",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Aller au contenu",
@@ -39,6 +39,7 @@
   "exit.interrupted": "Quelqu'un a arrêté l'exécution à la main. Non nul même si chaque étape était arrivée, de sorte qu'un script enveloppant ne traite pas une exécution interrompue comme propre.",
   "exit.differences": "Une comparaison s'est exécutée et a trouvé la configuration dérivée - une entrée ajoutée ou supprimée, ou une entrée configurée autrement. L'état d'exécution seul n'est pas une dérive. Seulement avec <code>--exit-code</code>, car trouver une dérive est ce pour quoi cet outil existe, et la trouver n'est pas un échec.",
   "exit.notasexpected": "Une vérification s'est exécutée et la réponse est non : un service n'est pas tel que le dit <code>--expect</code>, sa réponse n'a pas pu être lue, ou il n'y avait rien à vérifier - un nom qui n'existe pas, ou une requête qui ne choisit rien. Uniquement avec <code>bws check</code>.",
+  "exit.found": "Quelque chose a été trouvé : un pilote que l'Intégrité de la mémoire bloquerait, ou un pilote pour lequel Windows a enregistré un problème. Ou quelque chose n'a pas pu être vérifié. Uniquement avec <code>bws tool memory-integrity</code> et <code>--exit-code</code>.",
 
   "switch.query.list": "Affiner la liste avec le langage de requête.",
   "switch.query.check": "Choisir les services à vérifier, à la place d'un nom.",
@@ -69,6 +70,7 @@
   "switch.json": "La même réponse sous forme de document JSON, à lire par un script, sur la sortie standard.",
   "switch.note": "Ce pour quoi l'instantané a été pris, conservé dans le fichier.",
   "switch.exit-code": "Se terminer par le code 5 quand la configuration diffère - une entrée ajoutée ou supprimée, ou une entrée configurée autrement. L'état d'exécution seul ne compte pas. Désactivé par défaut, pour qu'un script qui veut seulement les différences imprimées ne soit pas pris de court d'en trouver.",
+  "switch.exit-code.tool-memory-integrity": "Se terminer par le code 7 quand un pilote serait bloqué, quand Windows a enregistré un problème pour l'un d'eux ou quand quelque chose n'a pas pu être vérifié. Désactivé par défaut.",
   "switch.live": "Comparer le fichier à cette machine telle qu'elle est maintenant, plutôt qu'à un second fichier.",
   "switch.timing": "Combien de temps a pris chaque partie de la lecture, sur l'erreur standard.",
   "switch.dry-run": "Afficher le plan et ne rien changer. Sans cette option, le même plan est exécuté.",

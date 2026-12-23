@@ -38,6 +38,7 @@
   "exit.interrupted": "Somebody stopped the run by hand. Non-zero even when every step still arrived, so a wrapper does not treat an interrupted run as clean.",
   "exit.differences": "A comparison ran and found the configuration drifted - an entry added or removed, or one set up differently. Running state alone is not drift. Only with <code>--exit-code</code>, because drift is what this tool is for finding, and finding it is not a failure.",
   "exit.notasexpected": "A check ran and the answer is no: a service is not as <code>--expect</code> says, its answer could not be read, or there was nothing to check - a name that is not there, or a query that picks nothing. Only from <code>bws check</code>.",
+  "exit.found": "Something was found: a driver Memory integrity would block, or one Windows has recorded a problem with. Or something could not be checked. Only from <code>bws tool memory-integrity</code> with <code>--exit-code</code>.",
 
   "switch.query.list": "Narrow the listing with the query language.",
   "switch.query.check": "Pick the services to check, in place of a name.",
@@ -68,6 +69,7 @@
   "switch.json": "The same answer as a JSON document, for a script to read, on standard output.",
   "switch.note": "What the snapshot was taken for, kept inside the file.",
   "switch.exit-code": "End with code 5 when the configuration differs - an entry added or removed, or one set up differently. Running state alone does not count. Off by default, so a script that only wants the differences printed is not tripped by finding some.",
+  "switch.exit-code.tool-memory-integrity": "End with code 7 when a driver would be blocked, when Windows has recorded a problem with one, or when something could not be checked. Off by default.",
   "switch.live": "Compare the file against this machine as it is now, rather than against a second file.",
   "switch.timing": "How long each part of the read took, on standard error.",
   "switch.dry-run": "Print the plan and change nothing. Without this switch the same plan is carried out.",

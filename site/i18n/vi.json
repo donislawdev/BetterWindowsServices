@@ -1,5 +1,5 @@
 {
-  "_translated_from": "242edd5d07ab",
+  "_translated_from": "f8d352fa4fe3",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Chuyển đến nội dung",
@@ -39,6 +39,7 @@
   "exit.interrupted": "Ai đó đã dừng lần chạy bằng tay. Khác không ngay cả khi mọi bước vẫn đã đến nơi, để một lớp bao bọc không coi một lần chạy bị ngắt là sạch.",
   "exit.differences": "Một lần so sánh đã chạy và thấy cấu hình đã lệch - một mục được thêm hoặc bị xóa, hoặc một mục được thiết lập khác. Chỉ riêng trạng thái chạy không phải là sai lệch. Chỉ với <code>--exit-code</code>, vì sai lệch là điều công cụ này tồn tại để tìm, và tìm thấy nó không phải là một thất bại.",
   "exit.notasexpected": "Một lần kiểm tra đã chạy và câu trả lời là không: một dịch vụ không như <code>--expect</code> nói, không đọc được câu trả lời của nó, hoặc không có gì để kiểm tra - một tên không tồn tại, hoặc một truy vấn không chọn được gì. Chỉ từ <code>bws check</code>.",
+  "exit.found": "Đã tìm thấy điều gì đó: một trình điều khiển mà Tính toàn vẹn bộ nhớ sẽ chặn, hoặc một trình điều khiển mà Windows đã ghi nhận vấn đề. Hoặc có thứ không kiểm tra được. Chỉ từ <code>bws tool memory-integrity</code> với <code>--exit-code</code>.",
 
   "switch.query.list": "Thu hẹp danh sách bằng ngôn ngữ truy vấn.",
   "switch.query.check": "Chọn các dịch vụ cần kiểm tra, thay cho một tên.",
@@ -69,6 +70,7 @@
   "switch.json": "Cùng câu trả lời đó dưới dạng tài liệu JSON để một tập lệnh đọc, trên đầu ra chuẩn.",
   "switch.note": "Bản chụp được tạo ra để làm gì, lưu bên trong tệp.",
   "switch.exit-code": "Kết thúc bằng mã 5 khi cấu hình khác nhau - một mục được thêm hoặc bị xóa, hoặc một mục được thiết lập khác. Riêng trạng thái chạy không được tính. Mặc định tắt, để một script chỉ muốn in các khác biệt không bị vấp chỉ vì tìm thấy một vài cái.",
+  "switch.exit-code.tool-memory-integrity": "Kết thúc bằng mã 7 khi một trình điều khiển sẽ bị chặn, khi Windows đã ghi nhận vấn đề với một trình điều khiển, hoặc khi có thứ không kiểm tra được. Mặc định tắt.",
   "switch.live": "So sánh tệp với máy này như hiện giờ, thay vì với một tệp thứ hai.",
   "switch.timing": "Mỗi phần của việc đọc mất bao lâu, trên lỗi chuẩn.",
   "switch.dry-run": "Hiển thị kế hoạch và không thay đổi gì. Không có tùy chọn này, chính kế hoạch đó được thực hiện.",

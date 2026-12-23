@@ -54,19 +54,24 @@ public sealed partial class MainViewModel
     /// the next press the view.
     /// </summary>
     internal bool PutAwayAView() =>
-        MiddleSearchEmptied() || Middle.PutAway() || Tabs.LeaveThePage() || Chosen.Hide();
+        TableSearchEmptied() || Middle.PutAway() || Tabs.StepBack() || Chosen.Hide();
 
     /// <summary>
-    /// Empties the search over the table in the middle - true when there was one to empty.
+    /// The choices over the table on screen that is not the list - a view's in the middle, or a tool's on its page.
+    /// </summary>
+    internal IRowChoices? ChoicesOnScreen => Tabs.Choices ?? Middle.Choices;
+
+    /// <summary>
+    /// Empties the search over that table - true when there was one to empty.
     ///
     /// <b>Only a search somebody can see</b>, since a review of #82: a history read again and found
     /// empty keeps what was typed, while the row holding the box is gone (<see cref="IRowChoices.Offered"/>).
     /// Emptying it there spent a press on nothing visible, and the view went only on the second. The
     /// condition is Ctrl+F's own (Finding.Begin).
     /// </summary>
-    private bool MiddleSearchEmptied()
+    private bool TableSearchEmptied()
     {
-        if (Middle.Choices is not { Offered: true, SearchText.Length: > 0 } choices)
+        if (ChoicesOnScreen is not { Offered: true, SearchText.Length: > 0 } choices)
         {
             return false;
         }
@@ -114,6 +119,22 @@ public sealed partial class MainViewModel
 
         QueryText = Bws.Core.Querying.QueryMembers.Exactly(answer.Rows.Select(row => row.ServiceName));
         Checking.PutAway();
+    }
+
+    /// <summary>
+    /// The list of drivers, searched for exactly these - from the driver check on the Tools page, whose answer waits
+    /// there for coming back. Nothing for no names, which is a line no entry runs.
+    /// </summary>
+    internal void ShowTheDrivers(IReadOnlyList<string> names)
+    {
+        if (names.Count == 0)
+        {
+            return;
+        }
+
+        Scope = EntryScope.Drivers;
+        QueryText = Bws.Core.Querying.QueryMembers.Exactly(names);
+        Tabs.LeaveThePage();
     }
 
     /// <summary>

@@ -77,6 +77,14 @@ public sealed class SilentCatchGuards
         // the reason behind it does not. The key is readable by every account (an assessment, not a
         // measurement), so the branch is expected to stay unreached.
         ["src/Bws.Core/Snapshots/SystemFacts.cs"] = 1,
+
+        // 2026-12-23, the Memory integrity check. DriverHeader.cs: a file that is not a program, or a damaged one, is
+        // the answer the row carries in a sentence of its own. WindowsMemoryIntegrityFacts.cs: a driver package that
+        // cannot be listed is counted, the count is said beside the answer, and a script asking with --exit-code is
+        // told the machine is not all clear.
+        ["src/Bws.Core/Tools/DriverHeader.cs"] = 1,
+        ["src/Bws.Core/Tools/WindowsMemoryIntegrityFacts.cs"] = 1,
+
         ["src/Bws.Gui/Elevation.cs"] = 1,
 
         // 2026-11-17, the settings page (docs/PROJEKT-USTAWIENIA-20261117.md), each argued beside its catch.

@@ -1,5 +1,5 @@
 {
-  "_translated_from": "242edd5d07ab",
+  "_translated_from": "f8d352fa4fe3",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Lompat ke konten",
@@ -39,6 +39,7 @@
   "exit.interrupted": "Seseorang menghentikan proses secara manual. Bukan nol bahkan ketika setiap langkah masih sampai, agar pembungkus tidak menganggap proses yang terputus sebagai bersih.",
   "exit.differences": "Perbandingan dijalankan dan menemukan bahwa konfigurasi menyimpang - sebuah entri ditambah atau dihapus, atau satu yang diatur berbeda. Status berjalan saja bukan penyimpangan. Hanya dengan <code>--exit-code</code>, karena penyimpangan adalah apa yang ingin ditemukan alat ini, dan menemukannya bukanlah kegagalan.",
   "exit.notasexpected": "Pemeriksaan dijalankan dan jawabannya tidak: sebuah layanan tidak sesuai dengan yang dikatakan <code>--expect</code>, jawabannya tidak dapat dibaca, atau tidak ada yang bisa diperiksa - nama yang tidak ada, atau kueri yang tidak memilih apa pun. Hanya dari <code>bws check</code>.",
+  "exit.found": "Sesuatu ditemukan: driver yang akan diblokir Integritas memori, atau driver yang masalahnya dicatat Windows. Atau ada yang tidak dapat diperiksa. Hanya dari <code>bws tool memory-integrity</code> dengan <code>--exit-code</code>.",
 
   "switch.query.list": "Mempersempit daftar dengan bahasa kueri.",
   "switch.query.check": "Memilih layanan yang diperiksa, sebagai ganti nama.",
@@ -69,6 +70,7 @@
   "switch.json": "Jawaban yang sama sebagai dokumen JSON untuk dibaca skrip, di keluaran standar.",
   "switch.note": "Untuk apa snapshot diambil, disimpan di dalam berkas.",
   "switch.exit-code": "Berakhir dengan kode 5 ketika konfigurasi berbeda - sebuah entri ditambah atau dihapus, atau satu yang diatur berbeda. Status berjalan saja tidak dihitung. Nonaktif secara bawaan, agar skrip yang hanya ingin perbedaan dicetak tidak tersandung karena menemukan beberapa.",
+  "switch.exit-code.tool-memory-integrity": "Berakhir dengan kode 7 ketika ada driver yang akan diblokir, ketika Windows mencatat masalah pada salah satunya, atau ketika ada yang tidak dapat diperiksa. Nonaktif secara bawaan.",
   "switch.live": "Membandingkan berkas dengan mesin ini seperti sekarang, bukan dengan berkas kedua.",
   "switch.timing": "Berapa lama setiap bagian pembacaan, pada galat standar.",
   "switch.dry-run": "Menampilkan rencana dan tidak mengubah apa pun. Tanpa opsi ini, rencana yang sama dijalankan.",

@@ -1,5 +1,5 @@
 {
-  "_translated_from": "242edd5d07ab",
+  "_translated_from": "f8d352fa4fe3",
   "_note": "Polska wersja chromu strony i zdan przy tabelach, ktore generator buduje z programu. Klucze musza byc dokladnie te same co w en.json - brakujacy klucz wywala budowanie, zamiast po cichu spasc do angielskiego.",
 
   "chrome.skip": "Przejdź do treści",
@@ -39,6 +39,7 @@
   "exit.interrupted": "Ktoś zatrzymał przebieg ręcznie. Niezerowy nawet wtedy, gdy każdy krok i tak dotarł, żeby skrypt nadrzędny nie potraktował przerwanego przebiegu jako czystego.",
   "exit.differences": "Porównanie wykonało się i znalazło dryf konfiguracji - wpis doszedł albo zniknął, albo jest ustawiony inaczej. Sam stan pracy nie jest dryfem. Tylko z <code>--exit-code</code>, bo dryf jest tym, czego to narzędzie szuka, a znalezienie go nie jest porażką.",
   "exit.notasexpected": "Sprawdzenie się wykonało, a odpowiedź brzmi: nie. Usługa nie jest taka, jak mówi <code>--expect</code>, jej odpowiedzi nie dało się odczytać albo nie było czego sprawdzić - nazwy nie ma albo zapytanie nic nie wybiera. Tylko z <code>bws check</code>.",
+  "exit.found": "Coś się znalazło: sterownik, który Integralność pamięci by zablokowała, albo taki, przy którym Windows odnotował problem. Albo czegoś nie dało się sprawdzić. Tylko z <code>bws tool memory-integrity</code> z <code>--exit-code</code>.",
 
   "switch.query.list": "Zawęża listę językiem zapytań.",
   "switch.query.check": "Wybiera usługi do sprawdzenia, zamiast nazwy.",
@@ -69,6 +70,7 @@
   "switch.json": "Ta sama odpowiedź jako dokument JSON, do odczytania przez skrypt, na wyjściu standardowym.",
   "switch.note": "Po co snapshot został zrobiony - zapisane w środku pliku.",
   "switch.exit-code": "Kończy kodem 5, gdy różni się konfiguracja - wpis doszedł albo zniknął, albo jest ustawiony inaczej. Sam stan pracy się nie liczy. Domyślnie wyłączone, żeby skrypt, który chce tylko zobaczyć różnice, nie wywracał się na tym, że je znalazł.",
+  "switch.exit-code.tool-memory-integrity": "Kończy kodem 7, gdy jakiś sterownik zostałby zablokowany, gdy Windows odnotował problem przy którymś albo gdy czegoś nie dało się sprawdzić. Domyślnie wyłączone.",
   "switch.live": "Porównuje plik z tą maszyną w jej obecnym stanie, zamiast z drugim plikiem.",
   "switch.timing": "Ile trwała każda część odczytu, na wyjściu błędów.",
   "switch.dry-run": "Wypisuje plan i niczego nie zmienia. Bez tego przełącznika wykonywany jest ten sam plan.",

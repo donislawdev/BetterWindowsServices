@@ -223,7 +223,7 @@
         Only a definite YES is marked. An entry doing what its start type says is the ordinary case,
         and marking seven hundred ordinary rows is how a mark stops meaning anything.
     -->
-    <Style x:Key="AgainstMark" TargetType="Path">
+    <Style x:Key="WarningShape" TargetType="Path">
         <Setter Property="Data" Value="{StaticResource ShapeAgainst}" />
         <Setter Property="Stretch" Value="Uniform" />
         <Setter Property="Width" Value="{StaticResource ShapeMark}" />
@@ -234,7 +234,9 @@
         <Setter Property="Visibility" Value="Hidden" />
         <Setter Property="Fill" Value="{x:Static media:Brushes.Transparent}" />
         <Setter Property="Stroke" Value="{StaticResource MeaningUnknown}" />
+    </Style>
 
+    <Style x:Key="AgainstMark" TargetType="Path" BasedOn="{StaticResource WarningShape}">
         <Style.Triggers>
             <DataTrigger Binding="{Binding AgainstShape}" Value="shape.against">
                 <Setter Property="Visibility" Value="Visible" />
@@ -252,6 +254,33 @@
                 <Setter Property="Stroke" Value="{StaticResource MeaningUnknown}" />
                 <Setter Property="StrokeDashArray" Value="{StaticResource ShapeUnreadableOutline}" />
                 <Setter Property="ToolTip" Value="{DynamicResource gui.against.mark.unknown}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!--
+        THE FOURTH, in the driver check on the Tools page rather than in the list - 2026-12-23. The same triangle,
+        because it says the same thing: something here is wrong. Filled red for a driver Windows would block,
+        a hollow amber one for a driver Windows wrote down though its file shows nothing, a broken outline for a
+        file nobody could check. A good driver gets none - it is the ordinary case, five hundred of them.
+        No tooltip: the word beside it is the whole of what the mark says.
+    -->
+    <Style x:Key="DriverMark" TargetType="Path" BasedOn="{StaticResource WarningShape}">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding DriverShape}" Value="shape.blocked">
+                <Setter Property="Visibility" Value="Visible" />
+                <Setter Property="Fill" Value="{StaticResource MeaningUntrusted}" />
+                <Setter Property="Stroke" Value="{StaticResource MeaningUntrusted}" />
+            </DataTrigger>
+
+            <DataTrigger Binding="{Binding DriverShape}" Value="shape.recorded">
+                <Setter Property="Visibility" Value="Visible" />
+                <Setter Property="Stroke" Value="{StaticResource MeaningWarning}" />
+            </DataTrigger>
+
+            <DataTrigger Binding="{Binding DriverShape}" Value="shape.unknown">
+                <Setter Property="Visibility" Value="Visible" />
+                <Setter Property="StrokeDashArray" Value="{StaticResource ShapeUnreadableOutline}" />
             </DataTrigger>
         </Style.Triggers>
     </Style>

@@ -153,7 +153,7 @@ public partial class MainWindow
                 // Which box takes the caret, and what the list under it is told, is Finding.cs -
                 // since 2026-10-20, when the views of the audit got searches of their own and the
                 // choice of box would have taken this method over its share of the shape ceiling.
-                Finding.Begin(_model, Search, ChangeHistory.Choices, Comparison.Choices);
+                Finding.Begin(_model, Search, ChangeHistory.Choices, Comparison.Choices, Toolbox.Report.Choices);
 
                 return true;
 
@@ -206,6 +206,7 @@ public partial class MainWindow
                 Search.Commit();
                 ChangeHistory.Choices.Commit();
                 Comparison.Choices.Commit();
+                Toolbox.Report.Choices.Commit();
 
                 return _model.Suggesting.Close()
                     || _model.Saving.Close()

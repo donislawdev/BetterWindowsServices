@@ -105,6 +105,9 @@ internal static class Verbs
         // fix's service and its dependants on the line.
         new(CommandKind.Fix, "tool fix NAME", "cli.takes.oneFix", ActionKind.Restart),
 
+        // Reads the whole machine, so it takes no word of its own.
+        new(CommandKind.MemoryIntegrity, "tool memory-integrity", "cli.takes.wholeMachine"),
+
         // The word every other tool puts this under, and the spelling SPDX uses for the field - CommandKind.License.
         // The only command that takes no words at all, so the phrase says that rather than naming a shape.
         new(CommandKind.License, "license", "cli.takes.nothing")
@@ -151,6 +154,7 @@ internal static class Verbs
     internal static CommandKind AfterTool(string word) => ToolCatalog.Named(word) switch
     {
         { } tool when tool == ToolCatalog.Fix => CommandKind.Fixes,
+        { } tool when tool == ToolCatalog.MemoryIntegrity => CommandKind.MemoryIntegrity,
         _ => CommandKind.None
     };
 

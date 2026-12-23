@@ -2,6 +2,7 @@ using System.Diagnostics;
 using Bws.Core;
 using Bws.Core.Notes;
 using Bws.Core.Querying;
+using Bws.Core.Tools;
 
 namespace Bws.Cli;
 
@@ -26,6 +27,7 @@ internal sealed class MachineRun
     private long _inspected;
     private long _measured;
     private long _asked;
+    private long _checked;
 
     private MachineRun(CommandLine options, NetworkPaths networkPaths, Stopwatch clock, IScmCatalog catalog, IReadOnlyList<ScmEntry> entries)
     {
@@ -52,7 +54,7 @@ internal sealed class MachineRun
     /// processors, and 1451-1591 ms against 215-234 ms on eight, both measured 2026-09-28 - and reported
     /// under the word "filtered" it would be a true number next to a sentence about something else.
     /// </summary>
-    internal Spent Spent => new(_read, _clock.ElapsedMilliseconds, _inspected, _measured, _asked);
+    internal Spent Spent => new(_read, _clock.ElapsedMilliseconds, _inspected, _measured, _asked, _checked);
 
     /// <summary>Open the manager and list everything it knows about.</summary>
     internal static MachineRun Open(CommandLine options)
@@ -108,6 +110,18 @@ internal sealed class MachineRun
         }
 
         return entries;
+    }
+
+    /// <summary>
+    /// Every driver file of this machine against the requirements of Memory integrity, timed on its own.
+    /// </summary>
+    internal MemoryIntegrityReport CheckDrivers(IMemoryIntegrityFacts facts)
+    {
+        var before = _clock.ElapsedMilliseconds;
+        var report = MemoryIntegrityCheck.Run(Entries, facts, new WindowsBinaryInspector(_networkPaths));
+        _checked += _clock.ElapsedMilliseconds - before;
+
+        return report;
     }
 
     /// <summary>

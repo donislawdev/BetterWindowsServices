@@ -149,7 +149,7 @@ public sealed class ChangeEventsTests
     {
         // Review of #70: the size of what is parsed is a number from the log. One record fits in a 64 KB
         // chunk, so anything past the bound is refused - and something just under it still reads.
-        var huge = new string('a', ChangeEvents.LargestRendering / sizeof(char));
+        var huge = new string('a', RenderedEvent.LargestRendering / sizeof(char));
         var large = new string('a', 100_000);
 
         Assert.Throws<XmlException>(() => ChangeEvents.Change(StartType("S-1-5-18", huge, "a", "b", "x")));

@@ -1,5 +1,3 @@
-using System.Text;
-
 namespace Bws.Gui.ViewModels;
 
 /// <summary>
@@ -35,22 +33,13 @@ internal static class DiffExporting
         ArgumentNullException.ThrowIfNull(sheet);
         ArgumentNullException.ThrowIfNull(rows);
 
-        var text = new StringBuilder();
-
-        foreach (var sentence in Sentences(sheet, rows.Count))
-        {
-            Exporting.Line(text, [sentence], separator);
-        }
-
-        text.Append("\r\n");
-
         // The table's columns, so what the log recorded is one of them only when the table has it. Asked once,
         // because the answer goes through every row.
         var recorded = sheet.NamesWho;
         string[] who = recorded ? [Texts.Of("gui.diff.column.by")] : [];
 
-        Exporting.Line(
-            text,
+        return Exporting.Said(
+            Sentences(sheet, rows.Count),
             [
                 Texts.Of("gui.diff.column.entry"),
                 Texts.Of("gui.column.displayName"),
@@ -60,16 +49,8 @@ internal static class DiffExporting
                 sheet.AfterHeading,
                 .. who
             ],
+            rows.Select(row => (string[])[row.ServiceName, row.DisplayName, row.Part, row.What, row.Before, row.After, .. recorded ? [row.By] : Array.Empty<string>()]),
             separator);
-
-        foreach (var row in rows)
-        {
-            string[] by = recorded ? [row.By] : [];
-
-            Exporting.Line(text, [row.ServiceName, row.DisplayName, row.Part, row.What, row.Before, row.After, .. by], separator);
-        }
-
-        return text.ToString();
     }
 
     /// <summary>What the window says once the file is written - how many rows, and where.</summary>
