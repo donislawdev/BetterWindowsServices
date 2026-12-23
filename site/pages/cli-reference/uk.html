@@ -1,7 +1,7 @@
 <meta name="title" content="Довідник командного рядка - усі параметри й коди завершення bws">
 <meta name="description" content="Усі команди, параметри й коди завершення bws, від list і show до recovery і account - де працює кожен прапорець і що означає кожен код.">
 <meta name="nav" content="Довідник CLI">
-<meta name="translated-from" content="61eba5e5a527">
+<meta name="translated-from" content="d45e8726fd28">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -139,9 +139,10 @@ Not as expected: 1 checked, 1 failed.
 
 <h3 id="history"><a href="#history"><code>history</code></a></h3>
 <p class="does">Показує, хто й коли змінив тип запуску або встановив службу.</p>
-<pre class="usage"><code><span class="k">bws history</span> [NAME] [--json] [--timing]</code></pre>
+<pre class="usage"><code><span class="k">bws history</span> [NAME] [--since TIME] [--full] [--json] [--timing]</code></pre>
 <p>Зміни типу запуску та встановлення з журналу «Система», починаючи з найновіших, з обліковим записом, який записала Windows. Перший рядок каже, як далеко в минуле сягає журнал і чи його очищали, бо історія не довша за журнал.</p>
 <p>З іменем це зміни типу запуску цієї служби. Встановлення перелічуються лише без імені, бо Windows записує встановлення під відображуваним іменем і ніколи під іменем служби.</p>
+{{table:switches:history}}
 <pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws history Spooler</span>
 The System log reaches back to 2026-11-02 14:15:03.
 <span class="c">...</span>
@@ -304,19 +305,21 @@ Wrote C:\baselines\before.json, holding 667 entries.</code></pre>
 
 <h3 id="snapshot-diff"><a href="#snapshot-diff"><code>snapshot diff</code></a></h3>
 <p class="does">Показує, що змінилося між двома знімками або відтоді, як було зроблено один із них.</p>
-<pre class="usage"><code><span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
-<span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]</code></pre>
+<pre class="usage"><code><span class="k">bws snapshot diff</span> EARLIER LATER [--full] [--exit-code] [--json] [--timing]
+<span class="k">bws snapshot diff</span> EARLIER --live [--full] [--exit-code] [--json] [--timing]</code></pre>
 <p>Налаштування і те, що працювало, показано окремо, бо два знімки з різницею в день завжди відрізняються тим, що працювало. На <a href="{{url:snapshots-and-drift}}">сторінці про знімки</a> описано формат і причини таких рішень.</p>
 {{table:switches:snapshot-diff}}
 <pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live</span>
 <span class="c">...</span>
-Changed (2):
-  FileInfo  File Information FS MiniFilter
-    status: Running -&gt; Stopped  (running state, not configuration)
+Settings changed (1):
   Spooler  Print Spooler
     startType: Automatic -&gt; Manual
+      last recorded 2026-12-22 10:13:13 by WEB01\Administrator: auto start -&gt; demand start
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 1 in running state.</code></pre>
+Running or stopped (1):
+  Stopped -&gt; Running (1): wlidsvc
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.</code></pre>
 </section>
 
 <section>

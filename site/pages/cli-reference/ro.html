@@ -1,7 +1,7 @@
 <meta name="title" content="Referința liniei de comandă - fiecare opțiune și cod de ieșire bws">
 <meta name="description" content="Toate comenzile, opțiunile și codurile de ieșire ale lui bws, de la list și show la recovery și account, și unde acționează fiecare opțiune.">
 <meta name="nav" content="Referință CLI">
-<meta name="translated-from" content="61eba5e5a527">
+<meta name="translated-from" content="d45e8726fd28">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -139,9 +139,10 @@ Not as expected: 1 checked, 1 failed.
 
 <h3 id="history"><a href="#history"><code>history</code></a></h3>
 <p class="does">Arată cine a schimbat un tip de pornire sau a instalat un serviciu, și când.</p>
-<pre class="usage"><code><span class="k">bws history</span> [NAME] [--json] [--timing]</code></pre>
+<pre class="usage"><code><span class="k">bws history</span> [NAME] [--since TIME] [--full] [--json] [--timing]</code></pre>
 <p>Schimbări ale tipului de pornire și instalări din jurnalul Sistem, cele mai noi primele, cu contul înregistrat de Windows. Primul rând spune cât de departe în trecut merge jurnalul și dacă a fost șters, pentru că un istoric este doar atât de lung cât jurnalul.</p>
 <p>Cu un nume, sunt schimbările tipului de pornire ale acelui serviciu. Instalările sunt listate doar fără nume, pentru că Windows înregistrează o instalare sub numele afișat și niciodată sub numele serviciului.</p>
+{{table:switches:history}}
 <pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws history Spooler</span>
 The System log reaches back to 2026-11-02 14:15:03.
 <span class="c">...</span>
@@ -304,19 +305,21 @@ Wrote C:\baselines\before.json, holding 667 entries.</code></pre>
 
 <h3 id="snapshot-diff"><a href="#snapshot-diff"><code>snapshot diff</code></a></h3>
 <p class="does">Arată ce s-a schimbat între două instantanee sau de când a fost făcut unul.</p>
-<pre class="usage"><code><span class="k">bws snapshot diff</span> EARLIER LATER [--exit-code] [--json] [--timing]
-<span class="k">bws snapshot diff</span> EARLIER --live [--exit-code] [--json] [--timing]</code></pre>
+<pre class="usage"><code><span class="k">bws snapshot diff</span> EARLIER LATER [--full] [--exit-code] [--json] [--timing]
+<span class="k">bws snapshot diff</span> EARLIER --live [--full] [--exit-code] [--json] [--timing]</code></pre>
 <p>Setările și ce rula sunt raportate separat, pentru că două instantanee făcute la o zi distanță diferă întotdeauna prin ce rula. <a href="{{url:snapshots-and-drift}}">Pagina despre instantanee</a> descrie formatul și motivele.</p>
 {{table:switches:snapshot-diff}}
 <pre class="sample wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live</span>
 <span class="c">...</span>
-Changed (2):
-  FileInfo  File Information FS MiniFilter
-    status: Running -&gt; Stopped  (running state, not configuration)
+Settings changed (1):
   Spooler  Print Spooler
     startType: Automatic -&gt; Manual
+      last recorded 2026-12-22 10:13:13 by WEB01\Administrator: auto start -&gt; demand start
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 1 in running state.</code></pre>
+Running or stopped (1):
+  Stopped -&gt; Running (1): wlidsvc
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.</code></pre>
 </section>
 
 <section>

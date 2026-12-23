@@ -1,5 +1,5 @@
 {
-  "_translated_from": "e0fb09b2677c",
+  "_translated_from": "242edd5d07ab",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "본문으로 건너뛰기",
@@ -62,6 +62,9 @@
   "switch.remove.tag": "이 태그들을 붙이는 대신 뗍니다.",
   "switch.remove.note": "메모를 지웁니다.",
   "switch.full": "정말로 비어 있는 필드도 출력합니다. 아무도 읽지 못한 필드는 어느 쪽이든 출력됩니다.",
+  "switch.full.snapshot-diff": "모든 항목의 모든 필드를 하나씩 출력합니다. 이 스위치가 없으면 한 버전에서 다른 버전으로 함께 바뀐 항목들이 한 줄에 묶입니다.",
+  "switch.full.history": "모든 변경을 각각 한 줄로 출력합니다. 이 스위치가 없으면 반복된 같은 변경이 한 줄로 묶이고, 그 줄에 몇 번, 언제부터인지가 나옵니다.",
+  "switch.since": "그 이후의 변경만 표시합니다. <code>24h</code>나 <code>7d</code> 같은 기간 또는 <code>2026-12-01</code> 같은 날짜를 쓰며, 날짜는 자정부터 셉니다. 로그가 그렇게 멀리까지 거슬러 올라가지 않을 수 있으며, 어디까지인지는 첫 줄에 나옵니다.",
   "switch.components": "고지 사항을 이 실행 파일에 들어 있는 모든 구성 요소의 목록으로 바꾸고, 버전, 라이선스, 출처를 함께 보여 줍니다.",
   "switch.json": "같은 답을 스크립트가 읽을 수 있는 JSON 문서로 표준 출력에 내보냅니다.",
   "switch.note": "스냅샷을 무엇을 위해 만들었는지를 파일 안에 보관합니다.",
