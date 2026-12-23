@@ -1,4 +1,4 @@
-# OSV-Scanner - every package this repository builds or runs, asked against the OSV database.
+# OSV-Scanner - every package the build restores, asked against the OSV database.
 #
 # The owner's decision of 2026-10-14, in his words: scan on every pull request and block it if
 # anything is found, and scan the repository once a week, with whatever is found going to the
@@ -11,20 +11,25 @@
 # WHAT THIS ADDS TO WHAT WAS ALREADY HERE, said so that a second green check is not read as more
 # than it is. NuGet packages with an advisory already fail `dotnet restore` on every push, through
 # the NuGetAudit settings SupplyChainGuards holds, and the advisories come from GitHub's database,
-# which OSV imports. So for NuGet this is a second opinion from largely the same source. What is
-# new is the Python side - the packages the Semgrep job installs - the Security tab, and a weekly
-# look at code nobody touched, the argument codeql.yml makes for its own schedule.
+# which OSV imports. So this is a second opinion from largely the same source. What is new is the
+# Security tab, and a weekly look at code nobody touched, the argument codeql.yml makes for its own
+# schedule.
 #
-# NOTHING HERE IS FOUND BY SEARCHING THE TREE, and each half of that was measured on 2026-10-14
-# rather than assumed. OSV-Scanner does not read .csproj files at all, and this repository commits
-# no lock file, so the restore below writes one per project and the scan names each of them. And
-# asked to resolve semgrep==1.180.0 by itself, the scanner reported eleven advisories in versions
-# of three packages that pip does not install - so the workflow asks pip what it WOULD install and
-# scans exactly that, with resolution off. .github/scripts/osv_gate.py carries both measurements.
+# WHAT SEMGREP BRINGS IS NOT SCANNED, the owner's decision of 2026-12-23. It was, for ten weeks, and
+# all seven advisories settled at the end of them were in two packages whose versions semgrep itself
+# holds back, so none could be fixed here. The worst any of them could do was slow down one step of
+# one job. An alert every few days that nobody can act on teaches people to ignore the next one,
+# which may be about a package this program ships. The price, said plainly: nothing here reports an
+# advisory in a package semgrep brings. The job that installs them (security.yml) reads this public
+# repository and holds no secret. Semgrep itself is still in a requirements file Dependabot reads.
+#
+# NOTHING HERE IS FOUND BY SEARCHING THE TREE, measured on 2026-10-14 rather than assumed.
+# OSV-Scanner does not read .csproj files at all, and this repository commits no lock file, so the
+# restore below writes one per project and the scan names each of them.
 #
 # THE VERDICT IS NOT THE SCANNER'S EXIT CODE, for the reason security.yml gives about semgrep. The
 # gate reads the report, refuses one that did not read every file it was meant to, and refuses a
-# run whose canary - two packages with old published advisories - came back clean.
+# run whose canary - a package with old published advisories - came back clean.
 name: OSV-Scanner
 
 on:
@@ -53,9 +58,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
-    # Read only. This job runs code that is not ours - a restore, pip resolving a requirements
-    # file, the scanner image - so it holds nothing that can write. Uploading to the Security tab
-    # is the job below, which runs none of it.
+    # Read only. This job runs code that is not ours - a restore, the scanner image - so it holds
+    # nothing that can write. Uploading to the Security tab is the job below, which runs none of it.
     outputs:
       sarif: ${{ steps.handover.outputs.sarif }}
 
@@ -68,8 +72,7 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      # The Python the Semgrep job uses. pip's answer depends on it - starlette, for one, asks for
-      # a different minimum from Python 3.14 on.
+      # What the gate runs on, the same as in the other workflows with a gate in Python.
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.14'
@@ -87,7 +90,6 @@ jobs:
           docker run --rm -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE:ro" -w "$GITHUB_WORKSPACE" osv-scanner-pinned \
             scan source --format json --no-resolve \
             --lockfile=packages.lock.json:./.github/osv-scanner/canary-nuget.lock.json \
-            --lockfile=requirements.txt:./.github/osv-scanner/canary-pip.txt \
             > "$RUNNER_TEMP/canary.json"
           code=$?
           set -e
@@ -108,15 +110,6 @@ jobs:
           -p:EnableWindowsTargeting=true
           -p:NuGetAudit=false
 
-      - name: What pip would install for semgrep
-        # --dry-run installs nothing, and --report says what it would have installed. The gate
-        # turns that into the list the scan reads, and refuses an answer that has no semgrep in it.
-        # Ready-made packages only, as in security.yml, or the two could settle on different versions.
-        run: |
-          python -m pip install --dry-run --ignore-installed --quiet --only-binary :all: \
-            --report "$RUNNER_TEMP/pip-report.json" -r .github/requirements-semgrep.txt
-          python .github/scripts/osv_gate.py pins "$RUNNER_TEMP/pip-report.json" .github/semgrep.installed.txt
-
       - name: Scan
         # One lock file per project git tracks, named rather than searched for, and the gate asks
         # git for the same list - so a project whose lock file was never written is a refusal, not
@@ -126,7 +119,6 @@ jobs:
           while IFS= read -r project; do
             args+=("--lockfile=packages.lock.json:./$(dirname "$project")/packages.lock.json")
           done < <(git ls-files -- '*.csproj')
-          args+=("--lockfile=requirements.txt:./.github/semgrep.installed.txt")
           scan() {
             docker run --rm -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE:ro" -w "$GITHUB_WORKSPACE" osv-scanner-pinned \
               scan source --no-resolve "${args[@]}" "$@"
@@ -142,16 +134,12 @@ jobs:
           if [ "$sarif" -gt 1 ]; then exit "$sarif"; fi
 
       - name: Point every alert at a file the repository has
-        # The lock files and the pip list exist only in this job, so an alert left pointing at
-        # one would point at nothing. Each location moves to the tracked file behind it - the
-        # project's .csproj, or the requirements file - and a location that belongs to neither is
-        # refused. On every event, a pull request included, so that a change which breaks this
-        # step is red before it is merged rather than on the first push to main. A review of
-        # pull request 62 asked for it.
-        run: >-
-          python .github/scripts/osv_gate.py sarif "$RUNNER_TEMP/osv.sarif"
-          --pins .github/semgrep.installed.txt
-          --pins-from .github/requirements-semgrep.txt
+        # The lock files exist only in this job, so an alert left pointing at one would point at
+        # nothing. Each location moves to the tracked file behind it - the project's .csproj - and
+        # a location that belongs to none is refused. On every event, a pull request included, so
+        # that a change which breaks this step is red before it is merged rather than on the first
+        # push to main. A review of pull request 62 asked for it.
+        run: python .github/scripts/osv_gate.py sarif "$RUNNER_TEMP/osv.sarif"
 
       # Handed over BEFORE the verdict, so that a scan which found something still reaches the
       # Security tab - that is the case the tab exists for. Never on a pull request.
@@ -170,7 +158,7 @@ jobs:
         run: echo "sarif=written" >> "$GITHUB_OUTPUT"
 
       - name: Verdict
-        run: python .github/scripts/osv_gate.py verdict "$RUNNER_TEMP/osv.json" --pins .github/semgrep.installed.txt
+        run: python .github/scripts/osv_gate.py verdict "$RUNNER_TEMP/osv.json"
 
   report:
     name: OSV-Scanner report

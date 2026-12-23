@@ -69,8 +69,7 @@ jobs:
         # Ready-made packages only. A package that comes as source runs its own setup code while it
         # is being installed, and pip takes one silently when a release has nothing else. Measured on
         # 2026-12-21 on Python 3.14: all 67 packages semgrep needs come ready-made, so this changes
-        # nothing today and refuses the first one that would not. osv-scanner.yml asks pip the same
-        # question with the same option, so that what it scans is what this line installs.
+        # nothing today and refuses the first one that would not.
         run: "pip install --only-binary :all: -r .github/requirements-semgrep.txt"
 
       - name: Scan

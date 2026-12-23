@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
-"""Decide a run from OSV-Scanner reports, and prepare what it scans and uploads.
+"""Decide a run from OSV-Scanner reports, and prepare what it uploads.
 
-    python .github/scripts/osv_gate.py pins pip-report.json semgrep.installed.txt
     python .github/scripts/osv_gate.py canary canary.json
-    python .github/scripts/osv_gate.py sarif osv.sarif --pins semgrep.installed.txt \
-        --pins-from .github/requirements-semgrep.txt
-    python .github/scripts/osv_gate.py verdict osv.json --pins semgrep.installed.txt
+    python .github/scripts/osv_gate.py sarif osv.sarif
+    python .github/scripts/osv_gate.py verdict osv.json
 
-.github/workflows/osv-scanner.yml runs the four in that order. Each one exits 0
+.github/workflows/osv-scanner.yml runs the three in that order. Each one exits 0
 when it is satisfied, 1 when it found what it exists to find, and 2 when it could
 not read what it was given - and 2 is never a pass.
 
@@ -35,35 +33,26 @@ workflow restores with lock files turned on and scans those, one per project
 that git tracks - the owner's decision of 2026-10-14 rather than committing nine
 lock files that GitHub's dependency graph would not read either.
 
-For the scanner semgrep, only the version is pinned in the repository, and the
-first measurement made the reason for the `pins` step obvious. Asked to resolve
-semgrep==1.180.0 by itself, OSV-Scanner reported eleven advisories (22
-identifiers) in anyio 4.9.0, idna 3.9.0 and python-multipart 0.0.9. The Semgrep
-job of pull request 61 had installed anyio 4.15.1, idna 3.20 and
-python-multipart 0.0.32, and those 66 packages scanned exactly as installed
-carried none. The resolver's guess is not what runs, and a gate built on it
-would have blocked every pull request that day over packages nothing installs.
-So the workflow asks pip what it WOULD install, without installing it, and this
-script turns pip's answer into the list that is scanned with resolution off.
+What the scanner semgrep brings is not scanned since 2026-12-23, and the workflow
+says why.
 
 Where an alert points
 ---------------------
-Both kinds of file the scan reads exist only inside the job - the lock files
-restore wrote and the list pip answered with. An alert pointing at one of them
-points at nothing in the repository. So the `sarif` step moves every location
-to the tracked file that caused it: a project's lock file to that project's
-.csproj, and the pip list to the requirements file it was resolved from. Only
-the location fields are rewritten - the results, rules and fingerprints the
-scanner wrote stay as they are. A location that belongs to neither is refused,
-because it means the scan read something this gate does not know about.
+The files the scan reads exist only inside the job - the lock files restore
+wrote. An alert pointing at one of them points at nothing in the repository. So
+the `sarif` step moves every location to the .csproj of the project whose lock
+file it was. Only the location fields are rewritten - the results, rules and
+fingerprints the scanner wrote stay as they are. A location that belongs to no
+project is refused, because it means the scan read something this gate does not
+know about.
 
 The canary
 ----------
-Every run first scans two packages with published advisories - Newtonsoft.Json
-12.0.3 through the lock file parser, and requests 2.19.1 through the
-requirements parser. Both must come back vulnerable. Without that, a green
-verdict cannot tell "nothing is vulnerable" from "the database did not answer"
-or "the parser read nothing", and those look identical from outside.
+Every run first scans a package with published advisories - Newtonsoft.Json
+12.0.3, through the parser that reads the real lock files. It must come back
+vulnerable. Without that, a green verdict cannot tell "nothing is vulnerable"
+from "the database did not answer" or "the parser read nothing", and those look
+identical from outside.
 
 What blocks
 -----------
@@ -72,7 +61,9 @@ of 2026-10-14 - "blocks the pull request if it found something" - and it is
 already how restore treats NuGet packages here. A finding that is settled rather
 than wrong is not silenced in this file. OSV-Scanner reads an osv-scanner.toml
 with an ignore entry, a reason and a date it expires, which every reader of the
-scan sees - a list here would quieten this gate alone.
+scan sees - a list here would quieten this gate alone. The scanner reads that
+file for its own folder only and not for the folders below it (measured with
+v2.6.0 and v2.7.0 in October 2026), so it belongs beside the project's .csproj.
 """
 import argparse
 import json
@@ -81,18 +72,10 @@ import subprocess
 import sys
 from urllib.parse import unquote, urlparse
 
-# The two packages the canary scan must find vulnerable, as (ecosystem, name, version). Chosen
-# for advisories that are years old and fixed long since, so the answer cannot be withdrawn
-# by a database that changes its mind about something recent.
-CANARIES = (
-    ("NuGet", "Newtonsoft.Json", "12.0.3"),
-    ("PyPI", "requests", "2.19.1"),
-)
-
-# The one package the pip answer has to contain. A resolution that came back without it
-# resolved something else - a wrong requirements file, an empty one, a pip that failed and
-# wrote a report anyway.
-PINNED_TOOL = "semgrep"
+# What the canary scan must find vulnerable, as (ecosystem, name, version). Chosen for advisories
+# that are years old and fixed long since, so the answer cannot be withdrawn by a database that
+# changes its mind about something recent.
+CANARIES = (("NuGet", "Newtonsoft.Json", "12.0.3"),)
 
 # A ceiling on what is read, far above anything real. Measured 2026-10-14 on this repository:
 # the JSON report with every package listed is about 120 KB and the SARIF about 30 KB. A file
@@ -153,32 +136,6 @@ def refused(exc):
     return 2
 
 
-def pins(pip_report, out):
-    """Turn `pip install --dry-run --report` into name==version lines."""
-    report = load(pip_report, "pip report")
-    if report is None:
-        return 2
-    try:
-        lines = []
-        for index, item in enumerate(items(report, "install", "pip report", required=True)):
-            where = "install[%d].metadata" % index
-            metadata = field(item, "metadata", dict, "install[%d]" % index)
-            lines.append("%s==%s" % (field(metadata, "name", str, where),
-                                     field(metadata, "version", str, where)))
-    except Malformed as exc:
-        return refused(exc)
-    names = {line.split("==")[0].lower() for line in lines}
-    if PINNED_TOOL not in names:
-        print("osv gate: pip would install %d package(s) and %s is not one of them, so this"
-              " is not the answer to the pinned requirements file." % (len(lines), PINNED_TOOL),
-              file=sys.stderr)
-        return 2
-    with open(out, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write("\n".join(sorted(lines, key=str.lower)) + "\n")
-    print("pins: %d package(s) pip would install, written to %s" % (len(lines), out))
-    return 0
-
-
 def packages(report):
     """Every (source path, package, vulnerabilities) in a report, the whole shape checked first.
 
@@ -199,7 +156,7 @@ def packages(report):
 
 
 def canary(path):
-    """Refuse a run whose scanner cannot find the two advisories it must find."""
+    """Refuse a run whose scanner cannot find what it must find."""
     report = load(path, "canary report")
     if report is None:
         return 2
@@ -228,17 +185,7 @@ def tracked_projects():
     return sorted(name for name in listed.split("\0") if name)
 
 
-def relative(path):
-    """A path as the workflow passes it, without a leading "./" and with forward slashes.
-
-    The prefix is taken off as a prefix, never as characters - lstrip("./") would also eat the
-    dot of ".github" and look for a file that does not exist.
-    """
-    path = path.replace("\\", "/")
-    return path[2:] if path.startswith("./") else path
-
-
-def owners(pinned, pinned_from):
+def owners():
     """{file the scan reads: tracked file it stands for}, or a Malformed for an ambiguous tree."""
     mapping = {}
     for project in tracked_projects():
@@ -249,7 +196,6 @@ def owners(pinned, pinned_from):
             # be laid at either. Nothing in this repository is shaped like that today.
             raise Malformed("%s and %s share %s" % (mapping[lock], project, lock))
         mapping[lock] = project
-    mapping[relative(pinned)] = relative(pinned_from) if pinned_from else relative(pinned)
     return mapping
 
 
@@ -275,17 +221,13 @@ def file_path(uri):
     return unquote(urlparse(uri).path) if uri.startswith("file:") else uri
 
 
-def sarif(path, pinned, pinned_from):
+def sarif(path):
     """Move every location to the tracked file that caused it, in place."""
-    if not os.path.isfile(pinned_from):
-        print("osv gate: %s is not a file here, so nothing can point at it" % pinned_from,
-              file=sys.stderr)
-        return 2
     log = load(path, "SARIF file")
     if log is None:
         return 2
     try:
-        mapping = owners(pinned, pinned_from)
+        mapping = owners()
         artifact_locations = []
         for r, run in enumerate(items(log, "runs", "sarif", required=True)):
             where = "runs[%d]" % r
@@ -324,20 +266,20 @@ def sarif(path, pinned, pinned_from):
     return 0
 
 
-def verdict(path, pinned):
+def verdict(path):
     """Fail on any advisory, and on a scan that did not read every file it was meant to."""
     report = load(path, "scan report")
     if report is None:
         return 2
     try:
         found = packages(report)
-        expected = list(owners(pinned, None))
+        expected = list(owners())
     except Malformed as exc:
         return refused(exc)
     except (OSError, subprocess.CalledProcessError) as exc:
         print("osv gate: cannot ask git for the projects: %s" % exc, file=sys.stderr)
         return 2
-    if len(expected) < 2:
+    if not expected:
         print("osv gate: git tracks no .csproj here, so this is not the repository it was"
               " written for", file=sys.stderr)
         return 2
@@ -363,8 +305,8 @@ def verdict(path, pinned):
                 print("      %s  %s" % (advisory.get("id", "?"), summary[:160]))
         print("")
         print("Raise the package past the fixed version. If one is settled rather than wrong,")
-        print("record it in an osv-scanner.toml with the reason and an expiry date, so every")
-        print("reader of the scan sees the same decision - not just this gate.")
+        print("record it in an osv-scanner.toml beside the project, with the reason and an expiry")
+        print("date, so every reader of the scan sees the same decision - not just this gate.")
     total = sum(counts.values())
     print("osv: %d vulnerable package(s), %d of %d file(s) read, %d package(s) scanned"
           % (len(vulnerable), len(expected) - len(unread), len(expected), total))
@@ -375,30 +317,21 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
 
-    making = commands.add_parser("pins", help="turn a pip --dry-run report into the list to scan")
-    making.add_argument("report")
-    making.add_argument("out")
-
     checking = commands.add_parser("canary", help="refuse a scanner that misses known advisories")
     checking.add_argument("report")
 
     pointing = commands.add_parser("sarif", help="point every SARIF location at a tracked file")
     pointing.add_argument("report")
-    pointing.add_argument("--pins", required=True, help="the list the pins command wrote")
-    pointing.add_argument("--pins-from", required=True, help="the requirements file it came from")
 
     judging = commands.add_parser("verdict", help="fail on any advisory or an incomplete scan")
     judging.add_argument("report")
-    judging.add_argument("--pins", required=True, help="the list the pins command wrote")
 
     args = parser.parse_args(argv)
-    if args.command == "pins":
-        return pins(args.report, args.out)
     if args.command == "canary":
         return canary(args.report)
     if args.command == "sarif":
-        return sarif(args.report, args.pins, args.pins_from)
-    return verdict(args.report, args.pins)
+        return sarif(args.report)
+    return verdict(args.report)
 
 
 if __name__ == "__main__":
