@@ -19,6 +19,12 @@ internal static class SnapshotTools
     /// </summary>
     private const int MostOpened = 20;
 
+    /// <summary>
+    /// The shortest time between two new files. An assistant that goes round in a circle would otherwise fill the disk,
+    /// about a megabyte at a time, and bury the snapshots of the person.
+    /// </summary>
+    private static readonly TimeSpan Apart = TimeSpan.FromMinutes(1);
+
     internal static IReadOnlyList<AssistantTool> All(AssistantWorld world) =>
     [
         new("list_snapshots", AssistantReach.Read, [], call => Listed(world, call)),
@@ -120,8 +126,13 @@ internal static class SnapshotTools
             throw new ToolRefusedException(Texts.Of("cli.mcp.snapshot.noFolder"));
         }
 
+        NotTooSoon(world);
+
         var snapshot = Snapshot.Of(world.Machine().FillForSnapshot(), call.Arguments.Text("note"), world.Clock);
         call.Cancelled.ThrowIfCancellationRequested();
+
+        // Asked again, because the reading takes seconds and another call may have saved one in the meantime.
+        NotTooSoon(world);
 
         var name = SnapshotFiles.Target(string.Empty, snapshot.Metadata);
 
@@ -143,6 +154,20 @@ internal static class SnapshotTools
         answer["folder"] = world.Snapshots;
 
         return answer;
+    }
+
+    /// <summary>
+    /// Refuses when the newest file in the folder is younger than <see cref="Apart"/>. Read from the folder and not
+    /// remembered, so it holds for two assistants at once. A file from the future says nothing: the clock was moved.
+    /// </summary>
+    private static void NotTooSoon(AssistantWorld world)
+    {
+        var now = world.Clock.Now.UtcDateTime;
+
+        if (Files(world) is [var newest, ..] && newest.LastWriteTimeUtc <= now && now - newest.LastWriteTimeUtc < Apart)
+        {
+            throw new ToolRefusedException(Texts.Of("cli.mcp.snapshot.tooSoon"));
+        }
     }
 
     private static Snapshot Loaded(AssistantWorld world, string name)

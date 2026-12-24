@@ -38,7 +38,7 @@ internal static class ServiceTools
 
     internal static IReadOnlyList<AssistantTool> All(AssistantWorld world) =>
     [
-        new("describe_query", AssistantReach.Read, [], _ => Language()),
+        new("describe_query", AssistantReach.Read, [], _ => QueryAsks.Language()),
         new(
             "find_services",
             AssistantReach.Read,
@@ -67,29 +67,9 @@ internal static class ServiceTools
             call => Checked(world, call))
     ];
 
-    private static JsonObject Language() => new()
-    {
-        ["how"] = Texts.Of("cli.mcp.query.how"),
-        ["fields"] = new JsonArray([.. QueryFields.Names.Select(name => Field(name))]),
-        ["words"] = McpProtocol.List(QueryFields.ReservedWords),
-        ["examples"] = McpProtocol.List(Texts.Of("cli.mcp.query.examples").Split('\n'))
-    };
-
-    private static JsonObject Field(string name)
-    {
-        var field = new JsonObject { ["name"] = name };
-
-        if (QueryFields.ValuesOf(name) is { Count: > 0 } values)
-        {
-            field["values"] = McpProtocol.List(values);
-        }
-
-        return field;
-    }
-
     private static JsonObject Find(AssistantWorld world, AssistantCall call)
     {
-        var query = Asked(call.Arguments.Text("query"));
+        var query = QueryAsks.Read(call.Arguments.Text("query"));
         IReadOnlyList<string> fields = call.Arguments.Has("fields") ? call.Arguments.List("fields") : Usual;
 
         var machine = world.Machine();
@@ -207,7 +187,7 @@ internal static class ServiceTools
             throw new ToolRefusedException(Texts.Of("cli.mcp.check.oneOfTwo"));
         }
 
-        var expectation = CheckExpectation.Read(call.Arguments.Text("expect"));
+        var expectation = CheckExpectation.Read(QueryAsks.Askable(call.Arguments.Text("expect")));
 
         if (expectation.Fault is { } fault)
         {
@@ -215,7 +195,7 @@ internal static class ServiceTools
                 " ", [CheckCommand.Said(fault, expectation), .. expectation.Problems.Select(QueryMessages.Of)]));
         }
 
-        var subject = name is null ? CheckSubject.Picked(Asked(call.Arguments.Text("query"))) : CheckSubject.Named(name);
+        var subject = name is null ? CheckSubject.Picked(QueryAsks.Read(call.Arguments.Text("query"))) : CheckSubject.Named(name);
         var machine = world.Machine();
         call.Cancelled.ThrowIfCancellationRequested();
         var result = CheckReading.Run(machine.Entries, subject, expectation.Query!, machine.Fill);
@@ -232,15 +212,5 @@ internal static class ServiceTools
         answer["notes"] = AssistantAnswer.Sentences(NotSeen(machine.Entries, world));
 
         return answer;
-    }
-
-    private static Query Asked(string? text)
-    {
-        var parsed = QueryParser.Parse(text);
-
-        return parsed.IsValid
-            ? parsed.Query!
-            : throw new ToolRefusedException(
-                string.Join(" ", parsed.Problems.Select(QueryMessages.Of)) + " " + Texts.Of("cli.mcp.query.see"));
     }
 }

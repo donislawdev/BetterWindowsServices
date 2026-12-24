@@ -61,6 +61,26 @@ public sealed class AssistantSnapshotTests : IDisposable
             StringComparison.Ordinal);
     }
 
+    /// <summary>An assistant that goes round in a circle does not fill the disk, and one that asks a minute later is served.</summary>
+    [Theory]
+    [InlineData(-61, true)]
+    [InlineData(-59, false)]
+    [InlineData(0, false)]
+    [InlineData(3600, true)]
+    public void One_snapshot_a_minute_is_the_most_it_saves(int secondsFromNow, bool saves)
+    {
+        Directory.CreateDirectory(_computer.Folder);
+        var before = Path.Combine(_computer.Folder, "before.json");
+        File.WriteAllText(before, "{}");
+        File.SetLastWriteTimeUtc(before, PretendComputer.Clock.Now.UtcDateTime.AddSeconds(secondsFromNow));
+
+        var answer = _computer.Call("take_snapshot", "{}");
+
+        Assert.Equal(saves, !answer.Refused);
+        Assert.Equal(saves ? 2 : 1, Directory.GetFiles(_computer.Folder).Length);
+        Assert.Equal(!saves, answer.Text.Contains("less than a minute ago", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void A_file_that_is_not_a_snapshot_is_not_named_and_not_compared()
     {

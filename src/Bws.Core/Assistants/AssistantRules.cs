@@ -54,15 +54,15 @@ public sealed record AssistantRiskFound(AssistantRisk Risk, IReadOnlyList<string
 public static class AssistantRules
 {
     /// <summary>
-    /// What protects a Windows computer, by service: Defender and its parts, the security centre, the firewall and the
-    /// engine under it, web protection, the event log every trace of a change ends in, updates, application control,
-    /// disk encryption, and what backups stand on.
+    /// What protects a Windows computer, by service: Defender and its parts, the security centre, the firewall, the
+    /// engine under it and the rules for encrypted connections, web protection, the event log every trace of a change
+    /// ends in, updates, application control, disk encryption, and what backups stand on.
     /// </summary>
     private static readonly HashSet<string> Protection = new(StringComparer.OrdinalIgnoreCase)
     {
         "WinDefend", "WdNisSvc", "MDCoreSvc", "Sense", "SecurityHealthService", "wscsvc",
-        "mpssvc", "BFE",
-        "webthreatdefsvc",
+        "mpssvc", "BFE", "PolicyAgent",
+        "webthreatdefsvc", "webthreatdefusersvc",
         "EventLog",
         "wuauserv", "UsoSvc", "WaaSMedicSvc", "TrustedInstaller",
         "AppIDSvc", "BDESVC",
@@ -125,6 +125,13 @@ public static class AssistantRules
     private static bool Holds(RecoveryChange change, RecoveryAction action) =>
         change.To.List.Items.Any(item => item.Action == action);
 
+    /// <summary>
+    /// Whether a service is on the list, or is the copy of one that Windows makes for each person who signs in. A copy
+    /// is called by the name of the service with an underscore and a number after it.
+    /// </summary>
+    private static bool Protects(string name) =>
+        Protection.Contains(name) || (name.LastIndexOf('_') is var cut and > 0 && Protection.Contains(name[..cut]));
+
     private static IEnumerable<AssistantRisk> OfStep(PlanStep step)
     {
         var starts = step.Operation is StepOperation.Start or StepOperation.Resume
@@ -135,7 +142,7 @@ public static class AssistantRules
             yield return AssistantRisk.WindowsNeedsIt;
         }
 
-        if (!starts && Protection.Contains(step.ServiceName))
+        if (!starts && Protects(step.ServiceName))
         {
             yield return AssistantRisk.WeakensProtection;
         }

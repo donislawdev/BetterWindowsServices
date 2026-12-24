@@ -76,6 +76,25 @@ public sealed class AssistantReadingTests : IDisposable
         Assert.Equal("""{"dependsOn":["Spooler"]}""", asked["services"]![0]!.ToJsonString());
     }
 
+    /// <summary>
+    /// A field that is read only when somebody asks has to be named beside what reads it (ServiceTools). One that is not
+    /// comes back empty, as if the service had nothing there.
+    /// </summary>
+    [Fact]
+    public void Every_field_a_list_can_show_is_the_one_a_single_service_shows()
+    {
+        var whole = _computer.Ask("get_service", """{"name":"Spooler"}""")["service"]!.AsObject();
+
+        Assert.All(ServiceTools.Fields, field =>
+        {
+            var listed = _computer.Ask(
+                "find_services", new JsonObject { ["query"] = "name:Spooler", ["fields"] = new JsonArray(field) }.ToJsonString())["services"]![0]!;
+
+            Assert.Equal(whole[field]?.ToJsonString(), listed[field]?.ToJsonString());
+            Assert.Equal(whole["unreadable"]?[field]?.ToJsonString(), listed["unreadable"]?[field]?.ToJsonString());
+        });
+    }
+
     [Fact]
     public void A_field_nobody_could_read_is_not_shown_as_empty()
     {
@@ -135,6 +154,9 @@ public sealed class AssistantReadingTests : IDisposable
     [InlineData(@"""d:\people\ada\x.exe"" -a", @"""~\x.exe"" -a")]
     [InlineData(@"D:\People\Adamek\x.exe", @"D:\People\Adamek\x.exe")]
     [InlineData(@"D:\People\Ada", "~")]
+    [InlineData(@"It lies in D:\People\Ada.", "It lies in ~.")]
+    [InlineData(@"D:\People\Ada.old\x.exe", @"D:\People\Ada.old\x.exe")]
+    [InlineData("D:/People/Ada/x.exe", "~/x.exe")]
     [InlineData(@"lab-7\Ada, LAB-7\Eve", @".\Ada, .\Eve")]
     [InlineData(@"MYLAB-7\Ada", @"MYLAB-7\Ada")]
     [InlineData("The computer LAB-7 is on.", "The computer LAB-7 is on.")]
@@ -171,6 +193,9 @@ public sealed class AssistantReadingTests : IDisposable
     [InlineData("get_service", "{}", "name is missing")]
     [InlineData("get_service", """{"name":null}""", "name is missing")]
     [InlineData("describe_query", """{"about":"x"}""", "takes no arguments")]
+    [InlineData("find_services", """{"query":"path:~\\tools"}""", "path:AppData")]
+    [InlineData("find_services", """{"query":"path:~/tools"}""", "path:AppData")]
+    [InlineData("check_services", """{"name":"Fax","expect":"path:~\\tools"}""", "path:AppData")]
     [InlineData("change_history", """{"since":"yesterday"}""", "yesterday")]
     [InlineData("change_history", """{"name":"Nope"}""", "find_services")]
     public void A_question_that_cannot_be_answered_says_what_is_wrong_with_it(string tool, string arguments, string says) =>

@@ -63,8 +63,15 @@ internal sealed class AssistantVeil(string home, string computer)
     internal string FileName(string name) =>
         computer.Length == 0 ? name : name.Replace("bws-snapshot-" + computer + "-", "bws-snapshot-", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>Whether a text holds the sign that stands for the person's folder in the answers. Windows gives it no meaning.</summary>
+    internal static bool Marks(string text) =>
+        text.Contains(Home + "\\", StringComparison.Ordinal) || text.Contains(Home + "/", StringComparison.Ordinal);
+
+    /// <summary>The person's folder, also where a program wrote its path with slashes.</summary>
     private string Folder(string text) =>
-        home.Length == 0 ? text : Replaced(text, home, Home, startsAName: false, endsAName: true);
+        home.Length == 0 ? text : Covered(Covered(text, home), home.Replace('\\', '/'));
+
+    private static string Covered(string text, string folder) => Replaced(text, folder, Home, startsAName: false, endsAName: true);
 
     /// <summary>Replaces a text where it is not a part of a longer name.</summary>
     private static string Replaced(string text, string what, string with, bool startsAName, bool endsAName)
@@ -74,8 +81,8 @@ internal sealed class AssistantVeil(string home, string computer)
         while (text.IndexOf(what, from, StringComparison.OrdinalIgnoreCase) is var at and >= 0)
         {
             var end = at + what.Length;
-            var whole = (!startsAName || at == 0 || !InAName(text[at - 1]))
-                && (!endsAName || end == text.Length || !InAName(text[end]));
+            var whole = (!startsAName || at == 0 || !InAName(text, at - 1))
+                && (!endsAName || end == text.Length || !InAName(text, end));
 
             text = whole ? string.Concat(text.AsSpan(0, at), with, text.AsSpan(end)) : text;
             from = whole ? at + with.Length : end;
@@ -84,5 +91,8 @@ internal sealed class AssistantVeil(string home, string computer)
         return text;
     }
 
-    private static bool InAName(char character) => char.IsLetterOrDigit(character) || character is '-' or '_' or '.';
+    /// <summary>Whether a character belongs to a name. A full stop does when the name goes on after it, and not when it ends a sentence.</summary>
+    private static bool InAName(string text, int at) => text[at] == '.'
+        ? at + 1 < text.Length && char.IsLetterOrDigit(text[at + 1])
+        : char.IsLetterOrDigit(text[at]) || text[at] is '-' or '_';
 }

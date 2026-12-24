@@ -49,7 +49,14 @@ public sealed class McpCommandTests
     public void The_commands_as_they_are_described_are_taken(params string[] typed) =>
         Assert.Null(Refusals.Answer(CommandLine.Read(typed)));
 
-    /// <summary>One plan at a time. The mutex is the one a window holds while a proposed plan is open in it.</summary>
+    [Fact]
+    public void An_account_without_a_profile_folder_is_told_and_nothing_is_written() =>
+        Assert.Equal(ExitCode.Runtime, McpCommand.Allow(string.Empty, AssistantReach.Read));
+
+    /// <summary>
+    /// One plan at a time, and closing one is not answered by the next. The mutex is the one a window holds while a
+    /// proposed plan is open in it.
+    /// </summary>
     [Fact]
     public void No_second_window_is_opened_while_a_proposed_plan_waits()
     {
@@ -63,6 +70,7 @@ public sealed class McpCommandTests
         }
 
         Assert.False(window.Waits);
+        Assert.Equal(WindowOutcome.TooSoon, window.Show(Stopping("Fax"), TestContext.Current.CancellationToken).Outcome);
     }
 
     /// <summary>These tests lie in a folder without the window, so nothing can come up.</summary>

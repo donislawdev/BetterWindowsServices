@@ -106,6 +106,26 @@ public sealed class AssistantProposalTests
         Assert.False(AssistantProposal.Fits(new BulkAction(ActionKind.Stop, [.. names, "one more"])));
     }
 
+    /// <summary>
+    /// The sheet for these asks for one name to be typed or has one account form, so a proposal naming more could only
+    /// be shown in part - and what the person sees has to be all that was asked.
+    /// </summary>
+    [Fact]
+    public void A_change_the_window_shows_for_one_service_names_one()
+    {
+        var ones = Enum.GetValues<ActionKind>().Where(AssistantProposal.TakesOne).ToArray();
+
+        Assert.Equal([ActionKind.ForceStop, ActionKind.ForceRestart, ActionKind.SetAccount], ones);
+        Assert.All(ones, kind =>
+        {
+            var account = kind == ActionKind.SetAccount ? new AccountChange("LocalService", false, null) : null;
+
+            Assert.True(AssistantProposal.Fits(new BulkAction(kind, ["Fax"], Account: account)));
+            Assert.False(AssistantProposal.Fits(new BulkAction(kind, ["Fax", "Spooler"], Account: account)));
+        });
+        Assert.True(AssistantProposal.Fits(new BulkAction(ActionKind.Stop, ["Fax", "Spooler"])));
+    }
+
     private static readonly string[] Whole =
     [
         $$"""{"V":1,"Id":"{{Id}}","Do":"Stop","Names":["Fax","Spooler"],"Deps":true}""",
@@ -153,7 +173,7 @@ public sealed class AssistantProposalTests
         Gen.Select(Word, Gen.Bool, Word.Null(), (name, restart, remove) => new AccountChange(name, restart, remove)),
         (kind, names, yes, to, recovery, account) => new BulkAction(
             kind,
-            names,
+            AssistantProposal.TakesOne(kind) ? names[..1] : names,
             IncludeDependents: yes && (kind is ActionKind.Stop or ActionKind.Restart or ActionKind.ForceStop or ActionKind.ForceRestart
                 || (kind == ActionKind.SetAccount && account.Restart)),
             To: kind == ActionKind.SetStartType ? to : null,

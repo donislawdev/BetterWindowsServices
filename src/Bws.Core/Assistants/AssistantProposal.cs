@@ -50,6 +50,13 @@ public sealed partial record AssistantProposal(BulkAction Action, string Id)
     public static AssistantProposal Of(BulkAction action) => new(action, Guid.NewGuid().ToString("N"));
 
     /// <summary>
+    /// Whether an action takes one service at a time: ending a process is confirmed by typing its name, and a password
+    /// belongs to one account.
+    /// </summary>
+    public static bool TakesOne(ActionKind kind) =>
+        kind is ActionKind.ForceStop or ActionKind.ForceRestart or ActionKind.SetAccount;
+
+    /// <summary>
     /// Whether every part of an ask belongs to its action, the action has the parts it cannot do without, and a person
     /// sees all of every text in it: they approve what is on the screen, so nothing may stand there that is not shown.
     /// </summary>
@@ -58,6 +65,7 @@ public sealed partial record AssistantProposal(BulkAction Action, string Id)
         ArgumentNullException.ThrowIfNull(action);
 
         return action.ServiceNames.Count is > 0 and <= MostServices
+            && (action.ServiceNames.Count == 1 || !TakesOne(action.Kind))
             && action.ServiceNames.All(IsName)
             && FitsRecovery(action.Recovery?.To.List)
             && FitsAccount(action.Account)

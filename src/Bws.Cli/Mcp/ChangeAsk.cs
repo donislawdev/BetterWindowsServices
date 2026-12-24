@@ -88,9 +88,16 @@ internal static class ChangeAsk
             throw new ToolRefusedException(Texts.Of("cli.mcp.change.dependentsNeedRestart"));
         }
 
+        IReadOnlyList<string> services = [.. given.List(Services).Distinct(StringComparer.OrdinalIgnoreCase)];
+
+        if (services.Count > 1 && AssistantProposal.TakesOne(kind))
+        {
+            throw new ToolRefusedException(Texts.Of("cli.mcp.change.onlyOne", word));
+        }
+
         return new BulkAction(
             kind,
-            [.. given.List(Services).Distinct(StringComparer.OrdinalIgnoreCase)],
+            services,
             given.Flag(Dependents),
             to,
             given.Flag(AlsoStop),
@@ -108,6 +115,11 @@ internal static class ChangeAsk
     /// </summary>
     private static RecoveryChange Recovery(AssistantArguments given)
     {
+        if (given.Text(Program) is { } program && AssistantVeil.Marks(program))
+        {
+            throw new ToolRefusedException(Texts.Of("cli.mcp.change.programHome"));
+        }
+
         var (change, mistake, word) = RecoveryAsks.Read(new RecoveryAsk(
             given.List(Failures),
             given.Text(ResetAfter),
@@ -115,12 +127,14 @@ internal static class ChangeAsk
             given.Text(Message),
             given.Has(OnErrorStops) ? given.Flag(OnErrorStops) ? RecoveryCommandWords.Yes : RecoveryCommandWords.No : null));
 
+        var typed = McpText.Short(word ?? string.Empty, 120);
+
         return change ?? throw new ToolRefusedException(mistake switch
         {
             "cli.recovery.nothing" => Texts.Of("cli.mcp.change.recoveryNothing"),
-            "cli.recovery.badReset" => Texts.Of("cli.mcp.change.recoveryReset", word ?? string.Empty),
+            "cli.recovery.badReset" => Texts.Of("cli.mcp.change.recoveryReset", typed),
             "cli.recovery.noneWithReset" => Texts.Of("cli.mcp.change.recoveryNoneWithReset"),
-            _ => Texts.Of(mistake!, word ?? string.Empty)
+            _ => Texts.Of(mistake!, typed)
         });
     }
 }

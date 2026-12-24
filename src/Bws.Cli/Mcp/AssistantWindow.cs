@@ -65,7 +65,10 @@ internal sealed class AssistantWindow : IAssistantWindow
     /// <summary>How long the window gets to show the plan. It reads every service first, which takes a slow computer some seconds.</summary>
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
 
-    /// <summary>The shortest time between two windows, so that closing one is not answered by the next.</summary>
+    /// <summary>
+    /// The shortest time between two windows, and after a plan was last seen waiting, so that closing one is not
+    /// answered by the next from an assistant that keeps asking.
+    /// </summary>
     private static readonly TimeSpan Apart = TimeSpan.FromSeconds(10);
 
     private readonly Lock _gate = new();
@@ -104,8 +107,14 @@ internal sealed class AssistantWindow : IAssistantWindow
 
         try
         {
-            return Waits ? new WindowAnswer(WindowOutcome.AnotherWaits)
-                : _last is { } last && Stopwatch.GetElapsedTime(last) < Apart ? new WindowAnswer(WindowOutcome.TooSoon)
+            if (Waits)
+            {
+                _last = Stopwatch.GetTimestamp();
+
+                return new WindowAnswer(WindowOutcome.AnotherWaits);
+            }
+
+            return _last is { } last && Stopwatch.GetElapsedTime(last) < Apart ? new WindowAnswer(WindowOutcome.TooSoon)
                 : proposal.Encode() is { } carried ? Opened(proposal, carried, cancelled)
                 : new WindowAnswer(WindowOutcome.TooLong);
         }

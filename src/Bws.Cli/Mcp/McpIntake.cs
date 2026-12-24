@@ -31,27 +31,39 @@ internal sealed class McpIntake : IDisposable
 
     public void Dispose() => _next.Dispose();
 
-    private void Feed(Stream from)
+    /// <summary>
+    /// Everything the thread does. Nothing may come out of it: an exception nobody catches on a thread of this kind ends
+    /// the process. A test calls it directly, because the test runner reports such an end and still counts a pass.
+    /// </summary>
+    internal void Feed(Stream from)
     {
         try
         {
             var lines = new McpLines(from);
 
-            while (lines.Next() is { } line)
+            while (Read(lines) is { } line)
             {
                 _next.Add(line);
             }
 
             _next.CompleteAdding();
         }
-        catch (IOException)
-        {
-            // The app went away in the middle of a line, which is one more way of closing its side.
-            _next.CompleteAdding();
-        }
         catch (ObjectDisposedException)
         {
-            // The server stopped listening while this thread was waiting to hand a line over.
+            // The server stopped listening while this thread was waiting for a line or to hand one over.
+        }
+    }
+
+    /// <summary>The next line, or null when there is none - an app that goes away in the middle of one has closed its side too.</summary>
+    private static McpLine? Read(McpLines lines)
+    {
+        try
+        {
+            return lines.Next();
+        }
+        catch (IOException)
+        {
+            return null;
         }
     }
 }

@@ -227,19 +227,19 @@ public sealed class ConcurrencyGuards
             "bws mcp reading what the app sends, added 2026-12-24. A read of a pipe cannot be called back, so it " +
             "stands on a background thread of its own and the one that serves can stop while no line comes. One " +
             "line at a time crosses over, through a collection with room for one. Everything the connection knows " +
-            "stays on the serving thread. McpProtocolTests drives an app that leaves in the middle of a line.",
+            "stays on the serving thread. McpConnectionTests breaks the pipe under it.",
 
         ["McpWire.cs"] =
             "The answers of bws mcp leaving, added 2026-12-24. An app that stopped reading would otherwise hold the " +
             "thread that writes for ever, and with it every call. A background thread writes what is queued, the " +
             "queue has a limit, and a full one ends the connection. What crosses over is finished bytes. " +
-            "McpProtocolTests drives an app that never reads.",
+            "McpConnectionTests drives an app that never reads.",
 
         ["McpCalls.cs"] =
             "The tool calls of bws mcp, added 2026-12-24. A call may read the files of every service, and the app " +
             "must be able to cancel it or ask something else meanwhile. Four at most run side by side, and each one " +
             "reads the machine for itself, so nothing is shared between them but the window that shows a proposal. " +
-            "The lock holds the list of the running ones, and no tool is called while it is held. McpProtocolTests " +
+            "The lock holds the list of the running ones, and no tool is called while it is held. McpConnectionTests " +
             "drives as many at once as may run and one more refused, a call cancelled halfway, and an app that " +
             "closes while one runs.",
 

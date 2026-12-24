@@ -27,12 +27,10 @@ internal static class McpCommand
                 break;
 
             case CommandKind.McpAllow:
-                Allow(AssistantReachWords.Named(options.Text.Mcp!)!.Value);
-                break;
+                return Allow(PreferencesDocument.InTheProfile(), AssistantReachWords.Named(options.Text.Mcp!)!.Value);
 
             case CommandKind.McpDeny:
-                Allow(AssistantReach.Off);
-                break;
+                return Allow(PreferencesDocument.InTheProfile(), AssistantReach.Off);
 
             case CommandKind.McpStatus:
                 Output.Data(Status(AssistantAccess.Read(PreferencesDocument.InTheProfile())));
@@ -63,10 +61,20 @@ internal static class McpCommand
         lines.End(TimeSpan.FromSeconds(1));
     }
 
-    private static void Allow(AssistantReach reach)
+    /// <summary>Keeps the choice and says it back. An account without a profile folder has nowhere to keep one.</summary>
+    internal static int Allow(string folder, AssistantReach reach)
     {
-        AssistantAccess.Write(PreferencesDocument.InTheProfile(), reach);
-        Output.Data(Status(AssistantAccess.Read(PreferencesDocument.InTheProfile())));
+        if (folder.Length == 0)
+        {
+            Console.Error.WriteLine(Texts.Of("cli.mcp.allow.noProfile"));
+
+            return ExitCode.Runtime;
+        }
+
+        AssistantAccess.Write(folder, reach);
+        Output.Data(Status(AssistantAccess.Read(folder)));
+
+        return ExitCode.Ok;
     }
 
     /// <summary>What assistants may do now, in the words of the person rather than of the assistant.</summary>

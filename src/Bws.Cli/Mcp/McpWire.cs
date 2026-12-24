@@ -122,11 +122,21 @@ internal sealed class McpOutbox : IDisposable
     internal CancellationToken Unread => _unread.Token;
 
     /// <summary>Queues a line. False when there is no room or the queue is closed.</summary>
-    internal bool Put(string line)
+    internal bool Put(string line) => WhileOpen(() => _waiting.TryAdd(Encoding.UTF8.GetBytes(line + "\n")));
+
+    /// <summary>Says that the far side is not reading.</summary>
+    internal void GiveUp() => WhileOpen(() =>
+    {
+        _unread.Cancel();
+
+        return true;
+    });
+
+    private static bool WhileOpen(Func<bool> work)
     {
         try
         {
-            return _waiting.TryAdd(Encoding.UTF8.GetBytes(line + "\n"));
+            return work();
         }
         catch (InvalidOperationException)
         {
@@ -134,9 +144,6 @@ internal sealed class McpOutbox : IDisposable
             return false;
         }
     }
-
-    /// <summary>Says that the far side is not reading.</summary>
-    internal void GiveUp() => _unread.Cancel();
 
     /// <summary>Takes no more lines and gives the ones waiting a moment to go out.</summary>
     internal void End(TimeSpan within)
@@ -190,7 +197,7 @@ internal sealed class McpLog(McpOutbox to, Func<DateTimeOffset> now)
     {
         var lost = Interlocked.Exchange(ref _lost, 0);
 
-        if (lost > 0 && !to.Put(Stamped(Texts.Of("cli.mcp.log.lost", lost))))
+        if (lost > 0 && !to.Put(Stamped(lost == 1 ? Texts.Of("cli.mcp.log.lost.one", lost) : Texts.Of("cli.mcp.log.lost.many", lost))))
         {
             Interlocked.Add(ref _lost, lost);
         }

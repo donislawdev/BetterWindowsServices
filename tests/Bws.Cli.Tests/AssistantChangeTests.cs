@@ -130,6 +130,8 @@ public sealed class AssistantChangeTests : IDisposable
     [InlineData("""{"action":"explode","services":["Fax"]}""", "cannot be explode")]
     [InlineData("""{"action":"Stop","services":["Fax"]}""", "cannot be Stop")]
     [InlineData("""{"action":"stop"}""", "services is missing")]
+    [InlineData("""{"action":"forceStop","services":["Fax","Spooler"]}""", "forceStop takes one service at a time")]
+    [InlineData("""{"action":"setAccount","services":["Fax","Spooler"],"account":"LocalService"}""", "setAccount takes one service at a time")]
     [InlineData("""{"action":"stop","services":[]}""", "from 1 to 50")]
     [InlineData("""{"action":"stop","services":["Nope"]}""", "named Nope")]
     [InlineData("""{"action":"stop","services":["Spooler"],"startType":"manual"}""", "startType does not go with stop")]
@@ -145,6 +147,7 @@ public sealed class AssistantChangeTests : IDisposable
     [InlineData("""{"action":"setRecovery","services":["Fax"]}""", "needs something to change")]
     [InlineData("""{"action":"setRecovery","services":["Fax"],"failures":["explode:1m"]}""", "explode")]
     [InlineData("""{"action":"setRecovery","services":["Fax"],"resetAfter":"soon"}""", "soon is not a length of time")]
+    [InlineData("""{"action":"setRecovery","services":["Fax"],"failures":["program:0"],"program":"~\\tools\\x.exe"}""", "ask the person for it")]
     [InlineData("""{"action":"setRecovery","services":["Fax"],"failures":["none"],"resetAfter":"1d"}""", "Leave resetAfter out")]
     public void An_ask_that_does_not_add_up_says_what_is_wrong_with_it(string ask, string says)
     {
