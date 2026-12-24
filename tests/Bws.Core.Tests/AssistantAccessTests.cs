@@ -91,6 +91,18 @@ public sealed class AssistantAccessTests : IDisposable
         Assert.NotNull(read.Fault);
     }
 
+    /// <summary>A folder in the place of the file is not a person who has not chosen yet.</summary>
+    [Fact]
+    public void A_folder_of_that_name_allows_nothing_and_is_said()
+    {
+        Directory.CreateDirectory(AssistantAccess.PathIn(_folder));
+
+        var read = AssistantAccess.Read(_folder);
+
+        Assert.Equal(AssistantReach.Off, read.Reach);
+        Assert.False(string.IsNullOrWhiteSpace(read.Fault));
+    }
+
     [Fact]
     public void Every_step_has_a_word_and_the_word_leads_back_to_it()
     {

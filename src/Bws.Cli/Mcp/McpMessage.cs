@@ -56,7 +56,9 @@ internal sealed record McpMessage(McpKind Kind, string? Id, string Method, JsonO
 
         var id = IdOf(envelope["id"]);
 
-        return Opened(envelope, id) is var (message, fault) && fault is not null ? (null, fault, id) : (message, null, id);
+        var (message, fault) = Opened(envelope, id);
+
+        return (message, fault, id);
     }
 
     private static (McpMessage? Message, McpFault? Fault) Opened(JsonObject envelope, string? id)

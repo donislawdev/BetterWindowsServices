@@ -45,7 +45,9 @@ internal static class ChangeTools
             throw new ToolRefusedException(Texts.Of("cli.mcp.plan.nothing"));
         }
 
-        if (call.Allowed < AssistantRules.Needs(plan))
+        // As it is now and not as it was when the call came: working the plan out takes a moment, and a window that is
+        // open does not close again because the person has changed their mind.
+        if (call.AllowedNow() < AssistantRules.Needs(plan))
         {
             throw new ToolRefusedException(string.Join(
                 " ", [Texts.Of("cli.mcp.propose.risky"), .. Risks(plan), Texts.Of("cli.mcp.propose.risky.how")]));

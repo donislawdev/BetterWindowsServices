@@ -166,7 +166,8 @@ internal sealed class McpOutbox : IDisposable
     {
         try
         {
-            foreach (var line in _waiting.GetConsumingEnumerable())
+            // Until there are no more: a line that waits is still owed to an app that reads.
+            foreach (var line in _waiting.GetConsumingEnumerable(CancellationToken.None))
             {
                 to.Write(line);
                 to.Flush();

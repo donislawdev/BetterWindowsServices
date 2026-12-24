@@ -111,6 +111,25 @@ public sealed class AssistantRulesTests
         Assert.Empty(Recovering(RecoveryParts.ResetPeriod, [RecoveryAction.RunProgram], command: "calc.exe"));
     }
 
+    /// <summary>An ask about the time alone, and a step that writes the actions of the service once more with it.</summary>
+    [Theory]
+    [InlineData(RecoveryAction.RestartComputer, AssistantRisk.RestartsTheComputer)]
+    [InlineData(RecoveryAction.RunProgram, AssistantRisk.RunsAProgram)]
+    [InlineData(RecoveryAction.RestartService, null)]
+    public void Recovery_is_judged_by_what_is_written_and_not_only_by_what_was_asked(RecoveryAction there, AssistantRisk? risk)
+    {
+        var to = new RecoverySettings(new RecoveryList([], TimeSpan.FromDays(1)), OnNonCrashFailures: false);
+        var asked = new RecoveryChange(RecoveryParts.ResetPeriod, to);
+        var written = new RecoveryChange(
+            RecoveryParts.Actions | RecoveryParts.ResetPeriod, to with { List = to.List with { Items = [new RecoveryItem(there, TimeSpan.Zero)] } });
+
+        var risks = AssistantRules.Risks(Asked(
+            new BulkAction(ActionKind.SetRecovery, ["Printing"], Recovery: asked),
+            Step("Printing", StepOperation.SetRecovery) with { Recovering = new RecoveryWrite(written, null) }));
+
+        Assert.Equal(risk is { } one ? [one] : [], risks.Select(found => found.Risk));
+    }
+
     private static IEnumerable<AssistantRisk> Recovering(
         RecoveryParts parts, IReadOnlyList<RecoveryAction> actions, string? command = null)
     {

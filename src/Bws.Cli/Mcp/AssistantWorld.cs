@@ -32,7 +32,8 @@ internal sealed record AssistantWorld
 
     /// <summary>
     /// The one folder whose snapshots an assistant may read and where it may put new ones. In Documents, where a person
-    /// finds it. No tool takes a path, so nothing planted in a text can have another file read or written.
+    /// finds it. No tool takes a path, so nothing planted in a text can have another file read or written. Empty when
+    /// there is no such folder on this computer.
     /// </summary>
     internal required string Snapshots { get; init; }
 
@@ -54,11 +55,21 @@ internal sealed record AssistantWorld
         Clock = new SystemClock(),
         Access = () => AssistantAccess.Read(PreferencesDocument.InTheProfile()),
         Elevated = Session.IsElevated(),
-        Snapshots = InDocuments(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)),
+        Snapshots = InDocuments(
+            Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments, Environment.SpecialFolderOption.DoNotVerify)),
         Veil = new AssistantVeil(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), Environment.MachineName),
         Window = new AssistantWindow()
     };
 
-    private static string InDocuments(string documents) =>
-        documents.Length == 0 ? string.Empty : Path.Combine(documents, "Better Windows Services");
+    /// <summary>
+    /// The folder, unless Documents are kept on another computer, as a company can set it up. Then there is none: this
+    /// program goes to another computer only when a person asks for it, and here the one asking is not the person.
+    /// </summary>
+    internal static string InDocuments(string documents) =>
+        documents.Length == 0 || OnAnotherComputer(documents) ? string.Empty : Path.Combine(documents, "Better Windows Services");
+
+    /// <summary>Whether a folder is on a share, by its address or behind a drive letter. Windows answers both without going there.</summary>
+    private static bool OnAnotherComputer(string folder) =>
+        NetworkPath.LeavesThisMachine(folder)
+        || (folder is [_, ':', ..] && new DriveInfo(folder[..2]).DriveType == DriveType.Network);
 }

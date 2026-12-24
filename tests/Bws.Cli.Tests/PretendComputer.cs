@@ -45,7 +45,14 @@ internal sealed class PretendComputer : IDisposable
 
     internal PretendWindow Window { get; } = new();
 
-    internal string Folder { get; } = Path.Combine(Path.GetTempPath(), "bws-assistant-" + Guid.NewGuid().ToString("N"));
+    /// <summary>A place of its own for every test, so that a file beside the folder is nobody's either.</summary>
+    internal string Place { get; } = Path.Combine(Path.GetTempPath(), "bws-assistant-" + Guid.NewGuid().ToString("N"));
+
+    /// <summary>The folder with the snapshots. Not made until something saves one.</summary>
+    internal string Folder { get => field ?? Path.Combine(Place, "snapshots"); init; }
+
+    /// <summary>The driver files and what Windows wrote about them.</summary>
+    internal FakeMemoryIntegrityFacts Drivers { get; } = new();
 
     internal static FakeClock Clock { get; } = new();
 
@@ -64,7 +71,7 @@ internal sealed class PretendComputer : IDisposable
         },
         Plans = machine => new BulkPlanBuilder(machine.Entries, machine.Catalog, recovery: new Recoveries(), accounts: new Accounts()),
         History = new Recorded(this),
-        MemoryIntegrity = new FakeMemoryIntegrityFacts(),
+        MemoryIntegrity = Drivers,
         Clock = Clock,
         Access = () => Access,
         Elevated = false,
@@ -96,9 +103,9 @@ internal sealed class PretendComputer : IDisposable
 
     public void Dispose()
     {
-        if (Directory.Exists(Folder))
+        if (Directory.Exists(Place))
         {
-            Directory.Delete(Folder, recursive: true);
+            Directory.Delete(Place, recursive: true);
         }
     }
 
@@ -107,10 +114,13 @@ internal sealed class PretendComputer : IDisposable
         public ChangeHistory Read() => computer.Log;
     }
 
+    /// <summary>Nothing happens when a service fails, except for BITS, which has the computer restarted.</summary>
     private sealed class Recoveries : IRecoveryReader
     {
         public Reading<RecoverySettings> ReadWhole(string serviceName) => Reading<RecoverySettings>.Present(new RecoverySettings(
-            new RecoveryList([], TimeSpan.Zero), OnNonCrashFailures: false));
+            new RecoveryList(
+                serviceName == "BITS" ? [new RecoveryItem(RecoveryAction.RestartComputer, TimeSpan.FromMinutes(1))] : [], TimeSpan.Zero),
+            OnNonCrashFailures: false));
     }
 
     private sealed class Accounts : IAccountReader
@@ -133,7 +143,18 @@ internal sealed class PretendWindow : IAssistantWindow
 
     internal WindowAnswer Says { get; set; } = new(WindowOutcome.Shown);
 
-    public bool Waits { get; set; }
+    /// <summary>Runs whenever somebody asks whether a plan waits.</summary>
+    internal Action WhenAsked { get; set; } = () => { };
+
+    public bool Waits
+    {
+        get
+        {
+            WhenAsked();
+
+            return false;
+        }
+    }
 
     public WindowAnswer Show(AssistantProposal proposal, CancellationToken cancelled)
     {

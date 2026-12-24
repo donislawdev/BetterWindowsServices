@@ -85,7 +85,7 @@ internal static class ServiceTools
 
         var answer = new JsonObject { ["of"] = machine.Entries.Count };
         AssistantAnswer.Page(
-            answer, "services", entries, call, entry => Picked(machine.Fill([entry], shown & ~ExtraRead.Memory)[0], fields));
+            answer, "services", entries, call, entry => Picked(entry, fields), page => machine.Fill(page, shown & ~ExtraRead.Memory));
         answer["notes"] = AssistantAnswer.Sentences(
             [.. NotSeen(machine.Entries, world), .. Execution.QueryAdmissions(result)]);
 
@@ -109,6 +109,12 @@ internal static class ServiceTools
         foreach (var field in fields.Distinct(StringComparer.Ordinal))
         {
             picked[field] = whole[field]?.DeepClone();
+        }
+
+        if (whole["notRead"] is JsonArray skipped
+            && skipped.Select(one => (string)one!).Where(picked.ContainsKey).ToList() is { Count: > 0 } unasked)
+        {
+            picked["notRead"] = McpProtocol.List(unasked);
         }
 
         if (whole["unreadable"] is JsonObject refused)
