@@ -267,16 +267,24 @@ public sealed class NotesTests : IDisposable
 
         Assert.Null(NotesFile.Change(home, "Spooler", notes => notes.WithTags(["prod"])).Fault);
 
+        // Canary: with its patience still ahead of it, the change is held up by a reader like the one below - so
+        // the second half is not true merely because the reader never got in the way. The patience is the real one
+        // and the reader lets go at once: a short one is spent on its own work when the runner is busy.
+        using (var reader = new FileStream(NotesFile.PathIn(home), FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            var heldUpInTime = false;
+            var waited = NotesFile.Change(home, "Spooler", notes => notes.WithNote("before"), NotesFile.Patience, () =>
+            {
+                heldUpInTime = true;
+                reader.Dispose();
+            });
+
+            Assert.Null(waited.Fault);
+            Assert.True(heldUpInTime);
+        }
+
         using (new FileStream(NotesFile.PathIn(home), FileMode.Open, FileAccess.Read, FileShare.Read))
         {
-            // Canary: with its patience still ahead of it, the change is held up by this very reader - so the
-            // second half is not true merely because the reader never got in the way.
-            var heldUpInTime = false;
-            var waited = NotesFile.Change(home, "Spooler", notes => notes.WithNote("after 22:00"), TimeSpan.FromMilliseconds(300), () => heldUpInTime = true);
-
-            Assert.Equal(NotesFault.Unwritable, waited.Fault);
-            Assert.True(heldUpInTime);
-
             // Its own work - the read, the change and the text - takes longer than the whole patience, so the
             // one try it always makes is also its last. A clock started again for the replacing would wait.
             var heldUpLate = false;
@@ -295,7 +303,7 @@ public sealed class NotesTests : IDisposable
             Assert.False(heldUpLate);
         }
 
-        Assert.Null(NotesFile.Read(home).Book!.For("Spooler").Note);
+        Assert.Equal("before", NotesFile.Read(home).Book!.For("Spooler").Note);
     }
 
     [Fact]
