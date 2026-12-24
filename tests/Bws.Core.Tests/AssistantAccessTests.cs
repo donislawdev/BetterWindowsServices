@@ -1,4 +1,5 @@
 using Bws.Core.Assistants;
+using CsCheck;
 
 namespace Bws.Core.Tests;
 
@@ -59,6 +60,21 @@ public sealed class AssistantAccessTests : IDisposable
         Assert.Equal(AssistantReach.Off, read.Reach);
         Assert.False(string.IsNullOrWhiteSpace(read.Fault));
     }
+
+    private const string Reading = """{"schemaVersion":1,"allow":"read"}""";
+
+    /// <summary>
+    /// A damaged file either still says what it said or allows nothing, with a sentence about it. It never comes to
+    /// allow more, and it never fails: the server asks it at every request.
+    /// </summary>
+    [Fact]
+    [Trait("search", "weekly")]
+    public void A_damaged_file_never_allows_more_than_it_said() =>
+        Gen.OneOf(Damaged.In(Reading).Select(damage => damage.To(Reading, '"')), Damaged.Swapped(Reading)).Searched(
+            text => AssistantAccess.Understood(text) is { } read
+                && (read == new AssistantAccessReading(AssistantReach.Read, null)
+                    || (read.Reach == AssistantReach.Off && Damaged.IsASentence(read.Fault))),
+            new(3_000) { Print = text => text });
 
     [Fact]
     public void Bytes_that_are_not_text_and_a_file_too_large_allow_nothing()
