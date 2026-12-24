@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Bws.Cli.Mcp;
+using Bws.Core;
 using Bws.Core.Assistants;
 using Bws.Core.Planning;
 
@@ -13,20 +14,36 @@ public sealed class AssistantChangeTests : IDisposable
 
     public void Dispose() => _computer.Dispose();
 
-    /// <summary>One valid ask for every action there is, so that a new action needs one here too.</summary>
-    public static TheoryData<string> OneOfEach { get; } =
-    [
-        """{"action":"stop","services":["Spooler"],"withDependents":true}""",
-        """{"action":"start","services":["Fax"]}""",
-        """{"action":"restart","services":["Spooler"]}""",
-        """{"action":"setStartType","services":["Spooler"],"startType":"disabled","alsoStop":true}""",
-        """{"action":"forceStop","services":["Spooler"]}""",
-        """{"action":"forceRestart","services":["Spooler"],"withDependents":true}""",
-        """{"action":"setRecovery","services":["Spooler"],"failures":["restart:1m","nothing"],"resetAfter":"1d","onErrorStops":true}""",
-        """{"action":"pause","services":["Pausing"]}""",
-        """{"action":"resume","services":["Paused"]}""",
-        """{"action":"setAccount","services":["Spooler"],"account":".\\Backup","restartAfter":true}"""
-    ];
+    /// <summary>
+    /// One valid ask for every action there is, so that a new action needs one here too, and what the window has to be
+    /// given for it - written out, because comparing two answers of this program would miss a part both of them lost.
+    /// </summary>
+    private static readonly Dictionary<string, BulkAction> Expected = new(StringComparer.Ordinal)
+    {
+        ["""{"action":"stop","services":["Spooler"],"withDependents":true}"""] =
+            new(ActionKind.Stop, ["Spooler"], IncludeDependents: true),
+        ["""{"action":"start","services":["Fax"]}"""] = new(ActionKind.Start, ["Fax"]),
+        ["""{"action":"restart","services":["Spooler"]}"""] = new(ActionKind.Restart, ["Spooler"]),
+        ["""{"action":"setStartType","services":["Spooler","Fax"],"startType":"disabled","alsoStop":true}"""] =
+            new(ActionKind.SetStartType, ["Spooler", "Fax"], To: StartSetting.Disabled, AlsoStop: true),
+        ["""{"action":"forceStop","services":["Spooler"]}"""] = new(ActionKind.ForceStop, ["Spooler"]),
+        ["""{"action":"forceRestart","services":["Spooler"],"withDependents":true}"""] =
+            new(ActionKind.ForceRestart, ["Spooler"], IncludeDependents: true),
+        ["""{"action":"setRecovery","services":["Spooler"],"failures":["restart:1m","nothing"],"resetAfter":"1d","onErrorStops":true}"""] =
+            new(ActionKind.SetRecovery, ["Spooler"], Recovery: new RecoveryChange(
+                RecoveryParts.Actions | RecoveryParts.ResetPeriod | RecoveryParts.OnNonCrashFailures,
+                new RecoverySettings(
+                    new RecoveryList(
+                        [new RecoveryItem(RecoveryAction.RestartService, TimeSpan.FromMinutes(1)), new RecoveryItem(RecoveryAction.Nothing, TimeSpan.Zero)],
+                        TimeSpan.FromDays(1)),
+                    OnNonCrashFailures: true))),
+        ["""{"action":"pause","services":["Pausing"]}"""] = new(ActionKind.Pause, ["Pausing"]),
+        ["""{"action":"resume","services":["Paused"]}"""] = new(ActionKind.Resume, ["Paused"]),
+        ["""{"action":"setAccount","services":["Spooler"],"account":".\\Backup","restartAfter":true}"""] =
+            new(ActionKind.SetAccount, ["Spooler"], Account: new AccountChange(@".\Backup", Restart: true))
+    };
+
+    public static TheoryData<string> OneOfEach { get; } = [.. Expected.Keys];
 
     [Fact]
     public void Every_action_of_the_program_has_an_ask_here() => Assert.Equal(
@@ -37,11 +54,11 @@ public sealed class AssistantChangeTests : IDisposable
     [MemberData(nameof(OneOfEach))]
     public void What_is_planned_is_what_is_put_in_front_of_the_person(string ask)
     {
-        _computer.Services.Add(Entries.Plain("Pausing", "Pausing") with { AcceptsPause = Core.Reading<bool>.Present(true) });
+        _computer.Services.Add(Entries.Plain("Pausing", "Pausing") with { AcceptsPause = Reading<bool>.Present(true) });
         _computer.Services.Add(Entries.Plain("Paused", "Paused") with
         {
-            Status = Core.EntryStatus.Paused,
-            AcceptsPause = Core.Reading<bool>.Present(true)
+            Status = EntryStatus.Paused,
+            AcceptsPause = Reading<bool>.Present(true)
         });
 
         var planned = _computer.Ask("plan_change", ask);
@@ -55,10 +72,9 @@ public sealed class AssistantChangeTests : IDisposable
         Assert.Equal(planned["steps"]!.ToJsonString(), proposed["steps"]!.ToJsonString());
         Assert.Equal(planned["commands"]!.ToJsonString(), proposed["commands"]!.ToJsonString());
 
-        // What the window is given survives the way there.
-        var shown = Assert.Single(_computer.Window.Shown);
-        Assert.Equal((string?)planned["action"], ChangeAsk.Word(shown.Action.Kind));
-        Assert.Equal(shown.Encode(), AssistantProposal.Parse(shown.Encode()!)!.Encode());
+        // Read back from what goes to the window, with every part of it.
+        var arrived = AssistantProposal.Parse(Assert.Single(_computer.Window.Shown).Encode()!)!;
+        Assert.Equal(JsonSerializer.Serialize(Expected[ask]), JsonSerializer.Serialize(arrived.Action));
     }
 
     [Theory]
@@ -66,6 +82,7 @@ public sealed class AssistantChangeTests : IDisposable
     [InlineData("""{"action":"stop","services":["WinDefend"]}""", "protects this computer")]
     [InlineData("""{"action":"setAccount","services":["Fax"],"account":"LocalService"}""", "another account")]
     [InlineData("""{"action":"setRecovery","services":["Fax"],"failures":["program:0"],"program":"x.exe"}""", "run a program")]
+    [InlineData("""{"action":"setRecovery","services":["BITS"],"resetAfter":"1d"}""", "restart the computer")]
     public void A_risky_change_is_planned_but_not_shown_without_the_last_step(string ask, string why)
     {
         _computer.Access = new AssistantAccessReading(AssistantReach.Change, null);

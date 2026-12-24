@@ -14,6 +14,7 @@ public sealed class McpConnectionTests
     public async Task A_cancelled_call_is_told_to_stop_and_gets_no_answer()
     {
         using var began = new SemaphoreSlim(0);
+        using var over = new SemaphoreSlim(0);
         var stopped = false;
         var host = new PretendHost
         {
@@ -21,6 +22,7 @@ public sealed class McpConnectionTests
             {
                 began.Release();
                 stopped = cancelled.WaitHandle.WaitOne(TimeSpan.FromSeconds(20));
+                over.Release();
 
                 return ToolAnswer.Of("too late");
             }
@@ -34,10 +36,13 @@ public sealed class McpConnectionTests
         app.Send(McpTalk.Ask("1", "tools/list"));
         Assert.Equal(-32600, app.Next().Code());
         app.Send("""{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":1}}""");
+
+        // Before the app closes its side, because that stops every call too.
+        Assert.True(await over.WaitAsync(TimeSpan.FromSeconds(10), Token));
+        Assert.True(stopped);
         app.Close();
 
         await app.Ended.WaitAsync(TimeSpan.FromSeconds(20), Token);
-        Assert.True(stopped);
         Assert.Null(app.TryNext());
     }
 

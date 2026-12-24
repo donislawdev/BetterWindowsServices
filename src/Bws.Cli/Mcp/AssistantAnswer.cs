@@ -27,15 +27,22 @@ internal static class AssistantAnswer
     /// <param name="items">All of it.</param>
     /// <param name="call">The call, for the page it asks for.</param>
     /// <param name="written">Writes one item.</param>
+    /// <param name="ready">Reads what the items of the page still lack, for all of them together: many share one file.</param>
     internal static void Page<T>(
-        JsonObject answer, string member, IReadOnlyList<T> items, AssistantCall call, Func<T, JsonNode> written)
+        JsonObject answer,
+        string member,
+        IReadOnlyList<T> items,
+        AssistantCall call,
+        Func<T, JsonNode> written,
+        Func<IReadOnlyList<T>, IReadOnlyList<T>>? ready = null)
     {
         var from = call.Arguments.Whole(Offset.Name, 0);
         var most = call.Arguments.Whole(Limit.Name, UsualLimit);
         var page = new JsonArray();
         var left = PageBudget;
+        IReadOnlyList<T> chosen = [.. items.Skip(from).Take(most)];
 
-        foreach (var item in items.Skip(from).Take(most))
+        foreach (var item in ready is null ? chosen : ready(chosen))
         {
             call.Cancelled.ThrowIfCancellationRequested();
 

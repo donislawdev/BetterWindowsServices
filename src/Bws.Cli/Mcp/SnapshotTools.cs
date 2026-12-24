@@ -4,13 +4,7 @@ using Bws.Core.Snapshots;
 
 namespace Bws.Cli.Mcp;
 
-/// <summary>
-/// The tools about snapshots, all of them in one folder of the person's own.
-///
-/// <b>A file is only ever chosen from the list of what is there.</b> The name an assistant sends is compared and never
-/// made into a path, so no spelling of one - <c>..</c>, a drive, another computer, a device, a stream behind a file -
-/// reaches anything outside.
-/// </summary>
+/// <summary>The tools about snapshots, all of them in one folder of the person's own (<see cref="SnapshotFolder"/>).</summary>
 internal static class SnapshotTools
 {
     /// <summary>
@@ -20,10 +14,10 @@ internal static class SnapshotTools
     private const int MostOpened = 20;
 
     /// <summary>
-    /// The shortest time between two new files. An assistant that goes round in a circle would otherwise fill the disk,
-    /// about a megabyte at a time, and bury the snapshots of the person.
+    /// The longest a sentence about a comparison may be. Some name every service they are about, which can be all of
+    /// them, and the answer says how many there are in a number of its own.
     /// </summary>
-    private static readonly TimeSpan Apart = TimeSpan.FromMinutes(1);
+    private const int LongestSentence = 600;
 
     internal static IReadOnlyList<AssistantTool> All(AssistantWorld world) =>
     [
@@ -43,17 +37,23 @@ internal static class SnapshotTools
 
     private static JsonObject Listed(AssistantWorld world, AssistantCall call)
     {
-        var files = Files(world);
+        var files = SnapshotFolder.Files(world);
         var listed = new JsonArray();
+        var unopened = 0;
 
         foreach (var file in files.Take(MostOpened))
         {
             call.Cancelled.ThrowIfCancellationRequested();
 
-            // What is not a snapshot is somebody's other file, and its name is nobody's business here.
-            if (SnapshotOnDisk.TryLoad(file.FullName, out var snapshot, out _))
+            if (SnapshotOnDisk.TryLoad(file.FullName, out var snapshot, out var refusal))
             {
                 listed.Add(About(world, file.Name, snapshot));
+            }
+            else if (refusal.Fault == DiskFault.Unreadable)
+            {
+                // What opened and is not a snapshot is somebody's other file, and its name is nobody's business here.
+                // What did not open may be a snapshot, so the list says that it may lack one.
+                unopened++;
             }
         }
 
@@ -61,10 +61,27 @@ internal static class SnapshotTools
         {
             ["folder"] = world.Snapshots,
             ["snapshots"] = listed,
-            ["notes"] = AssistantAnswer.Sentences(files.Count > MostOpened
-                ? [Texts.Of("cli.mcp.snapshot.olderNotListed", MostOpened)]
-                : listed.Count == 0 ? [Texts.Of("cli.mcp.snapshot.none")] : [])
+            ["notes"] = AssistantAnswer.Sentences(ListNotes(files.Count, listed.Count, unopened))
         };
+    }
+
+    /// <summary>What a list of snapshots leaves out, or that there is none to list.</summary>
+    private static IEnumerable<string> ListNotes(int files, int listed, int unopened)
+    {
+        if (files > MostOpened)
+        {
+            yield return Texts.Of("cli.mcp.snapshot.olderNotListed", MostOpened);
+        }
+
+        if (unopened > 0)
+        {
+            yield return Texts.Of(unopened == 1 ? "cli.mcp.snapshot.unopened.one" : "cli.mcp.snapshot.unopened.many", unopened);
+        }
+
+        if (files <= MostOpened && unopened == 0 && listed == 0)
+        {
+            yield return Texts.Of("cli.mcp.snapshot.none");
+        }
     }
 
     private static JsonObject About(AssistantWorld world, string name, Snapshot snapshot) => new()
@@ -79,7 +96,7 @@ internal static class SnapshotTools
 
     private static JsonObject Compared(AssistantWorld world, AssistantCall call)
     {
-        var earlier = Loaded(world, call.Arguments.Text("earlier")!);
+        var earlier = SnapshotFolder.Read(world, call.Arguments.Text("earlier")!);
         call.Cancelled.ThrowIfCancellationRequested();
 
         SnapshotDiff? difference;
@@ -88,7 +105,7 @@ internal static class SnapshotTools
 
         if (call.Arguments.Text("later") is { } later)
         {
-            compared = SnapshotDiff.TryBetween(earlier, Loaded(world, later), out difference, out failure);
+            compared = SnapshotDiff.TryBetween(earlier, SnapshotFolder.Read(world, later), out difference, out failure);
         }
         else
         {
@@ -113,95 +130,31 @@ internal static class SnapshotTools
             answer[name] = answer[name]!.AsArray().Count;
         }
 
+        // A computer set up again shares hardly a service with its old snapshot, so these two get their beginning.
+        foreach (var name in new[] { "added", "removed" })
+        {
+            var all = answer[name]!.AsArray().ToList();
+            answer.Remove(name);
+            AssistantAnswer.Head(answer, name, all, one => one!.DeepClone());
+        }
+
         AssistantAnswer.Page(answer, "changed", changed, call, one => one!.DeepClone());
-        answer["notes"] = AssistantAnswer.Sentences(DiffCaveatText.Lines(difference!));
+        AssistantAnswer.Head(answer, "notes", DiffCaveatText.Lines(difference!), line => McpText.Short(line, LongestSentence));
 
         return answer;
     }
 
     private static JsonObject Taken(AssistantWorld world, AssistantCall call)
     {
-        if (world.Snapshots.Length == 0)
-        {
-            throw new ToolRefusedException(Texts.Of("cli.mcp.snapshot.noFolder"));
-        }
-
-        NotTooSoon(world);
+        // Before the reading, so that a refusal does not take seconds.
+        SnapshotFolder.NotTooSoon(world);
 
         var snapshot = Snapshot.Of(world.Machine().FillForSnapshot(), call.Arguments.Text("note"), world.Clock);
         call.Cancelled.ThrowIfCancellationRequested();
 
-        // Asked again, because the reading takes seconds and another call may have saved one in the meantime.
-        NotTooSoon(world);
-
-        var name = SnapshotFiles.Target(string.Empty, snapshot.Metadata);
-
-        try
-        {
-            Directory.CreateDirectory(world.Snapshots);
-        }
-        catch (Exception theirs) when (theirs is IOException or UnauthorizedAccessException)
-        {
-            throw new ToolRefusedException(theirs.Message);
-        }
-
-        if (!SnapshotFiles.TryWrite(Path.Combine(world.Snapshots, name), snapshot, force: false, out var refusal))
-        {
-            throw new ToolRefusedException(refusal!);
-        }
-
-        var answer = About(world, name, snapshot);
+        var answer = About(world, SnapshotFolder.Save(world, call, snapshot), snapshot);
         answer["folder"] = world.Snapshots;
 
         return answer;
-    }
-
-    /// <summary>
-    /// Refuses when the newest file in the folder is younger than <see cref="Apart"/>. Read from the folder and not
-    /// remembered, so it holds for two assistants at once. A file from the future says nothing: the clock was moved.
-    /// </summary>
-    private static void NotTooSoon(AssistantWorld world)
-    {
-        var now = world.Clock.Now.UtcDateTime;
-
-        if (Files(world) is [var newest, ..] && newest.LastWriteTimeUtc <= now && now - newest.LastWriteTimeUtc < Apart)
-        {
-            throw new ToolRefusedException(Texts.Of("cli.mcp.snapshot.tooSoon"));
-        }
-    }
-
-    private static Snapshot Loaded(AssistantWorld world, string name)
-    {
-        var file = Files(world).FirstOrDefault(one =>
-                string.Equals(one.Name, name, StringComparison.OrdinalIgnoreCase)
-                || string.Equals(world.Veil.FileName(one.Name), name, StringComparison.OrdinalIgnoreCase))
-            ?? throw new ToolRefusedException(Texts.Of("cli.mcp.snapshot.unknown", McpText.Short(name, 120)));
-
-        return SnapshotOnDisk.TryLoad(file.FullName, out var snapshot, out var refusal)
-            ? snapshot
-            : throw new ToolRefusedException(SnapshotFiles.Said(refusal));
-    }
-
-    /// <summary>The files of the folder that may be snapshots, newest first.</summary>
-    private static List<FileInfo> Files(AssistantWorld world)
-    {
-        if (world.Snapshots.Length == 0 || !Directory.Exists(world.Snapshots))
-        {
-            return [];
-        }
-
-        try
-        {
-            return
-            [
-                .. new DirectoryInfo(world.Snapshots).EnumerateFiles("*.json", SearchOption.TopDirectoryOnly)
-                    .OrderByDescending(file => file.LastWriteTimeUtc)
-                    .ThenBy(file => file.Name, StringComparer.OrdinalIgnoreCase)
-            ];
-        }
-        catch (Exception refused) when (refused is IOException or UnauthorizedAccessException)
-        {
-            throw new ToolRefusedException(Texts.Of("cli.mcp.snapshot.folderUnread", refused.Message));
-        }
     }
 }

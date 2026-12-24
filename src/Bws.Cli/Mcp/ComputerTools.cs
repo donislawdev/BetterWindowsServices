@@ -51,7 +51,7 @@ internal static class ComputerTools
         if (call.Allowed > AssistantReach.Off)
         {
             answer["administrator"] = world.Elevated;
-            answer["snapshotFolder"] = world.Snapshots;
+            answer["snapshotFolder"] = world.Snapshots.Length == 0 ? null : world.Snapshots;
             answer["planWaits"] = world.Window.Waits;
 
             if (!world.Elevated)

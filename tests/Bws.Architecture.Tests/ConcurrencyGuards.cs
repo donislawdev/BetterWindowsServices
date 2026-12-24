@@ -238,10 +238,17 @@ public sealed class ConcurrencyGuards
         ["McpCalls.cs"] =
             "The tool calls of bws mcp, added 2026-12-24. A call may read the files of every service, and the app " +
             "must be able to cancel it or ask something else meanwhile. Four at most run side by side, and each one " +
-            "reads the machine for itself, so nothing is shared between them but the window that shows a proposal. " +
+            "reads the machine for itself, so nothing is shared between them but the window that shows a proposal and " +
+            "the folder with snapshots. " +
             "The lock holds the list of the running ones, and no tool is called while it is held. McpConnectionTests " +
             "drives as many at once as may run and one more refused, a call cancelled halfway, and an app that " +
             "closes while one runs.",
+
+        ["SnapshotFolder.cs"] =
+            "One snapshot at a time saved by bws mcp, added 2026-12-24. Two calls that finished reading together would " +
+            "both find the folder quiet and both save, and one a minute is the most. The lock is held over the look at " +
+            "the folder, the question whether the person still allows it, and the write of one file, about a megabyte " +
+            "on a disk of this computer. No reading of services happens under it. AssistantSnapshotTests drives two at once.",
 
         ["AssistantWindow.cs"] =
             "One proposal at a time in front of the person, added 2026-12-24. The mutex belongs to the window that " +

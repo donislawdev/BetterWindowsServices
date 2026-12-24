@@ -86,8 +86,13 @@ internal sealed record AssistantTool(
     }
 }
 
-/// <summary>One call: the arguments, already checked, what the person allows right now, and when to give up.</summary>
-internal sealed record AssistantCall(AssistantArguments Arguments, AssistantReach Allowed, CancellationToken Cancelled);
+/// <summary>One call.</summary>
+/// <param name="Arguments">The arguments, already checked.</param>
+/// <param name="Allowed">What the person allowed when the call came.</param>
+/// <param name="AllowedNow">What the person allows at this moment, for a tool about to do something that stays.</param>
+/// <param name="Cancelled">When to give up.</param>
+internal sealed record AssistantCall(
+    AssistantArguments Arguments, AssistantReach Allowed, Func<AssistantReach> AllowedNow, CancellationToken Cancelled);
 
 /// <summary>
 /// A tool cannot do what it was asked, and the message says why in words an assistant can act on. An answer rather than

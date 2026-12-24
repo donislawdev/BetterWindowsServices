@@ -134,6 +134,13 @@ public static class AssistantRules
 
     private static IEnumerable<AssistantRisk> OfStep(PlanStep step)
     {
+        // What is written and not only what was asked for: Windows takes the actions and the time after which failures
+        // are forgotten together, so an ask about the time alone writes the actions that are there once more.
+        foreach (var risk in step.Recovering is { } write ? OfRecovery(write.Change) : [])
+        {
+            yield return risk;
+        }
+
         var starts = step.Operation is StepOperation.Start or StepOperation.Resume
             || (step.Operation == StepOperation.SetStartType && step.To is StartSetting.Automatic or StartSetting.AutomaticDelayed);
 

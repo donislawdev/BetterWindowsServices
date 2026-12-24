@@ -44,7 +44,7 @@ public static class AssistantAccess
     {
         var path = PathIn(folder);
 
-        if (path.Length == 0 || !File.Exists(path))
+        if (path.Length == 0)
         {
             return new(AssistantReach.Off, null);
         }
@@ -57,7 +57,8 @@ public static class AssistantAccess
         }
         catch (Exception refused) when (refused is IOException or UnauthorizedAccessException or DecoderFallbackException)
         {
-            return new(AssistantReach.Off, refused.Message);
+            // No file is a person who has not chosen yet. Anything else in the way is said, a folder of that name too.
+            return new(AssistantReach.Off, refused is FileNotFoundException or DirectoryNotFoundException ? null : refused.Message);
         }
     }
 

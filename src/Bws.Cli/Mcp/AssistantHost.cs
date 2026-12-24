@@ -6,8 +6,9 @@ namespace Bws.Cli.Mcp;
 /// <summary>
 /// What this program offers an assistant: the tools, the ready conversations, and the one gate every call goes through.
 ///
-/// <b>What the person allows is read at every call and again before the answer leaves</b>, so turning it off works at
-/// once, on a connection that is open and on a question that is being answered.
+/// <b>What the person allows is read at every call and again before the answer leaves</b>, so turning it down works at
+/// once, on a connection that is open and on a question that is being answered. A refusal is an answer too: the one
+/// about a name nothing carries offers the names that are there.
 /// </summary>
 internal sealed class AssistantHost : IMcpHost
 {
@@ -50,10 +51,24 @@ internal sealed class AssistantHost : IMcpHost
         try
         {
             var allowed = Allowed(tool);
-            var answer = tool.Run(new AssistantCall(new AssistantArguments(arguments, tool.Fields), allowed, cancelled));
-            var text = AsciiJson.Readable(_world.Veil.Over(answer)!);
+            var answer = Answered(tool, arguments, allowed, cancelled);
 
-            Allowed(tool);
+            return Allowed(tool) >= allowed ? answer : ToolAnswer.No(Texts.Of("cli.mcp.reach.wentDown"));
+        }
+        catch (ToolRefusedException refused)
+        {
+            return ToolAnswer.No(_world.Veil.Over(refused.Message));
+        }
+    }
+
+    /// <summary>What the tool says, or why it would not.</summary>
+    private ToolAnswer Answered(AssistantTool tool, JsonObject arguments, AssistantReach allowed, CancellationToken cancelled)
+    {
+        try
+        {
+            var answer = tool.Run(new AssistantCall(
+                new AssistantArguments(arguments, tool.Fields), allowed, () => _world.Access().Reach, cancelled));
+            var text = AsciiJson.Readable(_world.Veil.Over(answer)!);
 
             return text.Length <= AssistantAnswer.Longest
                 ? ToolAnswer.Of(text)

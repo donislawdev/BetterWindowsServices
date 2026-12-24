@@ -1,7 +1,9 @@
 using System.Text.Json.Nodes;
 using Bws.Cli.Mcp;
+using Bws.Core;
 using Bws.Core.Assistants;
 using Bws.Core.History;
+using Bws.Core.Tests.Fakes;
 
 namespace Bws.Cli.Tests;
 
@@ -36,17 +38,6 @@ public sealed class AssistantReadingTests : IDisposable
 
         Assert.Contains("It is damaged.", _computer.Refused("find_services"), StringComparison.Ordinal);
         Assert.Contains("It is damaged.", (string?)_computer.Ask("get_status")["fault"], StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void Access_taken_back_while_a_question_is_answered_keeps_the_answer()
-    {
-        _computer.WhileReading = () => _computer.Access = new AssistantAccessReading(AssistantReach.Off, null);
-
-        var said = _computer.Refused("find_services");
-
-        Assert.Contains("has not allowed", said, StringComparison.Ordinal);
-        Assert.DoesNotContain("Spooler", said, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -102,6 +93,51 @@ public sealed class AssistantReadingTests : IDisposable
 
         Assert.Null(found["account"]);
         Assert.NotNull(found["unreadable"]!["account"]);
+    }
+
+    /// <summary>A file on another computer is not opened for an assistant, and nothing about it is said to be absent.</summary>
+    [Fact]
+    public void A_field_nobody_looked_at_is_not_shown_as_empty()
+    {
+        const string far = @"\\server\share\far.exe";
+        _computer.Services.Add(Entries.Plain("Far", "Far") with
+        {
+            BinaryPath = Reading<string>.Present(far), BinaryFile = Reading<string>.Present(far)
+        });
+
+        var whole = _computer.Ask("get_service", """{"name":"Far"}""")["service"]!;
+        var listed = _computer.Ask("find_services", """{"query":"name:Far","fields":["signature","status"]}""")["services"]![0]!;
+
+        Assert.Contains("signature", whole["notRead"]!.AsArray().Select(field => (string?)field));
+        Assert.Equal("""["signature"]""", listed["notRead"]!.ToJsonString());
+        Assert.Null(listed["signature"]);
+    }
+
+    /// <summary>Services that share a file are looked into together, so it is read once for a page and not once for each.</summary>
+    [Fact]
+    public void A_page_is_made_ready_in_one_go_and_nothing_outside_it_is()
+    {
+        var asked = new List<IReadOnlyList<int>>();
+        var answer = new JsonObject();
+        var arguments = new AssistantArguments(
+            new JsonObject { ["offset"] = 2, ["limit"] = 3 }, [AssistantAnswer.Offset, AssistantAnswer.Limit]);
+
+        AssistantAnswer.Page(
+            answer,
+            "numbers",
+            [.. Enumerable.Range(0, 10)],
+            new AssistantCall(arguments, AssistantReach.Read, () => AssistantReach.Read, TestContext.Current.CancellationToken),
+            number => JsonValue.Create(number),
+            page =>
+            {
+                asked.Add(page);
+
+                return [.. page.Select(number => number * 10)];
+            });
+
+        Assert.Equal([2, 3, 4], Assert.Single(asked));
+        Assert.Equal("[20,30,40]", answer["numbers"]!.ToJsonString());
+        Assert.Equal(5, (int?)answer["nextOffset"]);
     }
 
     [Fact]
@@ -269,9 +305,16 @@ public sealed class AssistantReadingTests : IDisposable
     [Fact]
     public void The_check_of_drivers_counts_all_and_lists_the_ones_with_something_to_say()
     {
+        const string folder = @"C:\Windows\System32\drivers\";
+        _computer.Drivers
+            .Packaged(folder + "good.sys", "oem1.inf", FakeMemoryIntegrityFacts.Good)
+            .Packaged(folder + "bad.sys", "oem2.inf", FakeMemoryIntegrityFacts.Bad);
+
         var answer = _computer.Ask("check_memory_integrity");
 
         Assert.NotNull(answer["verdict"]);
-        Assert.Equal(answer["total"]!.GetValue<int>(), answer["drivers"]!.AsArray().Count);
+        Assert.Equal(1, (int?)answer["total"]);
+        Assert.Contains("bad.sys", Assert.Single(answer["drivers"]!.AsArray())!.ToJsonString(), StringComparison.Ordinal);
+        Assert.Contains("2", answer["checked"]?.ToJsonString() ?? answer.ToJsonString(), StringComparison.Ordinal);
     }
 }

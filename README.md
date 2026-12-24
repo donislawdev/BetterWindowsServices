@@ -532,6 +532,10 @@ that an AI assistant asked, what is risky about it, and every step. Nothing happ
 button, and closing the plan changes nothing. A password is never part of what an assistant sends - when a
 change needs one, you type it in the window yourself.
 
+A snapshot an assistant saves goes into the folder *Better Windows Services* in your *Documents*, and those are
+the only snapshots it can read. If your Documents are kept on another computer, as some companies do, it can do
+neither, because this program does not go there for an assistant.
+
 `bws mcp config` lists the apps, and `bws mcp config claude-desktop` prints what to add to that one. The
 window shows the same with a button that copies it.
 
