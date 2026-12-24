@@ -80,7 +80,7 @@ jobs:
       - name: The scanner, pinned by digest
         # The Dockerfile says why the scanner is an image named by its digest rather than the
         # scanner's own action, and why that line lives in a file instead of here.
-        run: docker build --quiet --tag osv-scanner-pinned .github/osv-scanner
+        run: docker build --quiet --tag osv-scanner-pinned .config/osv-scanner
 
       - name: Canary
         # The checkout is mounted read only, and at its own path, so that every path the scanner
@@ -89,7 +89,7 @@ jobs:
           set +e
           docker run --rm -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE:ro" -w "$GITHUB_WORKSPACE" osv-scanner-pinned \
             scan source --format json --no-resolve \
-            --lockfile=packages.lock.json:./.github/osv-scanner/canary-nuget.lock.json \
+            --lockfile=packages.lock.json:./.config/osv-scanner/canary-nuget.lock.json \
             > "$RUNNER_TEMP/canary.json"
           code=$?
           set -e
