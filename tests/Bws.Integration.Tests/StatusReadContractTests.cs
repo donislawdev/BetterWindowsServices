@@ -40,6 +40,30 @@ public sealed class StatusReadContractTests(ITestOutputHelper output)
         Assert.NotEmpty(cheap);
     }
 
+    /// <summary>What an entry takes comes with its state, so the two readings say the same about one standing still.</summary>
+    [Fact]
+    public void It_says_what_each_entry_accepts_the_way_the_full_one_does()
+    {
+        var catalog = new WindowsScmCatalog();
+
+        var cheap = catalog.ReadStatuses().ToDictionary(status => status.ServiceName, StringComparer.Ordinal);
+        var still = catalog.ReadAll()
+            .Where(entry => cheap.TryGetValue(entry.ServiceName, out var status) && status.Status == entry.Status)
+            .ToArray();
+
+        // All three answers are on every Windows machine, and without each of them this compares nothing.
+        Assert.Contains(still, entry => entry.AcceptsPause is { IsPresent: true, Value: true });
+        Assert.Contains(still, entry => entry.AcceptsPause is { IsPresent: true, Value: false });
+        Assert.Contains(still, entry => entry.AcceptsPause.Outcome == ReadOutcome.Absent);
+
+        var disagreed = still.Where(entry => ScmStatus.Of(entry) is var full
+            && (full.AcceptsStop, full.AcceptsPause) != (cheap[entry.ServiceName].AcceptsStop, cheap[entry.ServiceName].AcceptsPause)).ToArray();
+
+        Assert.True(
+            disagreed.Length <= 5,
+            $"The two readings disagreed about what {disagreed.Length} entries accept: {string.Join(", ", disagreed.Take(20).Select(entry => entry.ServiceName))}");
+    }
+
     [Fact]
     public void Drivers_are_in_it_and_that_is_the_reason_it_is_a_reading_rather_than_a_subscription()
     {

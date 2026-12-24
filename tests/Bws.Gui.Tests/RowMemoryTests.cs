@@ -16,7 +16,7 @@ public sealed class RowMemoryTests
     {
         var row = EntryRow.Of(Measured(1234));
 
-        Assert.True(row.Absorb(new ScmStatus("Spooler", EntryStatus.Stopped, Reading<int>.Absent()), Now));
+        Assert.True(row.Absorb(ScmStatus.Of(Rows.Stopped("Spooler")), Now));
 
         // What MemoryPass says of an entry with no process - a fact, not a gap.
         Assert.Equal(ReadOutcome.Absent, row.Entry.Memory.Outcome);
@@ -27,7 +27,7 @@ public sealed class RowMemoryTests
     {
         var row = EntryRow.Of(Measured(1234));
 
-        row.Absorb(new ScmStatus("Spooler", EntryStatus.Running, Reading<int>.Present(4321)), Now);
+        row.Absorb(ScmStatus.Of(Measured(4321)), Now);
 
         Assert.Equal(ReadOutcome.NotRead, row.Entry.Memory.Outcome);
     }
@@ -37,7 +37,7 @@ public sealed class RowMemoryTests
     {
         var row = EntryRow.Of(Measured(1234));
 
-        row.Absorb(new ScmStatus("Spooler", EntryStatus.StopPending, Reading<int>.Present(1234)), Now);
+        row.Absorb(ScmStatus.Of(Measured(1234) with { Status = EntryStatus.StopPending }), Now);
 
         Assert.True(row.Entry.Memory.IsPresent);
     }
@@ -48,7 +48,7 @@ public sealed class RowMemoryTests
         // A listing without the memory family read nobody's - a stop says nothing new about that.
         var row = EntryRow.Of(Rows.Entry("Spooler"));
 
-        row.Absorb(new ScmStatus("Spooler", EntryStatus.Stopped, Reading<int>.Absent()), Now);
+        row.Absorb(ScmStatus.Of(Rows.Stopped("Spooler")), Now);
 
         Assert.Equal(ReadOutcome.NotRead, row.Entry.Memory.Outcome);
     }

@@ -67,7 +67,7 @@ internal sealed class FakeScmCatalog : IScmCatalog
     {
         StatusReads++;
 
-        return [.. _entries.Select(entry => new ScmStatus(entry.ServiceName, entry.Status, entry.ProcessId))];
+        return [.. _entries.Select(ScmStatus.Of)];
     }
 
     /// <summary>

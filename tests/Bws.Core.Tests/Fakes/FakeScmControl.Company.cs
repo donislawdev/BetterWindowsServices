@@ -75,7 +75,9 @@ internal sealed partial class FakeScmControl
             .. _entries.Select(pair => new ScmStatus(
                 pair.Key,
                 pair.Value.Status,
-                Held(pair.Value) == 0 ? Reading<int>.Absent() : Reading<int>.Present((int)Held(pair.Value))))
+                Held(pair.Value) == 0 ? Reading<int>.Absent() : Reading<int>.Present((int)Held(pair.Value)),
+                Reading<bool>.NotRead(),
+                Reading<bool>.NotRead()))
         ]);
     }
 

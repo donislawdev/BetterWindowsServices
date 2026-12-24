@@ -53,8 +53,14 @@ internal sealed class LiveMachine : IScmCatalog
     internal void Stop(string serviceName) => _entries[serviceName] = _entries[serviceName] with
     {
         Status = EntryStatus.Stopped,
-        ProcessId = Reading<int>.Absent()
+        ProcessId = Reading<int>.Absent(),
+        AcceptsStop = Reading<bool>.Absent(),
+        AcceptsPause = Reading<bool>.Absent()
     };
+
+    /// <summary>The service says it takes a pause, which it may do at any moment and usually does once it is up.</summary>
+    internal void TakePauses(string serviceName) =>
+        _entries[serviceName] = _entries[serviceName] with { AcceptsPause = Reading<bool>.Present(true) };
 
     internal void Start(string serviceName, int processId) => _entries[serviceName] = _entries[serviceName] with
     {
@@ -93,7 +99,7 @@ internal sealed class LiveMachine : IScmCatalog
         _gate.Wait();
         Throw();
 
-        return [.. _order.Select(name => new ScmStatus(name, _entries[name].Status, _entries[name].ProcessId))];
+        return [.. _order.Select(name => ScmStatus.Of(_entries[name]))];
     }
 
     private readonly Dictionary<string, IReadOnlyList<string>> _dependents =

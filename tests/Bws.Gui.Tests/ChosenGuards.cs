@@ -159,7 +159,7 @@ public sealed class ChosenGuards
             }
         };
 
-        Assert.True(row.Absorb(new ScmStatus("Spooler", EntryStatus.Stopped, Reading<int>.Absent()), DateTimeOffset.UnixEpoch));
+        Assert.True(row.Absorb(ScmStatus.Of(Rows.Stopped("Spooler")), DateTimeOffset.UnixEpoch));
         Assert.True(row.RecentlyChanged);
         Assert.Equal(1, rebuilt);
 
