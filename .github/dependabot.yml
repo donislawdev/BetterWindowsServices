@@ -150,16 +150,17 @@ updates:
   # ---- The scanner that osv-scanner.yml runs ---------------------------------------------
   #
   # The same lesson as the entry above, for an image instead of a Python package. The scanner
-  # runs as a container named by its DIGEST in .github/osv-scanner/Dockerfile, and a digest
+  # runs as a container named by its DIGEST in .config/osv-scanner/Dockerfile, and a digest
   # does not move on its own - this entry is what moves it, tag and digest together, after the
   # same seven days as everything else here. The Dockerfile says why the image is not the
   # scanner's own GitHub Action, which would have pinned a tag.
   #
-  # NOT VERIFIED YET, and written down rather than assumed: that the first proposal arrives
-  # with both the tag and the digest of the next release on the FROM line. The documentation
-  # says it does. The first v2.7.0 proposal will show it.
+  # NOT VERIFIED YET, and written down rather than assumed: that a proposal arrives at all now
+  # that the file is not under .github, where every one of them was refused (the Dockerfile says
+  # how), and that it carries both the tag and the digest on the FROM line. v2.8.1, past the
+  # cooldown on 2026-12-29, will show both.
   - package-ecosystem: docker
-    directory: "/.github/osv-scanner"
+    directory: "/.config/osv-scanner"
     schedule:
       interval: weekly
       day: monday

@@ -1,5 +1,6 @@
 using System.Buffers.Text;
 using System.Text;
+using Bws.Core;
 using Bws.Core.Planning;
 using Bws.Gui.ViewModels;
 
@@ -73,7 +74,7 @@ public sealed class HandOverTests
             Asked = ActionKind.Stop
         }.Encode();
 
-        Assert.True(value.Length <= HandOver.LongestArgument);
+        Assert.True(value.Length <= PassedArgument.Longest);
 
         var (carried, refused) = HandOver.Read([HandOver.Argument, value]);
 
@@ -111,7 +112,7 @@ public sealed class HandOverTests
         var json = $$"""{"V":3,"Scope":"Services","Query":"{{new string('a', 4000)}}","Picked":[{{names}}]}""";
         var value = Base64Url.EncodeToString(Encoding.UTF8.GetBytes(json));
 
-        Assert.True(value.Length > HandOver.LongestArgument);
+        Assert.True(value.Length > PassedArgument.Longest);
         Assert.Equal((null, true), HandOver.Read([HandOver.Argument, value]));
     }
 
@@ -140,6 +141,11 @@ public sealed class HandOverTests
     [InlineData("""{"V":3,"Scope":"Services","Query":"","Picked":["Spooler"],"Asked":"Start","Deps":true}""")]
     [InlineData("""{"V":3,"Scope":"Services","Query":"","Picked":["Spooler"],"Asked":"SetStartType","To":"Disabled","Stop":true,"Deps":true}""")]
     [InlineData("""{"V":3,"Scope":"Services","Query":"","Picked":["Spooler"],"Deps":true}""")]
+    // How far an assistant was allowed to go, where it was allowed no change - no plan of its was on a sheet then.
+    [InlineData("""{"V":3,"Scope":"Services","Query":"","Picked":[],"Allowed":"Off"}""")]
+    [InlineData("""{"V":3,"Scope":"Services","Query":"","Picked":[],"Allowed":"Read"}""")]
+    [InlineData("""{"V":3,"Scope":"Services","Query":"","Picked":[],"Allowed":"3"}""")]
+    [InlineData("""{"V":3,"Scope":"Services","Query":"","Picked":[],"Allowed":"risky"}""")]
     [InlineData("""[[[[[[[[[[]]]]]]]]]]""")]
     public void A_hand_over_this_program_could_not_have_written_is_refused_whole(string json)
     {
@@ -178,7 +184,7 @@ public sealed class HandOverTests
         var letters = new string((char)0x142, 4000);
         var value = Sent(letters).Encode();
 
-        Assert.True(value.Length <= HandOver.LongestArgument);
+        Assert.True(value.Length <= PassedArgument.Longest);
 
         var (carried, _) = HandOver.Read([HandOver.Argument, value]);
 

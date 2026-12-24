@@ -1,7 +1,29 @@
+using Bws.Core.Assistants;
+
 namespace Bws.Gui.ViewModels;
 
 public static partial class Catalogue
 {
+    /// <summary>
+    /// What the card about AI assistants asks, for the sheet. With data: reading and asking for changes allowed. Empty:
+    /// nothing allowed, as it starts, so nothing about an app. Wrong: a file that cannot be used, which marks no line.
+    /// Extreme: everything allowed, a window of another account, a path that is longer than the card.
+    /// </summary>
+    private static readonly Func<string, AssistantHands> AssistantsAre = static state => new AssistantHands(
+        () => state switch
+        {
+            "empty" => new AssistantAccessReading(AssistantReach.Off, null),
+            "wrong" => new AssistantAccessReading(AssistantReach.Off, "It is not a file of this program."),
+            "extreme" => new AssistantAccessReading(AssistantReach.Risky, null),
+            _ => new AssistantAccessReading(AssistantReach.Change, null)
+        },
+        static _ => null,
+        () => state == "extreme"
+            ? @"\\fileserver.example.internal\programs$\a.very.long.folder.name.for.a.specimen\Better Windows Services\bws.exe"
+            : @"C:\Program Files\Better Windows Services\bws.exe",
+        @"C:\Program Files\Better Windows Services",
+        state == "extreme" ? @"SPECIMEN\another.administrator" : null);
+
     /// <summary>
     /// The settings page over models of its own, for the sheet (GUI rule 4) - `docs/PROJEKT-USTAWIENIA-20261117.md`.
     /// Nothing here comes from the machine or the person: the languages, the searches and the paths are
@@ -29,7 +51,7 @@ public static partial class Catalogue
         const string File = @"D:\Profiles\Specimen\AppData\Roaming\BetterWindowsServices\bws-preferences.json";
 
         var facts = new SettingsFacts(["en", "pl"], "pl", "pl", null, RememberRecent: true, File, StartAsAdministrator: true, Elevated: true);
-        var hands = new SettingsHands(() => ["status:running", "name:sql*"], () => false, static _ => { }, static _ => { }, static () => (true, true), static _ => { }, static () => true);
+        var hands = new SettingsHands(() => ["status:running", "name:sql*"], () => false, static _ => { }, static _ => { }, static () => (true, true), static _ => { }, static () => true, AssistantsAre(state));
 
         var page = state switch
         {

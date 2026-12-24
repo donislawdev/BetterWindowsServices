@@ -215,17 +215,17 @@ public sealed class SettingsFileGuards
         var started = new List<string>();
         var kept = new KeptColumns(file);
 
-        WpfHost.On(() => SettingsDoor.Restart(window, model, new KeptColumns(Refusing()), () => "carried", Start(started, null)));
+        WpfHost.On(() => SettingsDoor.Restart(window, model, new KeptColumns(Refusing()), () => ["carried"], Start(started, null)));
 
         Assert.Empty(started);
         Assert.NotEmpty(WpfHost.On(() => model.Says.Problem));
 
-        WpfHost.On(() => SettingsDoor.Restart(window, model, kept, () => "carried", Start(started, "No.")));
+        WpfHost.On(() => SettingsDoor.Restart(window, model, kept, () => ["carried"], Start(started, "No.")));
 
         Assert.Equal(new[] { "carried" }, started);
         Assert.Contains("No.", WpfHost.On(() => model.Says.Problem), StringComparison.Ordinal);
 
-        WpfHost.On(() => SettingsDoor.Restart(window, model, kept, () => "carried", Start(started, null)));
+        WpfHost.On(() => SettingsDoor.Restart(window, model, kept, () => ["carried"], Start(started, null)));
 
         Assert.Equal(2, started.Count);
 
@@ -244,7 +244,7 @@ public sealed class SettingsFileGuards
     {
         var asked = 0;
         var there = (File: false, Folder: false);
-        var hands = new SettingsHands(() => [], () => false, _ => { }, _ => { }, () => { asked++; return there; }, _ => { }, () => true);
+        var hands = new SettingsHands(() => [], () => false, _ => { }, _ => { }, () => { asked++; return there; }, _ => { }, () => true, SettingsGuards.NoAssistants);
         var page = new SettingsPage(new SettingsFacts(["en", "pl"], "en", "en", null, RememberRecent: true, @"C:\nowhere\bws-preferences.json", false, true), hands);
 
         _ = (page.SaysFileNotYet, page.CanOpenFolder, page.OpenFolderHint, page.SaysFileNotYet);
@@ -296,9 +296,9 @@ public sealed class SettingsFileGuards
     }
 
     /// <summary>A start that writes down what it was handed and answers as told - null for "started".</summary>
-    private static Func<string, string?> Start(List<string> started, string? answer) => carried =>
+    private static Func<IReadOnlyList<string>, string?> Start(List<string> started, string? answer) => carried =>
     {
-        started.Add(carried);
+        started.AddRange(carried);
         return answer;
     };
 }

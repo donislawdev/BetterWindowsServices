@@ -196,7 +196,7 @@ public sealed class RecoveryFormTests
 
         form.PeriodText = "2h";
 
-        Assert.True(panel.Show(Plan(asking with { Recovery = form.Change }), "Print Spooler"));
+        Assert.True(panel.Show(Plan(asking with { Recovery = form.Change }), "Print Spooler", form: form));
         Assert.Same(form, panel.Question?.Form);
         Assert.True(panel.CanCarryOut);
 

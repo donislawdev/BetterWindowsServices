@@ -197,7 +197,7 @@ public sealed class ForcedStopGuards
     {
         var panel = new Planned { Elevated = true };
 
-        panel.Show(Forcing("Spooler"), "Print Spooler", "The stop was refused.");
+        panel.Show(Forcing("Spooler"), "Print Spooler", new SheetReason("The stop was refused."));
 
         Assert.StartsWith("The stop was refused.", panel.Notice, StringComparison.Ordinal);
         Assert.Contains(Bws.Gui.Texts.Of("gui.plan.notice.notYet"), panel.Notice, StringComparison.Ordinal);

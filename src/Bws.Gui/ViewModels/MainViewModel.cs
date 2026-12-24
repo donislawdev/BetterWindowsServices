@@ -200,7 +200,7 @@ public sealed partial class MainViewModel : Checked
             new ToolsPage(
                 () => _readings.EverRead,
                 () => _readings.Failed,
-                name => DisplayNameOf(name) is not null,
+                name => RowOf(name) is not null,
                 () => Says.NotElevated,
                 new MemoryIntegrityChecking(catalog, inspector, drivers, clock, () => Says)),
             OverviewScreen,

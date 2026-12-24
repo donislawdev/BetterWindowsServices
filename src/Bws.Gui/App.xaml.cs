@@ -1,4 +1,5 @@
 using System.Windows;
+using Bws.Core.Assistants;
 using Bws.Gui.ViewModels;
 
 namespace Bws.Gui;
@@ -23,6 +24,7 @@ public partial class App : Application
         CellTips.Arm();
 
         HandedOver = HandOver.Read(e.Args);
+        Proposed = AssistantProposal.Read(e.Args);
 
         ShowTheCatalogueInstead(e);
     }
@@ -34,16 +36,22 @@ public partial class App : Application
     internal (HandOver? Carried, bool Refused) HandedOver { get; private set; }
 
     /// <summary>
+    /// The change an AI assistant asked for through bws mcp, if this window was opened with one - taken by the main
+    /// window after its first reading, like the one above (ProposalDoor).
+    /// </summary>
+    internal (AssistantProposal? Proposed, bool Refused) Proposed { get; private set; }
+
+    /// <summary>
     /// What became of the request for administrator rights when the window opened, or nothing - set by
     /// Program.Main, which asked before this application existed, and said by SettingsDoor (StartupRights).
     /// </summary>
     internal string? RightsAtStart { get; init; }
 
     /// <summary>
-    /// The argument that opens the catalogue. Since 2026-09-23 there is a second one,
-    /// <see cref="HandOver.Argument"/>, and since 2026-12-08 a third, <see cref="StartupRights.Argument"/>.
-    /// Neither is an interface - they are how a window hands its screen to its own replacement, and how a
-    /// start that asked for rights keeps the next one from asking again. Internal for StartupRights, which
+    /// The argument that opens the catalogue. There are three more, and none is an interface somebody types:
+    /// <see cref="HandOver.Argument"/> hands the screen of a window to its own replacement,
+    /// <see cref="StartupRights.Argument"/> keeps a start that asked for rights from asking again, and
+    /// <see cref="AssistantProposal.Argument"/> is how bws mcp opens a plan. Internal for StartupRights, which
     /// never asks in the catalogue.
     /// </summary>
     internal const string CatalogueAsked = "--catalogue";

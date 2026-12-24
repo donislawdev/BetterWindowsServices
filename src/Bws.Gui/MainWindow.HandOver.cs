@@ -30,9 +30,12 @@ public partial class MainWindow
 
         // And what the window this one replaced was showing, if it handed anything over - after the
         // first reading too, because the names it carries are matched against the rows.
-        if (Application.Current is App { HandedOver: var handed })
+        if (Application.Current is App { HandedOver: var handed, Proposed: var asked })
         {
             await TakeOverAsync(handed.Carried, handed.Refused).ConfigureAwait(true);
+
+            // And what an assistant asked for, last, so that its plan is what the person ends up looking at.
+            await Proposals.Take(asked.Proposed, asked.Refused, before: handed.Carried?.Allowed).ConfigureAwait(true);
         }
 
         // ONLY IF SOMEBODY CAN SEE IT - a window started minimised reads the machine once and waits
@@ -57,17 +60,21 @@ public partial class MainWindow
         // pressed straight after typing would carry the query from before the last few characters.
         Search.Commit();
 
-        var open = _model.Planned.Showing ? Plans.Behind : null;
+        // A plan an assistant asked for travels beside this in its own argument, so here it is only the names.
+        var proposed = Proposals.Now;
+        var open = _model.Planned.Showing && proposed is null ? Plans.Behind : null;
+        var named = proposed?.Action ?? (open is { ByName: true } ? open.Action : null);
 
         return new()
         {
             Scope = _model.Scope,
             Query = _model.QueryText,
-            Picked = open is { ByName: true } ? [.. open.Action.ServiceNames] : [.. PickedRows().Select(row => row.ServiceName)],
+            Picked = named is not null ? [.. named.ServiceNames] : [.. PickedRows().Select(row => row.ServiceName)],
             Asked = open?.Action.Kind,
             To = open?.Action.To,
             AlsoStop = open?.Action.AlsoStop == true,
-            Dependents = open?.Action.IncludeDependents == true
+            Dependents = open?.Action.IncludeDependents == true,
+            Allowed = Proposals.Allowed
         };
     }
 

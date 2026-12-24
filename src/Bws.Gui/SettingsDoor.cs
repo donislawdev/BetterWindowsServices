@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Threading;
 using Bws.Gui.ViewModels;
@@ -25,7 +26,7 @@ internal static class SettingsDoor
     /// The window's restart with administrator rights - the same one as on the status line and the plan sheet,
     /// offered under the box that asks for the rights at start.
     /// </param>
-    internal static void Watch(MainWindow window, MainViewModel model, KeptColumns kept, PreferencesFile file, Func<string> handOver, RoutedEventHandler elevate)
+    internal static void Watch(MainWindow window, MainViewModel model, KeptColumns kept, PreferencesFile file, Func<IReadOnlyList<string>> handOver, RoutedEventHandler elevate)
     {
         ArgumentNullException.ThrowIfNull(window);
         ArgumentNullException.ThrowIfNull(model);
@@ -44,7 +45,10 @@ internal static class SettingsDoor
                 remember => kept.RememberRecentIs(remember, model.Says),
                 file.OnDisk,
                 ask => kept.StartAsAdministratorIs(ask, model.Says),
-                () => kept.Writes));
+                () => kept.Writes,
+                new AssistantHands(
+                    file.Assistants, file.AllowAssistants, CommandLine, AppContext.BaseDirectory,
+                    model.Says.NotElevated ? null : Environment.UserDomainName + "\\" + Environment.UserName)));
 
         window.Preferences.DataContext = page;
 
@@ -68,6 +72,14 @@ internal static class SettingsDoor
         window.Preferences.Elevate.Click += elevate;
     }
 
+    /// <summary>The whole path of the command line beside this window, which an app with an assistant starts - or nothing when it is not there.</summary>
+    private static string? CommandLine()
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "bws.exe");
+
+        return File.Exists(path) ? path : null;
+    }
+
     /// <summary>The button, Ctrl+comma, and what the page does when it comes up.</summary>
     private static void OpenedBy(MainWindow window, MainViewModel model, SettingsPage page)
     {
@@ -85,6 +97,15 @@ internal static class SettingsDoor
                 // THE KEYBOARD GOES TO THE PAGE, after layout - otherwise it stays on the button in the bar
                 // and Tab walks the bar before it reaches anything here (`docs/11` 9.1).
                 _ = window.Preferences.Dispatcher.BeginInvoke(DispatcherPriority.Input, window.Preferences.TakeTheKeyboard);
+            }
+        };
+
+        // SOMEBODY COMING BACK FROM A TERMINAL, where bws mcp allow writes what the card about assistants shows.
+        window.Activated += (_, _) =>
+        {
+            if (model.Tabs.ShowingSettings)
+            {
+                page.Rethink();
             }
         };
 
@@ -118,7 +139,7 @@ internal static class SettingsDoor
     }
 
     /// <summary>Forget, Open folder and Restart now.</summary>
-    private static void Buttons(MainWindow window, MainViewModel model, KeptColumns kept, SettingsPage page, Func<string> handOver)
+    private static void Buttons(MainWindow window, MainViewModel model, KeptColumns kept, SettingsPage page, Func<IReadOnlyList<string>> handOver)
     {
         window.Preferences.ForgetRecent.Click += (_, _) =>
         {
@@ -146,7 +167,7 @@ internal static class SettingsDoor
     /// administrator rights is different: refusing it over a layout would keep somebody whose profile folder
     /// is locked down from ever reaching them.
     /// </summary>
-    internal static void Restart(MainWindow window, MainViewModel model, KeptColumns kept, Func<string> handOver, Func<string, string?> reopen)
+    internal static void Restart(MainWindow window, MainViewModel model, KeptColumns kept, Func<IReadOnlyList<string>> handOver, Func<IReadOnlyList<string>, string?> reopen)
     {
         ArgumentNullException.ThrowIfNull(window);
         ArgumentNullException.ThrowIfNull(model);

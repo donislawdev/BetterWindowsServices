@@ -191,8 +191,8 @@ public static partial class Catalogue
                     offering: true)[0]),
             "PlanCommandTemplate" => ("bws stop Spooler --dry-run", "bws stop " + LongName + " --dependents --timeout 90 --json --timing --follow-network"),
 
-            // A language to open in: the one chosen, and one of the ten a window with them all would list.
-            "LanguageOptionTemplate" => (SettingsIn("data").Languages.Single(language => language.IsOn), SettingsIn("extreme").Languages[1]),
+            // One line of a list on the settings page: a language, which says it all, and the longest sentence under a line.
+            "SettingOptionTemplate" => (SettingsIn("data").Languages.Single(language => language.IsOn), SettingsIn("extreme").Assistants.Reaches[^1]),
 
             // A line of the recovery form's list: a restart edited to two minutes, and a delay that does not read.
             "RecoveryLineTemplate" => (RecoveryFormSpecimens.Edited().Items[0], RecoveryFormSpecimens.Mistyped().Items[1]),

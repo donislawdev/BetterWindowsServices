@@ -139,6 +139,8 @@
                 <ResourceDictionary Source="Themes/Plan.xaml" />
                 <ResourceDictionary Source="Themes/PlanRun.xaml" />
                 <ResourceDictionary Source="Themes/SheetForm.xaml" />
+                <!-- The settings card about AI assistants: after Plan.xaml, whose field and recess it extends. -->
+                <ResourceDictionary Source="Themes/Assistants.xaml" />
                 <ResourceDictionary Source="Themes/List.xaml" />
                 <ResourceDictionary Source="Themes/Marks.xaml" />
                 <ResourceDictionary Source="Themes/Cells.xaml" />

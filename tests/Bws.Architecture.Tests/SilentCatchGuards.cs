@@ -99,22 +99,25 @@ public sealed class SilentCatchGuards
         ["src/Bws.Gui/Texts.cs"] = 4,
         ["src/Bws.Gui/ViewModels/Catalogue.Samples.cs"] = 3,
 
-        // 2026-09-23, UX-GUI-004 (c): a hand-over that is not JSON becomes "refused", and the
-        // window says so in the status line - the failure reaches the person, not the exception.
-        ["src/Bws.Gui/ViewModels/HandOver.cs"] = 1,
+        // What one copy of this program passes to the window it starts. One that is not JSON is refused, and the window
+        // says so in the status line - the failure reaches the person, not the exception.
+        ["src/Bws.Core/PassedArgument.cs"] = 1,
 
         // 2026-12-24, the server for assistants. McpIntake.cs: an app that went away in the middle of a line has
         // closed its side, and so has one the server stopped listening to. Its Next answers null when the app no
         // longer reads, and the server says that in the log. McpWire.cs: a line that is not UTF-8 is answered with a
         // fault of the protocol, and a queue or a pipe that closed ends the connection, which the log says. McpCalls.cs:
         // a call the app itself cancelled gets no answer, as the protocol has it. AssistantWindow.cs: a mutex this
-        // process may not open is one a window holds, so the answer is that a proposal waits. AssistantProposal.cs: an
-        // argument that is not a proposal, and the window says that it was given one it could not read.
+        // process may not open is one a window holds, so the answer is that a proposal waits.
         ["src/Bws.Cli/Mcp/McpIntake.cs"] = 3,
         ["src/Bws.Cli/Mcp/McpWire.cs"] = 3,
         ["src/Bws.Cli/Mcp/McpCalls.cs"] = 1,
         ["src/Bws.Cli/Mcp/AssistantWindow.cs"] = 1,
-        ["src/Bws.Core/Assistants/AssistantProposal.cs"] = 1,
+
+        // The same day, the window's side. A mutex this window may not open is one another window holds, and the
+        // status line says that a plan is open there. An event this window may not set belongs to a bws of another
+        // account, which waits for it with an end and says by itself that it did not hear from the window.
+        ["src/Bws.Gui/ProposalDoor.cs"] = 2,
     };
 
     [Fact]

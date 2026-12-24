@@ -122,7 +122,7 @@ list should be able to tell at a glance which side of the line each one falls on
 
 | Package | Licence | What it does |
 |---|---|---|
-| Microsoft.Windows.CsWin32 0.3.371 | MIT | Generates the P/Invoke declarations at build time. Marked `PrivateAssets="all"`, so the generator itself does not ship - the code it generates is compiled into ours |
+| Microsoft.Windows.CsWin32 0.3.382 | MIT | Generates the P/Invoke declarations at build time. Marked `PrivateAssets="all"`, so the generator itself does not ship - the code it generates is compiled into ours |
 | Meziantou.Analyzer 3.0.357 | MIT, (c) Gérald Barré | Extra analyser rules |
 | xunit.v3.mtp-off 4.0.4, xunit.runner.visualstudio 4.0.2 | Apache-2.0 | Test framework |
 | Microsoft.NET.Test.Sdk 18.13.0 | MIT | Test host |

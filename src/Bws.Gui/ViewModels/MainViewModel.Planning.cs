@@ -1,3 +1,4 @@
+using Bws.Core;
 using Bws.Core.Planning;
 
 namespace Bws.Gui.ViewModels;
@@ -19,6 +20,16 @@ namespace Bws.Gui.ViewModels;
 /// </summary>
 public sealed partial class MainViewModel
 {
+    /// <summary>
+    /// Who answers a plan's questions about accounts. Handed in by a test, whose plan of an account change would
+    /// otherwise be refused before anything about the change is asked - the working one is set where the machine is.
+    /// </summary>
+    internal IAccountReader? Accounts
+    {
+        get => _planAsks.Accounts;
+        init => _planAsks.Accounts = value;
+    }
+
     /// <summary>
     /// What an operation over a selection would do. Works it out and changes nothing.
     ///

@@ -1,6 +1,7 @@
 <UserControl x:Class="Bws.Gui.SettingsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Bws.Gui"
              Focusable="False"
              IsTabStop="False">
 
@@ -65,7 +66,7 @@
 
                     <!--
                         THE LANGUAGES COME FROM A LIST, NOT FROM MARKUP - `ADR-21` and GUI rule 8. "Same as Windows"
-                        first, then every language the window found, by its own name. One row is LanguageOptionTemplate in
+                        first, then every language the window found, by its own name. One row is SettingOptionTemplate in
                         Themes/Settings.xaml.
                     -->
                     <ItemsControl x:Name="LanguageList"
@@ -74,7 +75,7 @@
                                   Focusable="False"
                                   Margin="{StaticResource MarginAboveStatus}"
                                   ItemsSource="{Binding Languages}"
-                                  ItemTemplate="{StaticResource LanguageOptionTemplate}" />
+                                  ItemTemplate="{StaticResource SettingOptionTemplate}" />
 
                     <TextBlock Text="{Binding WindowsMissing}"
                                Visibility="{Binding SaysWindowsMissing, Converter={StaticResource WhenTrue}}"
@@ -88,8 +89,7 @@
 
                     <!-- What the change does and when - D2, the next start, and the way to make it now. -->
                     <StackPanel Visibility="{Binding SaysPending, Converter={StaticResource WhenTrue}}">
-                        <TextBlock AutomationProperties.AutomationId="settingsPending"
-                                   Text="{Binding Pending}"
+                        <TextBlock AutomationProperties.AutomationId="settingsPending" Text="{Binding Pending}"
                                    Style="{StaticResource SettingNoteText}" />
 
                         <Button x:Name="RestartButton"
@@ -121,8 +121,7 @@
                     <!-- Ticked in a window without the rights: when they come, and the way to have them now. -->
                     <StackPanel Visibility="{Binding SaysRightsPending, Converter={StaticResource WhenTrue}}">
                         <TextBlock AutomationProperties.AutomationId="settingsRightsPending"
-                                   Text="{DynamicResource gui.settings.admin.pending}"
-                                   Style="{StaticResource SettingNoteText}" />
+                                   Text="{DynamicResource gui.settings.admin.pending}" Style="{StaticResource SettingNoteText}" />
 
                         <Button x:Name="ElevateButton"
                                 AutomationProperties.AutomationId="settingsElevate"
@@ -132,6 +131,9 @@
                     </StackPanel>
                 </StackPanel>
             </Border>
+
+            <!-- AI ASSISTANTS - how far bws mcp may go, and how an app is connected to it. -->
+            <local:AssistantsView x:Name="AssistantsCard" DataContext="{Binding Assistants}" />
 
             <!-- RECENT SEARCHES - D4. -->
             <Border Style="{StaticResource SettingsCard}">
@@ -162,8 +164,7 @@
 
                     <TextBlock Text="{DynamicResource gui.settings.file.what}" Style="{StaticResource SettingWhatText}" />
 
-                    <TextBlock AutomationProperties.AutomationId="settingsFile"
-                               Text="{Binding FileWhere}"
+                    <TextBlock AutomationProperties.AutomationId="settingsFile" Text="{Binding FileWhere}"
                                Visibility="{Binding HasAPlace, Converter={StaticResource WhenTrue}}"
                                Style="{StaticResource SettingPathText}" />
 

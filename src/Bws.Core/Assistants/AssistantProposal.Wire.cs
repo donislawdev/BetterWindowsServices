@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Bws.Core.Planning;
 
 namespace Bws.Core.Assistants;
@@ -11,7 +10,7 @@ public sealed partial record AssistantProposal
         if (wire.V != Version
             || wire.Id is not { Length: IdLength } id
             || !id.All(char.IsAsciiHexDigitLower)
-            || !Named(wire.Do, out ActionKind kind)
+            || !PassedArgument.Named(wire.Do, out ActionKind kind)
             || wire.Names is not { } names)
         {
             return null;
@@ -21,7 +20,7 @@ public sealed partial record AssistantProposal
 
         if (wire.To is not null)
         {
-            if (!Named(wire.To, out StartSetting setting))
+            if (!PassedArgument.Named(wire.To, out StartSetting setting))
             {
                 return null;
             }
@@ -63,7 +62,7 @@ public sealed partial record AssistantProposal
 
         foreach (var name in written)
         {
-            if (!Named(name, out RecoveryParts part) || part == RecoveryParts.None)
+            if (!PassedArgument.Named(name, out RecoveryParts part) || part == RecoveryParts.None)
             {
                 return null;
             }
@@ -75,7 +74,7 @@ public sealed partial record AssistantProposal
 
         foreach (var item in items)
         {
-            if (item is null || !Named(item.Do, out RecoveryAction action) || item.Ms is < 0 or > uint.MaxValue)
+            if (item is null || !PassedArgument.Named(item.Do, out RecoveryAction action) || item.Ms is < 0 or > uint.MaxValue)
             {
                 return null;
             }
@@ -96,24 +95,6 @@ public sealed partial record AssistantProposal
         wire.Name is { } name ? new AccountChange(name, wire.Restart, wire.Remove) : null;
 
     private static bool IsName(string? name) => name is { Length: > 0 and <= LongestName } && Printable.ShowsAllOf(name);
-
-    /// <summary>A member of an enumeration spelled exactly as it is written, and not as a number.</summary>
-    private static bool Named<T>(string? text, out T value) where T : struct, Enum
-    {
-        value = default;
-
-        return text is not null
-            && Enum.TryParse(text, ignoreCase: false, out value)
-            && Enum.IsDefined(value)
-            && string.Equals(value.ToString(), text, StringComparison.Ordinal);
-    }
-
-    private static readonly JsonSerializerOptions Strict = new()
-    {
-        MaxDepth = 5,
-        AllowDuplicateProperties = false,
-        UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow
-    };
 
     private sealed class Wire
     {

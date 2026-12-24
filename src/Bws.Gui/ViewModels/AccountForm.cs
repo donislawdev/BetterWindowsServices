@@ -30,6 +30,9 @@ public sealed partial class AccountForm : SheetForm
     private string _accountText;
     private bool _restart;
     private bool _changed;
+
+    /// <summary>Whose right to log on as a service the change also takes back. Only an assistant asks for that here, and the plan has a step for it.</summary>
+    private string? _removing;
     private SecureString? _password;
 
     private AccountForm(string serviceName, Reading<string> now)
@@ -47,8 +50,31 @@ public sealed partial class AccountForm : SheetForm
         return new AccountForm(serviceName, now);
     }
 
+    /// <summary>
+    /// A form filled in with what an assistant asked for, which asks from the start - the one thing left to the person
+    /// is the password, where the account has one, and every part of it can still be changed.
+    /// </summary>
+    internal static AccountForm Proposed(string serviceName, Reading<string> now, AccountChange asked)
+    {
+        ArgumentNullException.ThrowIfNull(asked);
+
+        var form = Of(serviceName, now);
+
+        // LocalService and NetworkService are the words the command line and an assistant write. The manager holds both
+        // under NT AUTHORITY, and as a name of somebody's own they would open the option that asks for a password.
+        var held = @"NT AUTHORITY\" + asked.Account;
+        var account = SystemAccounts.KindOf(held) is null ? asked.Account : held;
+
+        (form._choice, form._accountText) = Held(serviceName, Reading<string>.Present(account));
+        form._restart = asked.Restart;
+        form._removing = asked.RemoveLogonRightFrom;
+        form._changed = true;
+
+        return form;
+    }
+
     /// <summary>The account the form would write, spelled as the command line takes it - or nothing yet.</summary>
-    public AccountChange? Change => _changed && Written is { Length: > 0 } written ? new AccountChange(written, _restart) : null;
+    public AccountChange? Change => _changed && Written is { Length: > 0 } written ? new AccountChange(written, _restart, _removing) : null;
 
     /// <inheritdoc/>
     public override bool HasProblem => AccountProblem.Length > 0;

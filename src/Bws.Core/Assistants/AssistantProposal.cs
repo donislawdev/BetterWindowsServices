@@ -1,5 +1,3 @@
-using System.Buffers.Text;
-using System.Text.Json;
 using Bws.Core.Planning;
 
 namespace Bws.Core.Assistants;
@@ -24,9 +22,6 @@ public sealed partial record AssistantProposal(BulkAction Action, string Id)
 {
     /// <summary>The argument of the window that carries one.</summary>
     public const string Argument = "--proposed";
-
-    /// <summary>The longest one written and read. A command line of Windows holds 32767 characters and other things need room in it.</summary>
-    public const int LongestArgument = 8192;
 
     /// <summary>The most services one proposal names. A person cannot look through more in one sheet and mean it.</summary>
     public const int MostServices = 50;
@@ -104,44 +99,14 @@ public sealed partial record AssistantProposal(BulkAction Action, string Id)
                 : null
         };
 
-        return Base64Url.EncodeToString(JsonSerializer.SerializeToUtf8Bytes(wire)) is { Length: <= LongestArgument } text ? text : null;
+        return PassedArgument.Write(wire);
     }
 
     /// <summary>The proposal among the arguments of the window, and whether there was one that could not be read.</summary>
-    public static (AssistantProposal? Proposed, bool Refused) Read(IReadOnlyList<string> arguments)
-    {
-        ArgumentNullException.ThrowIfNull(arguments);
-
-        for (var at = 0; at < arguments.Count; at++)
-        {
-            if (string.Equals(arguments[at], Argument, StringComparison.Ordinal))
-            {
-                var read = at + 1 < arguments.Count ? Parse(arguments[at + 1]) : null;
-
-                return (read, read is null);
-            }
-        }
-
-        return (null, false);
-    }
+    public static (AssistantProposal? Proposed, bool Refused) Read(IReadOnlyList<string> arguments) =>
+        PassedArgument.Read(arguments, Argument, Parse);
 
     /// <summary>One argument, or null when anything about it does not hold.</summary>
-    public static AssistantProposal? Parse(string text)
-    {
-        ArgumentNullException.ThrowIfNull(text);
-
-        if (text.Length is 0 or > LongestArgument || !Base64Url.IsValid(text))
-        {
-            return null;
-        }
-
-        try
-        {
-            return JsonSerializer.Deserialize<Wire>(Base64Url.DecodeFromChars(text), Strict) is { } wire ? Checked(wire) : null;
-        }
-        catch (JsonException)
-        {
-            return null;
-        }
-    }
+    public static AssistantProposal? Parse(string text) =>
+        PassedArgument.Parse<Wire>(text) is { } wire ? Checked(wire) : null;
 }

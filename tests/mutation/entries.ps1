@@ -782,7 +782,7 @@ $mutations = @(
         # offered, so the arm it stood on is now two arms. The mutation moves to the branch that
         # still answers for every plan opened from a menu, which is what this guard drives. And again
         # 2026-12-23, when the offered reason became a piece the arms share.
-        From = '            ? AfterTheReason(Texts.Of("gui.plan.notice.notYet"))'
+        From = '            ? SheetReason.Before(_because, Texts.Of("gui.plan.notice.notYet"))'
         To = '            ? string.Empty'
         Test = 'PlanViewGuards.What_it_shows_is_the_plan_for_the_picked_rows'
     },
@@ -1105,9 +1105,9 @@ $mutations = @(
         File = 'src\Bws.Gui\ViewModels\Planned.cs'
         # RE-ANCHORED 2026-09-07 with the clause above, for the same reason, and again 2026-09-15, 2026-11-24, 2026-11-30 and 2026-12-23.
         From = '        Showing && Elevated && !Busy && _run is null && _plan is { IsRunnable: true, ChangesNothing: false }
-        && !HasWaitingProblem && Confirmed && _question is not { Outdated: true } && _question?.Form.Withholds(_plan) is null;'
+        && !HasWaitingProblem && Confirmed && _because is not { JustArrived: true } && _question is not { Outdated: true } && _question?.Form.Withholds(_plan) is null;'
         To = '        Showing && !Busy && _run is null && _plan is { IsRunnable: true, ChangesNothing: false }
-        && !HasWaitingProblem && Confirmed && _question is not { Outdated: true } && _question?.Form.Withholds(_plan) is null;'
+        && !HasWaitingProblem && Confirmed && _because is not { JustArrived: true } && _question is not { Outdated: true } && _question?.Form.Withholds(_plan) is null;'
         Test = 'CarryingGuards.A_session_that_cannot_change_anything_says_so_before_anybody_presses'
     },
     @{
@@ -2953,8 +2953,8 @@ $mutations = @(
         Name = 'waiting: a wrong box greys the button'
         File = 'src\Bws.Gui\ViewModels\Planned.cs'
         # RE-ANCHORED 2026-11-30 - the line ends with the form's own hold now (backlog 555 part c).
-        From = '        && !HasWaitingProblem && Confirmed && _question is not { Outdated: true } && _question?.Form.Withholds(_plan) is null;'
-        To = '        && Confirmed && _question is not { Outdated: true } && _question?.Form.Withholds(_plan) is null;'
+        From = '        && !HasWaitingProblem && Confirmed && _because is not { JustArrived: true } && _question is not { Outdated: true } && _question?.Form.Withholds(_plan) is null;'
+        To = '        && Confirmed && _because is not { JustArrived: true } && _question is not { Outdated: true } && _question?.Form.Withholds(_plan) is null;'
         Test = 'Bws.Gui.Tests.WaitingGuards.A_wrong_box_stops_the_press_before_any_run_is_given_a_number'
     },
     @{
@@ -3035,7 +3035,7 @@ $mutations = @(
     @{
         # An undefined number parses and prints as itself, so only IsDefined refuses it.
         Name = 'hand-over: an enum value that is not a member is refused'
-        File = 'src\Bws.Gui\ViewModels\HandOver.cs'
+        File = 'src\Bws.Core\PassedArgument.cs'
         From = '            && Enum.IsDefined(value)'
         To = '            && true'
         Test = 'HandOverTests.A_hand_over_this_program_could_not_have_written_is_refused_whole'
@@ -3043,7 +3043,7 @@ $mutations = @(
     @{
         # "Services, Drivers" parses to a member on an enum without flags - only the round trip refuses it.
         Name = 'hand-over: an enum value has to be written exactly as its member'
-        File = 'src\Bws.Gui\ViewModels\HandOver.cs'
+        File = 'src\Bws.Core\PassedArgument.cs'
         From = '            && string.Equals(value.ToString(), text, StringComparison.Ordinal);'
         To = '            && true;'
         Test = 'HandOverTests.A_hand_over_this_program_could_not_have_written_is_refused_whole'
@@ -3051,8 +3051,8 @@ $mutations = @(
     @{
         # The cap before decoding - a hostile argument of any length would otherwise be decoded whole.
         Name = 'hand-over: an argument longer than this program writes is refused unread'
-        File = 'src\Bws.Gui\ViewModels\HandOver.cs'
-        From = '        if (text.Length is 0 or > LongestArgument || !Base64Url.IsValid(text))'
+        File = 'src\Bws.Core\PassedArgument.cs'
+        From = '        if (text.Length is 0 or > Longest || !Base64Url.IsValid(text))'
         To = '        if (text.Length is 0 || !Base64Url.IsValid(text))'
         Test = 'HandOverTests.A_value_longer_than_this_program_writes_is_refused_before_it_is_decoded'
     },
@@ -3060,10 +3060,10 @@ $mutations = @(
         # Too many picked to fit: the writer leaves them behind and says so, rather than writing an
         # argument its own reader refuses.
         Name = 'hand-over: a selection too large is left behind rather than overflowing'
-        File = 'src\Bws.Gui\ViewModels\HandOver.cs'
-        # Re-anchored 2026-10-05 (G-7): every candidate goes through one budget check now.
-        From = 'Write(handOver) is { Length: <= LongestArgument } written ? written : null;'
-        To = 'Write(handOver);'
+        File = 'src\Bws.Core\PassedArgument.cs'
+        # Every candidate goes through one budget check, shared with a proposal of an assistant.
+        From = 'is { Length: <= Longest } text ? text : null;'
+        To = 'is { } text ? text : null;'
         Test = 'HandOverTests.A_selection_too_large_to_carry_is_left_behind_and_says_so'
     },
     @{
@@ -3993,15 +3993,15 @@ $mutations = @(
         # the entry that failed. The mutant asks over the picked rows.
         Name = 'in the way: asked over the plan on the sheet, not over the picked rows'
         File = 'src\Bws.Gui\PlanDoors.cs'
-        From = '        var again = shown.Action with { IncludeDependents = true };'
-        To = '        var again = shown.Action with { IncludeDependents = true, ServiceNames = Picking.Names(_picked()) };'
+        From = 'asked with { Action = shown.Action with { IncludeDependents = true } }'
+        To = 'asked with { Action = shown.Action with { IncludeDependents = true, ServiceNames = Picking.Names(_picked()) } }'
         Test = 'InTheWayGuards.The_offer_asks_over_the_plan_on_the_sheet_not_over_the_picked_rows'
     },
     @{
         Name = 'in the way: the plan is asked again with the dependants'
         File = 'src\Bws.Gui\PlanDoors.cs'
-        From = '        var again = shown.Action with { IncludeDependents = true };'
-        To = '        var again = shown.Action with { IncludeDependents = false };'
+        From = 'asked with { Action = shown.Action with { IncludeDependents = true } }'
+        To = 'asked with { Action = shown.Action with { IncludeDependents = false } }'
         Test = 'InTheWayGuards.A_stop_offers_to_stop_them_first_and_rebuilds_the_same_sheet'
     },
     @{
@@ -4737,8 +4737,8 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
         Name = 'hand-over: a sheet from a failure hands over the entry it is about'
         File = 'src\Bws.Gui\PlanDoors.cs'
         # Re-anchored 2026-10-20: the dependants ride along since a quick fix's card came through the same door.
-        From = 'IncludeDependents: offer.Dependents), ByName: true),'
-        To = 'IncludeDependents: offer.Dependents)),'
+        From = 'IncludeDependents: offer.Dependents), ByName: true,'
+        To = 'IncludeDependents: offer.Dependents), ByName: false,'
         Test = 'HandOverGuards.A_sheet_opened_from_a_failure_hands_over_the_entry_it_is_about'
     },
     @{
@@ -5805,9 +5805,9 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
         # A damaged argument is refused whole and quietly. Decoded without asking whether it is base64
         # first, it throws out of the reader in a process with administrator rights.
         Name = 'search: a damaged hand-over is refused rather than thrown over'
-        File = 'src\Bws.Gui\ViewModels\HandOver.cs'
-        From = '        if (text.Length is 0 or > LongestArgument || !Base64Url.IsValid(text))'
-        To = '        if (text.Length is 0 or > LongestArgument)'
+        File = 'src\Bws.Core\PassedArgument.cs'
+        From = '        if (text.Length is 0 or > Longest || !Base64Url.IsValid(text))'
+        To = '        if (text.Length is 0 or > Longest)'
         Test = 'HandOverPropertyTests.A_damaged_hand_over_is_taken_or_refused_whole_and_taken_only_in_a_shape_the_window_writes'
     },
     @{

@@ -1,3 +1,4 @@
+using Bws.Core.Assistants;
 using Bws.Gui.ViewModels;
 
 namespace Bws.Gui;
@@ -18,7 +19,9 @@ namespace Bws.Gui;
 /// <b>Never twice in one piece of work.</b> A start this box asked for carries <see cref="Argument"/> and
 /// never asks again - which is what keeps a Windows that hands back no rights from a loop of starts. A window
 /// restarted by "Restart now" or "Restart as admin" carries the hand-over and does not ask either: the person
-/// has answered once already. The catalogue never asks, because it reads nothing from the machine.
+/// has answered once already. The catalogue never asks, because it reads nothing from the machine. <b>And a window
+/// an assistant opened with a plan does not ask</b>: a question of Windows with no plan behind it is one somebody
+/// answers yes to without knowing what it is for, so the plan comes first and its own button asks.
 /// </para>
 /// <para>
 /// <b>Nothing here is a door for anybody else.</b> The argument can only switch the question off. The box is
@@ -38,8 +41,8 @@ internal static class StartupRights
     internal const string Argument = "--rights-asked";
 
     /// <summary>
-    /// Whether this start asks: no rights yet, nothing on the command line saying it is a restart or the
-    /// catalogue, and the box ticked. The box last, because reading it reads a file and the rest is free.
+    /// Whether this start asks: no rights yet, nothing on the command line saying it is a restart, the catalogue or
+    /// a plan of an assistant, and the box ticked. The box last, because reading it reads a file and the rest is free.
     /// </summary>
     /// <param name="wanted">Whether the box is ticked in the file - asked only when everything else says yes.</param>
     internal static bool Asks(bool elevated, IReadOnlyList<string> arguments, Func<bool> wanted)
@@ -48,7 +51,7 @@ internal static class StartupRights
         ArgumentNullException.ThrowIfNull(wanted);
 
         return !elevated
-            && !arguments.Any(argument => argument is Argument or HandOver.Argument or App.CatalogueAsked)
+            && !arguments.Any(argument => argument is Argument or HandOver.Argument or App.CatalogueAsked or AssistantProposal.Argument)
             && wanted();
     }
 

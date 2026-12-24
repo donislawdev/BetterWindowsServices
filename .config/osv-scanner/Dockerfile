@@ -11,14 +11,18 @@
 # the `docker` entry in .github/dependabot.yml proposes the next release of the scanner here,
 # tag and digest together, after the same seven days of cooldown as everything else.
 #
-# v2.7.0 is the newest release on 2026-10-26, published on 2026-10-12, so it is past the cooldown
-# above. The first pin was v2.6.0 because v2.7.0 was two days old on 2026-10-14 and the cooldown
-# applied to that pin as well. The digest is the multi-architecture index, read from ghcr.io on
-# 2026-10-26, and the same read on v2.6.0 returned the digest that was pinned here before, which
-# is how the reading was checked. The image's entry point is the scanner itself.
+# WHY BESIDE dotnet-tools.json AND NOT UNDER .github. GitHub refuses a proposal of Dependabot that
+# changes a file in a folder under .github, unless it is about an action: every attempt at this
+# image from 2026-12-14 on ended in 400 "The request contains invalid or unauthorized changes"
+# (dependabot-core issue 15237). dotnet-tools.json here pins the scanner of sonar.yml the same way.
+#
+# v2.8.0 was published on 2026-12-17, so it is past the cooldown on 2026-12-24. The digest is the
+# multi-architecture index, read from ghcr.io that day, and the same read on v2.7.0 returned the
+# digest that was pinned here before, which is how the reading was checked. The image's entry
+# point is the scanner itself.
 #
 # NOT AS ROOT, which is what the image would run as by itself. The scanner reads a checkout mounted
-# read only and prints a report, so it needs no rights at all. Measured on 2026-12-21 with v2.7.0:
+# read only and prints a report, so it needs no rights at all. Measured on 2026-12-24 with v2.8.0:
 # the canary and a list of 67 packages gave the same report, byte for byte, as root and as this user.
-FROM ghcr.io/google/osv-scanner:v2.7.0@sha256:4f3b7e2c64b9d38a5febc5a7e4a3dfef1d1362f726dea7a2ef4762b46469fcd0
+FROM ghcr.io/google/osv-scanner:v2.8.0@sha256:ac5adadd5ad1bedcb2b09b68f7955084237754dbcc2cb77220fdb05d3d71cb7e
 USER 65532:65532

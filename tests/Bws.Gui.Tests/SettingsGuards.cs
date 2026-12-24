@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Input;
+using Bws.Core.Assistants;
 using Bws.Gui.ViewModels;
 
 namespace Bws.Gui.Tests;
@@ -385,7 +386,10 @@ public sealed class SettingsGuards
         new(["en"], "en", "en", null, RememberRecent: true, @"C:\nowhere\BetterWindowsServices\bws-preferences.json", StartAsAdministrator: false, Elevated: true);
 
     /// <summary>Nothing kept, no plan running, and every change going nowhere.</summary>
-    internal static readonly SettingsHands Quiet = new(() => [], () => false, _ => { }, _ => { }, () => (true, true), _ => { }, () => true);
+    internal static readonly SettingsHands Quiet = new(() => [], () => false, _ => { }, _ => { }, () => (true, true), _ => { }, () => true, NoAssistants);
+
+    /// <summary>The card about AI assistants as it starts: nothing allowed, and every press refused.</summary>
+    internal static AssistantHands NoAssistants => new(() => new AssistantAccessReading(AssistantReach.Off, null), _ => "No.", () => null, string.Empty, null);
 
     private static bool Before(string text, string first, string second) =>
         text.IndexOf(first, StringComparison.Ordinal) is >= 0 and var at

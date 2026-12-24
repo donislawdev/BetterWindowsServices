@@ -20,15 +20,19 @@ public sealed class SheetQuestion : Observable
     private bool _outdated;
     private readonly string _shownAs;
 
-    internal SheetQuestion(SheetForm form, BulkAction asking, string? shownAs)
+    internal SheetQuestion(SheetForm form, BulkAction asking, string? shownAs, SheetReason? because = null)
     {
         Form = form;
+        Because = because;
         Asking = asking;
         _shownAs = shownAs ?? string.Empty;
     }
 
     /// <summary>What the person fills in.</summary>
     public SheetForm Form { get; }
+
+    /// <summary>Who asked, when it was not the person at this window. Said again over every plan the form leads to.</summary>
+    internal SheetReason? Because { get; }
 
     /// <summary>The form when it is a recovery's - what the recovery part of the sheet binds, nothing otherwise.</summary>
     public RecoveryForm? Recovery => Form as RecoveryForm;
