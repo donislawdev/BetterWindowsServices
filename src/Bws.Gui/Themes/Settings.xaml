@@ -53,6 +53,17 @@
     </Style>
 
     <!--
+        One line of that list over a LanguageOption of the model. One GroupName, because each button stands in a
+        presenter of its own and WPF would otherwise make each one a group of one.
+    -->
+    <DataTemplate x:Key="LanguageOptionTemplate">
+        <RadioButton Style="{StaticResource LanguageOption}"
+                     GroupName="SettingsLanguage"
+                     Content="{Binding Label}"
+                     IsChecked="{Binding IsOn, Mode=TwoWay}" />
+    </DataTemplate>
+
+    <!--
         A SWITCH IN A CARD, starting where the text above it starts. The library's check box carries a padding
         of 11,5,11,6 around its box and the radio button carries none - read from their templates with
         tools/wpfui-probe (probe template DefaultCheckBoxStyle) on 2026-11-17, after the first picture showed the

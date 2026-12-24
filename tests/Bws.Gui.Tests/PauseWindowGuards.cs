@@ -69,6 +69,34 @@ public sealed class PauseWindowGuards
         WpfHost.On(window.Close);
     }
 
+    /// <summary>
+    /// A service says what it takes by itself, usually once it is up, so a window opened while it was starting holds a
+    /// no that has stopped being true. Nothing in the list moves when it changes, and the button has to.
+    /// </summary>
+    [Fact]
+    public async Task A_service_that_begins_to_take_pauses_can_be_paused_without_reading_the_list_again()
+    {
+        var machine = new LiveMachine(Rows.Entry("Spooler"));
+        var model = new MainViewModel(machine, new SteppedClock());
+        var window = WpfHost.Window(model);
+
+        await WpfHost.On(model.LoadAsync);
+        WpfHost.On(() => window.Entries.SelectedItem = model.Rows[0]);
+        WpfHost.Settled();
+
+        Assert.False(WpfHost.On(() => window.Actions.Under(ActionKind.Pause).IsEnabled), "Pause is on over a service that takes none, so this proves nothing.");
+
+        machine.TakePauses("Spooler");
+        await WpfHost.On(model.RefreshAsync);
+        WpfHost.Settled();
+
+        Assert.True(WpfHost.On(() => window.Actions.Under(ActionKind.Pause).IsEnabled), "The service takes a pause now and the button still says it does not.");
+        Assert.False(WpfHost.On(() => model.Rows[0].RecentlyChanged), "A row lit up although nothing in it changed.");
+        Assert.True((await WpfHost.On(() => model.PlanAsync(new BulkAction(ActionKind.Pause, ["Spooler"])))).IsRunnable, "The plan still refuses it.");
+
+        WpfHost.On(window.Close);
+    }
+
     [Fact]
     public void A_refusal_of_one_entry_is_said_in_the_singular_with_its_own_sentence()
     {

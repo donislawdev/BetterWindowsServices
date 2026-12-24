@@ -18,10 +18,10 @@ public partial class StatusRow : UserControl
     internal System.Windows.Documents.Hyperlink NoticeLinkWords => FoldLink;
 
     /// <summary>
-    /// The words "Show every instance" inside the sentence about folded copies, pressed.
+    /// The words "Show them" inside the sentence about hidden copies, pressed.
     ///
     /// <b>Point 8(d) of `docs/11` 2.14.</b> The sentence used to name the switch and leave the
-    /// reader to find it on the row above - now the name is the switch. It only ever turns the
+    /// reader to find it on the row above - now the words are the switch. It only ever turns the
     /// folding OFF: the sentence exists because copies are folded, so there is nothing to fold
     /// back from where it stands, and the switch above is where that is done.
     ///

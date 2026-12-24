@@ -191,7 +191,7 @@ public sealed class ColumnGuards
         row.PropertyChanged += (_, changed) => said.Add(changed.PropertyName);
 
         row.Absorb(
-            new ScmStatus("Spooler", EntryStatus.Stopped, Reading<int>.Absent()),
+            ScmStatus.Of(Rows.Stopped("Spooler")),
             DateTimeOffset.UnixEpoch);
 
         Assert.Contains("Item[]", said);
@@ -220,7 +220,7 @@ public sealed class ColumnGuards
 
         // And then it stops, with nothing waiting to start it. Same configuration, different answer.
         row.Absorb(
-            new ScmStatus("Spooler", EntryStatus.Stopped, Reading<int>.Absent()),
+            ScmStatus.Of(Rows.Stopped("Spooler")),
             DateTimeOffset.UnixEpoch);
 
         Assert.Equal(CellShapes.Against, row.AgainstShape);

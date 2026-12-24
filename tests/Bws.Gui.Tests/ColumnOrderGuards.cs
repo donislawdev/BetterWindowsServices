@@ -118,7 +118,7 @@ public sealed class ColumnOrderGuards
         var beforeTheChange = built;
 
         moving.Absorb(
-            new ScmStatus("Spooler", EntryStatus.Stopped, Reading<int>.Absent()),
+            ScmStatus.Of(Rows.Stopped("Spooler")),
             DateTimeOffset.UnixEpoch);
 
         order.Compare(moving, other);

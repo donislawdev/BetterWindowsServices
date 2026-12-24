@@ -260,7 +260,9 @@ public sealed class EntryRow : Observable
     /// </summary>
     internal bool Absorb(ScmStatus status, DateTimeOffset now)
     {
-        if (_entry.Status == status.Status && SameProcess(_entry.ProcessId, status.ProcessId))
+        var stands = _entry.Status == status.Status && SameProcess(_entry.ProcessId, status.ProcessId);
+
+        if (stands && _entry.AcceptsStop == status.AcceptsStop && _entry.AcceptsPause == status.AcceptsPause)
         {
             return false;
         }
@@ -269,8 +271,17 @@ public sealed class EntryRow : Observable
         {
             Status = status.Status,
             ProcessId = status.ProcessId,
+            AcceptsStop = status.AcceptsStop,
+            AcceptsPause = status.AcceptsPause,
             Memory = SameProcess(_entry.ProcessId, status.ProcessId) ? _entry.Memory : MemoryOfAnother(_entry.Memory, status.ProcessId)
         };
+
+        // What it accepts has no cell, so there is nothing to redraw and nothing to light up. It still counts as
+        // moved: the buttons over the list and the next plan answer from it.
+        if (stands)
+        {
+            return true;
+        }
 
         StatusShape = CellFaces.StatusShape(_entry.Status);
 

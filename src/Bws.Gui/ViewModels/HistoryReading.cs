@@ -154,7 +154,7 @@ public sealed partial class HistoryReading : Observable, IEntryHistory, IMiddleV
 
         var changes = history.Of(serviceName);
         var lines = ChangeGroup.Of(changes).Select(Line).ToList();
-        var section = DetailSection.Written(Heading, lines, string.Join(" ", HistoryWords.Admissions(history, changes, oneEntry: true)));
+        var section = DetailSection.Written(Heading, lines, string.Join(" ", HistoryWords.Admissions(history, changes, oneEntry: true).Select(note => note.Text)));
 
         _made = (history, serviceName, section);
 

@@ -31,7 +31,7 @@ public static partial class Catalogue
         public IReadOnlyList<ScmEntry> ReadAll() => entries;
 
         public IReadOnlyList<ScmStatus> ReadStatuses() =>
-            [.. entries.Select(entry => new ScmStatus(entry.ServiceName, entry.Status, entry.ProcessId))];
+            [.. entries.Select(ScmStatus.Of)];
 
         // Nothing depends on anything here: a plan over a specimen names the specimen alone,
         // which is the plan that is easiest to read on a sheet.

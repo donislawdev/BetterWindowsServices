@@ -62,6 +62,28 @@ public sealed class SettingsDoorGuards
     }
 
     /// <summary>
+    /// The page has its own way back, as every view that stands where the list was has - no tab is marked while it is
+    /// up, so until 2026-12-23 nothing on the page said how to leave it (UX-GUI-032).
+    /// </summary>
+    [Fact]
+    public void Back_to_the_list_puts_the_page_away()
+    {
+        var window = WpfHost.Window();
+        var model = WpfHost.On(() => (MainViewModel)window.DataContext);
+
+        WpfHost.On(() => model.Tabs.ShowingSettings = true);
+
+        Assert.Equal(Visibility.Visible, WpfHost.On(() => window.Preferences.Visibility));
+
+        WpfHost.On(() => window.Preferences.Back.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)));
+
+        Assert.False(WpfHost.On(() => model.Tabs.ShowingSettings));
+        Assert.Equal(Visibility.Collapsed, WpfHost.On(() => window.Preferences.Visibility));
+
+        WpfHost.On(window.Close);
+    }
+
+    /// <summary>
     /// The keyboard lands on the marked language, and on the first line when none is marked - a kept language
     /// this window cannot open in marks nothing.
     /// </summary>

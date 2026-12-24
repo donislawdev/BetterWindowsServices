@@ -71,32 +71,33 @@ internal static class HistoryWords
     /// <param name="history">The whole history, for what the log can speak for.</param>
     /// <param name="shown">The changes the sentences stand over - all of them, or one entry's.</param>
     /// <param name="oneEntry">True under the panel about one entry, false over the whole machine.</param>
-    internal static IReadOnlyList<string> Admissions(ChangeHistory history, IReadOnlyList<ServiceChange> shown, bool oneEntry)
+    internal static IReadOnlyList<HistoryNote> Admissions(ChangeHistory history, IReadOnlyList<ServiceChange> shown, bool oneEntry)
     {
         ArgumentNullException.ThrowIfNull(history);
         ArgumentNullException.ThrowIfNull(shown);
 
-        var lines = new List<string> { Reach(history.Log) };
+        // A log somebody cleared has a hole nobody can see into - the one way it starts where it does that is not ordinary.
+        var lines = new List<HistoryNote> { new(Reach(history.Log), Incomplete: history.Log.Cleared is not null) };
 
         if (history.Log.Overwritten)
         {
-            lines.Add(Texts.Of("gui.history.log.overwritten"));
+            lines.Add(new(Texts.Of("gui.history.log.overwritten")));
         }
 
         if (history.Log.Full)
         {
-            lines.Add(Texts.Of("gui.history.log.full"));
+            lines.Add(new(Texts.Of("gui.history.log.full"), Incomplete: true));
         }
 
         // An archived log keeps its past in other files whatever its size is now - H02, the command line's rule.
         if (history.Log.Mode == LogMode.AutoBackup)
         {
-            lines.Add(Texts.Of("gui.history.log.autoBackup"));
+            lines.Add(new(Texts.Of("gui.history.log.autoBackup")));
         }
 
         if (!oneEntry && history.HasInstallations)
         {
-            lines.Add(Texts.Of("gui.history.installedUnderDisplayName"));
+            lines.Add(new(Texts.Of("gui.history.installedUnderDisplayName")));
         }
 
         if (oneEntry)
@@ -105,21 +106,24 @@ internal static class HistoryWords
             // claim to know which installation is this entry's, which is what the event does not say.
             if (history.HasInstallations)
             {
-                lines.Add(Texts.Of("gui.history.installationsNotByName"));
+                lines.Add(new(Texts.Of("gui.history.installationsNotByName")));
             }
 
             if (history.Unnamed > 0)
             {
-                lines.Add(history.Unnamed == 1
-                    ? Texts.Of("gui.history.unnamed.one", history.Unnamed)
-                    : Texts.Of("gui.history.unnamed.many", history.Unnamed));
+                lines.Add(new(
+                    history.Unnamed == 1
+                        ? Texts.Of("gui.history.unnamed.one", history.Unnamed)
+                        : Texts.Of("gui.history.unnamed.many", history.Unnamed),
+                    Incomplete: true));
             }
         }
 
         // Each key whole at its own call - TextKeyGuards finds a key by the call it stands in.
-        lines.Add(shown.Count > 0 ? Texts.Of("gui.history.windowsWords")
+        lines.Add(new(
+            shown.Count > 0 ? Texts.Of("gui.history.windowsWords")
             : oneEntry ? Texts.Of("gui.history.nothingFor")
-            : Texts.Of("gui.history.nothing"));
+            : Texts.Of("gui.history.nothing")));
 
         return lines;
     }

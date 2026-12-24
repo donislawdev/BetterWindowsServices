@@ -3,6 +3,15 @@ using Bws.Core.History;
 namespace Bws.Gui.ViewModels;
 
 /// <summary>
+/// One sentence over the change history, and whether it says that changes are missing from it. Only those are drawn as
+/// a warning (UX-GUI-028): the rest say how to read the table, and four amber lines over an ordinary log made a healthy
+/// machine look like one with a problem.
+/// </summary>
+/// <param name="Text">The sentence.</param>
+/// <param name="Incomplete">Whether changes happened that the history cannot show.</param>
+public sealed record HistoryNote(string Text, bool Incomplete = false);
+
+/// <summary>
 /// The change history of the whole machine, in place of the list - J2, owner's decisions J2-a and J2-b
 /// of 2026-10-20 (`docs/PROJEKT-DRUGA-POLOWA-AUDYTU-20261014.md` section 10). What HistoryView binds to.
 ///
@@ -19,7 +28,7 @@ namespace Bws.Gui.ViewModels;
 /// </summary>
 public sealed class HistorySheet : Observable
 {
-    private IReadOnlyList<string> _admissions = [];
+    private IReadOnlyList<HistoryNote> _admissions = [];
     private string _said = Texts.Of("gui.history.reading");
 
     internal HistorySheet()
@@ -35,7 +44,7 @@ public sealed class HistorySheet : Observable
     /// cleared or is losing its oldest events, what the quotes and the words of Windows mean. No choice
     /// under "Show" hides these - they are not rows.
     /// </summary>
-    public IReadOnlyList<string> Admissions
+    public IReadOnlyList<HistoryNote> Admissions
     {
         get => _admissions;
         private set

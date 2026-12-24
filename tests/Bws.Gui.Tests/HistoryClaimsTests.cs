@@ -33,9 +33,29 @@ public sealed class HistoryClaimsTests
         var archived = HistoryWords.Admissions(
             HistoryLog.Ordinary() with { Log = HistoryLog.Log() with { Mode = LogMode.AutoBackup } }, [], oneEntry: false);
 
-        Assert.DoesNotContain(circular, line => line.Contains("lost nothing", StringComparison.Ordinal));
-        Assert.DoesNotContain(Texts.Of("gui.history.log.autoBackup"), circular);
-        Assert.Contains(Texts.Of("gui.history.log.autoBackup"), archived);
+        Assert.DoesNotContain(circular, line => line.Text.Contains("lost nothing", StringComparison.Ordinal));
+        Assert.DoesNotContain(new HistoryNote(Texts.Of("gui.history.log.autoBackup")), circular);
+        Assert.Contains(new HistoryNote(Texts.Of("gui.history.log.autoBackup")), archived);
+    }
+
+    [Fact]
+    public void Only_a_sentence_about_changes_that_are_missing_is_a_warning()
+    {
+        // UX-GUI-028: four amber lines over an ordinary log made a healthy machine look like one with a problem.
+        var cleared = HistoryLog.Ordinary();
+        var ordinary = cleared with { Log = cleared.Log with { Cleared = null, Overwritten = true } };
+
+        Assert.All(HistoryWords.Admissions(ordinary, ordinary.Changes, oneEntry: false), note => Assert.False(note.Incomplete, note.Text));
+
+        // A log somebody cleared, one that has stopped taking events, and a change nobody could put a name to.
+        Assert.True(HistoryWords.Admissions(cleared, cleared.Changes, oneEntry: false)[0].Incomplete);
+        Assert.Contains(
+            new HistoryNote(Texts.Of("gui.history.log.full"), Incomplete: true),
+            HistoryWords.Admissions(ordinary with { Log = ordinary.Log with { Mode = LogMode.Retain, Full = true } }, [], oneEntry: false));
+        Assert.Contains(
+            new HistoryNote(Texts.Of("gui.history.unnamed.one", 1), Incomplete: true),
+            HistoryWords.Admissions(
+                ordinary with { Changes = [HistoryLog.ByPerson("Spooler", HistoryLog.Day(18, 9)) with { ServiceName = null }] }, [], oneEntry: true));
     }
 
     [Fact]

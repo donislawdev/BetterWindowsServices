@@ -164,11 +164,20 @@ public sealed partial class WindowsScmCatalog(NetworkPaths networkPaths = Networ
                 enumerated.Status,
                 enumerated.ProcessId == 0
                     ? Reading<int>.Absent()
-                    : Reading<int>.Present((int)enumerated.ProcessId)));
+                    : Reading<int>.Present((int)enumerated.ProcessId),
+                Accepted(enumerated.Status, enumerated.AcceptsStop),
+                Accepted(enumerated.Status, enumerated.AcceptsPause)));
         }
 
         return statuses;
     }
+
+    /// <summary>
+    /// The manager reports an empty set of accepted controls for anything that is not running, so this is an absence
+    /// there rather than a no. Present false is a real and different answer: the entry is up and will not take it.
+    /// </summary>
+    private static Reading<bool> Accepted(EntryStatus status, bool reported) =>
+        status == EntryStatus.Stopped ? Reading<bool>.Absent() : Reading<bool>.Present(reported);
 
     public unsafe Reading<IReadOnlyList<string>> ReadDependents(string serviceName)
     {
@@ -262,17 +271,8 @@ public sealed partial class WindowsScmCatalog(NetworkPaths networkPaths = Networ
                 ? Reading<int>.Absent()
                 : Reading<int>.Present((int)enumerated.ProcessId),
 
-            // The manager reports an empty set of accepted controls for anything that is not
-            // running, so this is an absence there rather than a no. Present false is a real
-            // and different answer: the entry is up and will not take a stop.
-            AcceptsStop = enumerated.Status == EntryStatus.Stopped
-                ? Reading<bool>.Absent()
-                : Reading<bool>.Present(enumerated.AcceptsStop),
-
-            // The same empty mask for a stopped entry, so the same absence.
-            AcceptsPause = enumerated.Status == EntryStatus.Stopped
-                ? Reading<bool>.Absent()
-                : Reading<bool>.Present(enumerated.AcceptsPause),
+            AcceptsStop = Accepted(enumerated.Status, enumerated.AcceptsStop),
+            AcceptsPause = Accepted(enumerated.Status, enumerated.AcceptsPause),
 
             StartType = configuration.StartType,
             DelayedAuto = configuration.DelayedAuto,

@@ -129,6 +129,7 @@ internal static class SettingsDoor
         window.Preferences.OpenFolder.Click += async (_, _) =>
             await window.OpenPage(ExternalLinks.Destination.SettingsFolder).ConfigureAwait(true);
 
+        window.Preferences.Back.Click += (_, _) => model.Tabs.ShowingSettings = false;
         window.Preferences.Restart.Click += (_, _) => Restart(window, model, kept, handOver, Elevation.Reopen);
     }
 

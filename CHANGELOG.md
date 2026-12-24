@@ -70,7 +70,10 @@ is not part of this repository.
   missing*. The filters *In transition*, *Could not check* and *Disagrees with itself* are now *Changing
   state*, *Signature not checked* and *Does not match its startup type*. *Show every instance* is *Show
   every copy*, and the *Windows will* column is *On failure*.
-- Long names of fields in the details of a service no longer push the values aside.
+- *Settings* has a *Back to the list* button, and long names of fields in the details of a service no longer
+  push the values aside.
+- The sentences above the change history are grey now, because most of them only explain the table. A sentence
+  is amber when it says that changes are missing from what you see.
 - A comparison of two snapshots is easier to read. It has three parts: entries whose settings changed,
   entries where only the program was replaced (an update of Windows or of a driver), and entries that
   merely started or stopped. After an update of Windows the one startup type somebody changed used to
@@ -120,6 +123,8 @@ is not part of this repository.
   when they cannot find the name you typed, because the service may exist and only be hidden from
   that session. The sentence also says what to do about it now: run the same command from an
   elevated prompt.
+- *Pause* in the window no longer refuses a service that was still starting when the list was read. The
+  window now notices when a service begins to accept a pause.
 - `bws --help` no longer shows `--dependents` beside `bws start`. The command always refused it,
   because Windows starts whatever a service needs by itself.
 

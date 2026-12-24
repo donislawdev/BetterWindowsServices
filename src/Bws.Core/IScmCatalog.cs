@@ -12,13 +12,31 @@ namespace Bws.Core;
 /// Absent for anything not running. Zero is a value and "not running" is not, so the two do
 /// not share a spelling.
 /// </param>
+/// <param name="AcceptsStop">Whether it takes a stop now. Absent for a stopped entry, as in <see cref="ScmEntry"/>.</param>
+/// <param name="AcceptsPause">
+/// Whether it takes a pause now. A service says so itself and usually only once it is up, so a watcher that kept the
+/// answer from the moment it was starting would go on refusing a pause the running service takes.
+/// </param>
 /// <remarks>
-/// Three members rather than a whole entry, and the shortness is the point. Everything else
-/// an entry carries is configuration - somebody has to change it deliberately - and reading
-/// it costs a handle per entry. This is what a window watching a machine needs between one
-/// second and the next.
+/// Not a whole entry, and the shortness is the point. Everything else an entry carries is
+/// configuration - somebody has to change it deliberately - and reading it costs a handle per
+/// entry. This is what a window watching a machine needs between one second and the next.
 /// </remarks>
-public readonly record struct ScmStatus(string ServiceName, EntryStatus Status, Reading<int> ProcessId);
+public readonly record struct ScmStatus(
+    string ServiceName,
+    EntryStatus Status,
+    Reading<int> ProcessId,
+    Reading<bool> AcceptsStop,
+    Reading<bool> AcceptsPause)
+{
+    /// <summary>The moving parts of an entry somebody already holds.</summary>
+    public static ScmStatus Of(ScmEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+
+        return new ScmStatus(entry.ServiceName, entry.Status, entry.ProcessId, entry.AcceptsStop, entry.AcceptsPause);
+    }
+}
 
 /// <summary>
 /// Everything the rest of the tool is allowed to know about the service control

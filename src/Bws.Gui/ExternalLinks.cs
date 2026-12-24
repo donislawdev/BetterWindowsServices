@@ -85,7 +85,7 @@ internal static class ExternalLinks
         /// <summary>The support page, from the Donate button.</summary>
         Support,
 
-        /// <summary>The project's repository, from the GitHub button.</summary>
+        /// <summary>The project's repository, from the help menu.</summary>
         Repository,
 
         /// <summary>The query language page, from the help menu.</summary>
@@ -178,7 +178,7 @@ internal static class ExternalLinks
     private static readonly ShellHandover QueryLanguage = Page(QueryLanguagePage);
 
     /// <summary>
-    /// The project's repository, from the GitHub button left of Donate - owner's decision of
+    /// The project's repository, from the help menu - a button beside Donate at first, owner's decision of
     /// 2026-10-14. It is where the source, the issues and the releases are, so a person who wants
     /// to read the code, report something or fetch another version is one press away from it.
     /// </summary>

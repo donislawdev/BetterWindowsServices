@@ -10,7 +10,7 @@
         2026-10-20 (`docs/PROJEKT-DRUGA-POLOWA-AUDYTU-20261014.md` section 10, J2). Bound to a
         ViewModels.HistorySheet, which stays for as long as this is up and is filled again by every reading.
 
-        IN PLACE OF THE LIST, LIKE THE COMPARISON - opened from "Audit..." (owner's decision J2-a), and the
+        IN PLACE OF THE LIST, LIKE THE COMPARISON - opened from "Audit" (owner's decision J2-a), and the
         window collapses the list's own controls while this is up, because they act on a list that is not
         on screen. The comparison's arrangement, row for row: title and the way back on one line, what the
         answer admits about itself above the table, "Show", then the table or a sentence in its place.
@@ -74,9 +74,8 @@
         </Grid>
 
         <!--
-            HOW FAR BACK THE LOG REACHES, AND WHAT THE QUOTES AND THE WORDS OF WINDOWS MEAN - in the notice
-            voice the comparison's caveats use, because each is something the answer has to admit about
-            itself. The AutomationId is on the ItemsControl, never on a panel: a layout panel gets no
+            HOW FAR BACK THE LOG REACHES, AND WHAT THE QUOTES AND THE WORDS OF WINDOWS MEAN. Grey, and amber only
+            for a sentence saying changes are missing - HistoryNote says why. The AutomationId is on the ItemsControl, never on a panel: a layout panel gets no
             automation peer. No choice under "Show" hides these - they are not rows.
         -->
         <ItemsControl Grid.Row="1"
@@ -84,10 +83,19 @@
                       ItemsSource="{Binding Admissions}">
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                    <TextBlock Text="{Binding}"
+                    <TextBlock Text="{Binding Text}"
                                TextWrapping="Wrap"
-                               Margin="{StaticResource MarginAboveStatus}"
-                               Style="{StaticResource NoticeText}" />
+                               Margin="{StaticResource MarginAboveStatus}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource SubduedText}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Incomplete}" Value="True">
+                                        <Setter Property="Foreground" Value="{StaticResource MeaningWarning}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
