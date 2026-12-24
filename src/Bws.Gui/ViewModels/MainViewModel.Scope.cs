@@ -123,6 +123,13 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>
+    /// The rows have been worked out again - after a reading, a keystroke in the search box, another list or the
+    /// switch that folds the copies. For what stands beside the list and answers to the picked rows: a service stops,
+    /// and a row comes to stand for more or fewer entries, without anybody touching the selection.
+    /// </summary>
+    internal event EventHandler? RowsReworked;
+
+    /// <summary>
     /// The sentence behind the empty search box, naming what the box searches - which is the list
     /// somebody is standing on, not the whole machine.
     ///

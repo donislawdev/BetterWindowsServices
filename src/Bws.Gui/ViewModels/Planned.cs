@@ -113,7 +113,7 @@ public sealed partial class Planned : Checked
     /// product can have. It sits before the typed name because it is a "can this be done" clause,
     /// and after the plan because a plan with nothing to run has no box on it.
     public bool CanCarryOut =>
-        Showing && Elevated && !Busy && _run is null && _plan is { IsRunnable: true }
+        Showing && Elevated && !Busy && _run is null && _plan is { IsRunnable: true, ChangesNothing: false }
         && !HasWaitingProblem && Confirmed && _question is not { Outdated: true } && _question?.Form.Withholds(_plan) is null;
 
     /// <summary>
@@ -140,7 +140,7 @@ public sealed partial class Planned : Checked
     /// is now only ever about rights standing between somebody and a plan that could run, which is
     /// what lets the way out stand beside it in the footer.
     /// </summary>
-    public string Blocked => Showing && !Elevated && _plan is { IsRunnable: true }
+    public string Blocked => Showing && !Elevated && _plan is { IsRunnable: true, ChangesNothing: false }
         ? Texts.Of("gui.plan.blocked.notElevated")
         : string.Empty;
 
@@ -175,6 +175,9 @@ public sealed partial class Planned : Checked
         : _plan is null && _question is { Form.HasProblem: true } ? Texts.Of("gui.plan.blocked.formFix")
         : _plan is null && _question is not null ? Texts.Of("gui.plan.blocked.form")
         : _plan is not { IsRunnable: true } ? Texts.Of("gui.plan.blocked.nothingToRun")
+
+        // Before the rights, because no rights would give this plan something to do.
+        : _plan.ChangesNothing ? Texts.Of("gui.plan.blocked.changesNothing")
         : !Elevated ? Texts.Of("gui.plan.blocked.notElevated")
         : Busy ? Texts.Of("gui.plan.blocked.running")
         : _run is not null ? Texts.Of("gui.plan.blocked.alreadyDone")
@@ -199,17 +202,31 @@ public sealed partial class Planned : Checked
         // A SELECTION carrying a heavy warning is refused rather than asked about (backlog 475), so
         // its button says the sentence the footer does - naming a box that is not on the screen
         // would be the same dead end moved from the footer to the tooltip.
-        : !Confirmed && RefusesSelection ? Texts.Of("gui.plan.confirm.selection")
-        : !Confirmed ? Texts.Of("gui.plan.blocked.notTyped", TypeTheName)
+        : !Confirmed ? PlanWords.NotConfirmed(RefusesSelection, TypeTheName)
         : Texts.Of("gui.plan.carryOut.hint");
 
     /// <summary>Every step, in the order it would happen, numbered as a person would count them.</summary>
     public IReadOnlyList<PlanLine> Steps => _plan is { } plan ? _steps.For(plan) : [];
 
     private readonly Once<BulkPlan, IReadOnlyList<PlanLine>> _steps = new(plan =>
-    [
-        .. plan.Steps.Select((step, index) => new PlanLine(Line(step, index + 1), step.Reason == StepReason.Requested))
-    ]);
+    {
+        var mixed = Mixed(plan);
+
+        // NO STEPS UNDER A PLAN THAT CHANGES NOTHING, since 2026-12-23 - UX-GUI-023. "1. start Spooler" under a
+        // sentence saying Spooler is running already reads as two answers to one question.
+        return
+        [
+            .. (plan.ChangesNothing ? [] : plan.Steps).Select((step, index) => new PlanLine(
+                Line(step, index + 1, mixed ? PlanWords.Reason(step.Reason) : string.Empty),
+                step.Reason == StepReason.Requested))
+        ];
+    });
+
+    /// <summary>
+    /// Whether anything in the plan is there for another reason than being asked for. Why a step is there is said to
+    /// tell those apart, so where every step was asked for the words say nothing (UX-GUI-030).
+    /// </summary>
+    private static bool Mixed(BulkPlan plan) => plan.Steps.Any(step => step.Reason != StepReason.Requested);
 
     /// <summary>
     /// One step as a person reads it.
@@ -222,34 +239,32 @@ public sealed partial class Planned : Checked
     /// <b>Cut where the name stands since 2026-09-24</b>, so the panel can set the entry apart from
     /// "stop" and the reason around it - <see cref="NamedSentence"/>.
     /// </summary>
-    private static NamedSentence Line(PlanStep step, int number) =>
+    private static NamedSentence Line(PlanStep step, int number, string reason) =>
         NamedSentence.Around(
-            step.Operation == StepOperation.SetStartType
+            (step.Operation == StepOperation.SetStartType
                 ? Texts.Of(
                     "gui.plan.step.startType",
                     number,
                     NamedSentence.Slot,
                     CellFaces.SettingLabel(step.To!.Value),
-                    PlanWords.Reason(step.Reason))
+                    reason)
 
                 // A recovery write says what it writes, as a start type does - only the parts it names.
                 : step.Recovering is { } write
-                ? Texts.Of(
-                    "gui.plan.step.recovery",
-                    number,
-                    NamedSentence.Slot,
-                    RecoveryWords.Written(write.Change),
-                    PlanWords.Reason(step.Reason))
+                ? Texts.Of("gui.plan.step.recovery", number, NamedSentence.Slot, RecoveryWords.Written(write.Change), reason)
 
                 // An account step says which account, as a start type says which type (since 2026-11-30).
                 : step.Account is { } account
-                ? PlanWords.AccountStep(step.Operation, number, NamedSentence.Slot, account.Account.Name, PlanWords.Reason(step.Reason))
-                : Texts.Of(
-                    "gui.plan.step",
-                    number,
-                    PlanWords.Word(step.Operation),
-                    NamedSentence.Slot,
-                    PlanWords.Reason(step.Reason)),
+                ? PlanWords.AccountStep(step.Operation, number, NamedSentence.Slot, account.Account.Name, reason)
+
+                // WHICH PROCESS, IN THE STEP THAT ENDS IT, since 2026-12-23 - the owner's decision D4. The number
+                // stood on the button until then ("End process 4812"), which named a thing nobody had picked.
+                : step is { Operation: StepOperation.Terminate, ProcessId: { } process }
+                ? Texts.Of("gui.plan.step.terminate", number, process, NamedSentence.Slot, reason)
+                : Texts.Of("gui.plan.step", number, PlanWords.Word(step.Operation), NamedSentence.Slot, reason))
+
+            // A step with no reason to give ends at its last word rather than at a space.
+            .TrimEnd(),
             step.ServiceName);
 
     /// <summary>
@@ -292,7 +307,15 @@ public sealed partial class Planned : Checked
     // "Offered" rather than "Offering" for the element, which DeadCodeGuards reads by name and would take for a
     // caller of ActionBar.Offering.
     private readonly Once<(BulkPlan Plan, bool Offered), IReadOnlyList<PlanSentence>> _warnings = new(on =>
-        PlanSentence.Of([.. on.Plan.Warnings.Where(warning => !Heavy(warning))], on.Plan.Action.Kind, on.Offered));
+    {
+        // "Already in that state" stands at the top of a plan that changes nothing, so it is not said again below.
+        var saidByTheNotice = on.Plan.ChangesNothing;
+
+        return PlanSentence.Of(
+            [.. on.Plan.Warnings.Where(warning => !Heavy(warning) && !(saidByTheNotice && warning.Kind == PlanWarningKind.AlreadyThere))],
+            on.Plan.Action.Kind,
+            on.Offered);
+    });
 
     /// <summary>
     /// Whether the plan may still be asked differently - nothing has been carried out and nothing is being. A
@@ -347,12 +370,23 @@ public sealed partial class Planned : Checked
     public string Notice => !Showing ? string.Empty
         : Busy ? Underway.Notice
         : _plan is null && _question is { } asked ? asked.Notice
+        : _run is null && _plan is { ChangesNothing: true } idle ? AfterTheReason(NothingToDo(idle))
         : _run is null && _question is not null ? SheetQuestion.Under(Warnings.Count, Problems.Count)
         : _run is not { } run
-            ? _because.Length == 0
-                ? Texts.Of("gui.plan.notice.notYet")
-                : Texts.Of("gui.plan.notice.because", _because, Texts.Of("gui.plan.notice.notYet"))
+            ? AfterTheReason(Texts.Of("gui.plan.notice.notYet"))
             : PlanWords.ThenComingBack(FinishedRun.Read(run, Named(run.Plan)).Sentence, run);
+
+    /// <summary>
+    /// The first sentence of a plan that would change nothing - UX-GUI-023. It stood as a warning under the steps
+    /// until 2026-12-23, below a live red button.
+    /// </summary>
+    private string NothingToDo(BulkPlan plan) => Asked(plan) == 1
+        ? Texts.Of("gui.plan.notice.nothing.one", Named(plan))
+        : Texts.Of("gui.plan.notice.nothing.many");
+
+    /// <summary>A sentence after the reason this sheet was opened, when it was opened for one.</summary>
+    private string AfterTheReason(string sentence) =>
+        _because.Length == 0 ? sentence : Texts.Of("gui.plan.notice.because", _because, sentence);
 
     /// <summary>
     /// Puts a plan on screen, and says whether there was anything to put there.

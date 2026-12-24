@@ -43,7 +43,6 @@ public sealed class DeadCodeGuards
     private static readonly Dictionary<string, string> KeptWithoutACaller = new(StringComparer.Ordinal)
     {
         ["Bws.Gui.ActionBar.Offering"] = ScreenSeam,
-        ["Bws.Gui.ActionBar.OverviewBack"] = ScreenSeam,
         ["Bws.Gui.StatusRow.NoticeLinkWords"] = ScreenSeam,
         ["Bws.Gui.MainWindow.HeadingMenu"] = ScreenSeam,
         ["Bws.Gui.MainWindow.HoldingForScroll"] = ScreenSeam,

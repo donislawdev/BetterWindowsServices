@@ -84,14 +84,21 @@ public sealed class TriggerPhrases(Func<Sentence, string> said)
     {
         ArgumentNullException.ThrowIfNull(trigger);
 
-        return (trigger.Data ?? []).Select(item => (TriggerParts.TypeOf(item), Printable.Of(TriggerParts.Values(item))) switch
+        return (trigger.Data ?? []).Select(Item);
+    }
+
+    private string Item(TriggerDataDocument item)
+    {
+        var values = Printable.Of(TriggerParts.Values(item));
+
+        return TriggerParts.TypeOf(item) switch
         {
-            (TriggerDataType.Level, var values) => Say("trigger.level", values),
-            (TriggerDataType.KeywordAny, var values) => Say("trigger.keywordAny", values),
-            (TriggerDataType.KeywordAll, var values) => Say("trigger.keywordAll", values),
-            (TriggerDataType.Unknown, var values) => Say("trigger.unknownType", values),
-            var (_, values) => values
-        });
+            TriggerDataType.Level => Say("trigger.level", values),
+            TriggerDataType.KeywordAny => Say("trigger.keywordAny", values),
+            TriggerDataType.KeywordAll => Say("trigger.keywordAll", values),
+            TriggerDataType.Unknown => Say("trigger.unknownType", values),
+            _ => values
+        };
     }
 
     /// <summary>

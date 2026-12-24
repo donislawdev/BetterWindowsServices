@@ -79,7 +79,10 @@ internal static class CountedWords
         // one has a sentence of its own with the field's name in it, refusedByBoth.
         "fields",
         // 2026-12-23, the driver check: "{0} driver packages could not be read". One has a sentence of its own.
-        "packages"
+        "packages",
+        // 2026-12-23, the line under the list: "{0} copies made for signed-in users are hidden". One has a sentence of
+        // its own, gui.status.folded.one.
+        "copies"
     ];
 
     /// <summary>

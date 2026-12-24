@@ -30,17 +30,14 @@ public sealed class RightsMarkGuards
         {
             var bar = new ActionBar { NeedsRights = true };
 
-            bar.Picked(1, onlyDrivers: false);
+            bar.Picked(new Selection([Rows.Entry("Spooler")]));
 
             return (Shown(bar), bar.Stop.ToolTip as string);
         });
 
-        // Nine, not twelve: Refresh, Export and Overview change nothing, so they wear nothing. "Set
-        // recovery..." joined the verbs that open a plan on 2026-11-24 (backlog 555 a2), "Pause..." and
-        // "Resume..." on 2026-11-25 (555 b), and on 2026-11-30 (555 c) it became "Recovery and account...",
-        // one button for both forms - still nine, and still nine since 2026-12-02, when it became "Edit..." with
-        // the tags and note form as its third item (556).
-        Assert.Equal(9, shields);
+        // Five, not eight: Refresh, Export and Audit change nothing, so they wear nothing. Nine until 2026-12-23, when
+        // seven of the verbs went under "More", which wears one for all of them.
+        Assert.Equal(5, shields);
         Assert.Equal(Texts.Of("gui.action.stop.hint") + " " + Texts.Of("gui.action.needsRights"), tip);
     }
 
@@ -53,13 +50,14 @@ public sealed class RightsMarkGuards
         {
             var bar = new ActionBar { NeedsRights = false };
 
-            bar.Picked(1, onlyDrivers: false);
+            bar.Picked(new Selection([Rows.Entry("Spooler")]));
 
             return (Shown(bar), bar.Stop.ToolTip as string);
         });
 
         Assert.Equal(0, shields);
-        Assert.Equal(Texts.Of("gui.action.stop.hint"), tip);    }
+        Assert.Equal(Texts.Of("gui.action.stop.hint"), tip);
+    }
 
     /// <summary>
     /// The shield takes its room out of the button's left padding rather than widening the button by
@@ -88,7 +86,7 @@ public sealed class RightsMarkGuards
         {
             var bar = new ActionBar { NeedsRights = false };
 
-            bar.Picked(1, onlyDrivers: false);
+            bar.Picked(new Selection([Rows.Entry("Spooler")]));
 
             var without = WriteButtons(bar);
 
@@ -105,12 +103,12 @@ public sealed class RightsMarkGuards
                 with.Zip(without, (wide, narrow) => (Before: narrow.RightGap, After: wide.RightGap)).ToArray());
         });
 
-        // NOT VACUOUS: nine buttons wear the shield, so nine have to have grown at all.
-        Assert.Equal(9, grown.Count(by => by > 0));
+        // NOT VACUOUS: five buttons wear the shield, so five have to have grown at all.
+        Assert.Equal(5, grown.Count(by => by > 0));
         Assert.All(grown.Where(by => by > 0), by => Assert.True(
             footprint - by > ordinary / 2,
             $"A write button grew by {by} with the shield, whose mark and gap take {footprint} - so the shield took {footprint - by} of "
-            + $"a left padding of {ordinary}, not most of it, and the bar that cannot wrap grows by the rest on every one of nine buttons."));
+            + $"a left padding of {ordinary}, not most of it, and the bar that cannot wrap grows by the rest on every one of five buttons."));
         Assert.All(edges, edge => Assert.True(
             Math.Abs(edge.After - edge.Before) < 0.5,
             $"A label ends {edge.Before} short of its button's right edge without the shield and {edge.After} with it - so the "
@@ -149,7 +147,7 @@ public sealed class RightsMarkGuards
     }
 
     /// <summary>
-    /// The nine write buttons laid out, in the order the bar holds them: each one's width, its left
+    /// The five write buttons laid out, in the order the bar holds them: each one's width, its left
     /// padding, and how far its label ends short of its right edge.
     /// </summary>
     private static (double Width, double LeftPadding, double RightGap)[] WriteButtons(ActionBar bar)
@@ -158,9 +156,7 @@ public sealed class RightsMarkGuards
         bar.Arrange(new Rect(0, 0, 2000, 200));
         bar.UpdateLayout();
 
-        var write = bar.FindResource("WriteAction");
-
-        return [.. Descendants(bar).OfType<Button>().Where(button => ReferenceEquals(button.Style, write)).Select(button =>
+        return [.. new[] { bar.Start, bar.Stop, bar.Restart, bar.StartType, bar.More }.Select(button =>
         {
             var label = Descendants(button).OfType<TextBlock>().First(text => text.Text == button.Content as string);
             var labelEnds = label.TransformToAncestor(button).Transform(new Point(label.ActualWidth, 0)).X;

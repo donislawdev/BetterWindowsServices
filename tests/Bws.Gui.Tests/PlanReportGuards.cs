@@ -164,7 +164,8 @@ public sealed class PlanReportGuards
 
         Assert.NotEmpty(WpfHost.On(() => window.PlanPanel.FailureLines));
 
-        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Start)));
+        // A restart, because both services run: a start over them is a plan that changes nothing, whose button is off.
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Restart)));
         WpfHost.Settled();
 
         Assert.Empty(WpfHost.On(() => window.PlanPanel.FailureLines));

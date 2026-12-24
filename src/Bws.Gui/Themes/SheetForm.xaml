@@ -19,12 +19,24 @@
 
     <!--
         The kind of one failure: a button that opens the four kinds. It stretches over its column, and the
-        column is shared by every line, so all the buttons are as wide as the longest kind on the form.
+        column is shared by every line, so all the buttons are as wide as the longest kind on the form. The triangle
+        every button with a menu has (MenuMark in Actions.xaml) stands at the right edge rather than after the words,
+        so the triangles of the lines stand under each other.
     -->
     <Style x:Key="RecoveryKind" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="HorizontalAlignment" Value="Stretch" />
-        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="Margin" Value="{StaticResource MarginBetweenControls}" />
+        <Setter Property="ContentTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <DockPanel>
+                        <Path DockPanel.Dock="Right" Style="{StaticResource MenuMark}" />
+                        <TextBlock Text="{Binding}" VerticalAlignment="Center" />
+                    </DockPanel>
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <!--
@@ -43,17 +55,11 @@
     </Style>
 
     <!--
-        What is wrong with what was typed, under the boxes it is about - in the colour their edge wears. Gone
-        when empty, for the reason above.
+        What is wrong with what was typed, under the boxes it is about: a FormNote, gone when empty like one, in
+        the colour the edge of those boxes wears.
     -->
-    <Style x:Key="FormProblem" TargetType="TextBlock" BasedOn="{StaticResource ProblemText}">
-        <Setter Property="TextWrapping" Value="Wrap" />
-        <Setter Property="Margin" Value="{StaticResource MarginUnderSearchField}" />
-        <Style.Triggers>
-            <Trigger Property="Text" Value="">
-                <Setter Property="Visibility" Value="Collapsed" />
-            </Trigger>
-        </Style.Triggers>
+    <Style x:Key="FormProblem" TargetType="TextBlock" BasedOn="{StaticResource FormNote}">
+        <Setter Property="Foreground" Value="{StaticResource MeaningRejected}" />
     </Style>
 
     <!--

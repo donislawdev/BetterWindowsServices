@@ -181,7 +181,7 @@ public sealed class SecondPhaseTests
 
         Assert.Equal(0, inspector.Asked);
 
-        var chip = model.FilterGroups
+        var chip = model.FilterBar.Groups
             .SelectMany(group => group.Chips)
             .Single(one => one.Field == "signed" && one.Value == "no");
 

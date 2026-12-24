@@ -11,7 +11,7 @@ using static Bws.Gui.Tests.PlanFixture;
 namespace Bws.Gui.Tests;
 
 /// <summary>
-/// "Set recovery..." on a window - the button, the form on the sheet, the plan the form asks for, the sentence
+/// "Set recovery..." on a window - the item under "More", the form on the sheet, the plan the form asks for, the sentence
 /// after it runs, and the buttons on a line of the list (backlog 555 part a2). Until 2026-11-25 the form was
 /// tested as a model only, and every line between the button and the plan first ran on a screen.
 ///
@@ -26,7 +26,7 @@ public sealed class RecoveryWindowGuards
         var window = await Ready();
         var panel = WpfHost.On(() => (Planned)window.PlanPanel.DataContext);
 
-        WpfHost.On(() => window.Actions.Recovery.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent)));
+        WpfHost.On(() => window.Actions.Under(ActionKind.SetRecovery).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent)));
         WpfHost.Until(() => panel.Question is not null, "the sheet opened on the form");
 
         var form = WpfHost.On(() => panel.Question!.Recovery!);
@@ -75,7 +75,7 @@ public sealed class RecoveryWindowGuards
         var window = await Ready();
         var panel = WpfHost.On(() => (Planned)window.PlanPanel.DataContext);
 
-        WpfHost.On(() => window.Actions.Recovery.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent)));
+        WpfHost.On(() => window.Actions.Under(ActionKind.SetRecovery).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent)));
         WpfHost.Until(() => panel.Question is not null, "the sheet opened on the form");
 
         var form = WpfHost.On(() => panel.Question!.Recovery!);

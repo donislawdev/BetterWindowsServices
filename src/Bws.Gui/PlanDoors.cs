@@ -309,8 +309,9 @@ internal sealed class PlanDoors
     /// The rows somebody picked and the entries they stand for, when a sheet may be opened over them for this kind
     /// of ask - or nothing, with the reason on the status line.
     ///
-    /// <b>Refused here rather than only on the bar</b>, because the row menu keeps its items live over any
-    /// selection (RowMenu says why) and a menu item has no tooltip to say a reason on - rule 8.
+    /// <b>Refused here as well as on the bar and in the row's menu</b>, which offer only what fits: a card of the
+    /// Tools tab and a script pressing the button through automation arrive here too, and a refusal nobody hears
+    /// is a press that did nothing - rule 8.
     /// </summary>
     private (IReadOnlyList<EntryRow> Rows, IReadOnlyList<string> Names)? PickedFor(ActionKind kind)
     {
@@ -335,7 +336,7 @@ internal sealed class PlanDoors
             return null;
         }
 
-        if (names.Count > 1 && OneAtATime(kind) is { } reason)
+        if (names.Count > 1 && WhyNot.OneAtATime(kind) is { } reason)
         {
             _model.Says.CouldNotDo(reason);
 
@@ -344,21 +345,6 @@ internal sealed class PlanDoors
 
         return (rows, names);
     }
-
-    /// <summary>
-    /// Why this kind of ask takes one entry and no more, or nothing when it takes any number.
-    ///
-    /// <b>The two that end a process</b>, `docs/ANALIZA-FORCE` 15.6: two entries in one process would be two plans
-    /// ending one process, and the bulk plan tells overlap apart by service name rather than by process, so the
-    /// preview would show two endings where the run does one. They are named here and in Planned.Forcing - a third
-    /// kind that ends a process is the moment this becomes a property on the kind.
-    /// </summary>
-    private static string? OneAtATime(ActionKind kind) => kind switch
-    {
-        ActionKind.ForceStop or ActionKind.ForceRestart => Texts.Of("gui.action.force.onlyOne"),
-        ActionKind.SetAccount => Texts.Of("gui.action.account.onlyOne"),
-        _ => null
-    };
 
     /// <summary>
     /// Whether a plan is being carried out, said on the status line - G-1, argued at Planned.CanClose. The sheet

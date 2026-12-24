@@ -28,36 +28,37 @@ namespace Bws.Gui.Tests;
 public sealed class RowMenuGuards
 {
     /// <summary>
-    /// The menu on a row, key by key, with "-" for a rule between groups.
+    /// The menu on a row, key by key, with "-" for a rule between groups - everything it can hold. What it shows
+    /// over one selection is <see cref="ActionBudgetGuards"/>.
     ///
     /// <b>The action bar's words since 2026-09-24 - UX-GUI-018, owner's decision.</b> The same keys
-    /// as the bar, so one verb has one name wherever it is met, and the sixth verb the menu lacked
-    /// until that day holds the four settings under it. A field rather than a literal inside the
-    /// test because the test stood at the length ratchet's edge.
+    /// as the bar, so one verb has one name wherever it is met, and "Set startup type" holds the four settings
+    /// under it. The groups since 2026-12-23 - what moves the service, what sets it, the copies. A field rather
+    /// than a literal inside the test because the test stood at the length ratchet's edge.
     /// </summary>
     private static readonly string[] Shape =
     [
         "gui.menu.details",
         "-",
-        "gui.menu.copyName",
-        "gui.menu.copyAll",
-        "-",
-        "gui.action.stop",
         "gui.action.start",
+        "gui.action.stop",
         "gui.action.restart",
         "gui.action.pause",
         "gui.action.resume",
-        "gui.action.forceStop",
-        "gui.action.forceRestart",
+        "gui.menu.force",
+        "-",
         "gui.menu.startType",
         "gui.action.recovery",
         "gui.action.account",
-        "gui.action.notes"
+        "gui.action.notes",
+        "-",
+        "gui.menu.copyName",
+        "gui.menu.copyAll"
     ];
 
     /// <summary>
     /// The menu starts with the item Enter and a double click stand for, and writes the key beside
-    /// it - and the rest is two groups behind rules, every item with words rather than a key.
+    /// it - and the rest is three groups behind rules, every item with words rather than a key.
     ///
     /// <b>The key is asserted on the ITEM, not only on the entry</b>: the entry saying "Enter" and
     /// the style never binding InputGestureText would leave the menu looking exactly as it did
@@ -241,13 +242,15 @@ public sealed class RowMenuGuards
         var window = await PlanFixture.Ready();
         var model = WpfHost.On(() => (MainViewModel)window.DataContext);
 
-        var entries = WpfHost.On(() => window.Entries.ContextMenu!.Items
-            .OfType<MenuItem>()
-            .Select(item => (RowMenuEntry)item.DataContext)
-            .ToList());
+        // Under "Force" since 2026-12-23, one step away from the ordinary verbs - and the submenu really holds the
+        // items, because an entry with nothing drawn under it would be a word that opens nothing.
+        var holder = CopyingAndPanelGuards.MenuItemFor(window, "gui.menu.force");
+        var entries = WpfHost.On(() => holder.Items.OfType<MenuItem>().Select(item => (RowMenuEntry)item.DataContext).ToList());
 
-        var forceStop = entries.Single(entry => entry.LabelKey == "gui.action.forceStop");
-        var forceRestart = entries.Single(entry => entry.LabelKey == "gui.action.forceRestart");
+        Assert.Equal(["gui.action.forceStop", "gui.action.forceRestart"], entries.Select(entry => entry.LabelKey));
+
+        var forceStop = entries[0];
+        var forceRestart = entries[1];
 
         // Ready leaves two rows picked: the item does nothing, and says so where the window says
         // everything an item could not do.

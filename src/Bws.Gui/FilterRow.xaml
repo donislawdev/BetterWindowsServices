@@ -91,38 +91,78 @@
             complaint 1, and its mirror is a difference nobody needs carried in the loudest one.
 
             WHAT IT BECOMES IS THE FAMILY IT BELONGS TO, not a third invention: the quiet button, the
-            same as Columns and Show every instance beside it. Those three are the controls that
+            same as Columns and Show every copy beside it. Those three are the controls that
             change WHAT THE LIST SHOWS rather than what the query asks - which is the boundary
             `docs/11` section 2.9 already drew for where each of them stands.
 
-            THE STYLE IS QuietToggle IN Themes/Chips.xaml SINCE 2026-09-16 - it stood inline here
+            THE STYLE IS QuietToggle IN Themes/Filters.xaml, a style of its own SINCE 2026-09-16 - it stood inline here
             until that day, against GUI rule 1, and inline is where its fault hid: the one trigger
             painting the unchecked brushes while checked outranked the library's hover and pressed
             triggers, so the button answered the pointer with nothing for as long as the filters
             were open. The whole argument, and the measurement, are beside the style.
         -->
-        <ToggleButton Grid.Column="0"
-                      x:Name="FiltersToggle"
-                      AutomationProperties.AutomationId="filtersToggle"
-                      AutomationProperties.Name="{DynamicResource gui.filter.toggle}"
-                      ToolTip="{DynamicResource gui.filter.toggle.hint}"
-                      Style="{StaticResource QuietToggle}"
-                      Margin="{StaticResource MarginBetweenControls}"
-                      VerticalAlignment="Top"
-                      IsChecked="True">
-            <!--
-                AutomationProperties.Name IS ABOVE BECAUSE THE CONTENT STOPPED BEING A STRING. A
-                ContentControl handed a panel has no name of its own, so without that line the one
-                control folding this whole row away goes into the tree unnamed - and the three
-                instruments that find controls by identity would still see the id and report a
-                nameless button, which reads like a fault somewhere else.
-            -->
-            <StackPanel Orientation="Horizontal">
-                <Path Style="{StaticResource FilterDisclosure}" />
+        <!--
+            TWO TOGGLES, ONE UNDER THE OTHER, SINCE 2026-12-23 - UX-GUI-024 and the owner's decision D3. "More filters"
+            opens the three groups asked for less often, and it stands beside the two rows that are always there, so it
+            costs the list no height. Which groups and which chips show is FilterBar's, in the view model: the template
+            drawing a group lives in the theme and cannot reach a button by name.
+        -->
+        <StackPanel Grid.Column="0" VerticalAlignment="Top">
+            <ToggleButton x:Name="FiltersToggle"
+                          AutomationProperties.AutomationId="filtersToggle"
+                          AutomationProperties.Name="{DynamicResource gui.filter.toggle}"
+                          ToolTip="{DynamicResource gui.filter.toggle.hint}"
+                          Style="{StaticResource QuietToggle}"
+                          Margin="{StaticResource MarginChip}"
+                          HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Left"
+                          IsChecked="True">
+                <!--
+                    AutomationProperties.Name IS ABOVE BECAUSE THE CONTENT STOPPED BEING A STRING. A
+                    ContentControl handed a panel has no name of its own, so without that line the one
+                    control folding this whole row away goes into the tree unnamed - and the three
+                    instruments that find controls by identity would still see the id and report a
+                    nameless button, which reads like a fault somewhere else.
+                -->
+                <StackPanel Orientation="Horizontal">
+                    <Path Style="{StaticResource FilterDisclosure}" />
 
-                <TextBlock Text="{DynamicResource gui.filter.toggle}" VerticalAlignment="Center" />
-            </StackPanel>
-        </ToggleButton>
+                    <TextBlock Text="{DynamicResource gui.filter.toggle}" VerticalAlignment="Center" />
+                </StackPanel>
+            </ToggleButton>
+
+            <ToggleButton x:Name="MoreFiltersToggle"
+                          AutomationProperties.AutomationId="moreFiltersToggle"
+                          AutomationProperties.Name="{DynamicResource gui.filter.more}"
+                          ToolTip="{DynamicResource gui.filter.more.hint}"
+                          HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Left"
+                          IsChecked="{Binding FilterBar.Expanded, Mode=TwoWay}">
+                <!--
+                    HIDDEN AND FLAT RATHER THAN COLLAPSED while the row is folded: it is the wider of the two, so
+                    the column would shrink with it and the Filters button would get narrower on every press.
+                    FilterRowGuards measures the button both ways.
+                -->
+                <ToggleButton.Style>
+                    <Style TargetType="ToggleButton" BasedOn="{StaticResource QuietToggle}">
+                        <Setter Property="Margin" Value="{StaticResource MarginChip}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsChecked, ElementName=FiltersToggle}" Value="False">
+                                <Setter Property="Visibility" Value="Hidden" />
+                                <Setter Property="MaxHeight" Value="0" />
+                                <Setter Property="Margin" Value="{StaticResource MarginChipFlat}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ToggleButton.Style>
+
+                <StackPanel Orientation="Horizontal">
+                    <Path Style="{StaticResource FilterDisclosure}" />
+
+                    <TextBlock Text="{DynamicResource gui.filter.more}" VerticalAlignment="Center" />
+                </StackPanel>
+            </ToggleButton>
+        </StackPanel>
 
         <!--
             ONE GROUP PER ROW, WITH THE LABELS IN ONE COLUMN, SINCE 2026-09-15 - point 7 of the
@@ -131,8 +171,8 @@
             the chips of the fourth group - a form whose labels are not a column, which GUI rule 13
             forbids. A vertical panel (the ItemsControl's default) gives every group its own row
             and a finite width - `docs/10` trap 18 the right way round - and the shared size scope
-            below is what lines the five labels up: FilterGroupTemplate puts each one in a column
-            named FilterLabel, and a scope on this control makes those five columns one width.
+            below is what lines the labels up: FilterGroupTemplate puts each one in a column named
+            FilterLabel, and a scope on this control makes those columns one width.
 
             THE PRICE, SAID BEFORE IT WAS PAID AND MEASURED AFTER: a fifth row of chips. The
             estimate was 41 pixels, and layout-snapshot.ps1 at 1650 by 1050 device pixels read the
@@ -147,7 +187,7 @@
                       x:Name="ChipRow"
                       AutomationProperties.AutomationId="filterChips"
                       Grid.IsSharedSizeScope="True"
-                      ItemsSource="{Binding FilterGroups}"
+                      ItemsSource="{Binding FilterBar.Groups}"
                       ItemTemplate="{StaticResource FilterGroupTemplate}">
             <ItemsControl.Style>
                 <Style TargetType="ItemsControl">
@@ -222,7 +262,7 @@
         -->
         <!--
             VerticalAlignment SINCE 2026-09-02, AND WITHOUT IT THESE TWO WERE ON DIFFERENT LINES
-            WHILE SITTING IN THE SAME GRID ROW. Show every instance carried Top and this did not, so
+            WHILE SITTING IN THE SAME GRID ROW. Show every copy carried Top and this did not, so
             the library's own Center took over - and a row four chips deep centres a control 70
             points below its neighbour. Measured off `layout-baseline.json`: 185 against 255, with
             their right edges 125 apart as well. The owner's words were that they look randomly
@@ -230,13 +270,14 @@
             exactly that.
 
             THE PAIR IS RIGHT ALIGNED AS A PAIR: this one sits on the window's content edge and
-            Show every instance sits against it, eight points away, both on the first chip row.
+            Show every copy sits against it, eight points away, both on the first chip row.
         -->
         <Button Grid.Column="3"
                 x:Name="ColumnsButton"
                 AutomationProperties.AutomationId="columnsButton"
                 Content="{DynamicResource gui.columns.button}"
                 ToolTip="{DynamicResource gui.columns.hint}"
+                Style="{StaticResource MenuButton}"
                 VerticalAlignment="Top"
                 Click="ChooseColumns">
             <Button.ContextMenu>

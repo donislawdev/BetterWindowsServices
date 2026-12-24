@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using Bws.Core.Planning;
+using Bws.Gui.ViewModels;
 
 namespace Bws.Gui;
 
@@ -14,9 +15,9 @@ namespace Bws.Gui;
 /// moment somebody presses - so what is left here is that a button was pressed and how many rows
 /// there were when it was.
 ///
-/// <b>One event carrying which action rather than three events</b>, because the three buttons
-/// differ in exactly one thing and the window answers all three the same way. Three would be three
-/// subscriptions in the window that could drift apart.
+/// <b>One event carrying which action rather than an event per verb</b>, because the verbs - three buttons and
+/// four items under "More" - differ in exactly one thing and the window answers them all the same way. One each
+/// would be seven subscriptions in the window that could drift apart.
 ///
 /// <b>The kind travels in an EventArgs of its own rather than as the event's type argument</b>, and
 /// an analyser is what decided that: a handler whose second parameter is not an EventArgs is
@@ -28,28 +29,34 @@ public partial class ActionBar : UserControl
     {
         InitializeComponent();
 
-        // The form items first: Picked below turns them off with the buttons.
-        (Recovery, Account, Notes) = OfferTheForms();
+        // The items first: Picked below turns them on and off with the buttons.
+        _rest = OfferTheRest();
 
         // NOTHING IS PICKED WHEN A WINDOW OPENS, so the bar starts in the state it will be in for
         // as long as somebody is reading the list rather than acting on it. Without this line the
-        // three buttons are live over an empty selection until the first click anywhere.
-        Picked(0, onlyDrivers: false);
+        // buttons are live over an empty selection until the first click anywhere.
+        Picked(Selection.Nothing);
 
         OfferTheSettings();
         OfferTheAudit();
     }
 
+    /// <summary>The items under "More", by what each one asks for - the tags and note item is <see cref="Notes"/>.</summary>
+    private readonly IReadOnlyDictionary<ActionKind, MenuItem> _rest;
+
     /// <summary>
-    /// The three forms under "Edit...", one item each, the shape of <see cref="OfferTheAudit"/>. The items keep the
-    /// automation ids the two buttons had, and they are turned on and off one by one in <see cref="Picked"/> - the
-    /// account form and the tags and note form take one entry, the recovery form any number.
+    /// Everything under "More", in three groups: moving a service, setting one, and the two verbs that can end a
+    /// process - last and behind a rule since 2026-12-23 (UX-GUI-021, the owner's decision D1). Until that day
+    /// they were buttons beside Stop.
     ///
-    /// <b>The third since 2026-12-02</b> (backlog 556, the owner's decision D9, which renamed the button from
-    /// "Recovery and account..." to "Edit..."). It opens no plan, so it is its own event rather than a kind of
-    /// <see cref="FormRequest"/>.
+    /// <b>A new action for a service goes into this list</b>, not onto the bar - ActionBudgetGuards holds the number of
+    /// buttons and ActionBar.xaml says why.
+    ///
+    /// <b>Real MenuItems added one by one</b>, so a guard and a screen reader meet them before the menu has ever
+    /// opened (`docs/10` traps 7 and 19). They keep the automation ids they had as buttons. ShowOnDisabled, because
+    /// an item that is off says why - `docs/10` trap 14.
     /// </summary>
-    private (MenuItem Recovery, MenuItem Account, MenuItem Notes) OfferTheForms()
+    private Dictionary<ActionKind, MenuItem> OfferTheRest()
     {
         var style = (Style)FindResource("RowMenuItem");
 
@@ -60,20 +67,39 @@ public partial class ActionBar : UserControl
             AutomationProperties.SetAutomationId(item, id);
             ToolTipService.SetShowOnDisabled(item, true);
             item.Click += (_, _) => asked();
-            FormsMenu.Items.Add(item);
+            MoreMenu.Items.Add(item);
 
             return item;
         }
 
-        return (
-            Item(Texts.Of("gui.action.recovery"), "actionRecovery", () => FormRequest?.Invoke(this, new PreviewAsked(ActionKind.SetRecovery))),
-            Item(Texts.Of("gui.action.account"), "actionAccount", () => FormRequest?.Invoke(this, new PreviewAsked(ActionKind.SetAccount))),
-            Item(Texts.Of("gui.action.notes"), "actionNotes", AskNotes));
+        void Plan(ActionKind kind) => PreviewRequest?.Invoke(this, new PreviewAsked(kind));
+        void Form(ActionKind kind) => FormRequest?.Invoke(this, new PreviewAsked(kind));
+
+        var rest = new Dictionary<ActionKind, MenuItem>
+        {
+            [ActionKind.Pause] = Item(Texts.Of("gui.action.pause"), "actionPause", () => Plan(ActionKind.Pause)),
+            [ActionKind.Resume] = Item(Texts.Of("gui.action.resume"), "actionResume", () => Plan(ActionKind.Resume))
+        };
+
+        MoreMenu.Items.Add(new Separator());
+
+        rest[ActionKind.SetRecovery] = Item(Texts.Of("gui.action.recovery"), "actionRecovery", () => Form(ActionKind.SetRecovery));
+        rest[ActionKind.SetAccount] = Item(Texts.Of("gui.action.account"), "actionAccount", () => Form(ActionKind.SetAccount));
+
+        // It opens no plan, so it is its own event rather than a kind of FormRequest (backlog 556).
+        Notes = Item(Texts.Of("gui.action.notes"), "actionNotes", AskNotes);
+
+        MoreMenu.Items.Add(new Separator());
+
+        rest[ActionKind.ForceStop] = Item(Texts.Of("gui.action.forceStop"), "actionForceStop", () => Plan(ActionKind.ForceStop));
+        rest[ActionKind.ForceRestart] = Item(Texts.Of("gui.action.forceRestart"), "actionForceRestart", () => Plan(ActionKind.ForceRestart));
+
+        return rest;
     }
 
     /// <summary>
-    /// Asks for the tags and note form over the picked entry - what its item does, and what the row's menu does,
-    /// so both arrive through one event (NotesDoors).
+    /// Asks for the tags and note form over the picked entry - what its item does, what the button on the Drivers
+    /// tab does and what the row's menu does, so all of them arrive through one event (NotesDoors).
     /// </summary>
     internal void AskNotes() => NotesRequest?.Invoke(this, EventArgs.Empty);
 
@@ -81,7 +107,7 @@ public partial class ActionBar : UserControl
     internal event EventHandler? NotesRequest;
 
     /// <summary>
-    /// The five things under "Audit...", one item each, built from a list the way the startup settings
+    /// The five things under "Audit", one item each, built from a list the way the startup settings
     /// are - GUI rule 8, and the same reason: each item a real MenuItem with its own automation peer,
     /// present before the menu has ever opened (`docs/10` traps 7 and 19). "Compare two snapshots" joined
     /// this list on 2026-10-15 (W2), "Change history" on 2026-10-20 (J2-a) - after the three, because they
@@ -171,7 +197,7 @@ public partial class ActionBar : UserControl
 
     /// <summary>
     /// Whether carrying out what these buttons ask for needs administrator rights this session does
-    /// not have - UX-GUI-004 (b). The window says so once, from the session's rights, and the six
+    /// not have - UX-GUI-004 (b). The window says so once, from the session's rights, and the
     /// write buttons then wear a shield (RightsMark in Actions.xaml) and say it in their tooltips.
     ///
     /// <b>Before the plan rather than only under it.</b> A window without rights looked ready to
@@ -189,7 +215,22 @@ public partial class ActionBar : UserControl
     public static readonly DependencyProperty NeedsRightsProperty =
         DependencyProperty.Register(nameof(NeedsRights), typeof(bool), typeof(ActionBar), new PropertyMetadata(false));
 
-    /// <summary>Somebody asked to see what one of the five would do to the rows they picked.</summary>
+    /// <summary>
+    /// Which list the bar stands over. On the drivers' list it holds the one thing that can be done to a driver
+    /// here instead of a row of buttons that could only be grey - UX-GUI-025. A dependency property for the reason
+    /// <see cref="NeedsRights"/> is one: the markup watches it.
+    /// </summary>
+    public EntryScope Scope
+    {
+        get => (EntryScope)GetValue(ScopeProperty);
+        set => SetValue(ScopeProperty, value);
+    }
+
+    /// <summary>The property behind <see cref="Scope"/>.</summary>
+    public static readonly DependencyProperty ScopeProperty =
+        DependencyProperty.Register(nameof(Scope), typeof(EntryScope), typeof(ActionBar), new PropertyMetadata(EntryScope.Services));
+
+    /// <summary>Somebody asked to see what an action would do to the rows they picked.</summary>
     internal event EventHandler<PreviewAsked>? PreviewRequest;
 
     /// <summary>Somebody asked for the machine to be read again.</summary>
@@ -207,82 +248,59 @@ public partial class ActionBar : UserControl
     /// </summary>
     internal event EventHandler<PreviewAsked>? FormRequest;
 
-    /// <summary>Somebody asked for the machine overview back - `G`.</summary>
-    internal event EventHandler? OverviewRequest;
-
     /// <summary>
-    /// How many ENTRIES the picked rows stand for, which decides which buttons mean anything.
-    ///
-    /// <b>Entries rather than rows since 2026-09-16, because two of the buttons take exactly one</b> - three
-    /// since 2026-11-30, with "Change account...".
-    /// A folded per-user family is one row standing for a template and every session's copy, and
-    /// the window is the one thing that knows how many that is - it hands the count over from the
-    /// same place its plans are built, so the bar and the plan can never disagree about what a row
-    /// stands for. For the four buttons that take any number, "more than none" reads the same
-    /// either way.
+    /// What is picked, which decides which buttons mean anything and what each one says about itself.
     ///
     /// <b>Told rather than bound, and that is a repair this window has already paid for.</b>
     /// Nothing here binds to the grid's selection: a binding into a list that reconciles itself
     /// once a second is another party in the middle of `A10`, and SelectedItem bound two way is
-    /// exactly what broke the window journey on 2026-08-18. An event that fires when a person
-    /// changes the selection is a different animal from a binding that watches the list.
+    /// exactly what broke the window journey on 2026-08-18. The window says it when a person changes
+    /// the selection and after every reading of the machine.
+    ///
+    /// <b>After every reading since 2026-12-23, because a button now answers to the state as well</b> -
+    /// UX-GUI-023. Start over a running service opened a whole plan with a live red button that would
+    /// have changed nothing. A service stops without anybody touching the selection, so a bar told only
+    /// about the selection would go on offering the wrong one.
     ///
     /// <b>The reason a button is off is put ON the button</b>, because a control that refuses
-    /// without saying why is the fault the plan panel had until this same packet. WPF will not
-    /// show a tooltip on a disabled control unless the markup says so - the attribute is next to
-    /// each button.
-    ///
-    /// <b>DRIVERS ALONE TURN THE BAR OFF, SINCE 2026-09-23 - UX-GUI-003.</b> The core refuses a
-    /// driver every one of these asks (PlanBuilder, before it looks at the kind), and the bar used
-    /// to offer all six over one anyway - measured on a window without rights, each opened a plan
-    /// of nothing. The reason is the tool rather than the selection, so it gets its own sentence:
-    /// "pick one or more entries" would send somebody to pick what they already picked. Drivers
-    /// beside a service leave the bar on, and the plan says what happens to each.
+    /// without saying why is the fault the plan panel had. <see cref="WhyNot"/> words it.
     /// </summary>
-    internal void Picked(int entries, bool onlyDrivers)
+    internal void Picked(Selection picked)
     {
-        var anything = entries > 0 && !onlyDrivers;
-        var off = onlyDrivers ? Texts.Of("gui.action.onlyDrivers") : Texts.Of("gui.action.needsPick");
-
         // THE KEYS ARE WRITTEN OUT HERE RATHER THAN PASSED AS ONE, and a guard is what decided
         // that: TextKeyGuards checks that every declared sentence reaches a screen by looking for
-        // its key in the source, so a key travelling as a variable is invisible to it and all three
-        // of these read as orphans. Sentences.Admissions carries the same note for the same reason.
-        Set(StopButton, anything, anything ? Texts.Of("gui.action.stop.hint") : off);
-        Set(StartButton, anything, anything ? Texts.Of("gui.action.start.hint") : off);
-        Set(RestartButton, anything, anything ? Texts.Of("gui.action.restart.hint") : off);
-        Set(PauseButton, anything, anything ? Texts.Of("gui.action.pause.hint") : off);
-        Set(ResumeButton, anything, anything ? Texts.Of("gui.action.resume.hint") : off);
-        Set(StartTypeButton, anything, anything ? Texts.Of("gui.action.startType.hint") : off);
-        // "Edit..." is live over one driver as well, since its third item (2026-12-02): a driver can be tagged,
-        // though no plan can be made for it - its other two items stay off and say why.
-        var forms = anything || entries == 1;
+        // its key in the source, so a key travelling as a variable is invisible to it.
+        Set(StartButton, WhyNot.Of(ActionKind.Start, picked), Texts.Of("gui.action.start.hint"));
+        Set(StopButton, WhyNot.Of(ActionKind.Stop, picked), Texts.Of("gui.action.stop.hint"));
+        Set(RestartButton, WhyNot.Of(ActionKind.Restart, picked), Texts.Of("gui.action.restart.hint"));
+        Set(StartTypeButton, WhyNot.Of(ActionKind.SetStartType, picked), Texts.Of("gui.action.startType.hint"));
 
-        Set(FormsButton, forms, forms ? Texts.Of("gui.action.forms.hint") : off);
-        Set(Recovery, anything, anything ? Texts.Of("gui.action.recovery.hint") : off);
+        Rest(ActionKind.Pause, Texts.Of("gui.action.pause.hint"));
+        Rest(ActionKind.Resume, Texts.Of("gui.action.resume.hint"));
+        Rest(ActionKind.SetRecovery, Texts.Of("gui.action.recovery.hint"));
+        Rest(ActionKind.SetAccount, Texts.Of("gui.action.account.hint"));
+        Rest(ActionKind.ForceStop, Texts.Of("gui.action.forceStop.hint"));
+        Rest(ActionKind.ForceRestart, Texts.Of("gui.action.forceRestart.hint"));
 
-        // ONE ENTRY AND NOT "ANYTHING" - `docs/ANALIZA-FORCE` 15.6, and the paragraph over these
-        // two buttons in the markup. Three answers rather than two, because "pick one" over an
-        // empty selection and "pick ONE" over five are different instructions. The refusal itself
-        // stands in the window's Preview, where the row menu arrives as well - this is the reason
-        // put where a person is looking. Over drivers alone the driver sentence wins, because
-        // picking one of them would still leave nothing to do.
-        var one = entries == 1 && !onlyDrivers;
-        var many = entries > 1 && !onlyDrivers;
+        // ONE ENTRY OF ANY KIND, a driver as well: writing something down about it changes nothing on the machine.
+        var notes = picked.Count switch
+        {
+            0 => Texts.Of("gui.action.needsPick"),
+            1 => string.Empty,
+            _ => Texts.Of("gui.notes.onlyOne")
+        };
 
-        Set(ForceStopButton, one, OneOnly(one, many, Texts.Of("gui.action.forceStop.hint"), Texts.Of("gui.action.force.onlyOne"), off));
-        Set(ForceRestartButton, one, OneOnly(one, many, Texts.Of("gui.action.forceRestart.hint"), Texts.Of("gui.action.force.onlyOne"), off));
-        Set(Account, one, OneOnly(one, many, Texts.Of("gui.action.account.hint"), Texts.Of("gui.action.account.onlyOne"), off));
-        Set(Notes, entries == 1, OneOnly(entries == 1, entries > 1, Texts.Of("gui.action.notes.hint"), Texts.Of("gui.notes.onlyOne"), Texts.Of("gui.action.needsPick")));
+        Set(Notes, notes, Texts.Of("gui.action.notes.hint"));
+        Set(DriverNotesButton, notes, Texts.Of("gui.action.notes.hint"));
+
+        // Live while anything under it is, so over one driver it opens for the tags and note.
+        Set(
+            MoreButton,
+            picked.AnyService || picked.Count == 1 ? string.Empty : WhyNot.Of(ActionKind.SetRecovery, picked),
+            Texts.Of("gui.action.more.hint"));
+
+        void Rest(ActionKind kind, string hint) => Set(_rest[kind], WhyNot.Of(kind, picked), hint);
     }
-
-    /// <summary>
-    /// The sentence of a button that takes one entry: what it does over one, "pick one" over more, and the bar's
-    /// own reason otherwise. Out of <see cref="Picked"/> since its third such button (2026-11-30), when the choice,
-    /// written out three times, was most of the method's complexity.
-    /// </summary>
-    private static string OneOnly(bool one, bool many, string hint, string onlyOne, string off) =>
-        one ? hint : many ? onlyOne : off;
 
     /// <summary>Whether the buttons are live, for a test that would otherwise have to guess.</summary>
     internal bool Offering => StopButton.IsEnabled;
@@ -303,53 +321,36 @@ public partial class ActionBar : UserControl
     internal Button Restart => RestartButton;
 
     /// <inheritdoc cref="Stop"/>
-    internal Button Pause => PauseButton;
-
-    /// <inheritdoc cref="Stop"/>
-    internal Button Resume => ResumeButton;
-
-    /// <inheritdoc cref="Stop"/>
-    internal Button ForceStop => ForceStopButton;
-
-    /// <inheritdoc cref="Stop"/>
-    internal Button ForceRestart => ForceRestartButton;
-
-    /// <inheritdoc cref="Stop"/>
     internal Button Refresh => RefreshButton;
 
     /// <inheritdoc cref="Stop"/>
     internal Button StartType => StartTypeButton;
 
-    /// <summary>The recovery form's item under "Edit..." - pressed by a guard the way a button is.</summary>
-    internal MenuItem Recovery { get; }
-
-    /// <summary>The account form's item under "Edit...".</summary>
-    internal MenuItem Account { get; }
-
-    /// <summary>The tags and note form's item under "Edit...".</summary>
-    internal MenuItem Notes { get; }
-
     /// <inheritdoc cref="Stop"/>
-    internal Button OverviewBack => OverviewButton;
+    internal Button More => MoreButton;
+
+    /// <summary>An item under "More", by what it asks for - pressed by a guard the way a button is.</summary>
+    internal MenuItem Under(ActionKind kind) => _rest[kind];
+
+    /// <summary>The tags and note form's item under "More".</summary>
+    internal MenuItem Notes { get; private set; } = null!;
 
     /// <summary>
-    /// Turns a button on or off and puts on it what it would do, or why it will not.
-    ///
-    /// <b>One method for all six since 2026-09-23</b>, when the single-entry buttons lost their own
-    /// SetOne. The choice of sentence moved to the caller, where the three reasons for "off" -
-    /// nothing picked, drivers alone, more than one for a forcing ask - are decided side by side,
-    /// and an empty selection still shares its sentence across the bar so the bar never disagrees
-    /// with itself.
+    /// Turns a button or an item on or off and puts on it what it would do, or why it will not.
     /// </summary>
-    private void Set(Control button, bool on, string saying)
+    /// <param name="button">The button, or an item of the menu under one.</param>
+    /// <param name="whyNot">Why it is off, or nothing when it is on.</param>
+    /// <param name="hint">What it does.</param>
+    private void Set(Control button, string whyNot, string hint)
     {
+        var on = whyNot.Length == 0;
+
         button.IsEnabled = on;
 
         // The shield in words, on a button that would open a plan this session cannot carry out -
         // a screen reader gets no node for the shield, and the plan can still be shown. Never on
-        // an off button: its sentence is why it is off, and rights are not that reason. A control
-        // rather than a button since 2026-11-30, for the two form items under one button.
-        button.ToolTip = on && NeedsRights ? saying + " " + Texts.Of("gui.action.needsRights") : saying;
+        // an off button: its sentence is why it is off, and rights are not that reason.
+        button.ToolTip = !on ? whyNot : NeedsRights ? hint + " " + Texts.Of("gui.action.needsRights") : hint;
     }
 
     private void StopAsked(object sender, RoutedEventArgs e) =>
@@ -361,26 +362,13 @@ public partial class ActionBar : UserControl
     private void RestartAsked(object sender, RoutedEventArgs e) =>
         PreviewRequest?.Invoke(this, new PreviewAsked(ActionKind.Restart));
 
-    private void PauseAsked(object sender, RoutedEventArgs e) =>
-        PreviewRequest?.Invoke(this, new PreviewAsked(ActionKind.Pause));
-
-    private void ResumeAsked(object sender, RoutedEventArgs e) =>
-        PreviewRequest?.Invoke(this, new PreviewAsked(ActionKind.Resume));
-
-    private void ForceStopAsked(object sender, RoutedEventArgs e) =>
-        PreviewRequest?.Invoke(this, new PreviewAsked(ActionKind.ForceStop));
-
-    private void ForceRestartAsked(object sender, RoutedEventArgs e) =>
-        PreviewRequest?.Invoke(this, new PreviewAsked(ActionKind.ForceRestart));
+    private void NotesAsked(object sender, RoutedEventArgs e) => AskNotes();
 
     private void RefreshAsked(object sender, RoutedEventArgs e) =>
         RefreshRequest?.Invoke(this, EventArgs.Empty);
 
     private void ExportAsked(object sender, RoutedEventArgs e) =>
         ExportRequest?.Invoke(this, EventArgs.Empty);
-
-    private void OverviewAsked(object sender, RoutedEventArgs e) =>
-        OverviewRequest?.Invoke(this, EventArgs.Empty);
 
     /// <summary>
     /// Opens the four settings under the button, the same way the column picker opens its list.
@@ -391,11 +379,11 @@ public partial class ActionBar : UserControl
     /// </summary>
     private void StartTypeAsked(object sender, RoutedEventArgs e) => ButtonMenu.OpenUnder(StartTypeButton);
 
-    /// <summary>Opens the two forms under the button, as "Audit..." opens its four.</summary>
-    private void FormsAsked(object sender, RoutedEventArgs e) => ButtonMenu.OpenUnder(FormsButton);
+    /// <summary>Opens the rest of the actions under the button, the same way.</summary>
+    private void MoreAsked(object sender, RoutedEventArgs e) => ButtonMenu.OpenUnder(MoreButton);
 }
 
-/// <summary>Which of the five somebody asked to see the effects of.</summary>
+/// <summary>Which action somebody asked to see the effects of.</summary>
 internal sealed class PreviewAsked(ActionKind kind) : EventArgs
 {
     /// <summary>The action, in the words a person used rather than the steps it becomes.</summary>

@@ -1,7 +1,7 @@
 <meta name="title" content="Автоматически или с отложенным запуском - в чём разница">
 <meta name="description" content="«Автоматически» запускает службу при старте Windows, отложенный запуск - чуть позже остальных. Когда что выбрать и почему Windows иногда отказывает.">
 <meta name="nav" content="Автоматически или отложенно">
-<meta name="translated-from" content="4ed6daf27c2e">
+<meta name="translated-from" content="fc860534908d">
 
 <section class="band page-title">
   <div class="wrap">
@@ -47,7 +47,7 @@
     <p>Первая команда выводит отложенные службы, которые не работают. Вторая показывает, что сделает изменение одной службы, и ничего не меняет.</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "start:delayed !status:running"</span>
 <span class="c">$</span> <span class="k">bws start-type DiagTrack delayed --dry-run</span></code></pre>
-    <p>В окне выберите одну или несколько служб и нажмите <em>Set startup type...</em>. Новый тип действует со следующего старта Windows. Сейчас он не запускает и не останавливает службу.</p>
+    <p>В окне выберите одну или несколько служб и нажмите <em>Set startup type</em>. Новый тип действует со следующего старта Windows. Сейчас он не запускает и не останавливает службу.</p>
   </div>
 </section>
 

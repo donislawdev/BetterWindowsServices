@@ -41,6 +41,9 @@ public partial class FilterRow : UserControl
     /// <inheritdoc cref="Switch"/>
     internal ItemsControl Chips => ChipRow;
 
+    /// <summary>The switch under it, for the groups asked for less often.</summary>
+    internal ToggleButton Further => MoreFiltersToggle;
+
     private void ChooseColumns(object sender, RoutedEventArgs e) => OpenColumns();
 
     /// <summary>

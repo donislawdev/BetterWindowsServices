@@ -103,9 +103,21 @@
         difference in size made the label the smallest and dimmest thing on the panel, which is
         half of what the owner meant by "cannot be seen". BodySubduedText since 2026-09-16, which
         is exactly that, said once in Text.xaml rather than a fourth time here.
+
+        A LONG NAME WRAPS SINCE 2026-12-23 (UX-GUI-031). The column is as wide as its longest label, and one of them,
+        "Message before computer restart", held every value of the panel far from its name. A line of prose has its
+        label over it rather than beside it, so there the label takes the width it needs.
     -->
     <Style x:Key="DetailLabelText" TargetType="TextBlock" BasedOn="{StaticResource BodySubduedText}">
         <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="MaxWidth" Value="{StaticResource WidthDetailLabelMost}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Wears}" Value="prose">
+                <Setter Property="MaxWidth" Value="Infinity" />
+            </DataTrigger>
+        </Style.Triggers>
     </Style>
 
     <!--

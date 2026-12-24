@@ -168,6 +168,11 @@ function Show-RedSuite([string] $Project, [object[]] $Said) {
     Write-Host ''
 }
 
+# The longest job of a pull request, so where its minutes go is said on every run.
+function Show-Seconds([double] $Seconds, [string] $What) {
+    Write-Host ("{0,5:N0} s  {1}" -f $Seconds, $What)
+}
+
 # Runs the suites under coverage and leaves their reports in $Results.
 function Invoke-Suites([string[]] $Projects, [string] $Results) {
     $clock = [Diagnostics.Stopwatch]::StartNew()
@@ -188,7 +193,7 @@ function Invoke-Suites([string[]] $Projects, [string] $Results) {
         }
     }
 
-    Write-Host ("{0,5:N0} s  building" -f $clock.Elapsed.TotalSeconds)
+    Show-Seconds $clock.Elapsed.TotalSeconds 'building'
 
     # Two batches at most, and Group-Object hands out the one that is not alone first.
     $runs = foreach ($batch in @($Projects | Group-Object { $_ -eq $alone })) {
@@ -205,8 +210,7 @@ function Invoke-Suites([string[]] $Projects, [string] $Results) {
         }
     }
 
-    # The longest job of a pull request, so where its minutes go is said on every run.
-    foreach ($run in $runs) { Write-Host ("{0,5:N0} s  {1}" -f $run.Seconds, $run.Project) }
+    foreach ($run in $runs) { Show-Seconds $run.Seconds $run.Project }
 
     $red = @($runs | Where-Object { $_.Code -ne 0 })
     foreach ($run in $red) { Show-RedSuite -Project $run.Project -Said $run.Said }
@@ -266,8 +270,7 @@ function Measure-Coverage([string[]] $Projects) {
         }
     }
 
-    Write-Host ("{0,5:N0} s  reading the reports" -f $clock.Elapsed.TotalSeconds)
-    Write-Host ""
+    Show-Seconds $clock.Elapsed.TotalSeconds 'reading the reports'
 
     # A floor, like every other sweep in this directory: an empty measurement would clear every
     # threshold at once and read exactly like a pass.
@@ -415,6 +418,7 @@ Write-Host ("projects             {0}" -f ($projects[$Scope].Count))
 Write-Host ""
 
 $measured = Measure-Coverage $projects[$Scope]
+Write-Host ""
 $floors = Read-Floors
 
 if ($Mark) {

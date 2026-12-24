@@ -119,9 +119,9 @@ public sealed class DriverPickGuards
         WpfHost.Settled();
     }
 
-    private static Button[] Writes(MainWindow window) =>
+    private static Control[] Writes(MainWindow window) =>
     [
         window.Actions.Stop, window.Actions.Start, window.Actions.Restart,
-        window.Actions.ForceStop, window.Actions.ForceRestart, window.Actions.StartType
+        window.Actions.Under(ActionKind.ForceStop), window.Actions.Under(ActionKind.ForceRestart), window.Actions.StartType
     ];
 }

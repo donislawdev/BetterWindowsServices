@@ -1,6 +1,5 @@
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 using Bws.Core;
 using Bws.Core.Planning;
 using Bws.Gui.ViewModels;
@@ -9,7 +8,7 @@ using static Bws.Gui.Tests.PlanFixture;
 namespace Bws.Gui.Tests;
 
 /// <summary>
-/// "Pause..." and "Resume..." on a window - the buttons, the plan they open, its sentences and the one after
+/// "Pause..." and "Resume..." on a window - the items under "More", the plan they open, its sentences and the one after
 /// the run (backlog 555 part b, 2026-11-25). Nothing touches a machine: the plan is built against a machine
 /// made here, and the run is a record made by hand from the plan on screen (<see cref="PlanFixture"/>).
 /// </summary>
@@ -19,7 +18,7 @@ public sealed class PauseWindowGuards
     public async Task Pause_over_two_entries_that_take_it_opens_their_plan_and_the_run_says_they_are_paused()
     {
         var window = await Picked(Taking("Spooler", EntryStatus.Running), Taking("W32Time", EntryStatus.Running));
-        var panel = Press(window, window.Actions.Pause);
+        var panel = Press(window, ActionKind.Pause);
 
         var steps = WpfHost.On(() => panel.Plan!.Plans.SelectMany(plan => plan.Steps).ToList());
 
@@ -40,7 +39,7 @@ public sealed class PauseWindowGuards
     public async Task Resume_over_two_paused_entries_opens_their_plan_and_the_run_says_they_are_running()
     {
         var window = await Picked(Taking("Spooler", EntryStatus.Paused), Taking("W32Time", EntryStatus.Paused));
-        var panel = Press(window, window.Actions.Resume);
+        var panel = Press(window, ActionKind.Resume);
 
         Assert.All(
             WpfHost.On(() => panel.Plan!.Plans.SelectMany(plan => plan.Steps).ToList()),
@@ -60,7 +59,7 @@ public sealed class PauseWindowGuards
     {
         // Most services take no pause, so pressing Pause over a selection is mostly this - one sentence, not one each.
         var window = await Picked(Rows.Entry("Spooler", "Print Spooler"), Rows.Entry("W32Time", "Windows Time"));
-        var panel = Press(window, window.Actions.Pause);
+        var panel = Press(window, ActionKind.Pause);
 
         var refused = Assert.Single(WpfHost.On(() => panel.Problems.Select(problem => problem.Text).ToList()));
 
@@ -130,11 +129,11 @@ public sealed class PauseWindowGuards
         return window;
     }
 
-    private static Planned Press(MainWindow window, Button button)
+    private static Planned Press(MainWindow window, ActionKind kind)
     {
         var panel = WpfHost.On(() => (Planned)window.PlanPanel.DataContext);
 
-        WpfHost.On(() => button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)));
+        WpfHost.On(() => window.Actions.Under(kind).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent)));
         WpfHost.Until(() => panel.Plan is not null, "the plan arrived");
 
         return panel;

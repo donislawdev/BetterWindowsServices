@@ -123,18 +123,19 @@ public partial class MainWindow
             // The keyboard opened it, so no row was pointed at - and a row pointed at by a right
             // click some time ago must not be the one "Show details" acts on now.
             _pointedAt = null;
-
-            return;
         }
-
-        if (_pointedAtARow)
+        else if (!_pointedAtARow)
         {
+            e.Handled = true;
+
+            OfferTheColumnMenu(e.OriginalSource);
+
             return;
         }
 
-        e.Handled = true;
-
-        OfferTheColumnMenu(e.OriginalSource);
+        // ONLY WHAT FITS THE ROWS AS THEY ARE NOW, since 2026-12-23 - RowMenu.Fit. Over no row at all, which the
+        // menu key can ask for, nothing fits and nothing opens.
+        e.Handled = !RowMenu.Fit(Entries.ContextMenu, Selection.Of(PickedRows()));
     }
 
     /// <summary>
@@ -191,16 +192,6 @@ public partial class MainWindow
     /// moving the switch is a pass, so a row can never be standing for something different from
     /// what the person pressing the button is looking at.
     /// </summary>
-    /// <summary>
-    /// How many entries the picked rows stand for, which is what the action bar is told.
-    ///
-    /// <b>Entries and not rows, since 2026-09-16, counted by the same method that builds every
-    /// plan</b> - so a folded family of twenty-four reads as twenty-four to the bar exactly as it
-    /// reads to the plan. Two of the bar's buttons take one entry and no more, and a bar told "one
-    /// row" over a family would offer a plan over the whole of it.
-    /// </summary>
-    private int PickedEntries() => Picking.Names(PickedRows()).Count;
-
     private List<EntryRow> PickedRows() => Entries.SelectedItems.OfType<EntryRow>().ToList();
 
     /// <summary>

@@ -155,7 +155,7 @@ public sealed partial class Planned
     public bool AsksHeavily =>
         Showing
         && _run is null
-        && _plan is { } plan
+        && _plan is { ChangesNothing: false } plan
         && plan.Warnings.Any(Heavy);
 
     /// <summary>

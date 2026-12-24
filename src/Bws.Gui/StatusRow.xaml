@@ -62,9 +62,8 @@
             -->
             <!--
                 THREE RUNS RATHER THAN ONE Text, SINCE 2026-09-15 - point 8(d) of `docs/11` 2.14.
-                The sentence about folded instances NAMED the switch ("Show every instance lists
-                them on their own") and now the name IS the switch: the words in the middle are a
-                link that presses it. The line stays one string in the model - Says.Notice is the
+                The sentence about hidden copies NAMED the switch and left the reader to find it, and
+                now it carries the switch: the words in the middle are a link that presses it. The line stays one string in the model - Says.Notice is the
                 three pieces joined - so the trigger below, the tests and the automation name
                 all read what they always read. The pieces are written WITHOUT whitespace between
                 the tags on purpose: XAML folds the space between inline elements into one real
@@ -76,7 +75,8 @@
                 the line's own.
 
                 FOUR RUNS SINCE 2026-09-23 - UX-GUI-009. The first is the sentence about rights, in
-                red on its own, and the line after it is in the notice colour. What this line says
+                red on its own, and the line after it is grey since 2026-12-23 (UX-GUI-028): it says what the list
+                is doing, nothing is wrong, and in amber the first thing read on a healthy machine was a warning. What this line says
                 about the ANSWER - reading in progress, fields nobody could read, an expression that
                 ran out of time - moved under the search box, where the question is (SearchRow.xaml).
                 What stays is about the window: rights, the folded copies and the list holding still.
@@ -90,7 +90,7 @@
                                                                                                           IsEnabled="{Binding Says.NoticeHasLink}"
                                                                                                           Click="ShowEveryInstance"><Run Text="{Binding Says.NoticeLink, Mode=OneWay}" /></Hyperlink><Run Text="{Binding Says.NoticeAfterLink, Mode=OneWay}" />
                 <TextBlock.Style>
-                    <Style TargetType="TextBlock" BasedOn="{StaticResource NoticeText}">
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource SubduedText}">
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding Says.NoticeLine}" Value="">
                                 <Setter Property="Visibility" Value="Collapsed" />

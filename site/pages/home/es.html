@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - un sustituto de services.msc con búsqueda">
 <meta name="description" content="Sustituto libre y gratuito de services.msc. Busque servicios con un lenguaje de consulta, vea cada cambio antes de ejecutarlo y qué se ha desviado desde ayer.">
 <meta name="nav" content="Inicio">
-<meta name="translated-from" content="c5e3998b8eed">
+<meta name="translated-from" content="728d26686074">
 
 <!--
   La página de inicio. Cada frase tiene su equivalente en README.md, que se comprobó contra el
@@ -94,7 +94,7 @@
     <div class="grid">
       <div class="card"><h3>Preguntar, en lugar de desplazarse</h3><p><code>start:auto !status:running</code> significa <em>lo que debería estar en marcha y no lo está</em>. Un único lenguaje, en el cuadro de búsqueda y en <code>bws list --query</code>, con los campos sugeridos mientras escribe.</p></div>
       <div class="card"><h3>Mostrar el plan antes de que ocurra nada</h3><p>Cada detención, inicio, reinicio y cambio de tipo de inicio se previsualiza con los servicios que arrastra consigo, y la vista previa es lo que se ejecuta.</p></div>
-      <div class="card"><h3>Decirle qué se desvió y quién lo cambió</h3><p><code>bws snapshot create</code> congela el equipo en un archivo y <code>bws snapshot diff</code> dice qué cambió desde entonces, la configuración aparte de lo que simplemente se inició o se detuvo. <code>bws history</code> dice, a partir del registro del sistema, quién cambió un tipo de inicio y quién instaló un servicio. La ventana hace las tres cosas en <em>Audit...</em>.</p></div>
+      <div class="card"><h3>Decirle qué se desvió y quién lo cambió</h3><p><code>bws snapshot create</code> congela el equipo en un archivo y <code>bws snapshot diff</code> dice qué cambió desde entonces, la configuración aparte de lo que simplemente se inició o se detuvo. <code>bws history</code> dice, a partir del registro del sistema, quién cambió un tipo de inicio y quién instaló un servicio. La ventana hace las tres cosas en <em>Audit</em>.</p></div>
       <div class="card"><h3>Arreglar un problema común con un clic</h3><p>La pestaña <em>Tools</em> y <code>bws tool fix</code> reinician el servicio que hay detrás de una impresora que no imprime, un sonido que ha desaparecido o una búsqueda atascada, junto con lo que depende de él, mediante el mismo plan que todo lo demás. Otra herramienta de esa pestaña nombra los controladores que Windows bloquearía con la Integridad de memoria activada.</p></div>
       <div class="card"><h3>Detener un servicio que no se detiene</h3><p>Primero pide amablemente y termina el proceso solo si eso falla, nombrando cada otro servicio que vive en él.</p></div>
       <div class="card"><h3>Mostrar lo que <code>services.msc</code> oculta</h3><p>Quién firmó el ejecutable y si Windows confía en él, desencadenadores, privilegios, el descriptor de seguridad, el proceso y su memoria. Como columnas y como criterios de búsqueda.</p></div>

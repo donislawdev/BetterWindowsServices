@@ -1,7 +1,7 @@
 <meta name="title" content="自动和自动（延迟启动）有什么区别">
 <meta name="description" content="“自动”在 Windows 启动时启动服务，“自动（延迟启动）”则在其他服务之后稍晚启动。这里说明什么时候用哪一种，以及 Windows 为什么有时会拒绝。">
 <meta name="nav" content="自动还是延迟启动">
-<meta name="translated-from" content="4ed6daf27c2e">
+<meta name="translated-from" content="fc860534908d">
 
 <section class="band page-title">
   <div class="wrap">
@@ -47,7 +47,7 @@
     <p>第一条命令列出没有运行的延迟服务。第二条命令显示更改一个服务会带来什么，但不会更改任何内容。</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "start:delayed !status:running"</span>
 <span class="c">$</span> <span class="k">bws start-type DiagTrack delayed --dry-run</span></code></pre>
-    <p>在窗口中选中一个或多个服务，然后选择 <em>Set startup type...</em>。新类型从下次 Windows 启动时开始生效。它不会现在就启动或停止服务。</p>
+    <p>在窗口中选中一个或多个服务，然后选择 <em>Set startup type</em>。新类型从下次 Windows 启动时开始生效。它不会现在就启动或停止服务。</p>
   </div>
 </section>
 

@@ -780,9 +780,10 @@ $mutations = @(
         File = 'src\Bws.Gui\ViewModels\Planned.cs'
         # RE-ANCHORED 2026-09-07: the sentence gained a leading reason for a plan somebody was
         # offered, so the arm it stood on is now two arms. The mutation moves to the branch that
-        # still answers for every plan opened from a menu, which is what this guard drives.
-        From = '                ? Texts.Of("gui.plan.notice.notYet")'
-        To = '                ? string.Empty'
+        # still answers for every plan opened from a menu, which is what this guard drives. And again
+        # 2026-12-23, when the offered reason became a piece the arms share.
+        From = '            ? AfterTheReason(Texts.Of("gui.plan.notice.notYet"))'
+        To = '            ? string.Empty'
         Test = 'PlanViewGuards.What_it_shows_is_the_plan_for_the_picked_rows'
     },
     @{
@@ -1102,10 +1103,10 @@ $mutations = @(
         # from the manager and somebody working out why, which is what this clause exists against.
         Name = 'plan panel: a session that cannot change anything cannot press the button'
         File = 'src\Bws.Gui\ViewModels\Planned.cs'
-        # RE-ANCHORED 2026-09-07 with the clause above, for the same reason, and again 2026-09-15, 2026-11-24 and 2026-11-30.
-        From = '        Showing && Elevated && !Busy && _run is null && _plan is { IsRunnable: true }
+        # RE-ANCHORED 2026-09-07 with the clause above, for the same reason, and again 2026-09-15, 2026-11-24, 2026-11-30 and 2026-12-23.
+        From = '        Showing && Elevated && !Busy && _run is null && _plan is { IsRunnable: true, ChangesNothing: false }
         && !HasWaitingProblem && Confirmed && _question is not { Outdated: true } && _question?.Form.Withholds(_plan) is null;'
-        To = '        Showing && !Busy && _run is null && _plan is { IsRunnable: true }
+        To = '        Showing && !Busy && _run is null && _plan is { IsRunnable: true, ChangesNothing: false }
         && !HasWaitingProblem && Confirmed && _question is not { Outdated: true } && _question?.Form.Withholds(_plan) is null;'
         Test = 'CarryingGuards.A_session_that_cannot_change_anything_says_so_before_anybody_presses'
     },
@@ -2180,13 +2181,13 @@ $mutations = @(
         Test = 'ExternalLinksGuards.The_support_address_is_the_one_the_button_promises'
     },
     @{
-        # 2026-10-14, the GitHub button. A plaintext address to the repository - the insecure step
+        # 2026-10-14, the way to the repository from the window. A plaintext address to the repository - the insecure step
         # the support address entry above guards against, on the second constant.
         Name = 'github: the address is the https one the tooltip promises'
         File = 'src\Bws.Gui\ExternalLinks.cs'
         From = 'internal const string RepositoryPage = "https://github.com/donislawdev/BetterWindowsServices";'
         To = 'internal const string RepositoryPage = "http://github.com/donislawdev/BetterWindowsServices";'
-        Test = 'GitHubButtonGuards.The_repository_address_is_the_one_the_GitHub_button_promises'
+        Test = 'TopRowGuards.The_repository_address_is_the_one_the_help_menu_promises'
     },
     @{
         # A value carrying a comma written straight into the file, which splits one field into two
@@ -2395,9 +2396,10 @@ $mutations = @(
         # cheap half before the expensive one, as this file's own header asks.
         Name = 'folding: the window says how many copies it folded away'
         File = 'src\Bws.Gui\ViewModels\Sentences.cs'
-        # RE-ANCHORED 2026-09-15: the sentence is cut in three for the link, so the test moved to Folded.
-        From = '        folded > 0 && listOnScreen'
-        To = '        folded < 0 && listOnScreen'
+        # RE-ANCHORED 2026-09-15: the sentence is cut in three for the link, so the test moved to Folded. And again
+        # 2026-12-23, when one copy and several got sentences of their own.
+        From = '        folded == 0 || !listOnScreen ? (string.Empty, string.Empty)'
+        To = '        folded != 0 || !listOnScreen ? (string.Empty, string.Empty)'
         Test = 'FoldingGuards.The_window_says_how_many_copies_it_folded_away'
     },
     @{
@@ -2973,17 +2975,18 @@ $mutations = @(
         # bar shut, one right click away.
         Name = 'forcing verbs: an ask over several entries is refused before a plan exists'
         File = 'src\Bws.Gui\PlanDoors.cs'
-        From = 'if (names.Count > 1 && OneAtATime(kind) is { } reason)'
-        To = 'if (names.Count > 1000 && OneAtATime(kind) is { } reason)'
+        From = 'if (names.Count > 1 && WhyNot.OneAtATime(kind) is { } reason)'
+        To = 'if (names.Count > 1000 && WhyNot.OneAtATime(kind) is { } reason)'
         Test = 'ForcingVerbGuards.A_forcing_ask_over_two_entries_is_refused_before_a_plan_exists'
     },
     @{
         # A button wearing the forcing word and wired to the ordinary stop opens a plan that will
         # never end the process, under a heading that says it would.
+        # An item of the menu More since 2026-12-23, a button of the bar until then.
         Name = 'forcing verbs: the force stop button asks for a forced stop'
         File = 'src\Bws.Gui\ActionBar.xaml.cs'
-        From = 'PreviewRequest?.Invoke(this, new PreviewAsked(ActionKind.ForceStop));'
-        To = 'PreviewRequest?.Invoke(this, new PreviewAsked(ActionKind.Stop));'
+        From = '"actionForceStop", () => Plan(ActionKind.ForceStop));'
+        To = '"actionForceStop", () => Plan(ActionKind.Stop));'
         Test = 'ForcingVerbGuards.Pressing_a_forcing_verb_opens_a_plan_that_ends_the_process_and_nothing_else'
     },
     @{

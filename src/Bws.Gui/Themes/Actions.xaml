@@ -6,7 +6,7 @@
         machine, and the mark that says carrying it out needs administrator rights.
 
         A FILE OF ITS OWN SINCE 2026-09-23, arriving with UX-GUI-004 (b). Controls.xaml stood two
-        lines under the markup ceiling, and these two styles are one idea: the six write buttons of
+        lines under the markup ceiling, and these two styles are one idea: the write buttons of
         the action bar and the one thing they wear that the other buttons do not.
 
         MERGED AFTER Controls.xaml, because WriteAction extends the implicit Button style, which is
@@ -43,8 +43,8 @@
     </Style>
 
     <!--
-        A BUTTON THAT OPENS A PLAN WHICH WOULD CHANGE THE MACHINE - six of them in the action bar,
-        which until 2026-09-23 each wrote out the same two attributes. GUI rule 7: the second time a
+        A BUTTON THAT OPENS A PLAN WHICH WOULD CHANGE THE MACHINE - they stand in the action bar,
+        and until 2026-09-23 each wrote out the same two attributes. GUI rule 7: the second time a
         look is written it gets a name, and the shield is the third thing they share.
 
         ShowOnDisabled because every one of them says on itself why it is off - WPF serves no
@@ -74,10 +74,62 @@
     </Style>
 
     <!--
+        A BUTTON THAT OPENS A MENU SAYS SO WITH A TRIANGLE POINTING DOWN, since 2026-12-23 - UX-GUI-027. Three
+        dots stood on some of them and nothing on the others, and the dots mean something else: that a press
+        asks a question before it acts. Microsoft writes it the same way - a downward triangle on a menu
+        button, an ellipsis only where more is needed to carry a command out.
+
+        THE TRIANGLE OF THE FILTERS SWITCH (FilterDisclosure in Chips.xaml), and a Path for its two reasons: no
+        font has to carry it and it gets no node of its own in the automation tree. Its fill follows the
+        button, so it greys with it.
+    -->
+    <Style x:Key="MenuMark" TargetType="Path">
+        <Setter Property="Fill"
+                Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="{StaticResource GapBeforeMenuMark}" />
+        <Setter Property="Width" Value="{StaticResource SizeDisclosureMark}" />
+        <Setter Property="Height" Value="{StaticResource SizeDisclosureMark}" />
+        <Setter Property="Data" Value="M 0,1.5 L 8,1.5 L 4,6.5 Z" />
+    </Style>
+
+    <!--
+        The button itself - Audit, Columns, Help and "Show" over a table. Its label stays a string in Content, so the name a screen
+        reader and every probe read is the word alone.
+    -->
+    <Style x:Key="MenuButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="ContentTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding}" VerticalAlignment="Center" />
+                        <Path Style="{StaticResource MenuMark}" />
+                    </StackPanel>
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- And one whose menu asks for plans - Set startup type and More: the shield, the words and the triangle. -->
+    <Style x:Key="WriteMenu" TargetType="Button" BasedOn="{StaticResource WriteAction}">
+        <Setter Property="ContentTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource RightsMark}" />
+                        <TextBlock Text="{Binding}" VerticalAlignment="Center" />
+                        <Path Style="{StaticResource MenuMark}" />
+                    </StackPanel>
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--
         THE LINE BETWEEN TWO GROUPS IN A BAR - a shape rather than a gap, because a gap at this width reads
-        as an accident (ActionBar.xaml says it first). A name since 2026-10-20, when the bar of tabs needed
-        the same line between the lists and the Tools tab: the second use of a set of values is a style
-        (GUI rule 7). Full height of its bar, by stretching, so it never needs a height of its own.
+        as an accident. It stands in the bar of tabs, on both sides of the three lists. The action bar had it
+        until 2026-12-23 and tells its two halves apart by standing them at its two ends. Full height of its bar,
+        by stretching, so it never needs a height of its own.
     -->
     <Style x:Key="BarRule" TargetType="Rectangle">
         <Setter Property="Width" Value="{StaticResource WidthBarRule}" />

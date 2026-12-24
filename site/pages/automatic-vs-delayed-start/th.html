@@ -1,7 +1,7 @@
 <meta name="title" content="Automatic กับ Automatic (Delayed Start) ต่างกันอย่างไร">
 <meta name="description" content="Automatic เริ่มบริการระหว่างที่ Windows เริ่มทำงาน ส่วน Automatic (Delayed Start) เริ่มหลังตัวอื่นเล็กน้อย ใช้แบบไหนเมื่อไร และทำไมบางครั้ง Windows ปฏิเสธ">
 <meta name="nav" content="อัตโนมัติหรือเริ่มแบบหน่วงเวลา">
-<meta name="translated-from" content="4ed6daf27c2e">
+<meta name="translated-from" content="fc860534908d">
 
 <section class="band page-title">
   <div class="wrap">
@@ -47,7 +47,7 @@
     <p>คำสั่งแรกแสดงบริการแบบหน่วงเวลาที่ไม่ได้ทำงาน คำสั่งที่สองแสดงว่าการเปลี่ยนบริการหนึ่งตัวจะทำอะไร โดยไม่เปลี่ยนอะไรจริง</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "start:delayed !status:running"</span>
 <span class="c">$</span> <span class="k">bws start-type DiagTrack delayed --dry-run</span></code></pre>
-    <p>ในหน้าต่าง เลือกบริการหนึ่งตัวหรือหลายตัว แล้วเลือก <em>Set startup type...</em> ประเภทใหม่มีผลตั้งแต่ Windows เริ่มทำงานครั้งต่อไป บริการจะไม่ถูกเริ่มหรือหยุดในตอนนี้</p>
+    <p>ในหน้าต่าง เลือกบริการหนึ่งตัวหรือหลายตัว แล้วเลือก <em>Set startup type</em> ประเภทใหม่มีผลตั้งแต่ Windows เริ่มทำงานครั้งต่อไป บริการจะไม่ถูกเริ่มหรือหยุดในตอนนี้</p>
   </div>
 </section>
 

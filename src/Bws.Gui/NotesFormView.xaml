@@ -6,7 +6,7 @@
 
     <!--
         THE TAGS AND THE NOTE OF ONE ENTRY - backlog 556 part C, the owner's decisions D8-D10 of 2026-12-02. Bound to
-        a ViewModels.NotesForm. "Tags and note..." under "Edit..." and in the row's menu opens this in place of the
+        a ViewModels.NotesForm. "Tags and note..." under "More" and in the row's menu opens this in place of the
         list, the way "Take snapshot..." opens SnapshotFormView: both write a file of this tool with no plan in front
         of it, so both stand in the same place, built from the same parts.
 
@@ -92,10 +92,10 @@
             <StackPanel Grid.Row="7" Orientation="Horizontal" Margin="{StaticResource MarginTileParts}">
                 <Button AutomationProperties.AutomationId="notesSave" Content="{DynamicResource gui.notes.form.save}"
                         ToolTip="{DynamicResource gui.notes.form.save.hint}" IsEnabled="{Binding CanSave}" IsDefault="True"
-                        Style="{StaticResource PrimaryAction}" Click="Save" />
+                        Margin="{StaticResource MarginBetweenControls}" Style="{StaticResource PrimaryAction}" Click="Save" />
 
                 <TextBlock AutomationProperties.AutomationId="notesWithheld" Text="{Binding Withheld}" VerticalAlignment="Center"
-                           Margin="{StaticResource MarginBetweenControls}" Style="{StaticResource SubduedText}" />
+                           Style="{StaticResource SubduedText}" />
             </StackPanel>
         </Grid>
     </ScrollViewer>

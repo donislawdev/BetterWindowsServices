@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - 具備搜尋功能的 services.msc 替代工具">
 <meta name="description" content="免費開放原始碼的 services.msc 替代工具。用查詢語言搜尋服務，在每次變更執行前預覽，並查看自昨天以來發生了哪些漂移。">
 <meta name="nav" content="首頁">
-<meta name="translated-from" content="c5e3998b8eed">
+<meta name="translated-from" content="728d26686074">
 
 <!--
   首頁。這裡的每一句話在 README.md 中都有對應內容，而 README.md 在撰寫之前已對照執行中的
@@ -92,7 +92,7 @@
     <div class="grid">
       <div class="card"><h3>提問，而不是捲動</h3><p><code>start:auto !status:running</code> 的意思是<em>應該在執行卻沒有執行的內容</em>。同一種語言既用於搜尋框，也用於 <code>bws list --query</code>，輸入時還會提示欄位。</p></div>
       <div class="card"><h3>在任何動作發生前先展示計畫</h3><p>每一次停止、啟動、重新啟動和啟動類型變更，都會連同被一併關閉的服務一起預覽，而預覽就是實際執行的內容。</p></div>
-      <div class="card"><h3>告訴你哪些內容發生了漂移，以及是誰改的</h3><p><code>bws snapshot create</code> 把電腦凍結到檔案中，<code>bws snapshot diff</code> 告訴你之後發生了哪些變化，把組態與僅僅是啟動或停止區分開。<code>bws history</code> 從 System 記錄檔中告訴你是誰變更了啟動類型、誰安裝了服務。視窗在 <em>Audit...</em> 下完成這三件事。</p></div>
+      <div class="card"><h3>告訴你哪些內容發生了漂移，以及是誰改的</h3><p><code>bws snapshot create</code> 把電腦凍結到檔案中，<code>bws snapshot diff</code> 告訴你之後發生了哪些變化，把組態與僅僅是啟動或停止區分開。<code>bws history</code> 從 System 記錄檔中告訴你是誰變更了啟動類型、誰安裝了服務。視窗在 <em>Audit</em> 下完成這三件事。</p></div>
       <div class="card"><h3>一鍵修復常見問題</h3><p><em>Tools</em> 索引標籤和 <code>bws tool fix</code> 會重新啟動無法列印的印表機、沒了聲音或卡住的搜尋背後的服務，連同依賴它的內容，走的是與其他所有動作相同的計畫。該索引標籤中的另一個工具會列出開啟記憶體完整性後 Windows 會封鎖的驅動程式。</p></div>
       <div class="card"><h3>停止停不下來的服務</h3><p>先禮貌地要求，只有失敗時才結束處理程序，並列出同在該處理程序中的每一個其他服務。</p></div>
       <div class="card"><h3>展示 <code>services.msc</code> 隱藏的內容</h3><p>誰替可執行檔簽章、Windows 是否信任它、觸發程序、特殊權限、安全性描述元、處理程序及其記憶體。既以欄的形式顯示，也可以作為搜尋條件。</p></div>

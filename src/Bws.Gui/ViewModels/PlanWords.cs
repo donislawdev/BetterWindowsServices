@@ -53,6 +53,10 @@ internal static partial class PlanWords
             nameof(kind), kind, Bws.Core.Planning.EquivalentCommand.Unhandled)
     };
 
+    /// <summary>What stands between somebody and a plan that asks for a name: the name, or a selection it will not take.</summary>
+    internal static string NotConfirmed(bool selection, string name) =>
+        selection ? Texts.Of("gui.plan.confirm.selection") : Texts.Of("gui.plan.blocked.notTyped", name);
+
     /// <summary>Why a step is there, with the key inside each call for the reason above.</summary>
     internal static string Reason(StepReason reason) => reason switch
     {

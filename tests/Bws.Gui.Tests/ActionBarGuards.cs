@@ -54,7 +54,7 @@ public sealed class ActionBarGuards
                 WpfHost.On(() => button.ToolTip as string));
         }
 
-        // READING THE MACHINE IS NOT ONE OF THE THREE, and nothing about it needs a selection.
+        // READING THE MACHINE IS NOT ONE OF THEM, and nothing about it needs a selection.
         Assert.True(WpfHost.On(() => window.Actions.Refresh.IsEnabled));
 
         WpfHost.On(window.Close);
@@ -297,8 +297,8 @@ public sealed class ActionBarGuards
         WpfHost.On(() => window.Actions.Stop),
         WpfHost.On(() => window.Actions.Start),
         WpfHost.On(() => window.Actions.Restart),
-        WpfHost.On(() => window.Actions.ForceStop),
-        WpfHost.On(() => window.Actions.ForceRestart)
+        WpfHost.On(() => window.Actions.StartType),
+        WpfHost.On(() => window.Actions.More)
     ];
 
     /// <summary>
@@ -341,7 +341,7 @@ public sealed class ActionBarGuards
             window.Height = (double)WpfHost.Resources["HeightWindowLeast"];
 
             // THE WIDEST BAR THERE IS, whatever session runs this suite: since 2026-09-23 a session
-            // without rights puts a shield on six of these buttons (UX-GUI-004 b), and a guard that
+            // without rights puts a shield on five of these buttons (UX-GUI-004 b), and a guard that
             // only measured that on an unelevated machine would pass in CI and fail at the owner's.
             window.Actions.NeedsRights = true;
             window.WindowStyle = WindowStyle.None;
@@ -371,21 +371,14 @@ public sealed class ActionBarGuards
         });
 
         // NOT VACUOUS: a walk that found nothing would have no widest button and no way to fail.
-        // Eleven is what this build has - seven until 2026-09-16, when the two forcing verbs arrived
-        // and the floor was raised to fit them, nine until 2026-10-14, when "Snapshots..." arrived
-        // (W-a, one button with a menu rather than two for exactly this bar), ten until 2026-11-24,
-        // when "Set recovery..." arrived (backlog 555 a2), eleven until 2026-11-25, when "Pause..." and
-        // "Resume..." arrived (555 b) - and still thirteen since 2026-11-30, when "Set recovery..." became
-        // "Recovery and account...", one button for both forms (555 c) - named "Edit..." since 2026-12-02, when the
-        // tags and note form became its third item (556), and still thirteen. Asking for the exact number is
-        // deliberate: a button quietly disappearing from this bar is worth a red run of its own.
-        Assert.Equal(13, buttons);
+        // The number itself is ActionBudgetGuards' - this only needs all of them to have been measured.
+        Assert.Equal(ActionBudgetGuards.MostOnTheBar, buttons);
 
         Assert.True(
             worst <= edge,
             $"In {language}, the action \"{name}\" ends {worst} across, in a bar that ends at {edge} - so "
             + "it is standing outside the bar, where it can be neither read nor clicked. The bar wraps "
-            + "between its two groups and inside each since 2026-11-17, so something made it stop.");
+            + "inside its left half since 2026-11-17, so something made it stop.");
 
         WpfHost.On(window.Close);
     }
@@ -399,7 +392,8 @@ public sealed class ActionBarGuards
         {
             var child = VisualTreeHelper.GetChild(from, index);
 
-            if (child is Button or ToggleButton)
+            // Shown ones: the button for a driver's tags stands in the same bar and only on the Drivers tab.
+            if (child is Button { IsVisible: true } or ToggleButton { IsVisible: true })
             {
                 found.Add((Control)child);
             }

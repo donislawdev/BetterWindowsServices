@@ -1,6 +1,5 @@
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 using Bws.Core.Planning;
 using Bws.Gui.ViewModels;
 using static Bws.Gui.Tests.PlanFixture;
@@ -9,7 +8,8 @@ namespace Bws.Gui.Tests;
 
 /// <summary>
 /// The two verbs in the action bar that can end a process - Force stop and Force restart, arriving
-/// 2026-09-16, backlog 374 - and the one rule they have that the other verbs do not.
+/// 2026-09-16, backlog 374, and under "More" since 2026-12-23 - and the one rule they have that the
+/// other verbs do not.
 ///
 /// <b>Their own file rather than more of <see cref="ActionBarGuards"/>, and the size ratchet is what
 /// asked</b> - that file crossed 500 lines the moment these four arrived, and the seam is a subject:
@@ -25,7 +25,7 @@ public sealed class ForcingVerbGuards
 {
     /// <summary>
     /// The two verbs that can end a process are off over several entries and say why, and turn on
-    /// over exactly one - while the four beside them stay on over any number.
+    /// over exactly one - while the ordinary ones stay on over any number.
     ///
     /// <b>The bar arrived with five verbs on 2026-09-16, and the fifth and sixth are the first to
     /// refuse a selection the others accept.</b> `docs/ANALIZA-FORCE` 15.6 keeps a forced stop over
@@ -60,16 +60,16 @@ public sealed class ForcingVerbGuards
         });
         WpfHost.Settled();
 
-        Assert.True(WpfHost.On(() => window.Actions.ForceStop.IsEnabled));
-        Assert.True(WpfHost.On(() => window.Actions.ForceRestart.IsEnabled));
+        Assert.True(WpfHost.On(() => window.Actions.Under(ActionKind.ForceStop).IsEnabled));
+        Assert.True(WpfHost.On(() => window.Actions.Under(ActionKind.ForceRestart).IsEnabled));
 
         Assert.StartsWith(
             Bws.Gui.Texts.Of("gui.action.forceStop.hint"),
-            WpfHost.On(() => window.Actions.ForceStop.ToolTip as string),
+            WpfHost.On(() => window.Actions.Under(ActionKind.ForceStop).ToolTip as string),
             StringComparison.Ordinal);
         Assert.StartsWith(
             Bws.Gui.Texts.Of("gui.action.forceRestart.hint"),
-            WpfHost.On(() => window.Actions.ForceRestart.ToolTip as string),
+            WpfHost.On(() => window.Actions.Under(ActionKind.ForceRestart).ToolTip as string),
             StringComparison.Ordinal);
 
         WpfHost.On(window.Close);
@@ -110,15 +110,15 @@ public sealed class ForcingVerbGuards
         Assert.NotEmpty(WpfHost.On(() => ((EntryRow)window.Entries.SelectedItem).Instances));
 
         Assert.True(WpfHost.On(() => window.Actions.Stop.IsEnabled));
-        Assert.False(WpfHost.On(() => window.Actions.ForceStop.IsEnabled));
+        Assert.False(WpfHost.On(() => window.Actions.Under(ActionKind.ForceStop).IsEnabled));
         Assert.Equal(
             Bws.Gui.Texts.Of("gui.action.force.onlyOne"),
-            WpfHost.On(() => window.Actions.ForceStop.ToolTip as string));
+            WpfHost.On(() => window.Actions.Under(ActionKind.ForceStop).ToolTip as string));
 
         WpfHost.On(() => window.Entries.SelectedItem = model.Rows.First(row => row.ServiceName == "Spooler"));
         WpfHost.Settled();
 
-        Assert.True(WpfHost.On(() => window.Actions.ForceStop.IsEnabled));
+        Assert.True(WpfHost.On(() => window.Actions.Under(ActionKind.ForceStop).IsEnabled));
 
         WpfHost.On(window.Close);
     }
@@ -127,7 +127,7 @@ public sealed class ForcingVerbGuards
     /// Pressing a forcing verb opens the plan that ends a process, and changes nothing.
     ///
     /// <b>Rule 1 on the two most dangerous buttons this window has.</b> The press is raised on the
-    /// real button, the sheet that opens is asked which kind it holds and whether it names the step
+    /// real item, the sheet that opens is asked which kind it holds and whether it names the step
     /// that ends the process, and the button that would carry it out is still ahead - the same
     /// three questions the ordinary verbs answer, asked of the verbs where a wrong answer costs
     /// the most.
@@ -147,7 +147,7 @@ public sealed class ForcingVerbGuards
 
         Assert.Equal(Visibility.Collapsed, WpfHost.On(() => window.PlanPanel.Visibility));
 
-        WpfHost.On(() => window.Actions.ForceStop.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)));
+        WpfHost.On(() => window.Actions.Under(ActionKind.ForceStop).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent)));
 
         var model = WpfHost.On(() => (MainViewModel)window.DataContext);
 
@@ -160,15 +160,12 @@ public sealed class ForcingVerbGuards
 
         // The sheet names the step that ends the process - the thing a person has to see before
         // agreeing - and says nothing has happened yet.
-        Assert.Contains(
-            Bws.Gui.Texts.Of("gui.plan.operation.terminate"),
-            WpfHost.On(() => string.Join(" ", window.PlanPanel.StepLines)),
-            StringComparison.Ordinal);
+        Assert.Contains("end process ", WpfHost.On(() => string.Join(" ", window.PlanPanel.StepLines)), StringComparison.Ordinal);
         Assert.NotEqual(string.Empty, WpfHost.On(() => window.PlanPanel.Notice.Text));
         Assert.Empty(WpfHost.On(() => model.Planned.WayBackBlock.Lines));
 
         // AND THE SECOND ASKS FOR ITS OWN THING rather than two buttons wired to one kind.
-        WpfHost.On(() => window.Actions.ForceRestart.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)));
+        WpfHost.On(() => window.Actions.Under(ActionKind.ForceRestart).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent)));
 
         WpfHost.Until(
             () => model.Planned.Plan?.Action.Kind == ActionKind.ForceRestart,
@@ -213,9 +210,9 @@ public sealed class ForcingVerbGuards
         WpfHost.On(window.Close);
     }
 
-    private static Button[] Forcing(MainWindow window) =>
+    private static MenuItem[] Forcing(MainWindow window) =>
     [
-        WpfHost.On(() => window.Actions.ForceStop),
-        WpfHost.On(() => window.Actions.ForceRestart)
+        WpfHost.On(() => window.Actions.Under(ActionKind.ForceStop)),
+        WpfHost.On(() => window.Actions.Under(ActionKind.ForceRestart))
     ];
 }

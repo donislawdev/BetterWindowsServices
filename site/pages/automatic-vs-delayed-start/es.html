@@ -1,7 +1,7 @@
 <meta name="title" content="Automático o Automático (inicio retrasado): la diferencia">
 <meta name="description" content="Automático inicia un servicio mientras arranca Windows, y el inicio retrasado poco después de los demás. Cuándo usar cada uno y por qué Windows a veces se niega.">
 <meta name="nav" content="Automático o inicio retrasado">
-<meta name="translated-from" content="4ed6daf27c2e">
+<meta name="translated-from" content="fc860534908d">
 
 <section class="band page-title">
   <div class="wrap">
@@ -47,7 +47,7 @@
     <p>El primer comando muestra los servicios retrasados que no están en ejecución. El segundo muestra qué haría el cambio de un servicio, y no cambia nada.</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "start:delayed !status:running"</span>
 <span class="c">$</span> <span class="k">bws start-type DiagTrack delayed --dry-run</span></code></pre>
-    <p>En la ventana seleccione uno o varios servicios y elija <em>Set startup type...</em>. El nuevo tipo cuenta desde el próximo arranque de Windows. No inicia ni detiene el servicio ahora.</p>
+    <p>En la ventana seleccione uno o varios servicios y elija <em>Set startup type</em>. El nuevo tipo cuenta desde el próximo arranque de Windows. No inicia ni detiene el servicio ahora.</p>
   </div>
 </section>
 

@@ -168,17 +168,17 @@ public sealed class ForcedStopViewGuards
     }
 
     /// <summary>
-    /// The button on that sheet names the process, which is what pressing it does.
+    /// The button on that sheet says what a person asked for, in the words of the plan's own title - the process it
+    /// ends is named in the step (the owner's decision D4 of 2026-12-23).
     /// </summary>
     [Fact]
-    public async Task The_button_on_the_screen_names_the_process_it_would_end()
+    public async Task The_button_on_the_screen_names_the_service_it_would_force()
     {
         var window = await ForcedSheet();
 
         var said = WpfHost.On(() => window.PlanPanel.CarryOut.Content as string);
 
-        Assert.NotNull(said);
-        Assert.StartsWith("End process ", said, StringComparison.Ordinal);
+        Assert.Equal(Bws.Gui.Texts.Of("gui.plan.carryOut.forceStop.one", "Print Spooler"), said);
 
         WpfHost.On(window.Close);
     }

@@ -1,11 +1,12 @@
 using System.Windows;
+using Bws.Core.Planning;
 using Bws.Gui.ViewModels;
 using static Bws.Gui.Tests.PlanFixture;
 
 namespace Bws.Gui.Tests;
 
 /// <summary>
-/// "Tags and note..." on a window - the third item under "Edit...", the form where the list was, and Escape taking it
+/// "Tags and note..." on a window - an item under "More", the form where the list was, and Escape taking it
 /// away (backlog 556 part C, the owner's decisions D8-D10 of 2026-12-02). The model alone is <see cref="NotesFormTests"/>.
 /// Nothing touches a file: a model built for a test refuses every save (MainViewModel.Notes).
 /// </summary>
@@ -71,16 +72,18 @@ public sealed class NotesWindowGuards
         WpfHost.On(window.Close);
     }
 
-    /// <summary>"Edit..." stays live over one driver, because a driver can be tagged though no plan can be made for it.</summary>
+    /// <summary>"More" stays live over one driver, because a driver can be tagged though no plan can be made for it.</summary>
     [Fact]
-    public void Over_one_driver_edit_offers_the_tags_and_not_the_two_plans()
+    public void Over_one_driver_more_offers_the_tags_and_not_the_two_plans()
     {
         var bar = WpfHost.On(() => new ActionBar());
 
-        WpfHost.On(() => bar.Picked(1, onlyDrivers: true));
+        WpfHost.On(() => bar.Picked(new Selection([Rows.Driver("disk")])));
 
+        Assert.True(WpfHost.On(() => bar.More.IsEnabled));
         Assert.True(WpfHost.On(() => bar.Notes.IsEnabled));
-        Assert.False(WpfHost.On(() => bar.Recovery.IsEnabled));
-        Assert.False(WpfHost.On(() => bar.Account.IsEnabled));
+        Assert.True(WpfHost.On(() => bar.DriverNotesButton.IsEnabled));
+        Assert.False(WpfHost.On(() => bar.Under(ActionKind.SetRecovery).IsEnabled));
+        Assert.False(WpfHost.On(() => bar.Under(ActionKind.SetAccount).IsEnabled));
     }
 }

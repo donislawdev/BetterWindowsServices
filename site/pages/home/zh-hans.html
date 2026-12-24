@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - 带搜索功能的 services.msc 替代工具">
 <meta name="description" content="免费开源的 services.msc 替代工具。用查询语言搜索服务，在每次更改执行前预览，并查看自昨天以来发生了哪些漂移。">
 <meta name="nav" content="首页">
-<meta name="translated-from" content="c5e3998b8eed">
+<meta name="translated-from" content="728d26686074">
 
 <!--
   首页。这里的每一句话在 README.md 中都有对应内容，而 README.md 在撰写之前已对照运行中的
@@ -92,7 +92,7 @@
     <div class="grid">
       <div class="card"><h3>提问，而不是滚动</h3><p><code>start:auto !status:running</code> 的意思是<em>应该在运行却没有运行的内容</em>。同一种语言既用于搜索框，也用于 <code>bws list --query</code>，输入时还会提示字段。</p></div>
       <div class="card"><h3>在任何操作发生前先展示计划</h3><p>每一次停止、启动、重启和启动类型更改，都会连同被一并关闭的服务一起预览，而预览就是实际执行的内容。</p></div>
-      <div class="card"><h3>告诉你哪些内容发生了漂移，以及是谁改的</h3><p><code>bws snapshot create</code> 把计算机冻结到文件中，<code>bws snapshot diff</code> 告诉你之后发生了哪些变化，把配置与仅仅是启动或停止区分开。<code>bws history</code> 从 System 日志中告诉你是谁更改了启动类型、谁安装了服务。窗口在 <em>Audit...</em> 下完成这三件事。</p></div>
+      <div class="card"><h3>告诉你哪些内容发生了漂移，以及是谁改的</h3><p><code>bws snapshot create</code> 把计算机冻结到文件中，<code>bws snapshot diff</code> 告诉你之后发生了哪些变化，把配置与仅仅是启动或停止区分开。<code>bws history</code> 从 System 日志中告诉你是谁更改了启动类型、谁安装了服务。窗口在 <em>Audit</em> 下完成这三件事。</p></div>
       <div class="card"><h3>一键修复常见问题</h3><p><em>Tools</em> 选项卡和 <code>bws tool fix</code> 会重启无法打印的打印机、没了声音或卡住的搜索背后的服务，连同依赖它的内容，走的是与其他所有操作相同的计划。该选项卡中的另一个工具会列出开启内存完整性后 Windows 会阻止的驱动程序。</p></div>
       <div class="card"><h3>停止停不下来的服务</h3><p>先礼貌地请求，只有失败时才结束进程，并列出同在该进程中的每一个其他服务。</p></div>
       <div class="card"><h3>展示 <code>services.msc</code> 隐藏的内容</h3><p>谁给可执行文件签了名、Windows 是否信任它、触发器、特权、安全描述符、进程及其内存。既以列的形式显示，也可以作为搜索条件。</p></div>

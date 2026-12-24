@@ -1,7 +1,7 @@
 <meta name="title" content="Automatisch oder Automatisch (Verzögerter Start) - der Unterschied">
 <meta name="description" content="Automatisch startet einen Dienst beim Start von Windows, der verzögerte Start kurz nach den anderen. Wann was passt und warum Windows es manchmal ablehnt.">
 <meta name="nav" content="Automatisch oder verzögert">
-<meta name="translated-from" content="4ed6daf27c2e">
+<meta name="translated-from" content="fc860534908d">
 
 <section class="band page-title">
   <div class="wrap">
@@ -47,7 +47,7 @@
     <p>Der erste Befehl listet verzögerte Dienste auf, die nicht laufen. Der zweite zeigt, was die Änderung eines Dienstes bewirken würde, und ändert nichts.</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "start:delayed !status:running"</span>
 <span class="c">$</span> <span class="k">bws start-type DiagTrack delayed --dry-run</span></code></pre>
-    <p>Wählen Sie im Fenster einen oder mehrere Dienste und dann <em>Set startup type...</em>. Der neue Typ gilt ab dem nächsten Start von Windows. Er startet oder beendet den Dienst nicht sofort.</p>
+    <p>Wählen Sie im Fenster einen oder mehrere Dienste und dann <em>Set startup type</em>. Der neue Typ gilt ab dem nächsten Start von Windows. Er startet oder beendet den Dienst nicht sofort.</p>
   </div>
 </section>
 

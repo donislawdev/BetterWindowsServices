@@ -151,211 +151,175 @@
         </DataTemplate>
     </UserControl.Resources>
 
-    <ScrollViewer x:Name="Scroll"
-                  VerticalScrollBarVisibility="Auto"
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
                   HorizontalScrollBarVisibility="Disabled">
         <!--
-            THE BLOCK SITS IN THE MIDDLE OF THE WINDOW RATHER THAN AT THE TOP OF IT, from
-            2026-09-01. This window is usually most of a screen and this screen is six numbers, so
-            pinned to the top it left four hundred empty pixels underneath and read as unfinished
-            rather than as sparse. Centred, the emptiness is above and below in equal measure, which
-            is a composition rather than a remainder.
-
-            THE MinHeight IS WHAT MAKES CENTRING POSSIBLE INSIDE A ScrollViewer, and it looks like
-            decoration. A ScrollViewer measures content against infinite height, so VerticalAlignment
-            there has nothing to centre within - the viewport's own height gives it something, and a
-            content taller than the viewport simply scrolls as before.
+            READ FROM THE TOP, LIKE THE TOOLS PAGE AND THE SETTINGS, since 2026-12-23 - UX-GUI-026. It stood in the
+            middle of the window from 2026-09-01, so that four hundred empty pixels were shared above and below. Seen by
+            somebody opening the program for the first time, what that gave was an empty band under the tabs and the
+            title a third of the way down.
         -->
-        <Grid MinHeight="{Binding ViewportHeight, ElementName=Scroll}">
-            <StackPanel MaxWidth="{StaticResource WidthOverviewFindings}"
-                        HorizontalAlignment="Center"
+        <StackPanel MaxWidth="{StaticResource WidthOverviewFindings}"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    Margin="{StaticResource PadPanel}">
+
+            <!--
+                THE PROSE KEEPS THE PROSE WIDTH INSIDE THE WIDER BLOCK. Cards want about a
+                thousand points and a sentence wants about seventy characters, so the block is
+                sized for the cards and every sentence in it carries the older cap, WidthOverview.
+            -->
+            <!--
+                THE TITLE AND THE WAY OUT SHARE A LINE SINCE 2026-09-02 - backlog 269 answered
+                at its cause. The button stood under the cards, the cards stood in one row, so a
+                narrow window wrapped labels onto five lines and pushed the one control on this
+                screen below the edge. Nothing was lost, because the list scrolls - but the
+                first thing somebody sees on a machine they do not know was a screen with no
+                visible way off it. Nielsen's third heuristic.
+
+                WRAPPING WAS THE OBVIOUS FIX AND WAS WRONG THEN: two rows are TALLER than one.
+                The exit must not depend on the height of anything, and the top of a scroll is
+                the one place that holds at every size. Wrapping arrived after, as 277.
+
+                AND IT WEARS THE ACCENT AGAIN SINCE 2026-09-24, on the owner's words that on a
+                first run it was hidden in the background. Backlog 270 took the accent off on
+                2026-09-01 for two reasons. One was a fault - the accent was a local Background
+                that the library's template beat under the pointer - and PrimaryAction, which
+                owns its template, cannot repeat it. The other was that the cards are the
+                content and the way off should be quieter. A first-time user who cannot find
+                the way to the list is the answer to that.
+            -->
+            <!--
+                THE GRID STRETCHES AND THE TITLE INSIDE IT DOES NOT, which is how the exit ends
+                up over the right edge of the last card rather than jammed against the heading.
+                The prose cap stays on the words, where the sentence about it above says it
+                belongs - a heading and a row of cards do not want the same measure.
+            -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0"
+                           Text="{DynamicResource gui.overview.title}"
+                           TextWrapping="Wrap"
+                           MaxWidth="{StaticResource WidthOverview}"
+                           HorizontalAlignment="Left"
+                           VerticalAlignment="Center"
+                           Style="{StaticResource HeadingText}" />
+
+                <Button Grid.Column="1"
+                        x:Name="DismissButton"
+                        AutomationProperties.AutomationId="overviewDismiss"
+                        Content="{DynamicResource gui.overview.dismiss}"
+                        ToolTip="{DynamicResource gui.overview.dismiss.hint}"
                         VerticalAlignment="Center"
-                        Margin="{StaticResource PadPanel}">
+                        Style="{StaticResource PrimaryAction}"
+                        Click="Dismiss" />
+            </Grid>
 
+            <!--
+                WHAT THIS TOOL IS, IN ONE SENTENCE, SINCE 2026-09-24 - UX-GUI-015 (d). The title
+                says what the SCREEN is and the hint says how to use it, and nothing on the first
+                screen anybody sees said what the program in front of them does. Body text rather
+                than the subdued voice of the hint, because it is the first thing to read.
+            -->
+            <TextBlock AutomationProperties.AutomationId="overviewWhat"
+                       Text="{DynamicResource gui.overview.what}"
+                       TextWrapping="Wrap"
+                       MaxWidth="{StaticResource WidthOverview}"
+                       HorizontalAlignment="Left"
+                       Margin="{StaticResource MarginAboveStatus}"
+                       Style="{StaticResource BodyText}" />
+
+            <!--
+                WHAT THE MACHINE READING IS DOING, ON THE SCREEN THAT HAS NO LIST TO SAY IT.
+                Backlog 263.
+
+                Until the chrome above this screen was collapsed, the count line beside the
+                search box carried "Reading the service control manager..." and the failure
+                message. That row is gone here, and the empty state that would otherwise carry it
+                is deliberately collapsed while this screen has the middle of the window - so
+                without this line a first run that could not read the manager would say nothing
+                at all, which is rule 8 in the first place anybody looks.
+
+                Red only for the failure. "Still reading" is ordinary news and passes in the
+                subdued voice the hint below uses - Says.ReadingFailed is what tells them apart,
+                because markup can only test for a value it is given.
+            -->
+            <TextBlock AutomationProperties.AutomationId="overviewReading"
+                       Text="{Binding Says.ReadingMessage}"
+                       TextWrapping="Wrap"
+                       MaxWidth="{StaticResource WidthOverview}"
+                       HorizontalAlignment="Left"
+                       Margin="{StaticResource MarginAboveStatus}">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource SubduedText}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Says.ReadingMessage}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Says.ReadingFailed}" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource MeaningRejected}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+
+            <TextBlock Text="{DynamicResource gui.overview.hint}"
+                       TextWrapping="Wrap"
+                       MaxWidth="{StaticResource WidthOverview}"
+                       HorizontalAlignment="Left"
+                       Margin="{StaticResource MarginAboveStatus}"
+                       Style="{StaticResource SubduedText}" />
+
+            <!--
+                THE CARDS, IN ONE ROW OF EQUAL WIDTHS. A UniformGrid rather than a Grid with
+                three declared columns, because how many findings there are is data - the
+                questions live in ViewModels/Overview.cs and markup naming three of them would be
+                a second copy that drifts the day a fourth arrives.
+
+                THE AutomationId IS ON THE ItemsControl AND NOT ON A PANEL, which this window has
+                now paid for six times: WPF builds an automation peer for controls, not for
+                layout panels, so an identifier on a StackPanel sits on an element that is not in
+                the tree.
+            -->
+            <ItemsControl AutomationProperties.AutomationId="overviewNumbers"
+                          AutomationProperties.Name="{DynamicResource gui.overview.hint}"
+                          Margin="{StaticResource MarginTileParts}"
+                          ItemsSource="{Binding OverviewScreen.Findings}"
+                          ItemTemplate="{StaticResource OverviewTile}">
                 <!--
-                    THE PROSE KEEPS THE PROSE WIDTH INSIDE THE WIDER BLOCK. Cards want about a
-                    thousand points and a sentence wants about seventy characters, so the block is
-                    sized for the cards and every sentence in it carries the older cap, WidthOverview.
+                    THE ROW WRAPS SINCE 2026-09-02 - backlog 277, and it is the half of 269 that
+                    the earlier repair UNBLOCKED rather than the one it replaced. `Rows="1"`
+                    stood here, so a narrow window made LABELS five lines deep instead of making
+                    cards narrower. Wrapping was the wrong answer while the way out stood under
+                    the cards - two rows are taller than one - and stopped being wrong the
+                    moment the exit moved up beside the title, where no height reaches it.
+
+                    THE VIEWPORT AND NOT THE PANEL, which is the difference between working and
+                    oscillating: this panel's width is decided BY the column count. TilesAcross
+                    carries that argument and the arithmetic.
                 -->
-                <!--
-                    THE TITLE AND THE WAY OUT SHARE A LINE SINCE 2026-09-02 - backlog 269 answered
-                    at its cause. The button stood under the cards, the cards stood in one row, so a
-                    narrow window wrapped labels onto five lines and pushed the one control on this
-                    screen below the edge. Nothing was lost, because the list scrolls - but the
-                    first thing somebody sees on a machine they do not know was a screen with no
-                    visible way off it. Nielsen's third heuristic.
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <primitives:UniformGrid>
+                            <primitives:UniformGrid.Columns>
+                                <MultiBinding Converter="{StaticResource CardsAcross}"
+                                              ConverterParameter="{StaticResource WidthOverviewCardLeast}">
+                                    <Binding Path="ViewportWidth"
+                                             RelativeSource="{RelativeSource AncestorType=ScrollViewer}" />
+                                    <Binding Path="Items.Count"
+                                             RelativeSource="{RelativeSource AncestorType=ItemsControl}" />
+                                </MultiBinding>
+                            </primitives:UniformGrid.Columns>
+                        </primitives:UniformGrid>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
 
-                    WRAPPING WAS THE OBVIOUS FIX AND WAS WRONG THEN: two rows are TALLER than one.
-                    The exit must not depend on the height of anything, and the top of a scroll is
-                    the one place that holds at every size. Wrapping arrived after, as 277.
-
-                    AND IT WEARS THE ACCENT AGAIN SINCE 2026-09-24, on the owner's words that on a
-                    first run it was hidden in the background. Backlog 270 took the accent off on
-                    2026-09-01 for two reasons. One was a fault - the accent was a local Background
-                    that the library's template beat under the pointer - and PrimaryAction, which
-                    owns its template, cannot repeat it. The other was that the cards are the
-                    content and the way off should be quieter. A first-time user who cannot find
-                    the way to the list is the answer to that.
-                -->
-                <!--
-                    THE GRID STRETCHES AND THE TITLE INSIDE IT DOES NOT, which is how the exit ends
-                    up over the right edge of the last card rather than jammed against the heading.
-                    The prose cap stays on the words, where the sentence about it above says it
-                    belongs - a heading and a row of cards do not want the same measure.
-                -->
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-
-                    <TextBlock Grid.Column="0"
-                               Text="{DynamicResource gui.overview.title}"
-                               TextWrapping="Wrap"
-                               MaxWidth="{StaticResource WidthOverview}"
-                               HorizontalAlignment="Left"
-                               VerticalAlignment="Center"
-                               Style="{StaticResource HeadingText}" />
-
-                    <Button Grid.Column="1"
-                            x:Name="DismissButton"
-                            AutomationProperties.AutomationId="overviewDismiss"
-                            Content="{DynamicResource gui.overview.dismiss}"
-                            ToolTip="{DynamicResource gui.overview.dismiss.hint}"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource PrimaryAction}"
-                            Click="Dismiss" />
-                </Grid>
-
-                <!--
-                    WHAT THIS TOOL IS, IN ONE SENTENCE, SINCE 2026-09-24 - UX-GUI-015 (d). The title
-                    says what the SCREEN is and the hint says how to use it, and nothing on the first
-                    screen anybody sees said what the program in front of them does. Body text rather
-                    than the subdued voice of the hint, because it is the first thing to read.
-                -->
-                <TextBlock AutomationProperties.AutomationId="overviewWhat"
-                           Text="{DynamicResource gui.overview.what}"
-                           TextWrapping="Wrap"
-                           MaxWidth="{StaticResource WidthOverview}"
-                           HorizontalAlignment="Left"
-                           Margin="{StaticResource MarginAboveStatus}"
-                           Style="{StaticResource BodyText}" />
-
-                <!--
-                    WHAT THE MACHINE READING IS DOING, ON THE SCREEN THAT HAS NO LIST TO SAY IT.
-                    Backlog 263.
-
-                    Until the chrome above this screen was collapsed, the count line beside the
-                    search box carried "Reading the service control manager..." and the failure
-                    message. That row is gone here, and the empty state that would otherwise carry it
-                    is deliberately collapsed while this screen has the middle of the window - so
-                    without this line a first run that could not read the manager would say nothing
-                    at all, which is rule 8 in the first place anybody looks.
-
-                    Red only for the failure. "Still reading" is ordinary news and passes in the
-                    subdued voice the hint below uses - Says.ReadingFailed is what tells them apart,
-                    because markup can only test for a value it is given.
-                -->
-                <TextBlock AutomationProperties.AutomationId="overviewReading"
-                           Text="{Binding Says.ReadingMessage}"
-                           TextWrapping="Wrap"
-                           MaxWidth="{StaticResource WidthOverview}"
-                           HorizontalAlignment="Left"
-                           Margin="{StaticResource MarginAboveStatus}">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock" BasedOn="{StaticResource SubduedText}">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding Says.ReadingMessage}" Value="">
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding Says.ReadingFailed}" Value="True">
-                                    <Setter Property="Foreground" Value="{StaticResource MeaningRejected}" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </TextBlock.Style>
-                </TextBlock>
-
-                <TextBlock Text="{DynamicResource gui.overview.hint}"
-                           TextWrapping="Wrap"
-                           MaxWidth="{StaticResource WidthOverview}"
-                           HorizontalAlignment="Left"
-                           Margin="{StaticResource MarginAboveStatus}"
-                           Style="{StaticResource SubduedText}" />
-
-                <!--
-                    THE CARDS, IN ONE ROW OF EQUAL WIDTHS. A UniformGrid rather than a Grid with
-                    three declared columns, because how many findings there are is data - the
-                    questions live in ViewModels/Overview.cs and markup naming three of them would be
-                    a second copy that drifts the day a fourth arrives.
-
-                    THE AutomationId IS ON THE ItemsControl AND NOT ON A PANEL, which this window has
-                    now paid for six times: WPF builds an automation peer for controls, not for
-                    layout panels, so an identifier on a StackPanel sits on an element that is not in
-                    the tree.
-                -->
-                <ItemsControl AutomationProperties.AutomationId="overviewNumbers"
-                              AutomationProperties.Name="{DynamicResource gui.overview.hint}"
-                              Margin="{StaticResource MarginTileParts}"
-                              ItemsSource="{Binding OverviewScreen.Findings}"
-                              ItemTemplate="{StaticResource OverviewTile}">
-                    <!--
-                        THE ROW WRAPS SINCE 2026-09-02 - backlog 277, and it is the half of 269 that
-                        the earlier repair UNBLOCKED rather than the one it replaced. `Rows="1"`
-                        stood here, so a narrow window made LABELS five lines deep instead of making
-                        cards narrower. Wrapping was the wrong answer while the way out stood under
-                        the cards - two rows are taller than one - and stopped being wrong the
-                        moment the exit moved up beside the title, where no height reaches it.
-
-                        THE VIEWPORT AND NOT THE PANEL, which is the difference between working and
-                        oscillating: this panel's width is decided BY the column count. TilesAcross
-                        carries that argument and the arithmetic.
-                    -->
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <primitives:UniformGrid>
-                                <primitives:UniformGrid.Columns>
-                                    <MultiBinding Converter="{StaticResource CardsAcross}"
-                                                  ConverterParameter="{StaticResource WidthOverviewCardLeast}">
-                                        <Binding Path="ViewportWidth"
-                                                 RelativeSource="{RelativeSource AncestorType=ScrollViewer}" />
-                                        <Binding Path="Items.Count"
-                                                 RelativeSource="{RelativeSource AncestorType=ItemsControl}" />
-                                    </MultiBinding>
-                                </primitives:UniformGrid.Columns>
-                            </primitives:UniformGrid>
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                </ItemsControl>
-
-                <!--
-                    THE NUMBER `G` PROMISES AND THIS BUILD CANNOT COUNT, said rather than left off.
-                    It needs `D6`, the stock baseline, which the specification puts in Phase 3 - and
-                    R3 in that same document asks for exactly this: mark the absence rather than
-                    quietly show a bad result.
-
-                    UNDER A RULE AND UNDER THE BUTTON SINCE 2026-09-01, and the SIZE is unchanged on
-                    purpose. Demoting it by making it smaller would put it at eleven points, and
-                    TextSizeSmall is twelve because eleven is below the floor TypeScaleGuards holds -
-                    so the demotion is position and a hairline instead.
-                -->
-                <!--
-                    THE RULE SPANS THE CARDS AND THE SENTENCE UNDER IT DOES NOT - the prose cap on
-                    the right element. Capping the BORDER stopped the line halfway across a screen
-                    the cards continue past, which reads as a drawing fault rather than a division.
-                -->
-                <Border BorderBrush="{StaticResource SurfaceRowLine}"
-                        BorderThickness="{StaticResource BorderFooterRule}"
-                        Margin="{StaticResource MarginTileParts}">
-                    <TextBlock AutomationProperties.AutomationId="overviewNotYet"
-                               Text="{Binding OverviewScreen.Missing}"
-                               TextWrapping="Wrap"
-                               MaxWidth="{StaticResource WidthOverview}"
-                               HorizontalAlignment="Left"
-                               Margin="{StaticResource MarginAboveStatus}"
-                               Style="{StaticResource SubduedText}" />
-                </Border>
-            </StackPanel>
-        </Grid>
+        </StackPanel>
     </ScrollViewer>
 </UserControl>

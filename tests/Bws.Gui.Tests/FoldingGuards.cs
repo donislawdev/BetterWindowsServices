@@ -142,7 +142,7 @@ public sealed class FoldingGuards
         var folded = Assert.Single(model.Rows);
 
         Assert.Equal(EntryStatus.Stopped, folded.Entry.Status);
-        Assert.Equal("2 instances, 1 running", folded.StandsFor);
+        Assert.Equal("2 copies, 1 running", folded.StandsFor);
     }
 
     /// <summary>
@@ -171,7 +171,7 @@ public sealed class FoldingGuards
 
         var folded = Assert.Single(model.Rows);
 
-        Assert.Equal("1 instance", folded.StandsFor);
+        Assert.Equal("1 copy", folded.StandsFor);
 
         var (name, badge) = WpfHost.On(() =>
         {
@@ -181,7 +181,7 @@ public sealed class FoldingGuards
                 Content = folded
             };
 
-            // Narrower than "CDPUserSvc" and "1 instance" together, on purpose.
+            // Narrower than "CDPUserSvc" and "1 copy" together, on purpose.
             holder.Measure(new Size(70, 24));
             holder.Arrange(new Rect(0, 0, 70, 24));
             holder.UpdateLayout();
@@ -199,7 +199,7 @@ public sealed class FoldingGuards
         Assert.True(
             name >= badge,
             $"The name got {name} points and the count beside it got {badge}. In a cell too narrow "
-            + "for both, the count is the half that has to give way - a row reading \"...1 instance\" "
+            + "for both, the count is the half that has to give way - a row reading \"...1 copy\" "
             + "names nothing anybody could act on.");
     }
 
@@ -230,7 +230,7 @@ public sealed class FoldingGuards
             Rows.Template("CDPUserSvc"),
             Rows.Instance("CDPUserSvc_7b537") with { Status = EntryStatus.Stopped });
 
-        Assert.Equal("1 instance", Assert.Single(model.Rows).StandsFor);
+        Assert.Equal("1 copy", Assert.Single(model.Rows).StandsFor);
     }
 
     /// <summary>
@@ -248,7 +248,7 @@ public sealed class FoldingGuards
             Rows.Template("CDPUserSvc"),
             Rows.Instance("CDPUserSvc_7b537") with { Status = EntryStatus.Stopped });
 
-        Assert.Equal("1 instance", Assert.Single(model.Rows).StandsFor);
+        Assert.Equal("1 copy", Assert.Single(model.Rows).StandsFor);
 
         model.QueryText = "peruser:template";
 
@@ -270,7 +270,7 @@ public sealed class FoldingGuards
             Rows.Instance("CDPUserSvc_7b537"),
             Rows.Entry("Spooler"));
 
-        Assert.Contains("folded", model.Says.Notice, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("hidden", model.Says.Notice, StringComparison.OrdinalIgnoreCase);
 
         // THE COUNT LINE IS UNTOUCHED, and that pair is the whole honesty of the arrangement. Three
         // entries matched, two rows are drawn, and the sentence above accounts for the difference.
@@ -363,9 +363,45 @@ public sealed class FoldingGuards
     }
 
     /// <summary>
-    /// The words "Show every instance" in the sentence under the list are the switch's own words,
-    /// cut out of the line as a link, and the line reads exactly as it did with them in it -
-    /// point 8(d) of `docs/11` 2.14.
+    /// The row somebody picked stands for another set of entries once its copies fold, and nobody touched the
+    /// selection. A template is stopped and its copy runs, so the bar that heard only about the selection would leave
+    /// Stop grey over a row whose menu offers it.
+    /// </summary>
+    [Fact]
+    public async Task The_bar_answers_for_the_copies_the_moment_they_fold_into_the_picked_row()
+    {
+        var model = new MainViewModel(new LiveMachine(Rows.Template("CDPUserSvc"), Rows.Instance("CDPUserSvc_7b537")), new SteppedClock());
+        var window = WpfHost.Window(model);
+
+        await WpfHost.On(model.LoadAsync);
+
+        WpfHost.On(() =>
+        {
+            model.ShowingEveryInstance = true;
+            window.Entries.SelectedItem = model.Rows.Single(row => row.ServiceName == "CDPUserSvc");
+        });
+        WpfHost.Settled();
+
+        Assert.False(WpfHost.On(() => window.Actions.Stop.IsEnabled), "Stop is on over a stopped template alone, so this proves nothing.");
+
+        WpfHost.On(() => model.ShowingEveryInstance = false);
+        WpfHost.Settled();
+
+        Assert.True(WpfHost.On(() => window.Actions.Stop.IsEnabled), "The copies folded into the picked row and the bar still answers for the template alone.");
+
+        // And back, through the other way a row loses its copies: a search that leaves them out.
+        WpfHost.On(() => model.QueryText = "peruser:template");
+        WpfHost.Settled();
+
+        Assert.False(WpfHost.On(() => window.Actions.Stop.IsEnabled), "The search left the copies out and the bar still answers for them.");
+
+        WpfHost.On(window.Close);
+    }
+
+    /// <summary>
+    /// The words after the sentence about hidden copies are a link that shows them, and the line reads as one
+    /// line with them in it - point 8(d) of `docs/11` 2.14. Until 2026-12-23 they were the switch's own name in
+    /// the middle of the sentence (UX-GUI-028).
     ///
     /// <b>One line and three pieces from the same words</b>, which is what <c>Admitted</c> is for:
     /// a test reading the line, an automation name reading the line and a view drawing the pieces
@@ -377,7 +413,7 @@ public sealed class FoldingGuards
         var model = await Looking(Rows.Template("CDPUserSvc"), Rows.Instance("CDPUserSvc_7b537"), Rows.Entry("Spooler"));
 
         Assert.True(model.Says.NoticeHasLink);
-        Assert.Equal(Bws.Gui.Texts.Of("gui.instances.toggle"), model.Says.NoticeLink);
+        Assert.Equal(Bws.Gui.Texts.Of("gui.status.folded.show.one"), model.Says.NoticeLink);
 
         // The line under the list is its pieces joined, and the whole admission ends with it -
         // since 2026-09-23 the reservations stand under the box, so they sit between the rights
@@ -387,7 +423,7 @@ public sealed class FoldingGuards
         Assert.Equal(model.Says.NoticeRights + footing, model.Says.NoticeLine);
         Assert.EndsWith(footing, model.Says.Notice, StringComparison.Ordinal);
         Assert.Contains(Bws.Gui.Texts.Of("gui.status.folded.one", 1), model.Says.NoticeBeforeLink, StringComparison.Ordinal);
-        Assert.Contains(Bws.Gui.Texts.Of("gui.status.folded.one.after"), model.Says.NoticeAfterLink, StringComparison.Ordinal);
+        Assert.Equal(string.Empty, model.Says.NoticeAfterLink);
 
         WpfHost.On(() => model.ShowingEveryInstance = true);
 
@@ -395,7 +431,7 @@ public sealed class FoldingGuards
         // of the Tab order.
         Assert.False(model.Says.NoticeHasLink);
         Assert.Equal(string.Empty, model.Says.NoticeLink);
-        Assert.DoesNotContain("folded", model.Says.Notice, StringComparison.Ordinal);
+        Assert.DoesNotContain("hidden", model.Says.Notice, StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -420,7 +456,7 @@ public sealed class FoldingGuards
 
         // NOT VACUOUS: the line really carries the sentence before the press, so an empty line
         // after it cannot pass for a changed one.
-        Assert.Contains("folded", WpfHost.On(() => Line((TextBlock)link.Parent)), StringComparison.Ordinal);
+        Assert.Contains("hidden", WpfHost.On(() => Line((TextBlock)link.Parent)), StringComparison.Ordinal);
 
         WpfHost.On(() => link.RaiseEvent(new RoutedEventArgs(System.Windows.Documents.Hyperlink.ClickEvent, link)));
         WpfHost.Settled();
@@ -437,7 +473,7 @@ public sealed class FoldingGuards
         // on nothing - and the mutation register said so, on the entry that takes one of the
         // three notifications away. The automation name is the whole line, measured the same day,
         // which is why the probes reading noticeLine are unaffected.
-        Assert.DoesNotContain("folded", WpfHost.On(() => Line((TextBlock)link.Parent)), StringComparison.Ordinal);
+        Assert.DoesNotContain("hidden", WpfHost.On(() => Line((TextBlock)link.Parent)), StringComparison.Ordinal);
 
         WpfHost.On(window.Close);
     }

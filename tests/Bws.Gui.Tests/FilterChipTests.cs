@@ -55,9 +55,9 @@ public sealed class FilterChipTests
     {
         var model = new MainViewModel(new LiveMachine(Rows.Entry("Spooler")), new SteppedClock());
 
-        Assert.NotEmpty(model.FilterGroups);
+        Assert.NotEmpty(model.FilterBar.Groups);
 
-        foreach (var group in model.FilterGroups)
+        foreach (var group in model.FilterBar.Groups)
         {
             var fields = group.Chips.Select(chip => chip.Field).Distinct(StringComparer.Ordinal).ToList();
 

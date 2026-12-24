@@ -85,7 +85,7 @@ public sealed class ToolsTabGuards
     }
 
     [Fact]
-    public async Task The_bar_stays_over_the_overview_and_its_marked_tab_is_the_way_back_to_the_list()
+    public async Task The_bar_stays_over_the_overview_and_a_list_tab_is_the_way_back_to_the_list()
     {
         // T-e: the bar went with the list's controls from 2026-09-01, and by then it held Help as well.
         var (window, model) = await Ready();
@@ -95,11 +95,11 @@ public sealed class ToolsTabGuards
         Assert.Equal(Visibility.Visible, WpfHost.On(() => window.Scope.Visibility));
         Assert.Equal(Visibility.Collapsed, WpfHost.On(() => window.Search.Visibility));
 
-        // What a press on the marked tab does - the click handler says it to the position, because a radio
-        // button already checked reports nothing through its mark.
+        // The tab of the list that was on screen, which is not marked while the overview stands where the list was -
+        // so a press on it is a press like any other and brings the list back.
         var services = WpfHost.On(() => model.ScopePositions.Single(position => position.Scope == EntryScope.Services));
 
-        Assert.True(WpfHost.On(() => services.IsOn));
+        Assert.False(WpfHost.On(() => services.IsOn));
 
         WpfHost.On(() => services.IsOn = true);
 

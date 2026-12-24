@@ -1,8 +1,8 @@
 namespace Bws.Gui;
 
 /// <summary>
-/// What the Help button offers: how to search, here in the window, and the query language page on
-/// the project's website.
+/// What the Help button offers: how to search, here in the window, the query language page on the
+/// project's website, and the project on GitHub.
 ///
 /// <b>TWO ITEMS SINCE 2026-11-17, owner's decision D2 of docs/PROJEKT-POLE-ZAPYTANIA-20261117.md.</b>
 /// The guide under the search box arrived that day (the ? at the end of the box, and F1 in it), and
@@ -36,7 +36,11 @@ internal static class HelpMenu
     [
         [
             new RowMenuEntry("gui.help.guide", null, () => Task.FromResult(window.Search.OpenGuide())),
-            new RowMenuEntry("gui.help.queryLanguage", null, () => window.OpenPage(ExternalLinks.Destination.QueryLanguage))
+            new RowMenuEntry("gui.help.queryLanguage", null, () => window.OpenPage(ExternalLinks.Destination.QueryLanguage)),
+
+            // A BUTTON OF ITS OWN BESIDE DONATE UNTIL 2026-12-23, the owner's decision D5: somebody looking for
+            // the source or for where to report a fault looks under Help, and the top row had eight things in it.
+            new RowMenuEntry("gui.repository.button", null, () => window.OpenPage(ExternalLinks.Destination.Repository))
         ]
     ];
 }

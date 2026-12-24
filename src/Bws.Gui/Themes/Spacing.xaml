@@ -68,6 +68,9 @@
     <!-- No air inside a control whose frame somebody else draws and pads - the field of commands on the plan sheet. -->
     <Thickness x:Key="PadNone">0</Thickness>
 
+    <!-- Room under a line for the scroll bar the library draws over it - WidthScrollBar, in Values.xaml. -->
+    <Thickness x:Key="MarginOverScrollBar">0,0,0,12</Thickness>
+
     <!-- The gap between a mark and its word. The mark itself is ShapeMark, in Values.xaml. -->
     <Thickness x:Key="MarginAfterShape">0,0,8,0</Thickness>
 
@@ -152,6 +155,9 @@
     -->
     <Thickness x:Key="MarginChip">0,0,8,4</Thickness>
 
+    <!-- The same width with nothing under it, for a control that is there only to hold its column open. -->
+    <Thickness x:Key="MarginChipFlat">0,0,8,0</Thickness>
+
     <!--
         WHAT MAKES A CHIP LOOK LIKE A CHIP AND NOT LIKE A BUTTON - 2026-09-01, and the case for it
         is a measurement rather than taste. Read off the automation tree with the window at
@@ -192,6 +198,9 @@
     -->
     <Thickness x:Key="PadButtonWithMark">4,5,11,6</Thickness>
     <Thickness x:Key="GapAfterRightsMark">0,0,4,0</Thickness>
+
+    <!-- Between the word on a button and the triangle saying it opens a menu - MenuMark in Actions.xaml. -->
+    <Thickness x:Key="GapBeforeMenuMark">6,1,0,0</Thickness>
 
     <!--
         Grouping, in the filter row and in the column picker. The gap between facets is wider than

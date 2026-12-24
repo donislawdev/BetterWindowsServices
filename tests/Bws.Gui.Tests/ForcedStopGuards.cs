@@ -215,19 +215,21 @@ public sealed class ForcedStopGuards
     }
 
     /// <summary>
-    /// The button names the process, because that is what pressing it does.
+    /// The button says what a person asked for, and the step above it says which process that ends.
     ///
-    /// <b>The owner's decision of 2026-09-06.</b> "Carry this out" describes a plan where the press
-    /// ends something, and the number is the one already standing in the steps above it.
+    /// <b>The owner's decision D4 of 2026-12-23 over their own of 2026-09-06.</b> The button read "End process
+    /// 4812", a number nobody had chosen on the control that cannot be taken back.
     /// </summary>
     [Fact]
-    public void The_button_on_a_forcing_plan_names_the_process()
+    public void The_button_on_a_forcing_plan_names_the_service_and_its_step_names_the_process()
     {
         var panel = new Planned { Elevated = true };
 
         panel.Show(Forcing("Spooler"));
 
-        Assert.Equal(Bws.Gui.Texts.Of("gui.plan.carryOut.endProcess", 4812), panel.CarryOutLabel);
+        Assert.Equal(Bws.Gui.Texts.Of("gui.plan.carryOut.forceStop.one", "Spooler"), panel.CarryOutLabel);
+        Assert.DoesNotContain("4812", panel.CarryOutLabel, StringComparison.Ordinal);
+        Assert.Contains(panel.Steps, step => step.Text.Contains("4812", StringComparison.Ordinal));
     }
 
     /// <summary>

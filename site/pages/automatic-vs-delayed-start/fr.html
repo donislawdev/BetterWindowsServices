@@ -1,7 +1,7 @@
 <meta name="title" content="Automatique ou Automatique (début différé) : la différence">
 <meta name="description" content="Automatique démarre un service au démarrage de Windows, le début différé peu après les autres. Lequel choisir et quand, et pourquoi Windows refuse parfois.">
 <meta name="nav" content="Automatique ou début différé">
-<meta name="translated-from" content="4ed6daf27c2e">
+<meta name="translated-from" content="fc860534908d">
 
 <section class="band page-title">
   <div class="wrap">
@@ -47,7 +47,7 @@
     <p>La première commande liste les services différés qui ne tournent pas. La seconde montre ce que le changement d'un service ferait, et ne change rien.</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws list --query "start:delayed !status:running"</span>
 <span class="c">$</span> <span class="k">bws start-type DiagTrack delayed --dry-run</span></code></pre>
-    <p>Dans la fenêtre, sélectionnez un ou plusieurs services et choisissez <em>Set startup type...</em>. Le nouveau type compte à partir du prochain démarrage de Windows. Il ne démarre ni n'arrête le service maintenant.</p>
+    <p>Dans la fenêtre, sélectionnez un ou plusieurs services et choisissez <em>Set startup type</em>. Le nouveau type compte à partir du prochain démarrage de Windows. Il ne démarre ni n'arrête le service maintenant.</p>
   </div>
 </section>
 

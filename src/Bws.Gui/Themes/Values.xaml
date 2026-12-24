@@ -438,6 +438,13 @@
     <system:Double x:Key="WidthOverviewFindings">1080</system:Double>
 
     <!--
+        HOW WIDE THE NAMES OF THE FILTER GROUPS MAY GET before they wrap. "Does not match its startup type" is twice
+        the length of the others and would otherwise set the column for all five (UX-GUI-030, 2026-12-23). Wide enough
+        for "Startup type" and "Typ uruchomienia" on one line.
+    -->
+    <system:Double x:Key="WidthFilterLabelMost">130</system:Double>
+
+    <!--
         THE PANEL ABOUT ONE ENTRY TAKES A THIRD OF THE WINDOW BETWEEN THESE TWO, since 2026-09-24 -
         UX-GUI-012, owner's decision, variant C. It was one fixed WidthDetailsPanel of 380 before,
         measured the same day as a third of the window it opens at (four of five list columns cut)
@@ -453,6 +460,12 @@
     -->
     <system:Double x:Key="WidthDetailsPanelLeast">320</system:Double>
     <system:Double x:Key="WidthDetailsPanelMost">560</system:Double>
+
+    <!--
+        HOW WIDE THE NAMES OF THE PANEL'S FIELDS MAY GET before they wrap (UX-GUI-031, 2026-12-23) - under half of the
+        panel at its narrowest, so the value always has the larger part.
+    -->
+    <system:Double x:Key="WidthDetailLabelMost">130</system:Double>
 
     <!--
         THE SHARES THE LIST AND AN OPEN PANEL SPLIT THE WINDOW IN - two to one, so the panel takes a
