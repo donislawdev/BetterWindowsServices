@@ -172,10 +172,14 @@ public sealed class LayeringGuards
         // <b>The exception is narrow in three ways rather than one.</b> It is one assembly, not
         // three. Activator and AppDomain stay forbidden here, so the shape that catches a stale
         // generated file in obj still catches it. And
-        // <see cref="Only_the_named_files_in_the_window_may_start_a_process"/> reads the sources, so
+        // <see cref="Only_the_named_files_may_start_a_process"/> reads the sources, so
         // the name may appear in the files it names and any other one reddens the build. There were
         // one until 2026-09-23 and there are two since - the Donate button, the owner's decision.
-        string[] forbidden = string.Equals(projectName, "Bws.Gui", StringComparison.Ordinal)
+        //
+        // THE COMMAND LINE MAY NAME ONE SINCE 2026-12-24, IN ONE FILE - the owner's decision. An assistant asks for a
+        // change and a person decides about it in the window, and somebody has to open that window. It is this
+        // program's own one, beside bws.exe, and never a program somebody named. The core still may not.
+        string[] forbidden = projectName is "Bws.Gui" or "Bws.Cli"
             ?
             [
                 "System.Activator",
@@ -203,7 +207,7 @@ public sealed class LayeringGuards
             "not a reference that arrives while somebody is doing something else.");
     }
     /// <summary>
-    /// Something may be started from two files in the window, and both are named here.
+    /// Something may be started from two files in the window and one of the command line, and all are named here.
     ///
     /// <b>This is the other half of the exception the theory above describes</b>, and without it
     /// that exception would be an assembly-wide door: anything in the window could reach for
@@ -224,22 +228,21 @@ public sealed class LayeringGuards
     /// browser without the word Process appearing anywhere - so a file asking the shell to execute
     /// something is counted as starting it, which is what it does.
     /// </summary>
-    [Fact]
-    public void Only_the_named_files_in_the_window_may_start_a_process()
+    /// <param name="project">Whose files.</param>
+    /// <param name="files">
+    /// Elevation, 2026-08-25: the button that starts this program again with administrator rights. ExternalLinks,
+    /// 2026-09-23: the Donate button, one constant address handed to a browser. AssistantWindow, 2026-12-24: the window
+    /// of this program, opened with the plan an assistant asks for.
+    /// </param>
+    [Theory]
+    [InlineData("Bws.Gui", "Elevation.cs ExternalLinks.cs")]
+    [InlineData("Bws.Cli", "AssistantWindow.cs")]
+    public void Only_the_named_files_may_start_a_process(string project, string files)
     {
-        string[] allowed =
-        [
-            // 2026-08-25: the button that starts this program again with administrator rights.
-            "Elevation.cs",
-
-            // 2026-09-23: the Donate button, one constant address handed to a browser.
-            "ExternalLinks.cs"
-        ];
-
-        var window = Path.Combine(SourceTree.Root(), "src", "Bws.Gui");
+        var allowed = files.Split(' ');
 
         var named = Directory
-            .EnumerateFiles(window, "*.cs", SearchOption.AllDirectories)
+            .EnumerateFiles(Path.Combine(SourceTree.Root(), "src", project), "*.cs", SearchOption.AllDirectories)
             .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
             .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
             .Where(file => Names(File.ReadAllText(file)))
@@ -250,7 +253,7 @@ public sealed class LayeringGuards
         Assert.True(
             named.SequenceEqual(allowed, StringComparer.Ordinal),
             "Starting something is allowed in " + string.Join(" and ", allowed) + " and nowhere "
-            + "else in this window - the owner decided each of them for one button, with the reason "
+            + $"else in {project} - the owner decided each of them, with the reason "
             + "written at the head of the file. These files name one: "
             + string.Join(", ", named));
     }

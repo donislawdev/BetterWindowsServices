@@ -157,7 +157,7 @@ internal static class SnapshotFiles
     /// A file that is not there and one the machine would not hand over share a sentence, and differ
     /// only in the code <see cref="Load"/> ends with.
     /// </summary>
-    private static string Said(DiskRefusal refusal) => refusal.Fault switch
+    internal static string Said(DiskRefusal refusal) => refusal.Fault switch
     {
         DiskFault.TooBig => Texts.Of("cli.diff.tooBig", refusal.Path, SnapshotOnDisk.Biggest / (1024 * 1024)),
         DiskFault.NotUtf8 => Texts.Of("cli.diff.notUtf8", refusal.Path),

@@ -1,5 +1,4 @@
 using System.Text;
-using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace Bws.Core;
@@ -51,22 +50,6 @@ public static class PreferencesDocument
     /// our own past and is carried forward - only a newer one is somebody else's build and is left alone.
     /// </summary>
     public const int OldestSchemaVersionRead = 1;
-
-    /// <summary>
-    /// A key named twice is refused while parsing, as JSON this reader cannot take - backlog 591, owner's
-    /// decision 2026-10-17.
-    ///
-    /// <b>Until then a repeated key took the window down at every start.</b> JsonNode accepts the repeat and
-    /// throws ArgumentException at the first look inside the object, which the catch in the window's reader was
-    /// never written for, so the file was not even moved aside. Found by the weekly properties over this file
-    /// on the day they were written, by a real layout with a piece of it written twice - the way a merge that
-    /// kept both sides or a copy pasted once too often leaves it.
-    ///
-    /// <b>Refused rather than read with one of the two values winning.</b> This program never writes a key
-    /// twice, so a second value is somebody else's edit, and choosing either would be guessing which they
-    /// meant. Refused, the file goes the way every other unreadable one goes: moved aside and named.
-    /// </summary>
-    private static readonly JsonDocumentOptions OneValueAKey = new() { AllowDuplicateProperties = false };
 
     /// <summary>
     /// Word for word the decoder the snapshot reader uses, for the reason written there: bytes that are not
@@ -138,26 +121,11 @@ public static class PreferencesDocument
     /// </summary>
     public static PreferencesTree Open(string content)
     {
-        JsonNode? tree;
+        var (tree, fault) = StrictJson.Read(content);
 
-        try
+        if (fault is not null)
         {
-            tree = JsonNode.Parse(content, documentOptions: OneValueAKey);
-            EveryStringDecodes(tree);
-        }
-        catch (JsonException problem)
-        {
-            return new PreferencesTree { Unreadable = JsonTrouble.Said(problem) };
-        }
-        catch (InvalidOperationException problem)
-        {
-            // AN ESCAPE THAT IS NOT TEXT - a lone surrogate such as a backslash, u, D800 - is valid JSON, and
-            // System.Text.Json throws this when it makes one a string: while parsing for a key, at the first read
-            // for a value. Measured on .NET 10.0.15 for CodeRabbit's review of #149: a key with one took the
-            // window down at every start and ended bws list --saved with an exception. This program never writes
-            // one (its writer puts U+FFFD in its place), so it is somebody else's edit - refused like bytes that
-            // are not UTF-8 (StrictText), so the file goes where every unreadable one goes: moved aside and named.
-            return new PreferencesTree { Unreadable = problem.Message };
+            return new PreferencesTree { Unreadable = fault };
         }
 
         if (tree is not JsonObject root)
@@ -181,34 +149,6 @@ public static class PreferencesDocument
         }
 
         return new PreferencesTree { Root = root, Version = version };
-    }
-
-    /// <summary>
-    /// Makes every string value of the tree a string once, so one that is not text throws here, inside
-    /// <see cref="Open"/>, rather than in whichever reader asks for it first. Every reader of the file then gets
-    /// a tree in which any string can be read - the alternative was a guard at each of the six places that read
-    /// one, and the seventh would have been written without it. Keys need nothing: parsing has decoded them.
-    /// Recursion is bounded by the parser's depth limit of 64.
-    /// </summary>
-    /// <exception cref="InvalidOperationException">A string value holds an escape that is not text.</exception>
-    private static void EveryStringDecodes(JsonNode? node)
-    {
-        if (node is JsonValue value && value.GetValueKind() == JsonValueKind.String)
-        {
-            _ = value.GetValue<string>();
-        }
-
-        IEnumerable<JsonNode?> inside = node switch
-        {
-            JsonObject members => members.Select(member => member.Value),
-            JsonArray elements => elements,
-            _ => []
-        };
-
-        foreach (var child in inside)
-        {
-            EveryStringDecodes(child);
-        }
     }
 }
 

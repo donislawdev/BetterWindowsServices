@@ -5,8 +5,8 @@ namespace Bws.Cli;
 /// <param name="Expect">What a check expects, as typed. Null when none was given.</param>
 /// <param name="Saved">The name of a saved search, as typed. Null when none was given.</param>
 /// <param name="Since">How far back the history should go, as typed. Null when nothing was said.</param>
-internal sealed record TextValues(string? Note, string? Expect, string? Saved, string? Since)
+internal sealed record TextValues(string? Note, string? Expect, string? Saved, string? Since, string? Mcp)
 {
     /// <summary>Nothing given.</summary>
-    internal static TextValues None { get; } = new(Note: null, Expect: null, Saved: null, Since: null);
+    internal static TextValues None { get; } = new(Note: null, Expect: null, Saved: null, Since: null, Mcp: null);
 }

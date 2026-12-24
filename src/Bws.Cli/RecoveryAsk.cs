@@ -49,7 +49,7 @@ internal static class RecoveryAsks
             ? Texts.Of(key, word ?? EquivalentCommand.Typed(serviceName))
             : null;
 
-    private static (RecoveryChange? Change, string? Mistake, string? Word) Read(RecoveryAsk asked)
+    internal static (RecoveryChange? Change, string? Mistake, string? Word) Read(RecoveryAsk asked)
     {
         var (items, itemMistake, itemWord) = ReadItems(asked);
 

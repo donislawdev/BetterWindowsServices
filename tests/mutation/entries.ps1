@@ -2129,7 +2129,7 @@ $mutations = @(
         From = 'if (Elevation.Restart(handOver) is { } trouble)'
         To = '_ = typeof(System.Diagnostics.ProcessStartInfo);
         if (Elevation.Restart(handOver) is { } trouble)'
-        Test = 'LayeringGuards.Only_the_named_files_in_the_window_may_start_a_process'
+        Test = 'LayeringGuards.Only_the_named_files_may_start_a_process'
     },
     @{
         # THE SECOND WAY TO START SOMETHING, IN A FILE THE GUARD DOES NOT NAME. The Donate button
@@ -2147,7 +2147,7 @@ $mutations = @(
         From = 'if (await PagesOpenedBy(destination).ConfigureAwait(true) is { } trouble)'
         To = 'if (Environment.ProcessorCount < 0) { ExternalLinks.Desktop()?.ShellExecute(default, string.Empty, string.Empty, string.Empty, 1); }
         if (await PagesOpenedBy(destination).ConfigureAwait(true) is { } trouble)'
-        Test = 'LayeringGuards.Only_the_named_files_in_the_window_may_start_a_process'
+        Test = 'LayeringGuards.Only_the_named_files_may_start_a_process'
     },
     @{
         # An address chosen outside the links file. The shell runs whatever it is handed, so a
@@ -5262,8 +5262,8 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     @{
         Name = 'diff text: a field refused to both sides is one line among the caveats'
         File = 'src\Bws.Cli\DiffCaveatText.cs'
-        From = '            .Concat(diff.RefusedInAll.Select(Refused))'
-        To = '            .Concat(diff.RefusedInAll.Take(0).Select(Refused))'
+        From = '            .. diff.RefusedInAll.Select(Refused)'
+        To = '            .. diff.RefusedInAll.Take(0).Select(Refused)'
         Test = 'DiffOutputTests.A_field_refused_to_both_snapshots_is_one_line_naming_the_entries_and_nothing_else_differs'
     },
     @{
@@ -5765,22 +5765,22 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
         # Backlog 591, step 3b of the fuzzing project: a layout file naming a key twice threw
         # ArgumentException out of the reader and kept the window from opening. Duplicates allowed
         # again is the fault back, and the property damaging a real file found it by a piece written twice.
-        # RE-ANCHORED 2026-12-07 (saved searches): the parse moved into the core, PreferencesDocument.Open.
+        # RE-ANCHORED 2026-12-24: the parse is StrictJson, shared with the messages of bws mcp.
         Name = 'search: a layout file naming a key twice is refused while reading'
-        File = 'src\Bws.Core\PreferencesDocument.cs'
-        From = 'new() { AllowDuplicateProperties = false };'
-        To = 'new() { AllowDuplicateProperties = true };'
+        File = 'src\Bws.Core\StrictJson.cs'
+        From = 'new() { AllowDuplicateProperties = false, MaxDepth = Deepest };'
+        To = 'new() { AllowDuplicateProperties = true, MaxDepth = Deepest };'
         Test = 'LayoutFilePropertyTests.A_damaged_layout_file_is_read_or_named_and_what_is_read_is_whole'
     },
     @{
         # The same fault as a person meets it, and the entry that measures what the changelog says of it:
         # a real window over such a file. With the repeat allowed again the constructor throws, and the
         # file is never moved aside, so every start after that one fails the same way.
-        # RE-ANCHORED 2026-12-07 (saved searches): the parse moved into the core, PreferencesDocument.Open.
+        # RE-ANCHORED 2026-12-24: the parse is StrictJson, shared with the messages of bws mcp.
         Name = 'layout: a window whose file names a key twice still opens'
-        File = 'src\Bws.Core\PreferencesDocument.cs'
-        From = 'new() { AllowDuplicateProperties = false };'
-        To = 'new() { AllowDuplicateProperties = true };'
+        File = 'src\Bws.Core\StrictJson.cs'
+        From = 'new() { AllowDuplicateProperties = false, MaxDepth = Deepest };'
+        To = 'new() { AllowDuplicateProperties = true, MaxDepth = Deepest };'
         Test = 'LayoutFilePropertyTests.A_window_whose_layout_file_names_a_key_twice_opens_and_moves_the_file_aside'
     },
     @{

@@ -63,14 +63,23 @@ internal sealed class MachineRun
 
         var clock = Stopwatch.StartNew();
         var networkPaths = Followed(options);
-        var catalog = new WindowsScmCatalog(networkPaths);
 
-        // The tags and notes of this machine go into every entry as it is listed - one small file - so a
-        // query about tags means the same on every verb (NotesPass, backlog 556 a).
-        var entries = NotesPass.Fill(catalog.ReadAll(), NotesFile.Read(AdministratorsFolder.Home));
-
-        return new MachineRun(options, networkPaths, clock, catalog, entries);
+        return Listed(options, networkPaths, clock, new WindowsScmCatalog(networkPaths), NotesFile.Read(AdministratorsFolder.Home));
     }
+
+    /// <summary>
+    /// The same reading for a tool of the assistant server, which has no command line behind it.
+    /// </summary>
+    /// <param name="catalog">The service manager, this machine's or a test's.</param>
+    /// <param name="notes">The tags and notes that go into the entries.</param>
+    internal static MachineRun Over(IScmCatalog catalog, NotesReading notes) =>
+        Listed(new CommandLine(), NetworkPaths.Skip, Stopwatch.StartNew(), catalog, notes);
+
+    // The tags and notes of this machine go into every entry as it is listed - one small file - so a query
+    // about tags means the same on every verb (NotesPass, backlog 556 a).
+    private static MachineRun Listed(
+        CommandLine options, NetworkPaths networkPaths, Stopwatch clock, IScmCatalog catalog, NotesReading notes) =>
+        new(options, networkPaths, clock, catalog, NotesPass.Fill(catalog.ReadAll(), notes));
 
     /// <summary>
     /// Whether a file on a network share may be touched: skipped unless somebody said otherwise, everywhere,

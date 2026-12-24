@@ -45,6 +45,9 @@ internal static class CriticalEntries
         "PlugPlay"
     };
 
+    /// <summary>Whether a name is on the list.</summary>
+    internal static bool Holds(string serviceName) => WithoutTheseTheMachineStops.Contains(serviceName);
+
     /// <summary>
     /// The entries in this list that the machine does not work without, named in the order given.
     ///

@@ -42,6 +42,11 @@ public sealed class BroadCatchGuards
             "The entry point of the command line tool. Without it a person gets a stack trace " +
             "instead of a sentence, and the process still ends with a failing code.",
 
+        ["McpCalls.cs"] =
+            "One call of an assistant, 2026-12-24. The connection carries other calls, and a tool that failed in a " +
+            "way nobody thought of must not take them along. The causes go to the assistant as a failed call and to " +
+            "the log, so nothing is dropped.",
+
         ["WindowsBinaryInspector.cs"] =
             "One per field of a file it opens - signature, version and hash. This runs over every " +
             "binary a machine happens to have, none of which we chose, and the ways one file can be " +

@@ -19,6 +19,22 @@ internal static class DiffCaveatText
     /// </summary>
     internal static void Write(StringBuilder text, SnapshotDiff diff)
     {
+        var said = Lines(diff);
+
+        foreach (var line in said)
+        {
+            text.AppendLine(line);
+        }
+
+        if (said.Count > 0)
+        {
+            text.AppendLine();
+        }
+    }
+
+    /// <summary>The same lines on their own.</summary>
+    internal static IReadOnlyList<string> Lines(SnapshotDiff diff)
+    {
         var caveats = diff.Caveats;
 
         (bool Says, Func<string> Line)[] lines =
@@ -37,21 +53,11 @@ internal static class DiffCaveatText
             (diff.LeftOut.Any, () => Texts.Of("cli.diff.caveat.instancesLeftOut", diff.LeftOut.Earlier, diff.LeftOut.Later))
         ];
 
-        var said = lines
-            .Where(line => line.Says)
-            .Select(line => line.Line())
-            .Concat(diff.RefusedInAll.Select(Refused))
-            .ToList();
-
-        foreach (var line in said)
-        {
-            text.AppendLine(line);
-        }
-
-        if (said.Count > 0)
-        {
-            text.AppendLine();
-        }
+        return
+        [
+            .. lines.Where(line => line.Says).Select(line => line.Line()),
+            .. diff.RefusedInAll.Select(Refused)
+        ];
     }
 
     /// <summary>

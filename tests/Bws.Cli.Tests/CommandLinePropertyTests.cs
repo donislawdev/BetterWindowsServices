@@ -1,4 +1,5 @@
 using Bws.Core;
+using Bws.Core.Assistants;
 using Bws.Core.Planning;
 using CsCheck;
 
@@ -38,13 +39,14 @@ public sealed class CommandLinePropertyTests
     {
         // "snapshot" is a noun and reaches nothing alone - the two words after it are what it reaches.
         // "tool" reaches its list alone, and the rest by the words after it: the list of fixes, one fix, and the
-        // tool that checks the drivers.
+        // tool that checks the drivers. "mcp" is a command alone, and the beginning of four others.
         var reached = Verbs.Words
             .Select(verb => CommandLine.Read([verb]).Kind)
             .Concat(new[] { "create", "diff" }.Select(word => CommandLine.Read(["snapshot", word]).Kind))
             .Append(CommandLine.Read(["tool", "fix"]).Kind)
             .Append(CommandLine.Read(["tool", "fix", "printer"]).Kind)
             .Append(CommandLine.Read(["tool", "memory-integrity"]).Kind)
+            .Concat(Verbs.McpWords.Select(word => CommandLine.Read([Verbs.Mcp, word]).Kind))
             .ToHashSet();
 
         var missing = Enum.GetValues<CommandKind>().Where(kind => kind != CommandKind.None && !reached.Contains(kind)).ToArray();
@@ -77,7 +79,8 @@ public sealed class CommandLinePropertyTests
         read.NothingWrong
         && read.Kind != CommandKind.None
         && (!read.IsWrite || read.ServiceName.Length > 0)
-        && ItsOwnWordsAreWhole(read);
+        && ItsOwnWordsAreWhole(read)
+        && WhatFollowsMcpIsWhole(read);
 
     /// <summary>The words a verb takes after the name, where it takes any - a start type, the actions, an account.</summary>
     private static bool ItsOwnWordsAreWhole(CommandLine read) => read.Kind switch
@@ -98,6 +101,14 @@ public sealed class CommandLinePropertyTests
     /// </summary>
     private static bool CheckIsWhole(CommandLine read) =>
         read.Expect is not null && (read.ServiceName.Length > 0) != ((read.Query ?? read.Saved) is not null);
+
+    /// <summary>A step there is, or an app there is. Only the app may be left out, which lists them.</summary>
+    private static bool WhatFollowsMcpIsWhole(CommandLine read) => read.Kind switch
+    {
+        CommandKind.McpAllow => AssistantReachWords.Allowable.Contains(read.Text.Mcp, StringComparer.OrdinalIgnoreCase),
+        CommandKind.McpConfig => read.Text.Mcp is not { } app || AssistantApps.Named(app) is not null,
+        _ => true
+    };
 
     private static bool WithTheConsoleCaught(Func<StringWriter, StringWriter, bool> check)
     {
@@ -126,7 +137,7 @@ public sealed class CommandLinePropertyTests
         (3, Gen.OneOf([.. Enum.GetValues<StartSetting>().Select(setting => StartTypeWords.Of(setting) ?? "none")])),
         (3, Gen.OneOf("5", "0", "-1", "600", "601", "99999999999", "1.5", "abc", "", " ", "\t")),
         (2, Gen.OneOf("status:running", "!!!", "name:\"x", "\"\"", "name:spool*", "pid:>4")),
-        (2, Gen.OneOf("Spooler", "AMD Crash Defender Service", "MSSQL$SQLEXPRESS", "-leading", "a.json", "create", "diff", "restore", "fix", "printer", "prnter", "memory-integrity")),
+        (2, Gen.OneOf("Spooler", "AMD Crash Defender Service", "MSSQL$SQLEXPRESS", "-leading", "a.json", "create", "diff", "restore", "fix", "printer", "prnter", "memory-integrity", "allow", "deny", "status", "config", "read", "risky", "claude-code")),
         (2, Gen.OneOf("restart:1m", "restart", "nothing", "nothing:5s", "none", "reboot:0", "program:99999999999d", "never", "1d", "2026-12-01", "yes", "maybe")),
         (2, Gen.OneOf(@".\BwsLabAcct", "LocalService", @"NT AUTHORITY\Local Service", "user@host", @"CONTOSO\gmsa$")));
 
