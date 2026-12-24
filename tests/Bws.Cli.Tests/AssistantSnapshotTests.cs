@@ -214,6 +214,16 @@ public sealed class AssistantSnapshotTests : IDisposable
         Assert.Null(computer.Ask("get_status")["snapshotFolder"]);
     }
 
+    /// <summary>A file stands where the folder should be. The answer says what did not happen, and not only what Windows said.</summary>
+    [Fact]
+    public void A_folder_that_cannot_be_made_is_said_with_what_it_means()
+    {
+        Directory.CreateDirectory(_computer.Place);
+        File.WriteAllText(_computer.Folder, "in the way");
+
+        Assert.Contains("could not be made, so nothing was saved", _computer.Refused("take_snapshot"), StringComparison.Ordinal);
+    }
+
     /// <summary>A company can keep the documents of everybody on a server. Nothing goes there because an assistant asked.</summary>
     [Theory]
     [InlineData(@"D:\People\Ada\Documents", @"D:\People\Ada\Documents\Better Windows Services")]

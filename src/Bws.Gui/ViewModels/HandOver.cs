@@ -1,5 +1,4 @@
-using System.Buffers.Text;
-using System.Text.Json;
+using Bws.Core;
 using Bws.Core.Assistants;
 using Bws.Core.Planning;
 
@@ -39,9 +38,6 @@ internal sealed record HandOver
     /// AssistantProposal.Argument.
     /// </summary>
     internal const string Argument = "--carry";
-
-    /// <summary>Longer than this and the argument is not one this program wrote. Also the budget the writer keeps under.</summary>
-    internal const int LongestArgument = 8192;
 
     /// <summary>
     /// 2 since 2026-09-30, when <see cref="Dependents"/> arrived. A copy of the program without that
@@ -120,10 +116,11 @@ internal sealed record HandOver
         var withoutQuery = carried with { Query = string.Empty, QueryLeftBehind = carried.QueryLeftBehind || carried.Query.Length > 0 };
         var withoutPicks = carried with { Picked = [], Asked = null, To = null, AlsoStop = false, Dependents = false, PickedLeftBehind = true };
 
-        return Fitting(carried)
-            ?? Fitting(withoutQuery)
-            ?? Fitting(withoutPicks)
-            ?? Write(withoutPicks with { Query = string.Empty, QueryLeftBehind = withoutQuery.QueryLeftBehind });
+        // The last one holds no text at all, so it always fits.
+        return Write(carried)
+            ?? Write(withoutQuery)
+            ?? Write(withoutPicks)
+            ?? Write(withoutPicks with { Query = string.Empty, QueryLeftBehind = withoutQuery.QueryLeftBehind })!;
     }
 
     /// <summary>
@@ -133,39 +130,16 @@ internal sealed record HandOver
     internal IReadOnlyList<string> Arguments(AssistantProposal? proposed) =>
         proposed?.Encode() is { } carried ? [Argument, Encode(), AssistantProposal.Argument, carried] : [Argument, Encode()];
 
-    /// <summary>The argument for this hand-over, or nothing when it is over the budget.</summary>
-    private static string? Fitting(HandOver handOver) =>
-        Write(handOver) is { Length: <= LongestArgument } written ? written : null;
-
     /// <summary>
     /// What the program was started with: nothing handed over, a hand-over, or a hand-over refused -
     /// the last one is said by the window, because a person who restarted expects to find their
     /// work and would otherwise not know why it is not there.
     /// </summary>
-    internal static (HandOver? Carried, bool Refused) Read(IReadOnlyList<string> arguments)
-    {
-        var at = -1;
+    internal static (HandOver? Carried, bool Refused) Read(IReadOnlyList<string> arguments) =>
+        PassedArgument.Read(arguments, Argument, Parse);
 
-        for (var index = 0; index < arguments.Count; index++)
-        {
-            if (string.Equals(arguments[index], Argument, StringComparison.Ordinal))
-            {
-                at = index;
-                break;
-            }
-        }
-
-        if (at < 0)
-        {
-            return (null, false);
-        }
-
-        var carried = at + 1 < arguments.Count ? Parse(arguments[at + 1]) : null;
-
-        return (carried, carried is null);
-    }
-
-    private static string Write(HandOver handOver)
+    /// <summary>The argument for this hand-over, or nothing when it is over the budget.</summary>
+    private static string? Write(HandOver handOver)
     {
         var wire = new Wire
         {
@@ -181,35 +155,17 @@ internal sealed record HandOver
             QLeft = handOver.QueryLeftBehind
         };
 
-        return Base64Url.EncodeToString(JsonSerializer.SerializeToUtf8Bytes(wire));
+        return PassedArgument.Write(wire);
     }
 
     /// <summary>Null for anything this program could not itself have written.</summary>
-    private static HandOver? Parse(string text)
-    {
-        if (text.Length is 0 or > LongestArgument || !Base64Url.IsValid(text))
-        {
-            return null;
-        }
-
-        Wire? wire;
-
-        try
-        {
-            wire = JsonSerializer.Deserialize<Wire>(Base64Url.DecodeFromChars(text), Strict);
-        }
-        catch (JsonException)
-        {
-            return null;
-        }
-
-        return wire is null ? null : Checked(wire);
-    }
+    private static HandOver? Parse(string text) =>
+        PassedArgument.Parse<Wire>(text) is { } wire ? Checked(wire) : null;
 
     private static HandOver? Checked(Wire wire)
     {
         if (wire.V != Version
-            || !Named(wire.Scope, out EntryScope scope)
+            || !PassedArgument.Named(wire.Scope, out EntryScope scope)
             || wire.Query is not { Length: <= LongestQuery } query
             || (wire.QLeft && query.Length > 0)
             || wire.Picked is not { } picked
@@ -251,7 +207,7 @@ internal sealed record HandOver
             return wire.To is null && !wire.Stop && !wire.Deps;
         }
 
-        if (!Named(wire.Asked, out ActionKind kind))
+        if (!PassedArgument.Named(wire.Asked, out ActionKind kind))
         {
             return false;
         }
@@ -264,7 +220,7 @@ internal sealed record HandOver
                 && (!wire.Deps || kind is ActionKind.Stop or ActionKind.Restart or ActionKind.ForceStop or ActionKind.ForceRestart);
         }
 
-        if (wire.Deps || !Named(wire.To, out StartSetting setting) || (wire.Stop && setting != StartSetting.Disabled))
+        if (wire.Deps || !PassedArgument.Named(wire.To, out StartSetting setting) || (wire.Stop && setting != StartSetting.Disabled))
         {
             return false;
         }
@@ -277,25 +233,6 @@ internal sealed record HandOver
     /// <summary>A manager's name as this window could have read it: not empty, not huge, no control characters.</summary>
     private static bool IsName(string? name) =>
         name is { Length: > 0 and <= LongestName } && !name.Any(char.IsControl);
-
-    /// <summary>
-    /// An enum member by its exact name and nothing else. Enum.TryParse alone would also take "3",
-    /// " Stop" and "Stop, Start" - so the value has to be a member, and write itself back as the very
-    /// same text. The first half alone let "3" through: an undefined value prints as "3" too, which
-    /// HandOverTests caught on its first run.
-    /// </summary>
-    private static bool Named<T>(string? text, out T value)
-        where T : struct, Enum
-    {
-        value = default;
-
-        return text is not null
-            && Enum.TryParse(text, ignoreCase: false, out value)
-            && Enum.IsDefined(value)
-            && string.Equals(value.ToString(), text, StringComparison.Ordinal);
-    }
-
-    private static readonly JsonSerializerOptions Strict = new() { MaxDepth = 4 };
 
     /// <summary>The shape on the wire - plain strings, so every value is checked by hand above rather than trusted to a converter.</summary>
     private sealed class Wire

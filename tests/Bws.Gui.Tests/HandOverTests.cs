@@ -1,5 +1,6 @@
 using System.Buffers.Text;
 using System.Text;
+using Bws.Core;
 using Bws.Core.Planning;
 using Bws.Gui.ViewModels;
 
@@ -73,7 +74,7 @@ public sealed class HandOverTests
             Asked = ActionKind.Stop
         }.Encode();
 
-        Assert.True(value.Length <= HandOver.LongestArgument);
+        Assert.True(value.Length <= PassedArgument.Longest);
 
         var (carried, refused) = HandOver.Read([HandOver.Argument, value]);
 
@@ -111,7 +112,7 @@ public sealed class HandOverTests
         var json = $$"""{"V":3,"Scope":"Services","Query":"{{new string('a', 4000)}}","Picked":[{{names}}]}""";
         var value = Base64Url.EncodeToString(Encoding.UTF8.GetBytes(json));
 
-        Assert.True(value.Length > HandOver.LongestArgument);
+        Assert.True(value.Length > PassedArgument.Longest);
         Assert.Equal((null, true), HandOver.Read([HandOver.Argument, value]));
     }
 
@@ -178,7 +179,7 @@ public sealed class HandOverTests
         var letters = new string((char)0x142, 4000);
         var value = Sent(letters).Encode();
 
-        Assert.True(value.Length <= HandOver.LongestArgument);
+        Assert.True(value.Length <= PassedArgument.Longest);
 
         var (carried, _) = HandOver.Read([HandOver.Argument, value]);
 

@@ -315,6 +315,7 @@ public sealed class AssistantReadingTests : IDisposable
         Assert.NotNull(answer["verdict"]);
         Assert.Equal(1, (int?)answer["total"]);
         Assert.Contains("bad.sys", Assert.Single(answer["drivers"]!.AsArray())!.ToJsonString(), StringComparison.Ordinal);
-        Assert.Contains("2", answer["checked"]?.ToJsonString() ?? answer.ToJsonString(), StringComparison.Ordinal);
+        Assert.Equal(2, (int?)answer["checked"]);
+        Assert.Equal(1, (int?)answer["wouldBeBlocked"]);
     }
 }

@@ -3035,7 +3035,7 @@ $mutations = @(
     @{
         # An undefined number parses and prints as itself, so only IsDefined refuses it.
         Name = 'hand-over: an enum value that is not a member is refused'
-        File = 'src\Bws.Gui\ViewModels\HandOver.cs'
+        File = 'src\Bws.Core\PassedArgument.cs'
         From = '            && Enum.IsDefined(value)'
         To = '            && true'
         Test = 'HandOverTests.A_hand_over_this_program_could_not_have_written_is_refused_whole'
@@ -3043,7 +3043,7 @@ $mutations = @(
     @{
         # "Services, Drivers" parses to a member on an enum without flags - only the round trip refuses it.
         Name = 'hand-over: an enum value has to be written exactly as its member'
-        File = 'src\Bws.Gui\ViewModels\HandOver.cs'
+        File = 'src\Bws.Core\PassedArgument.cs'
         From = '            && string.Equals(value.ToString(), text, StringComparison.Ordinal);'
         To = '            && true;'
         Test = 'HandOverTests.A_hand_over_this_program_could_not_have_written_is_refused_whole'
@@ -3051,8 +3051,8 @@ $mutations = @(
     @{
         # The cap before decoding - a hostile argument of any length would otherwise be decoded whole.
         Name = 'hand-over: an argument longer than this program writes is refused unread'
-        File = 'src\Bws.Gui\ViewModels\HandOver.cs'
-        From = '        if (text.Length is 0 or > LongestArgument || !Base64Url.IsValid(text))'
+        File = 'src\Bws.Core\PassedArgument.cs'
+        From = '        if (text.Length is 0 or > Longest || !Base64Url.IsValid(text))'
         To = '        if (text.Length is 0 || !Base64Url.IsValid(text))'
         Test = 'HandOverTests.A_value_longer_than_this_program_writes_is_refused_before_it_is_decoded'
     },
@@ -3060,10 +3060,10 @@ $mutations = @(
         # Too many picked to fit: the writer leaves them behind and says so, rather than writing an
         # argument its own reader refuses.
         Name = 'hand-over: a selection too large is left behind rather than overflowing'
-        File = 'src\Bws.Gui\ViewModels\HandOver.cs'
-        # Re-anchored 2026-10-05 (G-7): every candidate goes through one budget check now.
-        From = 'Write(handOver) is { Length: <= LongestArgument } written ? written : null;'
-        To = 'Write(handOver);'
+        File = 'src\Bws.Core\PassedArgument.cs'
+        # Every candidate goes through one budget check, shared with a proposal of an assistant.
+        From = 'is { Length: <= Longest } text ? text : null;'
+        To = 'is { } text ? text : null;'
         Test = 'HandOverTests.A_selection_too_large_to_carry_is_left_behind_and_says_so'
     },
     @{
@@ -5805,9 +5805,9 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
         # A damaged argument is refused whole and quietly. Decoded without asking whether it is base64
         # first, it throws out of the reader in a process with administrator rights.
         Name = 'search: a damaged hand-over is refused rather than thrown over'
-        File = 'src\Bws.Gui\ViewModels\HandOver.cs'
-        From = '        if (text.Length is 0 or > LongestArgument || !Base64Url.IsValid(text))'
-        To = '        if (text.Length is 0 or > LongestArgument)'
+        File = 'src\Bws.Core\PassedArgument.cs'
+        From = '        if (text.Length is 0 or > Longest || !Base64Url.IsValid(text))'
+        To = '        if (text.Length is 0 or > Longest)'
         Test = 'HandOverPropertyTests.A_damaged_hand_over_is_taken_or_refused_whole_and_taken_only_in_a_shape_the_window_writes'
     },
     @{
