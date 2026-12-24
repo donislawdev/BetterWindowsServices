@@ -209,13 +209,18 @@ public sealed partial class Planned : Checked
     public IReadOnlyList<PlanLine> Steps => _plan is { } plan ? _steps.For(plan) : [];
 
     private readonly Once<BulkPlan, IReadOnlyList<PlanLine>> _steps = new(plan =>
-    [
+    {
+        var mixed = Mixed(plan);
+
         // NO STEPS UNDER A PLAN THAT CHANGES NOTHING, since 2026-12-23 - UX-GUI-023. "1. start Spooler" under a
         // sentence saying Spooler is running already reads as two answers to one question.
-        .. (plan.ChangesNothing ? [] : plan.Steps).Select((step, index) => new PlanLine(
-            Line(step, index + 1, Mixed(plan) ? PlanWords.Reason(step.Reason) : string.Empty),
-            step.Reason == StepReason.Requested))
-    ]);
+        return
+        [
+            .. (plan.ChangesNothing ? [] : plan.Steps).Select((step, index) => new PlanLine(
+                Line(step, index + 1, mixed ? PlanWords.Reason(step.Reason) : string.Empty),
+                step.Reason == StepReason.Requested))
+        ];
+    });
 
     /// <summary>
     /// Whether anything in the plan is there for another reason than being asked for. Why a step is there is said to
@@ -302,14 +307,15 @@ public sealed partial class Planned : Checked
     // "Offered" rather than "Offering" for the element, which DeadCodeGuards reads by name and would take for a
     // caller of ActionBar.Offering.
     private readonly Once<(BulkPlan Plan, bool Offered), IReadOnlyList<PlanSentence>> _warnings = new(on =>
-        PlanSentence.Of(
-            [.. on.Plan.Warnings.Where(warning => !Heavy(warning) && !SaidByTheNotice(on.Plan, warning))],
-            on.Plan.Action.Kind,
-            on.Offered));
+    {
+        // "Already in that state" stands at the top of a plan that changes nothing, so it is not said again below.
+        var saidByTheNotice = on.Plan.ChangesNothing;
 
-    /// <summary>"Already in that state" stands at the top of a plan that changes nothing, so it is not said again below.</summary>
-    private static bool SaidByTheNotice(BulkPlan plan, PlanWarning warning) =>
-        plan.ChangesNothing && warning.Kind == PlanWarningKind.AlreadyThere;
+        return PlanSentence.Of(
+            [.. on.Plan.Warnings.Where(warning => !Heavy(warning) && !(saidByTheNotice && warning.Kind == PlanWarningKind.AlreadyThere))],
+            on.Plan.Action.Kind,
+            on.Offered);
+    });
 
     /// <summary>
     /// Whether the plan may still be asked differently - nothing has been carried out and nothing is being. A

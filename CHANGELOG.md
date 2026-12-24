@@ -67,8 +67,8 @@ is not part of this repository.
 - Every button that opens a menu has a small arrow, *Show* above a table and the choice of what a failure does
   included.
 - Clearer words in the window. The first screen says *not running, but should be* and *with the program file
-  missing*. The filters *In transition*, *Could not check* and *Disagrees with itself* are now *Starting or
-  stopping*, *Signature not checked* and *Does not match its startup type*. *Show every instance* is *Show
+  missing*. The filters *In transition*, *Could not check* and *Disagrees with itself* are now *Changing
+  state*, *Signature not checked* and *Does not match its startup type*. *Show every instance* is *Show
   every copy*, and the *Windows will* column is *On failure*.
 - *Settings* has a *Back to the list* button, and long names of fields in the details of a service no longer
   push the values aside.

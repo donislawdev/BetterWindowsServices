@@ -120,15 +120,14 @@ public sealed partial class MainViewModel
         }
 
         Apply();
-
-        MachineRead?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>
-    /// The machine has been read again and the rows say so - for what stands beside the list and answers to the
-    /// state of the picked entries: a service stops without anybody touching the selection.
+    /// The rows have been worked out again - after a reading, a keystroke in the search box, another list or the
+    /// switch that folds the copies. For what stands beside the list and answers to the picked rows: a service stops,
+    /// and a row comes to stand for more or fewer entries, without anybody touching the selection.
     /// </summary>
-    internal event EventHandler? MachineRead;
+    internal event EventHandler? RowsReworked;
 
     /// <summary>
     /// The sentence behind the empty search box, naming what the box searches - which is the list

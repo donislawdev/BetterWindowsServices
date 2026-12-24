@@ -142,7 +142,7 @@ public sealed class FoldingGuards
         var folded = Assert.Single(model.Rows);
 
         Assert.Equal(EntryStatus.Stopped, folded.Entry.Status);
-        Assert.Equal("2 instances, 1 running", folded.StandsFor);
+        Assert.Equal("2 copies, 1 running", folded.StandsFor);
     }
 
     /// <summary>
@@ -171,7 +171,7 @@ public sealed class FoldingGuards
 
         var folded = Assert.Single(model.Rows);
 
-        Assert.Equal("1 instance", folded.StandsFor);
+        Assert.Equal("1 copy", folded.StandsFor);
 
         var (name, badge) = WpfHost.On(() =>
         {
@@ -181,7 +181,7 @@ public sealed class FoldingGuards
                 Content = folded
             };
 
-            // Narrower than "CDPUserSvc" and "1 instance" together, on purpose.
+            // Narrower than "CDPUserSvc" and "1 copy" together, on purpose.
             holder.Measure(new Size(70, 24));
             holder.Arrange(new Rect(0, 0, 70, 24));
             holder.UpdateLayout();
@@ -199,7 +199,7 @@ public sealed class FoldingGuards
         Assert.True(
             name >= badge,
             $"The name got {name} points and the count beside it got {badge}. In a cell too narrow "
-            + "for both, the count is the half that has to give way - a row reading \"...1 instance\" "
+            + "for both, the count is the half that has to give way - a row reading \"...1 copy\" "
             + "names nothing anybody could act on.");
     }
 
@@ -230,7 +230,7 @@ public sealed class FoldingGuards
             Rows.Template("CDPUserSvc"),
             Rows.Instance("CDPUserSvc_7b537") with { Status = EntryStatus.Stopped });
 
-        Assert.Equal("1 instance", Assert.Single(model.Rows).StandsFor);
+        Assert.Equal("1 copy", Assert.Single(model.Rows).StandsFor);
     }
 
     /// <summary>
@@ -248,7 +248,7 @@ public sealed class FoldingGuards
             Rows.Template("CDPUserSvc"),
             Rows.Instance("CDPUserSvc_7b537") with { Status = EntryStatus.Stopped });
 
-        Assert.Equal("1 instance", Assert.Single(model.Rows).StandsFor);
+        Assert.Equal("1 copy", Assert.Single(model.Rows).StandsFor);
 
         model.QueryText = "peruser:template";
 
@@ -360,6 +360,42 @@ public sealed class FoldingGuards
             "The preview opened nothing, so this proves nothing about what it would have named.");
 
         Assert.Equal(["CDPUserSvc"], model.Planned.Plan!.Action.ServiceNames);
+    }
+
+    /// <summary>
+    /// The row somebody picked stands for another set of entries once its copies fold, and nobody touched the
+    /// selection. A template is stopped and its copy runs, so the bar that heard only about the selection would leave
+    /// Stop grey over a row whose menu offers it.
+    /// </summary>
+    [Fact]
+    public async Task The_bar_answers_for_the_copies_the_moment_they_fold_into_the_picked_row()
+    {
+        var model = new MainViewModel(new LiveMachine(Rows.Template("CDPUserSvc"), Rows.Instance("CDPUserSvc_7b537")), new SteppedClock());
+        var window = WpfHost.Window(model);
+
+        await WpfHost.On(model.LoadAsync);
+
+        WpfHost.On(() =>
+        {
+            model.ShowingEveryInstance = true;
+            window.Entries.SelectedItem = model.Rows.Single(row => row.ServiceName == "CDPUserSvc");
+        });
+        WpfHost.Settled();
+
+        Assert.False(WpfHost.On(() => window.Actions.Stop.IsEnabled), "Stop is on over a stopped template alone, so this proves nothing.");
+
+        WpfHost.On(() => model.ShowingEveryInstance = false);
+        WpfHost.Settled();
+
+        Assert.True(WpfHost.On(() => window.Actions.Stop.IsEnabled), "The copies folded into the picked row and the bar still answers for the template alone.");
+
+        // And back, through the other way a row loses its copies: a search that leaves them out.
+        WpfHost.On(() => model.QueryText = "peruser:template");
+        WpfHost.Settled();
+
+        Assert.False(WpfHost.On(() => window.Actions.Stop.IsEnabled), "The search left the copies out and the bar still answers for them.");
+
+        WpfHost.On(window.Close);
     }
 
     /// <summary>

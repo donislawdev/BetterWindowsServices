@@ -301,7 +301,7 @@ internal static class FilterChips
     /// assumed - the numbers are in <see cref="FilterGroup"/>.
     ///
     /// <b>What arrived with the groups, and each one closes something that could not be clicked at
-    /// all:</b> Paused and Starting or stopping, so that the state facet can express more than two of the
+    /// all:</b> Paused and Changing state, so that the state facet can express more than two of the
     /// eight values the language accepts - on this machine "running or stopped" is 808 of 809, so
     /// exactly one entry had no chip that could reach it. Boot and System, two start types that
     /// account for a large share of the list and had no control. And Automatic (delayed) now says
@@ -334,8 +334,10 @@ internal static class FilterChips
 
                 // One word for the four pending states, added to the language for this chip. Nobody
                 // arrives asking whether something is specifically continue-pending - they ask what is
-                // in the middle of something, and that is one question with four answers.
-                Chip("gui.filter.pending", "status", "pending", EntryScope.Drivers)
+                // in the middle of something, and that is one question with four answers. On the list of drivers
+                // too: Windows keeps a driver it was told to unload pending for as long as something holds it
+                // open ("Unload Routine Environment", Microsoft Learn, read 2026-12-24).
+                Chip("gui.filter.pending", "status", "pending")
             ]),
 
             new FilterGroup("gui.filter.group.start",

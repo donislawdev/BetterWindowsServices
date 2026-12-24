@@ -573,6 +573,8 @@ public sealed partial class MainViewModel : Checked
         // one rather than the one that was clicked. The chips read the TEXT, so they follow it even
         // when the list answers an earlier one - UX-GUI-002, `stat:runing` with Running still lit.
         FilterBar.Rethink();
+
+        RowsReworked?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>
