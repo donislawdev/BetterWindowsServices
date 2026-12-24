@@ -107,20 +107,25 @@ public sealed class AssistantSnapshotTests : IDisposable
     public async Task Two_calls_do_not_save_side_by_side()
     {
         var inside = 0;
-        var together = false;
+        using var together = new ManualResetEventSlim();
         var call = new AssistantCall(new AssistantArguments([], []), AssistantReach.Change, Allowed, TestContext.Current.CancellationToken);
         var snapshot = Snapshot.Of(_computer.Services, note: null, PretendComputer.Clock);
 
         var saved = await Task.WhenAll(Task.Run(Saves), Task.Run(Saves));
 
-        Assert.False(together);
+        Assert.False(together.IsSet);
         Assert.Single(saved, one => one);
         Assert.Single(Directory.GetFiles(_computer.Folder));
 
         AssistantReach Allowed()
         {
-            together |= Interlocked.Increment(ref inside) > 1;
-            Thread.Sleep(200);
+            if (Interlocked.Increment(ref inside) > 1)
+            {
+                together.Set();
+            }
+
+            // Leaves the other one time to come in. It does so only when nothing holds it back.
+            together.Wait(TimeSpan.FromMilliseconds(200), TestContext.Current.CancellationToken);
             Interlocked.Decrement(ref inside);
 
             return AssistantReach.Change;
