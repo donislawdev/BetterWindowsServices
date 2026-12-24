@@ -764,12 +764,12 @@ your machine. A second one, `--carry`, is how a window hands what it was showing
 itself it restarts as administrator. Nobody types it, and anything in it that window could not have
 written is refused.
 
-The row across the top holds the three lists - *Services*, *Drivers*, *All*, each saying how big it
-is - then *Tools*, a page of ready-made fixes that each open a plan, and *GitHub*, *Donate*,
-*Settings* and *Help* at its right end. The row stays on every page, so a list's tab is also the way
-back to it from the overview or a comparison. *GitHub* and *Donate* open the project's repository
-and its support page in your browser - and in a window running as administrator they ask the desktop
-to open it, so the browser does not get those rights.
+The row across the top holds the tabs: *Overview*, the three lists - *Services*, *Drivers*, *All*,
+each saying how big it is - and *Tools*, a page of ready-made fixes that each open a plan. *Donate*,
+*Settings* and *Help* stand at its right end. The row stays on every page, so a list's tab is also the
+way back to it from the overview or a comparison. *Donate* opens the project's support page in your
+browser, and *The project on GitHub* in the *Help* menu opens its repository - in a window running as
+administrator both ask the desktop to open the page, so the browser does not get those rights.
 
 *Settings*, or Ctrl+comma, is a page with three things on it. The language of the window, from the
 translations built into it - English and Polish - with *Same as Windows* first, so on a Windows set

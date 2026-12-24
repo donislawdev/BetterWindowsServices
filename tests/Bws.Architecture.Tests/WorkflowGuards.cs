@@ -230,6 +230,8 @@ public sealed class WorkflowGuards
         Assert.Equal(["needs: two"], Unasked([.. parts, "    needs: [one]", Always, .. one, .. two]));
         Assert.Equal(["a step that fails on needs.two.result"], Unasked([.. parts, Needs, Always, .. one, two[0]]));
         Assert.Equal(["a step that fails on needs.two.result"], Unasked([.. parts, Needs, Always, .. one, two[0], two[1] + " || true"]));
+        Assert.Equal(["no continue-on-error"], Unasked([.. parts, Needs, Always, .. one, .. two, "        continue-on-error: true"]));
+        Assert.Equal(["no continue-on-error"], Unasked([.. parts, "    continue-on-error: true", Needs, Always, .. one, .. two]));
 
         var lines = File.ReadAllLines(Path.Combine(SourceTree.Root(), ".github", "workflows", "build.yml"));
 
@@ -279,7 +281,8 @@ public sealed class WorkflowGuards
 
     /// <summary>
     /// What the job named build leaves out: running always, waiting for a part, asking how it ended, or failing on the
-    /// answer. An answer that is only read, or printed, lets a red part through.
+    /// answer. An answer that is only read, or printed, lets a red part through, and so does a step or a job anywhere in
+    /// the file that is allowed to fail: a red one counts as a success to whatever waits for it.
     /// </summary>
     private static List<string> Unasked(string[] lines)
     {
@@ -291,6 +294,11 @@ public sealed class WorkflowGuards
         if (!job.Contains("    if: always()"))
         {
             left.Add("if: always()");
+        }
+
+        if (Array.Exists(lines, line => line.TrimStart(' ', '-').StartsWith("continue-on-error:", StringComparison.Ordinal)))
+        {
+            left.Add("no continue-on-error");
         }
 
         foreach (var part in JobsOf(lines).Where(name => name != "build"))

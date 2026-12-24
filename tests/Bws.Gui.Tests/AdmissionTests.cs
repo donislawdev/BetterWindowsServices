@@ -269,7 +269,7 @@ public sealed class AdmissionTests
 
         model.OverviewScreen.Showing = true;
 
-        Assert.DoesNotContain("folded", model.Says.Notice, StringComparison.Ordinal);
+        Assert.DoesNotContain("hidden", model.Says.Notice, StringComparison.Ordinal);
 
         model.OverviewScreen.Showing = false;
 
@@ -300,7 +300,7 @@ public sealed class AdmissionTests
         model.OverviewScreen.Showing = true;
 
         Assert.Contains("administrator", model.Says.Notice, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain("folded", model.Says.Notice, StringComparison.Ordinal);
+        Assert.DoesNotContain("hidden", model.Says.Notice, StringComparison.Ordinal);
     }
 
     /// <summary>

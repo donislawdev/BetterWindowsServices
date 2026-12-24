@@ -30,7 +30,8 @@ public sealed class FilterBarTests
 
     /// <summary>
     /// A filter that answers an empty list on this tab is not there, and is there on the tab where it finds something.
-    /// Windows starts only drivers at boot, and only services wait for a trigger or a pause.
+    /// Windows starts only drivers at boot, and only services wait for a trigger or a pause. Either can be on its way
+    /// somewhere: a driver stays half stopped for as long as something holds it open.
     /// </summary>
     [Fact]
     public async Task A_filter_that_can_find_nothing_on_this_list_is_not_offered_on_it()
@@ -39,12 +40,15 @@ public sealed class FilterBarTests
         model.FilterBar.Expanded = true;
 
         string[] ofDrivers = ["start:boot", "start:system"];
-        string[] ofServices = ["status:paused", "status:pending", "start:delayed", "trigger:any"];
+        string[] ofServices = ["status:paused", "start:delayed", "trigger:any"];
 
         Assert.DoesNotContain(Offered(model), ofDrivers.Contains);
         Assert.All(ofServices, member => Assert.Contains(member, Offered(model)));
+        Assert.Contains("status:pending", Offered(model));
 
         model.Scope = EntryScope.Drivers;
+
+        Assert.Contains("status:pending", Offered(model));
 
         Assert.DoesNotContain(Offered(model), ofServices.Contains);
         Assert.All(ofDrivers, member => Assert.Contains(member, Offered(model)));

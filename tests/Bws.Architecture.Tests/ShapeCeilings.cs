@@ -104,15 +104,16 @@ internal static class ShapeCeilings
     internal const int SignaturesNearWidest = 3;
 
     /// <summary>
-    /// 72 members with code in them, the window across fourteen files and the plan sheet's view model Planned across
+    /// 71 members with code in them, the window across fourteen files and the plan sheet's view model Planned across
     /// eight. 77 until 2026-12-22, when the preview of a plan and the middle of the window became classes of their
-    /// own (PlanDoors, Middle), and 73 until the sheet stopped listing by hand what has moved (Answers). Neither
-    /// type was ever near a file ceiling, which is the point of measuring the type rather than the file.
+    /// own (PlanDoors, Middle), 73 until the sheet stopped listing by hand what has moved (Answers), and 72 until
+    /// 2026-12-24. Neither type was ever near a file ceiling, which is the point of measuring the type rather than
+    /// the file.
     /// </summary>
-    internal const int MostMethodsInType = 72;
+    internal const int MostMethodsInType = 71;
 
     /// <summary>
-    /// Three: MainWindow and Planned (72 each) and the component catalogue (53). The catalogue grew by nothing - it
+    /// Three: MainWindow and Planned (71 each) and the component catalogue (53). The catalogue grew by nothing - it
     /// came into the band on 2026-12-22, when the ceiling above came down from 77 and the band followed it. The
     /// same case as the file length band in SizeCeilings, counted the same way.
     /// </summary>

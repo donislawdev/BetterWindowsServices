@@ -231,14 +231,14 @@ public partial class MainWindow : Window
             await Plans.Preview(ActionKind.SetStartType, asked.Setting).ConfigureAwait(true);
         Actions.FormRequest += (_, asked) => Plans.AskForm(asked.Kind);
 
-        // TOLD WHEN A PERSON CHANGES THE SELECTION AND WHEN THE MACHINE WAS READ AGAIN, rather than binding to
+        // TOLD WHEN A PERSON CHANGES THE SELECTION AND WHEN THE ROWS WERE WORKED OUT AGAIN, rather than binding to
         // either. A binding into a list that reconciles itself once a second is another party in the middle of
         // `A10`, and SelectedItem bound two way is what broke the window journey on 2026-08-18. The second half
-        // since 2026-12-23: a button answers to the state of what is picked, and a state moves by itself.
+        // since 2026-12-23: a button answers to what the picked rows stand for, and that moves by itself.
         Action tellTheBar = () => Actions.Picked(Selection.Of(PickedRows()));
 
         Entries.SelectionChanged += (_, _) => tellTheBar();
-        _model.MachineRead += (_, _) => tellTheBar();
+        _model.RowsReworked += (_, _) => tellTheBar();
 
         // THE MENU ON A ROW, from a list rather than from the markup since 2026-09-15 - the
         // markup was on the size ratchet's ceiling. RowMenu says what is on it and why in that

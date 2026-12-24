@@ -1,5 +1,8 @@
 using System.Windows;
 using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Media;
+using Bws.Gui.ViewModels;
 
 namespace Bws.Gui.Tests;
 
@@ -46,6 +49,26 @@ public sealed class TopRowGuards
             window.Left = -4000;
             window.Width = (double)WpfHost.Resources["WidthWindowLeast"];
             window.Show();
+            window.UpdateLayout();
+
+            // THE THREE LISTS SAY THEIR NAMES THROUGH THE MODEL, not through the resources above, and the test host
+            // keeps the model's words English - so they are written onto the drawn tabs before anything is measured.
+            var lists = (ItemsControl)Identified(window.Scope, "scopeSwitch")!;
+
+            foreach (var position in lists.Items.OfType<ScopeChoice>())
+            {
+                var tab = (RadioButton)VisualTreeHelper.GetChild(lists.ItemContainerGenerator.ContainerFromItem(position), 0);
+
+                Assert.Equal(position.Label, tab.Content);
+
+                tab.Content = words[position.Scope switch
+                {
+                    EntryScope.Services => "gui.scope.services",
+                    EntryScope.Drivers => "gui.scope.drivers",
+                    _ => "gui.scope.all"
+                }];
+            }
+
             window.UpdateLayout();
 
             var last = Identified(window.Scope, "toolsTab")
