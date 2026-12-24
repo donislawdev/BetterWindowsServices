@@ -23,6 +23,39 @@ public sealed class NotesTests : IDisposable
 
     public void Dispose() => Directory.Delete(_parent, recursive: true);
 
+    // Only an elevated process makes the folder a change needs. CI runs elevated, so the tests that ask this
+    // go all the way there, and without the rights they hold the refusal instead.
+    private static bool TagsTheSpooler(string home)
+    {
+        var elevated = Session.IsElevated();
+
+        Assert.Equal(elevated ? null : NotesFault.Unwritable, NotesFile.Change(home, "Spooler", notes => notes.WithTags(["prod"])).Fault);
+        return elevated;
+    }
+
+    // A reader opens the file the way NotesFile.Read does, and Windows refuses a move over a file held
+    // that way - measured 2026-12-09 (tools/vm-service/notes-race-probe.ps1), where it turned one of two
+    // bws tag started together into "nothing was changed" in 3 rounds of 20.
+    //
+    // It lets go from inside the wait, on the thread of the change itself, and the patience is the real one.
+    // Told through a task, or given a short patience, this would fail on a busy runner for want of a moment.
+    private static void ChangeTheNoteWhileSomebodyReads(string home, string note)
+    {
+        var heldUp = false;
+
+        using var reader = new FileStream(NotesFile.PathIn(home), FileMode.Open, FileAccess.Read, FileShare.Read);
+
+        var change = NotesFile.Change(home, "Spooler", notes => notes.WithNote(note), NotesFile.Patience, () =>
+        {
+            heldUp = true;
+            reader.Dispose();
+        });
+
+        // Canary: the change met the reader. One that did not wait would end refused, and never say so.
+        Assert.True(heldUp);
+        Assert.Null(change.Fault);
+    }
+
     [Fact]
     public void Tags_are_one_word_whatever_the_case_and_keep_the_spelling_first_written()
     {
@@ -195,14 +228,10 @@ public sealed class NotesTests : IDisposable
     {
         var home = Path.Combine(_parent, "BetterWindowsServices");
 
-        // Only an elevated process makes the folder these changes need - on CI, which runs elevated.
-        if (!Session.IsElevated())
+        if (!TagsTheSpooler(home))
         {
-            Assert.Equal(NotesFault.Unwritable, NotesFile.Change(home, "Spooler", notes => notes.WithTags(["prod"])).Fault);
             return;
         }
-
-        Assert.Null(NotesFile.Change(home, "Spooler", notes => notes.WithTags(["prod"])).Fault);
 
         using (new FileStream(Path.Combine(home, NotesFile.LockName), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
         {
@@ -221,34 +250,12 @@ public sealed class NotesTests : IDisposable
     {
         var home = Path.Combine(_parent, "BetterWindowsServices");
 
-        if (!Session.IsElevated())
+        if (!TagsTheSpooler(home))
         {
-            Assert.Equal(NotesFault.Unwritable, NotesFile.Change(home, "Spooler", notes => notes.WithTags(["prod"])).Fault);
             return;
         }
 
-        Assert.Null(NotesFile.Change(home, "Spooler", notes => notes.WithTags(["prod"])).Fault);
-
-        // A reader opens the file the way NotesFile.Read does, and Windows refuses a move over a file held
-        // that way - measured 2026-12-09 (tools/vm-service/notes-race-probe.ps1), where it turned one of two
-        // bws tag started together into "nothing was changed" in 3 rounds of 20.
-        var heldUp = false;
-
-        using (var reader = new FileStream(NotesFile.PathIn(home), FileMode.Open, FileAccess.Read, FileShare.Read))
-        {
-            // The reader lets go from inside the wait, on the thread of the change itself. Told through a task
-            // instead, this test would hear of the wait only when the thread pool has a thread free, and on a
-            // busy runner that comes after the whole patience is spent.
-            var change = NotesFile.Change(home, "Spooler", notes => notes.WithNote("after 22:00"), NotesFile.Patience, () =>
-            {
-                heldUp = true;
-                reader.Dispose();
-            });
-
-            // Canary: the change met the reader. One that did not wait would end refused, and never say so.
-            Assert.True(heldUp);
-            Assert.Null(change.Fault);
-        }
+        ChangeTheNoteWhileSomebodyReads(home, "after 22:00");
 
         Assert.Equal("after 22:00", NotesFile.Read(home).Book!.For("Spooler").Note);
         Assert.Equal(["prod"], NotesFile.Read(home).Book!.For("Spooler").Tags);
@@ -259,29 +266,14 @@ public sealed class NotesTests : IDisposable
     {
         var home = Path.Combine(_parent, "BetterWindowsServices");
 
-        if (!Session.IsElevated())
+        if (!TagsTheSpooler(home))
         {
-            Assert.Equal(NotesFault.Unwritable, NotesFile.Change(home, "Spooler", notes => notes.WithTags(["prod"])).Fault);
             return;
         }
 
-        Assert.Null(NotesFile.Change(home, "Spooler", notes => notes.WithTags(["prod"])).Fault);
-
         // Canary: with its patience still ahead of it, the change is held up by a reader like the one below - so
-        // the second half is not true merely because the reader never got in the way. The patience is the real one
-        // and the reader lets go at once: a short one is spent on its own work when the runner is busy.
-        using (var reader = new FileStream(NotesFile.PathIn(home), FileMode.Open, FileAccess.Read, FileShare.Read))
-        {
-            var heldUpInTime = false;
-            var waited = NotesFile.Change(home, "Spooler", notes => notes.WithNote("before"), NotesFile.Patience, () =>
-            {
-                heldUpInTime = true;
-                reader.Dispose();
-            });
-
-            Assert.Null(waited.Fault);
-            Assert.True(heldUpInTime);
-        }
+        // the second half is not true merely because the reader never got in the way.
+        ChangeTheNoteWhileSomebodyReads(home, "before");
 
         using (new FileStream(NotesFile.PathIn(home), FileMode.Open, FileAccess.Read, FileShare.Read))
         {
@@ -311,13 +303,10 @@ public sealed class NotesTests : IDisposable
     {
         var home = Path.Combine(_parent, "BetterWindowsServices");
 
-        if (!Session.IsElevated())
+        if (!TagsTheSpooler(home))
         {
-            Assert.Equal(NotesFault.Unwritable, NotesFile.Change(home, "Spooler", notes => notes.WithTags(["prod"])).Fault);
             return;
         }
-
-        Assert.Null(NotesFile.Change(home, "Spooler", notes => notes.WithTags(["prod"])).Fault);
 
         using (new FileStream(NotesFile.PathIn(home), FileMode.Open, FileAccess.Read, FileShare.Read))
         {
@@ -347,16 +336,13 @@ public sealed class NotesTests : IDisposable
     {
         var home = Path.Combine(_parent, "BetterWindowsServices");
 
-        if (!Session.IsElevated())
+        // The folder first, so the eight below race on the file and not on making the folder.
+        if (!TagsTheSpooler(home))
         {
-            Assert.Equal(NotesFault.Unwritable, NotesFile.Change(home, "Spooler", notes => notes.WithTags(["prod"])).Fault);
             return;
         }
 
         var names = Enumerable.Range(0, 8).Select(index => "Service" + index.ToString(System.Globalization.CultureInfo.InvariantCulture)).ToArray();
-
-        // The folder first, so the eight below race on the file and not on making the folder.
-        Assert.Null(NotesFile.Change(home, "Spooler", notes => notes.WithTags(["prod"])).Fault);
 
         var written = names.AsParallel().WithDegreeOfParallelism(names.Length)
             .Select(name => NotesFile.Change(home, name, notes => notes.WithTags(["web"])))
