@@ -138,13 +138,12 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>
-    /// What a person calls an entry, from every row the window holds rather than the ones a query left on
-    /// screen - or nothing when the reading has no such entry. For the title of a sheet opened by name, and
-    /// for whether a card on the Tools page has anything to restart.
+    /// The row of an entry by its name, from every row the window holds rather than the ones a query left on
+    /// screen - or nothing when the reading has no such entry. For the title of a sheet, for what a form over a
+    /// named entry starts from, and for whether a card on the Tools page has anything to restart.
     /// </summary>
-    internal string? DisplayNameOf(string serviceName) =>
-        _index.Ordered.FirstOrDefault(row => string.Equals(row.ServiceName, serviceName, StringComparison.OrdinalIgnoreCase))
-            ?.DisplayName;
+    internal EntryRow? RowOf(string serviceName) =>
+        _index.Ordered.FirstOrDefault(row => string.Equals(row.ServiceName, serviceName, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
     /// Asks the question one of the overview's numbers stands for, and puts the overview away.

@@ -1,3 +1,4 @@
+using Bws.Core;
 using Bws.Core.Planning;
 using Bws.Gui.ViewModels;
 
@@ -14,7 +15,8 @@ namespace Bws.Gui;
 /// 2026-10-05: the hand-over carries that name, so the window after a restart asks the same question rather
 /// than the same kind of question about another entry.
 /// </param>
-internal sealed record SheetAsk(BulkAction Action, bool ByName = false);
+/// <param name="Because">Why this sheet is open, when the press alone does not say. It stays when an offer on the sheet is taken.</param>
+internal sealed record SheetAsk(BulkAction Action, bool ByName = false, SheetReason? Because = null);
 
 /// <summary>
 /// Every way a plan gets onto the sheet: over the picked rows, from an offer under a sentence of the plan, over
@@ -97,8 +99,7 @@ internal sealed class PlanDoors
         _model.Chosen.Hide();
 
         return await Open(
-            new SheetAsk(new BulkAction(kind, over.Names, IncludeDependents: dependents, To: to, AlsoStop: alsoStop)),
-            Label(over.Rows)).ConfigureAwait(true);
+            new SheetAsk(new BulkAction(kind, over.Names, IncludeDependents: dependents, To: to, AlsoStop: alsoStop))).ConfigureAwait(true);
     }
 
     /// <summary>
@@ -118,10 +119,10 @@ internal sealed class PlanDoors
     /// <b>And only while the sheet still offers it</b> - asked of the same lines that draw the
     /// button, so the door and the button cannot disagree.
     ///
-    /// <b>THE DEPENDANTS ARE ASKED OVER THE NAMES OF THE PLAN ON THE SHEET, NOT OVER THE PICKED ROWS.</b>
-    /// A forcing sheet opened from a failure (<see cref="OpenFresh"/>) is about the entry that failed, which can
-    /// be a dependant of the row that was picked. The first offer keeps going through <see cref="Preview"/>: a
-    /// startup setting is only ever opened from the picked rows.
+    /// <b>BOTH ARE ASKED OVER THE NAMES OF THE PLAN ON THE SHEET, NOT OVER THE PICKED ROWS.</b> A forcing sheet
+    /// opened from a failure (<see cref="OpenFresh"/>) is about the entry that failed, which can be a dependant of
+    /// the row that was picked, and a plan an assistant asked for (<see cref="OpenProposed"/>) is about whatever it
+    /// named, with nothing picked at all.
     /// </summary>
     internal async Task<bool> TakeTheOffer(PlanOffer offer)
     {
@@ -135,7 +136,7 @@ internal sealed class PlanDoors
         if (offer == PlanOffer.AlsoStop)
         {
             return asked.Action is { Kind: ActionKind.SetStartType, To: StartSetting.Disabled, AlsoStop: false }
-                && await Preview(ActionKind.SetStartType, StartSetting.Disabled, alsoStop: true).ConfigureAwait(true);
+                && await Open(asked with { Action = asked.Action with { AlsoStop = true } }).ConfigureAwait(true);
         }
 
         if (offer != PlanOffer.InTheWay || asked.Action.IncludeDependents || shown.Action.IncludeDependents)
@@ -143,11 +144,7 @@ internal sealed class PlanDoors
             return false;
         }
 
-        var again = shown.Action with { IncludeDependents = true };
-
-        return await Open(
-            asked with { Action = again },
-            again.ServiceNames.Count == 1 ? _model.DisplayNameOf(again.ServiceNames[0]) : null).ConfigureAwait(true);
+        return await Open(asked with { Action = shown.Action with { IncludeDependents = true } }).ConfigureAwait(true);
     }
 
     /// <summary>
@@ -181,13 +178,42 @@ internal sealed class PlanDoors
         _model.Planned.Hide();
         _model.Chosen.Hide();
 
-        // THE NAME A PERSON RECOGNISES IS LOOKED UP RATHER THAN CARRIED, over every row the window holds: a card
-        // is pressed from the Tools page, where the list behind may be narrowed to anything. An entry that has
-        // gone since gives nothing, and the title falls back to the internal name.
-        return await Open(
-            new SheetAsk(new BulkAction(offer.Kind, [offer.ServiceName], IncludeDependents: offer.Dependents), ByName: true),
-            _model.DisplayNameOf(offer.ServiceName),
-            offer.Because).ConfigureAwait(true);
+        return await Open(new SheetAsk(
+            new BulkAction(offer.Kind, [offer.ServiceName], IncludeDependents: offer.Dependents), ByName: true, new SheetReason(offer.Because))).ConfigureAwait(true);
+    }
+
+    /// <summary>
+    /// Opens the sheet on a plan an assistant asked for (<see cref="ProposalDoor"/>), already worked out, because the
+    /// door had to look at it first and what it looked at is what goes on the screen.
+    ///
+    /// <b>An account opens its form instead</b>, filled in with what was asked: a password is typed by the person and
+    /// is never part of a proposal. Every other ask, a recovery included, opens as a plan to read.
+    /// </summary>
+    internal async Task<bool> OpenProposed(BulkPlan plan, SheetReason because)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+
+        _model.Chosen.Hide();
+
+        if (plan.Action.Account is not { } account)
+        {
+            ++_asks;
+
+            return Put(new SheetAsk(plan.Action, ByName: true, because), plan);
+        }
+
+        var name = plan.Action.ServiceNames[0];
+        var form = AccountForm.Proposed(name, _model.RowOf(name)?.Entry.Account ?? Reading<string>.NotRead(), account);
+        var asking = plan.Action with { Account = null };
+
+        if (!OpenForm(form, asking, because))
+        {
+            return false;
+        }
+
+        await Replan(form, asking, Label(asking)).ConfigureAwait(true);
+
+        return true;
     }
 
     /// <summary>
@@ -212,10 +238,17 @@ internal sealed class PlanDoors
         SheetForm form = kind == ActionKind.SetAccount
             ? AccountForm.Of(over.Names[0], over.Rows[0].Entry.Account)
             : RecoveryForm.Of([.. over.Rows.SelectMany(row => row.Instances.Prepend(row)).Select(row => row.Entry.Recovery)]);
-        var asking = new BulkAction(kind, over.Names);
-        var label = Label(over.Rows);
 
-        if (!_model.Planned.Ask(form, asking, label))
+        return OpenForm(form, new BulkAction(kind, over.Names));
+    }
+
+    /// <summary>Puts a form on the sheet, with a plan under it from the first change on.</summary>
+    /// <param name="asking">The entries the form writes to, as an ask of its kind with nothing in it yet.</param>
+    private bool OpenForm(SheetForm form, BulkAction asking, SheetReason? because = null)
+    {
+        var label = Label(asking);
+
+        if (!_model.Planned.Ask(form, asking, label, because))
         {
             return false;
         }
@@ -268,22 +301,22 @@ internal sealed class PlanDoors
     }
 
     /// <summary>
-    /// Works the plan out and puts it on the sheet with the keyboard on it - false when something else was asked
-    /// for meanwhile or the sheet would not take it.
+    /// Works the plan out and puts it on the sheet - false when something else was asked for meanwhile or the sheet
+    /// would not take it.
+    /// </summary>
+    private async Task<bool> Open(SheetAsk ask) =>
+        await WorkedOut(ask.Action, ++_asks).ConfigureAwait(true) is { } plan && Put(ask, plan);
+
+    /// <summary>
+    /// A plan on the sheet, with the keyboard on it.
     ///
     /// <b>Where the keyboard lands is part of it rather than a courtesy.</b> A sheet's main button can end a
     /// process, so Enter arriving with nothing to say where focus is would be an instruction nobody gave.
     /// </summary>
     /// <param name="ask">What is asked, kept as <see cref="Behind"/> once the sheet is open.</param>
-    /// <param name="label">
-    /// What a person calls the entry, beside the names and never instead of them, and only when there is one: the
-    /// title then reads "Performance Logs and Alerts" rather than "pla", with the internal name under it.
-    /// </param>
-    /// <param name="because">Why this sheet is open, when the press alone does not say.</param>
-    private async Task<bool> Open(SheetAsk ask, string? label, string? because = null)
+    private bool Put(SheetAsk ask, BulkPlan plan)
     {
-        if (await WorkedOut(ask.Action, ++_asks).ConfigureAwait(true) is not { } plan
-            || !_model.Planned.Show(plan, label, because))
+        if (!_model.Planned.Show(plan, Label(ask.Action), ask.Because))
         {
             return false;
         }
@@ -362,6 +395,13 @@ internal sealed class PlanDoors
         return true;
     }
 
-    /// <summary>What a person calls the one row picked, or nothing over several.</summary>
-    private static string? Label(IReadOnlyList<EntryRow> rows) => rows.Count == 1 ? rows[0].DisplayName : null;
+    /// <summary>
+    /// What a person calls the one entry an ask is about, beside its name and never instead of it: the title then
+    /// reads "Performance Logs and Alerts" rather than "pla", with the internal name under it. Nothing over several.
+    ///
+    /// <b>Looked up over every row the window holds</b> rather than carried: a card is pressed from the Tools page and
+    /// an assistant asks from outside, where the list may be narrowed to anything. An entry that has gone since gives
+    /// nothing, and the title falls back to the internal name.
+    /// </summary>
+    private string? Label(BulkAction asked) => asked.ServiceNames.Count == 1 ? _model.RowOf(asked.ServiceNames[0])?.DisplayName : null;
 }

@@ -115,6 +115,11 @@ public sealed class SilentCatchGuards
         ["src/Bws.Cli/Mcp/McpCalls.cs"] = 1,
         ["src/Bws.Cli/Mcp/AssistantWindow.cs"] = 1,
         ["src/Bws.Core/Assistants/AssistantProposal.cs"] = 1,
+
+        // The same day, the window's side. A mutex this window may not open is one another window holds, and the
+        // status line says that a plan is open there. An event this window may not set belongs to a bws of another
+        // account, which waits for it with an end and says by itself that it did not hear from the window.
+        ["src/Bws.Gui/ProposalDoor.cs"] = 2,
     };
 
     [Fact]

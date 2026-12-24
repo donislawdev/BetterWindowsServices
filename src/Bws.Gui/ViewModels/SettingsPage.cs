@@ -65,6 +65,7 @@ public sealed class SettingsPage : Observable
         _startAsAdministrator = facts.StartAsAdministrator;
         _elevated = facts.Elevated;
         FileWhere = facts.File;
+        Assistants = new AssistantSettings(hands.Assistants);
         _there = Look();
 
         var (found, windowsAsks, kept) = (facts.Found, facts.WindowsAsks, facts.Kept);
@@ -168,6 +169,9 @@ public sealed class SettingsPage : Observable
     /// <summary>What the forget button says about itself, including why it cannot be pressed.</summary>
     public string ForgetHint => CanForget ? Texts.Of("gui.settings.search.forget.hint") : Texts.Of("gui.settings.search.none");
 
+    /// <summary>The card about AI assistants, which keeps its choice in a file of its own.</summary>
+    public AssistantSettings Assistants { get; }
+
     /// <summary>The full path of the preferences file, or nothing when Windows names no folder for it.</summary>
     public string? FileWhere { get; }
 
@@ -191,6 +195,7 @@ public sealed class SettingsPage : Observable
     {
         RethinkRecent();
         RethinkFile();
+        Assistants.Rethink();
         Raise(nameof(CanRestart));
         Raise(nameof(RestartHint));
     }
@@ -265,28 +270,27 @@ internal sealed record SettingsFacts(
 /// whether the file and its folder are there (PreferencesFile.OnDisk, asked only when the page looks again) -
 /// and where its three changes go: a language (a code, or null for "same as Windows"), the switch over recent
 /// searches, and the request for administrator rights at start. Saves: whether those changes reach the file at
-/// all (KeptColumns.Writes), false in a window that leaves the file alone.
+/// all (KeptColumns.Writes), false in a window that leaves the file alone. Assistants: the same for the card about
+/// AI assistants, whose choice is in a file of its own and reaches it in every window.
 /// </summary>
 internal sealed record SettingsHands(
     Func<IReadOnlyList<string>> Recent, Func<bool> Busy, Action<string?> Choose, Action<bool> Remember, Func<(bool File, bool Folder)> OnDisk,
-    Action<bool> StartAsAdministrator, Func<bool> Saves);
+    Action<bool> StartAsAdministrator, Func<bool> Saves, AssistantHands Assistants);
 
 /// <summary>
 /// One line of the language list: a code (null for "same as Windows"), the code it opens the window in,
 /// what the line says, the name of that language, and its mark.
 /// </summary>
-public sealed class LanguageOption : Observable
+public sealed class LanguageOption : SettingOption
 {
     private readonly Action<LanguageOption> _chosen;
-    private bool _isOn;
 
     internal LanguageOption(string? code, string opens, string label, string name, bool isOn, Action<LanguageOption> chosen)
+        : base("SettingsLanguage", label, null, isOn)
     {
         Code = code;
         Opens = opens;
-        Label = label;
         Name = name;
-        _isOn = isOn;
         _chosen = chosen;
     }
 
@@ -296,24 +300,8 @@ public sealed class LanguageOption : Observable
     /// <summary>The code of the language the window opens in on this line - for "same as Windows", the one it resolves to.</summary>
     public string Opens { get; }
 
-    public string Label { get; }
-
     /// <summary>The language this line opens the window in, by its own name.</summary>
     public string Name { get; }
 
-    /// <summary>
-    /// The radio button's mark. Only the arriving true is acted on, for the reason ScopeChoice.IsOn gives:
-    /// the group tells the line being left that it is off before it tells the new one it is on.
-    /// </summary>
-    public bool IsOn
-    {
-        get => _isOn;
-        set
-        {
-            if (Set(ref _isOn, value) && value)
-            {
-                _chosen(this);
-            }
-        }
-    }
+    protected override void Chosen() => _chosen(this);
 }

@@ -150,7 +150,7 @@ internal static class WpfHost
     /// work no keystroke waits for, and tests that look at the window before that work would change
     /// meaning without a word.
     /// </summary>
-    private static MainWindow Attached(MainWindow window)
+    internal static MainWindow Attached(MainWindow window)
     {
         Thread.Value.Invoke(() => { }, DispatcherPriority.Input);
 
@@ -355,7 +355,7 @@ internal static class WpfHost
                      "Scroll.xaml", "PlanLines.xaml", "PlanOffers.xaml", "Plan.xaml", "PlanRun.xaml",
 
                      // After Plan.xaml, whose close mark the form's remove mark extends (2026-11-24).
-                     "SheetForm.xaml",
+                     "SheetForm.xaml", "Assistants.xaml",
 
                      "List.xaml", "Marks.xaml", "Cells.xaml",
 

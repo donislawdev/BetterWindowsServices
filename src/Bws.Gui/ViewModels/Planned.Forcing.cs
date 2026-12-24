@@ -99,7 +99,7 @@ public sealed partial class Planned
     private string _typed = string.Empty;
 
     /// <summary>Why this sheet is open, when something offered it. Empty for every other plan.</summary>
-    private string _because = string.Empty;
+    private SheetReason? _because;
 
     /// <summary>
     /// What somebody has typed into the confirmation box.

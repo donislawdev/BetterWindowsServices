@@ -40,6 +40,21 @@
         <Setter Property="Margin" Value="{StaticResource MarginTileLabel}" />
     </Style>
 
+    <!-- The name of a second part of a card, over what belongs to it, pushed off the part before it. -->
+    <Style x:Key="SettingPartText" TargetType="TextBlock" BasedOn="{StaticResource SettingTitleText}">
+        <Setter Property="Margin" Value="{StaticResource MarginTileParts}" />
+    </Style>
+
+    <!-- What the person gets from one line of a list, under it and starting where its words start. -->
+    <Style x:Key="SettingOptionWhat" TargetType="TextBlock" BasedOn="{StaticResource SettingWhatText}">
+        <Setter Property="Margin" Value="{StaticResource MarginUnderOption}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding What}" Value="{x:Null}">
+                <Setter Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
     <!--
         ONE LANGUAGE TO CHOOSE. The library's own radio button with this window's face, the way the implicit
         CheckBox style in Controls.xaml wears it - a list of choices of one, which a screen reader meets as one
@@ -53,14 +68,19 @@
     </Style>
 
     <!--
-        One line of that list over a LanguageOption of the model. One GroupName, because each button stands in a
-        presenter of its own and WPF would otherwise make each one a group of one.
+        One line of such a list over a SettingOption of the model - a language, how far an AI assistant may go, an app -
+        with the sentence about it under it where it has one. The group is the model's (SettingOption.Group).
     -->
-    <DataTemplate x:Key="LanguageOptionTemplate">
-        <RadioButton Style="{StaticResource LanguageOption}"
-                     GroupName="SettingsLanguage"
-                     Content="{Binding Label}"
-                     IsChecked="{Binding IsOn, Mode=TwoWay}" />
+    <DataTemplate x:Key="SettingOptionTemplate">
+        <StackPanel>
+            <RadioButton Style="{StaticResource LanguageOption}"
+                         GroupName="{Binding Group}"
+                         Content="{Binding Label}"
+                         AutomationProperties.HelpText="{Binding What}"
+                         IsChecked="{Binding IsOn, Mode=TwoWay}" />
+
+            <TextBlock Text="{Binding What}" Style="{StaticResource SettingOptionWhat}" />
+        </StackPanel>
     </DataTemplate>
 
     <!--

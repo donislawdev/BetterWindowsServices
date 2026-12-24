@@ -1,5 +1,6 @@
 using System.Buffers.Text;
 using System.Text.Json;
+using Bws.Core.Assistants;
 using Bws.Core.Planning;
 
 namespace Bws.Gui.ViewModels;
@@ -33,7 +34,10 @@ namespace Bws.Gui.ViewModels;
 /// </summary>
 internal sealed record HandOver
 {
-    /// <summary>The argument that carries it. The others this program takes are --catalogue and StartupRights.Argument.</summary>
+    /// <summary>
+    /// The argument that carries it. The others this program takes are --catalogue, StartupRights.Argument and
+    /// AssistantProposal.Argument.
+    /// </summary>
     internal const string Argument = "--carry";
 
     /// <summary>Longer than this and the argument is not one this program wrote. Also the budget the writer keeps under.</summary>
@@ -121,6 +125,13 @@ internal sealed record HandOver
             ?? Fitting(withoutPicks)
             ?? Write(withoutPicks with { Query = string.Empty, QueryLeftBehind = withoutQuery.QueryLeftBehind });
     }
+
+    /// <summary>
+    /// What the window that replaces this one is started with. A plan an assistant asked for goes beside the hand-over
+    /// in the form it came in, because this one has no room for a recovery or an account and that one does.
+    /// </summary>
+    internal IReadOnlyList<string> Arguments(AssistantProposal? proposed) =>
+        proposed?.Encode() is { } carried ? [Argument, Encode(), AssistantProposal.Argument, carried] : [Argument, Encode()];
 
     /// <summary>The argument for this hand-over, or nothing when it is over the budget.</summary>
     private static string? Fitting(HandOver handOver) =>

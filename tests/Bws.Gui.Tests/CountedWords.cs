@@ -156,7 +156,11 @@ internal static class CountedWords
         // plural noun, and here for the reason "tags" is: the count is always SavedQueries.MostKept, a ceiling
         // the core holds that is never one. And "version {1} of its format" - "its" is a determiner after a
         // version number, never a noun.
-        "searches", "its"
+        "searches", "its",
+        // Three more on 2026-12-24, from the server for AI assistants, and all three for the reason "tags" is: "{0}
+        // tool calls are already running" says how many may run at once, "takes from {1} to {2} items" the longest
+        // list a tool takes, "the {0} newest files" how many snapshots are looked at. Ceilings, and none of them is one.
+        "calls", "items", "files"
     ];
 
     /// <summary>

@@ -25,7 +25,8 @@ public sealed partial class Planned
     /// <param name="form">What the person fills in.</param>
     /// <param name="asking">The names the form writes to, as an ask of its kind with nothing in it yet.</param>
     /// <param name="shownAs">What a person calls the one entry, when there is one.</param>
-    internal bool Ask(SheetForm form, BulkAction asking, string? shownAs)
+    /// <param name="because">Who asked, when it was not the person at this window.</param>
+    internal bool Ask(SheetForm form, BulkAction asking, string? shownAs, SheetReason? because = null)
     {
         ArgumentNullException.ThrowIfNull(form);
         ArgumentNullException.ThrowIfNull(asking);
@@ -41,7 +42,7 @@ public sealed partial class Planned
 
         if (question is null || !ReferenceEquals(question.Form, form))
         {
-            question = new SheetQuestion(form, asking, shownAs);
+            question = new SheetQuestion(form, asking, shownAs, because);
 
             // The button follows the question's own mark, which the window sets when the form moves, and the form's
             // own parts - a password typed is what an account's button waits for (AccountForm.Withholds).

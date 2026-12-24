@@ -48,9 +48,9 @@ public sealed class SettingsDoorGuards
         Assert.Contains(nameof(SettingsPage.CanRestart), told);
         Assert.False(WpfHost.On(() => page.CanRestart));
 
-        WpfHost.On(() => SettingsDoor.Restart(window, model, new KeptColumns(file), () => "carried", carried =>
+        WpfHost.On(() => SettingsDoor.Restart(window, model, new KeptColumns(file), () => ["carried"], carried =>
         {
-            started.Add(carried);
+            started.AddRange(carried);
             return null;
         }));
 
@@ -100,7 +100,7 @@ public sealed class SettingsDoorGuards
             {
                 DataContext = new SettingsPage(
                     new SettingsFacts(["en", "pl"], "en", "en", kept, RememberRecent: true, File: null, StartAsAdministrator: false, Elevated: true),
-                    new SettingsHands(() => [], () => false, _ => { }, _ => { }, () => (false, false), _ => { }, () => true))
+                    new SettingsHands(() => [], () => false, _ => { }, _ => { }, () => (false, false), _ => { }, () => true, SettingsGuards.NoAssistants))
             };
 
             view.Measure(new Size(900, 900));

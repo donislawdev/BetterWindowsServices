@@ -114,7 +114,7 @@ public sealed partial class Planned : Checked
     /// and after the plan because a plan with nothing to run has no box on it.
     public bool CanCarryOut =>
         Showing && Elevated && !Busy && _run is null && _plan is { IsRunnable: true, ChangesNothing: false }
-        && !HasWaitingProblem && Confirmed && _question is not { Outdated: true } && _question?.Form.Withholds(_plan) is null;
+        && !HasWaitingProblem && Confirmed && _because is not { JustArrived: true } && _question is not { Outdated: true } && _question?.Form.Withholds(_plan) is null;
 
     /// <summary>
     /// Whether this session can change anything at all.
@@ -203,6 +203,7 @@ public sealed partial class Planned : Checked
         // its button says the sentence the footer does - naming a box that is not on the screen
         // would be the same dead end moved from the footer to the tooltip.
         : !Confirmed ? PlanWords.NotConfirmed(RefusesSelection, TypeTheName)
+        : _because is { JustArrived: true } ? Texts.Of("gui.plan.blocked.justArrived")
         : Texts.Of("gui.plan.carryOut.hint");
 
     /// <summary>Every step, in the order it would happen, numbered as a person would count them.</summary>
@@ -369,11 +370,11 @@ public sealed partial class Planned : Checked
     /// after the press was the same file to the byte as one before it. <see cref="Underway"/> words it.
     public string Notice => !Showing ? string.Empty
         : Busy ? Underway.Notice
-        : _plan is null && _question is { } asked ? asked.Notice
-        : _run is null && _plan is { ChangesNothing: true } idle ? AfterTheReason(NothingToDo(idle))
-        : _run is null && _question is not null ? SheetQuestion.Under(Warnings.Count, Problems.Count)
+        : _plan is null && _question is { } asked ? SheetReason.Before(_because, asked.Notice)
+        : _run is null && _plan is { ChangesNothing: true } idle ? SheetReason.Before(_because, NothingToDo(idle))
+        : _run is null && _question is not null ? SheetReason.Before(_because, SheetQuestion.Under(Warnings.Count, Problems.Count))
         : _run is not { } run
-            ? AfterTheReason(Texts.Of("gui.plan.notice.notYet"))
+            ? SheetReason.Before(_because, Texts.Of("gui.plan.notice.notYet"))
             : PlanWords.ThenComingBack(FinishedRun.Read(run, Named(run.Plan)).Sentence, run);
 
     /// <summary>
@@ -383,10 +384,6 @@ public sealed partial class Planned : Checked
     private string NothingToDo(BulkPlan plan) => Asked(plan) == 1
         ? Texts.Of("gui.plan.notice.nothing.one", Named(plan))
         : Texts.Of("gui.plan.notice.nothing.many");
-
-    /// <summary>A sentence after the reason this sheet was opened, when it was opened for one.</summary>
-    private string AfterTheReason(string sentence) =>
-        _because.Length == 0 ? sentence : Texts.Of("gui.plan.notice.because", _because, sentence);
 
     /// <summary>
     /// Puts a plan on screen, and says whether there was anything to put there.
@@ -404,7 +401,7 @@ public sealed partial class Planned : Checked
     /// What happened that led here, for a plan somebody was offered rather than asked for. Empty
     /// for every plan opened from the menu, which is all but one of them.
     /// </param>
-    internal bool Show(BulkPlan plan, string? shownAs = null, string? because = null)
+    internal bool Show(BulkPlan plan, string? shownAs = null, SheetReason? because = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
 
@@ -432,15 +429,20 @@ public sealed partial class Planned : Checked
     /// typed: a name typed to confirm ending one process, still in the box under a plan about a different one, is a
     /// heavy confirmation somebody has already answered without being asked.
     /// </summary>
-    private void Put(BulkPlan? plan, SheetQuestion? question, string? shownAs = null, string? because = null)
+    private void Put(BulkPlan? plan, SheetQuestion? question, string? shownAs = null, SheetReason? because = null)
     {
         _plan = plan;
         _question = question;
         _shownAs = shownAs ?? string.Empty;
-        _because = because ?? string.Empty;
+        _because = because ?? question?.Because;
         _run = null;
         _typed = string.Empty;
         Underway.End();
+
+        if (_because is { } reason)
+        {
+            reason.Changed = Announce;
+        }
 
         // A plan under a form has caught up with what the form says.
         if (plan is not null && question is not null)

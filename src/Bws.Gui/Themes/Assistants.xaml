@@ -1,0 +1,23 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+        WHAT ONLY THE CARD ABOUT AI ASSISTANTS NEEDS, on top of Themes/Settings.xaml. A file of its own because both
+        styles are the plan sheet's with one thing changed, and Settings.xaml is merged long before the plan's files.
+    -->
+
+    <!-- The recess a text to copy stands in, the plan sheet's, whose edge takes the focus line while the keyboard is inside. -->
+    <Style x:Key="SettingSnippetBox" TargetType="Border" BasedOn="{StaticResource PlanCommandBox}">
+        <Setter Property="Margin" Value="{StaticResource MarginAboveStatus}" />
+        <Style.Triggers>
+            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                <Setter Property="BorderBrush" Value="{StaticResource FocusLine}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- The text itself: the plan sheet's field that can only be read, over another property. -->
+    <Style x:Key="SettingSnippetField" TargetType="TextBox" BasedOn="{StaticResource PlanCommandsField}">
+        <Setter Property="Text" Value="{Binding Snippet, Mode=OneWay}" />
+    </Style>
+</ResourceDictionary>

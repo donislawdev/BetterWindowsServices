@@ -247,7 +247,13 @@ public sealed class ConcurrencyGuards
             "One proposal at a time in front of the person, added 2026-12-24. The mutex belongs to the window that " +
             "shows a proposal, and this file only asks whether anybody holds it. The event is set by that window once " +
             "the plan is on the screen, and the wait for it has an end. The lock keeps two calls of one app from " +
-            "opening two windows, and the second one is refused rather than queued."
+            "opening two windows, and the second one is refused rather than queued.",
+
+        ["ProposalDoor.cs"] =
+            "The other half of the same agreement, added the same day: the mutex a window holds while a proposed plan " +
+            "waits on its sheet. It is never waited for - it is made or it was there already, and everything here runs " +
+            "on the window's own thread. ProposalDoorGuards.One_plan_waits_at_a_time_until_the_sheet_is_closed asks " +
+            "for it held, refused to a second window, and free again after a decision and after the window closed."
     };
 
     /// <summary>

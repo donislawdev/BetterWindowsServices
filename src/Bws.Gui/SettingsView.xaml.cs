@@ -25,6 +25,8 @@ public partial class SettingsView : UserControl
     /// <summary>"Restart as admin" on the card of administrator rights - wired by MainWindow, where the restart is.</summary>
     internal Button Elevate => ElevateButton;
 
+    internal AssistantsView Assistants => AssistantsCard;
+
     /// <summary>
     /// Puts the keyboard on <see cref="Landing"/> - the first thing on the page somebody can change. Called
     /// after layout, when the page has just come up.

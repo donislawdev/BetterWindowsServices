@@ -296,7 +296,12 @@ public static partial class Catalogue
         View(() => new SearchGuide(), data: Guiding(), extreme: Guiding()),
 
         // The settings page, over models of its own - Catalogue.Settings.cs says what each cell holds.
-        View(() => new SettingsView(), data: SettingsIn("data"), empty: SettingsIn("empty"), wrong: SettingsIn("wrong"), extreme: SettingsIn("extreme"))
+        View(() => new SettingsView(), data: SettingsIn("data"), empty: SettingsIn("empty"), wrong: SettingsIn("wrong"), extreme: SettingsIn("extreme")),
+
+        // One card of that page, which is a view of its own.
+        View(() => new AssistantsView(),
+            data: SettingsIn("data").Assistants, empty: SettingsIn("empty").Assistants,
+            wrong: SettingsIn("wrong").Assistants, extreme: SettingsIn("extreme").Assistants)
     ];
 
     private static async Task ShowPlanAsync(MainViewModel model, ActionKind kind, params string[] names)

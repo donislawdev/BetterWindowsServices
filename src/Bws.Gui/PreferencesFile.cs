@@ -1,6 +1,7 @@
 using System.IO;
 using System.Text;
 using Bws.Core;
+using Bws.Core.Assistants;
 using Bws.Core.Snapshots;
 using Bws.Gui.ViewModels;
 
@@ -79,6 +80,29 @@ internal sealed class PreferencesFile
 
     /// <summary>Where the file is, whether or not anything is there.</summary>
     internal string Where => Path.Combine(_directory, Name);
+
+    /// <summary>How far an AI assistant may go, from the small file beside this one that <c>bws mcp</c> reads too.</summary>
+    internal AssistantAccessReading Assistants() => AssistantAccess.Read(_directory);
+
+    /// <summary>Keeps how far an AI assistant may go, whole or not at all - or says why it could not be kept.</summary>
+    internal string? AllowAssistants(AssistantReach reach)
+    {
+        if (!HasAPlace)
+        {
+            return Texts.Of("gui.layout.noProfile");
+        }
+
+        try
+        {
+            AssistantAccess.Write(_directory, reach);
+
+            return null;
+        }
+        catch (Exception refused) when (refused is IOException or UnauthorizedAccessException)
+        {
+            return Texts.Of("gui.assistants.notKept", refused.Message);
+        }
+    }
 
     /// <summary>
     /// Reads the layout back, moving the file aside if it turns out not to be one.

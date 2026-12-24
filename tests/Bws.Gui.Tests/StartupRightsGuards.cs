@@ -28,6 +28,7 @@ public sealed class StartupRightsGuards
     [InlineData("--rights-asked", true, false)]
     [InlineData("--carry abc", true, false)]
     [InlineData("--catalogue", true, false)]
+    [InlineData("--proposed abc", true, false)]
     public void A_start_asks_only_with_the_box_ticked_and_never_twice(string arguments, bool ticked, bool asks)
     {
         var read = 0;

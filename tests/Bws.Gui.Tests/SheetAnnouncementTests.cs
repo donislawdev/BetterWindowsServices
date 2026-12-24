@@ -35,7 +35,7 @@ public sealed class SheetAnnouncementTests
             ("an ordinary plan", () => panel.Show(Stopping("Spooler"), "Print Spooler")),
             ("seconds that do not read", () => panel.WaitingText = "abc"),
             ("seconds that read", () => panel.WaitingText = "30"),
-            ("a plan that asks for a name", () => panel.Show(Stopping("RpcSs", critical: true), because: "It stopped answering.")),
+            ("a plan that asks for a name", () => panel.Show(Stopping("RpcSs", critical: true), because: new SheetReason("It stopped answering."))),
             ("the wrong name", () => panel.Typed = "Rpc"),
             ("the right name", () => panel.Typed = "RpcSs"),
             ("a run begins", panel.Starting),

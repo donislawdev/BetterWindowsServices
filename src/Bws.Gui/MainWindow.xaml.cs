@@ -123,6 +123,9 @@ public partial class MainWindow : Window
     /// <summary>Every way a plan gets onto the sheet - the menu, the bar, an offer, a card and a form ask here.</summary>
     internal PlanDoors Plans { get; }
 
+    /// <summary>The way a plan of an AI assistant gets onto the sheet - ProposalDoor.cs.</summary>
+    internal ProposalDoor Proposals { get; }
+
     public MainWindow()
         : this(new PreferencesFile())
     {
@@ -163,6 +166,7 @@ public partial class MainWindow : Window
         // BEFORE ANYTHING THAT OPENS A SHEET IS WIRED. The rows are read from the grid at the moment somebody
         // asks, so nothing has to be picked yet.
         Plans = new PlanDoors(_model, PickedRows, PlanPanel.TakeTheKeyboard);
+        Proposals = new ProposalDoor(_model, Plans, preferences.Assistants);
 
         Arrange(preferences);
 
@@ -297,6 +301,7 @@ public partial class MainWindow : Window
         ListenToThePlanSheet();
 
         Closed += (_, _) => NothingIsWatching();
+        Closed += (_, _) => Proposals.LetGo();
     }
 
     /// <summary>
@@ -330,6 +335,7 @@ public partial class MainWindow : Window
         // The clipboard rather than the panel, for the reason beside CopyRequest over there: only
         // the window can say a copy was refused, because only the window owns the status line.
         PlanPanel.CopyRequest += (_, asked) => asked.Copied = Put(asked.Command);
+        Preferences.Assistants.CopyRequest += (_, asked) => asked.Copied = Put(asked.Command);
 
         // THE WAY OUT FROM UNDER A FAILURE, AND IT OPENS A PLAN RATHER THAN CARRYING ONE OUT. The
         // same shape as the first - an async lambda awaiting the work - because working a plan out
@@ -488,7 +494,7 @@ public partial class MainWindow : Window
     /// </remarks>
     private void RestartAsAdministrator(object sender, RoutedEventArgs e)
     {
-        var handOver = HandOverNow().Encode();
+        var handOver = Proposals.CarriedBy(HandOverNow());
 
         // THE LAYOUT GOES ON DISK BEFORE THE REPLACEMENT EXISTS, AND NOTHING AFTERWARDS - G-7 of the
         // external stability report. The replacement reads the same file while this window closes,

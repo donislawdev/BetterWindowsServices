@@ -2,7 +2,6 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using Bws.Core;
-using Bws.Gui.ViewModels;
 using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.UI.WindowsAndMessaging;
@@ -72,12 +71,11 @@ internal static class Elevation
     /// no to the prompt is an ordinary thing a person does, and a window that closed anyway, or
     /// said nothing at all, would leave them with the same session and no idea why.
     /// </summary>
-    /// <param name="handOver">
-    /// What this window was showing, already encoded - UX-GUI-004 (c). Letters, digits, '-' and '_'
-    /// only, so it needs no quoting on a command line. HandOver says why it is read as hostile on the
-    /// other side.
+    /// <param name="arguments">
+    /// What this window was showing, already encoded (HandOver.Arguments) - UX-GUI-004 (c). HandOver says why it is
+    /// read as hostile on the other side.
     /// </param>
-    internal static string? Restart(string handOver)
+    internal static string? Restart(IReadOnlyList<string> arguments)
     {
         // A process with no path on disk is not a state this program reaches - it is here because
         // the answer is nullable and a silent return of "it worked" would be the worst reading.
@@ -90,12 +88,14 @@ internal static class Elevation
         {
             // UseShellExecute is what makes the verb mean anything: runas is a shell verb, and
             // without the shell it is a string nobody reads.
-            using var started = Process.Start(new ProcessStartInfo(program)
+            var start = new ProcessStartInfo(program) { UseShellExecute = true, Verb = "runas" };
+
+            foreach (var argument in arguments)
             {
-                UseShellExecute = true,
-                Verb = "runas",
-                Arguments = HandOver.Argument + " " + handOver
-            });
+                start.ArgumentList.Add(argument);
+            }
+
+            using var started = Process.Start(start);
 
             return started is null ? Texts.Of("gui.elevate.refused") : null;
         }
@@ -158,7 +158,7 @@ internal static class Elevation
     /// environment as well, so a session already moved to the administrators' folder by S-1 starts there
     /// again. Null means it started, and the caller closes this one.
     /// </summary>
-    internal static string? Reopen(string handOver)
+    internal static string? Reopen(IReadOnlyList<string> arguments)
     {
         if (Environment.ProcessPath is not { } program)
         {
@@ -169,8 +169,10 @@ internal static class Elevation
         {
             var start = new ProcessStartInfo(program) { UseShellExecute = false };
 
-            start.ArgumentList.Add(HandOver.Argument);
-            start.ArgumentList.Add(handOver);
+            foreach (var argument in arguments)
+            {
+                start.ArgumentList.Add(argument);
+            }
 
             using var started = Process.Start(start);
 
