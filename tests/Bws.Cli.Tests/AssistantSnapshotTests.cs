@@ -242,7 +242,7 @@ public sealed class AssistantSnapshotTests : IDisposable
     public void A_file_that_is_not_a_snapshot_is_not_named_and_not_compared()
     {
         Directory.CreateDirectory(_computer.Folder);
-        File.WriteAllText(Path.Combine(_computer.Folder, "salaries.json"), """{"Ada":100}""");
+        File.WriteAllText(Path.Combine(_computer.Folder, "salaries.json"), """{"Lovelace":100}""");
         File.WriteAllBytes(Path.Combine(_computer.Folder, "damaged.json"), [0xFF, 0xFE, 0x00, 0x7B]);
         File.WriteAllText(Path.Combine(_computer.Folder, "empty.json"), string.Empty);
 
@@ -250,7 +250,7 @@ public sealed class AssistantSnapshotTests : IDisposable
 
         foreach (var name in new[] { "salaries.json", "damaged.json", "empty.json" })
         {
-            Assert.DoesNotContain("100", _computer.Refused("compare_snapshot", $$"""{"earlier":"{{name}}"}"""), StringComparison.Ordinal);
+            Assert.DoesNotContain("Lovelace", _computer.Refused("compare_snapshot", $$"""{"earlier":"{{name}}"}"""), StringComparison.Ordinal);
         }
     }
 
