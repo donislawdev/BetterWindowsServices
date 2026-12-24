@@ -1,4 +1,5 @@
 using Bws.Cli;
+using Bws.Cli.Mcp;
 using Bws.Core;
 using Bws.Core.Querying;
 
@@ -45,6 +46,13 @@ try
     // Before anything is read or written, so the line stands above whatever the command says. After
     // help, version and a mistyped command, because none of those does anything worth warning about.
     Execution.AdmitRuntimeSettings();
+
+    // The assistant server and what is said about it. It answers for itself: the server until the app closes it, and
+    // the others without the service manager.
+    if (McpCommand.Answer(options) is { } served)
+    {
+        return served;
+    }
 
     // A saved search is a query too, read out of the account's preferences file, and before the manager for
     // the reason below. SavedQueryLookup says which of its answers is 1 and which is 2.

@@ -2,6 +2,8 @@ using System.Globalization;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using Bws.Core;
 
 namespace Bws.Cli;
 
@@ -65,7 +67,52 @@ internal static class AsciiJson
     /// outside ASCII again, and nothing about its output on an English machine would show it.
     /// </summary>
     internal static string Serialize<T>(T value, JsonSerializerOptions options) =>
-        Escaped(JsonSerializer.Serialize(value, options));
+        Escaped(Written(value, options));
+
+    private static string Written<T>(T value, JsonSerializerOptions options) => JsonSerializer.Serialize(value, options);
+
+    private static readonly JsonSerializerOptions Compact = new() { Encoder = Encoder };
+
+    /// <summary>A document on one line and in ASCII - a message of <c>bws mcp</c>, where a line break would end it.</summary>
+    internal static string OneLine(JsonNode document) => Serialize(document, Compact);
+
+    /// <summary>
+    /// A document on one line for an assistant to read, inside a message that is escaped as a whole anyway.
+    ///
+    /// <b>Letters stay letters</b>, because a model pays for every escape and reads a name spelled in them badly. <b>What
+    /// nobody can see is spelled out.</b> A service name or a description comes from whoever installed the service, and a
+    /// text can carry a whole sentence in characters no screen shows and a model still reads (tag characters, zero width
+    /// marks), or marks that turn the order of what is shown around. Written as an escape, it is there for the person and
+    /// for the assistant alike.
+    /// </summary>
+    internal static string Readable(JsonNode document)
+    {
+        var written = Written(document, Compact);
+
+        if (written.EnumerateRunes().All(Printable.Shows))
+        {
+            return written;
+        }
+
+        var text = new StringBuilder(written.Length + 64);
+        Span<char> units = stackalloc char[2];
+
+        foreach (var rune in written.EnumerateRunes())
+        {
+            if (Printable.Shows(rune))
+            {
+                text.Append(rune.ToString());
+                continue;
+            }
+
+            foreach (var unit in units[..rune.EncodeToUtf16(units)])
+            {
+                text.Append(CultureInfo.InvariantCulture, $"\\u{(int)unit:X4}");
+            }
+        }
+
+        return text.ToString();
+    }
 
     /// <summary>
     /// The last character that leaves as itself - the tilde, U+007E.

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using Bws.Core.Planning;
 using Bws.Core.Snapshots;
@@ -222,6 +223,19 @@ internal static class PlanJson
 
     internal static string Render(PlanRun run) => Render(run.Plan, run);
 
+    /// <summary>One step on its own, with the fields it has in the whole document, for an answer that holds several plans.</summary>
+    internal static JsonNode Step(PlanStep step) => JsonSerializer.SerializeToNode(Shaped(step), Options)!;
+
+    private static PlanStepJson Shaped(PlanStep step) => new(
+        step.ServiceName,
+        step.DisplayName,
+        step.Operation.ToString(),
+        step.Reason.ToString(),
+        Written(step),
+        Delayed(step),
+        RecoveryWriteJson.Of(step),
+        AccountStepJson.Of(step));
+
     private static string Render(OperationPlan plan, PlanRun? run)
     {
         var shape = new PlanJsonShape
@@ -234,15 +248,7 @@ internal static class PlanJson
 
             Steps =
             [
-                .. plan.Steps.Select(step => new PlanStepJson(
-                    step.ServiceName,
-                    step.DisplayName,
-                    step.Operation.ToString(),
-                    step.Reason.ToString(),
-                    Written(step),
-                    Delayed(step),
-                    RecoveryWriteJson.Of(step),
-                    AccountStepJson.Of(step)))
+                .. plan.Steps.Select(Shaped)
             ],
 
             Warnings =

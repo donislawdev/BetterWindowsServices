@@ -40,6 +40,9 @@ internal sealed class TypedWords
     /// </summary>
     internal string? Account { get; private set; }
 
+    /// <summary>The one word after <c>mcp allow</c> or <c>mcp config</c>.</summary>
+    internal string? Mcp { get; private set; }
+
     /// <summary>The recovery actions after the name, failure 1 first.</summary>
     internal IReadOnlyList<string> RecoveryItems => _recoveryItems;
 
@@ -75,6 +78,12 @@ internal sealed class TypedWords
         else if (Kind == CommandKind.Fixes && BadSubcommand is null)
         {
             TakeTheFix(word);
+        }
+        else if (Kind == CommandKind.Mcp && BadSubcommand is null)
+        {
+            // The word alone is a command too, so a word nobody has leaves it standing and is the mistake.
+            Kind = Verbs.AfterMcp(word) is var kind and not CommandKind.None ? kind : Kind;
+            BadSubcommand = Kind == CommandKind.Mcp ? word : null;
         }
         else
         {
@@ -211,6 +220,10 @@ internal sealed class TypedWords
 
             case CommandKind.SetAccount when Account is null:
                 Account = word;
+                break;
+
+            case CommandKind.McpAllow or CommandKind.McpConfig when Mcp is null:
+                Mcp = word;
                 break;
 
             case CommandKind.Tag or CommandKind.Note:

@@ -1,4 +1,4 @@
-# Better Windows Services - a services.msc replacement with search, dry runs, and a diff of what changed since yesterday 
+# Better Windows Services - a services.msc replacement with search, dry runs, and a diff of what changed since yesterday + MCP
 <p align="center">
   <b>Follow me:</b>
   &nbsp
@@ -510,6 +510,48 @@ account, SYSTEM for example, does not see them.
 
 ---
 
+## AI assistants look, you decide
+
+Apps with an AI assistant, such as Claude Desktop, VS Code or ChatGPT, can use this program through MCP,
+the protocol those apps share. You can then ask in your own words - *which services should be running and
+are not*, *what changed since Monday's snapshot*, *what would stop together with SQL Server* - and the
+assistant looks at this computer instead of guessing.
+
+**It is off until you turn it on.** You choose how far an assistant may go, in the window under
+*Settings*, *AI assistants*, or in a terminal:
+
+| In the window | In a terminal | What an assistant may do |
+|---|---|---|
+| *They may do nothing* | `bws mcp deny` | Nothing. This is how it starts |
+| *They may look* | `bws mcp allow read` | Read the services, drivers, snapshots and change history of this computer, and work out what a change would do |
+| *They may look and ask for changes* | `bws mcp allow change` | Also save a snapshot, and ask you for a change |
+| *They may look and ask for any change, risky ones too* | `bws mcp allow risky` | Also ask for a risky one: ending a process, another account, a program that runs after a failure, stopping something that protects this computer |
+
+**Asking is all it can do.** When an assistant asks for a change, the window opens with the plan. It says
+that an AI assistant asked, what is risky about it, and every step. Nothing happens until you press the
+button, and closing the plan changes nothing. A password is never part of what an assistant sends - when a
+change needs one, you type it in the window yourself.
+
+A snapshot an assistant saves goes into the folder *Better Windows Services* in your *Documents*, and those are
+the only snapshots it can read. If your Documents are kept on another computer, as some companies do, it can do
+neither, because this program does not go there for an assistant.
+
+`bws mcp config` lists the apps, and `bws mcp config claude-desktop` prints what to add to that one. The
+window shows the same with a button that copies it.
+
+Three things to know before you turn it on:
+
+- **What an assistant reads goes to the company behind it.** `bws` itself still connects to nothing - it
+  answers the app that started it, on this computer - but the app sends the answers on. The path of your
+  own folder is shortened to `~` and the name of this computer is left out of account names. Everything
+  else is as `bws list` prints it.
+- **This is a limit on what an assistant can do through this program, and nothing more.** An app you let run
+  commands in a terminal, or use your mouse, can do what you can do, with this program or without it.
+- **Names and descriptions of services are written by whoever made them**, and one could be written to talk
+  an assistant into something. That is why the plan comes to you, and why it is worth reading.
+
+---
+
 ## Honest limits
 
 A tool that quietly fails to cover something is worse than one that says what it cannot do.
@@ -680,6 +722,11 @@ bws tool
 bws tool fix
 bws tool fix NAME [--dry-run] [--timeout SECONDS] [--json] [--timing]
 bws tool memory-integrity [--exit-code] [--json] [--timing]
+bws mcp
+bws mcp allow read|change|risky
+bws mcp deny
+bws mcp status
+bws mcp config [APP]
 bws license [--components]
 bws --help
 bws --version
@@ -761,8 +808,9 @@ session will last.
 `BetterWindowsServices.exe` takes one argument meant for a person: `--catalogue` opens a
 developer's sheet that shows every component of the window in every state, and reads nothing from
 your machine. A second one, `--carry`, is how a window hands what it was showing to the copy of
-itself it restarts as administrator. Nobody types it, and anything in it that window could not have
-written is refused.
+itself it restarts as administrator. A third, `--proposed`, is how `bws mcp` opens the window with a
+plan an AI assistant asks for, and the window opens it only as far as you allowed. Nobody types either
+of them, and anything in them this program could not have written is refused.
 
 The row across the top holds the tabs: *Overview*, the three lists - *Services*, *Drivers*, *All*,
 each saying how big it is - and *Tools*, a page of ready-made fixes that each open a plan. *Donate*,
@@ -771,11 +819,11 @@ way back to it from the overview or a comparison. *Donate* opens the project's s
 browser, and *The project on GitHub* in the *Help* menu opens its repository - in a window running as
 administrator both ask the desktop to open the page, so the browser does not get those rights.
 
-*Settings*, or Ctrl+comma, is a page with three things on it. The language of the window, from the
+*Settings*, or Ctrl+comma, is a page of its own. It holds the language of the window, from the
 translations built into it - English and Polish - with *Same as Windows* first, so on a Windows set
 to Polish the window opens in Polish until you choose English. Whether the search box remembers your
-recent searches, with a button that forgets them. And where the file with your settings is, with a
-button that opens its folder. A change takes effect at once, except the language, which the window
+recent searches, with a button that forgets them. How far AI assistants may go, with what to add to
+your app. And where the file with your settings is, with a button that opens its folder. A change takes effect at once, except the language, which the window
 reads when it starts - *Restart now* opens it again in the language you chose. Numbers and dates
 keep the format set in Windows, and `bws` on the command line always speaks English.
 
@@ -827,11 +875,15 @@ test suite runs both and compares them entry by entry.
 ### Does it need the internet?
 
 Never. No telemetry, no update check, no crash reporting, no account, no client of anything. It
-touches a network in two cases, both started by you. One is when you pass `--follow-network`: then it may look at a
+touches a network in two cases. One is when you pass `--follow-network`: then it may look at a
 launch path on another machine's share, and let Windows fetch a certificate this machine does not
-already hold - off by default, and the help says why. And `bws account` with an account of a domain
-asks that domain's controller about the account and its password, because only the domain knows
-them - your own server, for a change you asked for. The *Donate* button in the window and the two
+already hold - off by default, and the help says why. The other is a change of account to one of a
+domain: Windows asks that domain's controller about the account and its password, because only the
+domain knows them - your own server, for a change you asked for. An AI assistant you let in can name
+such an account in a plan too. Then the controller is asked only whether the account exists, because
+an assistant never has a password to give. What an assistant reads is a separate matter: `bws`
+answers the app on this computer, and that app sends what it read to the company behind the assistant. It is
+off until you turn it on. The *Donate* button in the window and the two
 pages in its *Help* menu each hand one fixed address to your browser when you press them, and your
 browser is what connects.
 

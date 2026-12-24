@@ -1,7 +1,7 @@
 <meta name="title" content="Riferimento della riga di comando - opzioni e codici di bws">
 <meta name="description" content="Ogni comando, opzione e codice di uscita di bws, da list e show a recovery e account, con dove agisce ogni opzione e cosa significa ogni codice.">
 <meta name="nav" content="Riferimento CLI">
-<meta name="translated-from" content="99ab0ade3425">
+<meta name="translated-from" content="0f8cbec96cf5">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -369,6 +369,26 @@ Spooler now has the note: Ask the print team before a restart.</code></pre>
 </section>
 
 <section>
+<h2 id="assistants">Assistenti AI</h2>
+
+<h3 id="mcp"><a href="#mcp"><code>mcp</code></a></h3>
+<p class="does">Stabilisce che cosa possono fare gli assistenti AI su questo computer.</p>
+<pre class="usage"><code><span class="k">bws mcp</span>
+<span class="k">bws mcp allow</span> read|change|risky
+<span class="k">bws mcp deny</span>
+<span class="k">bws mcp status</span>
+<span class="k">bws mcp config</span> [APP]</code></pre>
+<p>Un'app con un assistente AI, come Claude Desktop, VS Code o ChatGPT, avvia <code>bws mcp</code> da sola, quindi non succede nulla se lo si digita a mano. Qui gli assistenti non possono fare nulla finché Lei non lo permette. Non modificano mai un servizio: quando un assistente chiede una modifica, si apre la finestra con il piano, e non succede nulla finché Lei non preme il pulsante.</p>
+<pre><code><span class="k">bws mcp allow read</span>    <span class="c">guardare i servizi e capire che cosa farebbe una modifica</span>
+<span class="k">bws mcp allow change</span>  <span class="c">anche salvare uno snapshot e chiederLe una modifica</span>
+<span class="k">bws mcp allow risky</span>   <span class="c">anche chiedere una modifica rischiosa, come terminare un processo</span>
+<span class="k">bws mcp deny</span>          <span class="c">di nuovo nulla, dalla domanda successiva</span>
+<span class="k">bws mcp status</span>        <span class="c">che cosa possono fare adesso gli assistenti</span>
+<span class="k">bws mcp config</span>        <span class="c">quali app possono usarlo e che cosa aggiungere a ciascuna</span></code></pre>
+<p class="note">Quello che un assistente legge arriva all'azienda che lo gestisce. La stessa scelta è nella finestra, in <em>Settings</em>, <em>AI assistants</em>.</p>
+</section>
+
+<section>
 <h2 id="about">Informazioni sul programma</h2>
 
 <h3 id="license"><a href="#license"><code>license</code></a></h3>
@@ -437,7 +457,7 @@ Spooler now has the note: Ask the print team before a restart.</code></pre>
 
 <section>
 <h2 id="window">L'argomento della finestra</h2>
-<p><code>BetterWindowsServices.exe</code> accetta un argomento pensato per una persona: <code>--catalogue</code> apre un foglio per sviluppatori che mostra ogni componente della finestra in ogni stato e non legge nulla dalla sua macchina. Un secondo, <code>--carry</code>, è il modo in cui una finestra passa ciò che mostrava alla copia di sé che riavvia come amministratore. Nessuno lo digita, e tutto ciò che contiene che quella finestra non avrebbe potuto scrivere viene rifiutato.</p>
+<p><code>BetterWindowsServices.exe</code> accetta un argomento pensato per una persona: <code>--catalogue</code> apre un foglio per sviluppatori che mostra ogni componente della finestra in ogni stato e non legge nulla dalla sua macchina. Un secondo, <code>--carry</code>, è il modo in cui una finestra passa ciò che mostrava alla copia di sé che riavvia come amministratore. Nessuno lo digita, e tutto ciò che contiene che quella finestra non avrebbe potuto scrivere viene rifiutato. Allo stesso modo <code>bws mcp</code> passa un piano alla finestra, con <code>--proposed</code>, quando un assistente AI chiede una modifica.</p>
 </section>
 
 </div>

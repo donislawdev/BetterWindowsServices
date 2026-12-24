@@ -1,7 +1,7 @@
 <meta name="title" content="مرجع سطر الأوامر - كل خيار ورمز خروج في bws">
 <meta name="description" content="كل أمر وخيار ورمز خروج في bws، من list وshow إلى recovery وaccount، مع بيان مكان عمل كل خيار ومعنى كل رمز.">
 <meta name="nav" content="مرجع CLI">
-<meta name="translated-from" content="99ab0ade3425">
+<meta name="translated-from" content="0f8cbec96cf5">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -369,6 +369,26 @@ Spooler now has the note: Ask the print team before a restart.</code></pre>
 </section>
 
 <section>
+<h2 id="assistants">مساعدو الذكاء الاصطناعي</h2>
+
+<h3 id="mcp"><a href="#mcp"><code>mcp</code></a></h3>
+<p class="does">يحدد ما يُسمح به لمساعدي الذكاء الاصطناعي على هذا الجهاز.</p>
+<pre class="usage"><code><span class="k">bws mcp</span>
+<span class="k">bws mcp allow</span> read|change|risky
+<span class="k">bws mcp deny</span>
+<span class="k">bws mcp status</span>
+<span class="k">bws mcp config</span> [APP]</code></pre>
+<p>التطبيق الذي فيه مساعد ذكاء اصطناعي، مثل Claude Desktop أو VS Code أو ChatGPT، يشغّل <code>bws mcp</code> بنفسه، ولذلك لا يحدث شيء إذا كتبته بيدك. لا يُسمح للمساعدين بأي شيء هنا حتى تسمح أنت بذلك. وهم لا يغيّرون أي خدمة أبدًا: عندما يطلب مساعد تغييرًا، تُفتح النافذة وفيها الخطة، ولا يحدث شيء حتى تضغط الزر.</p>
+<pre><code><span class="k">bws mcp allow read</span>    <span class="c">الاطلاع على الخدمات ومعرفة ما سيفعله أي تغيير</span>
+<span class="k">bws mcp allow change</span>  <span class="c">وأيضًا حفظ لقطة وطلب تغيير منك</span>
+<span class="k">bws mcp allow risky</span>   <span class="c">وأيضًا طلب تغيير فيه مخاطرة، مثل إنهاء عملية</span>
+<span class="k">bws mcp deny</span>          <span class="c">لا شيء من جديد، بدءًا من السؤال التالي</span>
+<span class="k">bws mcp status</span>        <span class="c">ما يُسمح به للمساعدين الآن</span>
+<span class="k">bws mcp config</span>        <span class="c">التطبيقات التي يمكنها استخدامه، وما الذي يُضاف إلى كل منها</span></code></pre>
+<p class="note">ما يقرؤه المساعد يصل إلى الشركة التي تقف وراءه. والاختيار نفسه موجود في النافذة، تحت <em dir="ltr">Settings</em>، <em dir="ltr">AI assistants</em>.</p>
+</section>
+
+<section>
 <h2 id="about">عن البرنامج</h2>
 
 <h3 id="license"><a href="#license"><code>license</code></a></h3>
@@ -437,7 +457,7 @@ Spooler now has the note: Ask the print team before a restart.</code></pre>
 
 <section>
 <h2 id="window">وسيط النافذة</h2>
-<p><code>BetterWindowsServices.exe</code> يأخذ وسيطًا واحدًا مخصصًا لشخص: <code>--catalogue</code> يفتح ورقة للمطوّر تعرض كل مكوّن في النافذة في كل حالة، ولا يقرأ شيئًا من جهازك. والوسيط الثاني، <code>--carry</code>، هو الطريقة التي تسلّم بها نافذة ما كانت تعرضه إلى نسختها التي تعيد تشغيلها بصفة مسؤول. لا أحد يكتبه، وأي شيء فيه لم تكن تلك النافذة لتكتبه يُرفض.</p>
+<p><code>BetterWindowsServices.exe</code> يأخذ وسيطًا واحدًا مخصصًا لشخص: <code>--catalogue</code> يفتح ورقة للمطوّر تعرض كل مكوّن في النافذة في كل حالة، ولا يقرأ شيئًا من جهازك. والوسيط الثاني، <code>--carry</code>، هو الطريقة التي تسلّم بها نافذة ما كانت تعرضه إلى نسختها التي تعيد تشغيلها بصفة مسؤول. لا أحد يكتبه، وأي شيء فيه لم تكن تلك النافذة لتكتبه يُرفض. وبالطريقة نفسها يسلّم <code>bws mcp</code> النافذة خطةً باستخدام <code>--proposed</code> عندما يطلب مساعد ذكاء اصطناعي تغييرًا.</p>
 </section>
 
 </div>

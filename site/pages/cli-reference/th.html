@@ -1,7 +1,7 @@
 <meta name="title" content="เอกสารอ้างอิงบรรทัดคำสั่ง - ทุกตัวเลือกและรหัสออกของ bws">
 <meta name="description" content="ทุกคำสั่ง ตัวเลือก และรหัสออกของ bws ตั้งแต่ list และ show ไปจนถึง recovery และ account พร้อมที่ที่แต่ละตัวเลือกใช้ได้และความหมายของแต่ละรหัส">
 <meta name="nav" content="เอกสารอ้างอิง CLI">
-<meta name="translated-from" content="99ab0ade3425">
+<meta name="translated-from" content="0f8cbec96cf5">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -369,6 +369,26 @@ Spooler now has the note: Ask the print team before a restart.</code></pre>
 </section>
 
 <section>
+<h2 id="assistants">ผู้ช่วย AI</h2>
+
+<h3 id="mcp"><a href="#mcp"><code>mcp</code></a></h3>
+<p class="does">กำหนดว่าผู้ช่วย AI ทำอะไรได้แค่ไหนบนคอมพิวเตอร์เครื่องนี้</p>
+<pre class="usage"><code><span class="k">bws mcp</span>
+<span class="k">bws mcp allow</span> read|change|risky
+<span class="k">bws mcp deny</span>
+<span class="k">bws mcp status</span>
+<span class="k">bws mcp config</span> [APP]</code></pre>
+<p>แอปที่มีผู้ช่วย AI เช่น Claude Desktop, VS Code หรือ ChatGPT จะเริ่ม <code>bws mcp</code> เอง ดังนั้นถ้าคุณพิมพ์เองจะไม่มีอะไรเกิดขึ้น ผู้ช่วยทำอะไรที่นี่ไม่ได้เลยจนกว่าคุณจะอนุญาต และไม่มีทางเปลี่ยนบริการเอง เมื่อผู้ช่วยขอเปลี่ยนอะไร หน้าต่างจะเปิดขึ้นพร้อมแผน และจะไม่มีอะไรเกิดขึ้นจนกว่าคุณจะกดปุ่ม</p>
+<pre><code><span class="k">bws mcp allow read</span>    <span class="c">ดูบริการ และหาว่าการเปลี่ยนแปลงจะทำให้เกิดอะไร</span>
+<span class="k">bws mcp allow change</span>  <span class="c">บันทึกสแนปช็อตและขอให้คุณเปลี่ยนแปลงได้ด้วย</span>
+<span class="k">bws mcp allow risky</span>   <span class="c">ขอการเปลี่ยนแปลงที่มีความเสี่ยงได้ด้วย เช่น การจบโปรเซส</span>
+<span class="k">bws mcp deny</span>          <span class="c">กลับไปทำอะไรไม่ได้อีก ตั้งแต่คำถามถัดไป</span>
+<span class="k">bws mcp status</span>        <span class="c">ตอนนี้ผู้ช่วยทำอะไรได้แค่ไหน</span>
+<span class="k">bws mcp config</span>        <span class="c">แอปใดใช้ได้บ้าง และต้องเพิ่มอะไรในแต่ละแอป</span></code></pre>
+<p class="note">สิ่งที่ผู้ช่วยอ่านจะถูกส่งไปยังบริษัทที่อยู่เบื้องหลัง ตัวเลือกเดียวกันนี้อยู่ในหน้าต่าง ที่ <em>Settings</em>, <em>AI assistants</em></p>
+</section>
+
+<section>
 <h2 id="about">เกี่ยวกับโปรแกรม</h2>
 
 <h3 id="license"><a href="#license"><code>license</code></a></h3>
@@ -437,7 +457,7 @@ Spooler now has the note: Ask the print team before a restart.</code></pre>
 
 <section>
 <h2 id="window">อาร์กิวเมนต์ของหน้าต่าง</h2>
-<p><code>BetterWindowsServices.exe</code> รับหนึ่งอาร์กิวเมนต์ที่ตั้งใจให้คนใช้: <code>--catalogue</code> เปิดชีตของนักพัฒนาที่แสดงทุกคอมโพเนนต์ของหน้าต่างในทุกสถานะ และไม่อ่านอะไรจากเครื่องของคุณ อีกอันคือ <code>--carry</code> เป็นวิธีที่หน้าต่างส่งสิ่งที่กำลังแสดงอยู่ให้สำเนาของตัวเองที่รีสตาร์ตเป็นผู้ดูแลระบบ ไม่มีใครพิมพ์มัน และสิ่งใดในนั้นที่หน้าต่างนั้นเขียนไม่ได้จะถูกปฏิเสธ</p>
+<p><code>BetterWindowsServices.exe</code> รับหนึ่งอาร์กิวเมนต์ที่ตั้งใจให้คนใช้: <code>--catalogue</code> เปิดชีตของนักพัฒนาที่แสดงทุกคอมโพเนนต์ของหน้าต่างในทุกสถานะ และไม่อ่านอะไรจากเครื่องของคุณ อีกอันคือ <code>--carry</code> เป็นวิธีที่หน้าต่างส่งสิ่งที่กำลังแสดงอยู่ให้สำเนาของตัวเองที่รีสตาร์ตเป็นผู้ดูแลระบบ ไม่มีใครพิมพ์มัน และสิ่งใดในนั้นที่หน้าต่างนั้นเขียนไม่ได้จะถูกปฏิเสธ <code>bws mcp</code> ก็ส่งแผนให้หน้าต่างแบบเดียวกันด้วย <code>--proposed</code> เมื่อผู้ช่วย AI ขอการเปลี่ยนแปลง</p>
 </section>
 
 </div>

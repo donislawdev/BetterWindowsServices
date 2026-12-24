@@ -53,7 +53,7 @@ internal static class ToolText
         : throw new ArgumentOutOfRangeException(nameof(tool), tool.Name, "No line is written for this tool.");
 
     /// <summary>What a fix is for, as the problem somebody has. An arm per fix, refusing the rest, as above.</summary>
-    private static string Said(QuickFix fix) =>
+    internal static string Said(QuickFix fix) =>
         fix == QuickFixes.Printer ? Texts.Of("cli.fix.printer")
         : fix == QuickFixes.Sound ? Texts.Of("cli.fix.sound")
         : fix == QuickFixes.Indexing ? Texts.Of("cli.fix.indexing")

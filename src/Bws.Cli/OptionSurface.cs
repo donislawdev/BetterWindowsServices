@@ -208,6 +208,24 @@ internal enum CommandKind
     MemoryIntegrity,
 
     /// <summary>
+    /// The server an app with an AI assistant starts - <c>bws mcp</c>. It talks over standard input and output until
+    /// the app closes them, so it is the one command that does not answer and end.
+    /// </summary>
+    Mcp,
+
+    /// <summary>How far assistants may go for this account - <c>bws mcp allow read</c>.</summary>
+    McpAllow,
+
+    /// <summary>Nothing for assistants any more - <c>bws mcp deny</c>.</summary>
+    McpDeny,
+
+    /// <summary>What assistants may do now - <c>bws mcp status</c>.</summary>
+    McpStatus,
+
+    /// <summary>What to add to an app so that it starts the server - <c>bws mcp config claude-code</c>, and without a name the list of them.</summary>
+    McpConfig,
+
+    /// <summary>
     /// What this program is licensed under, and what it carries that somebody else wrote.
     ///
     /// <b>The one verb here that reads nothing at all</b> - no service manager, no disk, no

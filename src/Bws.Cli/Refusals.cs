@@ -171,6 +171,13 @@ internal static partial class Refusals
                 : Texts.Of("cli.fix.unknown", typed, string.Join(", ", fixes));
         }
 
+        if (noun == CommandKind.Mcp)
+        {
+            return Suggestions.Nearest(typed, Verbs.McpWords) is { } word
+                ? Texts.Of("cli.mcp.unknownWordDidYouMean", typed, word)
+                : Texts.Of("cli.mcp.unknownWord", typed, string.Join(", ", Verbs.McpWords));
+        }
+
         var available = string.Join(", ", Verbs.Subcommands);
 
         return typed.Length == 0
@@ -318,6 +325,7 @@ internal static partial class Refusals
         CommandKind.SetAccount => AboutTheAccount(options),
         CommandKind.SetRecovery => AboutTheRecovery(options),
         CommandKind.Tag or CommandKind.Note => AboutTheNotes(options),
+        CommandKind.McpAllow or CommandKind.McpConfig => AboutTheAssistants(options),
         _ when WriteCommands.NeedsAStartType(options.Kind) => AboutTheSetting(options.ServiceName, options.Setting),
         _ => null
     };

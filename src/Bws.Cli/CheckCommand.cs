@@ -43,12 +43,7 @@ internal static class CheckCommand
 
         // Said which of the two it is about, because the query beside it speaks the same language and its
         // mistakes read exactly the same.
-        Console.Error.WriteLine(fault switch
-        {
-            ExpectationFault.Mistaken => Texts.Of("cli.check.expectInvalid"),
-            ExpectationFault.Empty => Texts.Of("cli.check.expectMissing"),
-            _ => Texts.Of("cli.check.expectNeedsFields", string.Join(", ", expectation.WordsWithoutAField))
-        });
+        Console.Error.WriteLine(Said(fault, expectation));
 
         foreach (var problem in expectation.Problems)
         {
@@ -59,6 +54,14 @@ internal static class CheckCommand
 
         return null;
     }
+
+    /// <summary>The sentence for an expectation that cannot be checked.</summary>
+    internal static string Said(ExpectationFault fault, CheckExpectation expectation) => fault switch
+    {
+        ExpectationFault.Mistaken => Texts.Of("cli.check.expectInvalid"),
+        ExpectationFault.Empty => Texts.Of("cli.check.expectMissing"),
+        _ => Texts.Of("cli.check.expectNeedsFields", string.Join(", ", expectation.WordsWithoutAField))
+    };
 
     /// <summary>
     /// Read what the two queries ask about, judge, and answer with code 0 or 6. What could not be settled is

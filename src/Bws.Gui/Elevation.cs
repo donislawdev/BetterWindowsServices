@@ -24,7 +24,7 @@ namespace Bws.Gui;
 ///
 /// <b>The conversation happened on 2026-08-25 and the exception is deliberately narrow.</b> The
 /// assembly guard still refuses <c>Activator</c> and <c>AppDomain</c> here, and a second guard -
-/// <c>LayeringGuards.Only_the_named_files_in_the_window_may_start_a_process</c> - reads the sources
+/// <c>LayeringGuards.Only_the_named_files_may_start_a_process</c> - reads the sources
 /// and reddens if the name appears in any file it does not list. So the exception has a name, a
 /// place and a test, rather than being a door left open.
 ///

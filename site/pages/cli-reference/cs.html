@@ -1,7 +1,7 @@
 <meta name="title" content="Reference příkazového řádku - každý přepínač a návratový kód bws">
 <meta name="description" content="Každý příkaz, přepínač a návratový kód bws, od list a show po recovery a account, s tím, kde který přepínač funguje a co který kód znamená.">
 <meta name="nav" content="Reference CLI">
-<meta name="translated-from" content="99ab0ade3425">
+<meta name="translated-from" content="0f8cbec96cf5">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -369,6 +369,26 @@ Spooler now has the note: Ask the print team before a restart.</code></pre>
 </section>
 
 <section>
+<h2 id="assistants">Asistenti AI</h2>
+
+<h3 id="mcp"><a href="#mcp"><code>mcp</code></a></h3>
+<p class="does">Určuje, co všechno smějí asistenti AI na tomto počítači.</p>
+<pre class="usage"><code><span class="k">bws mcp</span>
+<span class="k">bws mcp allow</span> read|change|risky
+<span class="k">bws mcp deny</span>
+<span class="k">bws mcp status</span>
+<span class="k">bws mcp config</span> [APP]</code></pre>
+<p>Aplikace s asistentem AI, například Claude Desktop, VS Code nebo ChatGPT, spouští <code>bws mcp</code> sama, takže když ho napíšete ručně, nic se nestane. Dokud to nepovolíte, asistenti tu nesmějí nic. Službu nikdy nezmění: když asistent o změnu požádá, otevře se okno s plánem a nic se nestane, dokud nestisknete tlačítko.</p>
+<pre><code><span class="k">bws mcp allow read</span>    <span class="c">smějí si prohlížet služby a zjistit, co by změna udělala</span>
+<span class="k">bws mcp allow change</span>  <span class="c">smějí také uložit snímek a požádat vás o změnu</span>
+<span class="k">bws mcp allow risky</span>   <span class="c">smějí také požádat o rizikovou změnu, například ukončení procesu</span>
+<span class="k">bws mcp deny</span>          <span class="c">zase nic, od příští otázky</span>
+<span class="k">bws mcp status</span>        <span class="c">co asistenti smějí právě teď</span>
+<span class="k">bws mcp config</span>        <span class="c">které aplikace to mohou používat a co do každé přidat</span></code></pre>
+<p class="note">Co asistent přečte, dostane společnost, která ho provozuje. Stejná volba je v okně, v <em>Settings</em>, <em>AI assistants</em>.</p>
+</section>
+
+<section>
 <h2 id="about">O programu</h2>
 
 <h3 id="license"><a href="#license"><code>license</code></a></h3>
@@ -437,7 +457,7 @@ Spooler now has the note: Ask the print team before a restart.</code></pre>
 
 <section>
 <h2 id="window">Argument okna</h2>
-<p><code>BetterWindowsServices.exe</code> bere jeden argument určený člověku: <code>--catalogue</code> otevře vývojářský list zobrazující každou součást okna v každém stavu a nic nečte z vašeho stroje. Druhý, <code>--carry</code>, je způsob, jak okno předá to, co zobrazovalo, vlastní kopii, kterou restartuje jako správce. Nikdo ho nepíše a cokoli v něm, co by toto okno nemohlo napsat, se odmítne.</p>
+<p><code>BetterWindowsServices.exe</code> bere jeden argument určený člověku: <code>--catalogue</code> otevře vývojářský list zobrazující každou součást okna v každém stavu a nic nečte z vašeho stroje. Druhý, <code>--carry</code>, je způsob, jak okno předá to, co zobrazovalo, vlastní kopii, kterou restartuje jako správce. Nikdo ho nepíše a cokoli v něm, co by toto okno nemohlo napsat, se odmítne. Stejně předává <code>bws mcp</code> oknu plán, argumentem <code>--proposed</code>, když o změnu žádá asistent AI.</p>
 </section>
 
 </div>

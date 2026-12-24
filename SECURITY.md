@@ -36,6 +36,9 @@ administrative.
 - Anything that makes it execute a program, load code, or interpret data as code.
 - A crash, a hang, or a wrong answer caused by a malformed snapshot file, a query, or a
   service registered on the machine with an unusual configuration.
+- Anything that lets an AI assistant change a service without a person pressing the button in the window,
+  ask for or read more than the choice under *AI assistants* allows, or put a plan on the screen that says
+  something else than what the button does.
 - A reading reported as complete when part of it was refused. A tool that hides a refusal is
   worse than one that fails.
 
@@ -48,6 +51,10 @@ administrative.
   binary's signature. A signed binary can still be hostile, and this tool does not claim
   otherwise.
 - **Memory use and start-up time.** Those are budgets, tracked as such, not security issues.
+- **An AI assistant that may run commands in a terminal or use the mouse.** It can do what the person at
+  the computer can, with this program or without it. The choice under *AI assistants* limits what an
+  assistant does through `bws mcp`, and any program running as the same account can change that choice, as
+  it can change any file of that account.
 - **The `--follow-network` switch reaching a network path when explicitly asked.** It is off
   by default for exactly this reason, and turning it on is a deliberate act.
 

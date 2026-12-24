@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Bws.Core.History;
 
 namespace Bws.Cli;
@@ -38,6 +39,9 @@ internal static class HistoryJson
 
         return AsciiJson.Serialize(document, Options);
     }
+
+    /// <summary>One change on its own, for an answer that comes in pages.</summary>
+    internal static JsonObject One(ServiceChange change) => JsonSerializer.SerializeToNode(Change(change), Options)!.AsObject();
 
     private static ClearedDocument? Cleared(Clearing? cleared) =>
         cleared is null ? null : new ClearedDocument(cleared.At, By(cleared.By));

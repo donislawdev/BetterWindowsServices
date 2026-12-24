@@ -1,7 +1,7 @@
 <meta name="title" content="Справочник командной строки - каждый параметр и код завершения bws">
 <meta name="description" content="Каждая команда, параметр и код завершения bws, от list и show до recovery и account, где работает каждый ключ и что значит каждый код.">
 <meta name="nav" content="Справочник CLI">
-<meta name="translated-from" content="99ab0ade3425">
+<meta name="translated-from" content="0f8cbec96cf5">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -369,6 +369,26 @@ Spooler now has the note: Ask the print team before a restart.</code></pre>
 </section>
 
 <section>
+<h2 id="assistants">ИИ-ассистенты</h2>
+
+<h3 id="mcp"><a href="#mcp"><code>mcp</code></a></h3>
+<p class="does">Определяет, что разрешено ИИ-ассистентам на этом компьютере.</p>
+<pre class="usage"><code><span class="k">bws mcp</span>
+<span class="k">bws mcp allow</span> read|change|risky
+<span class="k">bws mcp deny</span>
+<span class="k">bws mcp status</span>
+<span class="k">bws mcp config</span> [APP]</code></pre>
+<p>Приложение с ИИ-ассистентом, например Claude Desktop, VS Code или ChatGPT, запускает <code>bws mcp</code> само, поэтому, если набрать команду вручную, ничего не произойдёт. Пока вы не разрешите, ассистентам здесь нельзя ничего. Службы они не меняют никогда: когда ассистент просит об изменении, открывается окно с планом, и ничего не происходит, пока вы не нажмёте кнопку.</p>
+<pre><code><span class="k">bws mcp allow read</span>    <span class="c">смотреть службы и выяснять, к чему приведёт изменение</span>
+<span class="k">bws mcp allow change</span>  <span class="c">ещё сохранять снимок и просить вас об изменении</span>
+<span class="k">bws mcp allow risky</span>   <span class="c">ещё просить о рискованном изменении, например о завершении процесса</span>
+<span class="k">bws mcp deny</span>          <span class="c">снова ничего, начиная со следующего вопроса</span>
+<span class="k">bws mcp status</span>        <span class="c">что разрешено ассистентам сейчас</span>
+<span class="k">bws mcp config</span>        <span class="c">какие приложения могут этим пользоваться и что добавить в каждое</span></code></pre>
+<p class="note">То, что ассистент прочитал, попадает в компанию, которая за ним стоит. Тот же выбор есть в окне, в разделе <em>Settings</em>, <em>AI assistants</em>.</p>
+</section>
+
+<section>
 <h2 id="about">О программе</h2>
 
 <h3 id="license"><a href="#license"><code>license</code></a></h3>
@@ -437,7 +457,7 @@ Spooler now has the note: Ask the print team before a restart.</code></pre>
 
 <section>
 <h2 id="window">Аргумент окна</h2>
-<p><code>BetterWindowsServices.exe</code> принимает один аргумент, предназначенный для человека: <code>--catalogue</code> открывает лист разработчика, показывающий каждый компонент окна в каждом состоянии, и ничего не читает с вашей машины. Второй, <code>--carry</code>, - способ, которым окно передаёт то, что показывало, своей копии, которую перезапускает от имени администратора. Его никто не набирает, и всё в нём, чего это окно не могло бы записать, отклоняется.</p>
+<p><code>BetterWindowsServices.exe</code> принимает один аргумент, предназначенный для человека: <code>--catalogue</code> открывает лист разработчика, показывающий каждый компонент окна в каждом состоянии, и ничего не читает с вашей машины. Второй, <code>--carry</code>, - способ, которым окно передаёт то, что показывало, своей копии, которую перезапускает от имени администратора. Его никто не набирает, и всё в нём, чего это окно не могло бы записать, отклоняется. Так же <code>bws mcp</code> передаёт окну план аргументом <code>--proposed</code>, когда об изменении просит ИИ-ассистент.</p>
 </section>
 
 </div>

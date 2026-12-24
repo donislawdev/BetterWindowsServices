@@ -1,7 +1,7 @@
 <meta name="title" content="कमांड लाइन संदर्भ - bws का हर विकल्प और एग्ज़िट कोड">
 <meta name="description" content="bws का हर कमांड, विकल्प और एग्ज़िट कोड, list और show से लेकर recovery और account तक, और हर विकल्प कहाँ काम करता है और हर कोड का क्या मतलब है।">
 <meta name="nav" content="CLI संदर्भ">
-<meta name="translated-from" content="99ab0ade3425">
+<meta name="translated-from" content="0f8cbec96cf5">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -369,6 +369,26 @@ Spooler now has the note: Ask the print team before a restart.</code></pre>
 </section>
 
 <section>
+<h2 id="assistants">AI असिस्टेंट</h2>
+
+<h3 id="mcp"><a href="#mcp"><code>mcp</code></a></h3>
+<p class="does">तय करता है कि इस कंप्यूटर पर AI असिस्टेंट क्या-क्या कर सकते हैं।</p>
+<pre class="usage"><code><span class="k">bws mcp</span>
+<span class="k">bws mcp allow</span> read|change|risky
+<span class="k">bws mcp deny</span>
+<span class="k">bws mcp status</span>
+<span class="k">bws mcp config</span> [APP]</code></pre>
+<p>AI असिस्टेंट वाला ऐप, जैसे Claude Desktop, VS Code या ChatGPT, <code>bws mcp</code> को खुद शुरू करता है, इसलिए इसे हाथ से टाइप करने पर कुछ नहीं होता। जब तक आप अनुमति न दें, असिस्टेंट यहाँ कुछ नहीं कर सकते। वे कभी कोई सेवा नहीं बदलते: जब कोई असिस्टेंट बदलाव माँगता है, तो योजना के साथ विंडो खुलती है, और जब तक आप बटन न दबाएँ, कुछ नहीं होता।</p>
+<pre><code><span class="k">bws mcp allow read</span>    <span class="c">सेवाएँ देखना और पता लगाना कि कोई बदलाव क्या करेगा</span>
+<span class="k">bws mcp allow change</span>  <span class="c">साथ में स्नैपशॉट सहेजना और आपसे बदलाव माँगना</span>
+<span class="k">bws mcp allow risky</span>   <span class="c">साथ में जोखिम वाला बदलाव माँगना, जैसे कोई प्रोसेस खत्म करना</span>
+<span class="k">bws mcp deny</span>          <span class="c">अगले सवाल से फिर कुछ नहीं</span>
+<span class="k">bws mcp status</span>        <span class="c">असिस्टेंट अभी क्या-क्या कर सकते हैं</span>
+<span class="k">bws mcp config</span>        <span class="c">कौन से ऐप इसका उपयोग कर सकते हैं, और हर एक में क्या जोड़ना है</span></code></pre>
+<p class="note">असिस्टेंट जो पढ़ता है, वह उसे चलाने वाली कंपनी तक पहुँचता है। यही विकल्प विंडो में <em>Settings</em>, <em>AI assistants</em> के अंतर्गत है।</p>
+</section>
+
+<section>
 <h2 id="about">प्रोग्राम के बारे में</h2>
 
 <h3 id="license"><a href="#license"><code>license</code></a></h3>
@@ -437,7 +457,7 @@ Spooler now has the note: Ask the print team before a restart.</code></pre>
 
 <section>
 <h2 id="window">विंडो का आर्ग्युमेंट</h2>
-<p><code>BetterWindowsServices.exe</code> एक आर्ग्युमेंट लेता है जो किसी व्यक्ति के लिए है: <code>--catalogue</code> एक डेवलपर की शीट खोलता है जो विंडो के हर घटक को हर स्थिति में दिखाती है, और आपकी मशीन से कुछ नहीं पढ़ती। दूसरा, <code>--carry</code>, वह तरीका है जिससे कोई विंडो जो दिखा रही थी उसे अपनी उस प्रति को सौंपती है जिसे वह व्यवस्थापक के रूप में रीस्टार्ट करती है। इसे कोई टाइप नहीं करता, और उसमें जो कुछ उस विंडो ने नहीं लिखा हो सकता उसे मना कर दिया जाता है।</p>
+<p><code>BetterWindowsServices.exe</code> एक आर्ग्युमेंट लेता है जो किसी व्यक्ति के लिए है: <code>--catalogue</code> एक डेवलपर की शीट खोलता है जो विंडो के हर घटक को हर स्थिति में दिखाती है, और आपकी मशीन से कुछ नहीं पढ़ती। दूसरा, <code>--carry</code>, वह तरीका है जिससे कोई विंडो जो दिखा रही थी उसे अपनी उस प्रति को सौंपती है जिसे वह व्यवस्थापक के रूप में रीस्टार्ट करती है। इसे कोई टाइप नहीं करता, और उसमें जो कुछ उस विंडो ने नहीं लिखा हो सकता उसे मना कर दिया जाता है। इसी तरह, जब कोई AI असिस्टेंट बदलाव माँगता है, तो <code>bws mcp</code> <code>--proposed</code> के ज़रिए विंडो को योजना सौंपता है।</p>
 </section>
 
 </div>

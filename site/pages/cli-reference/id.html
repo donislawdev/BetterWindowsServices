@@ -1,7 +1,7 @@
 <meta name="title" content="Referensi baris perintah - setiap opsi dan kode keluar bws">
 <meta name="description" content="Setiap perintah, opsi, dan kode keluar bws, dari list dan show sampai recovery dan account, beserta tempat setiap opsi berfungsi dan arti setiap kode.">
 <meta name="nav" content="Referensi CLI">
-<meta name="translated-from" content="99ab0ade3425">
+<meta name="translated-from" content="0f8cbec96cf5">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -369,6 +369,26 @@ Spooler now has the note: Ask the print team before a restart.</code></pre>
 </section>
 
 <section>
+<h2 id="assistants">Asisten AI</h2>
+
+<h3 id="mcp"><a href="#mcp"><code>mcp</code></a></h3>
+<p class="does">Menentukan sejauh mana asisten AI boleh bertindak di komputer ini.</p>
+<pre class="usage"><code><span class="k">bws mcp</span>
+<span class="k">bws mcp allow</span> read|change|risky
+<span class="k">bws mcp deny</span>
+<span class="k">bws mcp status</span>
+<span class="k">bws mcp config</span> [APP]</code></pre>
+<p>Aplikasi dengan asisten AI, seperti Claude Desktop, VS Code, atau ChatGPT, menjalankan <code>bws mcp</code> sendiri, jadi tidak terjadi apa-apa jika Anda mengetiknya. Asisten tidak boleh melakukan apa pun di sini sampai Anda mengizinkannya. Asisten tidak pernah mengubah layanan: saat asisten meminta perubahan, jendela terbuka dengan rencananya, dan tidak ada yang terjadi sampai Anda menekan tombolnya.</p>
+<pre><code><span class="k">bws mcp allow read</span>    <span class="c">melihat layanan dan mencari tahu apa akibat sebuah perubahan</span>
+<span class="k">bws mcp allow change</span>  <span class="c">juga menyimpan snapshot dan meminta perubahan kepada Anda</span>
+<span class="k">bws mcp allow risky</span>   <span class="c">juga meminta perubahan berisiko, seperti mengakhiri proses</span>
+<span class="k">bws mcp deny</span>          <span class="c">kembali tidak boleh apa-apa, mulai pertanyaan berikutnya</span>
+<span class="k">bws mcp status</span>        <span class="c">sejauh mana asisten boleh bertindak saat ini</span>
+<span class="k">bws mcp config</span>        <span class="c">aplikasi mana yang bisa memakainya, dan apa yang harus ditambahkan di masing-masing</span></code></pre>
+<p class="note">Apa yang dibaca asisten dikirim ke perusahaan di baliknya. Pilihan yang sama ada di jendela, di <em>Settings</em>, <em>AI assistants</em>.</p>
+</section>
+
+<section>
 <h2 id="about">Tentang program</h2>
 
 <h3 id="license"><a href="#license"><code>license</code></a></h3>
@@ -437,7 +457,7 @@ Spooler now has the note: Ask the print team before a restart.</code></pre>
 
 <section>
 <h2 id="window">Argumen jendela</h2>
-<p><code>BetterWindowsServices.exe</code> menerima satu argumen yang ditujukan untuk manusia: <code>--catalogue</code> membuka lembar pengembang yang menampilkan setiap komponen jendela dalam setiap keadaan, dan tidak membaca apa pun dari mesin Anda. Yang kedua, <code>--carry</code>, adalah cara jendela menyerahkan apa yang ditampilkannya kepada salinan dirinya yang di-restart-nya sebagai administrator. Tidak ada yang mengetiknya, dan apa pun di dalamnya yang tidak mungkin ditulis jendela itu ditolak.</p>
+<p><code>BetterWindowsServices.exe</code> menerima satu argumen yang ditujukan untuk manusia: <code>--catalogue</code> membuka lembar pengembang yang menampilkan setiap komponen jendela dalam setiap keadaan, dan tidak membaca apa pun dari mesin Anda. Yang kedua, <code>--carry</code>, adalah cara jendela menyerahkan apa yang ditampilkannya kepada salinan dirinya yang di-restart-nya sebagai administrator. Tidak ada yang mengetiknya, dan apa pun di dalamnya yang tidak mungkin ditulis jendela itu ditolak. Dengan cara yang sama, <code>bws mcp</code> menyerahkan rencana kepada jendela lewat <code>--proposed</code> saat asisten AI meminta perubahan.</p>
 </section>
 
 </div>

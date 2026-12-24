@@ -82,7 +82,10 @@ internal static class CountedWords
         "packages",
         // 2026-12-23, the line under the list: "{0} copies made for signed-in users are hidden". One has a sentence of
         // its own, gui.status.folded.one.
-        "copies"
+        "copies",
+        // 2026-12-24, the snapshots an assistant lists: "{0} files in the folder could not be opened". One has a
+        // sentence of its own, cli.mcp.snapshot.unopened.one.
+        "files"
     ];
 
     /// <summary>
@@ -156,7 +159,11 @@ internal static class CountedWords
         // plural noun, and here for the reason "tags" is: the count is always SavedQueries.MostKept, a ceiling
         // the core holds that is never one. And "version {1} of its format" - "its" is a determiner after a
         // version number, never a noun.
-        "searches", "its"
+        "searches", "its",
+        // Two more on 2026-12-24, from bws mcp. "{0} tool calls are already running" and "takes from {1} to {2}
+        // items" - plural nouns, here for the reason "tags" is: the count is a ceiling this program sets, and none of
+        // them is one (McpCalls.Most, AssistantField.Range).
+        "calls", "items"
     ];
 
     /// <summary>

@@ -58,7 +58,7 @@ internal static class ListingJson
     /// the way every field of the document is, and a file that could not be read or trusted goes into
     /// <c>unreadable</c> beside the others, never into silence.
     /// </summary>
-    private static JsonObject Listed(ScmEntry entry)
+    internal static JsonObject Listed(ScmEntry entry)
     {
         var document = JsonSerializer.SerializeToNode(EntryDocument.From(entry), Options)!.AsObject();
         var at = Before(document, "unreadable");

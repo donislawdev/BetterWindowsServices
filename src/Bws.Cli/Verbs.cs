@@ -46,6 +46,9 @@ internal static class Verbs
     /// </summary>
     internal const string Snapshot = "snapshot";
 
+    /// <summary>The word that is a command by itself and the beginning of four others.</summary>
+    internal const string Mcp = "mcp";
+
     private const string OneName = "cli.takes.oneName";
 
     /// <summary>
@@ -108,6 +111,14 @@ internal static class Verbs
         // Reads the whole machine, so it takes no word of its own.
         new(CommandKind.MemoryIntegrity, "tool memory-integrity", "cli.takes.wholeMachine"),
 
+        // For apps with an AI assistant, and the four things a person says or asks about them. One word for all of
+        // it, so that the top level stays short.
+        new(CommandKind.Mcp, "mcp", "cli.takes.mcp"),
+        new(CommandKind.McpAllow, "mcp allow", "cli.takes.oneReach"),
+        new(CommandKind.McpDeny, "mcp deny", "cli.takes.nothing"),
+        new(CommandKind.McpStatus, "mcp status", "cli.takes.nothing"),
+        new(CommandKind.McpConfig, "mcp config", "cli.takes.oneApp"),
+
         // The word every other tool puts this under, and the spelling SPDX uses for the field - CommandKind.License.
         // The only command that takes no words at all, so the phrase says that rather than naming a shape.
         new(CommandKind.License, "license", "cli.takes.nothing")
@@ -118,12 +129,10 @@ internal static class Verbs
         [.. Table.Select(verb => verb.Spelling.Split(' ')[0]).Distinct(StringComparer.Ordinal)];
 
     /// <summary>The words that can follow <c>snapshot</c>, for the message offering them.</summary>
-    internal static IReadOnlyList<string> Subcommands { get; } =
-    [
-        .. Table
-            .Where(verb => verb.Spelling.StartsWith(Snapshot + " ", StringComparison.Ordinal))
-            .Select(verb => verb.Spelling[(Snapshot.Length + 1)..])
-    ];
+    internal static IReadOnlyList<string> Subcommands { get; } = Under(Snapshot);
+
+    /// <summary>The words that can follow <c>mcp</c>.</summary>
+    internal static IReadOnlyList<string> McpWords { get; } = Under(Mcp);
 
     /// <summary>
     /// Which command a word typed first stands for, or <see cref="CommandKind.None"/>. A command of two words is
@@ -141,6 +150,10 @@ internal static class Verbs
     /// <summary>Which command the word after <c>snapshot</c> stands for, or <see cref="CommandKind.None"/>.</summary>
     internal static CommandKind AfterSnapshot(string word) =>
         KindOf(Table.FirstOrDefault(verb => Arguments.Matches(Snapshot + " " + word, verb.Spelling)));
+
+    /// <summary>Which command the word after <c>mcp</c> stands for, or <see cref="CommandKind.None"/>.</summary>
+    internal static CommandKind AfterMcp(string word) =>
+        KindOf(Table.FirstOrDefault(verb => Arguments.Matches(Mcp + " " + word, verb.Spelling)));
 
     /// <summary>
     /// Which command the word after <c>tool</c> stands for, or <see cref="CommandKind.None"/> when no tool is
@@ -177,6 +190,13 @@ internal static class Verbs
 
     /// <summary>What a command asks of the service manager, or null when it changes no service.</summary>
     internal static ActionKind? Asks(CommandKind kind) => Row(kind)?.Asks;
+
+    private static IReadOnlyList<string> Under(string noun) =>
+    [
+        .. Table
+            .Where(verb => verb.Spelling.StartsWith(noun + " ", StringComparison.Ordinal))
+            .Select(verb => verb.Spelling[(noun.Length + 1)..])
+    ];
 
     private static CommandKind KindOf(Verb? verb) => verb?.Kind ?? CommandKind.None;
 

@@ -23,4 +23,17 @@ internal static class Output
     /// second method would be a second place again by a different name.
     /// </summary>
     internal static void Data(string document) => Console.Out.WriteLine(document);
+
+    /// <summary>
+    /// The data channel itself, for <c>bws mcp</c>, whose data is a conversation rather than a document. The protocol
+    /// allows nothing else on it, so from here on <see cref="Console.Out"/> leads nowhere: a line printed by accident
+    /// would end the conversation, and one that vanishes does not.
+    /// </summary>
+    internal static Stream TakeOver()
+    {
+        var channel = Console.OpenStandardOutput();
+        Console.SetOut(TextWriter.Null);
+
+        return channel;
+    }
 }

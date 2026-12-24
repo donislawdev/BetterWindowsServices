@@ -18,7 +18,7 @@ namespace Bws.Gui;
 ///
 /// <b>THE SECOND FILE IN THIS WINDOW ALLOWED TO START SOMETHING, and that is the owner's decision
 /// of 2026-09-23 rather than an arrangement of mine.</b> <see cref="Elevation"/> was the only one
-/// since 2026-08-25, and <c>LayeringGuards.Only_the_named_files_in_the_window_may_start_a_process</c>
+/// since 2026-08-25, and <c>LayeringGuards.Only_the_named_files_may_start_a_process</c>
 /// now names both. ADR-19 allows exactly this and nothing wider: a page opened in the user's own
 /// browser after the user pressed something. This program still opens no connection of its own -
 /// the address goes to the shell, the shell starts the browser, and the browser is what connects.

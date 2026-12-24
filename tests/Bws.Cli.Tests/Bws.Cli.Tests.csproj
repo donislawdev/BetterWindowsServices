@@ -66,6 +66,14 @@
     <Compile Include="..\Searching.cs" Link="Searching.cs" />
     <Compile Include="..\Damaged.cs" Link="Damaged.cs" />
     <Compile Include="..\DriverImage.cs" Link="DriverImage.cs" />
+
+    <!--
+      The machine behind the tools of an assistant is the one the engine is tested against, so that what
+      they answer is worked out by the engine and not by a second pretence of it.
+    -->
+    <Compile Include="..\Bws.Core.Tests\Fakes\FakeScmCatalog.cs" Link="FakeScmCatalog.cs" />
+    <Compile Include="..\Bws.Core.Tests\Fakes\FakeMemoryIntegrityFacts.cs" Link="FakeMemoryIntegrityFacts.cs" />
+    <Compile Include="..\Bws.Core.Tests\Fakes\FakeClock.cs" Link="FakeClock.cs" />
   </ItemGroup>
 
 </Project>

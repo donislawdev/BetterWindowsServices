@@ -65,6 +65,38 @@ public static class Printable
         return shown.ToString();
     }
 
+    /// <summary>
+    /// Whether a character shows on a screen as something. The space does, by the gap it leaves.
+    ///
+    /// <b>Wider than the set above, and for another question.</b> That one says what must not reach a terminal as itself.
+    /// This one says what a person looking at a text can know is there: a zero width mark or a tag character breaks no
+    /// row and still is not seen.
+    /// </summary>
+    public static bool Shows(Rune character) => Rune.GetUnicodeCategory(character) is not (
+            UnicodeCategory.Control or UnicodeCategory.Format or UnicodeCategory.PrivateUse
+            or UnicodeCategory.OtherNotAssigned or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator)
+        && !Ignored.Any(range => character.Value >= range.First && character.Value <= range.Last);
+
+    /// <summary>
+    /// The characters Unicode has a screen draw as nothing, although their category is that of a letter or an accent:
+    /// joiners, fillers and variation selectors. From the list Default_Ignorable_Code_Point of Unicode 17.0, read
+    /// 2026-12-24, less the ones the categories above already take. An emoji followed by a selector goes with them,
+    /// which no name of a service or path of a program needs.
+    /// </summary>
+    private static readonly (int First, int Last)[] Ignored =
+    [
+        (0x034F, 0x034F), (0x115F, 0x1160), (0x17B4, 0x17B5), (0x180B, 0x180F), (0x3164, 0x3164),
+        (0xFE00, 0xFE0F), (0xFFA0, 0xFFA0), (0xE0100, 0xE01EF)
+    ];
+
+    /// <summary>Whether a person sees all of a text. Half of a character is not seen either: it is shown as a mark for something lost.</summary>
+    public static bool ShowsAllOf(string value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+
+        return value.EnumerateRunes().All(rune => rune != Rune.ReplacementChar && Shows(rune));
+    }
+
     private static char[] Characters() =>
     [
         .. Range(0x0000, 0x001F),

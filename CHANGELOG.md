@@ -13,6 +13,13 @@ is not part of this repository.
 
 ### Added
 
+- AI assistants can use this program to look at the services of this computer, and ask you for a change.
+  It works with Claude Desktop, Claude Code, VS Code, ChatGPT, Codex, Gemini CLI and other apps that use MCP.
+  It is off until you turn it on, under *Settings*, *AI assistants*, or with `bws mcp allow read`. There
+  are three levels: look, look and ask for changes, and ask for risky changes too. An assistant never
+  changes a service by itself: the window opens with the plan, says that an AI assistant asked for it and
+  what is risky about it, and nothing happens until you press the button. `bws mcp config` and the same
+  card in *Settings* say what to add to which app. What an assistant reads goes to the company behind it.
 - A new tool says which drivers Memory integrity would block, before Windows turns it on or before you do.
   Memory integrity is a setting in Windows Security that keeps Windows from loading drivers that break its
   rules, and the device behind such a driver may stop working. The card *Which drivers would Memory

@@ -221,7 +221,40 @@ public sealed class ConcurrencyGuards
             "shell's objects expect a single threaded apartment and pool threads are not one. " +
             "Nothing crosses the boundary but the answer, which comes back through an await, and " +
             "the one field is touched on the interface thread only. ExternalLinksGuards holds the " +
-            "apartment, the bound, one hand-over at a time, and a throw reaching the press."
+            "apartment, the bound, one hand-over at a time, and a throw reaching the press.",
+
+        ["McpIntake.cs"] =
+            "bws mcp reading what the app sends, added 2026-12-24. A read of a pipe cannot be called back, so it " +
+            "stands on a background thread of its own and the one that serves can stop while no line comes. One " +
+            "line at a time crosses over, through a collection with room for one. Everything the connection knows " +
+            "stays on the serving thread. McpConnectionTests breaks the pipe under it.",
+
+        ["McpWire.cs"] =
+            "The answers of bws mcp leaving, added 2026-12-24. An app that stopped reading would otherwise hold the " +
+            "thread that writes for ever, and with it every call. A background thread writes what is queued, the " +
+            "queue has a limit, and a full one ends the connection. What crosses over is finished bytes. " +
+            "McpConnectionTests drives an app that never reads.",
+
+        ["McpCalls.cs"] =
+            "The tool calls of bws mcp, added 2026-12-24. A call may read the files of every service, and the app " +
+            "must be able to cancel it or ask something else meanwhile. Four at most run side by side, and each one " +
+            "reads the machine for itself, so nothing is shared between them but the window that shows a proposal and " +
+            "the folder with snapshots. " +
+            "The lock holds the list of the running ones, and no tool is called while it is held. McpConnectionTests " +
+            "drives as many at once as may run and one more refused, a call cancelled halfway, and an app that " +
+            "closes while one runs.",
+
+        ["SnapshotFolder.cs"] =
+            "One snapshot at a time saved by bws mcp, added 2026-12-24. Two calls that finished reading together would " +
+            "both find the folder quiet and both save, and one a minute is the most. The lock is held over the look at " +
+            "the folder, the question whether the person still allows it, and the write of one file, about a megabyte " +
+            "on a disk of this computer. No reading of services happens under it. AssistantSnapshotTests drives two at once.",
+
+        ["AssistantWindow.cs"] =
+            "One proposal at a time in front of the person, added 2026-12-24. The mutex belongs to the window that " +
+            "shows a proposal, and this file only asks whether anybody holds it. The event is set by that window once " +
+            "the plan is on the screen, and the wait for it has an end. The lock keeps two calls of one app from " +
+            "opening two windows, and the second one is refused rather than queued."
     };
 
     /// <summary>

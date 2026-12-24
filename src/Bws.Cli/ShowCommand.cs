@@ -1,3 +1,4 @@
+using Bws.Core;
 using Bws.Core.Querying;
 
 namespace Bws.Cli;
@@ -16,29 +17,18 @@ internal static class ShowCommand
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(machine);
 
-        // Case-insensitively, because that is how the manager compares names, and by the internal name only.
-        // A display name is translated into the language of the machine, so accepting one here would make a
-        // runbook work on one Windows and not on another, quietly.
-        var listed = machine.Entries.FirstOrDefault(entry =>
-            string.Equals(entry.ServiceName, options.ServiceName, StringComparison.OrdinalIgnoreCase));
+        var found = Whole(machine, options.ServiceName);
+        machine.Stop();
 
         // The refusal first, because it is the answer, and what the reading has to admit after it, because
         // it qualifies it: without administrator rights this session may simply not have been shown the entry.
-        if (listed is null)
+        if (found is null)
         {
-            machine.Stop();
             Console.Error.WriteLine(Texts.Of("cli.show.noSuchEntry", options.ServiceName));
             machine.Report();
 
             return (null, ExitCode.Usage);
         }
-
-        // Memory first and over the whole listing (MachineRun.Fill says why), and the entry picked out of the
-        // list that already has it, so the readings never have to be sewn back together.
-        var measured = machine.Fill(machine.Entries, ExtraRead.Memory)
-            .First(entry => string.Equals(entry.ServiceName, listed.ServiceName, StringComparison.Ordinal));
-        var found = machine.Fill([measured], ExtraRead.Signatures | ExtraRead.RequiredBy)[0];
-        machine.Stop();
 
         // The same document the listing emits, on its own rather than inside an array of one: anything
         // already reading `bws list --json` needs nothing new to read this. --full has no meaning there -
@@ -50,5 +40,32 @@ internal static class ShowCommand
         machine.Report();
 
         return (data, ExitCode.Ok);
+    }
+
+    /// <summary>
+    /// One entry with everything read into it, or null when nothing carries the name.
+    ///
+    /// Case-insensitively, because that is how the manager compares names, and by the internal name only. A
+    /// display name is translated into the language of the machine, so accepting one here would make a runbook
+    /// work on one Windows and not on another, quietly.
+    /// </summary>
+    internal static ScmEntry? Whole(MachineRun machine, string serviceName)
+    {
+        ArgumentNullException.ThrowIfNull(machine);
+
+        var listed = machine.Entries.FirstOrDefault(entry =>
+            string.Equals(entry.ServiceName, serviceName, StringComparison.OrdinalIgnoreCase));
+
+        if (listed is null)
+        {
+            return null;
+        }
+
+        // Memory first and over the whole listing (MachineRun.Fill says why), and the entry picked out of the
+        // list that already has it, so the readings never have to be sewn back together.
+        var measured = machine.Fill(machine.Entries, ExtraRead.Memory)
+            .First(entry => string.Equals(entry.ServiceName, listed.ServiceName, StringComparison.Ordinal));
+
+        return machine.Fill([measured], ExtraRead.Signatures | ExtraRead.RequiredBy)[0];
     }
 }
