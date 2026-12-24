@@ -95,6 +95,7 @@ internal sealed class ProposalDoor
 
         _shown = proposed;
         SayItIsOnScreen(proposed);
+        LetGoOnceDecided();
 
         await Task.Delay(BeforeThePress).ConfigureAwait(true);
         _reason?.Arrived(justNow: false);
@@ -132,9 +133,17 @@ internal sealed class ProposalDoor
         _waiting = null;
     }
 
-    private void SheetMoved(object? sender, PropertyChangedEventArgs moved)
+    private void SheetMoved(object? sender, PropertyChangedEventArgs moved) => LetGoOnceDecided();
+
+    /// <summary>
+    /// Lets go when the plan was carried out, when the sheet was closed, and when the person asked for a plan of their
+    /// own over it - the list beside the sheet stays usable, and what they ask for is not an assistant's.
+    /// </summary>
+    private void LetGoOnceDecided()
     {
-        if (_shown is not null && (!_model.Planned.Showing || _model.Planned.HasResult))
+        var sheet = _model.Planned;
+
+        if (_shown is not null && (!sheet.Showing || sheet.HasResult || !ReferenceEquals(sheet.OpenedFor, _reason)))
         {
             LetGo();
         }

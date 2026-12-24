@@ -101,6 +101,9 @@ public sealed partial class Planned
     /// <summary>Why this sheet is open, when something offered it. Empty for every other plan.</summary>
     private SheetReason? _because;
 
+    /// <summary>The same, for whoever put it there to see whether the sheet still shows what it was opened with (ProposalDoor).</summary>
+    internal SheetReason? OpenedFor => _because;
+
     /// <summary>
     /// What somebody has typed into the confirmation box.
     ///

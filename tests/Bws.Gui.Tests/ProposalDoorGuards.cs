@@ -150,6 +150,29 @@ public sealed class ProposalDoorGuards
     }
 
     /// <summary>
+    /// The list stays usable beside the sheet, so a person may ask for a plan of their own over an assistant's. That
+    /// plan is theirs: a restart may not say an assistant asked for it, and the next proposal has nothing to wait for.
+    /// </summary>
+    [Fact]
+    public async Task A_plan_of_the_person_over_it_is_not_an_assistants()
+    {
+        var (window, model) = await Opened(AssistantReach.Change);
+
+        await WpfHost.On(() => window.Proposals.Take(
+            AssistantProposal.Of(new BulkAction(ActionKind.Stop, ["Spooler"])), refused: false, again: false));
+        Assert.NotNull(WpfHost.On(() => window.Proposals.Now));
+
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
+
+        Assert.True(WpfHost.On(() => model.Planned.Showing));
+        Assert.DoesNotContain(Texts.Of("gui.proposal.because"), WpfHost.On(() => window.PlanPanel.Notice.Text), StringComparison.Ordinal);
+        Assert.Null(WpfHost.On(() => window.Proposals.Now));
+        Assert.False(Waits());
+
+        WpfHost.On(window.Close);
+    }
+
+    /// <summary>
     /// A restart takes along what is on the sheet: the same change, still said to be an assistant's, with what the
     /// person switched on in it meanwhile.
     /// </summary>
@@ -265,6 +288,9 @@ public sealed class ProposalDoorGuards
 
     private static async Task<(MainWindow Window, MainViewModel Model)> Opened(AssistantReach allowed)
     {
+        // The styles a window is made of. Without this the class passes only after another one has loaded them.
+        _ = WpfHost.Resources;
+
         var model = new MainViewModel(
             new LiveMachine(Rows.Entry("Spooler", "Print Spooler"), Rows.Entry("W32Time", "Windows Time"), Rows.Entry("WinDefend", "Defender")),
             new SteppedClock())
