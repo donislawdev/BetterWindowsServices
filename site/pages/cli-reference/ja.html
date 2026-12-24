@@ -1,7 +1,7 @@
 <meta name="title" content="コマンドライン リファレンス - bws のすべてのオプションと終了コード">
 <meta name="description" content="bws のすべてのコマンド、オプション、終了コード。list と show から recovery と account まで、各オプションが使える場所と各コードの意味。">
 <meta name="nav" content="CLI リファレンス">
-<meta name="translated-from" content="99ab0ade3425">
+<meta name="translated-from" content="0f8cbec96cf5">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -369,6 +369,26 @@ Spooler now has the note: Ask the print team before a restart.</code></pre>
 </section>
 
 <section>
+<h2 id="assistants">AI アシスタント</h2>
+
+<h3 id="mcp"><a href="#mcp"><code>mcp</code></a></h3>
+<p class="does">このコンピューターで AI アシスタントに何を許すかを決めます。</p>
+<pre class="usage"><code><span class="k">bws mcp</span>
+<span class="k">bws mcp allow</span> read|change|risky
+<span class="k">bws mcp deny</span>
+<span class="k">bws mcp status</span>
+<span class="k">bws mcp config</span> [APP]</code></pre>
+<p>Claude Desktop、VS Code、ChatGPT など、AI アシスタントを備えたアプリは <code>bws mcp</code> を自分で起動します。そのため、手で入力しても何も起こりません。許可するまで、アシスタントはここで何もできません。アシスタントがサービスを変更することはありません。変更を求められると、プランを表示したウィンドウが開き、ボタンを押すまで何も起こりません。</p>
+<pre><code><span class="k">bws mcp allow read</span>    <span class="c">サービスを見て、変更すると何が起こるかを調べる</span>
+<span class="k">bws mcp allow change</span>  <span class="c">加えて、スナップショットを保存し、変更を求める</span>
+<span class="k">bws mcp allow risky</span>   <span class="c">加えて、プロセスの終了など、リスクのある変更を求める</span>
+<span class="k">bws mcp deny</span>          <span class="c">次の質問から、再び何もできなくなる</span>
+<span class="k">bws mcp status</span>        <span class="c">アシスタントに今何が許されているか</span>
+<span class="k">bws mcp config</span>        <span class="c">どのアプリで使えるか、それぞれに何を追加するか</span></code></pre>
+<p class="note">アシスタントが読み取った内容は、それを提供する会社に送られます。同じ選択はウィンドウの <em>Settings</em>、<em>AI assistants</em> にもあります。</p>
+</section>
+
+<section>
 <h2 id="about">プログラムについて</h2>
 
 <h3 id="license"><a href="#license"><code>license</code></a></h3>
@@ -437,7 +457,7 @@ Spooler now has the note: Ask the print team before a restart.</code></pre>
 
 <section>
 <h2 id="window">ウィンドウの引数</h2>
-<p><code>BetterWindowsServices.exe</code> は、人が使うための引数を 1 つ受け付けます。<code>--catalogue</code> は、ウィンドウのすべてのコンポーネントをすべての状態で表示する開発者向けのシートを開き、マシンからは何も読み取りません。もう 1 つの <code>--carry</code> は、ウィンドウが表示していた内容を、管理者として再起動する自分自身のコピーに引き渡す方法です。誰も手で入力するものではなく、そのウィンドウが書けるはずのないものが含まれていれば拒否されます。</p>
+<p><code>BetterWindowsServices.exe</code> は、人が使うための引数を 1 つ受け付けます。<code>--catalogue</code> は、ウィンドウのすべてのコンポーネントをすべての状態で表示する開発者向けのシートを開き、マシンからは何も読み取りません。もう 1 つの <code>--carry</code> は、ウィンドウが表示していた内容を、管理者として再起動する自分自身のコピーに引き渡す方法です。誰も手で入力するものではなく、そのウィンドウが書けるはずのないものが含まれていれば拒否されます。AI アシスタントが変更を求めたとき、<code>bws mcp</code> も同じように <code>--proposed</code> でウィンドウにプランを渡します。</p>
 </section>
 
 </div>

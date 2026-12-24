@@ -368,6 +368,26 @@ Spooler now has the note: Ask the print team before a restart.</code></pre>
 </section>
 
 <section>
+<h2 id="assistants">AI assistants</h2>
+
+<h3 id="mcp"><a href="#mcp"><code>mcp</code></a></h3>
+<p class="does">Say how far AI assistants may go on this computer.</p>
+<pre class="usage"><code><span class="k">bws mcp</span>
+<span class="k">bws mcp allow</span> read|change|risky
+<span class="k">bws mcp deny</span>
+<span class="k">bws mcp status</span>
+<span class="k">bws mcp config</span> [APP]</code></pre>
+<p>An app with an AI assistant, such as Claude Desktop, VS Code or ChatGPT, starts <code>bws mcp</code> by itself, so nothing happens when you type it by hand. Assistants may do nothing here until you allow it. They never change a service: when one asks for a change, the window opens with the plan, and nothing happens until you press the button.</p>
+<pre><code><span class="k">bws mcp allow read</span>    <span class="c">look at services and work out what a change would do</span>
+<span class="k">bws mcp allow change</span>  <span class="c">also save a snapshot and ask you for a change</span>
+<span class="k">bws mcp allow risky</span>   <span class="c">also ask for a risky change, such as ending a process</span>
+<span class="k">bws mcp deny</span>          <span class="c">nothing again, from the next question on</span>
+<span class="k">bws mcp status</span>        <span class="c">how far assistants may go now</span>
+<span class="k">bws mcp config</span>        <span class="c">which apps can use it, and what to add to each</span></code></pre>
+<p class="note">What an assistant reads goes to the company behind it. The same choice is in the window, under <em>Settings</em>, <em>AI assistants</em>.</p>
+</section>
+
+<section>
 <h2 id="about">About the program</h2>
 
 <h3 id="license"><a href="#license"><code>license</code></a></h3>
@@ -436,7 +456,7 @@ Spooler now has the note: Ask the print team before a restart.</code></pre>
 
 <section>
 <h2 id="window">The window's argument</h2>
-<p><code>BetterWindowsServices.exe</code> takes one argument meant for a person: <code>--catalogue</code> opens a developer's sheet showing every component of the window in every state, and reads nothing from your machine. A second one, <code>--carry</code>, is how a window hands what it was showing to the copy of itself it restarts as administrator. Nobody types it, and anything in it that window could not have written is refused.</p>
+<p><code>BetterWindowsServices.exe</code> takes one argument meant for a person: <code>--catalogue</code> opens a developer's sheet showing every component of the window in every state, and reads nothing from your machine. A second one, <code>--carry</code>, is how a window hands what it was showing to the copy of itself it restarts as administrator. Nobody types it, and anything in it that window could not have written is refused. <code>bws mcp</code> hands over a plan the same way, with <code>--proposed</code>, when an AI assistant asks for a change.</p>
 </section>
 
 </div>

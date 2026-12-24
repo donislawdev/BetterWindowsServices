@@ -101,14 +101,18 @@ internal sealed class ProductFacts
     private static List<(string Kind, string Typed)> ReadVerbs(string root)
     {
         var path = Path.Combine(root, "src", "Bws.Cli", "Verbs.cs");
+        var text = File.ReadAllText(path);
         var found = Regex
-            .Matches(File.ReadAllText(path), @"new\(CommandKind\.(?<kind>\w+), ""(?<typed>[^""]+)""", RegexOptions.ExplicitCapture, Ceiling)
+            .Matches(text, @"new\(CommandKind\.(?<kind>\w+), ""(?<typed>[^""]+)""", RegexOptions.ExplicitCapture, Ceiling)
             .Select(match => (match.Groups["kind"].Value, match.Groups["typed"].Value))
             .ToList();
 
-        return found.Count > 0
+        // A row whose spelling is not written out in it would be a command no page is asked about, without a word.
+        var rows = Regex.Matches(text, @"new\(CommandKind\.", RegexOptions.None, Ceiling).Count;
+
+        return found.Count > 0 && found.Count == rows
             ? found
-            : throw new InvalidOperationException($"No commands found in {path}. The declaration shape changed.");
+            : throw new InvalidOperationException($"{found.Count} of {rows} commands in {path} could be read. The declaration shape changed.");
     }
 
     /// <summary>The switches and the commands each one belongs to, from the table the parser itself uses.</summary>

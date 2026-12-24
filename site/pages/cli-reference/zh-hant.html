@@ -1,7 +1,7 @@
 <meta name="title" content="命令列參考 - bws 的所有選項和結束代碼">
 <meta name="description" content="bws 的所有命令、選項和結束代碼，從 list 和 show 到 recovery 和 account，以及每個選項在哪裡可用、每個代碼是什麼意思。">
 <meta name="nav" content="CLI 參考">
-<meta name="translated-from" content="99ab0ade3425">
+<meta name="translated-from" content="0f8cbec96cf5">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -369,6 +369,26 @@ Spooler now has the note: Ask the print team before a restart.</code></pre>
 </section>
 
 <section>
+<h2 id="assistants">AI 助理</h2>
+
+<h3 id="mcp"><a href="#mcp"><code>mcp</code></a></h3>
+<p class="does">決定 AI 助理在這台電腦上可以做到哪一步。</p>
+<pre class="usage"><code><span class="k">bws mcp</span>
+<span class="k">bws mcp allow</span> read|change|risky
+<span class="k">bws mcp deny</span>
+<span class="k">bws mcp status</span>
+<span class="k">bws mcp config</span> [APP]</code></pre>
+<p>具有 AI 助理的應用程式（例如 Claude Desktop、VS Code 或 ChatGPT）會自行啟動 <code>bws mcp</code>，所以手動輸入它不會發生任何事。在你允許之前，助理在這裡什麼都不能做。助理從不變更服務：當助理要求變更時，視窗會開啟並顯示計畫，在你按下按鈕之前什麼都不會發生。</p>
+<pre><code><span class="k">bws mcp allow read</span>    <span class="c">檢視服務，並弄清楚某項變更會帶來什麼</span>
+<span class="k">bws mcp allow change</span>  <span class="c">還可以儲存快照，並向你要求變更</span>
+<span class="k">bws mcp allow risky</span>   <span class="c">還可以要求有風險的變更，例如結束處理程序</span>
+<span class="k">bws mcp deny</span>          <span class="c">從下一個問題起，又什麼都不能做</span>
+<span class="k">bws mcp status</span>        <span class="c">助理現在可以做到哪一步</span>
+<span class="k">bws mcp config</span>        <span class="c">哪些應用程式可以使用它，以及每個應用程式要加入什麼</span></code></pre>
+<p class="note">助理讀取的內容會傳送給提供該助理的公司。視窗中的 <em>Settings</em>、<em>AI assistants</em> 下也有同樣的選項。</p>
+</section>
+
+<section>
 <h2 id="about">關於本程式</h2>
 
 <h3 id="license"><a href="#license"><code>license</code></a></h3>
@@ -437,7 +457,7 @@ Spooler now has the note: Ask the print team before a restart.</code></pre>
 
 <section>
 <h2 id="window">視窗的參數</h2>
-<p><code>BetterWindowsServices.exe</code> 接受一個供人使用的參數：<code>--catalogue</code> 會開啟一張開發者用的表，顯示視窗的每個元件在每種狀態下的樣子，並且不會從你的電腦讀取任何內容。第二個參數 <code>--carry</code> 是視窗把它正在顯示的內容交給它以系統管理員身分重新啟動的自己的副本的方式。沒有人會手動輸入它，其中任何該視窗不可能寫出的內容都會被拒絕。</p>
+<p><code>BetterWindowsServices.exe</code> 接受一個供人使用的參數：<code>--catalogue</code> 會開啟一張開發者用的表，顯示視窗的每個元件在每種狀態下的樣子，並且不會從你的電腦讀取任何內容。第二個參數 <code>--carry</code> 是視窗把它正在顯示的內容交給它以系統管理員身分重新啟動的自己的副本的方式。沒有人會手動輸入它，其中任何該視窗不可能寫出的內容都會被拒絕。當 AI 助理要求變更時，<code>bws mcp</code> 也以同樣的方式用 <code>--proposed</code> 把計畫交給視窗。</p>
 </section>
 
 </div>

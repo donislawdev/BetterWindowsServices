@@ -113,7 +113,7 @@ internal static class Verbs
 
         // For apps with an AI assistant, and the four things a person says or asks about them. One word for all of
         // it, so that the top level stays short.
-        new(CommandKind.Mcp, Mcp, "cli.takes.mcp"),
+        new(CommandKind.Mcp, "mcp", "cli.takes.mcp"),
         new(CommandKind.McpAllow, "mcp allow", "cli.takes.oneReach"),
         new(CommandKind.McpDeny, "mcp deny", "cli.takes.nothing"),
         new(CommandKind.McpStatus, "mcp status", "cli.takes.nothing"),

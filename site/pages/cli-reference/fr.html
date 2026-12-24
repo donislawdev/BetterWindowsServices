@@ -1,7 +1,7 @@
 <meta name="title" content="Référence de la ligne de commande - options et codes de sortie de bws">
 <meta name="description" content="Chaque commande, option et code de sortie de bws, de list et show à recovery et account, avec où chaque option agit et ce que signifie chaque code.">
 <meta name="nav" content="Référence CLI">
-<meta name="translated-from" content="99ab0ade3425">
+<meta name="translated-from" content="0f8cbec96cf5">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -369,6 +369,26 @@ Spooler now has the note: Ask the print team before a restart.</code></pre>
 </section>
 
 <section>
+<h2 id="assistants">Assistants IA</h2>
+
+<h3 id="mcp"><a href="#mcp"><code>mcp</code></a></h3>
+<p class="does">Indique jusqu'où les assistants IA peuvent aller sur cet ordinateur.</p>
+<pre class="usage"><code><span class="k">bws mcp</span>
+<span class="k">bws mcp allow</span> read|change|risky
+<span class="k">bws mcp deny</span>
+<span class="k">bws mcp status</span>
+<span class="k">bws mcp config</span> [APP]</code></pre>
+<p>Une application dotée d'un assistant IA, comme Claude Desktop, VS Code ou ChatGPT, lance <code>bws mcp</code> d'elle-même. Tapée à la main, cette commande ne fait donc rien. Les assistants ne peuvent rien faire ici tant que vous ne l'avez pas autorisé. Ils ne modifient jamais un service&nbsp;: quand l'un d'eux demande un changement, la fenêtre s'ouvre avec le plan, et rien ne se passe tant que vous n'appuyez pas sur le bouton.</p>
+<pre><code><span class="k">bws mcp allow read</span>    <span class="c">consulter les services et déterminer ce que ferait un changement</span>
+<span class="k">bws mcp allow change</span>  <span class="c">en plus, enregistrer un instantané et vous demander un changement</span>
+<span class="k">bws mcp allow risky</span>   <span class="c">en plus, demander un changement risqué, comme mettre fin à un processus</span>
+<span class="k">bws mcp deny</span>          <span class="c">de nouveau rien, dès la question suivante</span>
+<span class="k">bws mcp status</span>        <span class="c">jusqu'où les assistants peuvent aller en ce moment</span>
+<span class="k">bws mcp config</span>        <span class="c">quelles applications peuvent l'utiliser, et quoi ajouter à chacune</span></code></pre>
+<p class="note">Ce qu'un assistant lit est transmis à l'entreprise qui le propose. Le même choix se trouve dans la fenêtre, sous <em>Settings</em>, <em>AI assistants</em>.</p>
+</section>
+
+<section>
 <h2 id="about">À propos du programme</h2>
 
 <h3 id="license"><a href="#license"><code>license</code></a></h3>
@@ -437,7 +457,7 @@ Spooler now has the note: Ask the print team before a restart.</code></pre>
 
 <section>
 <h2 id="window">L'argument de la fenêtre</h2>
-<p><code>BetterWindowsServices.exe</code> prend un argument destiné à une personne&nbsp;: <code>--catalogue</code> ouvre une feuille de développeur montrant chaque composant de la fenêtre dans chaque état, et ne lit rien sur votre machine. Un second, <code>--carry</code>, est la façon dont une fenêtre transmet ce qu'elle montrait à la copie d'elle-même qu'elle relance en administrateur. Personne ne le tape, et tout ce qu'il contient que cette fenêtre n'aurait pas pu écrire est refusé.</p>
+<p><code>BetterWindowsServices.exe</code> prend un argument destiné à une personne&nbsp;: <code>--catalogue</code> ouvre une feuille de développeur montrant chaque composant de la fenêtre dans chaque état, et ne lit rien sur votre machine. Un second, <code>--carry</code>, est la façon dont une fenêtre transmet ce qu'elle montrait à la copie d'elle-même qu'elle relance en administrateur. Personne ne le tape, et tout ce qu'il contient que cette fenêtre n'aurait pas pu écrire est refusé. De la même façon, <code>bws mcp</code> transmet un plan à la fenêtre avec <code>--proposed</code> quand un assistant IA demande un changement.</p>
 </section>
 
 </div>
