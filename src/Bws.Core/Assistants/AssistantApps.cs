@@ -75,6 +75,9 @@ public static class AssistantApps
 
         if (app == VsCode)
         {
+            // For mcp-config.json in the folder .copilot, which has "mcpServers" at its top. The "servers" many examples
+            // show belongs to .vscode/mcp.json, and the documentation of VS Code says not to put anything new there
+            // (its MCP configuration reference, read 2026-12-24).
             entry.Insert(0, "type", "stdio");
             entry["tools"] = new JsonArray("*");
         }

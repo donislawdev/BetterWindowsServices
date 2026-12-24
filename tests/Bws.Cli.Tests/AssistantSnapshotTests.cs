@@ -107,20 +107,25 @@ public sealed class AssistantSnapshotTests : IDisposable
     public async Task Two_calls_do_not_save_side_by_side()
     {
         var inside = 0;
-        var together = false;
+        using var together = new ManualResetEventSlim();
         var call = new AssistantCall(new AssistantArguments([], []), AssistantReach.Change, Allowed, TestContext.Current.CancellationToken);
         var snapshot = Snapshot.Of(_computer.Services, note: null, PretendComputer.Clock);
 
         var saved = await Task.WhenAll(Task.Run(Saves), Task.Run(Saves));
 
-        Assert.False(together);
+        Assert.False(together.IsSet);
         Assert.Single(saved, one => one);
         Assert.Single(Directory.GetFiles(_computer.Folder));
 
         AssistantReach Allowed()
         {
-            together |= Interlocked.Increment(ref inside) > 1;
-            Thread.Sleep(200);
+            if (Interlocked.Increment(ref inside) > 1)
+            {
+                together.Set();
+            }
+
+            // Leaves the other one time to come in. It does so only when nothing holds it back.
+            together.Wait(TimeSpan.FromMilliseconds(200), TestContext.Current.CancellationToken);
             Interlocked.Decrement(ref inside);
 
             return AssistantReach.Change;
@@ -214,6 +219,16 @@ public sealed class AssistantSnapshotTests : IDisposable
         Assert.Null(computer.Ask("get_status")["snapshotFolder"]);
     }
 
+    /// <summary>A file stands where the folder should be. The answer says what did not happen, and not only what Windows said.</summary>
+    [Fact]
+    public void A_folder_that_cannot_be_made_is_said_with_what_it_means()
+    {
+        Directory.CreateDirectory(_computer.Place);
+        File.WriteAllText(_computer.Folder, "in the way");
+
+        Assert.Contains("could not be made, so nothing was saved", _computer.Refused("take_snapshot"), StringComparison.Ordinal);
+    }
+
     /// <summary>A company can keep the documents of everybody on a server. Nothing goes there because an assistant asked.</summary>
     [Theory]
     [InlineData(@"D:\People\Ada\Documents", @"D:\People\Ada\Documents\Better Windows Services")]
@@ -227,7 +242,7 @@ public sealed class AssistantSnapshotTests : IDisposable
     public void A_file_that_is_not_a_snapshot_is_not_named_and_not_compared()
     {
         Directory.CreateDirectory(_computer.Folder);
-        File.WriteAllText(Path.Combine(_computer.Folder, "salaries.json"), """{"Ada":100}""");
+        File.WriteAllText(Path.Combine(_computer.Folder, "salaries.json"), """{"Lovelace":100}""");
         File.WriteAllBytes(Path.Combine(_computer.Folder, "damaged.json"), [0xFF, 0xFE, 0x00, 0x7B]);
         File.WriteAllText(Path.Combine(_computer.Folder, "empty.json"), string.Empty);
 
@@ -235,7 +250,7 @@ public sealed class AssistantSnapshotTests : IDisposable
 
         foreach (var name in new[] { "salaries.json", "damaged.json", "empty.json" })
         {
-            Assert.DoesNotContain("100", _computer.Refused("compare_snapshot", $$"""{"earlier":"{{name}}"}"""), StringComparison.Ordinal);
+            Assert.DoesNotContain("Lovelace", _computer.Refused("compare_snapshot", $$"""{"earlier":"{{name}}"}"""), StringComparison.Ordinal);
         }
     }
 

@@ -1,4 +1,4 @@
-# Better Windows Services - a services.msc replacement with search, dry runs, and a diff of what changed since yesterday 
+# Better Windows Services - a services.msc replacement with search, dry runs, and a diff of what changed since yesterday + MCP
 <p align="center">
   <b>Follow me:</b>
   &nbsp
@@ -875,11 +875,13 @@ test suite runs both and compares them entry by entry.
 ### Does it need the internet?
 
 Never. No telemetry, no update check, no crash reporting, no account, no client of anything. It
-touches a network in two cases, both started by you. One is when you pass `--follow-network`: then it may look at a
+touches a network in two cases. One is when you pass `--follow-network`: then it may look at a
 launch path on another machine's share, and let Windows fetch a certificate this machine does not
-already hold - off by default, and the help says why. And `bws account` with an account of a domain
-asks that domain's controller about the account and its password, because only the domain knows
-them - your own server, for a change you asked for. An AI assistant you connect is a separate matter: `bws`
+already hold - off by default, and the help says why. The other is a change of account to one of a
+domain: Windows asks that domain's controller about the account and its password, because only the
+domain knows them - your own server, for a change you asked for. An AI assistant you let in can name
+such an account in a plan too. Then the controller is asked only whether the account exists, because
+an assistant never has a password to give. What an assistant reads is a separate matter: `bws`
 answers the app on this computer, and that app sends what it read to the company behind the assistant. It is
 off until you turn it on. The *Donate* button in the window and the two
 pages in its *Help* menu each hand one fixed address to your browser when you press them, and your

@@ -111,7 +111,7 @@ internal static class SnapshotFolder
             }
             catch (Exception theirs) when (theirs is IOException or UnauthorizedAccessException)
             {
-                throw new ToolRefusedException(theirs.Message);
+                throw new ToolRefusedException(Texts.Of("cli.mcp.snapshot.folderNotMade", theirs.Message));
             }
 
             return SnapshotFiles.TryWrite(Path.Combine(world.Snapshots, name), snapshot, force: false, out var refusal)
