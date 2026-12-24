@@ -401,7 +401,8 @@ public sealed partial class Planned : Checked
     /// What happened that led here, for a plan somebody was offered rather than asked for. Empty
     /// for every plan opened from the menu, which is all but one of them.
     /// </param>
-    internal bool Show(BulkPlan plan, string? shownAs = null, SheetReason? because = null)
+    /// <param name="form">The form that asked for it, when one did.</param>
+    internal bool Show(BulkPlan plan, string? shownAs = null, SheetReason? because = null, SheetForm? form = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
 
@@ -413,8 +414,9 @@ public sealed partial class Planned : Checked
             return false;
         }
 
-        // The form that asked for this plan stays above it, and any other plan takes the form away.
-        Put(plan, _question?.Asking.Kind == plan.Action.Kind ? _question : null, shownAs, because);
+        // The form that asked for this plan stays above it, and any other plan takes the form away - also one of the
+        // same kind, because the fields over it would be about another service than the steps under them.
+        Put(plan, _question?.Form == form ? _question : null, shownAs, because);
 
         return true;
     }
@@ -441,6 +443,7 @@ public sealed partial class Planned : Checked
 
         if (_because is { } reason)
         {
+            reason.On = plan;
             reason.Changed = Announce;
         }
 

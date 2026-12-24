@@ -13,9 +13,9 @@ namespace Bws.Gui;
 /// </para>
 /// <para>
 /// <b>What the assistant may do is looked up here again</b> and not believed because <c>bws</c> looked: any program of
-/// this account can start this window with the same argument. <b>Except after a restart of this window</b>, which
-/// brings the proposal along: a window with administrator rights may run as another account, whose own file says
-/// nothing about what this person allowed, and the person has seen the plan already.
+/// this account can start this window with the same argument. <b>After "Restart as admin" the window goes by what the
+/// one before it was allowed</b>: it may run as another account, whose own file says nothing about this person's
+/// choice. Only a window with administrator rights does that, because Windows asked the person before it opened.
 /// </para>
 /// <para>
 /// <b>One proposed plan waits at a time.</b> For as long as it does, this window holds the mutex <c>bws</c> looks for.
@@ -30,11 +30,16 @@ internal sealed class ProposalDoor
     /// </summary>
     private static readonly TimeSpan BeforeThePress = TimeSpan.FromSeconds(1);
 
+    /// <summary>How often a window that replaces one looks whether that one is gone, and how long it waits in between.</summary>
+    private const int Looks = 8;
+    private static readonly TimeSpan BetweenLooks = TimeSpan.FromMilliseconds(250);
+
     private readonly MainViewModel _model;
     private readonly PlanDoors _plans;
     private readonly Func<AssistantAccessReading> _access;
 
     private AssistantProposal? _shown;
+    private AssistantReach _allowed;
     private SheetReason? _reason;
     private Mutex? _waiting;
 
@@ -66,14 +71,27 @@ internal sealed class ProposalDoor
         }
     }
 
+    /// <summary>
+    /// How far an assistant may go in the window that replaces this one, with the proposal on its sheet: as far as it
+    /// was allowed here, and at least as far as the plan on the sheet goes. The person has that one in front of them,
+    /// and may have made it a risky one by taking an offer on it.
+    /// </summary>
+    internal AssistantReach? Allowed =>
+        _shown is null ? null
+        : _model.Planned.Plan is { } plan && AssistantRules.Needs(plan) is var needed && needed > _allowed ? needed
+        : _allowed;
+
     /// <summary>Everything the window that replaces this one is started with.</summary>
     internal IReadOnlyList<string> CarriedBy(HandOver handed) => handed.Arguments(Now);
 
     /// <summary>Opens the plan of what this window was started with, or says why it does not.</summary>
     /// <param name="proposed">The proposal, when the window was started with one.</param>
     /// <param name="refused">Whether there was one that could not be read.</param>
-    /// <param name="again">Whether another window of this program had it on its screen and was restarted.</param>
-    internal async Task Take(AssistantProposal? proposed, bool refused, bool again)
+    /// <param name="before">
+    /// How far an assistant was allowed to go in the window this one replaces, when that one had the proposal on its
+    /// sheet (<see cref="Allowed"/>).
+    /// </param>
+    internal async Task Take(AssistantProposal? proposed, bool refused, AssistantReach? before = null)
     {
         if (refused)
         {
@@ -85,7 +103,7 @@ internal sealed class ProposalDoor
             return;
         }
 
-        if (await Refusal(proposed, again).ConfigureAwait(true) is { } refusal)
+        if (await Refusal(proposed, before).ConfigureAwait(true) is { } refusal)
         {
             LetGo();
             _model.Says.AboutTheHandOver(refusal);
@@ -94,31 +112,42 @@ internal sealed class ProposalDoor
         }
 
         _shown = proposed;
-        SayItIsOnScreen(proposed);
         LetGoOnceDecided();
+
+        // The form of an account waits for its plan with the sheet already open, so the person may have closed it.
+        if (_shown is null)
+        {
+            return;
+        }
+
+        SayItIsOnScreen(proposed);
 
         await Task.Delay(BeforeThePress).ConfigureAwait(true);
         _reason?.Arrived(justNow: false);
     }
 
     /// <summary>Puts the plan on the sheet, or answers with the sentence that says why not.</summary>
-    private async Task<string?> Refusal(AssistantProposal proposed, bool again)
+    private async Task<string?> Refusal(AssistantProposal proposed, AssistantReach? before)
     {
-        // The window before this one may still be closing, and holds the mutex until it is gone.
-        if (!Claim() && !again)
+        // Any program of this account can start a window with both arguments, so without the rights the file decides.
+        var brought = _model.Planned.Elevated ? before : null;
+
+        if (!await Claim(looks: before is not null && brought is null ? Looks : 1).ConfigureAwait(true) && brought is null)
         {
             return Texts.Of("gui.proposal.another");
         }
 
         var plan = await _model.PlanAsync(proposed.Action).ConfigureAwait(true);
-        var risks = AssistantRules.Risks(plan);
 
-        if (!again && _access().Reach is var reach && reach < AssistantRules.Needs(plan))
+        // Asked of this plan, which may be another one than the window before it had: the computer moves meanwhile.
+        _allowed = brought ?? _access().Reach;
+
+        if (_allowed < AssistantRules.Needs(plan))
         {
-            return reach < AssistantReach.Change ? Texts.Of("gui.proposal.notAllowed") : Texts.Of("gui.proposal.notRisky");
+            return _allowed < AssistantReach.Change ? Texts.Of("gui.proposal.notAllowed") : Texts.Of("gui.proposal.notRisky");
         }
 
-        _reason = new SheetReason(Because(risks));
+        _reason = new SheetReason(on => Because(on is null ? [] : AssistantRules.Risks(on)));
         _reason.Arrived(justNow: true);
 
         return await _plans.OpenProposed(plan, _reason).ConfigureAwait(true) ? null : Texts.Of("gui.proposal.nothing");
@@ -149,8 +178,30 @@ internal sealed class ProposalDoor
         }
     }
 
-    /// <summary>Takes the mutex of a waiting plan - false when another window holds it.</summary>
-    private bool Claim()
+    /// <summary>
+    /// Takes the mutex of a waiting plan - false when another window holds it. A window that replaces one looks more
+    /// than once, because the one before it may still be closing.
+    /// </summary>
+    private async Task<bool> Claim(int looks)
+    {
+        while (!Took())
+        {
+            if (--looks == 0)
+            {
+                return false;
+            }
+
+            // A handle of our own would keep the name alive after the window that holds it is gone.
+            _waiting?.Dispose();
+            _waiting = null;
+
+            await Task.Delay(BetweenLooks).ConfigureAwait(true);
+        }
+
+        return true;
+    }
+
+    private bool Took()
     {
         try
         {

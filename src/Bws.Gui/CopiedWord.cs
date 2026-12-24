@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
@@ -18,6 +19,9 @@ namespace Bws.Gui;
 /// </summary>
 internal static class CopiedWord
 {
+    /// <summary>What gives a button its own word back, for each button that is saying how a copy went.</summary>
+    private static readonly ConditionalWeakTable<Button, Action> Saying = [];
+
     /// <param name="sheet">The view the button stands in.</param>
     /// <param name="e">The press, bubbled up from the button with the command on it.</param>
     /// <param name="request">Whoever owns the clipboard.</param>
@@ -38,6 +42,13 @@ internal static class CopiedWord
     {
         var word = copied ? pressed.TryFindResource("gui.plan.copied") : pressed.TryFindResource("gui.plan.notCopied");
 
+        // A second press while the button still says how the first one went. Its own word comes back first, or the
+        // answer to the first press would be taken for it and stay there for good.
+        if (Saying.TryGetValue(pressed, out var settle))
+        {
+            settle();
+        }
+
         // THE WORD IT HAD, NOT A FIXED KEY, since 2026-09-16: the button over a whole section says
         // "Copy all" and the one beside a line says "Copy", and both come here.
         var settled = pressed.Content;
@@ -55,9 +66,10 @@ internal static class CopiedWord
             Interval = TimeSpan.FromSeconds(2)
         };
 
-        clock.Tick += (_, _) =>
+        void Settle()
         {
             clock.Stop();
+            _ = Saying.Remove(pressed);
 
             // ONLY IF NOTHING ELSE HAS TOUCHED IT. An ItemsControl recycles nothing here, but the
             // panel can close and reopen inside two seconds, and putting a word back onto a button
@@ -66,8 +78,10 @@ internal static class CopiedWord
             {
                 pressed.Content = settled;
             }
-        };
+        }
 
+        clock.Tick += (_, _) => Settle();
+        Saying.Add(pressed, Settle);
         clock.Start();
     }
 }

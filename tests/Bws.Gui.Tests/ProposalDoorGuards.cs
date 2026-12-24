@@ -1,9 +1,10 @@
-using System.IO;
+using System.Security;
 using System.Windows;
 using Bws.Core;
 using Bws.Core.Assistants;
 using Bws.Core.Planning;
 using Bws.Gui.ViewModels;
+using static Bws.Gui.Tests.ProposalFixture;
 
 namespace Bws.Gui.Tests;
 
@@ -23,7 +24,7 @@ public sealed class ProposalDoorGuards
         var proposed = AssistantProposal.Of(new BulkAction(ActionKind.Stop, ["spooler"]));
         using var onScreen = new EventWaitHandle(false, EventResetMode.ManualReset, proposed.OnScreen);
 
-        var taking = WpfHost.On(() => window.Proposals.Take(proposed, refused: false, again: false));
+        var taking = WpfHost.On(() => window.Proposals.Take(proposed, refused: false));
         WpfHost.Until(() => window.PlanPanel.Visibility == Visibility.Visible, "the plan the assistant asked for opened");
 
         Assert.True(onScreen.WaitOne(TimeSpan.FromSeconds(5)), "bws was not told that the plan is on the screen.");
@@ -72,7 +73,7 @@ public sealed class ProposalDoorGuards
         var (window, model) = await Opened(allowed);
 
         await WpfHost.On(() => window.Proposals.Take(
-            AssistantProposal.Of(new BulkAction(ActionKind.Stop, [service])), refused: false, again: false));
+            AssistantProposal.Of(new BulkAction(ActionKind.Stop, [service])), refused: false));
         WpfHost.Settled();
 
         Assert.Equal(refusal is null, WpfHost.On(() => model.Planned.Showing));
@@ -87,29 +88,12 @@ public sealed class ProposalDoorGuards
         WpfHost.On(window.Close);
     }
 
-    /// <summary>
-    /// After "Restart as admin" the window with rights may run as another account, whose own file allows nothing, and
-    /// the person has seen the plan already.
-    /// </summary>
-    [Fact]
-    public async Task After_a_restart_the_plan_comes_back_without_asking_the_file()
-    {
-        var (window, model) = await Opened(AssistantReach.Off);
-
-        await WpfHost.On(() => window.Proposals.Take(
-            AssistantProposal.Of(new BulkAction(ActionKind.Stop, ["Spooler"])), refused: false, again: true));
-
-        Assert.True(WpfHost.On(() => model.Planned.Showing));
-
-        WpfHost.On(window.Close);
-    }
-
     [Fact]
     public async Task What_cannot_be_read_and_what_has_nothing_to_plan_are_said()
     {
         var (window, model) = await Opened(AssistantReach.Risky);
 
-        await WpfHost.On(() => window.Proposals.Take(null, refused: true, again: false));
+        await WpfHost.On(() => window.Proposals.Take(null, refused: true));
 
         Assert.Equal(Texts.Of("gui.proposal.unreadable"), WpfHost.On(() => model.Says.Problem));
         Assert.False(WpfHost.On(() => model.Planned.Showing));
@@ -124,12 +108,12 @@ public sealed class ProposalDoorGuards
         var (window, model) = await Opened(AssistantReach.Change);
         var proposed = AssistantProposal.Of(new BulkAction(ActionKind.Stop, ["Spooler"]));
 
-        await WpfHost.On(() => window.Proposals.Take(proposed, refused: false, again: false));
+        await WpfHost.On(() => window.Proposals.Take(proposed, refused: false));
         Assert.True(Waits());
 
         var (other, theOther) = await Opened(AssistantReach.Change);
 
-        await WpfHost.On(() => other.Proposals.Take(proposed, refused: false, again: false));
+        await WpfHost.On(() => other.Proposals.Take(proposed, refused: false));
 
         Assert.False(WpfHost.On(() => theOther.Planned.Showing));
         Assert.Equal(Texts.Of("gui.proposal.another"), WpfHost.On(() => theOther.Says.Problem));
@@ -140,7 +124,7 @@ public sealed class ProposalDoorGuards
         Assert.Null(WpfHost.On(() => window.Proposals.Now));
 
         // And a window closed over a plan nobody decided about lets the name go as well.
-        await WpfHost.On(() => window.Proposals.Take(proposed, refused: false, again: false));
+        await WpfHost.On(() => window.Proposals.Take(proposed, refused: false));
         Assert.True(Waits());
 
         WpfHost.On(window.Close);
@@ -159,7 +143,7 @@ public sealed class ProposalDoorGuards
         var (window, model) = await Opened(AssistantReach.Change);
 
         await WpfHost.On(() => window.Proposals.Take(
-            AssistantProposal.Of(new BulkAction(ActionKind.Stop, ["Spooler"])), refused: false, again: false));
+            AssistantProposal.Of(new BulkAction(ActionKind.Stop, ["Spooler"])), refused: false));
         Assert.NotNull(WpfHost.On(() => window.Proposals.Now));
 
         Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
@@ -182,7 +166,7 @@ public sealed class ProposalDoorGuards
         var (window, _) = await Opened(AssistantReach.Change);
 
         await WpfHost.On(() => window.Proposals.Take(
-            AssistantProposal.Of(new BulkAction(ActionKind.SetStartType, ["W32Time"], To: StartSetting.Disabled)), refused: false, again: false));
+            AssistantProposal.Of(new BulkAction(ActionKind.SetStartType, ["W32Time"], To: StartSetting.Disabled)), refused: false));
 
         Assert.True(await WpfHost.On(() => window.Plans.TakeTheOffer(PlanOffer.AlsoStop)));
         Assert.StartsWith(Texts.Of("gui.proposal.because"), WpfHost.On(() => window.PlanPanel.Notice.Text), StringComparison.Ordinal);
@@ -216,7 +200,7 @@ public sealed class ProposalDoorGuards
         var asked = new AccountChange(@".\Printing", Restart: true, RemoveLogonRightFrom: @".\Old");
 
         await WpfHost.On(() => window.Proposals.Take(
-            AssistantProposal.Of(new BulkAction(ActionKind.SetAccount, ["Spooler"], IncludeDependents: true, Account: asked)), refused: false, again: false));
+            AssistantProposal.Of(new BulkAction(ActionKind.SetAccount, ["Spooler"], IncludeDependents: true, Account: asked)), refused: false));
 
         var form = WpfHost.On(() => model.Planned.Question!.Account!);
 
@@ -230,6 +214,80 @@ public sealed class ProposalDoorGuards
 
         Assert.Equal(asked, carried.Account);
         Assert.True(carried.IncludeDependents);
+
+        WpfHost.On(window.Close);
+    }
+
+    /// <summary>
+    /// The plan could run, and the one thing missing is the password, which only the person can type. With an account
+    /// reader, because without one the plan is refused and the button is off for that reason.
+    /// </summary>
+    [Fact]
+    public async Task Only_the_password_stands_between_an_account_and_the_button()
+    {
+        var (window, model) = await Opened(AssistantReach.Risky);
+
+        await WpfHost.On(() => window.Proposals.Take(
+            AssistantProposal.Of(new BulkAction(ActionKind.SetAccount, ["Spooler"], Account: new AccountChange(@".\Printing"))), refused: false));
+
+        var plan = WpfHost.On(() => model.Planned.Plan!);
+
+        Assert.True(plan.IsRunnable);
+        Assert.Contains(plan.Steps, step => step.Operation == StepOperation.CheckPassword);
+        Assert.False(WpfHost.On(() => model.Planned.CanCarryOut));
+        Assert.Equal(Texts.Of("gui.plan.blocked.password"), WpfHost.On(() => model.Planned.CarryOutTip));
+
+        using var typed = new SecureString();
+
+        typed.AppendChar('x');
+        WpfHost.On(() => model.Planned.Question!.Account!.Keep(typed));
+
+        Assert.True(WpfHost.On(() => model.Planned.CanCarryOut));
+
+        WpfHost.On(window.Close);
+    }
+
+    /// <summary>
+    /// The form comes up before its plan does, and a person may close it in between. <c>bws</c> is not told then that
+    /// the plan is on the screen, because the assistant would send the person to look at it.
+    /// </summary>
+    [Fact]
+    public async Task A_form_closed_before_its_plan_came_is_not_reported_as_on_the_screen()
+    {
+        var (window, model) = await Opened(AssistantReach.Risky);
+        var proposed = AssistantProposal.Of(new BulkAction(ActionKind.SetAccount, ["Spooler"], Account: new AccountChange("LocalService")));
+        using var onScreen = new EventWaitHandle(false, EventResetMode.ManualReset, proposed.OnScreen);
+
+        var taking = WpfHost.On(() => window.Proposals.Take(proposed, refused: false));
+
+        WpfHost.Until(() => model.Planned.Question is not null, "the form of the account opened");
+        Assert.True(WpfHost.On(() => model.Planned.Plan is null && model.Planned.Hide()));
+        await taking;
+
+        Assert.False(onScreen.WaitOne(TimeSpan.Zero));
+        Assert.False(Waits());
+        Assert.Equal(string.Empty, WpfHost.On(() => model.Says.Problem));
+
+        WpfHost.On(window.Close);
+    }
+
+    /// <summary>
+    /// A person may have a form of the same kind open over another service when the plan comes. Left where it was, its
+    /// fields would stand over steps they have nothing to do with, and a key in one of them would replace the plan.
+    /// </summary>
+    [Fact]
+    public async Task A_form_the_person_had_open_does_not_stay_over_an_assistants_plan()
+    {
+        var (window, model) = await Opened(AssistantReach.Risky);
+
+        Assert.True(WpfHost.On(() => window.Plans.AskForm(ActionKind.SetRecovery)));
+        Assert.Equal(["W32Time"], WpfHost.On(() => model.Planned.Question!.Asking.ServiceNames));
+
+        await WpfHost.On(() => window.Proposals.Take(
+            AssistantProposal.Of(new BulkAction(ActionKind.SetRecovery, ["Spooler"], Recovery: Telling)), refused: false));
+
+        Assert.Equal(["Spooler"], WpfHost.On(() => model.Planned.Plan!.Action.ServiceNames));
+        Assert.Null(WpfHost.On(() => model.Planned.Question));
 
         WpfHost.On(window.Close);
     }
@@ -259,60 +317,19 @@ public sealed class ProposalDoorGuards
     public async Task A_recovery_opens_as_a_plan_that_spells_out_the_program()
     {
         var (window, _) = await Opened(AssistantReach.Risky);
-        var change = new RecoveryChange(
-            RecoveryParts.Actions | RecoveryParts.Command,
-            new RecoverySettings(
-                new RecoveryList([new RecoveryItem(RecoveryAction.RunProgram, TimeSpan.Zero)], TimeSpan.Zero) { Command = @"C:\Tools\tell.exe now" }, false));
-
         await WpfHost.On(() => window.Proposals.Take(
-            AssistantProposal.Of(new BulkAction(ActionKind.SetRecovery, ["Spooler"], Recovery: change)), refused: false, again: false));
+            AssistantProposal.Of(new BulkAction(ActionKind.SetRecovery, ["Spooler"], Recovery: Telling)), refused: false));
 
         Assert.Contains(
             Texts.Of("gui.proposal.risk.runsAProgram", "Spooler"), WpfHost.On(() => window.PlanPanel.Notice.Text), StringComparison.Ordinal);
-        Assert.Equal(change.To.List.Command, WpfHost.On(() => window.Proposals.Now!.Action.Recovery!.To.List.Command));
+        Assert.Equal(Telling.To.List.Command, WpfHost.On(() => window.Proposals.Now!.Action.Recovery!.To.List.Command));
 
         WpfHost.On(window.Close);
     }
 
-    private static bool Waits()
-    {
-        if (!Mutex.TryOpenExisting(AssistantProposal.Waiting, out var held))
-        {
-            return false;
-        }
-
-        held.Dispose();
-
-        return true;
-    }
-
-    private static async Task<(MainWindow Window, MainViewModel Model)> Opened(AssistantReach allowed)
-    {
-        // The styles a window is made of. Without this the class passes only after another one has loaded them.
-        _ = WpfHost.Resources;
-
-        var model = new MainViewModel(
-            new LiveMachine(Rows.Entry("Spooler", "Print Spooler"), Rows.Entry("W32Time", "Windows Time"), Rows.Entry("WinDefend", "Defender")),
-            new SteppedClock())
-        {
-            Planned = new Planned { Elevated = true }
-        };
-
-        await model.LoadAsync();
-
-        var file = WpfHost.Nowhere();
-
-        AssistantAccess.Write(Path.GetDirectoryName(file.Where)!, allowed);
-
-        var window = WpfHost.Attached(WpfHost.On(() => new MainWindow(file, model)));
-
-        WpfHost.On(() =>
-        {
-            window.Entries.ItemsSource = model.Rows;
-            window.Entries.SelectedItem = model.Rows.First(row => row.ServiceName == "W32Time");
-        });
-        WpfHost.Settled();
-
-        return (window, model);
-    }
+    /// <summary>A recovery that has Windows run a program.</summary>
+    private static readonly RecoveryChange Telling = new(
+        RecoveryParts.Actions | RecoveryParts.Command,
+        new RecoverySettings(
+            new RecoveryList([new RecoveryItem(RecoveryAction.RunProgram, TimeSpan.Zero)], TimeSpan.Zero) { Command = @"C:\Tools\tell.exe now" }, false));
 }

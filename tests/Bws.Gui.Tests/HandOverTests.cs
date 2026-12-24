@@ -141,6 +141,11 @@ public sealed class HandOverTests
     [InlineData("""{"V":3,"Scope":"Services","Query":"","Picked":["Spooler"],"Asked":"Start","Deps":true}""")]
     [InlineData("""{"V":3,"Scope":"Services","Query":"","Picked":["Spooler"],"Asked":"SetStartType","To":"Disabled","Stop":true,"Deps":true}""")]
     [InlineData("""{"V":3,"Scope":"Services","Query":"","Picked":["Spooler"],"Deps":true}""")]
+    // How far an assistant was allowed to go, where it was allowed no change - no plan of its was on a sheet then.
+    [InlineData("""{"V":3,"Scope":"Services","Query":"","Picked":[],"Allowed":"Off"}""")]
+    [InlineData("""{"V":3,"Scope":"Services","Query":"","Picked":[],"Allowed":"Read"}""")]
+    [InlineData("""{"V":3,"Scope":"Services","Query":"","Picked":[],"Allowed":"3"}""")]
+    [InlineData("""{"V":3,"Scope":"Services","Query":"","Picked":[],"Allowed":"risky"}""")]
     [InlineData("""[[[[[[[[[[]]]]]]]]]]""")]
     public void A_hand_over_this_program_could_not_have_written_is_refused_whole(string json)
     {

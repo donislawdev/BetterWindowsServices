@@ -35,7 +35,7 @@ public partial class MainWindow
             await TakeOverAsync(handed.Carried, handed.Refused).ConfigureAwait(true);
 
             // And what an assistant asked for, last, so that its plan is what the person ends up looking at.
-            await Proposals.Take(asked.Proposed, asked.Refused, again: handed.Carried is not null).ConfigureAwait(true);
+            await Proposals.Take(asked.Proposed, asked.Refused, before: handed.Carried?.Allowed).ConfigureAwait(true);
         }
 
         // ONLY IF SOMEBODY CAN SEE IT - a window started minimised reads the machine once and waits
@@ -73,7 +73,8 @@ public partial class MainWindow
             Asked = open?.Action.Kind,
             To = open?.Action.To,
             AlsoStop = open?.Action.AlsoStop == true,
-            Dependents = open?.Action.IncludeDependents == true
+            Dependents = open?.Action.IncludeDependents == true,
+            Allowed = Proposals.Allowed
         };
     }
 

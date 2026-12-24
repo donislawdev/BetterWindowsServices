@@ -1,13 +1,28 @@
+using Bws.Core.Planning;
+
 namespace Bws.Gui.ViewModels;
 
 /// <summary>
 /// Why a plan sheet is open, when the press alone does not say it: a stop that failed, a card on the Tools page, or an
 /// AI assistant that asked. It stays with the sheet when an offer on it is taken or a form under it asks again.
 /// </summary>
-internal sealed class SheetReason(string text)
+/// <param name="words">
+/// The reason in words, for the plan on the sheet - or for none, while a form waits for its first one. Asked again for
+/// every plan that takes the place of the last, because an offer taken adds steps the first words said nothing about.
+/// </param>
+internal sealed class SheetReason(Func<BulkPlan?, string> words)
 {
+    /// <summary>A reason that has nothing to do with what is in the plan.</summary>
+    internal SheetReason(string text)
+        : this(_ => text)
+    {
+    }
+
     /// <summary>What the sheet says before everything else.</summary>
-    internal string Text => text;
+    internal string Text => words(On);
+
+    /// <summary>The plan it stands over now, handed over by the sheet.</summary>
+    internal BulkPlan? On { get; set; }
 
     /// <summary>
     /// Whether the sheet came up by itself a moment ago, over a list somebody may just be clicking in - the button of

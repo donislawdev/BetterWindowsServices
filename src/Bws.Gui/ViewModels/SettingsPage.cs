@@ -74,13 +74,15 @@ public sealed class SettingsPage : Observable
 
         var windowsUses = Found(windowsAsks) ? windowsAsks : Texts.Fallback;
 
+        var languages = SettingOption.NewGroup();
+
         // A KEPT CODE THIS SESSION CANNOT OPEN IN MARKS NO LINE. Marking "same as Windows" would say the
         // person chose it, and they did not - the sentence under the list says what happened instead.
         Languages =
         [
-            new LanguageOption(null, windowsUses, Texts.Of("gui.settings.language.windows", NativeName(windowsUses)), NativeName(windowsUses), kept is null, Chose),
+            new LanguageOption(languages, null, windowsUses, Texts.Of("gui.settings.language.windows", NativeName(windowsUses)), NativeName(windowsUses), kept is null, Chose),
             .. found
-                .Select(code => new LanguageOption(code, code, NativeName(code), NativeName(code), string.Equals(code, kept, StringComparison.OrdinalIgnoreCase), Chose))
+                .Select(code => new LanguageOption(languages, code, code, NativeName(code), NativeName(code), string.Equals(code, kept, StringComparison.OrdinalIgnoreCase), Chose))
                 .OrderBy(option => option.Label, StringComparer.CurrentCultureIgnoreCase)
         ];
 
@@ -285,8 +287,8 @@ public sealed class LanguageOption : SettingOption
 {
     private readonly Action<LanguageOption> _chosen;
 
-    internal LanguageOption(string? code, string opens, string label, string name, bool isOn, Action<LanguageOption> chosen)
-        : base("SettingsLanguage", label, null, isOn)
+    internal LanguageOption(string group, string? code, string opens, string label, string name, bool isOn, Action<LanguageOption> chosen)
+        : base(group, label, null, isOn)
     {
         Code = code;
         Opens = opens;

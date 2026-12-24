@@ -157,6 +157,26 @@ public sealed class CheckWindowGuards
         Assert.Equal(("bws check", Texts.Of(word)), said);
     }
 
+    /// <summary>
+    /// A press on the heels of another. The button used to take the first answer for its own word and keep it, so a copy
+    /// that failed ended with a button saying "Copied" for as long as the window was open.
+    /// </summary>
+    [Fact]
+    public void A_second_copy_right_after_the_first_ends_with_the_buttons_own_word()
+    {
+        _ = WpfHost.Resources;
+
+        var button = WpfHost.On(() => new Button { Tag = "bws check", Content = "before" });
+
+        foreach (var reached in (bool[])[true, false])
+        {
+            WpfHost.On(() => CopiedWord.Ask(this, new RoutedEventArgs(ButtonBase.ClickEvent, button), (_, asked) => asked.Copied = reached));
+        }
+
+        Assert.Equal(Texts.Of("gui.plan.notCopied"), WpfHost.On(() => button.Content as string));
+        WpfHost.Until(() => button.Content as string == "before", "the button got its own word back");
+    }
+
     private static T Find<T>(MainWindow window, string id) where T : FrameworkElement =>
         Beneath(window.CheckPage).OfType<T>().First(element => AutomationProperties.GetAutomationId(element) == id);
 

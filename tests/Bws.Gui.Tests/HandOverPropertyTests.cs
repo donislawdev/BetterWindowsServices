@@ -1,5 +1,6 @@
 using System.Buffers.Text;
 using System.Text;
+using Bws.Core.Assistants;
 using Bws.Core.Planning;
 using Bws.Gui.ViewModels;
 using CsCheck;
@@ -37,6 +38,9 @@ public sealed class HandOverPropertyTests
         (ActionKind.SetStartType, StartSetting.Disabled, true, false)
     ];
 
+    /// <summary>How far an assistant was allowed to go: said only beside a plan of its, which takes one of these two.</summary>
+    private static readonly HashSet<AssistantReach?> WriterReaches = [null, AssistantReach.Change, AssistantReach.Risky];
+
     private static readonly Gen<string> Letter = Gen.Frequency(
         (6, Gen.Char[' ', '~'].Select(character => character.ToString())),
         (2, Gen.Char[(char)0x00A0, (char)0xD7FF].Select(character => character.ToString())),
@@ -62,7 +66,8 @@ public sealed class HandOverPropertyTests
         Query,
         Gen.Frequency((6, Name.Array[0, 8]), (1, Name.Array[20, 80])),
         Gen.OneOf([.. WriterShapes]),
-        (scope, query, picked, plan) => new HandOver
+        Gen.OneOf([.. WriterReaches]),
+        (scope, query, picked, plan, allowed) => new HandOver
         {
             Scope = scope,
             Query = query,
@@ -70,7 +75,8 @@ public sealed class HandOverPropertyTests
             Asked = plan.Asked,
             To = plan.To,
             AlsoStop = plan.AlsoStop,
-            Dependents = plan.Dependents
+            Dependents = plan.Dependents,
+            Allowed = allowed
         });
 
     [Fact]
@@ -93,7 +99,8 @@ public sealed class HandOverPropertyTests
             Picked = ["Spooler", "AMD Crash Defender Service"],
             Asked = ActionKind.SetStartType,
             To = StartSetting.Disabled,
-            AlsoStop = true
+            AlsoStop = true,
+            Allowed = AssistantReach.Change
         }.Encode();
 
         var json = Encoding.UTF8.GetString(Base64Url.DecodeFromChars(argument));
@@ -139,7 +146,9 @@ public sealed class HandOverPropertyTests
 
         return new[] { QueryCame(handed, carried), PicksCame(handed, carried), RoomLeft(handed, carried) }
             .FirstOrDefault(said => said is not null)
-            ?? (carried.Scope == handed.Scope ? null : $"The scope came back as {carried.Scope}.");
+            ?? ((carried.Scope, carried.Allowed) == (handed.Scope, handed.Allowed)
+                ? null
+                : $"The scope came back as {carried.Scope}, and what was allowed as {carried.Allowed}.");
     }
 
     private static string? QueryCame(HandOver handed, HandOver carried) =>
@@ -166,9 +175,9 @@ public sealed class HandOverPropertyTests
             ? "Something was left behind with room to spare."
             : null;
 
-    /// <summary>What the window could not have written, or nothing - three questions asked apart.</summary>
+    /// <summary>What the window could not have written, or nothing - each question asked apart.</summary>
     private static string? Impossible(HandOver carried) =>
-        new[] { PlanImpossible(carried), NamesImpossible(carried), QueryImpossible(carried) }
+        new[] { PlanImpossible(carried), NamesImpossible(carried), QueryImpossible(carried), ReachImpossible(carried) }
             .FirstOrDefault(said => said is not null);
 
     /// <summary>A plan in a shape the window never has open, or any plan over nothing picked.</summary>
@@ -176,6 +185,9 @@ public sealed class HandOverPropertyTests
         WriterShapes.Contains(Shape(carried)) && (carried.Picked.Count > 0 || Shape(carried) == (null, null, false, false))
             ? null
             : $"Taken with a plan the window never has open: {Shape(carried)} over {carried.Picked.Count} picked.";
+
+    private static string? ReachImpossible(HandOver carried) =>
+        WriterReaches.Contains(carried.Allowed) ? null : $"Taken with a reach that lets no change through: {carried.Allowed}.";
 
     private static string? NamesImpossible(HandOver carried) =>
         carried.Picked.All(name => name.Length is > 0 and <= 256 && !name.Any(char.IsControl))

@@ -98,6 +98,12 @@ internal sealed record HandOver
     public bool QueryLeftBehind { get; init; }
 
     /// <summary>
+    /// How far an assistant was allowed to go, when a plan it asked for was on the sheet (ProposalDoor.Allowed). It
+    /// crosses beside the proposal and not in it, because the proposal is written by <c>bws</c>, which has no say here.
+    /// </summary>
+    public AssistantReach? Allowed { get; init; }
+
+    /// <summary>
     /// The argument's value, always one the reading side accepts.
     ///
     /// <b>Until 2026-10-05 that was not true, and a long query lost everything.</b> The query was
@@ -152,7 +158,8 @@ internal sealed record HandOver
             Stop = handOver.AlsoStop,
             Deps = handOver.Dependents,
             Left = handOver.PickedLeftBehind,
-            QLeft = handOver.QueryLeftBehind
+            QLeft = handOver.QueryLeftBehind,
+            Allowed = handOver.Allowed?.ToString()
         };
 
         return PassedArgument.Write(wire);
@@ -170,7 +177,8 @@ internal sealed record HandOver
             || (wire.QLeft && query.Length > 0)
             || wire.Picked is not { } picked
             || !picked.All(IsName)
-            || !Plan(wire, out var asked, out var to))
+            || !Plan(wire, out var asked, out var to)
+            || !Reached(wire.Allowed, out var allowed))
         {
             return null;
         }
@@ -186,8 +194,17 @@ internal sealed record HandOver
             AlsoStop = picked.Length > 0 && wire.Stop,
             Dependents = picked.Length > 0 && wire.Deps,
             PickedLeftBehind = wire.Left,
-            QueryLeftBehind = wire.QLeft
+            QueryLeftBehind = wire.QLeft,
+            Allowed = allowed
         };
+    }
+
+    /// <summary>Nothing, or a reach that lets an assistant ask for a change - with a lower one no plan of its was open.</summary>
+    private static bool Reached(string? text, out AssistantReach? allowed)
+    {
+        allowed = PassedArgument.Named(text, out AssistantReach reach) && reach >= AssistantReach.Change ? reach : null;
+
+        return text is null || allowed is not null;
     }
 
     /// <summary>
@@ -247,5 +264,6 @@ internal sealed record HandOver
         public bool Deps { get; init; }
         public bool Left { get; init; }
         public bool QLeft { get; init; }
+        public string? Allowed { get; init; }
     }
 }

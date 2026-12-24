@@ -5,8 +5,8 @@ namespace Bws.Gui.ViewModels;
 /// Drawn by SettingOptionTemplate in Themes/Settings.xaml.
 /// </summary>
 /// <param name="group">
-/// The list this line belongs to. Each button stands in a presenter of its own, and WPF would otherwise make each one
-/// a group of one.
+/// The list this line belongs to, from <see cref="NewGroup"/>. Each button stands in a presenter of its own, and WPF
+/// would otherwise make each one a group of one.
 /// </param>
 /// <param name="label">What the line says.</param>
 /// <param name="what">What the person gets from it, under the line - or nothing where the line says it all.</param>
@@ -14,6 +14,12 @@ namespace Bws.Gui.ViewModels;
 public abstract class SettingOption(string group, string label, string? what, bool isOn) : Observable
 {
     private bool _isOn = isOn;
+
+    /// <summary>
+    /// The name of one list. Another one every time, because WPF keeps one mark to a name in the whole window, and a
+    /// window can hold the same list twice - the sheet of samples does.
+    /// </summary>
+    internal static string NewGroup() => Guid.NewGuid().ToString();
 
     public string Group { get; } = group;
 

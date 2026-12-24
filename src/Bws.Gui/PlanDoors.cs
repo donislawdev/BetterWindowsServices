@@ -294,7 +294,7 @@ internal sealed class PlanDoors
             return;
         }
 
-        if (!_model.Planned.Show(plan, label))
+        if (!_model.Planned.Show(plan, label, form: form))
         {
             _model.Planned.Ask(form, asking, label);
         }

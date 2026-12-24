@@ -18,6 +18,7 @@ namespace Bws.Gui.ViewModels;
 public sealed class AssistantSettings : Observable
 {
     private readonly AssistantHands _hands;
+    private readonly string _reaches = SettingOption.NewGroup();
     private AssistantAccessReading _access;
     private AssistantApp _app = AssistantApps.All[0];
     private string? _program;
@@ -39,10 +40,12 @@ public sealed class AssistantSettings : Observable
             Reach(AssistantReach.Risky, Texts.Of("gui.assistants.risky"), Texts.Of("gui.assistants.risky.what"))
         ];
 
+        var apps = SettingOption.NewGroup();
+
         Apps =
         [
             .. AssistantApps.All.Select(app => new SettingOption<AssistantApp>(
-                app, "AssistantApp", app.Name.Length > 0 ? app.Name : Texts.Of("gui.assistants.app.other"), null, app == _app, ChoseApp))
+                app, apps, app.Name.Length > 0 ? app.Name : Texts.Of("gui.assistants.app.other"), null, app == _app, ChoseApp))
         ];
     }
 
@@ -105,7 +108,7 @@ public sealed class AssistantSettings : Observable
     private bool IsMarked(AssistantReach reach) => _access.Fault is null && _access.Reach == reach;
 
     private SettingOption<AssistantReach> Reach(AssistantReach reach, string label, string what) =>
-        new(reach, "AssistantReach", label, what, IsMarked(reach), option => Rethink(_hands.Allow(option.Value)));
+        new(reach, _reaches, label, what, IsMarked(reach), option => Rethink(_hands.Allow(option.Value)));
 
     private void ChoseApp(SettingOption<AssistantApp> option)
     {

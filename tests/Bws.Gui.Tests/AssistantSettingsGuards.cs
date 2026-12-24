@@ -39,6 +39,28 @@ public sealed class AssistantSettingsGuards
         }
     }
 
+    /// <summary>
+    /// The sheet of samples draws this card several times in one window. WPF keeps one mark to a group in the whole
+    /// window, so with a shared name a press in one card would take the mark out of every other.
+    /// </summary>
+    [Fact]
+    public void A_press_in_one_card_leaves_the_marks_of_another()
+    {
+        var kept = AssistantReach.Read;
+        var pressed = Drawn(new AssistantSettings(Asking(() => new AssistantAccessReading(kept, null), reach =>
+        {
+            kept = reach;
+
+            return null;
+        })));
+        var other = Drawn(new AssistantSettings(Asking(() => new AssistantAccessReading(AssistantReach.Risky, null), _ => null)));
+
+        Press(pressed, 2);
+
+        Assert.Equal([false, false, true, false], Marks(pressed));
+        Assert.Equal([false, false, false, true], Marks(other));
+    }
+
     /// <summary>A write that Windows refused leaves the mark where the file is, and says so.</summary>
     [Fact]
     public void A_press_that_was_not_kept_does_not_stay_marked()
