@@ -11,6 +11,12 @@ namespace Bws.Gui.Tests;
 /// </summary>
 internal static class ProposalFixture
 {
+    /// <summary>
+    /// The mutex these windows hold among themselves. The program's own belongs to the whole session of Windows: the
+    /// tests of the command line, which run beside these in CI, and a window somebody works in would both see it.
+    /// </summary>
+    internal static readonly string Held = @"Local\Bws.Gui.Tests." + Guid.NewGuid();
+
     /// <param name="allowed">What the file of this account says.</param>
     /// <param name="elevated">Whether the window has administrator rights, as one started by "Restart as admin" has.</param>
     /// <param name="behindTheSpooler">A service that needs the print spooler to run.</param>
@@ -44,6 +50,9 @@ internal static class ProposalFixture
 
         WpfHost.On(() =>
         {
+            // What the window comes with is the name bws looks for.
+            Assert.Equal(AssistantProposal.Waiting, window.Proposals.HeldAs);
+            window.Proposals.HeldAs = Held;
             window.Entries.ItemsSource = model.Rows;
             window.Entries.SelectedItem = model.Rows.First(row => row.ServiceName == "W32Time");
         });
@@ -52,10 +61,10 @@ internal static class ProposalFixture
         return (window, model);
     }
 
-    /// <summary>Whether a window holds the name of a waiting plan, which is what <c>bws</c> looks for.</summary>
+    /// <summary>Whether a window holds the mutex of a waiting plan, which is what <c>bws</c> looks for.</summary>
     internal static bool Waits()
     {
-        if (!Mutex.TryOpenExisting(AssistantProposal.Waiting, out var held))
+        if (!Mutex.TryOpenExisting(Held, out var held))
         {
             return false;
         }

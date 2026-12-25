@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - 具備搜尋功能的 services.msc 替代工具">
 <meta name="description" content="免費開放原始碼的 services.msc 替代工具。用查詢語言搜尋服務，在每次變更執行前預覽，並查看自昨天以來發生了哪些漂移。">
 <meta name="nav" content="首頁">
-<meta name="translated-from" content="728d26686074">
+<meta name="translated-from" content="230bd3e16f5b">
 
 <!--
   首頁。這裡的每一句話在 README.md 中都有對應內容，而 README.md 在撰寫之前已對照執行中的
@@ -85,20 +85,56 @@
   </div>
 </section>
 
-<section class="band">
+<section class="band" id="features">
   <div class="wrap">
     <span class="eyebrow">它能做什麼</span>
-    <h2>視窗和命令列共用同一個引擎</h2>
-    <div class="grid">
-      <div class="card"><h3>提問，而不是捲動</h3><p><code>start:auto !status:running</code> 的意思是<em>應該在執行卻沒有執行的內容</em>。同一種語言既用於搜尋框，也用於 <code>bws list --query</code>，輸入時還會提示欄位。</p></div>
-      <div class="card"><h3>在任何動作發生前先展示計畫</h3><p>每一次停止、啟動、重新啟動和啟動類型變更，都會連同被一併關閉的服務一起預覽，而預覽就是實際執行的內容。</p></div>
-      <div class="card"><h3>告訴你哪些內容發生了漂移，以及是誰改的</h3><p><code>bws snapshot create</code> 把電腦凍結到檔案中，<code>bws snapshot diff</code> 告訴你之後發生了哪些變化，把組態與僅僅是啟動或停止區分開。<code>bws history</code> 從 System 記錄檔中告訴你是誰變更了啟動類型、誰安裝了服務。視窗在 <em>Audit</em> 下完成這三件事。</p></div>
-      <div class="card"><h3>一鍵修復常見問題</h3><p><em>Tools</em> 索引標籤和 <code>bws tool fix</code> 會重新啟動無法列印的印表機、沒了聲音或卡住的搜尋背後的服務，連同依賴它的內容，走的是與其他所有動作相同的計畫。該索引標籤中的另一個工具會列出開啟記憶體完整性後 Windows 會封鎖的驅動程式。</p></div>
-      <div class="card"><h3>停止停不下來的服務</h3><p>先禮貌地要求，只有失敗時才結束處理程序，並列出同在該處理程序中的每一個其他服務。</p></div>
-      <div class="card"><h3>展示 <code>services.msc</code> 隱藏的內容</h3><p>誰替可執行檔簽章、Windows 是否信任它、觸發程序、特殊權限、安全性描述元、處理程序及其記憶體。既以欄的形式顯示，也可以作為搜尋條件。</p></div>
-      <div class="card"><h3>無法讀取時會明說</h3><p>無法讀取的欄位會回報為未讀取，絕不會顯示為空白。沒有系統管理員權限時產生的快照，會在檔案內部註明這一點。</p></div>
-      <div class="card"><h3>融入指令碼</h3><p>每個命令都支援 <code>--json</code>，每種結束方式都有結束代碼，當差異發現漂移時傳回 <code>5</code>。</p></div>
-      <div class="card"><h3>單一檔案，離線執行</h3><p>解壓縮即用，或為整台電腦安裝。無需安裝 .NET，也從不連上網際網路。讀取不需要系統管理員權限。GPL-3.0。</p></div>
+    <h2>功能</h2>
+    <p class="lede">同一個引擎上的視窗和命令列，在你允許後，AI 助理也可以使用它。</p>
+    <div class="features">
+      <div class="feature-group">
+        <h3>尋找</h3>
+        <ul class="points points-ok">
+          <li><strong>依任何欄位搜尋。</strong><code>start:auto !status:running</code> 找出應自動啟動卻沒有執行的服務。輸入時會提示欄位，搜尋還可以用一個名稱儲存下來。</li>
+          <li><strong>先看電腦的狀態。</strong>視窗開啟時先顯示數字：哪些正在執行，哪些應該執行卻沒有執行，哪些指向已經不存在的檔案。</li>
+          <li><strong>看到 <code>services.msc</code> 隱藏的內容。</strong>驅動程式、檔案由誰簽章、觸發程序、特殊權限、安全性描述元、處理程序及其記憶體。</li>
+          <li><strong>標籤和備註。</strong>用你自己的話描述服務，之後用 <code>tag:prod</code> 再次找到它。</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>變更</h3>
+        <ul class="points points-ok">
+          <li><strong>預覽每一項變更。</strong>計畫會列出每個步驟，以及會隨之停止的每個服務。你看到的就是將要執行的，報告的最後是讓一切恢復原狀的命令。</li>
+          <li><strong>變更 <code>services.msc</code> 能變更的內容。</strong>啟動、停止、重新啟動、暫停、啟動類型、復原和帳戶。</li>
+          <li><strong>一次處理多個服務。</strong>選取若干列，用一份計畫啟動、停止或重新啟動它們。</li>
+          <li><strong>停止停不下來的服務。</strong>先要求它停止，只有失敗時才結束它的處理程序。</li>
+          <li><strong>快速修復。</strong>針對列印佇列卡住、沒有聲音、搜尋找不到任何內容等問題的現成解決辦法。</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>稽核</h3>
+        <ul class="points points-ok">
+          <li><strong>快照。</strong>把所有服務和驅動程式儲存到一個檔案，一週後看看有哪些變化。</li>
+          <li><strong>是誰改的。</strong>來自 System 記錄檔的啟動類型變更和已安裝的服務，附帶帳戶和時間。</li>
+          <li><strong>一切都如預期嗎？</strong>一個回答，是或否，並列出每個不符合的服務的名稱。</li>
+          <li><strong>記憶體完整性。</strong>在你開啟它之前，就知道 Windows 會封鎖哪些驅動程式。</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>自動化</h3>
+        <ul class="points points-ok">
+          <li><strong>命令列。</strong><code>bws</code> 可以完成同樣的工作，並提供 <code>--dry-run</code>、<code>--json</code> 和結束代碼，供指令碼和監控使用。</li>
+          <li><strong>AI 助理。</strong>Claude、ChatGPT、VS Code 等可以透過 MCP 檢視服務並要求變更。在你允許之前它一直是關閉的，按下按鈕的始終是你。</li>
+          <li><strong>CSV 匯出。</strong>清單、比較結果、變更歷程記錄和驅動程式檢查結果。</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>信任</h3>
+        <ul class="points points-ok">
+          <li><strong>離線。</strong>沒有遙測，不檢查更新，無需登入。</li>
+          <li><strong>說明哪些內容沒能讀取。</strong>絕不會用一個空欄位冒充答案。</li>
+          <li><strong>一個已簽章的檔案。</strong>解壓縮即可執行，無需安裝 .NET，也可以使用安裝程式。檢視不需要系統管理員權限。免費，GPL-3.0。</li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>

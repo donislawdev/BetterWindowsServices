@@ -58,7 +58,11 @@ internal interface IAssistantWindow
 /// another until somebody says yes to be left alone.
 /// </para>
 /// </summary>
-internal sealed class AssistantWindow : IAssistantWindow
+/// <param name="waiting">
+/// The mutex of a waiting plan: <see cref="AssistantProposal.Waiting"/>. A test hands in a name of its own, because
+/// that one belongs to the whole session of Windows and other tests and the program itself hold it meanwhile.
+/// </param>
+internal sealed class AssistantWindow(string waiting) : IAssistantWindow
 {
     private const string Program = "BetterWindowsServices.exe";
 
@@ -80,7 +84,7 @@ internal sealed class AssistantWindow : IAssistantWindow
         {
             try
             {
-                if (!Mutex.TryOpenExisting(AssistantProposal.Waiting, out var held))
+                if (!Mutex.TryOpenExisting(waiting, out var held))
                 {
                     return false;
                 }

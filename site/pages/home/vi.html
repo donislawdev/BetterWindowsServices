@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - thay thế services.msc có tìm kiếm">
 <meta name="description" content="Công cụ thay thế services.msc miễn phí, mã nguồn mở. Tìm dịch vụ bằng ngôn ngữ truy vấn, xem trước mọi thay đổi và biết điều gì đã lệch kể từ hôm qua.">
 <meta name="nav" content="Trang chủ">
-<meta name="translated-from" content="728d26686074">
+<meta name="translated-from" content="230bd3e16f5b">
 
 <!--
   Trang chủ. Mỗi câu ở đây đều có câu tương ứng trong README.md, và câu đó đã được kiểm tra với
@@ -87,20 +87,56 @@
   </div>
 </section>
 
-<section class="band">
+<section class="band" id="features">
   <div class="wrap">
     <span class="eyebrow">Nó làm gì</span>
-    <h2>Một cửa sổ và một dòng lệnh trên cùng một lõi</h2>
-    <div class="grid">
-      <div class="card"><h3>Hỏi thay vì cuộn</h3><p><code>start:auto !status:running</code> nghĩa là <em>những gì lẽ ra phải chạy mà không chạy</em>. Một ngôn ngữ, trong ô tìm kiếm và trong <code>bws list --query</code>, với các trường được gợi ý khi bạn gõ.</p></div>
-      <div class="card"><h3>Cho xem kế hoạch trước khi có gì xảy ra</h3><p>Mỗi lần dừng, khởi động, khởi động lại và đổi kiểu khởi động đều được xem trước cùng với các dịch vụ bị kéo theo, và bản xem trước chính là thứ sẽ chạy.</p></div>
-      <div class="card"><h3>Cho biết điều gì đã lệch, và ai đã thay đổi</h3><p><code>bws snapshot create</code> đóng băng máy vào một tệp, và <code>bws snapshot diff</code> cho biết điều gì đã thay đổi từ đó, cấu hình tách riêng khỏi những gì chỉ vừa khởi động hoặc dừng. <code>bws history</code> cho biết, từ nhật ký System, ai đã đổi kiểu khởi động và ai đã cài một dịch vụ. Cửa sổ làm cả ba dưới <em>Audit</em>.</p></div>
-      <div class="card"><h3>Sửa một sự cố phổ biến chỉ bằng một lần nhấn</h3><p>Thẻ <em>Tools</em> và <code>bws tool fix</code> khởi động lại dịch vụ đằng sau máy in không in, âm thanh biến mất hoặc tìm kiếm bị treo, cùng với những gì phụ thuộc vào nó, qua cùng một kế hoạch như mọi thứ khác. Một công cụ khác ở đó nêu tên những trình điều khiển mà Windows sẽ chặn khi Tính toàn vẹn bộ nhớ được bật.</p></div>
-      <div class="card"><h3>Dừng một dịch vụ không chịu dừng</h3><p>Nó hỏi lịch sự trước và chỉ kết thúc tiến trình nếu điều đó thất bại, nêu tên mọi dịch vụ khác sống trong đó.</p></div>
-      <div class="card"><h3>Cho xem những gì <code>services.msc</code> giấu</h3><p>Ai đã ký tệp thực thi và Windows có tin nó không, trình kích hoạt, đặc quyền, bộ mô tả bảo mật, tiến trình và bộ nhớ của nó. Dưới dạng cột, và dưới dạng thứ để tìm kiếm.</p></div>
-      <div class="card"><h3>Nói khi không đọc được điều gì</h3><p>Một trường không đọc được sẽ được báo là chưa đọc, không bao giờ hiển thị là trống. Một bản chụp lấy khi không có quyền quản trị nói điều đó ngay trong tệp.</p></div>
-      <div class="card"><h3>Khớp với script</h3><p><code>--json</code> ở mọi lệnh, một mã thoát cho mọi kết cục, và <code>5</code> khi một lần so sánh phát hiện sai lệch.</p></div>
-      <div class="card"><h3>Chạy từ một tệp, ngoại tuyến</h3><p>Giải nén và chạy, hoặc cài cho cả máy. Không có .NET để cài, và nó không bao giờ kết nối với internet. Đọc không cần quyền quản trị. GPL-3.0.</p></div>
+    <h2>Tính năng</h2>
+    <p class="lede">Một cửa sổ và một dòng lệnh trên cùng một bộ máy, và trợ lý AI cũng dùng được khi bạn cho phép.</p>
+    <div class="features">
+      <div class="feature-group">
+        <h3>Tìm</h3>
+        <ul class="points points-ok">
+          <li><strong>Tìm theo bất kỳ trường nào.</strong> <code>start:auto !status:running</code> là những gì tự khởi động nhưng không chạy. Tên trường được gợi ý khi bạn gõ, và một tìm kiếm có thể được lưu dưới một cái tên.</li>
+          <li><strong>Xem tình trạng của máy trước.</strong> Cửa sổ mở ra với các con số: cái gì đang chạy, cái gì đáng lẽ phải chạy mà không chạy, cái gì trỏ tới một tệp không còn nữa.</li>
+          <li><strong>Xem những gì <code>services.msc</code> giấu.</strong> Trình điều khiển, ai đã ký tệp, trình kích hoạt, đặc quyền, bộ mô tả bảo mật, tiến trình và bộ nhớ của nó.</li>
+          <li><strong>Thẻ và ghi chú.</strong> Lời của chính bạn về một dịch vụ, tìm lại được bằng <code>tag:prod</code>.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Thay đổi</h3>
+        <ul class="points points-ok">
+          <li><strong>Xem trước mọi thay đổi.</strong> Kế hoạch nêu tên từng bước và từng dịch vụ sẽ dừng theo. Những gì bạn thấy là những gì được thực hiện, và báo cáo kết thúc bằng các lệnh đưa mọi thứ trở lại như cũ.</li>
+          <li><strong>Thay đổi những gì <code>services.msc</code> thay đổi.</strong> Khởi động, dừng, khởi động lại, tạm dừng, kiểu khởi động, phục hồi và tài khoản.</li>
+          <li><strong>Nhiều dịch vụ cùng lúc.</strong> Chọn các hàng rồi khởi động, dừng hoặc khởi động lại chúng bằng một kế hoạch.</li>
+          <li><strong>Dừng một dịch vụ không chịu dừng.</strong> Dịch vụ được yêu cầu dừng trước, và tiến trình của nó chỉ bị kết thúc nếu điều đó thất bại.</li>
+          <li><strong>Sửa nhanh.</strong> Cách xử lý có sẵn cho hàng đợi in bị kẹt, âm thanh biến mất, tìm kiếm không ra gì và nhiều sự cố khác.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Kiểm toán</h3>
+        <ul class="points points-ok">
+          <li><strong>Bản chụp.</strong> Lưu mọi dịch vụ và trình điều khiển vào một tệp, và một tuần sau xem điều gì đã thay đổi.</li>
+          <li><strong>Ai đã thay đổi.</strong> Kiểu khởi động và các dịch vụ được cài đặt, kèm tài khoản và thời gian, từ nhật ký System.</li>
+          <li><strong>Mọi thứ có đúng như mong muốn không?</strong> Một câu trả lời, có hoặc không, và tên của từng dịch vụ chưa đúng.</li>
+          <li><strong>Tính toàn vẹn bộ nhớ.</strong> Những trình điều khiển mà Windows sẽ chặn, trước khi bạn bật nó lên.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Tự động hóa</h3>
+        <ul class="points points-ok">
+          <li><strong>Dòng lệnh.</strong> <code>bws</code> làm cùng công việc đó, với <code>--dry-run</code>, <code>--json</code> và mã thoát cho tập lệnh và giám sát.</li>
+          <li><strong>Trợ lý AI.</strong> Claude, ChatGPT, VS Code và các trợ lý khác có thể xem dịch vụ qua MCP và đề nghị một thay đổi. Tính năng này tắt cho đến khi bạn cho phép, và chính bạn là người nhấn nút.</li>
+          <li><strong>Xuất CSV.</strong> Danh sách, một bản so sánh, lịch sử thay đổi và kết quả kiểm tra trình điều khiển.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Tin cậy</h3>
+        <ul class="points points-ok">
+          <li><strong>Ngoại tuyến.</strong> Không đo từ xa, không kiểm tra cập nhật, không đăng nhập.</li>
+          <li><strong>Nói rõ những gì không đọc được.</strong> Không bao giờ có một trường trống trông như câu trả lời.</li>
+          <li><strong>Một tệp đã ký.</strong> Giải nén và chạy, không cần cài .NET, hoặc dùng trình cài đặt. Xem thì không cần quyền quản trị. Miễn phí, GPL-3.0.</li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>

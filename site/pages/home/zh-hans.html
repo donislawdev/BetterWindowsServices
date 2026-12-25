@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - 带搜索功能的 services.msc 替代工具">
 <meta name="description" content="免费开源的 services.msc 替代工具。用查询语言搜索服务，在每次更改执行前预览，并查看自昨天以来发生了哪些漂移。">
 <meta name="nav" content="首页">
-<meta name="translated-from" content="728d26686074">
+<meta name="translated-from" content="230bd3e16f5b">
 
 <!--
   首页。这里的每一句话在 README.md 中都有对应内容，而 README.md 在撰写之前已对照运行中的
@@ -85,20 +85,56 @@
   </div>
 </section>
 
-<section class="band">
+<section class="band" id="features">
   <div class="wrap">
     <span class="eyebrow">它能做什么</span>
-    <h2>窗口和命令行共用同一个引擎</h2>
-    <div class="grid">
-      <div class="card"><h3>提问，而不是滚动</h3><p><code>start:auto !status:running</code> 的意思是<em>应该在运行却没有运行的内容</em>。同一种语言既用于搜索框，也用于 <code>bws list --query</code>，输入时还会提示字段。</p></div>
-      <div class="card"><h3>在任何操作发生前先展示计划</h3><p>每一次停止、启动、重启和启动类型更改，都会连同被一并关闭的服务一起预览，而预览就是实际执行的内容。</p></div>
-      <div class="card"><h3>告诉你哪些内容发生了漂移，以及是谁改的</h3><p><code>bws snapshot create</code> 把计算机冻结到文件中，<code>bws snapshot diff</code> 告诉你之后发生了哪些变化，把配置与仅仅是启动或停止区分开。<code>bws history</code> 从 System 日志中告诉你是谁更改了启动类型、谁安装了服务。窗口在 <em>Audit</em> 下完成这三件事。</p></div>
-      <div class="card"><h3>一键修复常见问题</h3><p><em>Tools</em> 选项卡和 <code>bws tool fix</code> 会重启无法打印的打印机、没了声音或卡住的搜索背后的服务，连同依赖它的内容，走的是与其他所有操作相同的计划。该选项卡中的另一个工具会列出开启内存完整性后 Windows 会阻止的驱动程序。</p></div>
-      <div class="card"><h3>停止停不下来的服务</h3><p>先礼貌地请求，只有失败时才结束进程，并列出同在该进程中的每一个其他服务。</p></div>
-      <div class="card"><h3>展示 <code>services.msc</code> 隐藏的内容</h3><p>谁给可执行文件签了名、Windows 是否信任它、触发器、特权、安全描述符、进程及其内存。既以列的形式显示，也可以作为搜索条件。</p></div>
-      <div class="card"><h3>无法读取时会明说</h3><p>无法读取的字段会报告为未读取，绝不会显示为空。没有管理员权限时生成的快照，会在文件内部注明这一点。</p></div>
-      <div class="card"><h3>融入脚本</h3><p>每个命令都支持 <code>--json</code>，每种结束方式都有退出代码，当差异发现漂移时返回 <code>5</code>。</p></div>
-      <div class="card"><h3>单个文件，离线运行</h3><p>解压即用，或为整台计算机安装。无需安装 .NET，也从不连接互联网。读取不需要管理员权限。GPL-3.0。</p></div>
+    <h2>功能</h2>
+    <p class="lede">同一个引擎上的窗口和命令行，在你允许后，AI 助手也可以使用它。</p>
+    <div class="features">
+      <div class="feature-group">
+        <h3>查找</h3>
+        <ul class="points points-ok">
+          <li><strong>按任意字段搜索。</strong><code>start:auto !status:running</code> 找出应自动启动却没有运行的服务。输入时会提示字段，搜索还可以用一个名称保存下来。</li>
+          <li><strong>先看计算机的状态。</strong>窗口打开时先显示数字：哪些正在运行，哪些应该运行却没有运行，哪些指向已经不存在的文件。</li>
+          <li><strong>看到 <code>services.msc</code> 隐藏的内容。</strong>驱动程序、文件由谁签名、触发器、特权、安全描述符、进程及其内存。</li>
+          <li><strong>标签和备注。</strong>用你自己的话描述服务，之后用 <code>tag:prod</code> 再次找到它。</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>更改</h3>
+        <ul class="points points-ok">
+          <li><strong>预览每一项更改。</strong>计划会列出每个步骤，以及会随之停止的每个服务。你看到的就是将要执行的，报告的最后是让一切恢复原状的命令。</li>
+          <li><strong>更改 <code>services.msc</code> 能更改的内容。</strong>启动、停止、重新启动、暂停、启动类型、恢复和账户。</li>
+          <li><strong>一次处理多个服务。</strong>选中若干行，用一份计划启动、停止或重新启动它们。</li>
+          <li><strong>停止停不下来的服务。</strong>先请求它停止，只有失败时才结束它的进程。</li>
+          <li><strong>快速修复。</strong>针对打印队列卡住、没有声音、搜索找不到任何内容等问题的现成解决办法。</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>审计</h3>
+        <ul class="points points-ok">
+          <li><strong>快照。</strong>把所有服务和驱动程序保存到一个文件，一周后看看有哪些变化。</li>
+          <li><strong>是谁改的。</strong>来自 System 日志的启动类型更改和已安装的服务，附带账户和时间。</li>
+          <li><strong>一切都如预期吗？</strong>一个回答，是或否，并列出每个不符合的服务的名称。</li>
+          <li><strong>内存完整性。</strong>在你开启它之前，就知道 Windows 会阻止哪些驱动程序。</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>自动化</h3>
+        <ul class="points points-ok">
+          <li><strong>命令行。</strong><code>bws</code> 可以完成同样的工作，并提供 <code>--dry-run</code>、<code>--json</code> 和退出代码，供脚本和监控使用。</li>
+          <li><strong>AI 助手。</strong>Claude、ChatGPT、VS Code 等可以通过 MCP 查看服务并请求更改。在你允许之前它一直是关闭的，按下按钮的始终是你。</li>
+          <li><strong>CSV 导出。</strong>列表、比较结果、更改历史和驱动程序检查结果。</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>信任</h3>
+        <ul class="points points-ok">
+          <li><strong>离线。</strong>没有遥测，不检查更新，无需登录。</li>
+          <li><strong>说明哪些内容没能读取。</strong>绝不会用一个空字段冒充答案。</li>
+          <li><strong>一个已签名的文件。</strong>解压即可运行，无需安装 .NET，也可以使用安装程序。查看不需要管理员权限。免费，GPL-3.0。</li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>

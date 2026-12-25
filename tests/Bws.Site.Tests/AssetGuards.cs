@@ -32,8 +32,8 @@ public sealed class AssetGuards
     /// <b>Why a copy at all, rather than the generator reading src/.</b> The Pages workflow builds
     /// from the repository and the generator is told not to reach into <c>src/</c> for anything
     /// but the two files it parses - the site's assets are the site's. The copy is the price, and
-    /// this test is what makes the price payable. Re-copy it after running
-    /// <c>tools/icon/make-ico.ps1</c>.
+    /// this test is what makes the price payable. <c>tools/icon/icon.py</c> writes
+    /// both.
     /// </summary>
     [Fact]
     public void The_sites_favicon_is_the_programs_icon()
@@ -84,72 +84,6 @@ public sealed class AssetGuards
             width == declared.GetProperty("width").GetInt32() && height == declared.GetProperty("height").GetInt32(),
             $"{relative} is {width} by {height} and site.json tells every page it is "
             + $"{declared.GetProperty("width").GetInt32()} by {declared.GetProperty("height").GetInt32()}. "
-            + "Redraw it with tools/site/social-preview.ps1, which refuses a size site.json does not declare.");
-    }
-
-    /// <summary>
-    /// The words on the card are all there and both of its tables have three columns.
-    ///
-    /// <b>The drawing tool is outside git and cannot be tested from here, so this tests its
-    /// input.</b> A missing string would be drawn as an empty box and a row of a different length
-    /// would be drawn off the edge of a panel - both in an image only a stranger ever sees.
-    ///
-    /// <b>The number of picked rows is checked against the rows that exist</b>, because the card
-    /// draws the first <c>picked</c> of them on the selection colour and a count larger than the
-    /// list would simply highlight everything without complaining.
-    /// </summary>
-    [Fact]
-    public void The_social_cards_words_are_complete()
-    {
-        var card = JsonDocument.Parse(File.ReadAllText(Path.Combine(Repository.Root(), "site", "site.json")))
-            .RootElement.GetProperty("social_image").GetProperty("card");
-
-        string[] spoken =
-        [
-            "headline", "headline_accent", "lede", "platform", "footnote", "licence",
-            "query", "query_count", "panel_filter_note",
-            "drift_command", "drift_count", "caption",
-        ];
-
-        foreach (var key in spoken)
-        {
-            var value = card.GetProperty(key).GetString();
-            Assert.False(string.IsNullOrWhiteSpace(value), $"social_image.card.{key} is empty, and it is drawn on the card.");
-        }
-
-        var chips = card.GetProperty("chips").EnumerateArray().Select(chip => chip.GetString()).ToList();
-        Assert.True(chips.Count is >= 4 and <= 6, $"The card has room for four to six chips and site.json gives {chips.Count}.");
-        Assert.DoesNotContain(chips, chip => string.IsNullOrWhiteSpace(chip));
-
-        // Both tables are three columns wide - name, then two values - and the drawing puts each
-        // column at a fixed fraction of its panel, so a row of any other length lands nowhere.
-        foreach (var table in new[] { "rows_picked", "drift_rows" })
-        {
-            var rows = card.GetProperty(table).EnumerateArray().Select(row => row.GetArrayLength()).ToList();
-            Assert.True(rows.Count > 0, $"social_image.card.{table} has no rows and a panel would be drawn empty.");
-            Assert.DoesNotContain(rows, length => length != 3);
-        }
-
-        Assert.True(
-            card.GetProperty("drift_columns").GetArrayLength() == 3,
-            "The drift panel has three column headings: the entry the rows are about, then the two moments.");
-
-        // Both panels are drawn by the same code and read as one idea stated twice, so both need
-        // the line of what you type. A panel with no command is half a panel.
-        foreach (var command in new[] { "query", "drift_command" })
-        {
-            Assert.StartsWith(
-                command == "query" ? "start:" : "bws ",
-                card.GetProperty(command).GetString(),
-                StringComparison.Ordinal);
-        }
-
-        var picked = card.GetProperty("picked").GetInt32();
-        var available = card.GetProperty("rows_picked").GetArrayLength();
-        Assert.True(
-            picked > 0 && picked < available,
-            $"The card draws {picked} of {available} rows as picked. It has to be at least one - the panel is "
-            + "about acting on several at once - and fewer than all of them, because a row left unpicked is "
-            + "what shows that picking is a choice.");
+            + "Redraw it with tools/site/social-card.py --write, which refuses a size site.json does not declare.");
     }
 }

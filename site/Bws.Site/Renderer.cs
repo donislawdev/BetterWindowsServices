@@ -166,7 +166,13 @@ internal sealed class Renderer
                 break;
 
             case "software":
-                html.AppendLine(StructuredData.Software(_site, _tokens.Resolve("{{version}}", language, where), description));
+                var features = Features.Sentences(body);
+                if (features.Count == 0)
+                {
+                    _problems.Add($"schema: {where} describes the program and has no section with the id 'features' and a list in it.");
+                }
+
+                html.AppendLine(StructuredData.Software(_site, _tokens.Resolve("{{version}}", language, where), description, features));
                 break;
 
             case "faq":

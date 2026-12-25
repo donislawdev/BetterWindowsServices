@@ -176,7 +176,7 @@ internal sealed record SocialImage
     /// The words drawn ON the card, which this generator never renders and validates anyway.
     ///
     /// <b>Why a type for something nothing here draws.</b> The card is drawn by
-    /// <c>tools/site/social-preview.ps1</c>, which is outside git - so its strings live here,
+    /// <c>tools/site/social-card.py</c>, which is outside git - so its strings live here,
     /// where somebody reviewing this repository can read them. Declaring them means an unknown
     /// key in this block is refused like any other, a missing one fails the build, and
     /// <c>PublicSurfaceGuards</c> holds them to ASCII and to the privacy list along with
@@ -198,43 +198,39 @@ internal sealed record SocialCard
     /// <summary>The second line, in the accent colour. Two short lines, not one long one.</summary>
     public required string HeadlineAccent { get; init; }
 
+    /// <summary>What the program comes as, beside its name.</summary>
+    public required string Badge { get; init; }
+
     public required string Lede { get; init; }
 
     public required string[] Chips { get; init; }
 
     public required string Platform { get; init; }
 
-    public required string Footnote { get; init; }
-
     public required string Licence { get; init; }
 
-    /// <summary>
-    /// The two panels are built the same way on purpose: a line of what you type, a rule, and the
-    /// table it gives back. So each one carries a command, an optional count beside it, three
-    /// column headings, its rows, and a caption under the panel.
-    /// </summary>
+    public required string Footnote { get; init; }
+
+    /// <summary>The name in the title bar of the window that is drawn, and beside the icon.</summary>
+    public required string WindowTitle { get; init; }
+
+    public required string WindowCount { get; init; }
+
     public required string Query { get; init; }
 
-    public required string QueryCount { get; init; }
+    /// <summary>Name, status and startup type per row. The last one is drawn as picked, and the plan is about it.</summary>
+    public required string[][] Rows { get; init; }
 
-    /// <summary>How many of <see cref="RowsPicked"/> are drawn on the selection colour.</summary>
-    public required int Picked { get; init; }
+    public required string PlanHeading { get; init; }
 
-    /// <summary>Name, status and start type per row - the three columns the card has room for.</summary>
-    public required string[][] RowsPicked { get; init; }
+    public required string PlanNotice { get; init; }
 
-    public required string PanelFilterNote { get; init; }
+    /// <summary>What is done, to which service, and why, per step. The last one is what was asked for.</summary>
+    public required string[][] PlanSteps { get; init; }
 
-    public required string DriftCommand { get; init; }
+    public required string PlanCommand { get; init; }
 
-    public required string DriftCount { get; init; }
-
-    /// <summary>The heading over the three columns. The first names the entry the rows are about.</summary>
-    public required string[] DriftColumns { get; init; }
-
-    public required string[][] DriftRows { get; init; }
-
-    public required string Caption { get; init; }
+    public required string PlanButton { get; init; }
 }
 
 internal sealed record Archives

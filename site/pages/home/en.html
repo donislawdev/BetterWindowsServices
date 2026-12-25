@@ -86,20 +86,56 @@
   </div>
 </section>
 
-<section class="band">
+<section class="band" id="features">
   <div class="wrap">
     <span class="eyebrow">What it does</span>
-    <h2>A window and a command line over one engine</h2>
-    <div class="grid">
-      <div class="card"><h3>Ask, instead of scroll</h3><p><code>start:auto !status:running</code> is <em>what should be up and is not</em>. One language, in the search box and in <code>bws list --query</code>, with the fields offered as you type.</p></div>
-      <div class="card"><h3>Show the plan before anything happens</h3><p>Every stop, start, restart and start type change is previewed with the services it takes down with it, and the preview is what runs.</p></div>
-      <div class="card"><h3>Tell you what drifted, and who changed it</h3><p><code>bws snapshot create</code> freezes the machine into a file, and <code>bws snapshot diff</code> says what changed since, configuration apart from what merely started or stopped. <code>bws history</code> says who changed a start type and who installed a service, out of the System log. The window does all three under <em>Audit</em>.</p></div>
-      <div class="card"><h3>Fix a common problem in one press</h3><p>The <em>Tools</em> tab and <code>bws tool fix</code> restart the service behind a printer that does not print, sound that is gone or a search that is stuck, together with what depends on it, through the same plan as everything else. Another tool there names the drivers Windows would block with Memory integrity on.</p></div>
-      <div class="card"><h3>Stop a service that will not stop</h3><p>It asks politely first and ends the process only if that fails, naming every other service that lives in it.</p></div>
-      <div class="card"><h3>Show what <code>services.msc</code> hides</h3><p>Who signed the binary and whether Windows trusts it, triggers, privileges, the security descriptor, the process and its memory. As columns, and as things to search on.</p></div>
-      <div class="card"><h3>Say when it could not read something</h3><p>A field it could not read is reported as not read, never shown as empty. A snapshot taken without administrator rights says so inside the file.</p></div>
-      <div class="card"><h3>Fit into scripts</h3><p><code>--json</code> on every command, an exit code for every ending, and <code>5</code> when a diff finds drift.</p></div>
-      <div class="card"><h3>Run from one file, offline</h3><p>Unzip and run, or install it for the whole machine. No .NET to install, and it never talks to the internet. Reading needs no administrator rights. GPL-3.0.</p></div>
+    <h2>Features</h2>
+    <p class="lede">A window and a command line over one engine, and AI assistants can use it when you allow it.</p>
+    <div class="features">
+      <div class="feature-group">
+        <h3>Find</h3>
+        <ul class="points points-ok">
+          <li><strong>Search by any field.</strong> <code>start:auto !status:running</code> is what starts automatically and is not running. Fields are suggested as you type, and a search can be saved under a name.</li>
+          <li><strong>See the state of the machine first.</strong> The window opens on numbers: what runs, what should and does not, what points at a file that is gone.</li>
+          <li><strong>See what <code>services.msc</code> hides.</strong> Drivers, who signed the file, triggers, privileges, the security descriptor, the process and its memory.</li>
+          <li><strong>Tags and notes.</strong> Your own words on a service, found again with <code>tag:prod</code>.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Change</h3>
+        <ul class="points points-ok">
+          <li><strong>Preview every change.</strong> The plan names each step and every service that goes down with it. What you see is what runs, and the report ends with the commands that put things back.</li>
+          <li><strong>Change what <code>services.msc</code> changes.</strong> Start, stop, restart, pause, startup type, recovery and account.</li>
+          <li><strong>Many services at once.</strong> Pick the rows, and start, stop or restart them with one plan.</li>
+          <li><strong>Stop a service that will not stop.</strong> It is asked first, and its process is ended only if that fails.</li>
+          <li><strong>Quick fixes.</strong> Ready-made answers to a stuck printer queue, missing sound, a search that finds nothing and more.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Audit</h3>
+        <ul class="points points-ok">
+          <li><strong>Snapshots.</strong> Save every service and driver to a file, and a week later see what changed.</li>
+          <li><strong>Who changed it.</strong> Startup types and installed services, with the account and the time, from the System log.</li>
+          <li><strong>Is everything as it should be?</strong> One answer, yes or no, and the name of every service that is not.</li>
+          <li><strong>Memory integrity.</strong> Which drivers Windows would block, before you turn it on.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Automate</h3>
+        <ul class="points points-ok">
+          <li><strong>Command line.</strong> <code>bws</code> does the same work with <code>--dry-run</code>, <code>--json</code> and exit codes for scripts and monitoring.</li>
+          <li><strong>AI assistants.</strong> Claude, ChatGPT, VS Code and others can look at the services through MCP and ask for a change. Off until you allow it, and you press the button.</li>
+          <li><strong>CSV export.</strong> The list, a comparison, the change history and the driver check.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Trust</h3>
+        <ul class="points points-ok">
+          <li><strong>Offline.</strong> No telemetry, no update check, no sign-in.</li>
+          <li><strong>It says what it could not read.</strong> Never an empty field that looks like an answer.</li>
+          <li><strong>One signed file.</strong> Unzip and run, no .NET to install, or use the installer. Looking needs no administrator rights. Free, GPL-3.0.</li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>

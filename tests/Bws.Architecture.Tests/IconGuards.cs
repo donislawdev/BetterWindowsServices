@@ -32,14 +32,12 @@ namespace Bws.Architecture.Tests;
 /// measurement covers the seven DIB frames, 16 through 48 - which is every size Windows asks for
 /// on a machine at up to 250 per cent, including the 36 the owner looks at most - and NOT the
 /// three PNG frames at 64, 96 and 256. Decoding PNG here would mean inflating and unfiltering
-/// scanlines by hand, and all ten frames are scaled from one master by
-/// <c>tools/icon/make-ico.ps1</c>, so a packing that got the small ones right and the large ones
-/// wrong is not a failure this format produces. Run <c>tools/icon/ink.ps1</c> to see all ten.
+/// scanlines by hand. Every size is drawn on its own by <c>tools/icon/icon.py</c>, so a small one
+/// that is right says nothing about a large one: <c>tools/icon/ink.ps1</c> measures all ten.
 /// Ink is also area rather than legibility - a shape can fill the frame and still be mush at 16 -
 /// and that question belongs to the contact sheet and to a person. Nor does any of this prove the
-/// BUILT EXECUTABLE carries the icon. Nothing checks that today: there is no probe for it, and
-/// the sentence that used to name <c>tools/gui-probe/window-icon.ps1</c> named a file that has
-/// never existed in this repository.
+/// BUILT EXECUTABLE carries the icon. That is asked by hand, with <c>tools/icon/inside.py</c>, which
+/// looks for the bytes of every size in the program.
 /// </summary>
 public sealed class IconGuards
 {
@@ -64,8 +62,7 @@ public sealed class IconGuards
         Assert.True(
             File.Exists(Full()),
             $"There is no icon at '{Full()}'. Both shipped projects point ApplicationIcon at it, "
-            + "so this is not decoration - draw it with tools/icon/bean.ps1 and pack it with "
-            + "tools/icon/make-ico.ps1.");
+            + "so this is not decoration - tools/icon/icon.py draws it and packs it.");
     }
 
     [Fact]
@@ -132,8 +129,9 @@ public sealed class IconGuards
     /// <b>The floors are set below the measurement and above the defect, which is the only way a
     /// floor is worth anything.</b> As drawn on 2026-09-22 the worst frame measures 86.7 per cent
     /// across, 86.7 down and 48.2 by area. As it stood the day before, the BEST frame measured
-    /// 81.2, 68.8 and 36.7. Every floor here sits in the gap, so redrawing the bean a little
-    /// smaller stays green and redrawing it as small as it was does not.
+    /// 81.2, 68.8 and 36.7. Every floor here sits in the gap, so redrawing the icon a little
+    /// smaller stays green and redrawing it as small as it was does not. The icon of 2026-12-25, a
+    /// window with a list and a gear, measures 93.8, 93.8 and 77.2 at its worst.
     ///
     /// <b>And a ceiling, because the sweep that chose these numbers produced a candidate that hit
     /// 100 per cent.</b> A drawing flush against the frame has been clipped or is about to be,
@@ -171,7 +169,7 @@ public sealed class IconGuards
                 + $"of it across and {ink.BoxHeightPercent:N1} per cent down, and the floor is 80. "
                 + "An icon that leaves a third of its frame empty reads smaller than everything "
                 + "around it on the taskbar, and no other test here would notice. Redraw it with "
-                + "tools/icon/bean.ps1 and measure with tools/icon/ink.ps1.");
+                + "tools/icon/icon.py and measure with tools/icon/ink.ps1.");
 
             Assert.True(
                 ink.InkPercent >= 42,

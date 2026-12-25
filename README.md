@@ -30,38 +30,39 @@ next administrator finds out it exists.
 
 **What it can do**
 
-- **Ask, instead of scroll** - `start:auto !status:running` is *what should be up and is not*. One
-  language, in the search box and in `bws list --query`, with the fields offered as you type. Save
-  a search under a name and ask it again from the window or with `bws list --saved`.
-- **Show the plan before anything happens** - every stop, start, restart, pause, resume, start type,
-  recovery and account change is previewed first, with the services a stop takes down along with it
-  and the ones a pause leaves running. The preview is what runs.
-- **Tell you what drifted, and who changed it** - `bws snapshot create` freezes the machine into a
-  file, and `bws snapshot diff` says what changed since, configuration apart from what merely started
-  or stopped. `bws history` says who changed a start type and who installed a service, out of the
-  System log. The window does all three under *Audit*.
-- **Answer yes or no: is everything as it should be?** - *Check this list...* in the window and
-  `bws check` on the command line say what every entry should be, name the ones that are not, and
-  change nothing.
-- **Fix a common problem in one press** - the *Tools* tab and `bws tool fix` restart the service
-  behind a printer that does not print, sound that is gone or a search that is stuck, together with
-  what depends on it, through the same plan as everything else.
-- **See which drivers Memory integrity would block** - before Windows turns it on, or before you do.
-  The *Tools* tab and `bws tool memory-integrity` look into the file of every installed driver
-  and name the ones Windows would refuse to load.
-- **Remember what you know about a service** - tags and a note of your own, kept on this computer,
-  shown in the list and found again with `tag:prod` or `note:billing`.
-- **Stop a service that will not stop** - it asks politely first and ends the process only if that
-  fails, naming every other service that lives in it.
-- **Show what `services.msc` hides** - who signed the binary and whether Windows trusts it, triggers,
-  privileges, the security descriptor, the process and its memory. As columns, and as things to search on.
-- **Say when it could not read something** - a field it could not read is reported as not read, never
-  shown as empty. A snapshot taken without administrator rights says so inside the file.
-- **Fit into scripts** - `--json` on every command, an exit code for every ending, `5` when a diff
-  finds drift, and `bws check` for monitoring: `6` when a service is not as you expect.
-- **Run from one file, offline** - unzip and run, no .NET to install, and it never talks to the
-  internet. A signed installer is there for a whole machine. Reading needs no administrator rights.
-  The window speaks English and Polish. GPL-3.0.
+- **Preview every change** - [the plan](#nothing-happens-without-a-plan) names each step and every
+  service that goes down with it. What you see is what runs, and the report ends with the commands
+  that put things back.
+- **Search by any field** - `start:auto !status:running` is what starts automatically and is not
+  running. [Fields are suggested](#ask-the-machine-a-question---the-query-language) as you type, and a
+  search can be saved under a name.
+- **See the state of the machine first** - the window opens on numbers: what runs, what should and
+  does not, what points at a file that is gone.
+- **Snapshots** - save every service and driver to a file, and a week later
+  [see what changed](#what-changed-since-yesterday---snapshots-and-drift).
+- **Who changed it** - startup types and installed services, with the account and the time,
+  [from the System log](#and-who-changed-it).
+- **Change what `services.msc` changes** - start, stop, restart, pause, startup type, recovery and
+  account.
+- **Many services at once** - pick the rows, and start, stop or restart them with one plan.
+- **Stop a service that will not stop** - it is asked first, and its process is ended only if that fails.
+- **See what `services.msc` hides** - drivers, who signed the file, triggers, privileges, the
+  security descriptor, the process and its memory.
+- **Quick fixes** - [ready-made answers](#tools---ready-made-answers-to-common-problems) to a stuck
+  printer queue, missing sound, a search that finds nothing and three more.
+- **Is everything as it should be?** - one answer, yes or no, and the name of every service that is not.
+- **Memory integrity** - which drivers Windows would block, before you turn it on.
+- **AI assistants** - Claude, ChatGPT, VS Code and others can look at the services
+  [through MCP](#ai-assistants-look-you-decide) and ask for a change. Off until you allow it, and you
+  press the button.
+- **Command line** - [`bws`](#commands) does the same work with `--dry-run`, `--json` and exit codes for
+  scripts and monitoring.
+- **Tags and notes** - your own words on a service, found again with `tag:prod`.
+- **CSV export** - the list, a comparison, the change history and the driver check.
+- **It says what it could not read** - never an empty field that looks like an answer.
+- **One signed file** - unzip and run, no .NET to install, or use the installer. Looking needs no
+  administrator rights. The window speaks English and Polish.
+- **Offline** - no telemetry, no update check, no sign-in. Free and open source, GPL-3.0.
 
 Step by step on the website: [a printer queue that is stuck](https://betterwindowsservices.donislawdev.com/printer-queue-stuck/),
 [audio services that do not respond](https://betterwindowsservices.donislawdev.com/audio-services-not-responding/),
@@ -213,8 +214,8 @@ Warnings:
 ```
 
 Run it without `--dry-run` and those are the steps, in that order, with the same reasons beside
-them. Every command speaks `--json` as well, and every ending has an exit code your script can
-branch on - the full list is in the [reference](#reference) below.
+them. Every command that reads or changes a service takes `--json` as well, and every ending has an
+exit code your script can branch on - the full list is in the [reference](#reference) below.
 
 <details>
 <summary><strong>Table of contents</strong></summary>
@@ -224,6 +225,7 @@ branch on - the full list is in the [reference](#reference) below.
 - [Tools - ready-made answers to common problems](#tools---ready-made-answers-to-common-problems)
 - [Nothing happens without a plan](#nothing-happens-without-a-plan)
 - [Ask the machine a question - the query language](#ask-the-machine-a-question---the-query-language)
+- [AI assistants look, you decide](#ai-assistants-look-you-decide)
 - [Honest limits](#honest-limits)
 - [Antivirus and EDR](#antivirus-and-edr)
 - [Requirements](#requirements)

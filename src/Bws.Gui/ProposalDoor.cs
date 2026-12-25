@@ -53,6 +53,12 @@ internal sealed class ProposalDoor
     }
 
     /// <summary>
+    /// The mutex this window holds while a proposed plan is open. Another one only in a test, for the reason
+    /// AssistantWindow of the command line gives.
+    /// </summary>
+    internal string HeldAs { get; set; } = AssistantProposal.Waiting;
+
+    /// <summary>
     /// The proposal on the sheet as it stands now, with what the person changed in it - for a restart of this window,
     /// which opens the same sheet again. Nothing once the plan was carried out or the sheet was closed.
     /// </summary>
@@ -205,7 +211,7 @@ internal sealed class ProposalDoor
     {
         try
         {
-            _waiting = new Mutex(initiallyOwned: false, AssistantProposal.Waiting, out var first);
+            _waiting = new Mutex(initiallyOwned: false, HeldAs, out var first);
 
             return first;
         }

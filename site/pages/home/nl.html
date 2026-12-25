@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - vervanger van services.msc met zoekfunctie">
 <meta name="description" content="Vrije, gratis vervanger van services.msc. Zoek services met een querytaal, bekijk elke wijziging voordat die draait en wat er sinds gisteren is afgedreven.">
 <meta name="nav" content="Start">
-<meta name="translated-from" content="728d26686074">
+<meta name="translated-from" content="230bd3e16f5b">
 
 <!--
   De startpagina. Elke zin heeft een tegenhanger in README.md, die tegen het draaiende programma is
@@ -87,20 +87,56 @@
   </div>
 </section>
 
-<section class="band">
+<section class="band" id="features">
   <div class="wrap">
     <span class="eyebrow">Wat het doet</span>
-    <h2>Een venster en een opdrachtregel op één engine</h2>
-    <div class="grid">
-      <div class="card"><h3>Vragen in plaats van scrollen</h3><p><code>start:auto !status:running</code> is <em>wat moet draaien en niet draait</em>. Eén taal, in het zoekvak en in <code>bws list --query</code>, met de velden als suggestie terwijl u typt.</p></div>
-      <div class="card"><h3>Het plan tonen voordat er iets gebeurt</h3><p>Elke stop, start, herstart en wijziging van het opstarttype wordt vooraf getoond, met de services die erdoor meevallen, en de voorvertoning is wat er draait.</p></div>
-      <div class="card"><h3>Zeggen wat er is afgedreven en wie het heeft gewijzigd</h3><p><code>bws snapshot create</code> legt de machine vast in een bestand en <code>bws snapshot diff</code> zegt wat er sindsdien is veranderd, de configuratie los van wat alleen is gestart of gestopt. <code>bws history</code> zegt aan de hand van het systeemlogboek wie een opstarttype heeft gewijzigd en wie een service heeft geïnstalleerd. Het venster doet alle drie onder <em>Audit</em>.</p></div>
-      <div class="card"><h3>Een veelvoorkomend probleem met één klik oplossen</h3><p>Het tabblad <em>Tools</em> en <code>bws tool fix</code> herstarten de service achter een printer die niet print, geluid dat weg is of een vastgelopen zoekopdracht, samen met wat ervan afhangt, via hetzelfde plan als al het andere. Een ander hulpmiddel daar noemt de stuurprogramma's die Windows zou blokkeren met Geheugenintegriteit aan.</p></div>
-      <div class="card"><h3>Een service stoppen die niet wil stoppen</h3><p>Het vraagt eerst beleefd en beëindigt het proces alleen als dat mislukt, waarbij elke andere service die erin leeft wordt genoemd.</p></div>
-      <div class="card"><h3>Tonen wat <code>services.msc</code> verbergt</h3><p>Wie het uitvoerbare bestand heeft ondertekend en of Windows het vertrouwt, triggers, bevoegdheden, de beveiligingsdescriptor, het proces en het geheugen ervan. Als kolommen en als zoekcriteria.</p></div>
-      <div class="card"><h3>Zeggen wanneer iets niet gelezen kon worden</h3><p>Een veld dat het niet kon lezen wordt gemeld als niet gelezen, nooit getoond als leeg. Een momentopname zonder beheerdersrechten zegt dat in het bestand zelf.</p></div>
-      <div class="card"><h3>In scripts passen</h3><p><code>--json</code> bij elke opdracht, een afsluitcode voor elk einde en <code>5</code> wanneer een vergelijking drift vindt.</p></div>
-      <div class="card"><h3>Draaien vanuit één bestand, offline</h3><p>Uitpakken en starten, of installeren voor de hele machine. Geen .NET om te installeren, en het maakt nooit verbinding met internet. Voor lezen zijn geen beheerdersrechten nodig. GPL-3.0.</p></div>
+    <h2>Functies</h2>
+    <p class="lede">Een venster en een opdrachtregel op dezelfde engine, die AI-assistenten kunnen gebruiken als u dat toestaat.</p>
+    <div class="features">
+      <div class="feature-group">
+        <h3>Vinden</h3>
+        <ul class="points points-ok">
+          <li><strong>Zoeken op elk veld.</strong> <code>start:auto !status:running</code> is wat automatisch start en niet draait. Velden worden tijdens het typen voorgesteld, en een zoekopdracht kunt u onder een naam bewaren.</li>
+          <li><strong>Eerst de toestand van de machine.</strong> Het venster opent met cijfers: wat draait, wat zou moeten draaien en dat niet doet, wat naar een bestand wijst dat er niet meer is.</li>
+          <li><strong>Zien wat <code>services.msc</code> verbergt.</strong> Stuurprogramma's, wie het bestand heeft ondertekend, triggers, bevoegdheden, de beveiligingsdescriptor, het proces en het geheugen ervan.</li>
+          <li><strong>Tags en notities.</strong> Uw eigen woorden bij een service, terug te vinden met <code>tag:prod</code>.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Wijzigen</h3>
+        <ul class="points points-ok">
+          <li><strong>Voorbeeld van elke wijziging.</strong> Het plan noemt elke stap en elke service die daarbij mee stopt. Wat u ziet is wat er wordt uitgevoerd, en het verslag eindigt met de opdrachten die alles terugzetten.</li>
+          <li><strong>Wijzigen wat <code>services.msc</code> wijzigt.</strong> Starten, stoppen, herstarten, pauzeren, opstarttype, herstel en account.</li>
+          <li><strong>Veel services tegelijk.</strong> Kies de rijen en start, stop of herstart ze met één plan.</li>
+          <li><strong>Een service stoppen die niet wil stoppen.</strong> Het wordt eerst gevraagd, en het proces wordt alleen beëindigd als dat mislukt.</li>
+          <li><strong>Snelle oplossingen.</strong> Kant-en-klare hulp bij een vastgelopen afdrukwachtrij, geluid dat weg is, een zoekfunctie die niets vindt en meer.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Controleren</h3>
+        <ul class="points points-ok">
+          <li><strong>Momentopnamen.</strong> Bewaar alle services en stuurprogramma's in een bestand en zie een week later wat er is veranderd.</li>
+          <li><strong>Wie het heeft gewijzigd.</strong> Opstarttypen en geïnstalleerde services, met het account en het tijdstip, uit het systeemlogboek.</li>
+          <li><strong>Is alles zoals het hoort?</strong> Eén antwoord, ja of nee, en de naam van elke service waarvoor dat niet geldt.</li>
+          <li><strong>Geheugenintegriteit.</strong> Welke stuurprogramma's Windows zou blokkeren, nog voordat u die inschakelt.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Automatiseren</h3>
+        <ul class="points points-ok">
+          <li><strong>Opdrachtregel.</strong> <code>bws</code> doet hetzelfde werk, met <code>--dry-run</code>, <code>--json</code> en afsluitcodes voor scripts en monitoring.</li>
+          <li><strong>AI-assistenten.</strong> Claude, ChatGPT, VS Code en andere kunnen via MCP de services bekijken en om een wijziging vragen. Het staat uit tot u het toestaat, en u drukt zelf op de knop.</li>
+          <li><strong>Exporteren naar CSV.</strong> De lijst, een vergelijking, de wijzigingsgeschiedenis en de controle van stuurprogramma's.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Vertrouwen</h3>
+        <ul class="points points-ok">
+          <li><strong>Offline.</strong> Geen telemetrie, geen controle op updates, geen aanmelding.</li>
+          <li><strong>Het zegt wat het niet kon lezen.</strong> Nooit een leeg veld dat op een antwoord lijkt.</li>
+          <li><strong>Eén ondertekend bestand.</strong> Uitpakken en starten, zonder .NET te installeren, of gebruik het installatieprogramma. Voor bekijken zijn geen beheerdersrechten nodig. Gratis, GPL-3.0.</li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>

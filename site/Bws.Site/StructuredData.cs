@@ -35,7 +35,7 @@ internal static class StructuredData
 
     private static readonly Regex Tag = new("<[^>]+>", RegexOptions.None, TimeSpan.FromSeconds(5));
 
-    internal static string Software(SiteConfig site, string version, string description)
+    internal static string Software(SiteConfig site, string version, string description, IReadOnlyList<string> features)
     {
         var json = new StringBuilder();
         json.AppendLine("<script type=\"application/ld+json\">");
@@ -52,6 +52,7 @@ internal static class StructuredData
         json.AppendLine(CultureInfo.InvariantCulture, $"  \"codeRepository\": \"{site.Repo}\",");
         json.AppendLine("  \"license\": \"https://www.gnu.org/licenses/gpl-3.0.html\",");
         json.AppendLine("  \"isAccessibleForFree\": true,");
+        json.AppendLine(CultureInfo.InvariantCulture, $"  \"featureList\": [{string.Join(", ", features.Select(feature => $"\"{Html.Json(feature)}\""))}],");
         json.AppendLine("  \"offers\": { \"@type\": \"Offer\", \"price\": \"0\", \"priceCurrency\": \"USD\" },");
         json.AppendLine("  \"author\": { \"@type\": \"Person\", \"name\": \"DonislawDev\" }");
         json.AppendLine("}");
@@ -114,10 +115,13 @@ internal static class StructuredData
     /// characters because this goes into a JSON string rather than into HTML - leaving
     /// <c>&amp;amp;</c> in it would show a visitor an ampersand and a search engine the letters.
     /// </summary>
-    private static string Plain(string html)
+    internal static string Plain(string html)
     {
         var text = Tag.Replace(html, " ");
         text = Regex.Replace(text, @"\s+", " ", RegexOptions.None, Ceiling).Trim();
+
+        // The space a tag left behind before the full stop or the comma after it. The lookahead keeps the one in "no .NET".
+        text = Regex.Replace(text, @" (?=[.,)](\s|$))", "", RegexOptions.None, Ceiling);
         return text
             .Replace("&lt;", "<", StringComparison.Ordinal)
             .Replace("&gt;", ">", StringComparison.Ordinal)

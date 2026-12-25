@@ -47,7 +47,7 @@
   /* Links: the window's StartBoot blue - 6.49 on the window, 4.96 on a card. */
   --link: #7FA6D9;
 
-  /* The bean, src/bws.ico - 3.82 on the window, so it is never used for text. */
+  /* The green of the program - 3.82 on the window, so it is never used for text. */
   --brand: #368B3D;
 
   /* The one highlighted phrase in a heading. */
@@ -86,6 +86,7 @@
   --header-height: 3.5rem;
   --under-header: 6.75rem;     /* where the page shows below the header. Its menu takes two rows in most languages */
   --contents-width: 13rem;       /* the list beside a long page                         */
+  --feature-group: 11rem;        /* the name of a group of features, beside its points  */
   --control-height: 2.75rem;
   --icon: 1.75rem;
   --dot: 0.625rem;
@@ -641,6 +642,25 @@ main { flex: 1; }
 .points li strong { color: var(--text); }
 .points li { color: var(--text-2); }
 
+/* Everything the program can do: the name of a group on the left, its points in two columns. */
+.features { display: grid; gap: var(--s-6); margin-top: var(--s-6); }
+
+.feature-group {
+  display: grid;
+  grid-template-columns: var(--feature-group) minmax(0, 1fr);
+  gap: var(--s-5);
+  border-top: 1px solid var(--rule);
+  padding-top: var(--s-5);
+}
+
+.feature-group h3 { font-size: var(--fs-3); }
+
+.feature-group .points {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-4) var(--s-6);
+  align-items: start;
+}
+
 /* ---- Tables ----------------------------------------------------------------------- */
 
 .table-wrap { overflow-x: auto; }
@@ -881,6 +901,7 @@ figcaption {
 @media (max-width: 56rem) {
   .hero .wrap { grid-template-columns: 1fr; gap: var(--s-6); }
   .split { grid-template-columns: 1fr; gap: var(--s-6); }
+  .feature-group { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
   .band { padding-block: var(--s-7); }
   .site-header .wrap { gap: var(--s-2) var(--s-4); }
 
@@ -928,6 +949,7 @@ figcaption {
     text costs one line of height and nothing else.
   */
   .btn { width: 100%; white-space: normal; text-align: center; }
+  .feature-group .points { grid-template-columns: minmax(0, 1fr); }
   th, td { padding: var(--s-2) var(--s-3); }
 
   /* A group of examples stacks on a phone - the query on a line of its own, then what it finds -

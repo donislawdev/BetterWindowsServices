@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - aramalı bir services.msc alternatifi">
 <meta name="description" content="Özgür ve ücretsiz services.msc alternatifi. Hizmetlerinizi sorgu diliyle arayın, her değişikliği çalışmadan önce önizleyin, dünden beri neyin saptığını görün.">
 <meta name="nav" content="Ana sayfa">
-<meta name="translated-from" content="728d26686074">
+<meta name="translated-from" content="230bd3e16f5b">
 
 <!--
   Ana sayfa. Buradaki her cümlenin README.md içinde bir karşılığı vardır; o da orada yazılmadan önce
@@ -87,20 +87,56 @@
   </div>
 </section>
 
-<section class="band">
+<section class="band" id="features">
   <div class="wrap">
     <span class="eyebrow">Ne yapar</span>
-    <h2>Tek motor üzerinde bir pencere ve bir komut satırı</h2>
-    <div class="grid">
-      <div class="card"><h3>Kaydırmak yerine sorun</h3><p><code>start:auto !status:running</code>, <em>açık olması gereken ve olmayan</em> demektir. Hem arama kutusunda hem <code>bws list --query</code> içinde tek bir dil; alanlar siz yazarken önerilir.</p></div>
-      <div class="card"><h3>Hiçbir şey olmadan önce planı gösterin</h3><p>Her durdurma, başlatma, yeniden başlatma ve başlangıç türü değişikliği, beraberinde indirdiği hizmetlerle birlikte önizlenir ve çalışan şey önizlemenin ta kendisidir.</p></div>
-      <div class="card"><h3>Neyin saptığını ve kimin değiştirdiğini söyleyin</h3><p><code>bws snapshot create</code> makineyi bir dosyaya dondurur, <code>bws snapshot diff</code> ise o zamandan beri neyin değiştiğini söyler, yapılandırmayı yalnızca başlayan ya da duran şeyden ayrı tutar. <code>bws history</code>, System günlüğünden bir başlangıç türünü kimin değiştirdiğini ve bir hizmeti kimin kurduğunu söyler. Pencere üçünü de <em>Audit</em> altında yapar.</p></div>
-      <div class="card"><h3>Yaygın bir sorunu tek basışta düzeltin</h3><p><em>Tools</em> sekmesi ve <code>bws tool fix</code>, yazdırmayan bir yazıcının, kaybolmuş sesin ya da takılmış bir aramanın arkasındaki hizmeti, ona bağlı olanlarla birlikte, her şeyle aynı plan üzerinden yeniden başlatır. Oradaki bir başka araç, Bellek bütünlüğü açıkken Windows'un engelleyeceği sürücüleri adlarıyla söyler.</p></div>
-      <div class="card"><h3>Durmayan bir hizmeti durdurun</h3><p>Önce kibarca ister ve süreci yalnızca bu başarısız olursa sonlandırır; içinde yaşayan diğer her hizmetin adını söyler.</p></div>
-      <div class="card"><h3><code>services.msc</code>'nin gizlediklerini gösterin</h3><p>Yürütülebilir dosyayı kimin imzaladığı ve Windows'un ona güvenip güvenmediği, tetikleyiciler, ayrıcalıklar, güvenlik tanımlayıcısı, işlem ve belleği. Sütun olarak ve üzerinde arama yapılacak şeyler olarak.</p></div>
-      <div class="card"><h3>Bir şeyi okuyamadığında söyleyin</h3><p>Okuyamadığı bir alan okunmadı olarak bildirilir, asla boş gösterilmez. Yönetici hakları olmadan alınan bir anlık görüntü bunu dosyanın içinde söyler.</p></div>
-      <div class="card"><h3>Betiklere uyum sağlayın</h3><p>Her komutta <code>--json</code>, her son için bir çıkış kodu ve bir karşılaştırma sapma bulduğunda <code>5</code>.</p></div>
-      <div class="card"><h3>Tek dosyadan, çevrimdışı çalışın</h3><p>Açıp çalıştırın ya da tüm makine için kurun. Kurulacak .NET yok ve internete asla bağlanmaz. Okumak yönetici hakları gerektirmez. GPL-3.0.</p></div>
+    <h2>Özellikler</h2>
+    <p class="lede">Tek bir motorun üzerinde bir pencere ve bir komut satırı. İzin verirseniz yapay zekâ asistanları da kullanabilir.</p>
+    <div class="features">
+      <div class="feature-group">
+        <h3>Bulun</h3>
+        <ul class="points points-ok">
+          <li><strong>Her alana göre arama.</strong> <code>start:auto !status:running</code>, otomatik başlaması gereken ama çalışmayanları bulur. Siz yazarken alanlar önerilir ve bir arama bir adla kaydedilebilir.</li>
+          <li><strong>Önce makinenin durumu.</strong> Pencere sayılarla açılır: ne çalışıyor, ne çalışması gerekirken çalışmıyor, ne artık var olmayan bir dosyayı gösteriyor.</li>
+          <li><strong><code>services.msc</code>'nin gizlediklerini görün.</strong> Sürücüler, dosyayı kimin imzaladığı, tetikleyiciler, ayrıcalıklar, güvenlik tanımlayıcısı, işlem ve belleği.</li>
+          <li><strong>Etiketler ve notlar.</strong> Bir hizmet hakkında kendi sözleriniz, <code>tag:prod</code> ile yeniden bulunur.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Değiştirin</h3>
+        <ul class="points points-ok">
+          <li><strong>Her değişikliğin önizlemesi.</strong> Plan her adımı ve onunla birlikte duracak her hizmeti adıyla söyler. Gördüğünüz neyse o uygulanır ve rapor, her şeyi eski hâline getiren komutlarla biter.</li>
+          <li><strong><code>services.msc</code>'nin değiştirebildiği her şeyi değiştirin.</strong> Başlatma, durdurma, yeniden başlatma, duraklatma, başlangıç türü, kurtarma ve hesap.</li>
+          <li><strong>Aynı anda birçok hizmet.</strong> Satırları seçin ve hepsini tek bir planla başlatın, durdurun ya da yeniden başlatın.</li>
+          <li><strong>Durmayan bir hizmeti durdurun.</strong> Önce ondan durması istenir, işlemi ancak bu başarısız olursa sonlandırılır.</li>
+          <li><strong>Hızlı çözümler.</strong> Takılmış yazıcı kuyruğu, kaybolan ses, hiçbir şey bulamayan arama ve daha fazlası için hazır çözümler.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Denetleyin</h3>
+        <ul class="points points-ok">
+          <li><strong>Anlık görüntüler.</strong> Tüm hizmetleri ve sürücüleri bir dosyaya kaydedin, bir hafta sonra neyin değiştiğini görün.</li>
+          <li><strong>Kim değiştirdi.</strong> Başlangıç türleri ve kurulan hizmetler, hesap ve saatle birlikte, System günlüğünden.</li>
+          <li><strong>Her şey olması gerektiği gibi mi?</strong> Tek bir yanıt, evet ya da hayır, ve öyle olmayan her hizmetin adı.</li>
+          <li><strong>Bellek bütünlüğü.</strong> Siz onu açmadan önce, Windows'un hangi sürücüleri engelleyeceği.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Otomatikleştirin</h3>
+        <ul class="points points-ok">
+          <li><strong>Komut satırı.</strong> <code>bws</code> aynı işi <code>--dry-run</code>, <code>--json</code> ve betikler ile izleme için çıkış kodlarıyla yapar.</li>
+          <li><strong>Yapay zekâ asistanları.</strong> Claude, ChatGPT, VS Code ve diğerleri MCP üzerinden hizmetlere bakabilir ve bir değişiklik isteyebilir. Siz izin verene kadar kapalıdır ve düğmeye siz basarsınız.</li>
+          <li><strong>CSV dışa aktarma.</strong> Liste, bir karşılaştırma, değişiklik geçmişi ve sürücü denetimi.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Güvenin</h3>
+        <ul class="points points-ok">
+          <li><strong>Çevrimdışı.</strong> Telemetri yok, güncelleme denetimi yok, oturum açma yok.</li>
+          <li><strong>Neyi okuyamadığını söyler.</strong> Yanıt gibi görünen boş bir alan asla olmaz.</li>
+          <li><strong>Tek bir imzalı dosya.</strong> Arşivi açıp çalıştırın, .NET kurmak gerekmez, ya da yükleyiciyi kullanın. Bakmak yönetici hakları gerektirmez. Ücretsiz, GPL-3.0.</li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>

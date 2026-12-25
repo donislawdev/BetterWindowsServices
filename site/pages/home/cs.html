@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - náhrada services.msc s vyhledáváním">
 <meta name="description" content="Volná a bezplatná náhrada services.msc. Hledejte služby dotazovacím jazykem, prohlédněte si každou změnu předem a zjistěte, co se od včerejška odchýlilo.">
 <meta name="nav" content="Úvod">
-<meta name="translated-from" content="728d26686074">
+<meta name="translated-from" content="230bd3e16f5b">
 
 <!--
   Úvodní stránka. Každá věta má protějšek v README.md, který byl před napsáním ověřen proti běžícímu
@@ -85,20 +85,56 @@
   </div>
 </section>
 
-<section class="band">
+<section class="band" id="features">
   <div class="wrap">
     <span class="eyebrow">Co dělá</span>
-    <h2>Okno a příkazový řádek nad jedním jádrem</h2>
-    <div class="grid">
-      <div class="card"><h3>Ptejte se místo listování</h3><p><code>start:auto !status:running</code> znamená <em>co by mělo běžet a neběží</em>. Jeden jazyk, ve vyhledávacím poli i v <code>bws list --query</code>, s poli nabízenými při psaní.</p></div>
-      <div class="card"><h3>Ukázat plán, než se cokoli stane</h3><p>Každé zastavení, spuštění, restart i změna typu spouštění se předem zobrazí se službami, které stáhne s sebou, a náhled je to, co se spustí.</p></div>
-      <div class="card"><h3>Říct, co se odchýlilo a kdo to změnil</h3><p><code>bws snapshot create</code> zmrazí stroj do souboru a <code>bws snapshot diff</code> řekne, co se od té doby změnilo, konfiguraci odděleně od toho, co se jen spustilo nebo zastavilo. <code>bws history</code> řekne ze systémového protokolu, kdo změnil typ spouštění a kdo nainstaloval službu. Okno dělá všechny tři věci v části <em>Audit</em>.</p></div>
-      <div class="card"><h3>Opravit běžný problém jedním kliknutím</h3><p>Karta <em>Tools</em> a <code>bws tool fix</code> restartují službu za tiskárnou, která netiskne, za zmizelým zvukem nebo za zaseklým vyhledáváním, spolu s tím, co na ní závisí, stejným plánem jako všechno ostatní. Další nástroj tam vyjmenuje ovladače, které by Windows zablokoval se zapnutou Integritou paměti.</p></div>
-      <div class="card"><h3>Zastavit službu, která se nechce zastavit</h3><p>Nejdřív se zeptá zdvořile a proces ukončí, jen když to selže, a pojmenuje každou další službu, která v něm žije.</p></div>
-      <div class="card"><h3>Ukázat, co <code>services.msc</code> skrývá</h3><p>Kdo podepsal spustitelný soubor a jestli mu Windows důvěřuje, triggery, privilegia, popisovač zabezpečení, proces a jeho paměť. Jako sloupce i jako věci, podle kterých se dá hledat.</p></div>
-      <div class="card"><h3>Říct, když něco nešlo přečíst</h3><p>Pole, které nešlo přečíst, se ohlásí jako nepřečtené, nikdy se neukáže jako prázdné. Snímek pořízený bez práv správce to říká uvnitř souboru.</p></div>
-      <div class="card"><h3>Zapadnout do skriptů</h3><p><code>--json</code> u každého příkazu, návratový kód pro každý konec a <code>5</code>, když porovnání najde drift.</p></div>
-      <div class="card"><h3>Běžet z jednoho souboru, offline</h3><p>Rozbalit a spustit, nebo nainstalovat pro celý stroj. Žádné .NET k instalaci a nikdy nekomunikuje s internetem. Čtení nepotřebuje práva správce. GPL-3.0.</p></div>
+    <h2>Funkce</h2>
+    <p class="lede">Okno a příkazový řádek nad jedním jádrem. Když to povolíte, mohou ho používat i asistenti AI.</p>
+    <div class="features">
+      <div class="feature-group">
+        <h3>Hledání</h3>
+        <ul class="points points-ok">
+          <li><strong>Hledání podle libovolného pole.</strong> <code>start:auto !status:running</code> najde to, co se má spouštět automaticky a neběží. Názvy polí se nabízejí při psaní a hledání lze uložit pod vlastním názvem.</li>
+          <li><strong>Nejdřív stav celého stroje.</strong> Okno se otevře s čísly: co běží, co by běžet mělo a neběží, co odkazuje na soubor, který už neexistuje.</li>
+          <li><strong>Vidíte, co <code>services.msc</code> skrývá.</strong> Ovladače, kdo soubor podepsal, triggery, privilegia, popisovač zabezpečení, proces a jeho paměť.</li>
+          <li><strong>Štítky a poznámky.</strong> Vaše vlastní slova u služby, která najdete přes <code>tag:prod</code>.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Změny</h3>
+        <ul class="points points-ok">
+          <li><strong>Náhled každé změny.</strong> Plán vyjmenuje každý krok a každou službu, která se při něm zastaví. Co vidíte, to se provede, a zpráva končí příkazy, které vrátí vše zpět.</li>
+          <li><strong>Mění to, co mění <code>services.msc</code>.</strong> Spuštění, zastavení, restart, pozastavení, typ spouštění, obnovení po selhání a účet.</li>
+          <li><strong>Mnoho služeb najednou.</strong> Vyberte řádky a spusťte, zastavte nebo restartujte je jedním plánem.</li>
+          <li><strong>Zastaví službu, která se nechce zastavit.</strong> Nejdřív ji o to požádá a její proces ukončí, jen když to selže.</li>
+          <li><strong>Rychlé opravy.</strong> Hotová řešení pro zaseklou tiskovou frontu, chybějící zvuk, hledání, které nic nenachází, a další potíže.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Audit</h3>
+        <ul class="points points-ok">
+          <li><strong>Snímky.</strong> Uložte všechny služby a ovladače do souboru a za týden uvidíte, co se změnilo.</li>
+          <li><strong>Kdo to změnil.</strong> Typy spouštění a nainstalované služby, s účtem a časem, ze systémového protokolu.</li>
+          <li><strong>Je všechno tak, jak má být?</strong> Jedna odpověď, ano nebo ne, a název každé služby, která v pořádku není.</li>
+          <li><strong>Integrita paměti.</strong> Které ovladače by Windows zablokoval, a to ještě dřív, než ji zapnete.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Automatizace</h3>
+        <ul class="points points-ok">
+          <li><strong>Příkazový řádek.</strong> <code>bws</code> umí totéž, s <code>--dry-run</code>, <code>--json</code> a návratovými kódy pro skripty a monitoring.</li>
+          <li><strong>Asistenti AI.</strong> Claude, ChatGPT, VS Code a další si mohou přes MCP prohlížet služby a požádat o změnu. Dokud to nepovolíte, je to vypnuté, a tlačítko vždy stisknete vy.</li>
+          <li><strong>Export do CSV.</strong> Seznam, porovnání, historie změn a kontrola ovladačů.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Důvěra</h3>
+        <ul class="points points-ok">
+          <li><strong>Offline.</strong> Žádná telemetrie, žádné hledání aktualizací, žádné přihlašování.</li>
+          <li><strong>Řekne, co se nepodařilo přečíst.</strong> Nikdy prázdné pole, které vypadá jako odpověď.</li>
+          <li><strong>Jeden podepsaný soubor.</strong> Rozbalte a spusťte, .NET není potřeba instalovat, nebo použijte instalátor. K prohlížení nejsou nutná práva správce. Zdarma, GPL-3.0.</li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>

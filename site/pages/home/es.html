@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - un sustituto de services.msc con búsqueda">
 <meta name="description" content="Sustituto libre y gratuito de services.msc. Busque servicios con un lenguaje de consulta, vea cada cambio antes de ejecutarlo y qué se ha desviado desde ayer.">
 <meta name="nav" content="Inicio">
-<meta name="translated-from" content="728d26686074">
+<meta name="translated-from" content="230bd3e16f5b">
 
 <!--
   La página de inicio. Cada frase tiene su equivalente en README.md, que se comprobó contra el
@@ -87,20 +87,56 @@
   </div>
 </section>
 
-<section class="band">
+<section class="band" id="features">
   <div class="wrap">
     <span class="eyebrow">Qué hace</span>
-    <h2>Una ventana y una línea de comandos sobre un único motor</h2>
-    <div class="grid">
-      <div class="card"><h3>Preguntar, en lugar de desplazarse</h3><p><code>start:auto !status:running</code> significa <em>lo que debería estar en marcha y no lo está</em>. Un único lenguaje, en el cuadro de búsqueda y en <code>bws list --query</code>, con los campos sugeridos mientras escribe.</p></div>
-      <div class="card"><h3>Mostrar el plan antes de que ocurra nada</h3><p>Cada detención, inicio, reinicio y cambio de tipo de inicio se previsualiza con los servicios que arrastra consigo, y la vista previa es lo que se ejecuta.</p></div>
-      <div class="card"><h3>Decirle qué se desvió y quién lo cambió</h3><p><code>bws snapshot create</code> congela el equipo en un archivo y <code>bws snapshot diff</code> dice qué cambió desde entonces, la configuración aparte de lo que simplemente se inició o se detuvo. <code>bws history</code> dice, a partir del registro del sistema, quién cambió un tipo de inicio y quién instaló un servicio. La ventana hace las tres cosas en <em>Audit</em>.</p></div>
-      <div class="card"><h3>Arreglar un problema común con un clic</h3><p>La pestaña <em>Tools</em> y <code>bws tool fix</code> reinician el servicio que hay detrás de una impresora que no imprime, un sonido que ha desaparecido o una búsqueda atascada, junto con lo que depende de él, mediante el mismo plan que todo lo demás. Otra herramienta de esa pestaña nombra los controladores que Windows bloquearía con la Integridad de memoria activada.</p></div>
-      <div class="card"><h3>Detener un servicio que no se detiene</h3><p>Primero pide amablemente y termina el proceso solo si eso falla, nombrando cada otro servicio que vive en él.</p></div>
-      <div class="card"><h3>Mostrar lo que <code>services.msc</code> oculta</h3><p>Quién firmó el ejecutable y si Windows confía en él, desencadenadores, privilegios, el descriptor de seguridad, el proceso y su memoria. Como columnas y como criterios de búsqueda.</p></div>
-      <div class="card"><h3>Avisar cuando no pudo leer algo</h3><p>Un campo que no pudo leer se informa como no leído, nunca se muestra como vacío. Una instantánea tomada sin derechos de administrador lo dice dentro del propio archivo.</p></div>
-      <div class="card"><h3>Encajar en los scripts</h3><p><code>--json</code> en cada comando, un código de salida para cada final y <code>5</code> cuando una comparación encuentra deriva.</p></div>
-      <div class="card"><h3>Ejecutarse desde un solo archivo, sin conexión</h3><p>Descomprima y ejecute, o instálelo para todo el equipo. Sin .NET que instalar, y nunca se conecta a Internet. Consultar no requiere derechos de administrador. GPL-3.0.</p></div>
+    <h2>Funciones</h2>
+    <p class="lede">Una ventana y una línea de comandos sobre un mismo motor, que los asistentes de IA pueden usar si usted lo permite.</p>
+    <div class="features">
+      <div class="feature-group">
+        <h3>Buscar</h3>
+        <ul class="points points-ok">
+          <li><strong>Buscar por cualquier campo.</strong> <code>start:auto !status:running</code> es lo que se inicia automáticamente y no está en ejecución. Los campos se sugieren al escribir, y una búsqueda se puede guardar con un nombre.</li>
+          <li><strong>Primero, el estado del equipo.</strong> La ventana se abre con cifras: qué está en ejecución, qué debería estarlo y no lo está, qué apunta a un archivo que ya no existe.</li>
+          <li><strong>Ver lo que <code>services.msc</code> oculta.</strong> Controladores, quién firmó el archivo, desencadenadores, privilegios, el descriptor de seguridad, el proceso y su memoria.</li>
+          <li><strong>Etiquetas y notas.</strong> Sus propias palabras sobre un servicio, que se encuentran con <code>tag:prod</code>.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Cambiar</h3>
+        <ul class="points points-ok">
+          <li><strong>Vista previa de cada cambio.</strong> El plan nombra cada paso y cada servicio que se detiene con él. Lo que ve es lo que se ejecuta, y el informe termina con los comandos que lo devuelven todo a su estado anterior.</li>
+          <li><strong>Cambiar lo que cambia <code>services.msc</code>.</strong> Iniciar, detener, reiniciar, pausar, tipo de inicio, recuperación y cuenta.</li>
+          <li><strong>Muchos servicios a la vez.</strong> Elija las filas e inicie, detenga o reinicie los servicios con un solo plan.</li>
+          <li><strong>Detener un servicio que no se detiene.</strong> Primero se le pide, y su proceso se termina solo si eso falla.</li>
+          <li><strong>Arreglos rápidos.</strong> Soluciones listas para una cola de impresión atascada, un sonido que falta, una búsqueda que no encuentra nada y más.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Auditar</h3>
+        <ul class="points points-ok">
+          <li><strong>Instantáneas.</strong> Guarde todos los servicios y controladores en un archivo y, una semana después, vea qué cambió.</li>
+          <li><strong>Quién lo cambió.</strong> Tipos de inicio y servicios instalados, con la cuenta y la hora, según el registro del sistema.</li>
+          <li><strong>¿Está todo como debería?</strong> Una respuesta, sí o no, y el nombre de cada servicio que no lo está.</li>
+          <li><strong>Integridad de memoria.</strong> Qué controladores bloquearía Windows, antes de que la active.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Automatizar</h3>
+        <ul class="points points-ok">
+          <li><strong>Línea de comandos.</strong> <code>bws</code> hace el mismo trabajo, con <code>--dry-run</code>, <code>--json</code> y códigos de salida para scripts y monitorización.</li>
+          <li><strong>Asistentes de IA.</strong> Claude, ChatGPT, VS Code y otros pueden ver los servicios mediante MCP y pedir un cambio. Está desactivado hasta que usted lo permita, y el botón lo pulsa usted.</li>
+          <li><strong>Exportar a CSV.</strong> La lista, una comparación, el historial de cambios y la revisión de controladores.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Confianza</h3>
+        <ul class="points points-ok">
+          <li><strong>Sin conexión.</strong> Sin telemetría, sin búsqueda de actualizaciones, sin iniciar sesión.</li>
+          <li><strong>Dice lo que no pudo leer.</strong> Nunca un campo vacío que parezca una respuesta.</li>
+          <li><strong>Un solo archivo firmado.</strong> Descomprima y ejecute, sin .NET que instalar, o use el instalador. Consultar no requiere derechos de administrador. Gratis, GPL-3.0.</li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>

@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - un remplaçant de services.msc avec recherche">
 <meta name="description" content="Remplaçant libre de services.msc. Cherchez vos services avec un langage de requête, voyez chaque changement avant son exécution et ce qui a dérivé depuis hier.">
 <meta name="nav" content="Accueil">
-<meta name="translated-from" content="728d26686074">
+<meta name="translated-from" content="230bd3e16f5b">
 
 <!--
   La page d'accueil. Chaque phrase a son pendant dans README.md, qui a été vérifié contre le
@@ -87,20 +87,56 @@
   </div>
 </section>
 
-<section class="band">
+<section class="band" id="features">
   <div class="wrap">
     <span class="eyebrow">Ce qu'il fait</span>
-    <h2>Une fenêtre et une ligne de commande sur un seul moteur</h2>
-    <div class="grid">
-      <div class="card"><h3>Demander, au lieu de faire défiler</h3><p><code>start:auto !status:running</code> veut dire <em>ce qui devrait tourner et ne tourne pas</em>. Un seul langage, dans le champ de recherche et dans <code>bws list --query</code>, avec les champs proposés pendant la saisie.</p></div>
-      <div class="card"><h3>Montrer le plan avant que quoi que ce soit n'arrive</h3><p>Chaque arrêt, démarrage, redémarrage et changement de type de démarrage est prévisualisé avec les services qu'il entraîne dans sa chute, et l'aperçu est ce qui s'exécute.</p></div>
-      <div class="card"><h3>Dire ce qui a dérivé, et qui l'a changé</h3><p><code>bws snapshot create</code> fige la machine dans un fichier, et <code>bws snapshot diff</code> dit ce qui a changé depuis, la configuration à part de ce qui a simplement démarré ou s'est arrêté. <code>bws history</code> dit, d'après le journal Système, qui a changé un type de démarrage et qui a installé un service. La fenêtre fait les trois sous <em>Audit</em>.</p></div>
-      <div class="card"><h3>Réparer un problème courant en un clic</h3><p>L'onglet <em>Tools</em> et <code>bws tool fix</code> redémarrent le service derrière une imprimante qui n'imprime pas, un son disparu ou une recherche bloquée, avec ce qui en dépend, par le même plan que tout le reste. Un autre outil de cet onglet nomme les pilotes que Windows bloquerait avec l'Intégrité de la mémoire activée.</p></div>
-      <div class="card"><h3>Arrêter un service qui ne s'arrête pas</h3><p>Il demande poliment d'abord et ne termine le processus que si cela échoue, en nommant chaque autre service qui y vit.</p></div>
-      <div class="card"><h3>Montrer ce que <code>services.msc</code> cache</h3><p>Qui a signé l'exécutable et si Windows lui fait confiance, les déclencheurs, les privilèges, le descripteur de sécurité, le processus et sa mémoire. En colonnes, et comme critères de recherche.</p></div>
-      <div class="card"><h3>Dire quand il n'a pas pu lire quelque chose</h3><p>Un champ qu'il n'a pas pu lire est signalé comme non lu, jamais affiché comme vide. Un instantané pris sans droits d'administrateur le dit dans le fichier lui-même.</p></div>
-      <div class="card"><h3>S'intégrer aux scripts</h3><p><code>--json</code> sur chaque commande, un code de sortie pour chaque fin, et <code>5</code> quand une comparaison trouve une dérive.</p></div>
-      <div class="card"><h3>Tourner depuis un seul fichier, hors ligne</h3><p>Décompressez et lancez, ou installez-le pour toute la machine. Aucun .NET à installer, et il ne contacte jamais Internet. Consulter ne demande aucun droit d'administrateur. GPL-3.0.</p></div>
+    <h2>Fonctionnalités</h2>
+    <p class="lede">Une fenêtre et une ligne de commande sur un même moteur, que les assistants IA peuvent utiliser si vous l'autorisez.</p>
+    <div class="features">
+      <div class="feature-group">
+        <h3>Trouver</h3>
+        <ul class="points points-ok">
+          <li><strong>Rechercher par n'importe quel champ.</strong> <code>start:auto !status:running</code> donne ce qui démarre automatiquement et ne tourne pas. Les champs sont proposés pendant la saisie, et une recherche peut être enregistrée sous un nom.</li>
+          <li><strong>D'abord l'état de la machine.</strong> La fenêtre s'ouvre sur des chiffres&nbsp;: ce qui tourne, ce qui devrait tourner et ne tourne pas, ce qui pointe vers un fichier disparu.</li>
+          <li><strong>Voir ce que <code>services.msc</code> cache.</strong> Les pilotes, qui a signé le fichier, les déclencheurs, les privilèges, le descripteur de sécurité, le processus et sa mémoire.</li>
+          <li><strong>Étiquettes et notes.</strong> Vos propres mots sur un service, à retrouver avec <code>tag:prod</code>.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Modifier</h3>
+        <ul class="points points-ok">
+          <li><strong>Aperçu de chaque modification.</strong> Le plan nomme chaque étape et chaque service qui s'arrête avec elle. Ce que vous voyez est ce qui s'exécute, et le compte rendu se termine par les commandes qui remettent tout en place.</li>
+          <li><strong>Modifier ce que <code>services.msc</code> modifie.</strong> Démarrer, arrêter, redémarrer, suspendre, type de démarrage, récupération et compte.</li>
+          <li><strong>Plusieurs services à la fois.</strong> Choisissez les lignes, puis démarrez, arrêtez ou redémarrez ces services avec un seul plan.</li>
+          <li><strong>Arrêter un service qui ne s'arrête pas.</strong> On le lui demande d'abord, et son processus n'est terminé que si cela échoue.</li>
+          <li><strong>Réparations rapides.</strong> Des solutions toutes prêtes pour une file d'impression bloquée, un son disparu, une recherche qui ne trouve rien et d'autres pannes.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Auditer</h3>
+        <ul class="points points-ok">
+          <li><strong>Instantanés.</strong> Enregistrez tous les services et pilotes dans un fichier et voyez, une semaine plus tard, ce qui a changé.</li>
+          <li><strong>Qui l'a changé.</strong> Types de démarrage et services installés, avec le compte et l'heure, d'après le journal Système.</li>
+          <li><strong>Tout est-il comme il faut&nbsp;?</strong> Une réponse, oui ou non, et le nom de chaque service qui ne l'est pas.</li>
+          <li><strong>Intégrité de la mémoire.</strong> Les pilotes que Windows bloquerait, avant même que vous ne l'activiez.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Automatiser</h3>
+        <ul class="points points-ok">
+          <li><strong>Ligne de commande.</strong> <code>bws</code> fait le même travail, avec <code>--dry-run</code>, <code>--json</code> et des codes de sortie pour les scripts et la supervision.</li>
+          <li><strong>Assistants IA.</strong> Claude, ChatGPT, VS Code et d'autres peuvent consulter les services par MCP et demander une modification. C'est désactivé tant que vous ne l'autorisez pas, et c'est vous qui appuyez sur le bouton.</li>
+          <li><strong>Export CSV.</strong> La liste, une comparaison, l'historique des modifications et le contrôle des pilotes.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Confiance</h3>
+        <ul class="points points-ok">
+          <li><strong>Hors ligne.</strong> Aucune télémétrie, aucune recherche de mises à jour, aucune connexion à un compte.</li>
+          <li><strong>Il dit ce qu'il n'a pas pu lire.</strong> Jamais un champ vide qui ressemble à une réponse.</li>
+          <li><strong>Un seul fichier signé.</strong> Décompressez et lancez, sans .NET à installer, ou utilisez le programme d'installation. Consulter ne demande aucun droit d'administrateur. Gratuit, GPL-3.0.</li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>

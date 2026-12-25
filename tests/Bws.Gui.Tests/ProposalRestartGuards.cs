@@ -120,7 +120,7 @@ public sealed class ProposalRestartGuards
     [Fact]
     public async Task The_window_before_it_may_still_be_closing()
     {
-        var closing = new Mutex(initiallyOwned: false, AssistantProposal.Waiting);
+        var closing = new Mutex(initiallyOwned: false, Held);
         var (window, model) = await Opened(AssistantReach.Change, elevated: false);
 
         var taking = WpfHost.On(() => window.Proposals.Take(Stopping("Spooler"), refused: false, before: AssistantReach.Change));
