@@ -32,9 +32,8 @@ namespace Bws.Architecture.Tests;
 /// measurement covers the seven DIB frames, 16 through 48 - which is every size Windows asks for
 /// on a machine at up to 250 per cent, including the 36 the owner looks at most - and NOT the
 /// three PNG frames at 64, 96 and 256. Decoding PNG here would mean inflating and unfiltering
-/// scanlines by hand, and all ten frames are scaled from one master by
-/// <c>tools/icon/make-ico.ps1</c>, so a packing that got the small ones right and the large ones
-/// wrong is not a failure this format produces. Run <c>tools/icon/ink.ps1</c> to see all ten.
+/// scanlines by hand. Every size is drawn on its own by <c>tools/icon/icon.py</c>, so a small one
+/// that is right says nothing about a large one: <c>tools/icon/ink.ps1</c> measures all ten.
 /// Ink is also area rather than legibility - a shape can fill the frame and still be mush at 16 -
 /// and that question belongs to the contact sheet and to a person. Nor does any of this prove the
 /// BUILT EXECUTABLE carries the icon. That is asked by hand, with <c>tools/icon/inside.py</c>, which
