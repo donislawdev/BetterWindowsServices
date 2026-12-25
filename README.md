@@ -224,8 +224,8 @@ Warnings:
 ```
 
 Run it without `--dry-run` and those are the steps, in that order, with the same reasons beside
-them. Every command speaks `--json` as well, and every ending has an exit code your script can
-branch on - the full list is in the [reference](#reference) below.
+them. Every command that reads or changes a service takes `--json` as well, and every ending has an
+exit code your script can branch on - the full list is in the [reference](#reference) below.
 
 <details>
 <summary><strong>Table of contents</strong></summary>
