@@ -32,8 +32,8 @@ public sealed class AssetGuards
     /// <b>Why a copy at all, rather than the generator reading src/.</b> The Pages workflow builds
     /// from the repository and the generator is told not to reach into <c>src/</c> for anything
     /// but the two files it parses - the site's assets are the site's. The copy is the price, and
-    /// this test is what makes the price payable. Re-copy it after running
-    /// <c>tools/icon/make-ico.ps1</c>.
+    /// this test is what makes the price payable. <c>tools/icon/icon.py</c> writes
+    /// both.
     /// </summary>
     [Fact]
     public void The_sites_favicon_is_the_programs_icon()

@@ -54,6 +54,8 @@ is not part of this repository.
 
 ### Changed
 
+- The program has a new icon that shows what it does: a window with a list of services, one running and
+  one stopped, and a gear. You see it on the taskbar, in the Start menu and on the files of both programs.
 - The window has fewer things to choose from at once:
   - The bar above the list has eight buttons, where it had thirteen. *Start*, *Stop*, *Restart* and *Set
     startup type* come first. Pause and resume, recovery, the account, tags and a note, and a forced stop or

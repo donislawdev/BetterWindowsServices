@@ -169,7 +169,8 @@
     So there is deliberately no Icon= in MainWindow.xaml - a second declaration would be a
     second thing to keep in step.
 
-    Drawn by tools/icon/bean.ps1 and packed by tools/icon/make-ico.ps1, both outside git.
+    A window with a list of services in it, one running and one stopped, and a gear. Drawn by
+    tools/icon/icon.py, outside git, which also writes the two copies the website serves.
     Ten sizes: 16, 20, 24, 32, 36, 40, 48 as DIBs and 64, 96, 256 as PNG. 36 is in nobody's
     published minimum and is there because at the 150 per cent scaling this was measured on,
     36 is exactly what the taskbar asks for. docs/PROJEKT-IKONY-20260907.md carries the rest.
