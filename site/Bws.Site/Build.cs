@@ -67,6 +67,14 @@ internal sealed class Build
         CheckReachable(pages, site);
         CheckTranslations(site, pages, contents, words);
         ReadmeCheck.Run(_root, facts, _problems);
+        foreach (var front in pages.Where(page => page.Schema == "software"))
+        {
+            if (contents.TryGetValue((front.Id, site.DefaultLanguage), out var english))
+            {
+                Features.CheckReadme(_root, english.Body, _problems);
+            }
+        }
+
         SyntaxCheck.Run(_root, facts, contents, _problems);
 
         var renderer = new Renderer(site, words, tokens, new SwitchTables(facts, words, _problems), pages, contents, _problems);

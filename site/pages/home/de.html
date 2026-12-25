@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - ein services.msc-Ersatz mit Suche">
 <meta name="description" content="Quelloffener, kostenloser services.msc-Ersatz. Dienste per Abfragesprache durchsuchen, jede Änderung vorab ansehen, sehen, was seit gestern abgedriftet ist.">
 <meta name="nav" content="Start">
-<meta name="translated-from" content="728d26686074">
+<meta name="translated-from" content="230bd3e16f5b">
 
 <!--
   Die Startseite. Jeder Satz hat eine Entsprechung in README.md, die gegen das laufende Programm
@@ -88,20 +88,56 @@
   </div>
 </section>
 
-<section class="band">
+<section class="band" id="features">
   <div class="wrap">
     <span class="eyebrow">Was es kann</span>
-    <h2>Ein Fenster und eine Befehlszeile über einer gemeinsamen Engine</h2>
-    <div class="grid">
-      <div class="card"><h3>Fragen, statt scrollen</h3><p><code>start:auto !status:running</code> heißt <em>was laufen sollte und nicht läuft</em>. Eine Sprache, im Suchfeld und in <code>bws list --query</code>, mit den Feldern als Vorschlag während der Eingabe.</p></div>
-      <div class="card"><h3>Den Plan zeigen, bevor etwas passiert</h3><p>Jedes Beenden, Starten, Neustarten und jede Änderung des Starttyps wird samt den Diensten, die dabei mit heruntergehen, vorab angezeigt, und die Vorschau ist das, was ausgeführt wird.</p></div>
-      <div class="card"><h3>Sagen, was abgedriftet ist und wer es geändert hat</h3><p><code>bws snapshot create</code> friert den Rechner in eine Datei ein, und <code>bws snapshot diff</code> sagt, was sich seither geändert hat, die Konfiguration getrennt von dem, was nur gestartet oder beendet wurde. <code>bws history</code> sagt anhand des Systemprotokolls, wer einen Starttyp geändert und wer einen Dienst installiert hat. Das Fenster erledigt alle drei unter <em>Audit</em>.</p></div>
-      <div class="card"><h3>Ein häufiges Problem mit einem Klick beheben</h3><p>Der Reiter <em>Tools</em> und <code>bws tool fix</code> starten den Dienst hinter einem Drucker, der nicht druckt, einem verschwundenen Ton oder einer hängenden Suche samt allem, was davon abhängt, über denselben Plan wie alles andere neu. Ein weiteres Tool dort nennt die Treiber, die Windows bei eingeschalteter Speicherintegrität blockieren würde.</p></div>
-      <div class="card"><h3>Einen Dienst beenden, der sich nicht beenden lässt</h3><p>Es fragt zuerst höflich und beendet den Prozess nur, wenn das fehlschlägt, und nennt dabei jeden anderen Dienst, der in ihm lebt.</p></div>
-      <div class="card"><h3>Zeigen, was <code>services.msc</code> verbirgt</h3><p>Wer die Programmdatei signiert hat und ob Windows ihr vertraut, Trigger, Privilegien, den Sicherheitsdeskriptor, den Prozess und seinen Speicher. Als Spalten und als Kriterien für die Suche.</p></div>
-      <div class="card"><h3>Sagen, wenn es etwas nicht lesen konnte</h3><p>Ein Feld, das es nicht lesen konnte, wird als nicht gelesen gemeldet und nie als leer angezeigt. Ein Snapshot ohne Administratorrechte sagt das in der Datei selbst.</p></div>
-      <div class="card"><h3>In Skripte passen</h3><p><code>--json</code> bei jedem Befehl, ein Exit-Code für jedes Ende und <code>5</code>, wenn ein Vergleich Drift findet.</p></div>
-      <div class="card"><h3>Aus einer Datei laufen, offline</h3><p>Entpacken und starten oder für den ganzen Rechner installieren. Kein .NET zu installieren, und es nimmt nie Kontakt zum Internet auf. Zum Lesen sind keine Administratorrechte nötig. GPL-3.0.</p></div>
+    <h2>Funktionen</h2>
+    <p class="lede">Ein Fenster und eine Befehlszeile auf demselben Kern, und KI-Assistenten können ihn nutzen, wenn Sie es erlauben.</p>
+    <div class="features">
+      <div class="feature-group">
+        <h3>Finden</h3>
+        <ul class="points points-ok">
+          <li><strong>Suche nach jedem Feld.</strong> <code>start:auto !status:running</code> findet, was automatisch startet und nicht läuft. Felder werden beim Tippen vorgeschlagen, und eine Suche lässt sich unter einem Namen speichern.</li>
+          <li><strong>Zuerst der Zustand des Rechners.</strong> Das Fenster öffnet sich mit Zahlen: was läuft, was laufen sollte und es nicht tut, was auf eine Datei zeigt, die es nicht mehr gibt.</li>
+          <li><strong>Sehen, was <code>services.msc</code> verbirgt.</strong> Treiber, wer die Datei signiert hat, Trigger, Privilegien, den Sicherheitsdeskriptor, den Prozess und seinen Speicher.</li>
+          <li><strong>Tags und Notizen.</strong> Ihre eigenen Worte zu einem Dienst, wiederzufinden mit <code>tag:prod</code>.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Ändern</h3>
+        <ul class="points points-ok">
+          <li><strong>Vorschau jeder Änderung.</strong> Der Plan nennt jeden Schritt und jeden Dienst, der dabei mit beendet wird. Was Sie sehen, wird ausgeführt, und der Bericht endet mit den Befehlen, die alles zurücksetzen.</li>
+          <li><strong>Ändern, was <code>services.msc</code> ändert.</strong> Starten, beenden, neu starten, pausieren, Starttyp, Wiederherstellung und Konto.</li>
+          <li><strong>Viele Dienste auf einmal.</strong> Zeilen auswählen und mit einem einzigen Plan starten, beenden oder neu starten.</li>
+          <li><strong>Einen Dienst beenden, der sich nicht beenden lässt.</strong> Er wird zuerst darum gebeten, und sein Prozess wird nur beendet, wenn das fehlschlägt.</li>
+          <li><strong>Schnelle Hilfen.</strong> Fertige Lösungen für eine hängende Druckerwarteschlange, fehlenden Ton, eine Suche, die nichts findet, und mehr.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Prüfen</h3>
+        <ul class="points points-ok">
+          <li><strong>Snapshots.</strong> Alle Dienste und Treiber in einer Datei speichern und eine Woche später sehen, was sich geändert hat.</li>
+          <li><strong>Wer es geändert hat.</strong> Starttypen und installierte Dienste, mit Konto und Uhrzeit, aus dem Systemprotokoll.</li>
+          <li><strong>Ist alles so, wie es sein soll?</strong> Eine Antwort, ja oder nein, und der Name jedes Dienstes, bei dem es nicht stimmt.</li>
+          <li><strong>Speicherintegrität.</strong> Welche Treiber Windows blockieren würde, noch bevor Sie sie einschalten.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Automatisieren</h3>
+        <ul class="points points-ok">
+          <li><strong>Befehlszeile.</strong> <code>bws</code> erledigt dasselbe, mit <code>--dry-run</code>, <code>--json</code> und Exitcodes für Skripte und Monitoring.</li>
+          <li><strong>KI-Assistenten.</strong> Claude, ChatGPT, VS Code und andere können über MCP die Dienste ansehen und um eine Änderung bitten. Aus, bis Sie es erlauben, und den Knopf drücken immer Sie.</li>
+          <li><strong>CSV-Export.</strong> Die Liste, ein Vergleich, der Änderungsverlauf und die Treiberprüfung.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Vertrauen</h3>
+        <ul class="points points-ok">
+          <li><strong>Offline.</strong> Keine Telemetrie, keine Suche nach Updates, keine Anmeldung.</li>
+          <li><strong>Es sagt, was es nicht lesen konnte.</strong> Nie ein leeres Feld, das wie eine Antwort aussieht.</li>
+          <li><strong>Eine signierte Datei.</strong> Entpacken und starten, ohne .NET zu installieren, oder das Installationsprogramm nehmen. Zum Ansehen sind keine Administratorrechte nötig. Kostenlos, GPL-3.0.</li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>

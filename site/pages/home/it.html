@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - un sostituto di services.msc con ricerca">
 <meta name="description" content="Sostituto libero di services.msc. Cerchi i servizi con un linguaggio di query, veda ogni modifica prima che venga eseguita e cosa è andato alla deriva da ieri.">
 <meta name="nav" content="Home">
-<meta name="translated-from" content="728d26686074">
+<meta name="translated-from" content="230bd3e16f5b">
 
 <!--
   La pagina iniziale. Ogni frase ha un riscontro in README.md, che è stato verificato sul programma
@@ -87,20 +87,56 @@
   </div>
 </section>
 
-<section class="band">
+<section class="band" id="features">
   <div class="wrap">
     <span class="eyebrow">Cosa fa</span>
-    <h2>Una finestra e una riga di comando su un unico motore</h2>
-    <div class="grid">
-      <div class="card"><h3>Chiedere, invece di scorrere</h3><p><code>start:auto !status:running</code> significa <em>ciò che dovrebbe essere attivo e non lo è</em>. Un solo linguaggio, nella casella di ricerca e in <code>bws list --query</code>, con i campi suggeriti mentre digita.</p></div>
-      <div class="card"><h3>Mostrare il piano prima che accada qualcosa</h3><p>Ogni arresto, avvio, riavvio e modifica del tipo di avvio viene anticipato con i servizi che trascina con sé, e l'anteprima è ciò che viene eseguito.</p></div>
-      <div class="card"><h3>Dirle cosa è andato alla deriva e chi l'ha cambiato</h3><p><code>bws snapshot create</code> congela la macchina in un file e <code>bws snapshot diff</code> dice cosa è cambiato da allora, la configurazione a parte rispetto a ciò che si è semplicemente avviato o fermato. <code>bws history</code> dice, dal registro di sistema, chi ha cambiato un tipo di avvio e chi ha installato un servizio. La finestra fa tutte e tre le cose in <em>Audit</em>.</p></div>
-      <div class="card"><h3>Risolvere un problema comune con un clic</h3><p>La scheda <em>Tools</em> e <code>bws tool fix</code> riavviano il servizio dietro una stampante che non stampa, un audio sparito o una ricerca bloccata, insieme a ciò che ne dipende, con lo stesso piano di tutto il resto. Un altro strumento della scheda nomina i driver che Windows bloccherebbe con l'Integrità della memoria attiva.</p></div>
-      <div class="card"><h3>Fermare un servizio che non si ferma</h3><p>Chiede prima con garbo e termina il processo solo se questo fallisce, nominando ogni altro servizio che vive al suo interno.</p></div>
-      <div class="card"><h3>Mostrare ciò che <code>services.msc</code> nasconde</h3><p>Chi ha firmato l'eseguibile e se Windows si fida, trigger, privilegi, il descrittore di sicurezza, il processo e la sua memoria. Come colonne e come criteri di ricerca.</p></div>
-      <div class="card"><h3>Dire quando non ha potuto leggere qualcosa</h3><p>Un campo che non ha potuto leggere viene segnalato come non letto, mai mostrato come vuoto. Uno snapshot preso senza diritti di amministratore lo dice dentro il file stesso.</p></div>
-      <div class="card"><h3>Adattarsi agli script</h3><p><code>--json</code> su ogni comando, un codice di uscita per ogni conclusione e <code>5</code> quando un confronto trova deriva.</p></div>
-      <div class="card"><h3>Girare da un solo file, offline</h3><p>Decomprima e avvii, oppure lo installi per tutta la macchina. Nessun .NET da installare, e non si collega mai a Internet. Consultare non richiede diritti di amministratore. GPL-3.0.</p></div>
+    <h2>Funzionalità</h2>
+    <p class="lede">Una finestra e una riga di comando su un unico motore, che gli assistenti IA possono usare se Lei lo permette.</p>
+    <div class="features">
+      <div class="feature-group">
+        <h3>Trovare</h3>
+        <ul class="points points-ok">
+          <li><strong>Ricerca per qualsiasi campo.</strong> <code>start:auto !status:running</code> è ciò che si avvia automaticamente e non è in esecuzione. I campi vengono suggeriti mentre si scrive, e una ricerca si può salvare con un nome.</li>
+          <li><strong>Prima di tutto, lo stato della macchina.</strong> La finestra si apre con i numeri: che cosa è in esecuzione, che cosa dovrebbe esserlo e non lo è, che cosa punta a un file che non c'è più.</li>
+          <li><strong>Vedere ciò che <code>services.msc</code> nasconde.</strong> Driver, chi ha firmato il file, trigger, privilegi, il descrittore di sicurezza, il processo e la sua memoria.</li>
+          <li><strong>Tag e note.</strong> Le Sue parole su un servizio, da ritrovare con <code>tag:prod</code>.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Modificare</h3>
+        <ul class="points points-ok">
+          <li><strong>Anteprima di ogni modifica.</strong> Il piano nomina ogni passo e ogni servizio che si ferma insieme. Ciò che vede è ciò che viene eseguito, e il resoconto finisce con i comandi che rimettono tutto com'era.</li>
+          <li><strong>Modificare ciò che modifica <code>services.msc</code>.</strong> Avvio, arresto, riavvio, pausa, tipo di avvio, ripristino e account.</li>
+          <li><strong>Molti servizi in una volta.</strong> Scelga le righe e avvii, fermi o riavvii i servizi con un solo piano.</li>
+          <li><strong>Fermare un servizio che non si ferma.</strong> Prima glielo si chiede, e il suo processo viene terminato solo se questo fallisce.</li>
+          <li><strong>Rimedi rapidi.</strong> Soluzioni pronte per una coda di stampa bloccata, un audio sparito, una ricerca che non trova nulla e altro ancora.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Verificare</h3>
+        <ul class="points points-ok">
+          <li><strong>Snapshot.</strong> Salvi tutti i servizi e i driver in un file e, una settimana dopo, veda che cosa è cambiato.</li>
+          <li><strong>Chi l'ha cambiato.</strong> Tipi di avvio e servizi installati, con l'account e l'ora, dal registro di sistema.</li>
+          <li><strong>È tutto come dovrebbe essere?</strong> Una risposta, sì o no, e il nome di ogni servizio che non lo è.</li>
+          <li><strong>Integrità della memoria.</strong> Quali driver Windows bloccherebbe, prima ancora di attivarla.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Automatizzare</h3>
+        <ul class="points points-ok">
+          <li><strong>Riga di comando.</strong> <code>bws</code> fa lo stesso lavoro, con <code>--dry-run</code>, <code>--json</code> e codici di uscita per script e monitoraggio.</li>
+          <li><strong>Assistenti IA.</strong> Claude, ChatGPT, VS Code e altri possono guardare i servizi tramite MCP e chiedere una modifica. È disattivato finché Lei non lo permette, e il pulsante lo preme Lei.</li>
+          <li><strong>Esportazione CSV.</strong> L'elenco, un confronto, la cronologia delle modifiche e il controllo dei driver.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Fiducia</h3>
+        <ul class="points points-ok">
+          <li><strong>Offline.</strong> Nessuna telemetria, nessuna ricerca di aggiornamenti, nessun accesso.</li>
+          <li><strong>Dice ciò che non è riuscito a leggere.</strong> Mai un campo vuoto che sembra una risposta.</li>
+          <li><strong>Un solo file firmato.</strong> Decomprima e avvii, senza .NET da installare, oppure usi il programma di installazione. Consultare non richiede diritti di amministratore. Gratuito, GPL-3.0.</li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>

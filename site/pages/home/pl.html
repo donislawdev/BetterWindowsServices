@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - zamiennik services.msc z wyszukiwaniem">
 <meta name="description" content="Darmowy, otwarty zamiennik services.msc. Przeszukuj usługi językiem zapytań, oglądaj plan każdej zmiany przed jej wykonaniem i sprawdź, co zmieniło się od wczoraj.">
 <meta name="nav" content="Start">
-<meta name="translated-from" content="728d26686074">
+<meta name="translated-from" content="230bd3e16f5b">
 
 <section class="hero">
   <div class="wrap">
@@ -73,20 +73,56 @@
   </div>
 </section>
 
-<section class="band">
+<section class="band" id="features">
   <div class="wrap">
     <span class="eyebrow">Co robi</span>
-    <h2>Okno i wiersz poleceń nad jednym silnikiem</h2>
-    <div class="grid">
-      <div class="card"><h3>Pytaj, zamiast przewijać</h3><p><code>start:auto !status:running</code> to <em>co powinno chodzić i nie chodzi</em>. Jeden język, w polu wyszukiwania i w <code>bws list --query</code>, z polami podpowiadanymi w trakcie pisania.</p></div>
-      <div class="card"><h3>Plan, zanim cokolwiek się stanie</h3><p>Każde zatrzymanie, uruchomienie, restart i zmiana typu uruchomienia ma podgląd razem z usługami, które pociągnie za sobą - a podgląd jest tym, co się wykona.</p></div>
-      <div class="card"><h3>Powie, co się rozjechało i kto to zmienił</h3><p><code>bws snapshot create</code> zamraża maszynę w pliku, a <code>bws snapshot diff</code> mówi, co się od tego czasu zmieniło - konfiguracja osobno od tego, co się po prostu uruchomiło albo zatrzymało. <code>bws history</code> mówi z dziennika System, kto zmienił typ uruchomienia i kto zainstalował usługę. Okno robi wszystkie trzy rzeczy pod <em>Audit</em>.</p></div>
-      <div class="card"><h3>Naprawi typowy problem jednym kliknięciem</h3><p>Zakładka <em>Tools</em> i <code>bws tool fix</code> restartują usługę stojącą za drukarką, która nie drukuje, dźwiękiem, który zniknął, albo wyszukiwaniem, które stanęło - razem z tym, co od niej zależy, przez ten sam plan co wszystko inne. Inne narzędzie na tej zakładce wymienia sterowniki, które Windows zablokuje, gdy Integralność pamięci jest włączona.</p></div>
-      <div class="card"><h3>Zatrzyma usługę, która nie chce się zatrzymać</h3><p>Najpierw prosi uprzejmie, a proces kończy dopiero wtedy, gdy to nie zadziała - wymieniając po nazwie każdą inną usługę, która w nim mieszka.</p></div>
-      <div class="card"><h3>Pokaże to, co <code>services.msc</code> ukrywa</h3><p>Kto podpisał plik i czy Windows temu ufa, wyzwalacze, przywileje, deskryptor bezpieczeństwa, proces i jego pamięć. Jako kolumny i jako rzeczy, po których można szukać.</p></div>
-      <div class="card"><h3>Powie, czego nie zdołał odczytać</h3><p>Pole, którego nie dało się odczytać, jest zgłoszone jako nieodczytane, nigdy jako puste. Snapshot zrobiony bez praw administratora mówi to w środku pliku.</p></div>
-      <div class="card"><h3>Wejdzie do skryptu</h3><p><code>--json</code> przy każdej komendzie, kod wyjścia dla każdego zakończenia i <code>5</code>, gdy porównanie znajdzie różnice.</p></div>
-      <div class="card"><h3>Jeden plik, bez sieci</h3><p>Rozpakuj i uruchom albo zainstaluj na całą maszynę. Bez instalowania .NET-a i bez łączenia się z internetem. Do czytania nie trzeba praw administratora. GPL-3.0.</p></div>
+    <h2>Funkcje</h2>
+    <p class="lede">Okno i wiersz poleceń na jednym silniku, z którego mogą też korzystać asystenci AI, jeśli na to pozwolisz.</p>
+    <div class="features">
+      <div class="feature-group">
+        <h3>Szukanie</h3>
+        <ul class="points points-ok">
+          <li><strong>Szukanie po dowolnym polu.</strong> <code>start:auto !status:running</code> pokazuje to, co ma się uruchamiać automatycznie, a nie działa. Pola podpowiadają się przy pisaniu, a wyszukiwanie można zapisać pod nazwą.</li>
+          <li><strong>Najpierw stan maszyny.</strong> Okno otwiera się na liczbach: co działa, co powinno działać, a nie działa, co wskazuje na plik, którego już nie ma.</li>
+          <li><strong>Widać to, co ukrywa <code>services.msc</code>.</strong> Sterowniki, kto podpisał plik, wyzwalacze, przywileje, deskryptor bezpieczeństwa, proces i jego pamięć.</li>
+          <li><strong>Tagi i notatki.</strong> Własne słowa przy usłudze, które potem znajdziesz przez <code>tag:prod</code>.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Zmiany</h3>
+        <ul class="points points-ok">
+          <li><strong>Podgląd każdej zmiany.</strong> Plan wymienia każdy krok i każdą usługę, która zatrzyma się przy okazji. Wykona się dokładnie to, co widać, a raport kończy się poleceniami, które przywracają poprzedni stan.</li>
+          <li><strong>Zmienia to, co zmienia <code>services.msc</code>.</strong> Uruchomienie, zatrzymanie, restart, wstrzymanie, typ uruchomienia, odzyskiwanie i konto.</li>
+          <li><strong>Wiele usług naraz.</strong> Zaznacz wiersze i uruchom, zatrzymaj albo zrestartuj je jednym planem.</li>
+          <li><strong>Zatrzyma usługę, która nie chce się zatrzymać.</strong> Najpierw ją o to prosi, a jej proces kończy dopiero wtedy, gdy to zawiedzie.</li>
+          <li><strong>Szybkie naprawy.</strong> Gotowe rozwiązania na zablokowaną kolejkę drukarki, brak dźwięku, wyszukiwanie, które niczego nie znajduje, i inne kłopoty.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Audyt</h3>
+        <ul class="points points-ok">
+          <li><strong>Snapshoty.</strong> Zapisz wszystkie usługi i sterowniki do pliku, a za tydzień zobacz, co się zmieniło.</li>
+          <li><strong>Kto to zmienił.</strong> Typy uruchomienia i zainstalowane usługi, z kontem i godziną, z dziennika System.</li>
+          <li><strong>Czy wszystko jest tak, jak powinno?</strong> Jedna odpowiedź, tak albo nie, i nazwa każdej usługi, z którą jest inaczej.</li>
+          <li><strong>Integralność pamięci.</strong> Które sterowniki zablokuje Windows, zanim ją włączysz.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Automatyzacja</h3>
+        <ul class="points points-ok">
+          <li><strong>Wiersz poleceń.</strong> <code>bws</code> robi to samo, z <code>--dry-run</code>, <code>--json</code> i kodami wyjścia dla skryptów i monitoringu.</li>
+          <li><strong>Asystenci AI.</strong> Claude, ChatGPT, VS Code i inne mogą przez MCP przeglądać usługi i prosić o zmianę. Wyłączone, dopóki na to nie pozwolisz, a przycisk zawsze naciskasz Ty.</li>
+          <li><strong>Eksport do CSV.</strong> Lista, porównanie, historia zmian i sprawdzenie sterowników.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Zaufanie</h3>
+        <ul class="points points-ok">
+          <li><strong>Bez sieci.</strong> Bez telemetrii, bez sprawdzania aktualizacji, bez logowania.</li>
+          <li><strong>Mówi, czego nie udało się odczytać.</strong> Nigdy puste pole, które wygląda jak odpowiedź.</li>
+          <li><strong>Jeden podpisany plik.</strong> Rozpakuj i uruchom, bez instalowania .NET, albo użyj instalatora. Do przeglądania nie trzeba praw administratora. Za darmo, GPL-3.0.</li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>

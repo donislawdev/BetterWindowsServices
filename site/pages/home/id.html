@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - pengganti services.msc dengan pencarian">
 <meta name="description" content="Pengganti services.msc yang bebas dan gratis. Cari layanan dengan bahasa kueri, pratinjau setiap perubahan, dan lihat apa yang menyimpang sejak kemarin.">
 <meta name="nav" content="Beranda">
-<meta name="translated-from" content="728d26686074">
+<meta name="translated-from" content="230bd3e16f5b">
 
 <!--
   Halaman depan. Setiap kalimat di sini punya padanan di README.md, yang diperiksa terhadap
@@ -87,20 +87,56 @@
   </div>
 </section>
 
-<section class="band">
+<section class="band" id="features">
   <div class="wrap">
     <span class="eyebrow">Apa yang dilakukannya</span>
-    <h2>Sebuah jendela dan sebuah baris perintah di atas satu mesin yang sama</h2>
-    <div class="grid">
-      <div class="card"><h3>Bertanya, bukan menggulir</h3><p><code>start:auto !status:running</code> berarti <em>apa yang seharusnya hidup dan tidak hidup</em>. Satu bahasa, di kotak pencarian dan di <code>bws list --query</code>, dengan bidang yang ditawarkan saat Anda mengetik.</p></div>
-      <div class="card"><h3>Tampilkan rencana sebelum apa pun terjadi</h3><p>Setiap penghentian, permulaan, restart, dan perubahan tipe startup dipratinjau bersama layanan yang ikut jatuh, dan pratinjau itulah yang dijalankan.</p></div>
-      <div class="card"><h3>Katakan apa yang menyimpang, dan siapa yang mengubahnya</h3><p><code>bws snapshot create</code> membekukan mesin ke dalam berkas, dan <code>bws snapshot diff</code> menyebutkan apa yang berubah sejak itu, konfigurasi terpisah dari apa yang sekadar mulai atau berhenti. <code>bws history</code> menyebutkan, dari log System, siapa yang mengubah tipe startup dan siapa yang memasang layanan. Jendela melakukan ketiganya di bawah <em>Audit</em>.</p></div>
-      <div class="card"><h3>Perbaiki masalah umum dengan sekali tekan</h3><p>Tab <em>Tools</em> dan <code>bws tool fix</code> me-restart layanan di balik printer yang tidak mencetak, suara yang hilang, atau pencarian yang macet, bersama apa yang bergantung padanya, melalui rencana yang sama dengan yang lain. Alat lain di sana menyebutkan driver yang akan diblokir Windows ketika Integritas memori aktif.</p></div>
-      <div class="card"><h3>Hentikan layanan yang tidak mau berhenti</h3><p>Ia meminta dengan sopan terlebih dahulu dan mengakhiri proses hanya jika itu gagal, sambil menyebut setiap layanan lain yang hidup di dalamnya.</p></div>
-      <div class="card"><h3>Tampilkan apa yang disembunyikan <code>services.msc</code></h3><p>Siapa yang menandatangani berkas eksekusi dan apakah Windows memercayainya, pemicu, hak istimewa, deskriptor keamanan, proses dan memorinya. Sebagai kolom, dan sebagai hal yang bisa dicari.</p></div>
-      <div class="card"><h3>Katakan saat sesuatu tidak bisa dibaca</h3><p>Bidang yang tidak bisa dibacanya dilaporkan sebagai tidak terbaca, tidak pernah ditampilkan kosong. Snapshot yang diambil tanpa hak administrator menyatakannya di dalam berkas itu sendiri.</p></div>
-      <div class="card"><h3>Cocok dengan skrip</h3><p><code>--json</code> di setiap perintah, kode keluar untuk setiap akhiran, dan <code>5</code> ketika sebuah perbandingan menemukan penyimpangan.</p></div>
-      <div class="card"><h3>Berjalan dari satu berkas, offline</h3><p>Ekstrak dan jalankan, atau pasang untuk seluruh mesin. Tidak ada .NET yang perlu dipasang, dan tidak pernah terhubung ke internet. Membaca tidak membutuhkan hak administrator. GPL-3.0.</p></div>
+    <h2>Fitur</h2>
+    <p class="lede">Sebuah jendela dan baris perintah di atas satu mesin inti, yang juga bisa dipakai asisten AI jika Anda mengizinkannya.</p>
+    <div class="features">
+      <div class="feature-group">
+        <h3>Mencari</h3>
+        <ul class="points points-ok">
+          <li><strong>Cari berdasarkan bidang apa pun.</strong> <code>start:auto !status:running</code> berarti layanan yang mulai otomatis dan tidak sedang berjalan. Nama bidang disarankan saat Anda mengetik, dan pencarian bisa disimpan dengan sebuah nama.</li>
+          <li><strong>Lihat dulu keadaan komputer.</strong> Jendela terbuka dengan angka: apa yang berjalan, apa yang seharusnya berjalan tetapi tidak, apa yang menunjuk ke berkas yang sudah tidak ada.</li>
+          <li><strong>Lihat apa yang disembunyikan <code>services.msc</code>.</strong> Driver, siapa yang menandatangani berkasnya, pemicu, hak istimewa, deskriptor keamanan, proses dan memorinya.</li>
+          <li><strong>Tag dan catatan.</strong> Kata-kata Anda sendiri tentang suatu layanan, yang bisa ditemukan lagi dengan <code>tag:prod</code>.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Mengubah</h3>
+        <ul class="points points-ok">
+          <li><strong>Pratinjau setiap perubahan.</strong> Rencana menyebutkan setiap langkah dan setiap layanan yang ikut berhenti. Yang Anda lihat itulah yang dijalankan, dan laporannya diakhiri dengan perintah untuk mengembalikan semuanya.</li>
+          <li><strong>Ubah apa yang diubah <code>services.msc</code>.</strong> Mulai, hentikan, mulai ulang, jeda, tipe startup, pemulihan, dan akun.</li>
+          <li><strong>Banyak layanan sekaligus.</strong> Pilih baris-barisnya, lalu mulai, hentikan, atau mulai ulang dengan satu rencana.</li>
+          <li><strong>Hentikan layanan yang tidak mau berhenti.</strong> Layanan diminta berhenti dulu, dan prosesnya diakhiri hanya jika itu gagal.</li>
+          <li><strong>Perbaikan cepat.</strong> Solusi siap pakai untuk antrean printer yang macet, suara yang hilang, pencarian yang tidak menemukan apa pun, dan lainnya.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Mengaudit</h3>
+        <ul class="points points-ok">
+          <li><strong>Snapshot.</strong> Simpan semua layanan dan driver ke sebuah berkas, dan seminggu kemudian lihat apa yang berubah.</li>
+          <li><strong>Siapa yang mengubahnya.</strong> Tipe startup dan layanan yang dipasang, lengkap dengan akun dan waktunya, dari log System.</li>
+          <li><strong>Apakah semuanya sebagaimana mestinya?</strong> Satu jawaban, ya atau tidak, dan nama setiap layanan yang tidak sesuai.</li>
+          <li><strong>Integritas memori.</strong> Driver mana yang akan diblokir Windows, sebelum Anda mengaktifkannya.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Mengotomatiskan</h3>
+        <ul class="points points-ok">
+          <li><strong>Baris perintah.</strong> <code>bws</code> melakukan pekerjaan yang sama, dengan <code>--dry-run</code>, <code>--json</code>, dan kode keluar untuk skrip dan pemantauan.</li>
+          <li><strong>Asisten AI.</strong> Claude, ChatGPT, VS Code, dan lainnya bisa melihat layanan melalui MCP dan meminta perubahan. Fitur ini mati sampai Anda mengizinkannya, dan Andalah yang menekan tombolnya.</li>
+          <li><strong>Ekspor CSV.</strong> Daftar, perbandingan, riwayat perubahan, dan pemeriksaan driver.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Kepercayaan</h3>
+        <ul class="points points-ok">
+          <li><strong>Offline.</strong> Tanpa telemetri, tanpa pemeriksaan pembaruan, tanpa login.</li>
+          <li><strong>Mengatakan apa yang tidak bisa dibaca.</strong> Tidak pernah ada bidang kosong yang tampak seperti jawaban.</li>
+          <li><strong>Satu berkas bertanda tangan.</strong> Ekstrak dan jalankan, tanpa perlu memasang .NET, atau gunakan penginstalnya. Melihat tidak membutuhkan hak administrator. Gratis, GPL-3.0.</li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>

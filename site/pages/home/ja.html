@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - 検索できる services.msc の代替">
 <meta name="description" content="無料でオープンソースの services.msc の代替です。クエリ言語でサービスを検索し、変更を実行前にプレビューし、昨日から何がドリフトしたかを確認できます。">
 <meta name="nav" content="ホーム">
-<meta name="translated-from" content="728d26686074">
+<meta name="translated-from" content="230bd3e16f5b">
 
 <!--
   トップページです。ここにある文はすべて README.md に対応する記述があり、書く前に実行中の
@@ -86,20 +86,56 @@
   </div>
 </section>
 
-<section class="band">
+<section class="band" id="features">
   <div class="wrap">
     <span class="eyebrow">できること</span>
-    <h2>ウィンドウとコマンドラインが、同じエンジンの上で動きます</h2>
-    <div class="grid">
-      <div class="card"><h3>スクロールではなく、質問する</h3><p><code>start:auto !status:running</code> は<em>起動しているはずなのに起動していないもの</em>です。検索ボックスでも <code>bws list --query</code> でも同じ言語で、入力中にフィールドが候補として表示されます。</p></div>
-      <div class="card"><h3>何かが起きる前にプランを表示する</h3><p>停止、開始、再起動、スタートアップの種類の変更はすべて、巻き込まれるサービスとともに事前にプレビューされ、プレビューがそのまま実行されます。</p></div>
-      <div class="card"><h3>何がドリフトしたか、誰が変更したかを伝える</h3><p><code>bws snapshot create</code> はマシンをファイルに固定し、<code>bws snapshot diff</code> はその後に何が変わったかを、単に開始や停止をしただけのものとは分けて構成として示します。<code>bws history</code> は System ログから、誰がスタートアップの種類を変更し、誰がサービスをインストールしたかを示します。ウィンドウでは、この 3 つすべてを <em>Audit</em> から実行できます。</p></div>
-      <div class="card"><h3>よくある問題を 1 回の操作で修正する</h3><p><em>Tools</em> タブと <code>bws tool fix</code> は、印刷されないプリンター、出なくなった音、止まった検索の裏にあるサービスを、それに依存するものとともに、ほかの操作と同じプランで再起動します。同じタブの別のツールは、メモリ整合性をオンにしたときに Windows がブロックするドライバーを挙げます。</p></div>
-      <div class="card"><h3>止まらないサービスを止める</h3><p>最初は丁寧に停止を要求し、それが失敗した場合にのみプロセスを終了します。同じプロセスに存在するほかのサービスはすべて名前が示されます。</p></div>
-      <div class="card"><h3><code>services.msc</code> が隠しているものを表示する</h3><p>実行ファイルを誰が署名したか、Windows がそれを信頼しているか、トリガー、特権、セキュリティ記述子、プロセスとそのメモリ。列として表示でき、検索条件にもできます。</p></div>
-      <div class="card"><h3>読み取れなかったときに伝える</h3><p>読み取れなかったフィールドは、空ではなく読み取れなかったものとして報告されます。管理者権限なしで取得したスナップショットには、ファイルの中にそのことが記録されます。</p></div>
-      <div class="card"><h3>スクリプトに組み込める</h3><p>すべてのコマンドで <code>--json</code>、終了のたびに終了コード、差分でドリフトが見つかったときは <code>5</code>。</p></div>
-      <div class="card"><h3>1 つのファイルからオフラインで動かす</h3><p>展開して実行するか、マシン全体にインストールします。.NET のインストールは不要で、インターネットには一切接続しません。読み取りに管理者権限は不要です。GPL-3.0。</p></div>
+    <h2>機能</h2>
+    <p class="lede">1 つのエンジンの上にウィンドウとコマンドラインがあり、許可すれば AI アシスタントからも使えます。</p>
+    <div class="features">
+      <div class="feature-group">
+        <h3>探す</h3>
+        <ul class="points points-ok">
+          <li><strong>あらゆるフィールドで検索。</strong><code>start:auto !status:running</code> は、自動で開始するはずなのに実行されていないものを探します。入力中にフィールドの候補が表示され、検索には名前を付けて保存できます。</li>
+          <li><strong>まずマシンの状態を確認。</strong>ウィンドウは数字から始まります。実行中のもの、実行されているはずなのに止まっているもの、もう存在しないファイルを指しているものが分かります。</li>
+          <li><strong><code>services.msc</code> が隠しているものを表示。</strong>ドライバー、ファイルに署名した発行元、トリガー、特権、セキュリティ記述子、プロセスとそのメモリ。</li>
+          <li><strong>タグとメモ。</strong>サービスに自分の言葉を付け、後から <code>tag:prod</code> で見つけられます。</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>変更する</h3>
+        <ul class="points points-ok">
+          <li><strong>すべての変更をプレビュー。</strong>プランには、各手順と、それに伴って止まるサービスがすべて名前で示されます。見たとおりに実行され、最後のレポートには元に戻すためのコマンドが示されます。</li>
+          <li><strong><code>services.msc</code> で変更できるものを変更。</strong>開始、停止、再起動、一時停止、スタートアップの種類、回復、アカウント。</li>
+          <li><strong>多数のサービスを一度に。</strong>行を選び、1 つのプランでまとめて開始、停止、再起動できます。</li>
+          <li><strong>止まらないサービスを停止。</strong>最初に停止を要求し、それが失敗した場合にだけプロセスを終了します。</li>
+          <li><strong>クイック修正。</strong>詰まった印刷キュー、出なくなった音、何も見つからない検索などに、用意された解決策があります。</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>監査する</h3>
+        <ul class="points points-ok">
+          <li><strong>スナップショット。</strong>すべてのサービスとドライバーをファイルに保存し、1 週間後に何が変わったかを確認できます。</li>
+          <li><strong>誰が変更したか。</strong>スタートアップの種類の変更とインストールされたサービスを、アカウントと時刻とともに System ログから示します。</li>
+          <li><strong>すべてあるべき状態ですか？</strong>答えは「はい」か「いいえ」の 1 つで、そうでないサービスの名前をすべて示します。</li>
+          <li><strong>メモリ整合性。</strong>オンにする前に、Windows がどのドライバーをブロックするかが分かります。</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>自動化する</h3>
+        <ul class="points points-ok">
+          <li><strong>コマンドライン。</strong><code>bws</code> は同じ作業を行い、スクリプトや監視のための <code>--dry-run</code>、<code>--json</code>、終了コードを備えています。</li>
+          <li><strong>AI アシスタント。</strong>Claude、ChatGPT、VS Code などが MCP を通じてサービスを確認し、変更を依頼できます。許可するまではオフで、ボタンを押すのは必ず利用者自身です。</li>
+          <li><strong>CSV エクスポート。</strong>一覧、比較、変更履歴、ドライバーの確認結果。</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>信頼できる</h3>
+        <ul class="points points-ok">
+          <li><strong>オフライン。</strong>テレメトリも、更新の確認も、サインインもありません。</li>
+          <li><strong>読み取れなかったものを伝えます。</strong>答えのように見える空欄を残すことはありません。</li>
+          <li><strong>署名済みの 1 つのファイル。</strong>展開して実行するだけで、.NET のインストールは不要です。インストーラーも使えます。見るだけなら管理者権限は不要です。無料、GPL-3.0。</li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>

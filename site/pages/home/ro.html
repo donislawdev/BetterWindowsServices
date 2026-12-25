@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - înlocuitor pentru services.msc cu căutare">
 <meta name="description" content="Înlocuitor liber și gratuit pentru services.msc. Căutați servicii cu un limbaj de interogare, previzualizați fiecare modificare și vedeți ce a derivat de ieri.">
 <meta name="nav" content="Acasă">
-<meta name="translated-from" content="728d26686074">
+<meta name="translated-from" content="230bd3e16f5b">
 
 <!--
   Pagina principală. Fiecare frază de aici are un corespondent în README.md, care a fost verificat
@@ -87,20 +87,56 @@
   </div>
 </section>
 
-<section class="band">
+<section class="band" id="features">
   <div class="wrap">
     <span class="eyebrow">Ce face</span>
-    <h2>O fereastră și o linie de comandă peste același motor</h2>
-    <div class="grid">
-      <div class="card"><h3>Întrebați, în loc să derulați</h3><p><code>start:auto !status:running</code> înseamnă <em>ce ar trebui să fie pornit și nu este</em>. Un singur limbaj, în caseta de căutare și în <code>bws list --query</code>, cu câmpurile oferite pe măsură ce tastați.</p></div>
-      <div class="card"><h3>Arată planul înainte să se întâmple ceva</h3><p>Fiecare oprire, pornire, repornire și schimbare a tipului de pornire este previzualizată împreună cu serviciile pe care le trage după ea, iar previzualizarea este ceea ce se execută.</p></div>
-      <div class="card"><h3>Spune ce a derivat și cine a schimbat</h3><p><code>bws snapshot create</code> îngheață mașina într-un fișier, iar <code>bws snapshot diff</code> spune ce s-a schimbat de atunci, configurația separat de ceea ce doar a pornit sau s-a oprit. <code>bws history</code> spune, din jurnalul System, cine a schimbat un tip de pornire și cine a instalat un serviciu. Fereastra le face pe toate trei la <em>Audit</em>.</p></div>
-      <div class="card"><h3>Remediază o problemă frecventă dintr-o apăsare</h3><p>Fila <em>Tools</em> și <code>bws tool fix</code> repornesc serviciul din spatele unei imprimante care nu tipărește, al sunetului dispărut sau al unei căutări blocate, împreună cu ce depinde de el, prin același plan ca orice altceva. Un alt instrument din aceeași filă numește driverele pe care Windows le-ar bloca având Integritatea memoriei activată.</p></div>
-      <div class="card"><h3>Oprește un serviciu care nu vrea să se oprească</h3><p>Cere mai întâi politicos și încheie procesul doar dacă asta eșuează, numind fiecare alt serviciu care trăiește în el.</p></div>
-      <div class="card"><h3>Arată ce ascunde <code>services.msc</code></h3><p>Cine a semnat fișierul executabil și dacă Windows are încredere în el, declanșatoare, privilegii, descriptorul de securitate, procesul și memoria lui. Ca coloane și ca lucruri după care se poate căuta.</p></div>
-      <div class="card"><h3>Spune când n-a putut citi ceva</h3><p>Un câmp pe care nu l-a putut citi este raportat ca necitit, niciodată afișat ca gol. Un instantaneu făcut fără drepturi de administrator spune asta în interiorul fișierului.</p></div>
-      <div class="card"><h3>Se potrivește în scripturi</h3><p><code>--json</code> la fiecare comandă, un cod de ieșire pentru fiecare final și <code>5</code> când o comparație găsește derivă.</p></div>
-      <div class="card"><h3>Rulează dintr-un singur fișier, offline</h3><p>Dezarhivați și rulați sau instalați pentru toată mașina. Fără .NET de instalat și nu comunică niciodată cu internetul. Citirea nu cere drepturi de administrator. GPL-3.0.</p></div>
+    <h2>Funcționalități</h2>
+    <p class="lede">O fereastră și o linie de comandă peste același motor, pe care îl pot folosi și asistenții AI, dacă le permiteți.</p>
+    <div class="features">
+      <div class="feature-group">
+        <h3>Căutare</h3>
+        <ul class="points points-ok">
+          <li><strong>Căutare după orice câmp.</strong> <code>start:auto !status:running</code> înseamnă ce pornește automat și nu rulează. Câmpurile sunt sugerate în timp ce scrieți, iar o căutare poate fi salvată sub un nume.</li>
+          <li><strong>Mai întâi starea mașinii.</strong> Fereastra se deschide cu cifre: ce rulează, ce ar trebui să ruleze și nu rulează, ce indică spre un fișier care nu mai există.</li>
+          <li><strong>Vedeți ce ascunde <code>services.msc</code>.</strong> Drivere, cine a semnat fișierul, declanșatoare, privilegii, descriptorul de securitate, procesul și memoria lui.</li>
+          <li><strong>Etichete și note.</strong> Propriile cuvinte despre un serviciu, de regăsit cu <code>tag:prod</code>.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Modificare</h3>
+        <ul class="points points-ok">
+          <li><strong>Previzualizarea fiecărei modificări.</strong> Planul numește fiecare pas și fiecare serviciu care se oprește odată cu el. Ce vedeți este ce se execută, iar raportul se încheie cu comenzile care readuc totul la starea anterioară.</li>
+          <li><strong>Modifică ce modifică <code>services.msc</code>.</strong> Pornire, oprire, repornire, pauză, tip de pornire, recuperare și cont.</li>
+          <li><strong>Mai multe servicii deodată.</strong> Alegeți rândurile și porniți, opriți sau reporniți serviciile printr-un singur plan.</li>
+          <li><strong>Oprește un serviciu care nu vrea să se oprească.</strong> Mai întâi i se cere, iar procesul lui este încheiat doar dacă asta eșuează.</li>
+          <li><strong>Remedieri rapide.</strong> Soluții gata făcute pentru o coadă de imprimare blocată, un sunet dispărut, o căutare care nu găsește nimic și altele.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Audit</h3>
+        <ul class="points points-ok">
+          <li><strong>Instantanee.</strong> Salvați toate serviciile și driverele într-un fișier și vedeți, peste o săptămână, ce s-a schimbat.</li>
+          <li><strong>Cine a schimbat.</strong> Tipuri de pornire și servicii instalate, cu contul și ora, din jurnalul System.</li>
+          <li><strong>Este totul așa cum trebuie?</strong> Un singur răspuns, da sau nu, și numele fiecărui serviciu care nu este.</li>
+          <li><strong>Integritatea memoriei.</strong> Ce drivere ar bloca Windows, înainte de a o activa.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Automatizare</h3>
+        <ul class="points points-ok">
+          <li><strong>Linia de comandă.</strong> <code>bws</code> face aceeași treabă, cu <code>--dry-run</code>, <code>--json</code> și coduri de ieșire pentru scripturi și monitorizare.</li>
+          <li><strong>Asistenți AI.</strong> Claude, ChatGPT, VS Code și alții pot vedea serviciile prin MCP și pot cere o modificare. Este dezactivat până când permiteți, iar butonul îl apăsați dumneavoastră.</li>
+          <li><strong>Export CSV.</strong> Lista, o comparație, istoricul modificărilor și verificarea driverelor.</li>
+        </ul>
+      </div>
+      <div class="feature-group">
+        <h3>Încredere</h3>
+        <ul class="points points-ok">
+          <li><strong>Offline.</strong> Fără telemetrie, fără verificarea actualizărilor, fără autentificare.</li>
+          <li><strong>Spune ce nu a putut citi.</strong> Niciodată un câmp gol care pare un răspuns.</li>
+          <li><strong>Un singur fișier semnat.</strong> Dezarhivați și rulați, fără .NET de instalat, sau folosiți programul de instalare. Consultarea nu cere drepturi de administrator. Gratuit, GPL-3.0.</li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>
