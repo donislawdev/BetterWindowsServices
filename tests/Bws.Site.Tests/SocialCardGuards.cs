@@ -87,62 +87,71 @@ public sealed class SocialCardGuards
         Assert.Equal($"{fixes} quick fixes", chip);
     }
 
-    private static List<string> Faults(JsonNode card)
-    {
-        var faults = new List<string>();
+    private static List<string> Faults(JsonNode card) => [.. WordFaults(card), .. TableFaults(card, "rows"), .. TableFaults(card, "plan_steps"), .. ServiceFaults(card)];
 
-        faults.AddRange(Spoken.Where(key => string.IsNullOrWhiteSpace((string?)card[key])).Select(key => $"{key} is empty, and it is drawn on the card."));
+    private static IEnumerable<string> WordFaults(JsonNode card)
+    {
+        foreach (var key in Spoken.Where(key => string.IsNullOrWhiteSpace((string?)card[key])))
+        {
+            yield return $"{key} is empty, and it is drawn on the card.";
+        }
 
         var chips = Texts(card["chips"]!);
         if (chips.Count is < 6 or > 9 || chips.Exists(string.IsNullOrWhiteSpace))
         {
-            faults.Add($"chips: the card has room for six to nine with words in each, and there are {chips.Count}.");
+            yield return $"chips: the card has room for six to nine with words in each, and there are {chips.Count}.";
         }
+    }
 
-        // Both are three across - name, status, startup type, and what is done, to what, why.
-        foreach (var table in new[] { "rows", "plan_steps" })
+    /// <summary>Both tables are three across - name, status, startup type, and what is done, to what, why.</summary>
+    private static IEnumerable<string> TableFaults(JsonNode card, string table)
+    {
+        var rows = card[table]!.AsArray().Select(row => Texts(row!)).ToList();
+        if (rows.Count < 2)
         {
-            var rows = card[table]!.AsArray().Select(row => Texts(row!)).ToList();
-            if (rows.Count < 2)
-            {
-                faults.Add($"{table} needs at least two rows to say anything.");
-            }
-
-            if (rows.Exists(row => row.Count != 3))
-            {
-                faults.Add($"{table} has a row that is not three across.");
-            }
-
-            if (rows.Exists(row => row.Exists(string.IsNullOrWhiteSpace)))
-            {
-                faults.Add($"{table} has an empty cell.");
-            }
+            yield return $"{table} needs at least two rows to say anything.";
         }
 
-        var picked = (string?)card["rows"]!.AsArray()[^1]![0];
-        if (picked != Picked || !((string?)card["plan_heading"] ?? "").Contains(Picked, StringComparison.Ordinal))
+        if (rows.Exists(row => row.Count != 3))
         {
-            faults.Add($"the row picked is '{picked}' and the heading is '{(string?)card["plan_heading"]}'. Both speak of {Picked}.");
+            yield return $"{table} has a row that is not three across.";
         }
 
-        var asked = (string?)card["plan_steps"]!.AsArray()[^1]![1];
+        if (rows.Exists(row => row.Exists(string.IsNullOrWhiteSpace)))
+        {
+            yield return $"{table} has an empty cell.";
+        }
+    }
+
+    private static IEnumerable<string> ServiceFaults(JsonNode card)
+    {
+        var picked = Said(card["rows"]!.AsArray()[^1]![0]);
+        var heading = Said(card["plan_heading"]);
+        if (picked != Picked || !heading.Contains(Picked, StringComparison.Ordinal))
+        {
+            yield return $"the row picked is '{picked}' and the heading is '{heading}'. Both speak of {Picked}.";
+        }
+
+        var asked = Said(card["plan_steps"]!.AsArray()[^1]![1]);
         if (asked != PickedService)
         {
-            faults.Add($"the plan is about {asked}, and the row picked is the service {PickedService}.");
+            yield return $"the plan is about {asked}, and the row picked is the service {PickedService}.";
         }
 
-        if (((string?)card["plan_command"] ?? "").Split(' ') is not ["bws", "stop", PickedService, ..])
+        var command = Said(card["plan_command"]);
+        if (command.Split(' ') is not ["bws", "stop", PickedService, ..])
         {
-            faults.Add($"the command is '{(string?)card["plan_command"]}', and the plan stops {PickedService}.");
+            yield return $"the command is '{command}', and the plan stops {PickedService}.";
         }
 
-        if ((string?)card["plan_button"] != $"Stop {PickedService}")
+        var button = Said(card["plan_button"]);
+        if (button != $"Stop {PickedService}")
         {
-            faults.Add($"the button is '{(string?)card["plan_button"]}', and the plan stops {PickedService}.");
+            yield return $"the button is '{button}', and the plan stops {PickedService}.";
         }
-
-        return faults;
     }
+
+    private static string Said(JsonNode? value) => (string?)value ?? "";
 
     private static List<string> Texts(JsonNode list) => [.. list.AsArray().Select(one => (string)one!)];
 
