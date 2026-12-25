@@ -24,5 +24,5 @@
 # NOT AS ROOT, which is what the image would run as by itself. The scanner reads a checkout mounted
 # read only and prints a report, so it needs no rights at all. Measured on 2026-12-24 with v2.8.0:
 # the canary and a list of 67 packages gave the same report, byte for byte, as root and as this user.
-FROM ghcr.io/google/osv-scanner:v2.8.0@sha256:ac5adadd5ad1bedcb2b09b68f7955084237754dbcc2cb77220fdb05d3d71cb7e
+FROM ghcr.io/google/osv-scanner:v2.8.1@sha256:d643fe87a1690564aad3675d994a2b602b03ac8284f54ee832b2222d0c0c2612
 USER 65532:65532
