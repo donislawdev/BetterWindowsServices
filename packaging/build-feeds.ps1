@@ -29,7 +29,7 @@
     folder of another release apart.
     The archive names, the program in each and the installer's file name come from packaging/components.json
     - the register sign-release.ps1 signs from and verify-release.yml checks from, so the three cannot name
-    two different programs. The installer's name, UpgradeCode and shortcut sentence come from build-msi.ps1
+    two different programs. The installer's name and UpgradeCode come from build-msi.ps1
     (its -SourceOnly output, the source the installer was built from), the release date from CHANGELOG.md,
     the templates from packaging/winget and packaging/chocolatey.
 
@@ -284,7 +284,6 @@ function Get-InstallerIdentity([string] $releaseTag) {
     $patterns = [ordered]@{
         Name        = '<Package\b[^>]*?\sName="([^"]+)"'
         UpgradeCode = '<Package\b[^>]*?\sUpgradeCode="([0-9A-F-]{36})"'
-        Shortcut    = '<Shortcut\b[^>]*?\sDescription="([^"]+)"'
     }
     foreach ($key in $patterns.Keys) {
         $found = [regex]::Matches($source, $patterns[$key])
@@ -469,22 +468,30 @@ try {
         ICON_URL           = "https://cdn.jsdelivr.net/gh/$repoPath@$Tag/$iconPath"
     }
 
-    # Every sentence below is one the README makes about the program, held to what the program does. Three
-    # are narrower than the README's short list: what should be up and is not is asked the way the window
-    # asks it, mismatch:stopped, because start:auto !status:running also answers per-user templates and
+    # Every sentence below is one the README makes about the program, held to what the program does. Four
+    # are narrower than a short text would like them: what should be running and is not is what the window
+    # asks with mismatch:stopped, because start:auto !status:running also answers per-user templates and
     # services a trigger starts, which are stopped where they are meant to be (7 against 1 on 2026-09-23);
     # --json is taken by the commands that read or change a service, and license, tool and tool fix refuse
-    # it with exit 2 (bws 0.5.0, 2026-11-03); and --follow-network is the one way off the machine.
-    $audit = 'It freezes every service into a snapshot file and later says what changed since, configuration ' +
-        'apart from what merely started or stopped, and reads from the System log who changed a start type or ' +
-        'installed a service.'
-    $offline = 'It works on the local machine and reaches no network unless you pass --follow-network.'
+    # it with exit 2 (bws 0.5.0, 2026-11-03); an account is set for one service at a time; and the ways off
+    # the machine are the two the README names, with what an AI assistant reads said beside them.
+    $common = @(
+        '- Change history: who changed a startup type or installed a service, read from the System log.'
+        '- Quick fixes: restart the service behind a stuck printer queue, missing sound or a search that finds nothing.'
+        '- Memory integrity: which drivers Windows would block, before you turn it on.'
+        '- What services.msc hides: drivers, who signed the file, triggers, privileges, the security descriptor and memory.'
+        '- Tags and notes of your own on any service.'
+    ) -join "`n"
+    $offline = 'It works on the local machine, with no telemetry and no update check. It uses a network only when you ' +
+        'pass --follow-network or name an account of a domain. What an AI assistant reads goes to the company behind it.'
     $elevated = 'Looking needs no administrator rights, and changing a service does.'
     $close = 'Close the window and every bws that is running before an upgrade.'
     # Owner's decision of 2026-11-03: the command keeps its name, and the packages say so.
     $sameName = 'The command is named bws, as is the command of Bitwarden Secrets Manager CLI. With both ' +
         'installed, the one found first on PATH answers, and the machine PATH comes before the PATH of an account.'
-    $tags = @('services', 'windows-services', 'services-msc', 'service-manager', 'drivers', 'sysadmin', 'administration', 'audit', 'snapshot', 'diff')
+    # WinGet takes 16 tags, and the command line's package has exactly that many.
+    $tags = @('services', 'windows-services', 'services-msc', 'service-manager', 'drivers', 'sysadmin', 'windows-server',
+        'monitoring', 'audit', 'snapshot', 'diff', 'mcp', 'foss')
 
     $packages = @(
         [ordered]@{
@@ -493,15 +500,22 @@ try {
             ChocoId    = 'better-windows-services'
             Title      = $identity.Name
             Moniker    = 'betterwindowsservices'
-            Short      = $identity.Shortcut
-            Tags       = $tags + @('gui')
-            Body       = ("$($identity.Name) is services.msc rebuilt for people who administer Windows machines - a " +
-                'window and a command line over one engine. Ask the machine a question instead of scrolling: ' +
-                'mismatch:stopped is what should be up and is not. Every stop, start, restart and start ' +
-                'type change is shown as a plan, with the services it takes down with it, before anything runs.' +
-                "`n`n$audit It shows what services.msc hides - who signed the binary, triggers, privileges, the " +
-                'security descriptor, the process and its memory - and says when it could not read a field instead ' +
-                "of showing it empty. $offline")
+            Short      = 'A services.msc replacement: search every service, preview every change before it runs, see what ' +
+                'changed and who changed it, and let an AI assistant look if you allow it'
+            Tags       = $tags + @('gui', 'troubleshooting')
+            Body       = (@(
+                    "$($identity.Name) is services.msc rebuilt for people who administer Windows machines - a window and a command line over one engine."
+                    ''
+                    '- Search instead of scrolling: what should be running and is not, files nobody signed, everything that runs as one account. Save the searches you repeat.'
+                    '- See the plan first: stop, start, restart, pause, startup type, recovery and account show what they will do before anything runs.'
+                    '- Pick many services and start, stop or restart them with one plan.'
+                    '- Snapshots: save every service and driver to a file, and see later what changed since.'
+                    '- One answer, yes or no: is every service as it should be? In the window, or as an exit code for monitoring.'
+                    $common
+                    '- AI assistants: Claude, ChatGPT, VS Code and other apps that use MCP can look at the services and ask for a change. Off until you allow it, and nothing changes until you press the button.'
+                    ''
+                    $offline
+                ) -join "`n")
             WingetHow  = ("The Windows installer puts $($identity.Name) in the Start menu of every account, puts its " +
                 'folder - the window and the bws command line - on the machine PATH, and asks for administrator ' +
                 "rights. $close With --scope user you get the portable window instead: no administrator rights, " +
@@ -527,13 +541,22 @@ try {
             ChocoId    = 'better-windows-services-cli'
             Title      = "$($identity.Name) CLI"
             Moniker    = 'betterwindowsservices-cli'
-            Short      = 'Manage and audit Windows services from the command line, with dry runs, snapshots and a diff of what changed'
+            Short      = 'Manage, audit and monitor Windows services from the command line: dry runs, snapshots, who ' +
+                'changed what, exit codes for scripts, and an MCP server for AI assistants'
             Tags       = $tags + @('cli', 'command-line', 'automation')
-            Body       = ("bws is the command line of $($identity.Name), for scripts, scheduled tasks and CI. bws list " +
-                '--query asks the machine a question in the language of the search box of the window. Every stop, ' +
-                'start, restart and start type change is a plan first and can be previewed with --dry-run.' +
-                "`n`n$audit Every command that reads or changes a service takes --json, every ending has an exit " +
-                "code of its own, and a diff that finds drift ends with 5. $offline")
+            Body       = (@(
+                    "bws is the command line of $($identity.Name), for scripts, scheduled tasks, monitoring and CI."
+                    ''
+                    '- bws list --query asks the machine a question in the language of the search box of the window.'
+                    '- Every change to a service takes --dry-run, which prints the plan and changes nothing: stop, start, restart, pause, kill, startup type, recovery and account.'
+                    '- bws check ends with 0 when every service is as you expect and with 6 when one is not, for monitoring.'
+                    '- bws snapshot saves every service and driver to a file and compares it later. With --exit-code, 5 means that the configuration changed.'
+                    $common
+                    '- bws mcp is an MCP server for AI assistants, off until you allow it. With this package they can look and work out what a change would do. Asking you for a change needs the window, and its package brings a bws of its own.'
+                    '- Every command that reads or changes a service takes --json, and every ending has an exit code of its own.'
+                    ''
+                    $offline
+                ) -join "`n")
             WingetHow  = ("Type bws --help in a new terminal to see the commands. $elevated The window, with a Start " +
                 "menu entry and the same command line, is the package DonislawDev.BetterWindowsServices. $sameName")
             ChocoHow   = ("Type bws --help in a new terminal to see the commands. $elevated The window, with a Start " +
@@ -569,6 +592,19 @@ try {
                 Stop-Render "the value of $key for the $($package.Kind) package would break a file it lands in: $value"
             }
         }
+
+        # What the two feeds take. WinGet: the 1.28.0 schema of its manifests, 16 tags of 40 characters, a short
+        # description of 256 and a description of 10000. Chocolatey: 4000 (rule CPMR0026). Both read 2026-12-25.
+        # Chocolatey says it only after a push, when the version is already taken.
+        $chocoLength = "$($package.Body)`n`n$($package.ChocoHow)".Length
+        $wingetLength = "$($package.Body)`n`n$($package.WingetHow)".Length
+        $long = @($package.Tags | Where-Object { $_.Length -gt 40 })
+        if ($package.Tags.Count -gt 16 -or $long -or @($package.Tags | Sort-Object -Unique).Count -ne $package.Tags.Count) {
+            Stop-Render "the $($package.Kind) package has $($package.Tags.Count) tags, and WinGet takes 16 different ones of at most 40 characters"
+        }
+        if ($package.Short.Length -gt 256) { Stop-Render "the short description of the $($package.Kind) package is $($package.Short.Length) characters, and WinGet takes 256" }
+        if ($chocoLength -gt 4000) { Stop-Render "the Chocolatey description of the $($package.Kind) package is $chocoLength characters, and moderation takes 4000" }
+        if ($wingetLength -gt 10000) { Stop-Render "the WinGet description of the $($package.Kind) package is $wingetLength characters, and WinGet takes 10000" }
 
         # The WinGet folder is the path the files take in microsoft/winget-pkgs: the identifier's first letter,
         # then one folder per part of the identifier, then the version.
