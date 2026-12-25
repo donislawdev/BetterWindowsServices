@@ -51,7 +51,7 @@
       "headline_accent": "Before you press Stop.",
       "badge": "GUI + CLI + MCP",
       "lede": "services.msc, rebuilt. Search every service, preview every change, and find out what changed and who did it.",
-      "_chips": "Nine, in rows of three. A number in front is drawn in amber, and AssetGuards holds it to the number of quick fixes the program has.",
+      "_chips": "Nine, in rows of three. A number in front is drawn in amber, and SocialCardGuards holds it to the number of quick fixes the program has.",
       "chips": [
         "search by any field",
         "snapshots + diff",

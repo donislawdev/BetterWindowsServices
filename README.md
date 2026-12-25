@@ -30,49 +30,39 @@ next administrator finds out it exists.
 
 **What it can do**
 
-*Find*
-
+- **Preview every change** - [the plan](#nothing-happens-without-a-plan) names each step and every
+  service that goes down with it. What you see is what runs, and the report ends with the commands
+  that put things back.
 - **Search by any field** - `start:auto !status:running` is what starts automatically and is not
-  running. Fields are suggested as you type, and a search can be saved under a name.
+  running. [Fields are suggested](#ask-the-machine-a-question---the-query-language) as you type, and a
+  search can be saved under a name.
 - **See the state of the machine first** - the window opens on numbers: what runs, what should and
   does not, what points at a file that is gone.
-- **See what `services.msc` hides** - drivers, who signed the file, triggers, privileges, the
-  security descriptor, the process and its memory.
-- **Tags and notes** - your own words on a service, found again with `tag:prod`.
-
-*Change*
-
-- **Preview every change** - the plan names each step and every service that goes down with it. What
-  you see is what runs, and the report ends with the commands that put things back.
+- **Snapshots** - save every service and driver to a file, and a week later
+  [see what changed](#what-changed-since-yesterday---snapshots-and-drift).
+- **Who changed it** - startup types and installed services, with the account and the time,
+  [from the System log](#and-who-changed-it).
 - **Change what `services.msc` changes** - start, stop, restart, pause, startup type, recovery and
   account.
 - **Many services at once** - pick the rows, and start, stop or restart them with one plan.
 - **Stop a service that will not stop** - it is asked first, and its process is ended only if that fails.
-- **Quick fixes** - ready-made answers to a stuck printer queue, missing sound, a search that finds
-  nothing and three more.
-
-*Audit*
-
-- **Snapshots** - save every service and driver to a file, and a week later see what changed.
-- **Who changed it** - startup types and installed services, with the account and the time, from the
-  System log.
+- **See what `services.msc` hides** - drivers, who signed the file, triggers, privileges, the
+  security descriptor, the process and its memory.
+- **Quick fixes** - [ready-made answers](#tools---ready-made-answers-to-common-problems) to a stuck
+  printer queue, missing sound, a search that finds nothing and three more.
 - **Is everything as it should be?** - one answer, yes or no, and the name of every service that is not.
 - **Memory integrity** - which drivers Windows would block, before you turn it on.
-
-*Automate*
-
-- **Command line** - `bws` does the same work with `--dry-run`, `--json` and exit codes for scripts
-  and monitoring.
-- **AI assistants** - Claude, ChatGPT, VS Code and others can look at the services through MCP and ask
-  for a change. Off until you allow it, and you press the button.
+- **AI assistants** - Claude, ChatGPT, VS Code and others can look at the services
+  [through MCP](#ai-assistants-look-you-decide) and ask for a change. Off until you allow it, and you
+  press the button.
+- **Command line** - [`bws`](#commands) does the same work with `--dry-run`, `--json` and exit codes for
+  scripts and monitoring.
+- **Tags and notes** - your own words on a service, found again with `tag:prod`.
 - **CSV export** - the list, a comparison, the change history and the driver check.
-
-*Trust*
-
-- **Offline** - no telemetry, no update check, no sign-in.
 - **It says what it could not read** - never an empty field that looks like an answer.
 - **One signed file** - unzip and run, no .NET to install, or use the installer. Looking needs no
-  administrator rights. The window speaks English and Polish. Free, GPL-3.0.
+  administrator rights. The window speaks English and Polish.
+- **Offline** - no telemetry, no update check, no sign-in. Free and open source, GPL-3.0.
 
 Step by step on the website: [a printer queue that is stuck](https://betterwindowsservices.donislawdev.com/printer-queue-stuck/),
 [audio services that do not respond](https://betterwindowsservices.donislawdev.com/audio-services-not-responding/),
@@ -235,6 +225,7 @@ exit code your script can branch on - the full list is in the [reference](#refer
 - [Tools - ready-made answers to common problems](#tools---ready-made-answers-to-common-problems)
 - [Nothing happens without a plan](#nothing-happens-without-a-plan)
 - [Ask the machine a question - the query language](#ask-the-machine-a-question---the-query-language)
+- [AI assistants look, you decide](#ai-assistants-look-you-decide)
 - [Honest limits](#honest-limits)
 - [Antivirus and EDR](#antivirus-and-edr)
 - [Requirements](#requirements)

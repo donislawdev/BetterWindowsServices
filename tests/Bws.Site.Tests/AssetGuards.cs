@@ -1,5 +1,4 @@
 using System.Text.Json;
-using System.Text.RegularExpressions;
 
 namespace Bws.Site.Tests;
 
@@ -87,71 +86,4 @@ public sealed class AssetGuards
             + $"{declared.GetProperty("width").GetInt32()} by {declared.GetProperty("height").GetInt32()}. "
             + "Redraw it with tools/site/social-card.py --write, which refuses a size site.json does not declare.");
     }
-
-    /// <summary>
-    /// The words on the card are all there, and the list and the plan on it speak of the same service.
-    ///
-    /// <b>The drawing tool is outside git and cannot be tested from here, so this tests its
-    /// input.</b> A missing string would be drawn as an empty box, and a card whose plan is about
-    /// another service than the row that is picked would tell a stranger nothing - in an image only
-    /// a stranger ever sees.
-    /// </summary>
-    [Fact]
-    public void The_social_cards_words_are_complete()
-    {
-        var card = Card();
-
-        string[] spoken =
-        [
-            "headline", "headline_accent", "badge", "lede", "platform", "licence", "footnote",
-            "window_title", "window_count", "query", "plan_heading", "plan_notice", "plan_command", "plan_button",
-        ];
-
-        foreach (var key in spoken)
-        {
-            var value = card.GetProperty(key).GetString();
-            Assert.False(string.IsNullOrWhiteSpace(value), $"social_image.card.{key} is empty, and it is drawn on the card.");
-        }
-
-        var chips = card.GetProperty("chips").EnumerateArray().Select(chip => chip.GetString()).ToList();
-        Assert.True(chips.Count is >= 6 and <= 9, $"The card has room for six to nine chips and site.json gives {chips.Count}.");
-        Assert.DoesNotContain(chips, chip => string.IsNullOrWhiteSpace(chip));
-
-        // Both are three across - name, status, startup type, and what is done, to what, why.
-        foreach (var table in new[] { "rows", "plan_steps" })
-        {
-            var rows = card.GetProperty(table).EnumerateArray().Select(row => row.GetArrayLength()).ToList();
-            Assert.True(rows.Count > 1, $"social_image.card.{table} needs at least two rows to say anything.");
-            Assert.DoesNotContain(rows, length => length != 3);
-        }
-
-        var picked = card.GetProperty("rows").EnumerateArray().Last()[0].GetString()!;
-        Assert.Contains(picked, card.GetProperty("plan_heading").GetString(), StringComparison.Ordinal);
-
-        var asked = card.GetProperty("plan_steps").EnumerateArray().Last()[1].GetString()!;
-        Assert.StartsWith($"bws stop {asked}", card.GetProperty("plan_command").GetString(), StringComparison.Ordinal);
-        Assert.Equal($"Stop {asked}", card.GetProperty("plan_button").GetString());
-    }
-
-    /// <summary>
-    /// The number of quick fixes on the card is the number the program has.
-    ///
-    /// The one number on the card that a change in the program makes false, and nothing else would
-    /// say so: the picture is not built, it is drawn once and served for months.
-    /// </summary>
-    [Fact]
-    public void The_social_card_counts_the_quick_fixes_the_program_has()
-    {
-        var chip = Card().GetProperty("chips").EnumerateArray().Select(one => one.GetString()!)
-            .Single(one => one.EndsWith(" quick fixes", StringComparison.Ordinal));
-        var source = File.ReadAllText(Path.Combine(Repository.Root(), "src", "Bws.Core", "Tools", "QuickFixes.cs"));
-        var fixes = Regex.Count(source, "public static QuickFix [A-Za-z]+ ");
-
-        Assert.True(fixes > 0, "QuickFixes.cs declares no fix this test can recognise, so it measured nothing.");
-        Assert.Equal($"{fixes} quick fixes", chip);
-    }
-
-    private static JsonElement Card() =>
-        JsonDocument.Parse(File.ReadAllText(Path.Combine(Repository.Root(), "site", "site.json")))
-            .RootElement.GetProperty("social_image").GetProperty("card");
 }
