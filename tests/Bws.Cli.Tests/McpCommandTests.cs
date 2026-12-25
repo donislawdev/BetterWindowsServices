@@ -60,10 +60,11 @@ public sealed class McpCommandTests
     [Fact]
     public void No_second_window_is_opened_while_a_proposed_plan_waits()
     {
-        var window = new AssistantWindow();
+        var name = Name();
+        var window = new AssistantWindow(name);
         Assert.False(window.Waits);
 
-        using (new Mutex(false, AssistantProposal.Waiting))
+        using (new Mutex(false, name))
         {
             Assert.True(window.Waits);
             Assert.Equal(WindowOutcome.AnotherWaits, window.Show(Stopping("Fax"), TestContext.Current.CancellationToken).Outcome);
@@ -79,7 +80,7 @@ public sealed class McpCommandTests
     {
         Assert.False(File.Exists(Path.Combine(AppContext.BaseDirectory, "BetterWindowsServices.exe")));
 
-        var window = new AssistantWindow();
+        var window = new AssistantWindow(Name());
 
         Assert.Contains(
             window.Show(Stopping("Fax"), TestContext.Current.CancellationToken).Outcome,
@@ -90,6 +91,9 @@ public sealed class McpCommandTests
                 Stopping([.. Enumerable.Range(0, AssistantProposal.MostServices).Select(number => new string('n', 200) + number)]),
                 TestContext.Current.CancellationToken).Outcome);
     }
+
+    /// <summary>A mutex nobody else holds, neither the tests of the window beside these nor a window that is open.</summary>
+    private static string Name() => @"Local\Bws.Cli.Tests." + Guid.NewGuid();
 
     private static AssistantProposal Stopping(params string[] services) => AssistantProposal.Of(new BulkAction(ActionKind.Stop, services));
 }

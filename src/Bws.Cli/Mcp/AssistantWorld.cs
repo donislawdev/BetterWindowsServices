@@ -58,7 +58,7 @@ internal sealed record AssistantWorld
         Snapshots = InDocuments(
             Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments, Environment.SpecialFolderOption.DoNotVerify)),
         Veil = new AssistantVeil(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), Environment.MachineName),
-        Window = new AssistantWindow()
+        Window = new AssistantWindow(AssistantProposal.Waiting)
     };
 
     /// <summary>
