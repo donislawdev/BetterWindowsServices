@@ -123,6 +123,25 @@ updates:
           - minor
           - patch
 
+  # ---- The .NET SDK in global.json -------------------------------------------------------
+  #
+  # Until 2026-12-28 nothing here watched it. The NuGet entry above reads packages, and the SDK that
+  # compiles everything and brings the runtime our programs carry inside them is not a package.
+  #
+  # Major versions are proposed too, and such a pull request comes red: the workflows install 10.0.x
+  # by name. That is the point of it - moving to the next .NET is a piece of work, and this is what
+  # says there is one.
+  - package-ecosystem: dotnet-sdk
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 2
+    commit-message:
+      prefix: "chore(deps)"
+
   # ---- The scanner that security.yml installs ------------------------------------------
   #
   # This entry exists because of a specific way for a check to rot, and the lesson was paid for

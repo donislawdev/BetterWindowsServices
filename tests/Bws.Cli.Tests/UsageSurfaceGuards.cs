@@ -64,6 +64,66 @@ public sealed class UsageSurfaceGuards
             "These verbs exist and the help does not show how to use them: " + string.Join(", ", missing));
     }
 
+    /// <summary>
+    /// The other way round: no line of the help offers a switch its command refuses. <c>--dependents</c> stood beside
+    /// <c>bws start</c> until 0.7.0, which has always refused it.
+    /// </summary>
+    [Fact]
+    public void Every_switch_the_help_shows_beside_a_command_is_one_that_command_takes()
+    {
+        var shown = Shown(Texts.Of("cli.usage"));
+
+        // NOT VACUOUS, and the canary is the line as it stood when it was wrong.
+        Assert.Contains((CommandKind.Stop, "--dependents"), shown);
+        Assert.Contains((CommandKind.SetAccount, "--remove-logon-right"), shown);
+        Assert.Equal(["Start --dependents"], Refused(Shown("Usage:\n  bws start NAME [--dry-run] [--dependents]\n")));
+
+        Assert.Empty(Refused(shown));
+    }
+
+    private static string[] Refused(IEnumerable<(CommandKind Command, string Option)> shown) =>
+    [
+        .. shown
+            .Where(one => !OptionSurface.Surface.Any(entry => entry.Option == one.Option && entry.Verbs.Contains(one.Command)))
+            .Select(one => $"{one.Command} {one.Option}")
+    ];
+
+    /// <summary>Every command of the usage lines with every switch beside it. A line further in goes on with the one above.</summary>
+    private static List<(CommandKind Command, string Option)> Shown(string usage)
+    {
+        var found = new List<(CommandKind, string)>();
+        CommandKind[] commands = [];
+
+        foreach (var line in usage[usage.IndexOf("Usage:", StringComparison.Ordinal)..].Split('\n').Skip(1).TakeWhile(line => line.StartsWith("  ", StringComparison.Ordinal)))
+        {
+            var words = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+            if (words[0] == "bws")
+            {
+                commands = [.. words.ElementAtOrDefault(1)?.Split('|').Select(word => Command(word, words.ElementAtOrDefault(2) ?? string.Empty, words.Length > 3)) ?? []];
+            }
+
+            found.AddRange(
+                from command in commands
+                where command != CommandKind.None
+                from Match option in Regex.Matches(line, "--[a-z-]+", RegexOptions.None, TimeSpan.FromSeconds(5))
+                select (command, option.Value));
+        }
+
+        return found;
+    }
+
+    private static CommandKind Command(string word, string next, bool more) => word switch
+    {
+        "snapshot" => Verbs.AfterSnapshot(next),
+
+        // "tool fix" lists the fixes and "tool fix NAME" runs one, two commands to the program - Verbs says why.
+        "tool" when Verbs.AfterTool(next) == CommandKind.Fixes && more => CommandKind.Fix,
+        "tool" => Verbs.AfterTool(next),
+        "mcp" => Verbs.AfterMcp(next),
+        _ => Verbs.Typed(word)
+    };
+
     [Fact]
     public void The_help_was_actually_read()
     {

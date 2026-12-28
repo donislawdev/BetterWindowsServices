@@ -25,6 +25,29 @@ namespace Bws.Gui.Tests;
 public sealed class CarryingGuards
 {
     /// <summary>
+    /// A plan that would leave everything as it is says so first and cannot be carried out - UX-GUI-023. It used to
+    /// show a step and a live button. The stop beside it is the control: the same sheet, with something to do.
+    /// </summary>
+    [Fact]
+    public async Task A_plan_that_would_change_nothing_says_nothing_to_do_and_cannot_be_carried_out()
+    {
+        var window = await Ready();
+
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Start)));
+        WpfHost.Settled();
+
+        Assert.Equal(Bws.Gui.Texts.Of("gui.plan.notice.nothing.many"), WpfHost.On(() => window.PlanPanel.Notice.Text));
+        Assert.False(WpfHost.On(() => window.PlanPanel.CarryOut.IsEnabled));
+
+        Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
+        WpfHost.Settled();
+
+        Assert.True(WpfHost.On(() => window.PlanPanel.CarryOut.IsEnabled));
+
+        WpfHost.On(window.Close);
+    }
+
+    /// <summary>
     /// <b>THE ONE THAT MATTERS MOST, and the only one that goes near the road to a manager.</b>
     /// A press with nothing to carry out has to turn back before it builds anything - so the answer
     /// is handed over rather than assumed from a disabled button, which is a statement about pixels.
