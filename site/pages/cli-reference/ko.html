@@ -1,7 +1,7 @@
 <meta name="title" content="명령줄 참조 - bws의 모든 옵션과 종료 코드">
 <meta name="description" content="bws의 모든 명령, 옵션, 종료 코드. list와 show부터 recovery와 account까지, 각 옵션이 동작하는 곳과 각 코드의 뜻.">
 <meta name="nav" content="CLI 참조">
-<meta name="translated-from" content="88a008e1c857">
+<meta name="translated-from" content="6137d5105e6b">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -217,7 +217,7 @@ Spooler does not accept pause requests, so Windows would refuse the pause. Not e
 
 <h3 id="start-type"><a href="#start-type"><code>start-type</code></a></h3>
 <p class="does">Windows가 서비스를 스스로 시작할지, 언제 시작할지 설정합니다.</p>
-<pre class="usage"><code><span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]</code></pre>
+<pre class="usage"><code><span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop [--timeout SECONDS]] [--dry-run] [--json] [--timing]</code></pre>
 <div class="table-wrap"><table class="switches"><tbody>
 <tr><td><code>automatic</code></td><td>컴퓨터가 켜질 때마다 시작합니다.</td></tr>
 <tr><td><code>delayed</code></td><td>같지만 다른 자동 서비스보다 조금 늦게 시작합니다. 로드 순서 그룹에 속한 서비스에는 Windows가 이를 거부하며, 계획이 먼저 알려 줍니다.</td></tr>

@@ -1,7 +1,7 @@
 <meta name="title" content="Referenz der Befehlszeile - jeder Schalter und Exit-Code von bws">
 <meta name="description" content="Jeder Befehl, Schalter und Exit-Code von bws, von list und show bis recovery und account, mit Angabe, wo jeder Schalter wirkt und was jeder Code bedeutet.">
 <meta name="nav" content="CLI-Referenz">
-<meta name="translated-from" content="88a008e1c857">
+<meta name="translated-from" content="6137d5105e6b">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -217,7 +217,7 @@ Spooler does not accept pause requests, so Windows would refuse the pause. Not e
 
 <h3 id="start-type"><a href="#start-type"><code>start-type</code></a></h3>
 <p class="does">Legt fest, ob und wann Windows einen Dienst von selbst startet.</p>
-<pre class="usage"><code><span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]</code></pre>
+<pre class="usage"><code><span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop [--timeout SECONDS]] [--dry-run] [--json] [--timing]</code></pre>
 <div class="table-wrap"><table class="switches"><tbody>
 <tr><td><code>automatic</code></td><td>Startet bei jedem Start des Computers.</td></tr>
 <tr><td><code>delayed</code></td><td>Dasselbe, etwas nach den anderen automatischen Diensten. Windows lehnt es für einen Dienst in einer Ladereihenfolgegruppe ab, und der Plan sagt das vorher.</td></tr>

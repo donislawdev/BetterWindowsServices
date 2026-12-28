@@ -216,7 +216,7 @@ Spooler does not accept pause requests, so Windows would refuse the pause. Not e
 
 <h3 id="start-type"><a href="#start-type"><code>start-type</code></a></h3>
 <p class="does">Set whether Windows starts a service by itself, and when.</p>
-<pre class="usage"><code><span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]</code></pre>
+<pre class="usage"><code><span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop [--timeout SECONDS]] [--dry-run] [--json] [--timing]</code></pre>
 <div class="table-wrap"><table class="switches"><tbody>
 <tr><td><code>automatic</code></td><td>Starts every time the computer starts.</td></tr>
 <tr><td><code>delayed</code></td><td>The same, a little after the other automatic services. Windows refuses it for a service in a load order group, and the plan says so first.</td></tr>

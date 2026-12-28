@@ -13,7 +13,8 @@ public static partial class EquivalentCommand
 
     /// <summary>
     /// The switch and its number, or nothing: when nobody named a limit, when it is the one the command line has anyway,
-    /// and on a verb that moves no service and refuses the switch. An account change waits only for its restart.
+    /// and on an ask that moves no service. An account change waits only for its restart, and a startup type change
+    /// only for the stop that may ride on it - without the stop the command line refuses the switch.
     /// </summary>
     private static string[] Waiting(ServiceAction action, TimeSpan? ceiling) =>
         ceiling is { } named && named != StepCeiling.Default && Waits(action)
@@ -25,6 +26,7 @@ public static partial class EquivalentCommand
         ActionKind.Stop or ActionKind.Start or ActionKind.Restart or ActionKind.Pause or ActionKind.Resume
             or ActionKind.ForceStop or ActionKind.ForceRestart => true,
         ActionKind.SetAccount => action.Account is { Restart: true },
+        ActionKind.SetStartType => action.AlsoStop,
         _ => false
     };
 }

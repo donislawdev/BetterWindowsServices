@@ -390,6 +390,15 @@ internal static partial class Refusals
             return ExitCode.Usage;
         }
 
+        // A limit with nothing to wait for. The setting is written the moment the manager answers, so the number
+        // would be read by nobody - and a runbook carrying it would look as if it did something.
+        if (asked.NamesALimit && !asked.AlsoStop)
+        {
+            Console.Error.WriteLine(Texts.Of("cli.timeoutNeedsStop", EquivalentCommand.Typed(serviceName)));
+
+            return ExitCode.Usage;
+        }
+
         return null;
     }
 }

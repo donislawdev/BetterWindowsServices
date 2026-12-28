@@ -132,10 +132,10 @@ public sealed partial class Planned
     /// result yet.
     ///
     /// <b>A start type change has nothing to wait for</b>: it writes a setting and moves no service,
-    /// so there is no state to arrive at and no reason to watch for one. The terminal says exactly
-    /// this in its help - "neither --dependents nor --timeout applies here" - and a box offering to
-    /// change a number that does nothing is the silence the belonging table exists to end, said the
-    /// other way round.
+    /// so there is no state to arrive at and no reason to watch for one. The terminal says the same by
+    /// turning --timeout back there, and a box offering to change a number that does nothing is the
+    /// silence that refusal exists to end. The stop that may ride on the change is a step like any
+    /// other, so with it the box is there and the terminal takes the switch.
     ///
     /// <b>And it goes once there is a result</b>, because the sheet is a report by then and the
     /// button under it closes the sheet rather than running anything.

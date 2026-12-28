@@ -1,5 +1,5 @@
 {
-  "_translated_from": "f8d352fa4fe3",
+  "_translated_from": "977697eb99c3",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Перейти до вмісту",
@@ -76,6 +76,7 @@
   "switch.dry-run": "Вивести план і нічого не змінювати. Без цього параметра виконується той самий план.",
   "switch.dependents": "Вносить у план служби, які б зламалися, як окремі кроки.",
   "switch.timeout": "Скільки секунд один крок може тривати без прогресу, перш ніж інструмент перестане на нього чекати. 60, якщо не скажете інакше.",
+  "switch.timeout.start-type": "Лише поруч із <code>--stop</code>: скільки секунд зупинка може тривати без прогресу, перш ніж інструмент перестане на неї чекати. 60, якщо не скажете інакше.",
 
   "field.name": "ім'я служби, за яким її розпізнає Windows",
   "field.display": "відображуване ім'я, як його пише ця Windows",

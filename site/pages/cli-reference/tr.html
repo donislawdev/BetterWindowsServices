@@ -1,7 +1,7 @@
 <meta name="title" content="Komut satırı başvurusu - bws'nin her seçeneği ve çıkış kodu">
 <meta name="description" content="bws'nin her komutu, seçeneği ve çıkış kodu, list ve show'dan recovery ve account'a kadar, her seçeneğin nerede çalıştığı ve her kodun ne anlama geldiğiyle.">
 <meta name="nav" content="CLI başvurusu">
-<meta name="translated-from" content="88a008e1c857">
+<meta name="translated-from" content="6137d5105e6b">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -217,7 +217,7 @@ Spooler does not accept pause requests, so Windows would refuse the pause. Not e
 
 <h3 id="start-type"><a href="#start-type"><code>start-type</code></a></h3>
 <p class="does">Windows'un bir hizmeti kendiliğinden başlatıp başlatmayacağını ve ne zaman başlatacağını ayarlar.</p>
-<pre class="usage"><code><span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]</code></pre>
+<pre class="usage"><code><span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop [--timeout SECONDS]] [--dry-run] [--json] [--timing]</code></pre>
 <div class="table-wrap"><table class="switches"><tbody>
 <tr><td><code>automatic</code></td><td>Bilgisayar her açıldığında başlar.</td></tr>
 <tr><td><code>delayed</code></td><td>Aynısı, diğer otomatik hizmetlerden biraz sonra. Windows bunu yükleme sırası grubundaki bir hizmet için reddeder ve plan bunu önceden söyler.</td></tr>

@@ -157,6 +157,22 @@ public sealed class PlanContractTests
         Assert.Contains("It works with:", run.StandardError, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// Setting a startup type waits for nothing unless it stops the service too, so the seconds alone are refused with
+    /// a sentence naming what they go with - and beside the stop the same line is a plan.
+    /// </summary>
+    [Fact]
+    public void Seconds_on_a_startup_type_go_only_with_the_stop_and_the_refusal_says_so()
+    {
+        var alone = CommandLineTool.Run("start-type", "Spooler", "disabled", "--timeout", "90", "--dry-run");
+
+        Assert.Equal(2, alone.ExitCode);
+        Assert.Equal(string.Empty, alone.StandardOutput.Trim());
+        Assert.Contains("--stop", alone.StandardError, StringComparison.Ordinal);
+
+        Assert.Equal(0, CommandLineTool.Run("start-type", "Spooler", "disabled", "--stop", "--timeout", "90", "--dry-run").ExitCode);
+    }
+
     [Fact]
     public void The_diagnostic_switch_applies_to_every_command_because_every_command_reads()
     {

@@ -2238,9 +2238,10 @@ $mutations = @(
         # RE-ANCHORED 2026-09-24, when the line learned to carry --stop, and again 2026-10-05, when
         # the name learned to be quoted and the line moved into Line (W-12). The word is dropped by a
         # comparison that is never true, so `word` stays read and the mutant compiles.
-        # RE-ANCHORED 2026-11-24 - Line takes a list of words since the recovery line (backlog 555 part a2).
-        From = 'return Line(Verb(action.Kind), action.ServiceName, [word], action.AlsoStop ? [AlsoStop] : []);'
-        To = 'return Line(Verb(action.Kind), action.ServiceName, word.Length < 0 ? [word] : [], action.AlsoStop ? [AlsoStop] : []);'
+        # RE-ANCHORED 2026-11-24 - Line takes a list of words since the recovery line (backlog 555 part a2) - and
+        # 2026-12-29, when the seconds joined the stop and what rides on the setting got a name of its own.
+        From = 'action.ServiceName, [word], riding);'
+        To = 'action.ServiceName, word.Length < 0 ? [word] : [], riding);'
         Test = 'EquivalentCommandBridgeGuards.The_start_type_the_core_writes_is_one_this_tool_reads_back'
     },
     @{
@@ -3319,9 +3320,9 @@ $mutations = @(
         Name = 'also stop: the line to paste carries --stop'
         File = 'src\Bws.Core\Planning\EquivalentCommand.cs'
         # RE-ANCHORED 2026-10-05 - the line moved into Line (stability report W-12) - and 2026-11-24, when Line
-        # took a list of words (backlog 555 part a2).
-        From = 'return Line(Verb(action.Kind), action.ServiceName, [word], action.AlsoStop ? [AlsoStop] : []);'
-        To = 'return Line(Verb(action.Kind), action.ServiceName, [word], action.AlsoStop && false ? [AlsoStop] : []);'
+        # took a list of words (backlog 555 part a2) - and 2026-12-29, when the seconds joined the stop.
+        From = 'string[] riding = action.AlsoStop ? '
+        To = 'string[] riding = action.AlsoStop && false ? '
         Test = 'StartSettingTests.The_line_for_the_offer_carries_the_stop'
     },
     @{

@@ -1,5 +1,5 @@
 {
-  "_translated_from": "f8d352fa4fe3",
+  "_translated_from": "977697eb99c3",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Saltar al contenido",
@@ -76,6 +76,7 @@
   "switch.dry-run": "Mostrar el plan y no cambiar nada. Sin esta opción se ejecuta el mismo plan.",
   "switch.dependents": "Poner en el plan, como pasos propios, los servicios que dejarían de funcionar.",
   "switch.timeout": "Cuántos segundos puede durar un paso sin progreso antes de que la herramienta deje de esperarlo. 60 salvo que diga otra cosa.",
+  "switch.timeout.start-type": "Solo junto a <code>--stop</code>: cuántos segundos puede durar la detención sin progreso antes de que la herramienta deje de esperarla. 60 salvo que diga otra cosa.",
 
   "field.name": "el nombre del servicio, por el que lo identifica Windows",
   "field.display": "el nombre para mostrar, como lo escribe este Windows",

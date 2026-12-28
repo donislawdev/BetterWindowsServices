@@ -30,6 +30,9 @@ public sealed class EquivalentCommandTests
             "bws start-type Spooler manual",
             EquivalentCommand.For(new ServiceAction(ActionKind.SetStartType, "Spooler", To: StartSetting.Manual), ninety));
         Assert.Equal(
+            "bws start-type Spooler disabled --stop --timeout 90",
+            EquivalentCommand.For(new ServiceAction(ActionKind.SetStartType, "Spooler", To: StartSetting.Disabled, AlsoStop: true), ninety));
+        Assert.Equal(
             "bws account Spooler LocalSystem --restart --timeout 90",
             EquivalentCommand.For(new ServiceAction(ActionKind.SetAccount, "Spooler", Account: new AccountChange("LocalSystem", Restart: true)), ninety));
         Assert.Equal(

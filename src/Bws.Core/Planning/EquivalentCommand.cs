@@ -124,7 +124,10 @@ public static partial class EquivalentCommand
             var word = StartTypeWords.Of(action.To)
                 ?? throw new ArgumentOutOfRangeException(nameof(action), action.To, NoWordForThatType);
 
-            return Line(Verb(action.Kind), action.ServiceName, [word], action.AlsoStop ? [AlsoStop] : []);
+            // The stop rides on the setting, and the seconds ride on the stop.
+            string[] riding = action.AlsoStop ? [AlsoStop, .. Waiting(action, ceiling)] : [];
+
+            return Line(Verb(action.Kind), action.ServiceName, [word], riding);
         }
 
         // The recovery and account lines are written whole elsewhere - Written says how.

@@ -1,5 +1,5 @@
 {
-  "_translated_from": "f8d352fa4fe3",
+  "_translated_from": "977697eb99c3",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Chuyển đến nội dung",
@@ -76,6 +76,7 @@
   "switch.dry-run": "Hiển thị kế hoạch và không thay đổi gì. Không có tùy chọn này, chính kế hoạch đó được thực hiện.",
   "switch.dependents": "Đưa các dịch vụ sẽ hỏng vào kế hoạch dưới dạng những bước riêng.",
   "switch.timeout": "Một bước được phép kéo dài bao nhiêu giây mà không có tiến triển trước khi công cụ thôi đợi. 60 trừ khi bạn nói khác.",
+  "switch.timeout.start-type": "Chỉ bên cạnh <code>--stop</code>: việc dừng được phép kéo dài bao nhiêu giây mà không có tiến triển trước khi công cụ thôi đợi. 60 trừ khi bạn nói khác.",
 
   "field.name": "tên dịch vụ, tên Windows dùng để nhận ra nó",
   "field.display": "tên hiển thị, như Windows này viết",
