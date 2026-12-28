@@ -167,6 +167,18 @@ internal static class Execution
     }
 
     /// <summary>
+    /// What helps when Windows refused access to a session without administrator rights, or null when the failure
+    /// was something else or the session had them. Split from the printing for the reason
+    /// <see cref="AdmitsNotElevated"/> gives.
+    ///
+    /// <b>Over the network it is the whole command that fails</b>: Microsoft gives a local account the right to list
+    /// services and a remote one only the right to connect (learn.microsoft.com, "Service Security and Access
+    /// Rights"), so <c>bws list</c> over ssh without administrator rights gets no list at all.
+    /// </summary>
+    internal static string? RightsAdvice(bool elevated, Exception failure) =>
+        !elevated && Causes.AccessRefused(failure) ? Texts.Of("cli.failure.needsRights") : null;
+
+    /// <summary>
     /// Says on the error channel which .NET settings in the environment can load code into this
     /// process or make it write files, when it runs with administrator rights - security report S-2.
     /// Nothing is said otherwise, and the exit code is never touched: this is an admission, not a

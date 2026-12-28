@@ -13,6 +13,30 @@ namespace Bws.Core.Tests;
 /// </summary>
 public sealed class EquivalentCommandTests
 {
+    /// <summary>
+    /// A limit somebody typed goes with the line, and the usual one is not written out - on every ask that waits
+    /// for something, and on none of those the command line refuses the switch on.
+    /// </summary>
+    [Fact]
+    public void Seconds_somebody_typed_are_on_the_line_when_they_are_not_the_usual_ones()
+    {
+        var ninety = TimeSpan.FromSeconds(90);
+        var stop = new ServiceAction(ActionKind.Stop, "Spooler", IncludeDependents: true);
+
+        Assert.Equal("bws stop Spooler --dependents --timeout 90", EquivalentCommand.For(stop, ninety));
+        Assert.Equal("bws stop Spooler --dependents", EquivalentCommand.For(stop, StepCeiling.Default));
+        Assert.Equal("bws pause --timeout 90 -- -odd", EquivalentCommand.For(new ServiceAction(ActionKind.Pause, "-odd"), ninety));
+        Assert.Equal(
+            "bws start-type Spooler manual",
+            EquivalentCommand.For(new ServiceAction(ActionKind.SetStartType, "Spooler", To: StartSetting.Manual), ninety));
+        Assert.Equal(
+            "bws account Spooler LocalSystem --restart --timeout 90",
+            EquivalentCommand.For(new ServiceAction(ActionKind.SetAccount, "Spooler", Account: new AccountChange("LocalSystem", Restart: true)), ninety));
+        Assert.Equal(
+            "bws account Spooler LocalSystem",
+            EquivalentCommand.For(new ServiceAction(ActionKind.SetAccount, "Spooler", Account: new AccountChange("LocalSystem")), ninety));
+    }
+
     [Fact]
     public void One_entry_is_the_verb_and_the_internal_name()
     {

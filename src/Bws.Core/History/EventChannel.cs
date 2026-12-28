@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Text;
 using Windows.Win32;
@@ -30,7 +29,7 @@ internal sealed class EventChannel(string name)
 
         if (log.IsInvalid)
         {
-            throw new Win32Exception(Marshal.GetLastWin32Error(), $"Could not open the {name} event log.");
+            throw ManagerTerms.Refused(Marshal.GetLastWin32Error(), $"Could not open the {name} event log.");
         }
 
         var size = Property(log, EVT_LOG_PROPERTY_ID.EvtLogFileSize, EVT_VARIANT_TYPE.EvtVarTypeUInt64).UInt64Val;
@@ -40,7 +39,7 @@ internal sealed class EventChannel(string name)
 
         if (!ChannelProperty(channel, EVT_CHANNEL_CONFIG_PROPERTY_ID.EvtChannelLoggingConfigMaxSize, out var maximum))
         {
-            throw new Win32Exception(Marshal.GetLastWin32Error(), $"Could not read the size limit of the {name} event log.");
+            throw ManagerTerms.Refused(Marshal.GetLastWin32Error(), $"Could not read the size limit of the {name} event log.");
         }
 
         Expect(maximum, EVT_VARIANT_TYPE.EvtVarTypeUInt64, "size limit");
@@ -63,7 +62,7 @@ internal sealed class EventChannel(string name)
         var channel = PInvoke.EvtOpenChannelConfig(null, name, 0);
 
         return channel.IsInvalid
-            ? throw new Win32Exception(Marshal.GetLastWin32Error(), $"Could not read how the {name} event log is configured.")
+            ? throw ManagerTerms.Refused(Marshal.GetLastWin32Error(), $"Could not read how the {name} event log is configured.")
             : channel;
     }
 
@@ -87,7 +86,7 @@ internal sealed class EventChannel(string name)
     {
         if (!ChannelProperty(channel, property, out var value))
         {
-            throw new Win32Exception(Marshal.GetLastWin32Error(), $"Could not read the {what} setting of the {name} event log.");
+            throw ManagerTerms.Refused(Marshal.GetLastWin32Error(), $"Could not read the {what} setting of the {name} event log.");
         }
 
         Expect(value, EVT_VARIANT_TYPE.EvtVarTypeBoolean, what);
@@ -119,7 +118,7 @@ internal sealed class EventChannel(string name)
     {
         if (!PInvoke.EvtGetLogInfo(log, property, out EVT_VARIANT value, out _))
         {
-            throw new Win32Exception(Marshal.GetLastWin32Error(), $"Could not read {property} of the {name} event log.");
+            throw ManagerTerms.Refused(Marshal.GetLastWin32Error(), $"Could not read {property} of the {name} event log.");
         }
 
         Expect(value, type, property.ToString());
@@ -152,7 +151,7 @@ internal sealed class EventChannel(string name)
 
         if (results.IsInvalid)
         {
-            throw new Win32Exception(Marshal.GetLastWin32Error(), $"Could not query the {name} event log.");
+            throw ManagerTerms.Refused(Marshal.GetLastWin32Error(), $"Could not query the {name} event log.");
         }
 
         var found = new List<T>();
@@ -201,7 +200,7 @@ internal sealed class EventChannel(string name)
 
         return error == (int)WIN32_ERROR.ERROR_NO_MORE_ITEMS
             ? 0u
-            : throw new Win32Exception(error, $"Could not read the {name} event log.");
+            : throw ManagerTerms.Refused(error, $"Could not read the {name} event log.");
     }
 
     /// <summary>
@@ -236,7 +235,7 @@ internal sealed class EventChannel(string name)
 
                 if (error != (int)WIN32_ERROR.ERROR_INSUFFICIENT_BUFFER)
                 {
-                    throw new Win32Exception(error, $"Could not render an event from the {name} event log.");
+                    throw ManagerTerms.Refused(error, $"Could not render an event from the {name} event log.");
                 }
 
                 // Never past what one event can render to - RenderedEvent.LargestRendering says why that

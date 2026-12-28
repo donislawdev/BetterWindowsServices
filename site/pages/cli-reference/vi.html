@@ -1,7 +1,7 @@
 <meta name="title" content="Tham chiếu dòng lệnh - mọi tùy chọn và mã thoát của bws">
 <meta name="description" content="Mọi lệnh, tùy chọn và mã thoát của bws, từ list và show đến recovery và account, cùng nơi mỗi tùy chọn hoạt động và ý nghĩa của mỗi mã.">
 <meta name="nav" content="Tham chiếu CLI">
-<meta name="translated-from" content="0f8cbec96cf5">
+<meta name="translated-from" content="88a008e1c857">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -413,10 +413,10 @@ Spooler now has the note: Ask the print team before a restart.</code></pre>
 <h2 id="scripts">Trong tập lệnh</h2>
 <h3>Trong một script PowerShell</h3>
 <pre class="wrap-lines"><code><span class="c"># các dịch vụ đáng lẽ phải chạy mà không chạy, dưới dạng đối tượng</span>
-<span class="k">bws list --query "start:auto !status:running" --json | ConvertFrom-Json | Select-Object serviceName, displayName, status</span>
+<span class="k">(bws list --query "start:auto !status:running" --json | ConvertFrom-Json) | Select-Object serviceName, displayName, status</span>
 
 <span class="c"># các tệp chưa ký, vào một bảng tính</span>
-<span class="k">bws list --query "signed:no" --json | ConvertFrom-Json | Select-Object serviceName, binaryPath | Export-Csv unsigned.csv -NoTypeInformation</span>
+<span class="k">(bws list --query "signed:no" --json | ConvertFrom-Json) | Select-Object serviceName, binaryPath | Export-Csv unsigned.csv -NoTypeInformation</span>
 
 <span class="c"># một dịch vụ cần gì</span>
 <span class="k">(bws show Spooler --json | ConvertFrom-Json).dependsOn</span>

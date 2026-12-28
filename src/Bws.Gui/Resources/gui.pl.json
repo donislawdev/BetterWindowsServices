@@ -813,6 +813,7 @@
   "gui.plan.failure.lostSight": "{0} - zlecono {1}, ale potem wpisu nie dało się odczytać, więc nie wiadomo, w jakim jest stanie: {2}",
   "gui.plan.failure.timedOut": "{0} - {1} nie dobiegło końca w czasie obserwacji. Może jeszcze dojść do skutku samo.",
   "gui.plan.failure.timedOut.process": "{0} - {1} nie dobiegło końca w czasie obserwacji. Może jeszcze dojść do skutku samo. Proces {2} nadal go trzyma.",
+  "gui.plan.failure.timedOut.ended": "{0} - zatrzymanie nie dobiegło końca w czasie obserwacji, więc proces {1} został zakończony.",
   "gui.plan.failure.refusedStartType": "Nie udało się zmienić typu uruchomienia {0}: {1}",
   "gui.plan.failure.refusedRecovery": "Nie udało się zmienić odzyskiwania {0}: {1}",
   "gui.plan.wayBack": "Jak to przywrócić",

@@ -71,6 +71,25 @@ public sealed class WaitingGuards
     }
 
     /// <summary>
+    /// The commands on the sheet wait as long as the button would, and say nothing of it while that is the usual
+    /// minute or the text is no number.
+    /// </summary>
+    [Fact]
+    public void The_commands_on_the_sheet_carry_the_seconds_in_the_box()
+    {
+        var panel = new Planned { Elevated = true };
+
+        panel.Show(Plan(StepOperation.Stop));
+        var usual = Assert.Single(panel.CommandBlock.Lines);
+
+        panel.WaitingText = " 90 ";
+        Assert.Equal($"{usual} --timeout 90", Assert.Single(panel.CommandBlock.Lines));
+
+        panel.WaitingText = "abc";
+        Assert.Equal(usual, Assert.Single(panel.CommandBlock.Lines));
+    }
+
+    /// <summary>
     /// What was typed is kept, wrong or not - `docs/11` section 5: keep the input so it can be
     /// corrected rather than retyped. A box that snapped back to sixty would be the old silence
     /// with a different face.

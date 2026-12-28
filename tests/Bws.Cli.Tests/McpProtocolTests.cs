@@ -144,6 +144,20 @@ public sealed class McpProtocolTests
         Assert.NotNull(answers.To("2")["result"]);
     }
 
+    /// <summary>
+    /// When Windows refused a tool, the log says what would help, in a session that lacks the rights and only there.
+    /// Which of the two this run is depends on who runs it - ElevationNoticeGuards asks for both.
+    /// </summary>
+    [Fact]
+    public void The_log_says_what_would_help_a_tool_Windows_refused()
+    {
+        var host = new PretendHost { Work = (_, _) => throw new System.ComponentModel.Win32Exception(5) };
+        var (answers, log) = McpTalk.Bytes(host, Encoding.UTF8.GetBytes(McpTalk.Ask("1", "tools/call", "\"name\":\"work\"") + "\n"));
+
+        Assert.Equal(-32603, answers.To("1").Code());
+        Assert.Equal(!Bws.Core.Session.IsElevated(), log.Contains(Texts.Of("cli.failure.needsRights"), StringComparison.Ordinal));
+    }
+
     [Fact]
     public void A_ready_conversation_comes_with_its_blanks_filled_in()
     {

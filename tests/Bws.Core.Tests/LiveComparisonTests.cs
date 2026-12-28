@@ -32,6 +32,27 @@ public sealed class LiveComparisonTests
     }
 
     [Fact]
+    public void What_the_manager_holds_and_does_not_list_is_no_change_of_what_needs_an_entry()
+    {
+        // The same entry is missing from both answers of the manager, the list and "what needs this one".
+        var machine = new FakeScmCatalog(Entry("EventLog"));
+        machine.HeldUnlisted.Add("ZTDNS");
+
+        var before = Snapshot.Of([Needed("ZTDNS"), Entry("ZTDNS")], note: null, new FakeClock());
+        var now = Snapshot.Of([Needed()], note: null, new FakeClock());
+
+        var diff = Against(before, now, machine);
+
+        Assert.Empty(diff.Changed);
+        Assert.False(diff.Drifted);
+
+        // And one the manager no longer holds is a change there as well, beside the entry being removed.
+        machine.HeldUnlisted.Clear();
+
+        Assert.Equal("requiredBy", Assert.Single(Assert.Single(Against(before, now, machine).Changed).Differences).Field);
+    }
+
+    [Fact]
     public void An_entry_the_manager_does_not_hold_is_removed()
     {
         var machine = new FakeScmCatalog(Entry("Spooler"));
@@ -101,6 +122,11 @@ public sealed class LiveComparisonTests
 
         return taken with { Metadata = taken.Metadata with { Elevated = elevated } };
     }
+
+    private static ScmEntry Needed(params string[] by) => Entry("EventLog") with
+    {
+        RequiredBy = by.Length == 0 ? Reading<IReadOnlyList<string>>.Absent() : Reading<IReadOnlyList<string>>.Present(by)
+    };
 
     private static ScmEntry Entry(string name) =>
         Entries.Any with { ServiceName = name, DisplayName = $"{name} display name" };

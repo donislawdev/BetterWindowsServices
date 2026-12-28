@@ -1,7 +1,7 @@
 <meta name="title" content="命令行参考 - bws 的所有选项和退出代码">
 <meta name="description" content="bws 的所有命令、选项和退出代码，从 list 和 show 到 recovery 和 account，以及每个选项在哪里可用、每个代码是什么意思。">
 <meta name="nav" content="CLI 参考">
-<meta name="translated-from" content="0f8cbec96cf5">
+<meta name="translated-from" content="88a008e1c857">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -413,10 +413,10 @@ Spooler now has the note: Ask the print team before a restart.</code></pre>
 <h2 id="scripts">在脚本中</h2>
 <h3>在 PowerShell 脚本中</h3>
 <pre class="wrap-lines"><code><span class="c"># 应该在运行却没有运行的服务，以对象形式输出</span>
-<span class="k">bws list --query "start:auto !status:running" --json | ConvertFrom-Json | Select-Object serviceName, displayName, status</span>
+<span class="k">(bws list --query "start:auto !status:running" --json | ConvertFrom-Json) | Select-Object serviceName, displayName, status</span>
 
 <span class="c"># 未签名的文件，写入电子表格</span>
-<span class="k">bws list --query "signed:no" --json | ConvertFrom-Json | Select-Object serviceName, binaryPath | Export-Csv unsigned.csv -NoTypeInformation</span>
+<span class="k">(bws list --query "signed:no" --json | ConvertFrom-Json) | Select-Object serviceName, binaryPath | Export-Csv unsigned.csv -NoTypeInformation</span>
 
 <span class="c"># 一个服务需要什么</span>
 <span class="k">(bws show Spooler --json | ConvertFrom-Json).dependsOn</span>

@@ -297,7 +297,7 @@ public sealed partial class Planned
     [
         .. run.Runs.SelectMany(one => one.Results
             .Where(Failed)
-            .Select(result => new PlanFailure(PlanWords.Describe(result), Offered(one, result))))
+            .Select(result => new PlanFailure(PlanWords.Describe(one, result), Offered(one, result))))
     ]);
 
     /// <summary>

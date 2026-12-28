@@ -1,7 +1,7 @@
 <meta name="title" content="Referensi baris perintah - setiap opsi dan kode keluar bws">
 <meta name="description" content="Setiap perintah, opsi, dan kode keluar bws, dari list dan show sampai recovery dan account, beserta tempat setiap opsi berfungsi dan arti setiap kode.">
 <meta name="nav" content="Referensi CLI">
-<meta name="translated-from" content="0f8cbec96cf5">
+<meta name="translated-from" content="88a008e1c857">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -413,10 +413,10 @@ Spooler now has the note: Ask the print team before a restart.</code></pre>
 <h2 id="scripts">Dalam skrip</h2>
 <h3>Dalam skrip PowerShell</h3>
 <pre class="wrap-lines"><code><span class="c"># layanan yang seharusnya berjalan tetapi tidak, sebagai objek</span>
-<span class="k">bws list --query "start:auto !status:running" --json | ConvertFrom-Json | Select-Object serviceName, displayName, status</span>
+<span class="k">(bws list --query "start:auto !status:running" --json | ConvertFrom-Json) | Select-Object serviceName, displayName, status</span>
 
 <span class="c"># berkas yang tidak bertanda tangan, ke dalam spreadsheet</span>
-<span class="k">bws list --query "signed:no" --json | ConvertFrom-Json | Select-Object serviceName, binaryPath | Export-Csv unsigned.csv -NoTypeInformation</span>
+<span class="k">(bws list --query "signed:no" --json | ConvertFrom-Json) | Select-Object serviceName, binaryPath | Export-Csv unsigned.csv -NoTypeInformation</span>
 
 <span class="c"># apa yang dibutuhkan satu layanan</span>
 <span class="k">(bws show Spooler --json | ConvertFrom-Json).dependsOn</span>

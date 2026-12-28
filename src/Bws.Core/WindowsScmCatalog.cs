@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using System.Runtime.InteropServices;
 using Windows.Win32;
 using Windows.Win32.Foundation;
@@ -102,9 +101,7 @@ public sealed partial class WindowsScmCatalog(NetworkPaths networkPaths = Networ
 
         if (manager.IsInvalid)
         {
-            throw new Win32Exception(
-                Marshal.GetLastWin32Error(),
-                "Could not open the service control manager for enumeration.");
+            throw ManagerTerms.Refused(Marshal.GetLastWin32Error(), NotListed);
         }
 
         var enumerated = Enumerate(manager);
@@ -138,6 +135,9 @@ public sealed partial class WindowsScmCatalog(NetworkPaths networkPaths = Networ
         return entries;
     }
 
+    /// <summary>What did not happen when the list cannot be had, whichever call said no.</summary>
+    private const string NotListed = "Windows did not hand over the list of services.";
+
     public IReadOnlyList<ScmStatus> ReadStatuses()
     {
         using var manager = PInvoke.OpenSCManager(
@@ -147,9 +147,7 @@ public sealed partial class WindowsScmCatalog(NetworkPaths networkPaths = Networ
 
         if (manager.IsInvalid)
         {
-            throw new Win32Exception(
-                Marshal.GetLastWin32Error(),
-                "Could not open the service control manager for enumeration.");
+            throw ManagerTerms.Refused(Marshal.GetLastWin32Error(), NotListed);
         }
 
         var statuses = new List<ScmStatus>(capacity: 1024);

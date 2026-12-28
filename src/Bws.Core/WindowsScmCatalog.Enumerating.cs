@@ -1,5 +1,4 @@
 using System.Buffers;
-using System.ComponentModel;
 using System.Runtime.InteropServices;
 using Windows.Win32;
 using Windows.Win32.Foundation;
@@ -75,7 +74,7 @@ public sealed partial class WindowsScmCatalog
             // only thing that says whether this call worked.
             if (!probed && probeError != (int)WIN32_ERROR.ERROR_MORE_DATA)
             {
-                throw new Win32Exception(probeError, "Enumerating the service control manager failed.");
+                throw ManagerTerms.Refused(probeError, NotListed);
             }
 
             if (needed == 0)
@@ -110,9 +109,9 @@ public sealed partial class WindowsScmCatalog
 
             if (next == Turn.GiveUp)
             {
-                throw new Win32Exception(
+                throw ManagerTerms.Refused(
                     (int)WIN32_ERROR.ERROR_INVALID_DATA,
-                    "The service control manager stopped making progress through its own listing.");
+                    "Windows stopped part way through its list of services.");
             }
 
             if (next == Turn.Done)
@@ -203,7 +202,7 @@ public sealed partial class WindowsScmCatalog
 
                 if (!read && error != (int)WIN32_ERROR.ERROR_MORE_DATA)
                 {
-                    throw new Win32Exception(error, "Enumerating the service control manager failed.");
+                    throw ManagerTerms.Refused(error, NotListed);
                 }
 
                 results.AddRange(ManagerBlocks.ReadEnumerationBuffer(buffer, returned));

@@ -1,7 +1,7 @@
 <meta name="title" content="명령줄 참조 - bws의 모든 옵션과 종료 코드">
 <meta name="description" content="bws의 모든 명령, 옵션, 종료 코드. list와 show부터 recovery와 account까지, 각 옵션이 동작하는 곳과 각 코드의 뜻.">
 <meta name="nav" content="CLI 참조">
-<meta name="translated-from" content="0f8cbec96cf5">
+<meta name="translated-from" content="88a008e1c857">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -413,10 +413,10 @@ Spooler now has the note: Ask the print team before a restart.</code></pre>
 <h2 id="scripts">스크립트에서</h2>
 <h3>PowerShell 스크립트에서</h3>
 <pre class="wrap-lines"><code><span class="c"># 실행 중이어야 하는데 그렇지 않은 서비스를 개체로</span>
-<span class="k">bws list --query "start:auto !status:running" --json | ConvertFrom-Json | Select-Object serviceName, displayName, status</span>
+<span class="k">(bws list --query "start:auto !status:running" --json | ConvertFrom-Json) | Select-Object serviceName, displayName, status</span>
 
 <span class="c"># 서명 없는 파일을 스프레드시트로</span>
-<span class="k">bws list --query "signed:no" --json | ConvertFrom-Json | Select-Object serviceName, binaryPath | Export-Csv unsigned.csv -NoTypeInformation</span>
+<span class="k">(bws list --query "signed:no" --json | ConvertFrom-Json) | Select-Object serviceName, binaryPath | Export-Csv unsigned.csv -NoTypeInformation</span>
 
 <span class="c"># 서비스 하나가 필요로 하는 것</span>
 <span class="k">(bws show Spooler --json | ConvertFrom-Json).dependsOn</span>

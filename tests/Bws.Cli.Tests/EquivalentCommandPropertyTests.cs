@@ -25,7 +25,7 @@ public sealed class EquivalentCommandPropertyTests
     public void Any_name_typed_the_way_the_plan_writes_it_reaches_this_tool_through_PowerShell_as_the_same_ask()
     {
         Asks.Searched(
-            action => !EquivalentCommand.Renders(action) || SameAsk(action, new PowerShellWords().Of(EquivalentCommand.For(action))),
+            asked => !EquivalentCommand.Renders(asked.Action) || SameAsk(asked, new PowerShellWords().Of(Line(asked))),
             new(20_000) { Print = Said });
     }
 
@@ -34,9 +34,9 @@ public sealed class EquivalentCommandPropertyTests
     public void Any_name_the_plan_writes_for_cmd_too_reaches_this_tool_through_the_Windows_parser_as_the_same_ask()
     {
         Asks.Searched(
-            action => !EquivalentCommand.Renders(action)
-                || EquivalentCommand.Typed(action.ServiceName).StartsWith('\'')
-                || SameAsk(action, WindowsArguments.Of(EquivalentCommand.For(action))),
+            asked => !EquivalentCommand.Renders(asked.Action)
+                || EquivalentCommand.Typed(asked.Action.ServiceName).StartsWith('\'')
+                || SameAsk(asked, WindowsArguments.Of(Line(asked))),
             new(20_000) { Print = Said });
     }
 
@@ -67,35 +67,44 @@ public sealed class EquivalentCommandPropertyTests
     /// command line refuses --force beside --dependents (Refusals.AboutTheForcing), the core refuses the
     /// same shape (ForcedStop), and the window never asks for the forcing at all.
     /// </summary>
-    private static readonly Gen<ServiceAction> Asks =
+    private static readonly Gen<(ServiceAction Action, int Seconds)> Asks =
         from kind in Gen.OneOf(Enum.GetValues<ActionKind>())
         from name in Names
         from dependents in Gen.Bool
         from to in Gen.OneOf(Enum.GetValues<StartSetting>())
         from immediate in Gen.Bool
         from alsoStop in Gen.Bool
-        select new ServiceAction(
+        from seconds in Gen.Int[1, int.MaxValue]
+        select (new ServiceAction(
             kind,
             name,
             dependents && !(immediate && kind is ActionKind.ForceStop or ActionKind.ForceRestart),
             kind == ActionKind.SetStartType ? to : null,
             immediate,
-            alsoStop && kind == ActionKind.SetStartType && to == StartSetting.Disabled);
+            alsoStop && kind == ActionKind.SetStartType && to == StartSetting.Disabled), seconds);
 
-    private static bool SameAsk(ServiceAction action, IReadOnlyList<string> words)
+    private static string Line((ServiceAction Action, int Seconds) asked) =>
+        EquivalentCommand.For(asked.Action, TimeSpan.FromSeconds(asked.Seconds));
+
+    /// <summary>What the reader has to come away with: the seconds drawn, and the usual minute on the one verb here that refuses them.</summary>
+    private static TimeSpan Waited((ServiceAction Action, int Seconds) asked) =>
+        asked.Action.Kind == ActionKind.SetStartType ? StepCeiling.Default : TimeSpan.FromSeconds(asked.Seconds);
+
+    private static bool SameAsk((ServiceAction Action, int Seconds) asked, IReadOnlyList<string> words)
     {
-        var line = EquivalentCommand.For(action);
+        var line = Line(asked);
         var read = CommandLine.Read([.. words.Skip(1)]);
 
         return words.Count > 0
             && words[0] == "bws"
-            && read.ServiceName == action.ServiceName
+            && read.ServiceName == asked.Action.ServiceName
+            && read.Timeout == Waited(asked)
             && read.NothingWrong
             && Refusals.Answer(read) is null
-            && EquivalentCommand.For(PlanCommand.Asked(read)) == line;
+            && EquivalentCommand.For(PlanCommand.Asked(read), read.Timeout) == line;
     }
 
-    private static string Said(ServiceAction action) =>
-        $"{action} rendered <{(EquivalentCommand.Renders(action) ? EquivalentCommand.For(action) : "nothing")}> - name in code points: "
-        + string.Join(' ', action.ServiceName.Select(character => ((int)character).ToString("X4", System.Globalization.CultureInfo.InvariantCulture)));
+    private static string Said((ServiceAction Action, int Seconds) asked) =>
+        $"{asked.Action} and {asked.Seconds} s rendered <{(EquivalentCommand.Renders(asked.Action) ? Line(asked) : "nothing")}> - name in code points: "
+        + string.Join(' ', asked.Action.ServiceName.Select(character => ((int)character).ToString("X4", System.Globalization.CultureInfo.InvariantCulture)));
 }

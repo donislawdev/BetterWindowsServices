@@ -1,7 +1,7 @@
 <meta name="title" content="कमांड लाइन संदर्भ - bws का हर विकल्प और एग्ज़िट कोड">
 <meta name="description" content="bws का हर कमांड, विकल्प और एग्ज़िट कोड, list और show से लेकर recovery और account तक, और हर विकल्प कहाँ काम करता है और हर कोड का क्या मतलब है।">
 <meta name="nav" content="CLI संदर्भ">
-<meta name="translated-from" content="0f8cbec96cf5">
+<meta name="translated-from" content="88a008e1c857">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -413,10 +413,10 @@ Spooler now has the note: Ask the print team before a restart.</code></pre>
 <h2 id="scripts">स्क्रिप्ट में</h2>
 <h3>PowerShell स्क्रिप्ट में</h3>
 <pre class="wrap-lines"><code><span class="c"># जिन सेवाओं को चलना चाहिए और जो नहीं चल रहीं, ऑब्जेक्ट के रूप में</span>
-<span class="k">bws list --query "start:auto !status:running" --json | ConvertFrom-Json | Select-Object serviceName, displayName, status</span>
+<span class="k">(bws list --query "start:auto !status:running" --json | ConvertFrom-Json) | Select-Object serviceName, displayName, status</span>
 
 <span class="c"># बिना हस्ताक्षर वाली फ़ाइलें, स्प्रेडशीट में</span>
-<span class="k">bws list --query "signed:no" --json | ConvertFrom-Json | Select-Object serviceName, binaryPath | Export-Csv unsigned.csv -NoTypeInformation</span>
+<span class="k">(bws list --query "signed:no" --json | ConvertFrom-Json) | Select-Object serviceName, binaryPath | Export-Csv unsigned.csv -NoTypeInformation</span>
 
 <span class="c"># एक सेवा को क्या चाहिए</span>
 <span class="k">(bws show Spooler --json | ConvertFrom-Json).dependsOn</span>

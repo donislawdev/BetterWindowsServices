@@ -17,7 +17,7 @@ public static partial class EquivalentCommand
     /// password - the line asks for one when it runs, and that is the whole reason it can be printed at all.
     /// <c>--dependents</c> only beside <c>--restart</c>, the one place the command line takes it on this verb.
     /// </summary>
-    private static string Account(string serviceName, AccountChange change, bool dependents)
+    private static string Account(string serviceName, AccountChange change, bool dependents, string[] waiting)
     {
         var switches = new List<string>();
 
@@ -37,6 +37,8 @@ public static partial class EquivalentCommand
             switches.Add(Typed(removing));
         }
 
+        switches.AddRange(waiting);
+
         return Line(Verb(ActionKind.SetAccount), serviceName, [Typed(change.Account)], switches);
     }
 
@@ -45,12 +47,12 @@ public static partial class EquivalentCommand
     /// since 2026-11-30 - or nothing for every other kind. Unreachable without its values through For(BulkPlan), which
     /// filters on Renders, so a missing one throws here rather than naming nothing.
     /// </summary>
-    private static string? Written(ServiceAction action) => action.Kind switch
+    private static string? Written(ServiceAction action, TimeSpan? ceiling) => action.Kind switch
     {
         ActionKind.SetRecovery => Recovery(action.ServiceName, action.Recovery
             ?? throw new ArgumentOutOfRangeException(nameof(action), action.Kind, NoWordsForThatRecovery)),
         ActionKind.SetAccount => Account(action.ServiceName, action.Account
-            ?? throw new ArgumentOutOfRangeException(nameof(action), action.Kind, NoAccount), action.IncludeDependents),
+            ?? throw new ArgumentOutOfRangeException(nameof(action), action.Kind, NoAccount), action.IncludeDependents, Waiting(action, ceiling)),
         _ => null
     };
 

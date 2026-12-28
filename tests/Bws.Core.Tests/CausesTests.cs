@@ -1,3 +1,5 @@
+using System.ComponentModel;
+
 namespace Bws.Core.Tests;
 
 /// <summary>
@@ -19,6 +21,31 @@ public sealed class CausesTests
             new UnauthorizedAccessException("Access is denied."));
 
         Assert.Equal(["The service could not be opened.", "Access is denied."], Causes.Of(failure));
+    }
+
+    [Fact]
+    public void What_Windows_refused_carries_its_answer_and_its_number()
+    {
+        var refused = ManagerTerms.Refused(5, "Windows did not hand over the list of services.");
+
+        Assert.Equal(5, refused.NativeErrorCode);
+        Assert.Equal(
+            [$"Windows did not hand over the list of services. {new Win32Exception(5).Message} (error 5)"],
+            Causes.Of(refused));
+    }
+
+    [Fact]
+    public void Access_refused_is_found_wherever_it_sits_and_nothing_else_is_called_that()
+    {
+        var refused = new Win32Exception(5);
+
+        Assert.True(Causes.AccessRefused(refused));
+        Assert.True(Causes.AccessRefused(new InvalidOperationException("Outside.", refused)));
+        Assert.True(Causes.AccessRefused(new AggregateException(new IOException("First."), new InvalidOperationException("Second.", refused))));
+
+        Assert.False(Causes.AccessRefused(null));
+        Assert.False(Causes.AccessRefused(new Win32Exception(1717)));
+        Assert.False(Causes.AccessRefused(new AggregateException(new IOException("Access is denied."))));
     }
 
     [Fact]

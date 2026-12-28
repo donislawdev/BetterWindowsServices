@@ -1,7 +1,7 @@
 <meta name="title" content="Dokumentacja wiersza poleceń - przełączniki i kody wyjścia bws">
 <meta name="description" content="Każda komenda, przełącznik i kod wyjścia programu bws, od list i show po recovery i account, z tym, gdzie działa każdy przełącznik i co znaczy każdy kod.">
 <meta name="nav" content="Dokumentacja CLI">
-<meta name="translated-from" content="0f8cbec96cf5">
+<meta name="translated-from" content="88a008e1c857">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -413,10 +413,10 @@ Spooler now has the note: Ask the print team before a restart.</code></pre>
 <h2 id="scripts">W skryptach</h2>
 <h3>W skrypcie PowerShella</h3>
 <pre class="wrap-lines"><code><span class="c"># usługi, które powinny działać, a nie działają, jako obiekty</span>
-<span class="k">bws list --query "start:auto !status:running" --json | ConvertFrom-Json | Select-Object serviceName, displayName, status</span>
+<span class="k">(bws list --query "start:auto !status:running" --json | ConvertFrom-Json) | Select-Object serviceName, displayName, status</span>
 
 <span class="c"># niepodpisane pliki do arkusza</span>
-<span class="k">bws list --query "signed:no" --json | ConvertFrom-Json | Select-Object serviceName, binaryPath | Export-Csv unsigned.csv -NoTypeInformation</span>
+<span class="k">(bws list --query "signed:no" --json | ConvertFrom-Json) | Select-Object serviceName, binaryPath | Export-Csv unsigned.csv -NoTypeInformation</span>
 
 <span class="c"># czego potrzebuje jedna usługa</span>
 <span class="k">(bws show Spooler --json | ConvertFrom-Json).dependsOn</span>

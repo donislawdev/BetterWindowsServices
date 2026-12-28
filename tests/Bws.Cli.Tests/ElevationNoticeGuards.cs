@@ -43,6 +43,20 @@ public sealed class ElevationNoticeGuards
     }
 
     /// <summary>
+    /// What helps, after a command Windows refused altogether: said to a session without the rights, and to nobody
+    /// whom more rights would not help.
+    /// </summary>
+    [Fact]
+    public void A_refused_command_says_what_helps_only_where_rights_would()
+    {
+        var refused = new System.ComponentModel.Win32Exception(5);
+
+        Assert.Contains("administrator rights", Execution.RightsAdvice(elevated: false, refused), StringComparison.Ordinal);
+        Assert.Null(Execution.RightsAdvice(elevated: true, refused));
+        Assert.Null(Execution.RightsAdvice(elevated: false, new System.ComponentModel.Win32Exception(1717)));
+    }
+
+    /// <summary>
     /// <b>The half that stops this being a line printed on every run.</b> An elevated session was
     /// handed everything the machine has, so there is nothing to admit to - and a warning that is
     /// always on screen is one nobody reads by the second week.

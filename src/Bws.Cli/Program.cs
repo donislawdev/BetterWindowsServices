@@ -130,6 +130,11 @@ catch (Exception failure)
         Console.Error.WriteLine(cause);
     }
 
+    if (Execution.RightsAdvice(Session.IsElevated(), failure) is { } advice)
+    {
+        Console.Error.WriteLine(advice);
+    }
+
     return ExitCode.Runtime;
 }
 #pragma warning restore CA1031

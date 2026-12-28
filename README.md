@@ -309,9 +309,10 @@ both sides could see.
 up differently - so a scheduled task can take a snapshot at deployment and page somebody the first
 night the machine drifts. A service that only stopped or started by itself is reported and does
 not count, and neither do the per-user copies Windows makes for each signed-in session: those are
-left out of the comparison and counted in a line of their own. Compare two files instead of a
-file and the machine to answer *what did the Tuesday patch do*, or *why does staging differ from
-production* - take one on each and diff them anywhere.
+left out of the comparison and counted in a line of their own. An entry Windows hid from one of the
+two snapshots, which happens without administrator rights, is listed and does not count either.
+Compare two files instead of a file and the machine to answer *what did the Tuesday patch do*, or
+*why does staging differ from production* - take one on each and diff them anywhere.
 
 A snapshot describes the whole machine, down to every launch path and security descriptor, so file
 it accordingly. It is written with whatever permissions its directory already has, and the tool
