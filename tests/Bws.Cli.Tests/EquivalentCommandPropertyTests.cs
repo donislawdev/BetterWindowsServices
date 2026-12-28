@@ -86,6 +86,10 @@ public sealed class EquivalentCommandPropertyTests
     private static string Line((ServiceAction Action, int Seconds) asked) =>
         EquivalentCommand.For(asked.Action, TimeSpan.FromSeconds(asked.Seconds));
 
+    /// <summary>What the reader has to come away with: the seconds drawn, and the usual minute on the one verb here that refuses them.</summary>
+    private static TimeSpan Waited((ServiceAction Action, int Seconds) asked) =>
+        asked.Action.Kind == ActionKind.SetStartType ? StepCeiling.Default : TimeSpan.FromSeconds(asked.Seconds);
+
     private static bool SameAsk((ServiceAction Action, int Seconds) asked, IReadOnlyList<string> words)
     {
         var line = Line(asked);
@@ -94,6 +98,7 @@ public sealed class EquivalentCommandPropertyTests
         return words.Count > 0
             && words[0] == "bws"
             && read.ServiceName == asked.Action.ServiceName
+            && read.Timeout == Waited(asked)
             && read.NothingWrong
             && Refusals.Answer(read) is null
             && EquivalentCommand.For(PlanCommand.Asked(read), read.Timeout) == line;

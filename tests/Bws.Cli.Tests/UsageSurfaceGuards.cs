@@ -77,6 +77,13 @@ public sealed class UsageSurfaceGuards
         Assert.Contains((CommandKind.Stop, "--dependents"), shown);
         Assert.Contains((CommandKind.SetAccount, "--remove-logon-right"), shown);
         Assert.Equal(["Start --dependents"], Refused(Shown("Usage:\n  bws start NAME [--dry-run] [--dependents]\n")));
+        Assert.Equal(["Fixes --json"], Refused(Shown("Usage:\n  bws tool fix [--json]\n")));
+        Assert.Equal(
+            ["Start --dependents"],
+            Refused(Shown("Examples:\n  bws start Spooler --dependents    not beside --timeout\n\nUsage:\n  bws tool\n")));
+
+        // The examples of the real help on their own, so that a heading spelled another way cannot leave them unread.
+        Assert.Contains((CommandKind.Check, "--expect"), Shown(Texts.Of("cli.usage").Split("Usage:")[0]));
 
         Assert.Empty(Refused(shown));
     }
@@ -88,19 +95,32 @@ public sealed class UsageSurfaceGuards
             .Select(one => $"{one.Command} {one.Option}")
     ];
 
-    /// <summary>Every command of the usage lines with every switch beside it. A line further in goes on with the one above.</summary>
+    /// <summary>The lines under one heading of the help, up to the first one that is not indented.</summary>
+    private static IEnumerable<string> Block(string usage, string heading) =>
+        usage.IndexOf(heading, StringComparison.Ordinal) is var at && at < 0
+            ? []
+            : usage[at..].Split('\n').Skip(1).TakeWhile(line => line.StartsWith("  ", StringComparison.Ordinal));
+
+    /// <summary>
+    /// Every command of the examples and of the usage lines with every switch beside it. A line further in goes on with
+    /// the one above. An example is read up to the gap in front of what it says about itself.
+    /// </summary>
     private static List<(CommandKind Command, string Option)> Shown(string usage)
     {
         var found = new List<(CommandKind, string)>();
         CommandKind[] commands = [];
 
-        foreach (var line in usage[usage.IndexOf("Usage:", StringComparison.Ordinal)..].Split('\n').Skip(1).TakeWhile(line => line.StartsWith("  ", StringComparison.Ordinal)))
+        var examples = Block(usage, "Examples:").Select(line => "  " + line.Trim().Split("  ")[0]);
+
+        foreach (var line in examples.Concat(Block(usage, "Usage:")))
         {
             var words = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
             if (words[0] == "bws")
             {
-                commands = [.. words.ElementAtOrDefault(1)?.Split('|').Select(word => Command(word, words.ElementAtOrDefault(2) ?? string.Empty, words.Length > 3)) ?? []];
+                var named = words.Length > 3 && words[3][0] is not ('[' or '-');
+
+                commands = [.. words.ElementAtOrDefault(1)?.Split('|').Select(word => Command(word, words.ElementAtOrDefault(2) ?? string.Empty, named)) ?? []];
             }
 
             found.AddRange(
@@ -113,12 +133,12 @@ public sealed class UsageSurfaceGuards
         return found;
     }
 
-    private static CommandKind Command(string word, string next, bool more) => word switch
+    private static CommandKind Command(string word, string next, bool named) => word switch
     {
         "snapshot" => Verbs.AfterSnapshot(next),
 
         // "tool fix" lists the fixes and "tool fix NAME" runs one, two commands to the program - Verbs says why.
-        "tool" when Verbs.AfterTool(next) == CommandKind.Fixes && more => CommandKind.Fix,
+        "tool" when Verbs.AfterTool(next) == CommandKind.Fixes && named => CommandKind.Fix,
         "tool" => Verbs.AfterTool(next),
         "mcp" => Verbs.AfterMcp(next),
         _ => Verbs.Typed(word)

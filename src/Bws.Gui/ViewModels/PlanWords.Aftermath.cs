@@ -171,19 +171,15 @@ internal static partial class PlanWords
     /// stop nobody answered says the entry may still arrive and that the process holds it, and under a finished
     /// forced stop neither is true any more - the rehearsal of 2026-12-28 read it under "Done". The step stays
     /// among the lines, because it is the reason a process was ended.
+    ///
+    /// <b>By the process the stop was last seen in, never by the names the plan expected to go down with it.</b>
+    /// Those are from the preview, and an entry can have moved to another process by the time it is asked.
     /// </summary>
     internal static string Describe(PlanRun run, StepResult result) =>
-        result is { Outcome: StepOutcome.TimedOut, Step.Operation: StepOperation.Stop } && EndedBehind(run, result) is { } process
-            ? Texts.Of("gui.plan.failure.timedOut.ended", result.Step.ServiceName, process)
+        result is { Outcome: StepOutcome.TimedOut, Step.Operation: StepOperation.Stop, ProcessId.IsPresent: true } && Ended(run, result.ProcessId.Value)
+            ? Texts.Of("gui.plan.failure.timedOut.ended", result.Step.ServiceName, result.ProcessId.Value)
             : Describe(result);
 
-    /// <summary>
-    /// The process this run ended under the entry of a step - its own, or one it shares with the entry that was
-    /// asked for - or nothing when none was.
-    /// </summary>
-    private static int? EndedBehind(PlanRun run, StepResult result) => run.Results
-        .Where(one => one is { Outcome: StepOutcome.Succeeded, Step.Operation: StepOperation.Terminate })
-        .Select(one => one.Step)
-        .FirstOrDefault(step => (step.TakesWithIt ?? []).Append(step.ServiceName).Contains(result.Step.ServiceName, StringComparer.OrdinalIgnoreCase))
-        ?.ProcessId;
+    private static bool Ended(PlanRun run, int process) => run.Results.Any(one =>
+        one is { Outcome: StepOutcome.Succeeded, Step.Operation: StepOperation.Terminate } && one.Step.ProcessId == process);
 }

@@ -51,12 +51,26 @@ public sealed class MenuMarkGuards
             button.UpdateLayout();
 
             var arrow = (Style)Application.Current.FindResource("MenuMark");
+            var marks = Beneath(button).OfType<Path>().Where(mark => mark.Style == arrow).ToList();
+            var drawn = marks.Exists(Drawn);
 
-            return Beneath(button).OfType<Path>().Any(mark => mark.Style == arrow && mark.ActualWidth > 0 && mark.ActualHeight > 0);
+            // The canary: the same mark with nothing in it keeps its room and is not an arrow any more.
+            foreach (var mark in marks)
+            {
+                mark.Data = null;
+            }
+
+            button.UpdateLayout();
+            Assert.True(marks.TrueForAll(mark => mark.ActualWidth > 0 && !Drawn(mark)), "A mark with nothing in it was taken for an arrow.");
+
+            return drawn;
         });
 
         Assert.Equal(expected, drawn);
     }
+
+    /// <summary>Whether anything was painted. The width and the height come from the style, so an empty mark has both.</summary>
+    private static bool Drawn(Path mark) => mark.Fill is not null && !VisualTreeHelper.GetContentBounds(mark).IsEmpty;
 
     /// <summary>The name of the style of every button in a piece of markup that brings a menu, null for one with none.</summary>
     private static List<string?> Bringing(XDocument markup) =>

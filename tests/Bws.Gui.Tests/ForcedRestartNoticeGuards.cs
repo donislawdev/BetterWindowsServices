@@ -79,6 +79,26 @@ public sealed class ForcedRestartNoticeGuards
             panel.Failures[0].Text);
     }
 
+    /// <summary>
+    /// A neighbour that moved to a process of its own before it was asked is still held by that one, whatever the
+    /// plan expected to go down with the process it left.
+    /// </summary>
+    [Fact]
+    public void A_neighbour_that_moved_to_another_process_is_not_said_to_have_ended_with_the_old_one()
+    {
+        var panel = new Planned { Elevated = true };
+
+        panel.Show(Restarting());
+        panel.Finished(Ran(panel, GaveUp(Steps[0]), GaveUp(Steps[1], heldBy: 9000), Done(Steps[2]), Done(Steps[3]), Done(Steps[4])));
+
+        Assert.Equal(
+            [
+                Texts.Of("gui.plan.failure.timedOut.ended", "ShareA", 4812),
+                Texts.Of("gui.plan.failure.timedOut.process", "ShareB", Texts.Of("gui.plan.operation.stop"), 9000)
+            ],
+            panel.Failures.Select(failure => failure.Text));
+    }
+
     private static BulkPlan Restarting() => new()
     {
         Action = new BulkAction(ActionKind.ForceRestart, ["ShareA"]),
@@ -112,8 +132,8 @@ public sealed class ForcedRestartNoticeGuards
 
     private static StepResult Done(PlanStep step) => Result(step) with { Outcome = StepOutcome.Succeeded };
 
-    private static StepResult GaveUp(PlanStep step) =>
-        Result(step) with { Outcome = StepOutcome.TimedOut, ProcessId = Reading<int>.Present(4812) };
+    private static StepResult GaveUp(PlanStep step, int heldBy = 4812) =>
+        Result(step) with { Outcome = StepOutcome.TimedOut, ProcessId = Reading<int>.Present(heldBy) };
 
     private static StepResult Skipped(PlanStep step, SkipReason reason) =>
         Result(step) with { Outcome = StepOutcome.Skipped, SkippedBecause = reason };
