@@ -411,7 +411,7 @@ internal static class OptionSurface
         // An account change waits only for the restart it may carry, and the default minute when it carries none
         // is a minute nothing waits for - accepted all the same, since 2026-11-30, because a script that sets an
         // account and restarts it is the one place the number matters.
-        ("--timeout", [CommandKind.Stop, CommandKind.Start, CommandKind.Restart, CommandKind.Pause, CommandKind.Resume, CommandKind.SetAccount, CommandKind.Kill, CommandKind.Fix, CommandKind.SetStartType]),
+        ("--timeout", [CommandKind.Stop, CommandKind.Start, CommandKind.Restart, CommandKind.Pause, CommandKind.Resume, CommandKind.SetStartType, CommandKind.SetAccount, CommandKind.Kill, CommandKind.Fix]),
 
         // The only verb with anything to say about components, and NOT accepted anywhere else
         // even though a listing could be imagined to carry one. It turns the notice into the
