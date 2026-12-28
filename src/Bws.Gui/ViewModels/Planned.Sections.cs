@@ -59,10 +59,15 @@ public sealed partial class Planned
     /// <b>A block rather than a list and five questions about it since 2026-09-29</b> - W6, where
     /// what the sheet shows past twenty lines became one field. <see cref="ViewModels.CommandBlock"/>
     /// says why, and the section binds it as its data so the same markup serves the way back.
+    ///
+    /// <b>With the seconds typed in the box since 2026-12-28</b>, the owner's decision: a line copied from a
+    /// plan told to wait ninety seconds used to wait the usual sixty.
     /// </summary>
-    public CommandBlock CommandBlock => _run is null && _plan is { ChangesNothing: false } plan ? _commands.For(plan) : CommandBlock.None;
+    public CommandBlock CommandBlock =>
+        _run is null && _plan is { ChangesNothing: false } plan ? _commands.For((plan, Waiting)) : CommandBlock.None;
 
-    private readonly Once<BulkPlan, CommandBlock> _commands = new(plan => new CommandBlock(EquivalentCommand.For(plan)));
+    private readonly Once<(BulkPlan Plan, int Seconds), CommandBlock> _commands = new(about =>
+        new CommandBlock(EquivalentCommand.For(about.Plan, TimeSpan.FromSeconds(about.Seconds))));
 
     /// <summary>
     /// Whether each section has anything in it.

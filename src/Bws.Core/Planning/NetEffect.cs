@@ -80,7 +80,7 @@ public static partial class NetEffect
     /// on <see cref="PlanStep.From"/> from the moment the plan was built.
     ///
     /// <b>An entry whose previous type is not known, or is one this tool has no word for, gets NO
-    /// LINE.</b> That is the same decision <see cref="EquivalentCommand.For(BulkPlan)"/> makes about
+    /// LINE.</b> That is the same decision <see cref="EquivalentCommand.For(BulkPlan, TimeSpan?)"/> makes about
     /// a refused entry, for the same reason: there is no command that would put it back, so writing
     /// one would hand somebody a line that fails. It is silence over a wrong way out, and a way out
     /// whose first line fails is worse than admitting there is none.

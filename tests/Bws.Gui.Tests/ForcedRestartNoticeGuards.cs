@@ -31,10 +31,52 @@ public sealed class ForcedRestartNoticeGuards
         var panel = new Planned { Elevated = true };
 
         panel.Show(Restarting());
-        panel.Finished(Ran(panel));
+        panel.Finished(Ran(
+            panel,
+            Done(Steps[0]),
+            Skipped(Steps[1], SkipReason.ProcessStays),
+            Skipped(Steps[2], SkipReason.AlreadyThere),
+            Done(Steps[3]),
+            Skipped(Steps[4], SkipReason.NothingToPutBack)));
 
         Assert.Equal(Texts.Of("gui.plan.notice.done.running.one", "ShareA"), panel.Notice);
         Assert.Empty(panel.Failures);
+    }
+
+    /// <summary>
+    /// A stop that ran out of time, with the process ended behind it, is told as that - and never as a process
+    /// still holding the entry, which the rehearsal of 2026-12-28 read under "Done".
+    ///
+    /// The neighbour in the same process ran out of time as well, and it went down with that process.
+    /// </summary>
+    [Fact]
+    public void A_stop_that_ran_out_of_time_before_its_process_was_ended_says_the_process_was_ended()
+    {
+        var panel = new Planned { Elevated = true };
+
+        panel.Show(Restarting());
+        panel.Finished(Ran(panel, GaveUp(Steps[0]), GaveUp(Steps[1]), Done(Steps[2]), Done(Steps[3]), Done(Steps[4])));
+
+        Assert.Equal(
+            [
+                Texts.Of("gui.plan.failure.timedOut.ended", "ShareA", 4812),
+                Texts.Of("gui.plan.failure.timedOut.ended", "ShareB", 4812)
+            ],
+            panel.Failures.Select(failure => failure.Text));
+    }
+
+    /// <summary>The canary of the one above: the process was not ended, so it is still what holds the entry.</summary>
+    [Fact]
+    public void A_stop_that_ran_out_of_time_with_its_process_still_there_names_the_process()
+    {
+        var panel = new Planned { Elevated = true };
+
+        panel.Show(Restarting());
+        panel.Finished(Ran(panel, GaveUp(Steps[0]), Skipped(Steps[1], SkipReason.ProcessStays), GaveUp(Steps[2]), Skipped(Steps[3], SkipReason.NothingToPutBack), Skipped(Steps[4], SkipReason.NothingToPutBack)));
+
+        Assert.Equal(
+            Texts.Of("gui.plan.failure.timedOut.process", "ShareA", Texts.Of("gui.plan.operation.stop"), 4812),
+            panel.Failures[0].Text);
     }
 
     private static BulkPlan Restarting() => new()
@@ -53,7 +95,7 @@ public sealed class ForcedRestartNoticeGuards
         Problems = []
     };
 
-    private static BulkRun Ran(Planned panel) => new()
+    private static BulkRun Ran(Planned panel, params StepResult[] results) => new()
     {
         Plan = panel.Plan!,
         Runs =
@@ -61,14 +103,7 @@ public sealed class ForcedRestartNoticeGuards
             new PlanRun
             {
                 Plan = panel.Plan!.Plans[0],
-                Results =
-                [
-                    Done(Steps[0]),
-                    Skipped(Steps[1], SkipReason.ProcessStays),
-                    Skipped(Steps[2], SkipReason.AlreadyThere),
-                    Done(Steps[3]),
-                    Skipped(Steps[4], SkipReason.NothingToPutBack)
-                ],
+                Results = results,
                 Cancelled = false,
                 Ceiling = TimeSpan.FromSeconds(60)
             }
@@ -76,6 +111,9 @@ public sealed class ForcedRestartNoticeGuards
     };
 
     private static StepResult Done(PlanStep step) => Result(step) with { Outcome = StepOutcome.Succeeded };
+
+    private static StepResult GaveUp(PlanStep step) =>
+        Result(step) with { Outcome = StepOutcome.TimedOut, ProcessId = Reading<int>.Present(4812) };
 
     private static StepResult Skipped(PlanStep step, SkipReason reason) =>
         Result(step) with { Outcome = StepOutcome.Skipped, SkippedBecause = reason };

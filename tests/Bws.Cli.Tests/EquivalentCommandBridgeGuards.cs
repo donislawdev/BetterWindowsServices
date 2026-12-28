@@ -92,7 +92,7 @@ public sealed class EquivalentCommandBridgeGuards
             // ticked box arrives here carrying one - and the core rendered --dependents onto it
             // until 2026-08-25, on a verb that refuses the switch and for an ask where nothing
             // cascades at all.
-            var rendered = EquivalentCommand.For(Asking(kind, withDependents: true));
+            var rendered = EquivalentCommand.For(Asking(kind, withDependents: true), TimeSpan.FromSeconds(90));
             var verb = Verb(kind);
 
             foreach (var word in rendered.Split(' ').Where(word => word.StartsWith("--", StringComparison.Ordinal)))

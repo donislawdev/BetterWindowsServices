@@ -868,8 +868,8 @@ $mutations = @(
         # taken from them rather than from what was asked.
         Name = 'command: the lines come out in the order the plans will run'
         File = 'src\Bws.Core\Planning\EquivalentCommand.cs'
-        From = '[.. plan.Plans.Where(one => Renders(one.Action)).Select(one => For(one.Action))];'
-        To = '[.. plan.Plans.Where(one => Renders(one.Action)).OrderByDescending(one => one.Action.ServiceName, StringComparer.Ordinal).Select(one => For(one.Action))];'
+        From = '[.. plan.Plans.Where(one => Renders(one.Action)).Select(one => For(one.Action, ceiling))];'
+        To = '[.. plan.Plans.Where(one => Renders(one.Action)).OrderByDescending(one => one.Action.ServiceName, StringComparer.Ordinal).Select(one => For(one.Action, ceiling))];'
         Test = 'EquivalentCommandTests.A_selection_renders_in_the_order_the_plans_will_run'
     },
     @{

@@ -103,7 +103,9 @@ public static partial class EquivalentCommand
     private const string EndOfSwitches = "--";
 
     /// <summary>What somebody would type to ask for this, on one line.</summary>
-    public static string For(ServiceAction action)
+    /// <param name="action">The ask.</param>
+    /// <param name="ceiling">How long one step may go without progress, when somebody said so - <see cref="Waiting"/>.</param>
+    public static string For(ServiceAction action, TimeSpan? ceiling = null)
     {
         ArgumentNullException.ThrowIfNull(action);
 
@@ -126,7 +128,7 @@ public static partial class EquivalentCommand
         }
 
         // The recovery and account lines are written whole elsewhere - Written says how.
-        if (Written(action) is { } written)
+        if (Written(action, ceiling) is { } written)
         {
             return written;
         }
@@ -176,6 +178,8 @@ public static partial class EquivalentCommand
         {
             switches.Add(Force);
         }
+
+        switches.AddRange(Waiting(action, ceiling));
 
         return Line(Verb(action.Kind), action.ServiceName, [], switches);
     }
@@ -340,8 +344,10 @@ public static partial class EquivalentCommand
     /// the plan refused gets no line - there is no command that would make the command line do it
     /// either, so writing one would hand somebody a line that fails.
     /// </summary>
-    public static IReadOnlyList<string> For(BulkPlan plan) =>
-        [.. plan.Plans.Where(one => Renders(one.Action)).Select(one => For(one.Action))];
+    /// <param name="plan">The plans.</param>
+    /// <param name="ceiling">How long one step may go without progress, when somebody said so - <see cref="Waiting"/>.</param>
+    public static IReadOnlyList<string> For(BulkPlan plan, TimeSpan? ceiling = null) =>
+        [.. plan.Plans.Where(one => Renders(one.Action)).Select(one => For(one.Action, ceiling))];
 
     /// <summary>
     /// Whether the command line has a verb for this ask yet.
@@ -394,7 +400,7 @@ public static partial class EquivalentCommand
         if (step.Operation == StepOperation.SetAccount)
         {
             return Account(step.ServiceName, step.Account
-                ?? throw new ArgumentOutOfRangeException(nameof(step), step.Operation, NoAccount), dependents: false);
+                ?? throw new ArgumentOutOfRangeException(nameof(step), step.Operation, NoAccount), dependents: false, waiting: []);
         }
 
         // Asked as "is there a word" rather than "is this that operation", so that the two answers

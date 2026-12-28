@@ -813,6 +813,7 @@
   "gui.plan.failure.lostSight": "{0} was asked to {1}, and then it could not be read, so where it went is not known: {2}",
   "gui.plan.failure.timedOut": "{0} did not finish the {1} while we watched. It may arrive by itself.",
   "gui.plan.failure.timedOut.process": "{0} did not finish the {1} while we watched. It may arrive by itself. Process {2} is still holding it.",
+  "gui.plan.failure.timedOut.ended": "{0} did not stop when asked, so its process {1} was ended.",
   "gui.plan.failure.refusedStartType": "The startup type of {0} could not be changed: {1}",
   "gui.plan.failure.refusedRecovery": "The recovery of {0} could not be changed: {1}",
   "gui.plan.wayBack": "To put this back",

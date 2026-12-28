@@ -163,4 +163,27 @@ internal static partial class PlanWords
     /// </summary>
     private static string Later(IReadOnlyList<string> names, IReadOnlyList<RecoveryRestart> restarts) =>
         Listed([.. names.Select(name => Phrases.ComingBack.Later(name, restarts))]);
+
+    /// <summary>
+    /// One failed step in words, next to the rest of its run.
+    ///
+    /// <b>A stop that ran out of time and whose process was then ended is told as that.</b> The sentence for a
+    /// stop nobody answered says the entry may still arrive and that the process holds it, and under a finished
+    /// forced stop neither is true any more - the rehearsal of 2026-12-28 read it under "Done". The step stays
+    /// among the lines, because it is the reason a process was ended.
+    /// </summary>
+    internal static string Describe(PlanRun run, StepResult result) =>
+        result is { Outcome: StepOutcome.TimedOut, Step.Operation: StepOperation.Stop } && EndedBehind(run, result) is { } process
+            ? Texts.Of("gui.plan.failure.timedOut.ended", result.Step.ServiceName, process)
+            : Describe(result);
+
+    /// <summary>
+    /// The process this run ended under the entry of a step - its own, or one it shares with the entry that was
+    /// asked for - or nothing when none was.
+    /// </summary>
+    private static int? EndedBehind(PlanRun run, StepResult result) => run.Results
+        .Where(one => one is { Outcome: StepOutcome.Succeeded, Step.Operation: StepOperation.Terminate })
+        .Select(one => one.Step)
+        .FirstOrDefault(step => (step.TakesWithIt ?? []).Append(step.ServiceName).Contains(result.Step.ServiceName, StringComparer.OrdinalIgnoreCase))
+        ?.ProcessId;
 }

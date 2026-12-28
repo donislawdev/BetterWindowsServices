@@ -73,6 +73,9 @@ is not part of this repository.
   a step and a live button.
 - The button that ends a service by force names the service, for example *Force stop Print Spooler*, and the
   step says which process ends. The button used to carry only the number of the process.
+- The commands shown on a plan carry the seconds you typed in *Wait up to*, as `--timeout`, when they are not
+  the usual 60. A copied line used to wait the usual 60 seconds whatever you had typed, and
+  `bws start-type ... --stop` still does, because it does not take the switch.
 - Every button that opens a menu has a small arrow, *Show* above a table and the choice of what a failure does
   included.
 - Clearer words in the window. The first screen says *not running, but should be* and *with the program file
@@ -117,6 +120,8 @@ is not part of this repository.
 - When Windows refuses a command altogether, the message says why and what helps. `bws list` over ssh
   without administrator rights used to say only that it could not open the service control manager. Now it
   gives the answer of Windows with its number, and says to run the command from an elevated prompt.
+- After a forced stop or restart that worked, the window no longer says that the process is still holding
+  the service. It says that the service did not stop when asked, so its process was ended.
 - A snapshot, settings or tags and notes file that cannot be read is refused with a sentence that says
   where in the file the problem is. The sentence used to carry internal names of the program's own
   parts.
