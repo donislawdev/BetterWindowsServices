@@ -88,6 +88,32 @@ public sealed class ComparisonScopeTests
     }
 
     /// <summary>
+    /// What needs an entry, when one side was not shown one of them. Windows leaves it out of the list and out of the
+    /// answer to "what needs this one" alike, so both snapshots of an untouched machine differ there too - measured
+    /// 2026-12-28 on four entries. Both ways round, and beside a name both sides know, which still counts.
+    /// </summary>
+    [Theory]
+    [InlineData(true, "Hidden", true)]
+    [InlineData(false, "Hidden", true)]
+    [InlineData(true, "Netlogon", false)]
+    [InlineData(false, "Netlogon", false)]
+    public void An_entry_one_side_was_not_shown_is_no_change_of_what_it_needs(bool wholeFirst, string missing, bool quiet)
+    {
+        // Spelled the other way in the list than on the entry, because Windows does not hold the case of a name.
+        ScmEntry[] all = [NeededBy("EventLog", "Netlogon", "HIDDEN"), Entry("Netlogon"), Entry("Hidden")];
+        ScmEntry[] shown = [NeededBy("EventLog", missing == "Hidden" ? "Netlogon" : "Other"), Entry("Netlogon")];
+
+        var whole = Taken(all) with { Metadata = ComparisonCaveatTests.Metadata() with { Elevated = true } };
+        var limited = Taken(shown) with { Metadata = ComparisonCaveatTests.Metadata() with { Elevated = false } };
+
+        Assert.True(SnapshotDiff.TryBetween(wholeFirst ? whole : limited, wholeFirst ? limited : whole, out var diff, out var failure), failure);
+
+        Assert.Equal(quiet, diff.Changed.Count == 0);
+        Assert.Equal(quiet, !diff.Drifted);
+        Assert.Equal("Hidden", Assert.Single(diff.Uncertain).ServiceName);
+    }
+
+    /// <summary>
     /// A name can be a copy on one side and an ordinary service on the other - somebody signed out, and
     /// something was installed under the name. Each side is read by what it says itself, both ways round.
     /// </summary>

@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using System.Runtime.InteropServices;
 using Windows.Win32;
 
@@ -32,9 +31,9 @@ public sealed partial class WindowsScmCatalog
 
         if (manager.IsInvalid)
         {
-            throw new Win32Exception(
+            throw ManagerTerms.Refused(
                 Marshal.GetLastWin32Error(),
-                "Could not open the service control manager to ask about entries missing from its list.");
+                "Windows did not say whether the entries missing from its list still exist.");
         }
 
         // ONE NAME AT A TIME ON PURPOSE, measured rather than copied from ReadAll, which is parallel because

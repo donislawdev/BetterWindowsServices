@@ -188,7 +188,7 @@ public sealed class WindowsMemoryIntegrityFacts : IMemoryIntegrityFacts
         }
         catch (Win32Exception refused)
         {
-            return Reading<CodeIntegrityLog>.Denied(refused.NativeErrorCode, refused.Message);
+            return Reading<CodeIntegrityLog>.Denied(refused.NativeErrorCode, ManagerTerms.Describe(refused.NativeErrorCode));
         }
         catch (Exception damaged) when (damaged is InvalidDataException or XmlException)
         {

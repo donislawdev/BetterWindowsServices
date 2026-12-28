@@ -176,7 +176,9 @@ internal sealed class McpCalls(IMcpHost host, McpOutbox answers, McpLog log, Tim
 #pragma warning disable CA1031 // One call failing must not take the connection and the other calls with it.
         catch (Exception failure)
         {
-            return (null, [.. Causes.Of(failure)]);
+            return (null, Execution.RightsAdvice(Session.IsElevated(), failure) is { } advice
+                ? [.. Causes.Of(failure), advice]
+                : Causes.Of(failure));
         }
 #pragma warning restore CA1031
     }

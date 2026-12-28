@@ -33,6 +33,16 @@ internal static class ManagerTerms
     internal static string Describe(int code) => new Win32Exception(code).Message;
 
     /// <summary>
+    /// The exception for something Windows did not do: what it was, then Windows' own answer and its number.
+    ///
+    /// <b>An exception given a sentence of ours keeps the number and drops the answer</b> - the class puts Windows'
+    /// words in only when it is given none. Until 2026-12-28 that made a refused list read "Could not open the
+    /// service control manager for enumeration." and nothing else, over ssh without administrator rights, where
+    /// access denied is the whole story. Whoever throws one comes through here.
+    /// </summary>
+    internal static Win32Exception Refused(int code, string what) => new(code, $"{what} {Describe(code)} (error {code})");
+
+    /// <summary>
     /// A trigger kind, in our words.
     ///
     /// Anything the interop metadata does not name comes back Unknown rather than being

@@ -412,10 +412,10 @@ Spooler now has the note: Ask the print team before a restart.</code></pre>
 <h2 id="scripts">In scripts</h2>
 <h3>In a PowerShell script</h3>
 <pre class="wrap-lines"><code><span class="c"># the services that should be up and are not, as objects</span>
-<span class="k">bws list --query "start:auto !status:running" --json | ConvertFrom-Json | Select-Object serviceName, displayName, status</span>
+<span class="k">(bws list --query "start:auto !status:running" --json | ConvertFrom-Json) | Select-Object serviceName, displayName, status</span>
 
 <span class="c"># the unsigned files, into a spreadsheet</span>
-<span class="k">bws list --query "signed:no" --json | ConvertFrom-Json | Select-Object serviceName, binaryPath | Export-Csv unsigned.csv -NoTypeInformation</span>
+<span class="k">(bws list --query "signed:no" --json | ConvertFrom-Json) | Select-Object serviceName, binaryPath | Export-Csv unsigned.csv -NoTypeInformation</span>
 
 <span class="c"># what one service needs</span>
 <span class="k">(bws show Spooler --json | ConvertFrom-Json).dependsOn</span>

@@ -1,7 +1,7 @@
 <meta name="title" content="Referencia de la línea de comandos - opciones y códigos de bws">
 <meta name="description" content="Cada comando, opción y código de salida de bws, de list y show a recovery y account, con dónde actúa cada opción y qué significa cada código.">
 <meta name="nav" content="Referencia CLI">
-<meta name="translated-from" content="0f8cbec96cf5">
+<meta name="translated-from" content="88a008e1c857">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -413,10 +413,10 @@ Spooler now has the note: Ask the print team before a restart.</code></pre>
 <h2 id="scripts">En scripts</h2>
 <h3>En un script de PowerShell</h3>
 <pre class="wrap-lines"><code><span class="c"># los servicios que deberían estar en ejecución y no lo están, como objetos</span>
-<span class="k">bws list --query "start:auto !status:running" --json | ConvertFrom-Json | Select-Object serviceName, displayName, status</span>
+<span class="k">(bws list --query "start:auto !status:running" --json | ConvertFrom-Json) | Select-Object serviceName, displayName, status</span>
 
 <span class="c"># los archivos sin firmar, a una hoja de cálculo</span>
-<span class="k">bws list --query "signed:no" --json | ConvertFrom-Json | Select-Object serviceName, binaryPath | Export-Csv unsigned.csv -NoTypeInformation</span>
+<span class="k">(bws list --query "signed:no" --json | ConvertFrom-Json) | Select-Object serviceName, binaryPath | Export-Csv unsigned.csv -NoTypeInformation</span>
 
 <span class="c"># lo que necesita un servicio</span>
 <span class="k">(bws show Spooler --json | ConvertFrom-Json).dependsOn</span>

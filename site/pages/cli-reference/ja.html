@@ -1,7 +1,7 @@
 <meta name="title" content="コマンドライン リファレンス - bws のすべてのオプションと終了コード">
 <meta name="description" content="bws のすべてのコマンド、オプション、終了コード。list と show から recovery と account まで、各オプションが使える場所と各コードの意味。">
 <meta name="nav" content="CLI リファレンス">
-<meta name="translated-from" content="0f8cbec96cf5">
+<meta name="translated-from" content="88a008e1c857">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -413,10 +413,10 @@ Spooler now has the note: Ask the print team before a restart.</code></pre>
 <h2 id="scripts">スクリプトで使う</h2>
 <h3>PowerShell スクリプトで</h3>
 <pre class="wrap-lines"><code><span class="c"># 実行中のはずなのに動いていないサービスを、オブジェクトとして</span>
-<span class="k">bws list --query "start:auto !status:running" --json | ConvertFrom-Json | Select-Object serviceName, displayName, status</span>
+<span class="k">(bws list --query "start:auto !status:running" --json | ConvertFrom-Json) | Select-Object serviceName, displayName, status</span>
 
 <span class="c"># 署名のないファイルを、スプレッドシートへ</span>
-<span class="k">bws list --query "signed:no" --json | ConvertFrom-Json | Select-Object serviceName, binaryPath | Export-Csv unsigned.csv -NoTypeInformation</span>
+<span class="k">(bws list --query "signed:no" --json | ConvertFrom-Json) | Select-Object serviceName, binaryPath | Export-Csv unsigned.csv -NoTypeInformation</span>
 
 <span class="c"># 1 つのサービスが必要とするもの</span>
 <span class="k">(bws show Spooler --json | ConvertFrom-Json).dependsOn</span>

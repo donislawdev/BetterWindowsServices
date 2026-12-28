@@ -1,7 +1,7 @@
 <meta name="title" content="Komut satırı başvurusu - bws'nin her seçeneği ve çıkış kodu">
 <meta name="description" content="bws'nin her komutu, seçeneği ve çıkış kodu, list ve show'dan recovery ve account'a kadar, her seçeneğin nerede çalıştığı ve her kodun ne anlama geldiğiyle.">
 <meta name="nav" content="CLI başvurusu">
-<meta name="translated-from" content="0f8cbec96cf5">
+<meta name="translated-from" content="88a008e1c857">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -413,10 +413,10 @@ Spooler now has the note: Ask the print team before a restart.</code></pre>
 <h2 id="scripts">Betiklerde</h2>
 <h3>Bir PowerShell betiğinde</h3>
 <pre class="wrap-lines"><code><span class="c"># çalışması gereken ama çalışmayan hizmetler, nesne olarak</span>
-<span class="k">bws list --query "start:auto !status:running" --json | ConvertFrom-Json | Select-Object serviceName, displayName, status</span>
+<span class="k">(bws list --query "start:auto !status:running" --json | ConvertFrom-Json) | Select-Object serviceName, displayName, status</span>
 
 <span class="c"># imzasız dosyalar, bir elektronik tabloya</span>
-<span class="k">bws list --query "signed:no" --json | ConvertFrom-Json | Select-Object serviceName, binaryPath | Export-Csv unsigned.csv -NoTypeInformation</span>
+<span class="k">(bws list --query "signed:no" --json | ConvertFrom-Json) | Select-Object serviceName, binaryPath | Export-Csv unsigned.csv -NoTypeInformation</span>
 
 <span class="c"># bir hizmetin neye ihtiyaç duyduğu</span>
 <span class="k">(bws show Spooler --json | ConvertFrom-Json).dependsOn</span>

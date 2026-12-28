@@ -110,6 +110,13 @@ is not part of this repository.
 
 ### Fixed
 
+- Comparing a snapshot taken with administrator rights with one taken without them no longer says that
+  what needs a service has changed. Windows hides a few services from a session without the rights, in the
+  list of services and in the list of what needs another one, and the second was reported as a change
+  nobody had made. `--exit-code` ended with 5 because of it.
+- When Windows refuses a command altogether, the message says why and what helps. `bws list` over ssh
+  without administrator rights used to say only that it could not open the service control manager. Now it
+  gives the answer of Windows with its number, and says to run the command from an elevated prompt.
 - A snapshot, settings or tags and notes file that cannot be read is refused with a sentence that says
   where in the file the problem is. The sentence used to carry internal names of the program's own
   parts.

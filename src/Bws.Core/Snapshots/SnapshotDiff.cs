@@ -299,13 +299,11 @@ public sealed partial record SnapshotDiff(
 
         var earlier = Kept(before.Entries, out var leftOutEarlier);
         var later = Kept(after.Entries, out var leftOutLater);
-        var copiesEarlier = Copies(before.Entries, after.Entries);
-        var copiesLater = Copies(after.Entries, before.Entries);
 
         // Case-insensitively, because that is how Windows treats a service name, so two
         // spellings are the same service rather than two. What used to stand here was a note
         // saying nothing checked for two entries matching this way - the caller above now does.
-        var left = earlier.ToDictionary(entry => entry.ServiceName, entry => WithoutCopies(entry, copiesEarlier), StringComparer.OrdinalIgnoreCase);
+        var left = earlier.ToDictionary(entry => entry.ServiceName, StringComparer.OrdinalIgnoreCase);
         var right = later.ToDictionary(entry => entry.ServiceName, StringComparer.OrdinalIgnoreCase);
 
         var added = new List<EntryPresence>();
@@ -315,29 +313,11 @@ public sealed partial record SnapshotDiff(
         var partial = new List<ChangedEntry>();
         var unseen = new Unseen();
 
-        foreach (var entry in Ordered(later))
-        {
-            if (left.TryGetValue(entry.ServiceName, out var was))
-            {
-                var difference = Compare(was, WithoutCopies(entry, copiesLater), unseen, ignored, caveats.TriggerDetailDiffers);
+        // Present now, absent from a snapshot taken without elevation. The manager hands over fewer entries that
+        // way, so "it appeared" and "the other side could not see it" look identical and only one of them is a fact.
+        var appeared = Invisible(elevationDiffers, blind: before.Metadata.Elevated) ? uncertain : added;
 
-                if (difference is not null)
-                {
-                    (difference.Differences.Count > 0 ? changed : partial).Add(difference);
-                }
-            }
-            else if (Invisible(elevationDiffers, blind: before.Metadata.Elevated))
-            {
-                // Present now, absent from a snapshot taken without elevation. The manager
-                // hands over fewer entries that way, so "it appeared" and "the other side
-                // could not see it" look identical and only one of them is a fact.
-                uncertain.Add(Presence(entry));
-            }
-            else
-            {
-                added.Add(Presence(entry));
-            }
-        }
+        appeared.AddRange(Ordered(later).Where(entry => !left.ContainsKey(entry.ServiceName)).Select(Presence));
 
         var unlisted = Missing(
             [.. Ordered(earlier).Where(entry => !right.ContainsKey(entry.ServiceName))],
@@ -345,6 +325,20 @@ public sealed partial record SnapshotDiff(
             Invisible(elevationDiffers, blind: after.Metadata.Elevated),
             removed,
             uncertain);
+
+        // Who is there is settled before anything is compared, because it decides which names count in the lists.
+        List<EntryPresence> hidden = [.. uncertain, .. unlisted];
+        var notInEarlier = NotCounted(before.Entries, after.Entries, hidden);
+        var notInLater = NotCounted(after.Entries, before.Entries, hidden);
+
+        foreach (var entry in Ordered(later))
+        {
+            if (left.TryGetValue(entry.ServiceName, out var was)
+                && Compare(Without(was, notInEarlier), Without(entry, notInLater), unseen, ignored, caveats.TriggerDetailDiffers) is { } difference)
+            {
+                (difference.Differences.Count > 0 ? changed : partial).Add(difference);
+            }
+        }
 
         return new SnapshotDiff(
             added,

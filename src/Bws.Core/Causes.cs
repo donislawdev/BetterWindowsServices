@@ -1,3 +1,6 @@
+using System.ComponentModel;
+using Windows.Win32.Foundation;
+
 namespace Bws.Core;
 
 /// <summary>
@@ -52,6 +55,18 @@ public static class Causes
 
         return said;
     }
+
+    /// <summary>
+    /// Whether Windows refused access anywhere in it - what more rights would change, so whoever speaks can say
+    /// so. By the number, because the words come in the language of the machine.
+    /// </summary>
+    public static bool AccessRefused(Exception? failure) => failure switch
+    {
+        null => false,
+        Win32Exception { NativeErrorCode: (int)WIN32_ERROR.ERROR_ACCESS_DENIED } => true,
+        AggregateException several => several.InnerExceptions.Any(AccessRefused),
+        _ => AccessRefused(failure.InnerException)
+    };
 
     private static void Gather(Exception? level, List<string> said, HashSet<string> already)
     {
