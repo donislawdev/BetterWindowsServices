@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - pengganti services.msc dengan pencarian">
 <meta name="description" content="Pengganti services.msc yang bebas dan gratis. Cari layanan dengan bahasa kueri, pratinjau setiap perubahan, dan lihat apa yang menyimpang sejak kemarin.">
 <meta name="nav" content="Beranda">
-<meta name="translated-from" content="230bd3e16f5b">
+<meta name="translated-from" content="100019059e90">
 
 <!--
   Halaman depan. Setiap kalimat di sini punya padanan di README.md, yang diperiksa terhadap
@@ -148,16 +148,17 @@
     <p class="lede">Snapshot adalah seluruh mesin pada satu saat - setiap layanan dan driver, dengan tipe startup, akun, jalur peluncuran, hash dan penandatangan berkasnya, dependensi, pemicu, hak istimewa, dan deskriptor keamanan. Berupa JSON dengan satu bidang per baris, sehingga bisa masuk ke repositori dan <code>git diff</code> membacanya.</p>
     <div class="split">
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live --exit-code</span>
-Changed (2):
+Settings changed (1):
   Spooler  Print Spooler
-    <span class="d">startType: Manual -&gt; Automatic</span>
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
-  wlidsvc  Microsoft Account Sign-in Assistant
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
+    <span class="d">startType: Automatic -&gt; Manual</span>
+      <span class="m">last recorded 2026-12-22 10:13:13 by WEB01\Administrator: auto start -&gt; demand start</span>
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in running state.</code></pre>
+Running or stopped (1):
+  <span class="m">Stopped -&gt; Running (1): wlidsvc</span>
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.</code></pre>
       <ul class="points points-ok">
-        <li><strong>Konfigurasi dan status berjalan dilaporkan terpisah.</strong> Dua snapshot yang diambil berselang sehari berbeda pada apa yang kebetulan berjalan, dan hampir tidak ada yang merupakan penyimpangan - tipe startup yang berubah adalah baris yang perlu dibaca.</li>
+        <li><strong>Pengaturan, program yang diganti, dan status berjalan dilaporkan terpisah.</strong> Dua snapshot yang diambil berselang sehari berbeda pada apa yang kebetulan berjalan, dan pembaruan Windows mengganti ratusan berkas sekaligus. Hampir tidak ada yang merupakan penyimpangan. Baris yang perlu dibaca adalah tipe startup yang berubah.</li>
         <li><strong>Apa yang tidak bisa dibandingkan dicantumkan, tidak disembunyikan.</strong> Bidang yang tidak pernah dibaca oleh sebuah snapshot muncul sebagai <em>not compared</em>, sehingga perbandingan yang berbunyi <em>tidak ada yang berubah</em> berarti tidak ada yang berubah pada apa yang bisa dilihat kedua sisi.</li>
         <li><strong><code>--exit-code</code> berakhir dengan <code>5</code> ketika konfigurasi berbeda</strong>, sehingga tugas terjadwal dapat mengambil snapshot saat penerapan dan memanggil seseorang pada malam pertama mesin menyimpang.</li>
         <li><strong>Dua mesin, dua berkas.</strong> Ambil satu snapshot di staging dan satu di produksi, lalu bandingkan di mana saja.</li>

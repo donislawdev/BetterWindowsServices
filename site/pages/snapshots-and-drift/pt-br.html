@@ -1,7 +1,7 @@
 <meta name="title" content="Instantâneos e deriva - o que mudou nesta máquina desde ontem">
 <meta name="description" content="Congele cada serviço do Windows em um arquivo JSON e pergunte o que mudou. A configuração é informada à parte do estado de execução, e o código 5 pode avisar alguém.">
 <meta name="nav" content="Instantâneos e deriva">
-<meta name="translated-from" content="9efb2d44b955">
+<meta name="translated-from" content="c70d7f9319b8">
 
 <section class="band page-title">
   <div class="wrap">
@@ -25,17 +25,19 @@
   <div class="wrap">
     <h2>Depois, perguntar o que é diferente</h2>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live --exit-code</span>
-Changed (2):
+Settings changed (1):
   Spooler  Print Spooler
-    <span class="d">startType: Manual -&gt; Automatic</span>
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
-  wlidsvc  Microsoft Account Sign-in Assistant
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
+    <span class="d">startType: Automatic -&gt; Manual</span>
+      <span class="m">last recorded 2026-12-22 10:13:13 by WEB01\Administrator: auto start -&gt; demand start</span>
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in running state.</code></pre>
+Running or stopped (1):
+  <span class="m">Stopped -&gt; Running (1): wlidsvc</span>
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.</code></pre>
     <div class="split">
       <ul class="points points-ok">
-        <li><strong>Configuração e estado de execução são informados separadamente.</strong> Dois instantâneos feitos com um dia de intervalo diferem no que por acaso está em execução, e quase nada disso é deriva. Misturada, a única linha que importa - um tipo de inicialização que alguém mudou - fica enterrada sob quarenta que não importam.</li>
+        <li><strong>Configurações, programas substituídos e estado de execução são informados separadamente.</strong> Dois instantâneos feitos com um dia de intervalo diferem no que por acaso está em execução, e uma atualização do Windows substitui centenas de arquivos de uma vez. Quase nada disso é deriva. Misturada, a única linha que importa - um tipo de inicialização que alguém mudou - fica enterrada sob quarenta que não importam.</li>
+        <li><strong>A comparação diz quem mudou um tipo de inicialização, se o Windows registrou.</strong> Uma comparação com esta máquina também lê o log do sistema, e a última mudança encontrada lá aparece abaixo da linha: quando, quem, e de quê para quê.</li>
         <li><strong>O que não pôde ser comparado é listado, não escondido.</strong> Um campo que um dos dois instantâneos nunca leu, porque aquela sessão não tinha direitos sobre ele, sai como <em>not compared</em> sob a sua entrada, e o resumo conta essas entradas. Assim, uma comparação que diz <em>nada mudou</em> significa que nada mudou no que os dois lados podiam ver.</li>
       </ul>
       <ul class="points points-ok">
@@ -43,7 +45,7 @@ Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in runnin
         <li><strong>Dois arquivos, não só um arquivo e esta máquina.</strong> Faça um na homologação e outro em produção e compare-os em qualquer lugar - a resposta para <em>por que a homologação difere</em> não precisa de nenhuma das duas máquinas presentes.</li>
       </ul>
     </div>
-    <p><strong>A janela faz o mesmo em <em>Audit</em>.</strong> <em>Take snapshot...</em> grava o mesmo arquivo, com uma nota se você digitar uma, e <em>Compare with this machine...</em> ou <em>Compare two snapshots...</em> mostra o que mudou no lugar da lista, uma linha por campo, com tudo o que torna a comparação menos que exata dito acima da tabela. <em>Show</em> a restringe às diferenças ou a um campo, e <em>Export...</em> a grava em um arquivo CSV.</p>
+    <p><strong>A janela faz o mesmo em <em>Audit</em>.</strong> <em>Take snapshot...</em> grava o mesmo arquivo, com uma nota se você digitar uma, e <em>Compare with this machine...</em> ou <em>Compare two snapshots...</em> mostra o que mudou no lugar da lista, com tudo o que torna a comparação menos que exata dito acima da tabela. <em>Show</em> a restringe a um tipo de mudança ou a um campo, e <em>Export...</em> a grava em um arquivo CSV.</p>
   </div>
 </section>
 

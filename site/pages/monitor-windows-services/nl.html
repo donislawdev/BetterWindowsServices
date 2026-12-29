@@ -1,7 +1,7 @@
 <meta name="title" content="Controleren of een Windows-service draait, voor monitoring">
 <meta name="description" content="Eén opdracht zegt of Windows-services zijn zoals ze horen en eindigt met een code voor een script, Taakplanner of monitoring. Zonder agent.">
 <meta name="nav" content="Controleren of services draaien">
-<meta name="translated-from" content="2487cab148ef">
+<meta name="translated-from" content="2912897da686">
 
 <section class="band page-title">
   <div class="wrap">
@@ -28,6 +28,18 @@ As expected: 1 checked, 1 passed.</code></pre>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no" --expect status:running</span></code></pre>
     <p>Het eerste antwoord is vaak nee, want sommige automatische services stoppen vanzelf als ze niets te doen hebben. Sluit die uit op naam en bewaar de opdracht:</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no !name:=sppsvc,=edgeupdate" --expect status:running</span></code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Stel de vraag in het venster</h2>
+    <ol class="prose-list">
+      <li>Beperk de lijst tot de services die u wilt controleren, met de tabbladen, de filters of het zoekvak.</li>
+      <li>Kies onder <em>Audit</em> de optie <em>Check this list...</em> en geef op hoe ze horen te zijn, bijvoorbeeld <code>status:running</code>.</li>
+      <li>Druk op <em>Check</em>. Het venster noemt elke service die niet voldeed, en hoe die nu is.</li>
+    </ol>
+    <p>Onder het antwoord staat dezelfde controle als <code>bws check</code>-opdracht, klaar om in een script te plakken.</p>
   </div>
 </section>
 

@@ -1,7 +1,7 @@
 <meta name="title" content="卡在 Stopping 的 Windows 服务：如何安全地结束它">
 <meta name="description" content="卡在 Stopping 的服务通常与其他服务共用进程。在结束任何东西之前先看是哪些，事后再用一个命令把它们全部恢复。">
 <meta name="nav" content="卡在 Stopping 的服务">
-<meta name="translated-from" content="e61b45bab19e">
+<meta name="translated-from" content="a92d97bf3414">
 
 <section class="band page-title">
   <div class="wrap">
@@ -51,7 +51,7 @@
       <li><strong>如果它停不下来，看看结束它的代价。</strong><code>bws kill Spooler --dry-run</code>，并阅读共用该进程的服务列表。</li>
       <li><strong>然后动手，并留好退路。</strong><code>bws kill Spooler --restart</code>。报告以没有成功的内容和把一切恢复原状的命令结尾。</li>
     </ol>
-    <p>这四步在窗口中的工作方式相同：右键单击一行，选择 <em>Force stop...</em>，阅读计划，其下方的按钮会以它将要执行的操作命名。</p>
+    <p>这四步在窗口中的工作方式相同：右键单击一行，打开 <em>Force</em>，选择 <em>Force stop...</em>，阅读计划，其下方的按钮会以它将要执行的操作命名。</p>
   </div>
 </section>
 

@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - un remplaçant de services.msc avec recherche">
 <meta name="description" content="Remplaçant libre de services.msc. Cherchez vos services avec un langage de requête, voyez chaque changement avant son exécution et ce qui a dérivé depuis hier.">
 <meta name="nav" content="Accueil">
-<meta name="translated-from" content="230bd3e16f5b">
+<meta name="translated-from" content="100019059e90">
 
 <!--
   La page d'accueil. Chaque phrase a son pendant dans README.md, qui a été vérifié contre le
@@ -148,16 +148,17 @@
     <p class="lede">Un instantané est la machine entière à un moment donné - chaque service et chaque pilote, avec son type de démarrage, son compte, son chemin de lancement, le hachage et le signataire de son fichier, ses dépendances, ses déclencheurs, ses privilèges et son descripteur de sécurité. C'est du JSON avec un champ par ligne, il entre donc dans un dépôt et <code>git diff</code> le lit.</p>
     <div class="split">
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live --exit-code</span>
-Changed (2):
+Settings changed (1):
   Spooler  Print Spooler
-    <span class="d">startType: Manual -&gt; Automatic</span>
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
-  wlidsvc  Microsoft Account Sign-in Assistant
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
+    <span class="d">startType: Automatic -&gt; Manual</span>
+      <span class="m">last recorded 2026-12-22 10:13:13 by WEB01\Administrator: auto start -&gt; demand start</span>
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in running state.</code></pre>
+Running or stopped (1):
+  <span class="m">Stopped -&gt; Running (1): wlidsvc</span>
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.</code></pre>
       <ul class="points points-ok">
-        <li><strong>La configuration et l'état d'exécution sont signalés séparément.</strong> Deux instantanés pris à un jour d'intervalle diffèrent par ce qui se trouve tourner, et presque rien de cela n'est une dérive - le type de démarrage qui a changé est la ligne à lire.</li>
+        <li><strong>Les réglages, les programmes remplacés et l'état d'exécution sont signalés séparément.</strong> Deux instantanés pris à un jour d'intervalle diffèrent par ce qui se trouve tourner, et une mise à jour de Windows remplace des centaines de fichiers d'un coup. Presque rien de cela n'est une dérive. La ligne à lire est le type de démarrage qui a changé.</li>
         <li><strong>Ce qui n'a pas pu être comparé est listé, pas caché.</strong> Un champ qu'un instantané n'a jamais lu ressort comme <em>not compared</em>, de sorte qu'une comparaison qui dit <em>rien n'a changé</em> signifie que rien n'a changé dans ce que les deux côtés pouvaient voir.</li>
         <li><strong><code>--exit-code</code> se termine par <code>5</code> quand la configuration diffère</strong>, de sorte qu'une tâche planifiée peut prendre un instantané au déploiement et alerter quelqu'un la première nuit où la machine dérive.</li>
         <li><strong>Deux machines, deux fichiers.</strong> Prenez un instantané en préproduction et un en production, et comparez-les n'importe où.</li>

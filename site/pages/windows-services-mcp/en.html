@@ -1,0 +1,80 @@
+<meta name="title" content="Windows services in Claude, ChatGPT and VS Code, over MCP">
+<meta name="description" content="Let an AI assistant look at the services of your PC and ask you for a change. Nothing changes until you press the button. Free, and off until you turn it on.">
+<meta name="nav" content="AI assistants">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Guide</span>
+    <h1>Let an AI assistant look at your Windows services</h1>
+    <p class="lede">Claude, ChatGPT, VS Code and other apps can read the services of this computer through Better Windows Services. The assistant looks, and you decide. Nothing changes until you press the button.</p>
+    <p>This page uses <a href="{{url:download}}">Better Windows Services</a>, a free program for managing Windows services. <code>bws</code> is its command line.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>What you can ask</h2>
+    <p>Ask in your own words. The assistant looks at this computer instead of guessing.</p>
+    <ul class="points">
+      <li>Which services should be running and are not?</li>
+      <li>What changed since the snapshot I took on Monday?</li>
+      <li>Who changed the start type of Spooler, and when?</li>
+      <li>What would stop together with SQL Server?</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Turn it on</h2>
+    <p>An assistant may do nothing until you allow it. In the window, under <em>Settings</em>, <em>AI assistants</em>, choose how far it may go. Or use one of these commands:</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Command</th><th>What an assistant may do</th></tr></thead>
+        <tbody>
+          <tr><td><code>bws mcp deny</code></td><td>Nothing. This is how it starts</td></tr>
+          <tr><td><code>bws mcp allow read</code></td><td>Read the services, drivers, snapshots and change history of this computer, and work out what a change would do</td></tr>
+          <tr><td><code>bws mcp allow change</code></td><td>The same, and also save a snapshot and ask you for a change</td></tr>
+          <tr><td><code>bws mcp allow risky</code></td><td>The same, and ask for risky changes too, such as ending a process or running a service as another account</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Add it to your app</h2>
+    <p>The first command lists the apps. The second one says what to add to one of them. The window shows the same, with a button that copies it.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws mcp config</span>
+<span class="c">$</span> <span class="k">bws mcp config claude-desktop</span></code></pre>
+    <p>It works with Claude Desktop, Claude Code, VS Code, Codex, ChatGPT, Gemini CLI and other apps that start MCP servers on this computer. MCP is how such apps connect to other programs.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>When it asks for a change</h2>
+    <ol class="prose-list">
+      <li>The window opens with the plan. It says that an AI assistant asked, what is risky about it, and every step.</li>
+      <li>Read it. Nothing has changed yet.</li>
+      <li>Press the button to carry it out. Close the plan, and everything stays as it is.</li>
+    </ol>
+    <p>An assistant never sends a password. When a change needs one, you type it in the window yourself.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Before you turn it on</h2>
+    <ul class="points">
+      <li><strong>What an assistant reads goes to the company behind it.</strong> This program answers the app on your computer, and the app sends the answers on.</li>
+      <li><strong>This limits only what it does through this program.</strong> An app that may run commands in a terminal can do what you can do there.</li>
+      <li><strong>Read every plan.</strong> The names and descriptions of services are written by whoever made them, and one could be written to talk an assistant into something.</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Download for Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">The full reference</a>
+    </div>
+  </div>
+</section>

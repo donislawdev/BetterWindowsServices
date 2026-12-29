@@ -1,0 +1,81 @@
+<meta name="title" content="Служби Windows у Claude, ChatGPT і VS Code через MCP">
+<meta name="description" content="Дозвольте ШІ-асистенту дивитися на служби вашого комп'ютера й просити вас про зміну. Нічого не змінюється, доки ви не натиснете кнопку. Безкоштовно.">
+<meta name="nav" content="ШІ-асистенти">
+<meta name="translated-from" content="03d81690d430">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Посібник</span>
+    <h1>Дозвольте ШІ-асистенту дивитися на служби Windows</h1>
+    <p class="lede">Claude, ChatGPT, VS Code та інші застосунки можуть читати служби цього комп'ютера через Better Windows Services. Асистент дивиться, а вирішуєте ви. Нічого не змінюється, доки ви не натиснете кнопку.</p>
+    <p>На цій сторінці використано <a href="{{url:download}}">Better Windows Services</a>, безкоштовну програму для керування службами Windows. <code>bws</code> - її командний рядок.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Про що можна запитати</h2>
+    <p>Запитуйте своїми словами. Асистент дивиться на цей комп'ютер, а не вгадує.</p>
+    <ul class="points">
+      <li>Які служби мають працювати, але не працюють?</li>
+      <li>Що змінилося від знімка, який я зробив у понеділок?</li>
+      <li>Хто змінив тип запуску служби Spooler і коли?</li>
+      <li>Що зупиниться разом із SQL Server?</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Увімкніть</h2>
+    <p>Асистентові не можна нічого, доки ви не дозволите. Наскільки далеко він може зайти, ви вибираєте у вікні, у розділі <em>Settings</em>, <em>AI assistants</em>, або однією з цих команд:</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Команда</th><th>Що можна асистентові</th></tr></thead>
+        <tbody>
+          <tr><td><code>bws mcp deny</code></td><td>Нічого. Так усе починається</td></tr>
+          <tr><td><code>bws mcp allow read</code></td><td>Читати служби, драйвери, знімки та історію змін цього комп'ютера й з'ясовувати, що зробила б зміна</td></tr>
+          <tr><td><code>bws mcp allow change</code></td><td>Те саме, а ще зберегти знімок і попросити вас про зміну</td></tr>
+          <tr><td><code>bws mcp allow risky</code></td><td>Те саме, а ще просити про ризиковані зміни, наприклад завершити процес або запускати службу під іншим обліковим записом</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Додайте до свого застосунку</h2>
+    <p>Перша команда показує список застосунків. Друга каже, що додати до одного з них. Вікно показує те саме, і там є кнопка, яка це копіює.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws mcp config</span>
+<span class="c">$</span> <span class="k">bws mcp config claude-desktop</span></code></pre>
+    <p>Працює з Claude Desktop, Claude Code, VS Code, Codex, ChatGPT, Gemini CLI та іншими застосунками, які запускають сервери MCP на цьому комп'ютері. MCP - це спосіб, у який такі застосунки під'єднуються до інших програм.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Коли він просить про зміну</h2>
+    <ol class="prose-list">
+      <li>Відкривається вікно з планом. У ньому сказано, що про це попросив ШІ-асистент, у чому ризик, і показано кожен крок.</li>
+      <li>Прочитайте його. Поки що нічого не змінилося.</li>
+      <li>Натисніть кнопку, щоб виконати його. Якщо закрити план, усе залишиться як є.</li>
+    </ol>
+    <p>Асистент ніколи не надсилає пароль. Якщо для зміни він потрібен, ви самі вводите його у вікні.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Перш ніж увімкнути</h2>
+    <ul class="points">
+      <li><strong>Те, що асистент прочитав, потрапляє до компанії, яка за ним стоїть.</strong> Ця програма відповідає застосунку на вашому комп'ютері, а застосунок надсилає відповіді далі.</li>
+      <li><strong>Це обмежує лише те, що він робить через цю програму.</strong> Застосунок, якому дозволено запускати команди в терміналі, може зробити там усе, що можете ви.</li>
+      <li><strong>Читайте кожен план.</strong> Імена та описи служб пишуть їхні творці, і якийсь із них може бути написаний, щоб умовити асистента щось зробити.</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Завантажити для Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Повний довідник</a>
+    </div>
+  </div>
+</section>

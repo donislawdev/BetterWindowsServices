@@ -1,0 +1,81 @@
+<meta name="title" content="Windows-Dienste in Claude, ChatGPT und VS Code über MCP">
+<meta name="description" content="Lassen Sie einen KI-Assistenten die Dienste Ihres PCs ansehen und um Änderungen bitten. Nichts ändert sich, bis Sie auf die Schaltfläche klicken. Kostenlos.">
+<meta name="nav" content="KI-Assistenten">
+<meta name="translated-from" content="03d81690d430">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Leitfaden</span>
+    <h1>Lassen Sie einen KI-Assistenten Ihre Windows-Dienste ansehen</h1>
+    <p class="lede">Claude, ChatGPT, VS Code und andere Apps können die Dienste dieses Rechners über Better Windows Services lesen. Der Assistent schaut, und Sie entscheiden. Nichts ändert sich, bis Sie auf die Schaltfläche klicken.</p>
+    <p>Diese Seite verwendet <a href="{{url:download}}">Better Windows Services</a>, ein kostenloses Programm zum Verwalten von Windows-Diensten. <code>bws</code> ist seine Befehlszeile.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Was Sie fragen können</h2>
+    <p>Fragen Sie in Ihren eigenen Worten. Der Assistent sieht auf diesem Rechner nach, statt zu raten.</p>
+    <ul class="points">
+      <li>Welche Dienste sollten laufen und laufen nicht?</li>
+      <li>Was hat sich seit meinem Snapshot vom Montag geändert?</li>
+      <li>Wer hat den Starttyp von Spooler geändert, und wann?</li>
+      <li>Was würde zusammen mit SQL Server beendet werden?</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Einschalten</h2>
+    <p>Ein Assistent darf nichts, bis Sie es erlauben. Wie weit er gehen darf, wählen Sie im Fenster unter <em>Settings</em>, <em>AI assistants</em> oder mit einem dieser Befehle:</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Befehl</th><th>Was ein Assistent darf</th></tr></thead>
+        <tbody>
+          <tr><td><code>bws mcp deny</code></td><td>Nichts. So fängt es an</td></tr>
+          <tr><td><code>bws mcp allow read</code></td><td>Dienste, Treiber, Snapshots und den Änderungsverlauf dieses Rechners lesen und ermitteln, was eine Änderung bewirken würde</td></tr>
+          <tr><td><code>bws mcp allow change</code></td><td>Dasselbe, dazu einen Snapshot speichern und Sie um eine Änderung bitten</td></tr>
+          <tr><td><code>bws mcp allow risky</code></td><td>Dasselbe, dazu um riskante Änderungen bitten, etwa einen Prozess zu beenden oder einen Dienst unter einem anderen Konto auszuführen</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Zu Ihrer App hinzufügen</h2>
+    <p>Der erste Befehl listet die Apps auf. Der zweite sagt, was Sie bei einer davon eintragen müssen. Das Fenster zeigt dasselbe, mit einer Schaltfläche, die es kopiert.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws mcp config</span>
+<span class="c">$</span> <span class="k">bws mcp config claude-desktop</span></code></pre>
+    <p>Es funktioniert mit Claude Desktop, Claude Code, VS Code, Codex, ChatGPT, Gemini CLI und anderen Apps, die MCP-Server auf diesem Rechner starten. Über MCP verbinden sich solche Apps mit anderen Programmen.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Wenn er um eine Änderung bittet</h2>
+    <ol class="prose-list">
+      <li>Das Fenster öffnet sich mit dem Plan. Es sagt, dass ein KI-Assistent darum gebeten hat, was daran riskant ist, und nennt jeden Schritt.</li>
+      <li>Lesen Sie ihn. Noch hat sich nichts geändert.</li>
+      <li>Klicken Sie auf die Schaltfläche, um ihn auszuführen. Schließen Sie den Plan, bleibt alles, wie es ist.</li>
+    </ol>
+    <p>Ein Assistent sendet nie ein Kennwort. Braucht eine Änderung eines, geben Sie es selbst im Fenster ein.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Bevor Sie es einschalten</h2>
+    <ul class="points">
+      <li><strong>Was ein Assistent liest, geht an das Unternehmen, das ihn betreibt.</strong> Dieses Programm antwortet der App auf Ihrem Rechner, und die App sendet die Antworten weiter.</li>
+      <li><strong>Das begrenzt nur, was er über dieses Programm tut.</strong> Eine App, die Befehle im Terminal ausführen darf, kann dort dasselbe wie Sie.</li>
+      <li><strong>Lesen Sie jeden Plan.</strong> Namen und Beschreibungen von Diensten schreibt, wer sie gemacht hat, und eine davon könnte einen Assistenten zu etwas überreden wollen.</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Für Windows herunterladen</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Die vollständige Referenz</a>
+    </div>
+  </div>
+</section>

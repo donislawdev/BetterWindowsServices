@@ -1,7 +1,7 @@
 <meta name="title" content="Snapshot dan penyimpangan - apa yang berubah sejak kemarin">
 <meta name="description" content="Bekukan layanan Windows ke berkas JSON, lalu tanyakan apa yang berubah. Konfigurasi dipisah dari status berjalan, dan kode keluar 5 bisa memanggil seseorang.">
 <meta name="nav" content="Snapshot dan penyimpangan">
-<meta name="translated-from" content="9efb2d44b955">
+<meta name="translated-from" content="c70d7f9319b8">
 
 <section class="band page-title">
   <div class="wrap">
@@ -25,17 +25,19 @@
   <div class="wrap">
     <h2>Lalu tanyakan apa yang berbeda</h2>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live --exit-code</span>
-Changed (2):
+Settings changed (1):
   Spooler  Print Spooler
-    <span class="d">startType: Manual -&gt; Automatic</span>
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
-  wlidsvc  Microsoft Account Sign-in Assistant
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
+    <span class="d">startType: Automatic -&gt; Manual</span>
+      <span class="m">last recorded 2026-12-22 10:13:13 by WEB01\Administrator: auto start -&gt; demand start</span>
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in running state.</code></pre>
+Running or stopped (1):
+  <span class="m">Stopped -&gt; Running (1): wlidsvc</span>
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.</code></pre>
     <div class="split">
       <ul class="points points-ok">
-        <li><strong>Konfigurasi dan status berjalan dilaporkan terpisah.</strong> Dua snapshot yang diambil berselang sehari berbeda pada apa yang kebetulan berjalan, dan hampir tidak ada yang merupakan penyimpangan. Jika dicampur, satu baris yang penting - tipe startup yang diubah seseorang - terkubur di bawah empat puluh yang tidak penting.</li>
+        <li><strong>Pengaturan, program yang diganti, dan status berjalan dilaporkan terpisah.</strong> Dua snapshot yang diambil berselang sehari berbeda pada apa yang kebetulan berjalan, dan pembaruan Windows mengganti ratusan berkas sekaligus. Hampir tidak ada yang merupakan penyimpangan. Jika dicampur, satu baris yang penting - tipe startup yang diubah seseorang - terkubur di bawah empat puluh yang tidak penting.</li>
+        <li><strong>Perbandingan menyebut siapa yang mengubah tipe startup, jika Windows mencatatnya.</strong> Perbandingan dengan komputer ini juga membaca log System, dan perubahan terakhir yang ada di sana tertulis di bawah barisnya: kapan, siapa, dan dari apa menjadi apa.</li>
         <li><strong>Apa yang tidak bisa dibandingkan dicantumkan, tidak disembunyikan.</strong> Bidang yang tidak pernah dibaca oleh salah satu dari dua snapshot, karena sesi itu tidak punya hak atasnya, muncul sebagai <em>not compared</em> di bawah entrinya, dan ringkasan menghitung entri tersebut. Jadi perbandingan yang berbunyi <em>tidak ada yang berubah</em> berarti tidak ada yang berubah pada apa yang bisa dilihat kedua sisi.</li>
       </ul>
       <ul class="points points-ok">
@@ -43,7 +45,7 @@ Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in runnin
         <li><strong>Dua berkas, bukan hanya berkas dan mesin ini.</strong> Ambil satu di staging dan satu di produksi, lalu bandingkan di mana saja - jawaban atas <em>mengapa staging berbeda</em> tidak membutuhkan salah satu mesin hadir.</li>
       </ul>
     </div>
-    <p><strong>Jendela melakukan hal yang sama di bawah <em>Audit</em>.</strong> <em>Take snapshot...</em> menulis berkas yang sama, dengan catatan jika Anda mengetiknya, dan <em>Compare with this machine...</em> atau <em>Compare two snapshots...</em> menampilkan apa yang berubah sebagai ganti daftar, satu baris per bidang, dengan segala sesuatu yang membuat perbandingan kurang tepat dinyatakan di atas tabel. <em>Show</em> mempersempitnya ke perbedaan atau ke satu bidang, dan <em>Export...</em> menulisnya ke berkas CSV.</p>
+    <p><strong>Jendela melakukan hal yang sama di bawah <em>Audit</em>.</strong> <em>Take snapshot...</em> menulis berkas yang sama, dengan catatan jika Anda mengetiknya, dan <em>Compare with this machine...</em> atau <em>Compare two snapshots...</em> menampilkan apa yang berubah sebagai ganti daftar, dengan segala sesuatu yang membuat perbandingan kurang tepat dinyatakan di atas tabel. <em>Show</em> mempersempitnya ke satu jenis perubahan atau ke satu bidang, dan <em>Export...</em> menulisnya ke berkas CSV.</p>
   </div>
 </section>
 

@@ -1,0 +1,81 @@
+<meta name="title" content="Claude、ChatGPT、VS Code から Windows サービスを見る（MCP）">
+<meta name="description" content="AI アシスタントに PC のサービスを見せ、変更を提案してもらえます。ボタンを押すまで何も変わりません。無料で、オンにするまでは無効です。">
+<meta name="nav" content="AI アシスタント">
+<meta name="translated-from" content="03d81690d430">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">ガイド</span>
+    <h1>AI アシスタントに Windows サービスを見てもらう</h1>
+    <p class="lede">Claude、ChatGPT、VS Code などのアプリは、Better Windows Services を通じてこのコンピューターのサービスを読み取れます。見るのはアシスタント、決めるのはあなたです。ボタンを押すまで何も変わりません。</p>
+    <p>このページでは、Windows のサービスを管理する無料のプログラム <a href="{{url:download}}">Better Windows Services</a> を使います。<code>bws</code> はそのコマンドラインです。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>質問できること</h2>
+    <p>自分の言葉で質問してください。アシスタントは推測せず、このコンピューターを見ます。</p>
+    <ul class="points">
+      <li>実行されているべきなのに、実行されていないサービスは？</li>
+      <li>月曜日に取ったスナップショットから何が変わった？</li>
+      <li>Spooler のスタートアップの種類を変えたのは誰で、いつ？</li>
+      <li>SQL Server と一緒に停止するものは？</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>オンにする</h2>
+    <p>許可するまで、アシスタントは何もできません。どこまで許すかは、ウィンドウの <em>Settings</em>、<em>AI assistants</em> で選ぶか、次のコマンドのいずれかで決めます。</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>コマンド</th><th>アシスタントにできること</th></tr></thead>
+        <tbody>
+          <tr><td><code>bws mcp deny</code></td><td>何もできません。最初はこの状態です</td></tr>
+          <tr><td><code>bws mcp allow read</code></td><td>このコンピューターのサービス、ドライバー、スナップショット、変更履歴を読み取り、変更した場合に何が起こるかを調べる</td></tr>
+          <tr><td><code>bws mcp allow change</code></td><td>上記に加えて、スナップショットを保存し、変更を提案する</td></tr>
+          <tr><td><code>bws mcp allow risky</code></td><td>上記に加えて、プロセスの終了や別のアカウントでのサービスの実行など、リスクのある変更も提案する</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>アプリに追加する</h2>
+    <p>1 つ目のコマンドはアプリの一覧を表示します。2 つ目は、そのうちの 1 つに何を追加すればよいかを表示します。ウィンドウにも同じ内容があり、コピーするボタンが付いています。</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws mcp config</span>
+<span class="c">$</span> <span class="k">bws mcp config claude-desktop</span></code></pre>
+    <p>Claude Desktop、Claude Code、VS Code、Codex、ChatGPT、Gemini CLI のほか、このコンピューターで MCP サーバーを起動するアプリで使えます。MCP は、こうしたアプリがほかのプログラムに接続するための仕組みです。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>アシスタントが変更を求めたとき</h2>
+    <ol class="prose-list">
+      <li>プランを表示したウィンドウが開きます。AI アシスタントからの依頼であること、何にリスクがあるか、すべての手順が示されます。</li>
+      <li>プランを読みます。この時点では何も変わっていません。</li>
+      <li>ボタンを押すと実行されます。プランを閉じれば、すべて元のままです。</li>
+    </ol>
+    <p>アシスタントがパスワードを送ることはありません。変更にパスワードが必要なときは、ウィンドウに自分で入力します。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>オンにする前に</h2>
+    <ul class="points">
+      <li><strong>アシスタントが読み取った内容は、それを提供する会社に送られます。</strong>このプログラムはコンピューター上のアプリに答え、アプリがその答えを送信します。</li>
+      <li><strong>制限されるのは、このプログラムを通じて行うことだけです。</strong>ターミナルでコマンドを実行できるアプリは、そこであなたと同じことができます。</li>
+      <li><strong>プランは毎回読んでください。</strong>サービスの名前や説明はそれを作った人が書いたもので、アシスタントに何かをさせるために書かれたものがあるかもしれません。</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Windows 版をダウンロード</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">リファレンス全体</a>
+    </div>
+  </div>
+</section>

@@ -1,7 +1,7 @@
 <meta name="title" content="Reiniciar un servicio de Windows automáticamente tras un error">
 <meta name="description" content="Haga que Windows reinicie un servicio que se cierra solo. Qué significan el primer error, el segundo y los siguientes, y cómo configurar muchos servicios a la vez.">
 <meta name="nav" content="Reiniciar un servicio tras un error">
-<meta name="translated-from" content="1a4c7c232ffd">
+<meta name="translated-from" content="c6fa034e71ad">
 
 <section class="band page-title">
   <div class="wrap">
@@ -42,7 +42,7 @@
     <p>Este ejemplo pide un reinicio al cabo de un minuto, la próxima vez al cabo de cinco minutos y después nada. La cuenta se borra tras un día sin errores.</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m nothing --reset 1d --dry-run</span></code></pre>
     <p>Quite <code>--dry-run</code> para ejecutarlo, en un terminal abierto como administrador. Lo que no mencione queda como estaba, y el informe le da el comando que devuelve los ajustes anteriores.</p>
-    <p>En la ventana seleccione uno o varios servicios y elija <em>Edit...</em> y luego <em>Set recovery...</em>. El plan que hay debajo del formulario cambia mientras escribe.</p>
+    <p>En la ventana seleccione uno o varios servicios y elija <em>More</em> y luego <em>Set recovery...</em>. El plan que hay debajo del formulario cambia mientras escribe.</p>
   </div>
 </section>
 

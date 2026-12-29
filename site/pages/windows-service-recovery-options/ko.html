@@ -1,7 +1,7 @@
 <meta name="title" content="실패한 Windows 서비스를 자동으로 다시 시작하기">
 <meta name="description" content="중단된 서비스를 Windows가 다시 시작하게 하세요. 첫 번째, 두 번째, 이후 실패의 의미, 횟수가 초기화되는 시점, 여러 서비스를 한 번에 설정하는 방법을 설명합니다.">
 <meta name="nav" content="실패한 서비스 다시 시작">
-<meta name="translated-from" content="1a4c7c232ffd">
+<meta name="translated-from" content="c6fa034e71ad">
 
 <section class="band page-title">
   <div class="wrap">
@@ -42,7 +42,7 @@
     <p>이 예는 1분 뒤에 다시 시작하고, 다음번에는 5분 뒤에 다시 시작하며, 그다음에는 아무것도 하지 않도록 요청합니다. 하루 동안 실패가 없으면 횟수가 지워집니다.</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m nothing --reset 1d --dry-run</span></code></pre>
     <p>실행하려면 관리자 권한으로 연 터미널에서 <code>--dry-run</code>을 빼세요. 언급하지 않은 것은 그대로 유지되며, 보고서는 이전 설정으로 되돌리는 명령을 알려 줍니다.</p>
-    <p>창에서 서비스를 하나 이상 선택한 다음 <em>Edit...</em>, <em>Set recovery...</em>를 차례로 선택하세요. 입력하는 동안 양식 아래의 계획이 바뀝니다.</p>
+    <p>창에서 서비스를 하나 이상 선택한 다음 <em>More</em>, <em>Set recovery...</em>를 차례로 선택하세요. 입력하는 동안 양식 아래의 계획이 바뀝니다.</p>
   </div>
 </section>
 

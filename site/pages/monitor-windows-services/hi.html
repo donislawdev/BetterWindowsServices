@@ -1,7 +1,7 @@
 <meta name="title" content="Windows सेवा चल रही है या नहीं, निगरानी के लिए जाँच">
 <meta name="description" content="एक कमांड बताता है कि Windows सेवाएँ वैसी हैं या नहीं जैसी होनी चाहिए, और ऐसे कोड पर ख़त्म होता है जिसे स्क्रिप्ट, Task Scheduler या निगरानी टूल पढ़ सके।">
 <meta name="nav" content="सेवाएँ चल रही हैं, यह जाँचना">
-<meta name="translated-from" content="2487cab148ef">
+<meta name="translated-from" content="2912897da686">
 
 <section class="band page-title">
   <div class="wrap">
@@ -28,6 +28,18 @@ As expected: 1 checked, 1 passed.</code></pre>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no" --expect status:running</span></code></pre>
     <p>पहला जवाब अक्सर नहीं होता है, क्योंकि कुछ स्वचालित सेवाएँ काम न होने पर ख़ुद रुक जाती हैं। उन्हें नाम से बाहर रखें और कमांड सहेज लें:</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no !name:=sppsvc,=edgeupdate" --expect status:running</span></code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>यही सवाल विंडो में पूछें</h2>
+    <ol class="prose-list">
+      <li>टैब, फ़िल्टर या खोज से सूची को उन सेवाओं तक सीमित करें जिन्हें आप जाँचना चाहते हैं।</li>
+      <li><em>Audit</em> में <em>Check this list...</em> चुनें और लिखें कि वे कैसी होनी चाहिए, जैसे <code>status:running</code>।</li>
+      <li><em>Check</em> दबाएँ। विंडो हर उस सेवा का नाम बताती है जो जाँच में पास नहीं हुई, और यह भी कि वह अभी कैसी है।</li>
+    </ol>
+    <p>जवाब के नीचे यही जाँच <code>bws check</code> कमांड के रूप में होती है, स्क्रिप्ट में कॉपी करने के लिए तैयार।</p>
   </div>
 </section>
 

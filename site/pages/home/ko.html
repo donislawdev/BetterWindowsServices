@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - 검색이 되는 services.msc 대체 도구">
 <meta name="description" content="무료 오픈 소스 services.msc 대체 도구입니다. 쿼리 언어로 서비스를 검색하고, 실행 전에 모든 변경을 미리 보고, 어제 이후 무엇이 드리프트했는지 확인하세요.">
 <meta name="nav" content="홈">
-<meta name="translated-from" content="230bd3e16f5b">
+<meta name="translated-from" content="100019059e90">
 
 <!--
   첫 페이지입니다. 여기의 모든 문장은 README.md에 대응하는 문장이 있으며, README.md는
@@ -148,16 +148,17 @@
     <p class="lede">스냅샷은 한 시점의 컴퓨터 전체입니다. 모든 서비스와 드라이버의 시작 유형, 계정, 시작 경로, 파일의 해시와 서명자, 종속성, 트리거, 권한, 보안 설명자가 들어 있습니다. 한 줄에 필드 하나인 JSON이라서 저장소에 넣을 수 있고 <code>git diff</code>로 읽을 수 있습니다.</p>
     <div class="split">
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live --exit-code</span>
-Changed (2):
+Settings changed (1):
   Spooler  Print Spooler
-    <span class="d">startType: Manual -&gt; Automatic</span>
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
-  wlidsvc  Microsoft Account Sign-in Assistant
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
+    <span class="d">startType: Automatic -&gt; Manual</span>
+      <span class="m">last recorded 2026-12-22 10:13:13 by WEB01\Administrator: auto start -&gt; demand start</span>
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in running state.</code></pre>
+Running or stopped (1):
+  <span class="m">Stopped -&gt; Running (1): wlidsvc</span>
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.</code></pre>
       <ul class="points points-ok">
-        <li><strong>구성과 실행 상태를 따로 보고합니다.</strong> 하루 간격으로 만든 스냅샷 두 개는 우연히 실행 중인 것이 다르고, 그중 거의 아무것도 드리프트가 아닙니다. 읽어야 할 줄은 바뀐 시작 유형입니다.</li>
+        <li><strong>설정, 교체된 프로그램, 실행 상태를 따로 보고합니다.</strong> 하루 간격으로 만든 스냅샷 두 개는 우연히 실행 중인 것이 다르고, Windows 업데이트는 수백 개의 파일을 한꺼번에 교체합니다. 그중 거의 아무것도 드리프트가 아닙니다. 읽어야 할 줄은 바뀐 시작 유형입니다.</li>
         <li><strong>비교하지 못한 것은 숨기지 않고 나열합니다.</strong> 스냅샷 하나가 한 번도 읽지 않은 필드는 <em>not compared</em>로 나오므로, <em>아무것도 바뀌지 않았다</em>라고 말하는 차이는 양쪽이 볼 수 있었던 범위에서 아무것도 바뀌지 않았다는 뜻입니다.</li>
         <li><strong><code>--exit-code</code>는 구성이 다르면 <code>5</code>로 종료합니다.</strong> 따라서 예약 작업이 배포 때 스냅샷을 만들고, 컴퓨터가 드리프트한 첫날 밤에 누군가를 호출할 수 있습니다.</li>
         <li><strong>컴퓨터 둘, 파일 둘.</strong> 스테이징 환경과 운영 환경에서 각각 스냅샷을 만들어 어디서든 비교하세요.</li>

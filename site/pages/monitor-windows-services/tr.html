@@ -1,7 +1,7 @@
 <meta name="title" content="Bir Windows hizmeti çalışıyor mu? İzleme için denetim">
 <meta name="description" content="Tek komut, Windows hizmetlerinin olması gerektiği gibi olup olmadığını söyler ve betiğin, Görev Zamanlayıcı'nın veya izleme aracının okuyacağı bir kodla biter.">
 <meta name="nav" content="Hizmetler çalışıyor mu denetimi">
-<meta name="translated-from" content="2487cab148ef">
+<meta name="translated-from" content="2912897da686">
 
 <section class="band page-title">
   <div class="wrap">
@@ -28,6 +28,18 @@ As expected: 1 checked, 1 passed.</code></pre>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no" --expect status:running</span></code></pre>
     <p>İlk yanıt çoğu zaman hayırdır, çünkü bazı otomatik hizmetler yapacak işleri olmadığında kendiliğinden durur. Onları adlarıyla dışarıda bırakın ve komutu saklayın:</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no !name:=sppsvc,=edgeupdate" --expect status:running</span></code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Soruyu pencerede sorun</h2>
+    <ol class="prose-list">
+      <li>Listeyi sekmelerle, filtrelerle ya da aramayla denetlemek istediğiniz hizmetlere daraltın.</li>
+      <li><em>Audit</em> altında <em>Check this list...</em> öğesini seçin ve nasıl olmaları gerektiğini yazın, örneğin <code>status:running</code>.</li>
+      <li><em>Check</em> düğmesine basın. Pencere denetimi geçemeyen her hizmeti ve şu anki durumunu söyler.</li>
+    </ol>
+    <p>Yanıtın altında aynı denetim, bir betiğe kopyalanmaya hazır <code>bws check</code> komutu olarak durur.</p>
   </div>
 </section>
 

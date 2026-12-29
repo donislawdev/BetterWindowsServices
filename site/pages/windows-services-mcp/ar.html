@@ -1,0 +1,81 @@
+<meta name="title" content="خدمات Windows في Claude وChatGPT وVS Code عبر MCP">
+<meta name="description" content="دع مساعد ذكاء اصطناعي ينظر في خدمات جهازك ويطلب منك تغييرًا. لا يتغير شيء حتى تضغط الزر. مجاني، ومعطّل إلى أن تفعّله.">
+<meta name="nav" content="مساعدو الذكاء الاصطناعي">
+<meta name="translated-from" content="03d81690d430">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">دليل</span>
+    <h1>دع مساعد ذكاء اصطناعي ينظر في خدمات Windows لديك</h1>
+    <p class="lede">يستطيع Claude وChatGPT وVS Code وتطبيقات أخرى قراءة خدمات هذا الجهاز من خلال Better Windows Services. المساعد ينظر، وأنت تقرر. لا يتغير شيء حتى تضغط الزر.</p>
+    <p>تستخدم هذه الصفحة <a href="{{url:download}}">Better Windows Services</a>، وهو برنامج مجاني لإدارة خدمات Windows. أما <code>bws</code> فهو سطر الأوامر الخاص به.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ما الذي يمكنك أن تسأل عنه</h2>
+    <p>اسأل بكلماتك أنت. ينظر المساعد في هذا الجهاز بدل أن يخمّن.</p>
+    <ul class="points">
+      <li>ما الخدمات التي ينبغي أن تعمل ولا تعمل؟</li>
+      <li>ما الذي تغيّر منذ اللقطة التي أخذتها يوم الاثنين؟</li>
+      <li>من غيّر نوع بدء تشغيل Spooler، ومتى؟</li>
+      <li>ما الذي سيتوقف مع SQL Server؟</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>فعّله</h2>
+    <p>لا يُسمح للمساعد بأي شيء حتى تسمح أنت بذلك. في النافذة، تحت <em dir="ltr">Settings</em>، <em dir="ltr">AI assistants</em>، اختر إلى أي حد يمكنه أن يذهب. أو استخدم أحد هذه الأوامر:</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>الأمر</th><th>ما الذي يستطيعه المساعد</th></tr></thead>
+        <tbody>
+          <tr><td><code>bws mcp deny</code></td><td>لا شيء. هكذا يبدأ الأمر</td></tr>
+          <tr><td><code>bws mcp allow read</code></td><td>قراءة خدمات هذا الجهاز وبرامج تشغيله ولقطاته وسجل تغييراته، ومعرفة ما الذي سيفعله تغيير ما</td></tr>
+          <tr><td><code>bws mcp allow change</code></td><td>الشيء نفسه، مع حفظ لقطة وطلب تغيير منك</td></tr>
+          <tr><td><code>bws mcp allow risky</code></td><td>الشيء نفسه، مع طلب تغييرات خطرة أيضًا، مثل إنهاء عملية أو تشغيل خدمة بحساب آخر</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>أضفه إلى تطبيقك</h2>
+    <p>يسرد الأمر الأول التطبيقات. ويقول الثاني ما الذي تضيفه إلى واحد منها. وتعرض النافذة الشيء نفسه، مع زر ينسخه.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws mcp config</span>
+<span class="c">$</span> <span class="k">bws mcp config claude-desktop</span></code></pre>
+    <p>يعمل مع Claude Desktop وClaude Code وVS Code وCodex وChatGPT وGemini CLI وغيرها من التطبيقات التي تشغّل خوادم MCP على هذا الجهاز. وMCP هو الطريقة التي تتصل بها هذه التطبيقات ببرامج أخرى.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>عندما يطلب تغييرًا</h2>
+    <ol class="prose-list">
+      <li>تُفتح النافذة وفيها الخطة. وتقول إن مساعد ذكاء اصطناعي طلب ذلك، وما الخطر فيه، وكل خطوة.</li>
+      <li>اقرأها. لم يتغير شيء بعد.</li>
+      <li>اضغط الزر لتنفيذها. وإذا أغلقت الخطة بقي كل شيء كما هو.</li>
+    </ol>
+    <p>لا يرسل المساعد كلمة مرور أبدًا. وعندما يحتاج تغيير إلى واحدة، تكتبها أنت في النافذة.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>قبل أن تفعّله</h2>
+    <ul class="points">
+      <li><strong>ما يقرؤه المساعد يصل إلى الشركة التي تقف وراءه.</strong> يجيب هذا البرنامج التطبيق الموجود على جهازك، والتطبيق يرسل الأجوبة إليها.</li>
+      <li><strong>هذا يحدّ فقط مما يفعله من خلال هذا البرنامج.</strong> التطبيق الذي يُسمح له بتشغيل الأوامر في الطرفية يستطيع أن يفعل هناك كل ما تستطيعه أنت.</li>
+      <li><strong>اقرأ كل خطة.</strong> أسماء الخدمات وأوصافها يكتبها من صنعها، وقد يكون أحدها مكتوبًا لإقناع مساعد بأن يفعل شيئًا.</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">تنزيل لنظام Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">المرجع الكامل</a>
+    </div>
+  </div>
+</section>

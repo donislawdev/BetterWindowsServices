@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - înlocuitor pentru services.msc cu căutare">
 <meta name="description" content="Înlocuitor liber și gratuit pentru services.msc. Căutați servicii cu un limbaj de interogare, previzualizați fiecare modificare și vedeți ce a derivat de ieri.">
 <meta name="nav" content="Acasă">
-<meta name="translated-from" content="230bd3e16f5b">
+<meta name="translated-from" content="100019059e90">
 
 <!--
   Pagina principală. Fiecare frază de aici are un corespondent în README.md, care a fost verificat
@@ -148,16 +148,17 @@
     <p class="lede">Un instantaneu este întreaga mașină la un moment dat - fiecare serviciu și driver, cu tipul de pornire, contul, calea de lansare, hash-ul și semnatarul fișierului, dependențele, declanșatoarele, privilegiile și descriptorul de securitate. Este JSON cu un câmp pe rând, deci poate intra într-un depozit și <code>git diff</code> îl citește.</p>
     <div class="split">
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live --exit-code</span>
-Changed (2):
+Settings changed (1):
   Spooler  Print Spooler
-    <span class="d">startType: Manual -&gt; Automatic</span>
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
-  wlidsvc  Microsoft Account Sign-in Assistant
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
+    <span class="d">startType: Automatic -&gt; Manual</span>
+      <span class="m">last recorded 2026-12-22 10:13:13 by WEB01\Administrator: auto start -&gt; demand start</span>
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in running state.</code></pre>
+Running or stopped (1):
+  <span class="m">Stopped -&gt; Running (1): wlidsvc</span>
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.</code></pre>
       <ul class="points points-ok">
-        <li><strong>Configurația și starea de rulare sunt raportate separat.</strong> Două instantanee făcute la o zi distanță diferă prin ce se întâmplă să ruleze și aproape nimic din asta nu este derivă - tipul de pornire care s-a schimbat este rândul de citit.</li>
+        <li><strong>Setările, programele înlocuite și starea de rulare sunt raportate separat.</strong> Două instantanee făcute la o zi distanță diferă prin ce se întâmplă să ruleze, iar o actualizare Windows înlocuiește sute de fișiere deodată. Aproape nimic din asta nu este derivă. Rândul de citit este tipul de pornire care s-a schimbat.</li>
         <li><strong>Ce nu s-a putut compara este listat, nu ascuns.</strong> Un câmp pe care un instantaneu nu l-a citit niciodată iese ca <em>not compared</em>, deci o comparație care spune <em>nimic nu s-a schimbat</em> înseamnă că nimic nu s-a schimbat în ceea ce vedeau ambele părți.</li>
         <li><strong><code>--exit-code</code> se încheie cu <code>5</code> când configurația diferă</strong>, astfel încât o sarcină programată poate face un instantaneu la implementare și poate alerta pe cineva în prima noapte în care mașina derivă.</li>
         <li><strong>Două mașini, două fișiere.</strong> Faceți un instantaneu pe mediul de testare și unul pe producție și comparați-le oriunde.</li>

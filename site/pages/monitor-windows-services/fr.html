@@ -1,7 +1,7 @@
 <meta name="title" content="Vérifier qu'un service Windows tourne, pour la supervision">
 <meta name="description" content="Une commande dit si les services Windows sont comme ils devraient être et finit par un code lisible par un script, le Planificateur de tâches ou la supervision.">
 <meta name="nav" content="Vérifier que les services tournent">
-<meta name="translated-from" content="2487cab148ef">
+<meta name="translated-from" content="2912897da686">
 
 <section class="band page-title">
   <div class="wrap">
@@ -28,6 +28,18 @@ As expected: 1 checked, 1 passed.</code></pre>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no" --expect status:running</span></code></pre>
     <p>La première réponse est souvent non, car certains services automatiques s'arrêtent d'eux-mêmes quand ils n'ont rien à faire. Excluez-les par leur nom et gardez la commande&nbsp;:</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no !name:=sppsvc,=edgeupdate" --expect status:running</span></code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Posez la question dans la fenêtre</h2>
+    <ol class="prose-list">
+      <li>Limitez la liste aux services à vérifier, avec les onglets, les filtres ou la recherche.</li>
+      <li>Sous <em>Audit</em>, choisissez <em>Check this list...</em> et dites comment ils devraient être, par exemple <code>status:running</code>.</li>
+      <li>Appuyez sur <em>Check</em>. La fenêtre nomme chaque service qui n'a pas passé la vérification, et son état actuel.</li>
+    </ol>
+    <p>Sous la réponse se trouve la même vérification sous forme de commande <code>bws check</code>, prête à copier dans un script.</p>
   </div>
 </section>
 

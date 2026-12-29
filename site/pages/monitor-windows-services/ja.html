@@ -1,7 +1,7 @@
 <meta name="title" content="Windows サービスが実行中かを確認する監視用コマンド">
 <meta name="description" content="Windows サービスがあるべき状態かどうかを 1 つのコマンドで確認します。スクリプト、タスク スケジューラ、監視ツールが読める終了コードで終わります。エージェントは不要です。">
 <meta name="nav" content="サービスの実行を確認する">
-<meta name="translated-from" content="2487cab148ef">
+<meta name="translated-from" content="2912897da686">
 
 <section class="band page-title">
   <div class="wrap">
@@ -28,6 +28,18 @@ As expected: 1 checked, 1 passed.</code></pre>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no" --expect status:running</span></code></pre>
     <p>最初の答えは「いいえ」になることがよくあります。自動のサービスの中には、することがなくなると自分で停止するものがあるからです。名前で除外して、そのコマンドを保存しておきます。</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no !name:=sppsvc,=edgeupdate" --expect status:running</span></code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ウィンドウで同じことを確認する</h2>
+    <ol class="prose-list">
+      <li>タブ、フィルター、検索を使って、確認したいサービスに一覧を絞り込みます。</li>
+      <li><em>Audit</em> で <em>Check this list...</em> を選び、あるべき状態を入力します。たとえば <code>status:running</code> です。</li>
+      <li><em>Check</em> を押します。条件に合わなかったサービスがすべて、現在の状態とともに表示されます。</li>
+    </ol>
+    <p>答えの下には、同じ確認を行う <code>bws check</code> コマンドがあり、そのままスクリプトにコピーできます。</p>
   </div>
 </section>
 

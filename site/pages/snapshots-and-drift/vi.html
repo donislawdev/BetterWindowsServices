@@ -1,7 +1,7 @@
 <meta name="title" content="Bản chụp và sai lệch - điều gì đã thay đổi trên máy này kể từ hôm qua">
 <meta name="description" content="Đóng băng mọi dịch vụ Windows vào một tệp JSON rồi hỏi điều gì đã thay đổi. Cấu hình được báo riêng với trạng thái chạy, và mã thoát 5 có thể gọi ai đó.">
 <meta name="nav" content="Bản chụp và sai lệch">
-<meta name="translated-from" content="9efb2d44b955">
+<meta name="translated-from" content="c70d7f9319b8">
 
 <section class="band page-title">
   <div class="wrap">
@@ -25,17 +25,19 @@
   <div class="wrap">
     <h2>Rồi hỏi điều gì khác</h2>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live --exit-code</span>
-Changed (2):
+Settings changed (1):
   Spooler  Print Spooler
-    <span class="d">startType: Manual -&gt; Automatic</span>
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
-  wlidsvc  Microsoft Account Sign-in Assistant
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
+    <span class="d">startType: Automatic -&gt; Manual</span>
+      <span class="m">last recorded 2026-12-22 10:13:13 by WEB01\Administrator: auto start -&gt; demand start</span>
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in running state.</code></pre>
+Running or stopped (1):
+  <span class="m">Stopped -&gt; Running (1): wlidsvc</span>
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.</code></pre>
     <div class="split">
       <ul class="points points-ok">
-        <li><strong>Cấu hình và trạng thái chạy được báo riêng.</strong> Hai bản chụp cách nhau một ngày khác nhau ở những gì tình cờ đang chạy, và hầu như không có gì trong đó là sai lệch. Trộn lẫn lại, dòng duy nhất quan trọng - một kiểu khởi động mà ai đó đã đổi - bị chôn dưới bốn mươi dòng không quan trọng.</li>
+        <li><strong>Thiết lập, chương trình bị thay thế và trạng thái chạy được báo riêng.</strong> Hai bản chụp cách nhau một ngày khác nhau ở những gì tình cờ đang chạy, và một bản cập nhật Windows thay thế hàng trăm tệp cùng lúc. Hầu như không có gì trong đó là sai lệch. Trộn lẫn lại, dòng duy nhất quan trọng - một kiểu khởi động mà ai đó đã đổi - bị chôn dưới bốn mươi dòng không quan trọng.</li>
+        <li><strong>Phép so sánh cho biết ai đã đổi kiểu khởi động, nếu Windows có ghi lại.</strong> Khi so sánh với máy tính này, chương trình cũng đọc nhật ký System, và thay đổi gần nhất tìm thấy ở đó nằm ngay dưới dòng: khi nào, ai, từ gì thành gì.</li>
         <li><strong>Những gì không thể so sánh được liệt kê, không bị giấu.</strong> Một trường mà một trong hai bản chụp chưa bao giờ đọc, vì phiên đó không có quyền với nó, hiện ra là <em>not compared</em> dưới mục của nó, và phần tóm tắt đếm những mục đó. Nên một phép so sánh nói <em>không có gì thay đổi</em> nghĩa là không có gì thay đổi trong những gì cả hai phía đều thấy được.</li>
       </ul>
       <ul class="points points-ok">
@@ -43,7 +45,7 @@ Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in runnin
         <li><strong>Hai tệp, không chỉ một tệp và máy này.</strong> Chụp một bản trên môi trường thử nghiệm và một bản trên môi trường sản xuất rồi so sánh chúng ở bất cứ đâu - câu trả lời cho <em>vì sao môi trường thử nghiệm khác</em> không cần máy nào có mặt.</li>
       </ul>
     </div>
-    <p><strong>Cửa sổ làm điều tương tự dưới <em>Audit</em>.</strong> <em>Take snapshot...</em> ghi cùng một tệp, kèm ghi chú nếu bạn gõ, và <em>Compare with this machine...</em> hoặc <em>Compare two snapshots...</em> hiển thị điều gì đã thay đổi thay cho danh sách, mỗi trường một hàng, với mọi điều khiến phép so sánh kém chính xác được nêu phía trên bảng. <em>Show</em> thu hẹp nó vào các khác biệt hoặc một trường, và <em>Export...</em> ghi nó ra tệp CSV.</p>
+    <p><strong>Cửa sổ làm điều tương tự dưới <em>Audit</em>.</strong> <em>Take snapshot...</em> ghi cùng một tệp, kèm ghi chú nếu bạn gõ, và <em>Compare with this machine...</em> hoặc <em>Compare two snapshots...</em> hiển thị điều gì đã thay đổi thay cho danh sách, với mọi điều khiến phép so sánh kém chính xác được nêu phía trên bảng. <em>Show</em> thu hẹp nó vào một loại thay đổi hoặc một trường, và <em>Export...</em> ghi nó ra tệp CSV.</p>
   </div>
 </section>
 

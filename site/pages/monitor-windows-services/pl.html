@@ -1,7 +1,7 @@
 <meta name="title" content="Czy usługa Windows działa - sprawdzanie do monitoringu">
 <meta name="description" content="Jedno polecenie mówi, czy usługi Windows są takie, jak powinny, i kończy się kodem, który odczyta skrypt, Harmonogram zadań albo monitoring. Bez agenta.">
 <meta name="nav" content="Sprawdzanie, czy usługi działają">
-<meta name="translated-from" content="2487cab148ef">
+<meta name="translated-from" content="2912897da686">
 
 <section class="band page-title">
   <div class="wrap">
@@ -28,6 +28,18 @@ As expected: 1 checked, 1 passed.</code></pre>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no" --expect status:running</span></code></pre>
     <p>Pierwsza odpowiedź często brzmi nie, bo niektóre automatyczne usługi zatrzymują się same, gdy nie mają nic do roboty. Pomiń je po nazwie i zachowaj polecenie:</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no !name:=sppsvc,=edgeupdate" --expect status:running</span></code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Zadaj to pytanie w oknie</h2>
+    <ol class="prose-list">
+      <li>Zawęź listę do usług, które chcesz sprawdzić: zakładkami, filtrami albo wyszukiwaniem.</li>
+      <li>W <em>Audit</em> wybierz <em>Check this list...</em> i napisz, jakie mają być, na przykład <code>status:running</code>.</li>
+      <li>Naciśnij <em>Check</em>. Okno wymieni każdą usługę, która nie przeszła, i powie, jaka jest teraz.</li>
+    </ol>
+    <p>Pod odpowiedzią stoi to samo sprawdzenie jako polecenie <code>bws check</code>, gotowe do skopiowania do skryptu.</p>
   </div>
 </section>
 

@@ -1,7 +1,7 @@
 <meta name="title" content="Snapshot e deriva - cosa è cambiato su questa macchina da ieri">
 <meta name="description" content="Congeli ogni servizio Windows in un file JSON, poi chieda cosa è cambiato. La configurazione è separata dallo stato di esecuzione, e il codice 5 può dare l'allarme.">
 <meta name="nav" content="Snapshot e deriva">
-<meta name="translated-from" content="9efb2d44b955">
+<meta name="translated-from" content="c70d7f9319b8">
 
 <section class="band page-title">
   <div class="wrap">
@@ -25,17 +25,19 @@
   <div class="wrap">
     <h2>Poi chiedere cosa è diverso</h2>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live --exit-code</span>
-Changed (2):
+Settings changed (1):
   Spooler  Print Spooler
-    <span class="d">startType: Manual -&gt; Automatic</span>
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
-  wlidsvc  Microsoft Account Sign-in Assistant
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
+    <span class="d">startType: Automatic -&gt; Manual</span>
+      <span class="m">last recorded 2026-12-22 10:13:13 by WEB01\Administrator: auto start -&gt; demand start</span>
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in running state.</code></pre>
+Running or stopped (1):
+  <span class="m">Stopped -&gt; Running (1): wlidsvc</span>
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.</code></pre>
     <div class="split">
       <ul class="points points-ok">
-        <li><strong>Configurazione e stato di esecuzione sono segnalati separatamente.</strong> Due snapshot presi a un giorno di distanza differiscono per ciò che capita di essere in esecuzione, e quasi nulla di questo è deriva. Mescolata, l'unica riga che conta - un tipo di avvio che qualcuno ha cambiato - è sepolta sotto quaranta che non contano.</li>
+        <li><strong>Impostazioni, programmi sostituiti e stato di esecuzione sono segnalati separatamente.</strong> Due snapshot presi a un giorno di distanza differiscono per ciò che capita di essere in esecuzione, e un aggiornamento di Windows sostituisce centinaia di file in una volta. Quasi nulla di questo è deriva. Mescolata, l'unica riga che conta - un tipo di avvio che qualcuno ha cambiato - è sepolta sotto quaranta che non contano.</li>
+        <li><strong>Dice chi ha cambiato un tipo di avvio, se Windows lo ha registrato.</strong> Un confronto con questa macchina legge anche il registro di sistema degli eventi, e l'ultima modifica trovata lì compare sotto la riga: quando, chi, e da che cosa a che cosa.</li>
         <li><strong>Ciò che non si è potuto confrontare è elencato, non nascosto.</strong> Un campo che uno dei due snapshot non ha mai letto, perché quella sessione non aveva diritti su di esso, esce come <em>not compared</em> sotto la sua voce, e il riepilogo conta quelle voci. Quindi un confronto che dice <em>nulla è cambiato</em> significa che nulla è cambiato in ciò che entrambi i lati potevano vedere.</li>
       </ul>
       <ul class="points points-ok">
@@ -43,7 +45,7 @@ Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in runnin
         <li><strong>Due file, non solo un file e questa macchina.</strong> Ne prenda uno in staging e uno in produzione e li confronti ovunque - la risposta a <em>perché lo staging differisce</em> non ha bisogno di nessuna delle due macchine presenti.</li>
       </ul>
     </div>
-    <p><strong>La finestra fa lo stesso in <em>Audit</em>.</strong> <em>Take snapshot...</em> scrive lo stesso file, con una nota se ne digita una, e <em>Compare with this machine...</em> o <em>Compare two snapshots...</em> mostra cosa è cambiato al posto dell'elenco, una riga per campo, con tutto ciò che rende il confronto meno che esatto detto sopra la tabella. <em>Show</em> lo restringe alle differenze o a un campo, e <em>Export...</em> lo scrive in un file CSV.</p>
+    <p><strong>La finestra fa lo stesso in <em>Audit</em>.</strong> <em>Take snapshot...</em> scrive lo stesso file, con una nota se ne digita una, e <em>Compare with this machine...</em> o <em>Compare two snapshots...</em> mostra cosa è cambiato al posto dell'elenco, con tutto ciò che rende il confronto meno che esatto detto sopra la tabella. <em>Show</em> lo restringe a un tipo di modifica o a un campo, e <em>Export...</em> lo scrive in un file CSV.</p>
   </div>
 </section>
 

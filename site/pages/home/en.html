@@ -147,16 +147,17 @@
     <p class="lede">A snapshot is the whole machine at one moment - every service and driver, with its start type, account, launch path, the hash and the signer of its file, its dependencies, triggers, privileges and security descriptor. It is JSON with one field per line, so it goes into a repository and <code>git diff</code> reads it.</p>
     <div class="split">
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live --exit-code</span>
-Changed (2):
+Settings changed (1):
   Spooler  Print Spooler
-    <span class="d">startType: Manual -&gt; Automatic</span>
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
-  wlidsvc  Microsoft Account Sign-in Assistant
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
+    <span class="d">startType: Automatic -&gt; Manual</span>
+      <span class="m">last recorded 2026-12-22 10:13:13 by WEB01\Administrator: auto start -&gt; demand start</span>
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in running state.</code></pre>
+Running or stopped (1):
+  <span class="m">Stopped -&gt; Running (1): wlidsvc</span>
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.</code></pre>
       <ul class="points points-ok">
-        <li><strong>Configuration and running state are reported apart.</strong> Two snapshots taken a day apart differ in what happens to be running and almost none of it is drift - the start type that changed is the line to read.</li>
+        <li><strong>Settings, replaced programs and running state are reported apart.</strong> Two snapshots taken a day apart differ in what happens to be running, and a Windows update replaces hundreds of files at once. Almost none of that is drift. The line to read is the start type that changed.</li>
         <li><strong>What could not be compared is listed, not hidden.</strong> A field one snapshot never read comes out as <em>not compared</em>, so a diff that says <em>nothing changed</em> means nothing changed in what both sides could see.</li>
         <li><strong><code>--exit-code</code> ends with <code>5</code> when the configuration differs</strong>, so a scheduled task can take a snapshot at deployment and page somebody the first night the machine drifts.</li>
         <li><strong>Two machines, two files.</strong> Take a snapshot on staging and one on production, and diff them anywhere.</li>

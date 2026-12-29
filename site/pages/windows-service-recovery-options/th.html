@@ -1,7 +1,7 @@
 <meta name="title" content="ให้ Windows เริ่มบริการใหม่อัตโนมัติเมื่อล้มเหลว">
 <meta name="description" content="ให้ Windows เริ่มบริการที่ล่มขึ้นมาใหม่ ความล้มเหลวครั้งแรก ครั้งที่สอง และครั้งต่อๆ ไปหมายถึงอะไร ตัวนับกลับเป็นศูนย์เมื่อไร และวิธีตั้งหลายบริการพร้อมกัน">
 <meta name="nav" content="เริ่มบริการที่ล้มเหลวใหม่">
-<meta name="translated-from" content="1a4c7c232ffd">
+<meta name="translated-from" content="c6fa034e71ad">
 
 <section class="band page-title">
   <div class="wrap">
@@ -42,7 +42,7 @@
     <p>ตัวอย่างนี้ขอให้เริ่มใหม่หลังหนึ่งนาที ครั้งต่อไปหลังห้านาที แล้วไม่ทำอะไรอีก ตัวนับจะถูกล้างเมื่อผ่านไปหนึ่งวันโดยไม่มีความล้มเหลว</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m nothing --reset 1d --dry-run</span></code></pre>
     <p>ถ้าจะลงมือทำ ให้ตัด <code>--dry-run</code> ออก ในเทอร์มินัลที่เปิดด้วยสิทธิ์ผู้ดูแลระบบ สิ่งที่คุณไม่ได้ระบุจะคงเดิม และรายงานจะให้คำสั่งที่นำการตั้งค่าเดิมกลับมา</p>
-    <p>ในหน้าต่าง เลือกบริการหนึ่งตัวหรือหลายตัว แล้วเลือก <em>Edit...</em> จากนั้นเลือก <em>Set recovery...</em> แผนใต้แบบฟอร์มจะเปลี่ยนตามที่คุณพิมพ์</p>
+    <p>ในหน้าต่าง เลือกบริการหนึ่งตัวหรือหลายตัว แล้วเลือก <em>More</em> จากนั้นเลือก <em>Set recovery...</em> แผนใต้แบบฟอร์มจะเปลี่ยนตามที่คุณพิมพ์</p>
   </div>
 </section>
 

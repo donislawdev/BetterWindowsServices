@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - замена services.msc с поиском">
 <meta name="description" content="Свободная и бесплатная замена services.msc. Ищите службы на языке запросов, смотрите каждое изменение заранее и то, что сдвинулось со вчерашнего дня.">
 <meta name="nav" content="Главная">
-<meta name="translated-from" content="230bd3e16f5b">
+<meta name="translated-from" content="100019059e90">
 
 <!--
   Главная страница. У каждого предложения здесь есть соответствие в README.md, которое было
@@ -148,16 +148,17 @@
     <p class="lede">Снимок - это вся машина в один момент: каждая служба и драйвер с типом запуска, учётной записью, путём запуска, хешем и подписантом файла, зависимостями, триггерами, привилегиями и дескриптором безопасности. Это JSON с одним полем на строку, поэтому он помещается в репозиторий, и <code>git diff</code> его читает.</p>
     <div class="split">
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live --exit-code</span>
-Changed (2):
+Settings changed (1):
   Spooler  Print Spooler
-    <span class="d">startType: Manual -&gt; Automatic</span>
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
-  wlidsvc  Microsoft Account Sign-in Assistant
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
+    <span class="d">startType: Automatic -&gt; Manual</span>
+      <span class="m">last recorded 2026-12-22 10:13:13 by WEB01\Administrator: auto start -&gt; demand start</span>
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in running state.</code></pre>
+Running or stopped (1):
+  <span class="m">Stopped -&gt; Running (1): wlidsvc</span>
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.</code></pre>
       <ul class="points points-ok">
-        <li><strong>Конфигурация и состояние выполнения сообщаются раздельно.</strong> Два снимка с разницей в день различаются тем, что случайно работает, и почти ничто из этого не дрейф - строка, которую стоит читать, это изменившийся тип запуска.</li>
+        <li><strong>Настройки, заменённые программы и состояние выполнения сообщаются раздельно.</strong> Два снимка с разницей в день различаются тем, что случайно работает, а обновление Windows заменяет сотни файлов сразу. Почти ничто из этого не дрейф. Строка, которую стоит читать, - это изменившийся тип запуска.</li>
         <li><strong>То, что нельзя было сравнить, перечислено, а не скрыто.</strong> Поле, которое один снимок никогда не читал, выходит как <em>not compared</em>, поэтому сравнение, говорящее <em>ничего не изменилось</em>, означает, что ничего не изменилось в том, что видели обе стороны.</li>
         <li><strong><code>--exit-code</code> завершается кодом <code>5</code>, когда конфигурация отличается</strong>, так что запланированная задача может сделать снимок при развёртывании и позвать кого-нибудь в первую же ночь, когда машина ушла в дрейф.</li>
         <li><strong>Две машины, два файла.</strong> Сделайте снимок на тестовой среде и один на рабочей и сравните их где угодно.</li>

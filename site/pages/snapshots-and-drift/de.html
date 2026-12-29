@@ -1,7 +1,7 @@
 <meta name="title" content="Snapshots und Drift - was sich seit gestern geändert hat">
 <meta name="description" content="Jeden Windows-Dienst in eine JSON-Datei einfrieren und fragen, was sich geändert hat. Konfiguration getrennt vom Laufzustand, Exit-Code 5 kann alarmieren.">
 <meta name="nav" content="Snapshots und Drift">
-<meta name="translated-from" content="9efb2d44b955">
+<meta name="translated-from" content="c70d7f9319b8">
 
 <section class="band page-title">
   <div class="wrap">
@@ -25,17 +25,19 @@
   <div class="wrap">
     <h2>Dann fragen, was anders ist</h2>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live --exit-code</span>
-Changed (2):
+Settings changed (1):
   Spooler  Print Spooler
-    <span class="d">startType: Manual -&gt; Automatic</span>
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
-  wlidsvc  Microsoft Account Sign-in Assistant
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
+    <span class="d">startType: Automatic -&gt; Manual</span>
+      <span class="m">last recorded 2026-12-22 10:13:13 by WEB01\Administrator: auto start -&gt; demand start</span>
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in running state.</code></pre>
+Running or stopped (1):
+  <span class="m">Stopped -&gt; Running (1): wlidsvc</span>
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.</code></pre>
     <div class="split">
       <ul class="points points-ok">
-        <li><strong>Konfiguration und Laufzustand werden getrennt gemeldet.</strong> Zwei Snapshots im Abstand eines Tages unterscheiden sich darin, was gerade läuft, und fast nichts davon ist Drift. Zusammengemischt geht die eine Zeile, auf die es ankommt - ein Starttyp, den jemand geändert hat -, unter vierzig anderen unter.</li>
+        <li><strong>Einstellungen, ersetzte Programme und Laufzustand werden getrennt gemeldet.</strong> Zwei Snapshots im Abstand eines Tages unterscheiden sich darin, was gerade läuft, und ein Windows-Update ersetzt Hunderte Dateien auf einmal. Fast nichts davon ist Drift. Zusammengemischt geht die eine Zeile, auf die es ankommt - ein Starttyp, den jemand geändert hat -, unter vierzig anderen unter.</li>
+        <li><strong>Der Vergleich sagt, wer einen Starttyp geändert hat, sofern Windows es aufgezeichnet hat.</strong> Beim Vergleich mit diesem Rechner wird auch das Systemprotokoll gelesen, und die letzte dort gefundene Änderung steht unter der Zeile: wann, wer und von was zu was.</li>
         <li><strong>Was sich nicht vergleichen ließ, wird aufgelistet und nicht versteckt.</strong> Ein Feld, das einer der beiden Snapshots nie gelesen hat, weil diese Sitzung dafür keine Rechte hatte, erscheint als <em>not compared</em> unter seinem Eintrag, und die Zusammenfassung zählt diese Einträge. Ein Vergleich, der <em>nichts hat sich geändert</em> sagt, bedeutet also: nichts hat sich in dem geändert, was beide Seiten sehen konnten.</li>
       </ul>
       <ul class="points points-ok">
@@ -43,7 +45,7 @@ Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in runnin
         <li><strong>Zwei Dateien, nicht nur eine Datei und dieser Rechner.</strong> Machen Sie einen auf dem Staging- und einen auf dem Produktivsystem und vergleichen Sie sie irgendwo - die Antwort auf <em>warum unterscheidet sich Staging</em> braucht keinen der beiden Rechner vor Ort.</li>
       </ul>
     </div>
-    <p><strong>Das Fenster tut dasselbe unter <em>Audit</em>.</strong> <em>Take snapshot...</em> schreibt dieselbe Datei, mit einer Notiz, wenn Sie eine eingeben, und <em>Compare with this machine...</em> oder <em>Compare two snapshots...</em> zeigt anstelle der Liste, was sich geändert hat, eine Zeile pro Feld, wobei alles, was den Vergleich weniger als exakt macht, über der Tabelle steht. <em>Show</em> grenzt ihn auf die Unterschiede oder auf ein Feld ein, und <em>Export...</em> schreibt ihn in eine CSV-Datei.</p>
+    <p><strong>Das Fenster tut dasselbe unter <em>Audit</em>.</strong> <em>Take snapshot...</em> schreibt dieselbe Datei, mit einer Notiz, wenn Sie eine eingeben, und <em>Compare with this machine...</em> oder <em>Compare two snapshots...</em> zeigt anstelle der Liste, was sich geändert hat, wobei alles, was den Vergleich weniger als exakt macht, über der Tabelle steht. <em>Show</em> grenzt ihn auf eine Art von Änderung oder auf ein Feld ein, und <em>Export...</em> schreibt ihn in eine CSV-Datei.</p>
   </div>
 </section>
 

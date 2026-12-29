@@ -1,0 +1,81 @@
+<meta name="title" content="Windows hizmetleri Claude, ChatGPT ve VS Code içinde, MCP ile">
+<meta name="description" content="Bir yapay zekâ asistanı bilgisayarınızın hizmetlerine baksın ve sizden değişiklik istesin. Siz düğmeye basana kadar hiçbir şey değişmez. Ücretsiz.">
+<meta name="nav" content="Yapay zekâ asistanları">
+<meta name="translated-from" content="03d81690d430">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Kılavuz</span>
+    <h1>Bir yapay zekâ asistanı Windows hizmetlerinize baksın</h1>
+    <p class="lede">Claude, ChatGPT, VS Code ve diğer uygulamalar bu bilgisayarın hizmetlerini Better Windows Services üzerinden okuyabilir. Asistan bakar, siz karar verirsiniz. Siz düğmeye basana kadar hiçbir şey değişmez.</p>
+    <p>Bu sayfa <a href="{{url:download}}">Better Windows Services</a> kullanır. Windows hizmetlerini yönetmek için ücretsiz bir programdır. <code>bws</code> onun komut satırıdır.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Neler sorabilirsiniz</h2>
+    <p>Kendi sözlerinizle sorun. Asistan tahmin etmek yerine bu bilgisayara bakar.</p>
+    <ul class="points">
+      <li>Hangi hizmetler çalışması gerekirken çalışmıyor?</li>
+      <li>Pazartesi aldığım anlık görüntüden beri ne değişti?</li>
+      <li>Spooler hizmetinin başlangıç türünü kim, ne zaman değiştirdi?</li>
+      <li>SQL Server ile birlikte neler dururdu?</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Açın</h2>
+    <p>Siz izin verene kadar bir asistan hiçbir şey yapamaz. Ne kadar ileri gidebileceğini pencerede <em>Settings</em>, <em>AI assistants</em> altında ya da şu komutlardan biriyle seçin:</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Komut</th><th>Bir asistan ne yapabilir</th></tr></thead>
+        <tbody>
+          <tr><td><code>bws mcp deny</code></td><td>Hiçbir şey. Başlangıçta böyledir</td></tr>
+          <tr><td><code>bws mcp allow read</code></td><td>Bu bilgisayarın hizmetlerini, sürücülerini, anlık görüntülerini ve değişiklik geçmişini okumak ve bir değişikliğin ne yapacağını hesaplamak</td></tr>
+          <tr><td><code>bws mcp allow change</code></td><td>Aynısı, ayrıca bir anlık görüntü kaydetmek ve sizden değişiklik istemek</td></tr>
+          <tr><td><code>bws mcp allow risky</code></td><td>Aynısı, ayrıca bir işlemi sonlandırmak ya da bir hizmeti başka bir hesapla çalıştırmak gibi riskli değişiklikler istemek</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Uygulamanıza ekleyin</h2>
+    <p>İlk komut uygulamaları listeler. İkincisi bunlardan birine ne ekleneceğini söyler. Pencere de aynısını, kopyalayan bir düğmeyle birlikte gösterir.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws mcp config</span>
+<span class="c">$</span> <span class="k">bws mcp config claude-desktop</span></code></pre>
+    <p>Claude Desktop, Claude Code, VS Code, Codex, ChatGPT, Gemini CLI ve bu bilgisayarda MCP sunucusu başlatan diğer uygulamalarla çalışır. MCP, bu tür uygulamaların başka programlara bağlanma yoludur.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Değişiklik istediğinde</h2>
+    <ol class="prose-list">
+      <li>Pencere planla birlikte açılır. Bunu bir yapay zekâ asistanının istediğini, neyin riskli olduğunu ve her adımı söyler.</li>
+      <li>Okuyun. Henüz hiçbir şey değişmedi.</li>
+      <li>Uygulamak için düğmeye basın. Planı kapatırsanız her şey olduğu gibi kalır.</li>
+    </ol>
+    <p>Bir asistan hiçbir zaman parola göndermez. Bir değişiklik parola gerektirdiğinde pencereye kendiniz yazarsınız.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Açmadan önce</h2>
+    <ul class="points">
+      <li><strong>Bir asistanın okudukları, arkasındaki şirkete gider.</strong> Bu program bilgisayarınızdaki uygulamaya yanıt verir ve uygulama yanıtları ileriye gönderir.</li>
+      <li><strong>Bu yalnızca bu program üzerinden yaptıklarını sınırlar.</strong> Terminalde komut çalıştırabilen bir uygulama orada sizin yapabildiğiniz her şeyi yapabilir.</li>
+      <li><strong>Her planı okuyun.</strong> Hizmetlerin adlarını ve açıklamalarını onları yapanlar yazar ve içlerinden biri bir asistanı bir şeye ikna etmek için yazılmış olabilir.</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Windows için indirin</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Tam başvuru</a>
+    </div>
+  </div>
+</section>

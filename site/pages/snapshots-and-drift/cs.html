@@ -1,7 +1,7 @@
 <meta name="title" content="Snímky a drift - co se na tomto stroji změnilo od včerejška">
 <meta name="description" content="Zmrazte každou službu Windows do souboru JSON a zeptejte se, co se změnilo. Konfigurace se hlásí odděleně od stavu běhu a kód 5 může někoho upozornit.">
 <meta name="nav" content="Snímky a drift">
-<meta name="translated-from" content="9efb2d44b955">
+<meta name="translated-from" content="c70d7f9319b8">
 
 <section class="band page-title">
   <div class="wrap">
@@ -25,17 +25,19 @@
   <div class="wrap">
     <h2>Pak se zeptejte, co je jinak</h2>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live --exit-code</span>
-Changed (2):
+Settings changed (1):
   Spooler  Print Spooler
-    <span class="d">startType: Manual -&gt; Automatic</span>
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
-  wlidsvc  Microsoft Account Sign-in Assistant
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
+    <span class="d">startType: Automatic -&gt; Manual</span>
+      <span class="m">last recorded 2026-12-22 10:13:13 by WEB01\Administrator: auto start -&gt; demand start</span>
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in running state.</code></pre>
+Running or stopped (1):
+  <span class="m">Stopped -&gt; Running (1): wlidsvc</span>
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.</code></pre>
     <div class="split">
       <ul class="points points-ok">
-        <li><strong>Konfigurace a stav běhu se hlásí odděleně.</strong> Dva snímky pořízené s odstupem dne se liší tím, co zrovna běží, a téměř nic z toho není drift. Smíchané dohromady je jediný řádek, na kterém záleží - typ spouštění, který někdo změnil - pohřben pod čtyřiceti, které nezáleží.</li>
+        <li><strong>Nastavení, vyměněné programy a stav běhu se hlásí odděleně.</strong> Dva snímky pořízené s odstupem dne se liší tím, co zrovna běží, a aktualizace Windows vymění stovky souborů najednou. Téměř nic z toho není drift. Smíchané dohromady je jediný řádek, na kterém záleží - typ spouštění, který někdo změnil - pohřben pod čtyřiceti, které nezáleží.</li>
+        <li><strong>Řekne, kdo typ spouštění změnil, pokud to Windows zaznamenal.</strong> Porovnání s tímto počítačem čte i systémový protokol a poslední změna, která v něm je, stojí pod řádkem: kdy, kdo a z čeho na co.</li>
         <li><strong>Co nešlo porovnat, je uvedeno, ne skryto.</strong> Pole, které jeden ze dvou snímků nikdy nečetl, protože ta relace na ně neměla práva, vyjde pod svou položkou jako <em>not compared</em> a souhrn takové položky počítá. Porovnání, které říká <em>nic se nezměnilo</em>, tedy znamená, že se nic nezměnilo v tom, co viděly obě strany.</li>
       </ul>
       <ul class="points points-ok">
@@ -43,7 +45,7 @@ Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in runnin
         <li><strong>Dva soubory, ne jen soubor a tento stroj.</strong> Pořiďte jeden na testovacím a jeden na produkčním prostředí a porovnejte je kdekoli - odpověď na <em>proč se testovací liší</em> nepotřebuje ani jeden ze strojů.</li>
       </ul>
     </div>
-    <p><strong>Okno dělá totéž v části <em>Audit</em>.</strong> <em>Take snapshot...</em> zapíše týž soubor, s poznámkou, pokud ji napíšete, a <em>Compare with this machine...</em> nebo <em>Compare two snapshots...</em> místo seznamu ukáže, co se změnilo, jeden řádek na pole, se vším, co činí porovnání méně než přesným, uvedeným nad tabulkou. <em>Show</em> ho zúží na rozdíly nebo na jedno pole a <em>Export...</em> ho zapíše do souboru CSV.</p>
+    <p><strong>Okno dělá totéž v části <em>Audit</em>.</strong> <em>Take snapshot...</em> zapíše týž soubor, s poznámkou, pokud ji napíšete, a <em>Compare with this machine...</em> nebo <em>Compare two snapshots...</em> místo seznamu ukáže, co se změnilo, se vším, co činí porovnání méně než přesným, uvedeným nad tabulkou. <em>Show</em> ho zúží na jeden druh změn nebo na jedno pole a <em>Export...</em> ho zapíše do souboru CSV.</p>
   </div>
 </section>
 

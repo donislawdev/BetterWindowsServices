@@ -1,0 +1,81 @@
+<meta name="title" content="Serviciile Windows în Claude, ChatGPT și VS Code prin MCP">
+<meta name="description" content="Lăsați un asistent AI să se uite la serviciile PC-ului și să vă ceară o schimbare. Nimic nu se schimbă până nu apăsați butonul. Gratuit, dezactivat la început.">
+<meta name="nav" content="Asistenți AI">
+<meta name="translated-from" content="03d81690d430">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Ghid</span>
+    <h1>Lăsați un asistent AI să se uite la serviciile Windows</h1>
+    <p class="lede">Claude, ChatGPT, VS Code și alte aplicații pot citi serviciile acestui computer prin Better Windows Services. Asistentul se uită, iar dumneavoastră decideți. Nimic nu se schimbă până nu apăsați butonul.</p>
+    <p>Această pagină folosește <a href="{{url:download}}">Better Windows Services</a>, un program gratuit pentru gestionarea serviciilor Windows. <code>bws</code> este linia lui de comandă.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Ce puteți întreba</h2>
+    <p>Întrebați cu propriile cuvinte. Asistentul se uită la acest computer în loc să ghicească.</p>
+    <ul class="points">
+      <li>Ce servicii ar trebui să ruleze și nu rulează?</li>
+      <li>Ce s-a schimbat de la instantaneul pe care l-am făcut luni?</li>
+      <li>Cine a schimbat tipul de pornire al serviciului Spooler și când?</li>
+      <li>Ce s-ar opri împreună cu SQL Server?</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Activați-l</h2>
+    <p>Un asistent nu poate face nimic până nu îi permiteți. În fereastră, la <em>Settings</em>, <em>AI assistants</em>, alegeți cât de departe poate merge. Sau folosiți una dintre aceste comenzi:</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Comandă</th><th>Ce poate face un asistent</th></tr></thead>
+        <tbody>
+          <tr><td><code>bws mcp deny</code></td><td>Nimic. Așa este la început</td></tr>
+          <tr><td><code>bws mcp allow read</code></td><td>Să citească serviciile, driverele, instantaneele și istoricul modificărilor acestui computer și să afle ce ar face o schimbare</td></tr>
+          <tr><td><code>bws mcp allow change</code></td><td>La fel, plus să salveze un instantaneu și să vă ceară o schimbare</td></tr>
+          <tr><td><code>bws mcp allow risky</code></td><td>La fel, plus să ceară schimbări riscante, cum ar fi încheierea unui proces sau rularea unui serviciu sub alt cont</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Adăugați-l în aplicația dumneavoastră</h2>
+    <p>Prima comandă listează aplicațiile. A doua spune ce trebuie adăugat într-una dintre ele. Fereastra arată același lucru, cu un buton care îl copiază.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws mcp config</span>
+<span class="c">$</span> <span class="k">bws mcp config claude-desktop</span></code></pre>
+    <p>Funcționează cu Claude Desktop, Claude Code, VS Code, Codex, ChatGPT, Gemini CLI și alte aplicații care pornesc servere MCP pe acest computer. MCP este modul în care astfel de aplicații se conectează la alte programe.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Când cere o schimbare</h2>
+    <ol class="prose-list">
+      <li>Fereastra se deschide cu planul. Spune că l-a cerut un asistent AI, ce este riscant și fiecare pas.</li>
+      <li>Citiți-l. Încă nu s-a schimbat nimic.</li>
+      <li>Apăsați butonul ca să îl executați. Dacă închideți planul, totul rămâne cum este.</li>
+    </ol>
+    <p>Un asistent nu trimite niciodată o parolă. Când o schimbare are nevoie de una, o tastați dumneavoastră în fereastră.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Înainte să îl activați</h2>
+    <ul class="points">
+      <li><strong>Ce citește un asistent ajunge la compania din spatele lui.</strong> Acest program răspunde aplicației de pe computerul dumneavoastră, iar aplicația trimite răspunsurile mai departe.</li>
+      <li><strong>Asta limitează doar ce face prin acest program.</strong> O aplicație care poate rula comenzi într-un terminal poate face acolo tot ce puteți face și dumneavoastră.</li>
+      <li><strong>Citiți fiecare plan.</strong> Numele și descrierile serviciilor sunt scrise de cei care le-au creat, iar una ar putea fi scrisă ca să convingă un asistent să facă ceva.</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Descărcați pentru Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Referința completă</a>
+    </div>
+  </div>
+</section>

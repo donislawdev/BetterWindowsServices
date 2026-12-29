@@ -1,0 +1,81 @@
+<meta name="title" content="Služby Windows v Claude, ChatGPT a VS Code přes MCP">
+<meta name="description" content="Nechte asistenta AI podívat se na služby vašeho počítače a požádat vás o změnu. Nic se nezmění, dokud nestisknete tlačítko. Zdarma a na začátku vypnuté.">
+<meta name="nav" content="Asistenti AI">
+<meta name="translated-from" content="03d81690d430">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Průvodce</span>
+    <h1>Nechte asistenta AI podívat se na služby Windows</h1>
+    <p class="lede">Claude, ChatGPT, VS Code a další aplikace mohou číst služby tohoto počítače přes Better Windows Services. Asistent se dívá a vy rozhodujete. Nic se nezmění, dokud nestisknete tlačítko.</p>
+    <p>Tato stránka používá <a href="{{url:download}}">Better Windows Services</a>, bezplatný program pro správu služeb Windows. <code>bws</code> je jeho příkazový řádek.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Na co se můžete zeptat</h2>
+    <p>Ptejte se vlastními slovy. Asistent se podívá na tento počítač, místo aby hádal.</p>
+    <ul class="points">
+      <li>Které služby mají běžet, a neběží?</li>
+      <li>Co se změnilo od snímku, který jsem pořídil v pondělí?</li>
+      <li>Kdo změnil typ spouštění služby Spooler a kdy?</li>
+      <li>Co by se zastavilo spolu s SQL Serverem?</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Zapněte to</h2>
+    <p>Asistent nesmí nic, dokud to nepovolíte. Jak daleko smí zajít, zvolíte v okně v <em>Settings</em>, <em>AI assistants</em>, nebo jedním z těchto příkazů:</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Příkaz</th><th>Co smí asistent</th></tr></thead>
+        <tbody>
+          <tr><td><code>bws mcp deny</code></td><td>Nic. Tak to začíná</td></tr>
+          <tr><td><code>bws mcp allow read</code></td><td>Číst služby, ovladače, snímky a historii změn tohoto počítače a zjistit, co by změna udělala</td></tr>
+          <tr><td><code>bws mcp allow change</code></td><td>Totéž a navíc uložit snímek a požádat vás o změnu</td></tr>
+          <tr><td><code>bws mcp allow risky</code></td><td>Totéž a navíc požádat i o riskantní změny, například ukončení procesu nebo běh služby pod jiným účtem</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Přidejte to do své aplikace</h2>
+    <p>První příkaz vypíše aplikace. Druhý řekne, co do jedné z nich přidat. Okno ukazuje totéž a má tlačítko, které to zkopíruje.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws mcp config</span>
+<span class="c">$</span> <span class="k">bws mcp config claude-desktop</span></code></pre>
+    <p>Funguje s Claude Desktop, Claude Code, VS Code, Codex, ChatGPT, Gemini CLI a dalšími aplikacemi, které na tomto počítači spouštějí servery MCP. MCP je způsob, jakým se takové aplikace připojují k jiným programům.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Když požádá o změnu</h2>
+    <ol class="prose-list">
+      <li>Otevře se okno s plánem. Říká, že o to požádal asistent AI, co je na tom riskantní, a uvádí každý krok.</li>
+      <li>Přečtěte si ho. Zatím se nic nezměnilo.</li>
+      <li>Stisknutím tlačítka ho provedete. Když plán zavřete, všechno zůstane, jak je.</li>
+    </ol>
+    <p>Asistent nikdy neposílá heslo. Když ho změna potřebuje, napíšete ho v okně sami.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Než to zapnete</h2>
+    <ul class="points">
+      <li><strong>Co asistent přečte, dostane společnost, která ho provozuje.</strong> Tento program odpovídá aplikaci na vašem počítači a ta odpovědi posílá dál.</li>
+      <li><strong>Omezuje to jen to, co asistent dělá přes tento program.</strong> Aplikace, která smí spouštět příkazy v terminálu, tam může totéž co vy.</li>
+      <li><strong>Čtěte každý plán.</strong> Názvy a popisy služeb píše ten, kdo je vytvořil, a některý by mohl být napsaný tak, aby asistenta k něčemu přemluvil.</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Stáhnout pro Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Úplná reference</a>
+    </div>
+  </div>
+</section>

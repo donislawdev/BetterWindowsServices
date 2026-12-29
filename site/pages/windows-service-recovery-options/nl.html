@@ -1,7 +1,7 @@
 <meta name="title" content="Een Windows-service automatisch herstarten na een fout">
 <meta name="description" content="Laat Windows een vastgelopen service opnieuw starten. Wat de eerste, tweede en latere fouten betekenen en hoe u veel services tegelijk instelt.">
 <meta name="nav" content="Een service herstarten na een fout">
-<meta name="translated-from" content="1a4c7c232ffd">
+<meta name="translated-from" content="c6fa034e71ad">
 
 <section class="band page-title">
   <div class="wrap">
@@ -42,7 +42,7 @@
     <p>Dit voorbeeld vraagt om opnieuw starten na één minuut, de volgende keer na vijf minuten en daarna niets meer. De telling wordt gewist na een dag zonder fout.</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m nothing --reset 1d --dry-run</span></code></pre>
     <p>Laat <code>--dry-run</code> weg om het uit te voeren, in een terminal die als administrator is geopend. Wat u niet noemt, blijft zoals het was, en het verslag geeft u de opdracht die de oude instellingen terugzet.</p>
-    <p>Selecteer in het venster een of meer services en kies <em>Edit...</em> en daarna <em>Set recovery...</em>. Het plan onder het formulier verandert terwijl u typt.</p>
+    <p>Selecteer in het venster een of meer services en kies <em>More</em> en daarna <em>Set recovery...</em>. Het plan onder het formulier verandert terwijl u typt.</p>
   </div>
 </section>
 

@@ -1,7 +1,7 @@
 <meta name="title" content="Проверка, что служба Windows работает, для мониторинга">
 <meta name="description" content="Одна команда говорит, такие ли службы Windows, какими должны быть, и завершается кодом, который прочтёт скрипт, Планировщик заданий или мониторинг. Без агента.">
 <meta name="nav" content="Проверка, что службы работают">
-<meta name="translated-from" content="2487cab148ef">
+<meta name="translated-from" content="2912897da686">
 
 <section class="band page-title">
   <div class="wrap">
@@ -28,6 +28,18 @@ As expected: 1 checked, 1 passed.</code></pre>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no" --expect status:running</span></code></pre>
     <p>Первый ответ часто - нет, потому что некоторые автоматические службы останавливаются сами, когда им нечего делать. Исключите их по имени и сохраните команду:</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no !name:=sppsvc,=edgeupdate" --expect status:running</span></code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Задайте этот вопрос в окне</h2>
+    <ol class="prose-list">
+      <li>Сузьте список до служб, которые хотите проверить, с помощью вкладок, фильтров или поиска.</li>
+      <li>В разделе <em>Audit</em> выберите <em>Check this list...</em> и напишите, какими они должны быть, например <code>status:running</code>.</li>
+      <li>Нажмите <em>Check</em>. Окно назовёт каждую службу, которая не прошла проверку, и скажет, какая она сейчас.</li>
+    </ol>
+    <p>Под ответом стоит та же проверка в виде команды <code>bws check</code>, готовая для копирования в скрипт.</p>
   </div>
 </section>
 

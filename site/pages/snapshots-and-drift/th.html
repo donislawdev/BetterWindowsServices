@@ -1,7 +1,7 @@
 <meta name="title" content="สแนปช็อตและดริฟต์ - อะไรเปลี่ยนไปบนเครื่องนี้ตั้งแต่เมื่อวาน">
 <meta name="description" content="บันทึกทุกบริการ Windows ลงไฟล์ JSON แล้วถามว่าอะไรเปลี่ยนไป การกำหนดค่ารายงานแยกจากสถานะการทำงาน และรหัสออก 5 แจ้งเตือนคนได้">
 <meta name="nav" content="สแนปช็อตและดริฟต์">
-<meta name="translated-from" content="9efb2d44b955">
+<meta name="translated-from" content="c70d7f9319b8">
 
 <section class="band page-title">
   <div class="wrap">
@@ -25,17 +25,19 @@
   <div class="wrap">
     <h2>แล้วถามว่าต่างอย่างไร</h2>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live --exit-code</span>
-Changed (2):
+Settings changed (1):
   Spooler  Print Spooler
-    <span class="d">startType: Manual -&gt; Automatic</span>
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
-  wlidsvc  Microsoft Account Sign-in Assistant
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
+    <span class="d">startType: Automatic -&gt; Manual</span>
+      <span class="m">last recorded 2026-12-22 10:13:13 by WEB01\Administrator: auto start -&gt; demand start</span>
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in running state.</code></pre>
+Running or stopped (1):
+  <span class="m">Stopped -&gt; Running (1): wlidsvc</span>
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.</code></pre>
     <div class="split">
       <ul class="points points-ok">
-        <li><strong>การกำหนดค่าและสถานะการทำงานรายงานแยกกัน</strong> สแนปช็อตสองชุดที่ห่างกันหนึ่งวันต่างกันตรงสิ่งที่บังเอิญทำงานอยู่ และแทบไม่มีส่วนไหนเป็นดริฟต์ ถ้าปนกัน บรรทัดเดียวที่สำคัญ คือประเภทการเริ่มต้นที่ใครสักคนเปลี่ยน จะจมอยู่ใต้อีกสี่สิบบรรทัดที่ไม่สำคัญ</li>
+        <li><strong>การตั้งค่า โปรแกรมที่ถูกแทนที่ และสถานะการทำงานรายงานแยกกัน</strong> สแนปช็อตสองชุดที่ห่างกันหนึ่งวันต่างกันตรงสิ่งที่บังเอิญทำงานอยู่ และการอัปเดต Windows ครั้งหนึ่งแทนที่ไฟล์หลายร้อยไฟล์พร้อมกัน แทบไม่มีส่วนไหนเป็นดริฟต์ ถ้าปนกัน บรรทัดเดียวที่สำคัญ คือประเภทการเริ่มต้นที่ใครสักคนเปลี่ยน จะจมอยู่ใต้อีกสี่สิบบรรทัดที่ไม่สำคัญ</li>
+        <li><strong>บอกด้วยว่าใครเปลี่ยนประเภทการเริ่มต้น ถ้า Windows บันทึกไว้</strong> การเปรียบเทียบกับคอมพิวเตอร์เครื่องนี้อ่านบันทึกระบบด้วย และการเปลี่ยนแปลงล่าสุดที่พบในนั้นจะอยู่ใต้บรรทัด: เมื่อไร ใคร และจากอะไรเป็นอะไร</li>
         <li><strong>สิ่งที่เปรียบเทียบไม่ได้จะถูกแสดงไว้ ไม่ถูกซ่อน</strong> ฟิลด์ที่สแนปช็อตหนึ่งในสองชุดไม่เคยอ่าน เพราะเซสชันนั้นไม่มีสิทธิ์ จะแสดงเป็น <em>not compared</em> ใต้รายการนั้น และสรุปนับรายการเหล่านั้น ดังนั้น diff ที่บอกว่า <em>ไม่มีอะไรเปลี่ยน</em> หมายถึงไม่มีอะไรเปลี่ยนในสิ่งที่ทั้งสองฝั่งมองเห็น</li>
       </ul>
       <ul class="points points-ok">
@@ -43,7 +45,7 @@ Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in runnin
         <li><strong>สองไฟล์ ไม่ใช่แค่ไฟล์กับเครื่องนี้</strong> สร้างหนึ่งชุดบนสเตจจิงและหนึ่งชุดบนโปรดักชันแล้ว diff กันที่ไหนก็ได้ คำตอบของ <em>ทำไมสเตจจิงต่างออกไป</em> ไม่ต้องมีเครื่องไหนอยู่ตรงนั้น</li>
       </ul>
     </div>
-    <p><strong>หน้าต่างทำสิ่งเดียวกันภายใต้ <em>Audit</em></strong> <em>Take snapshot...</em> เขียนไฟล์แบบเดียวกัน พร้อมหมายเหตุถ้าคุณพิมพ์ และ <em>Compare with this machine...</em> หรือ <em>Compare two snapshots...</em> แสดงสิ่งที่เปลี่ยนแทนรายชื่อ หนึ่งแถวต่อฟิลด์ โดยทุกสิ่งที่ทำให้การเปรียบเทียบไม่แม่นยำเต็มที่จะบอกไว้เหนือตาราง <em>Show</em> จำกัดให้เหลือเฉพาะความต่างหรือฟิลด์เดียว และ <em>Export...</em> เขียนลงไฟล์ CSV</p>
+    <p><strong>หน้าต่างทำสิ่งเดียวกันภายใต้ <em>Audit</em></strong> <em>Take snapshot...</em> เขียนไฟล์แบบเดียวกัน พร้อมหมายเหตุถ้าคุณพิมพ์ และ <em>Compare with this machine...</em> หรือ <em>Compare two snapshots...</em> แสดงสิ่งที่เปลี่ยนแทนรายชื่อ โดยทุกสิ่งที่ทำให้การเปรียบเทียบไม่แม่นยำเต็มที่จะบอกไว้เหนือตาราง <em>Show</em> จำกัดให้เหลือเฉพาะการเปลี่ยนแปลงชนิดเดียวหรือฟิลด์เดียว และ <em>Export...</em> เขียนลงไฟล์ CSV</p>
   </div>
 </section>
 

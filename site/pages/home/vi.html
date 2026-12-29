@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - thay thế services.msc có tìm kiếm">
 <meta name="description" content="Công cụ thay thế services.msc miễn phí, mã nguồn mở. Tìm dịch vụ bằng ngôn ngữ truy vấn, xem trước mọi thay đổi và biết điều gì đã lệch kể từ hôm qua.">
 <meta name="nav" content="Trang chủ">
-<meta name="translated-from" content="230bd3e16f5b">
+<meta name="translated-from" content="100019059e90">
 
 <!--
   Trang chủ. Mỗi câu ở đây đều có câu tương ứng trong README.md, và câu đó đã được kiểm tra với
@@ -148,16 +148,17 @@
     <p class="lede">Một bản chụp là cả máy tại một thời điểm - mọi dịch vụ và trình điều khiển, với kiểu khởi động, tài khoản, đường dẫn khởi chạy, mã băm và người ký của tệp, các phụ thuộc, trình kích hoạt, đặc quyền và bộ mô tả bảo mật. Nó là JSON với một trường mỗi dòng, nên có thể đưa vào kho mã và <code>git diff</code> đọc được nó.</p>
     <div class="split">
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live --exit-code</span>
-Changed (2):
+Settings changed (1):
   Spooler  Print Spooler
-    <span class="d">startType: Manual -&gt; Automatic</span>
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
-  wlidsvc  Microsoft Account Sign-in Assistant
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
+    <span class="d">startType: Automatic -&gt; Manual</span>
+      <span class="m">last recorded 2026-12-22 10:13:13 by WEB01\Administrator: auto start -&gt; demand start</span>
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in running state.</code></pre>
+Running or stopped (1):
+  <span class="m">Stopped -&gt; Running (1): wlidsvc</span>
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.</code></pre>
       <ul class="points points-ok">
-        <li><strong>Cấu hình và trạng thái chạy được báo riêng.</strong> Hai bản chụp cách nhau một ngày khác nhau ở những gì tình cờ đang chạy và hầu như không có gì trong đó là sai lệch - kiểu khởi động đã thay đổi mới là dòng cần đọc.</li>
+        <li><strong>Thiết lập, chương trình bị thay thế và trạng thái chạy được báo riêng.</strong> Hai bản chụp cách nhau một ngày khác nhau ở những gì tình cờ đang chạy, và một bản cập nhật Windows thay thế hàng trăm tệp cùng lúc. Hầu như không có gì trong đó là sai lệch. Dòng cần đọc là kiểu khởi động đã thay đổi.</li>
         <li><strong>Những gì không thể so sánh được liệt kê, không bị giấu.</strong> Một trường mà một bản chụp chưa bao giờ đọc sẽ hiện ra là <em>not compared</em>, nên một lần so sánh nói <em>không có gì thay đổi</em> nghĩa là không có gì thay đổi trong những gì cả hai phía đều thấy được.</li>
         <li><strong><code>--exit-code</code> kết thúc bằng <code>5</code> khi cấu hình khác nhau</strong>, để một tác vụ theo lịch có thể chụp lúc triển khai và gọi ai đó vào đêm đầu tiên máy bị lệch.</li>
         <li><strong>Hai máy, hai tệp.</strong> Chụp một bản trên môi trường thử nghiệm và một bản trên môi trường sản xuất rồi so sánh chúng ở bất cứ đâu.</li>

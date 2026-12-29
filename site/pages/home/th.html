@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - ทางเลือกแทน services.msc พร้อมระบบค้นหา">
 <meta name="description" content="ทางเลือกแทน services.msc ที่ฟรีและโอเพนซอร์ส ค้นหาบริการด้วยภาษาคิวรี ดูตัวอย่างทุกการเปลี่ยนแปลงก่อนทำงาน และดูว่าอะไรดริฟต์ไปตั้งแต่เมื่อวาน">
 <meta name="nav" content="หน้าแรก">
-<meta name="translated-from" content="230bd3e16f5b">
+<meta name="translated-from" content="100019059e90">
 
 <!--
   หน้าแรก ทุกประโยคในหน้านี้มีคู่ใน README.md ซึ่งผ่านการตรวจเทียบกับโปรแกรมที่กำลังทำงานก่อนเขียน
@@ -146,16 +146,17 @@
     <p class="lede">สแนปช็อตคือเครื่องทั้งเครื่อง ณ ช่วงเวลาหนึ่ง ทุกบริการและไดรเวอร์ พร้อมประเภทการเริ่มต้น บัญชี พาธการเปิดใช้งาน แฮชและผู้ลงลายเซ็นของไฟล์ การพึ่งพา ทริกเกอร์ สิทธิพิเศษ และ security descriptor เป็น JSON ที่มีหนึ่งฟิลด์ต่อบรรทัด จึงเก็บในรีโพซิทอรีได้ และ <code>git diff</code> อ่านได้</p>
     <div class="split">
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live --exit-code</span>
-Changed (2):
+Settings changed (1):
   Spooler  Print Spooler
-    <span class="d">startType: Manual -&gt; Automatic</span>
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
-  wlidsvc  Microsoft Account Sign-in Assistant
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
+    <span class="d">startType: Automatic -&gt; Manual</span>
+      <span class="m">last recorded 2026-12-22 10:13:13 by WEB01\Administrator: auto start -&gt; demand start</span>
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in running state.</code></pre>
+Running or stopped (1):
+  <span class="m">Stopped -&gt; Running (1): wlidsvc</span>
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.</code></pre>
       <ul class="points points-ok">
-        <li><strong>การกำหนดค่าและสถานะการทำงานรายงานแยกกัน</strong> สแนปช็อตสองชุดที่ห่างกันหนึ่งวันต่างกันตรงสิ่งที่บังเอิญทำงานอยู่ และแทบไม่มีส่วนไหนเป็นดริฟต์ ประเภทการเริ่มต้นที่เปลี่ยนคือบรรทัดที่ควรอ่าน</li>
+        <li><strong>การตั้งค่า โปรแกรมที่ถูกแทนที่ และสถานะการทำงานรายงานแยกกัน</strong> สแนปช็อตสองชุดที่ห่างกันหนึ่งวันต่างกันตรงสิ่งที่บังเอิญทำงานอยู่ และการอัปเดต Windows ครั้งหนึ่งแทนที่ไฟล์หลายร้อยไฟล์พร้อมกัน แทบไม่มีส่วนไหนเป็นดริฟต์ บรรทัดที่ควรอ่านคือประเภทการเริ่มต้นที่เปลี่ยน</li>
         <li><strong>สิ่งที่เปรียบเทียบไม่ได้จะถูกแสดงไว้ ไม่ถูกซ่อน</strong> ฟิลด์ที่สแนปช็อตหนึ่งไม่เคยอ่านจะแสดงเป็น <em>not compared</em> ดังนั้น diff ที่บอกว่า <em>ไม่มีอะไรเปลี่ยน</em> หมายถึงไม่มีอะไรเปลี่ยนในสิ่งที่ทั้งสองฝั่งมองเห็น</li>
         <li><strong><code>--exit-code</code> จบด้วย <code>5</code> เมื่อการกำหนดค่าต่างกัน</strong> งานตามกำหนดเวลาจึงสร้างสแนปช็อตตอนติดตั้งใช้งานและแจ้งคนในคืนแรกที่เครื่องดริฟต์ได้</li>
         <li><strong>สองเครื่อง สองไฟล์</strong> สร้างสแนปช็อตบนสเตจจิงหนึ่งชุดและบนโปรดักชันหนึ่งชุด แล้ว diff กันที่ไหนก็ได้</li>

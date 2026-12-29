@@ -1,0 +1,23 @@
+{
+  "_note": "Search page: Windows services from an AI assistant, over MCP.",
+  "id": "windows-services-mcp",
+  "order": 190,
+  "nav": false,
+  "footer": "guides",
+  "related": ["what-should-be-running", "who-changed-a-windows-service", "snapshots-and-drift"],
+  "slug": {
+    "en": "windows-services-mcp",
+    "de": "windows-dienste-ki-assistent-mcp",
+    "fr": "services-windows-assistant-ia-mcp",
+    "pl": "uslugi-windows-asystent-ai-mcp",
+    "es": "servicios-windows-asistente-ia-mcp",
+    "it": "servizi-windows-assistente-ia-mcp",
+    "nl": "windows-services-ai-assistent-mcp",
+    "pt-br": "servicos-windows-assistente-ia-mcp",
+    "cs": "sluzby-windows-asistent-ai-mcp",
+    "id": "layanan-windows-asisten-ai-mcp",
+    "ro": "servicii-windows-asistent-ai-mcp",
+    "tr": "windows-hizmetleri-yapay-zeka-mcp",
+    "vi": "dich-vu-windows-tro-ly-ai-mcp"
+  }
+}

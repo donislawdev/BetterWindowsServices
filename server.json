@@ -1,0 +1,12 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.donislawdev/better-windows-services",
+  "title": "Better Windows Services",
+  "description": "See the services of a Windows PC and ask for changes. The person confirms each one in a window.",
+  "version": "0.7.0",
+  "repository": {
+    "url": "https://github.com/donislawdev/BetterWindowsServices",
+    "source": "github"
+  },
+  "websiteUrl": "https://betterwindowsservices.donislawdev.com/windows-services-mcp/"
+}

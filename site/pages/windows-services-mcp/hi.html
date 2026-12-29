@@ -1,0 +1,81 @@
+<meta name="title" content="Claude, ChatGPT और VS Code में Windows सेवाएँ, MCP से">
+<meta name="description" content="AI असिस्टेंट को अपने PC की सेवाएँ देखने दें और बदलाव माँगने दें। जब तक आप बटन न दबाएँ, कुछ नहीं बदलता। मुफ़्त, और शुरू में बंद।">
+<meta name="nav" content="AI असिस्टेंट">
+<meta name="translated-from" content="03d81690d430">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">गाइड</span>
+    <h1>AI असिस्टेंट को अपनी Windows सेवाएँ देखने दें</h1>
+    <p class="lede">Claude, ChatGPT, VS Code और दूसरे ऐप Better Windows Services के ज़रिए इस कंप्यूटर की सेवाएँ पढ़ सकते हैं। असिस्टेंट देखता है, और फ़ैसला आप करते हैं। जब तक आप बटन न दबाएँ, कुछ नहीं बदलता।</p>
+    <p>यह पृष्ठ <a href="{{url:download}}">Better Windows Services</a> का उपयोग करता है, जो Windows सेवाएँ प्रबंधित करने का मुफ़्त प्रोग्राम है। <code>bws</code> इसकी कमांड लाइन है।</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>आप क्या पूछ सकते हैं</h2>
+    <p>अपने शब्दों में पूछें। असिस्टेंट अंदाज़ा लगाने के बजाय इस कंप्यूटर को देखता है।</p>
+    <ul class="points">
+      <li>कौन-सी सेवाएँ चलनी चाहिए पर चल नहीं रहीं?</li>
+      <li>सोमवार को लिए गए मेरे स्नैपशॉट के बाद क्या बदला?</li>
+      <li>Spooler का स्टार्टअप प्रकार किसने बदला, और कब?</li>
+      <li>SQL Server के साथ और क्या-क्या रुक जाएगा?</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>इसे चालू करें</h2>
+    <p>जब तक आप अनुमति न दें, असिस्टेंट कुछ नहीं कर सकता। वह कितना आगे जा सकता है, यह विंडो में <em>Settings</em>, <em>AI assistants</em> के अंतर्गत चुनें, या इनमें से किसी कमांड से:</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>कमांड</th><th>असिस्टेंट क्या कर सकता है</th></tr></thead>
+        <tbody>
+          <tr><td><code>bws mcp deny</code></td><td>कुछ नहीं। शुरुआत ऐसे ही होती है</td></tr>
+          <tr><td><code>bws mcp allow read</code></td><td>इस कंप्यूटर की सेवाएँ, ड्राइवर, स्नैपशॉट और बदलावों का इतिहास पढ़ना, और यह पता लगाना कि कोई बदलाव क्या करेगा</td></tr>
+          <tr><td><code>bws mcp allow change</code></td><td>यही सब, साथ में स्नैपशॉट सहेजना और आपसे बदलाव माँगना</td></tr>
+          <tr><td><code>bws mcp allow risky</code></td><td>यही सब, साथ में जोखिम वाले बदलाव भी माँगना, जैसे कोई प्रोसेस ख़त्म करना या सेवा को दूसरे खाते से चलाना</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>इसे अपने ऐप में जोड़ें</h2>
+    <p>पहली कमांड ऐप की सूची दिखाती है। दूसरी बताती है कि उनमें से किसी एक में क्या जोड़ना है। विंडो भी यही दिखाती है, और वहाँ इसे कॉपी करने का बटन है।</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws mcp config</span>
+<span class="c">$</span> <span class="k">bws mcp config claude-desktop</span></code></pre>
+    <p>यह Claude Desktop, Claude Code, VS Code, Codex, ChatGPT, Gemini CLI और उन दूसरे ऐप के साथ काम करता है जो इस कंप्यूटर पर MCP सर्वर शुरू करते हैं। MCP वह तरीका है जिससे ऐसे ऐप दूसरे प्रोग्राम से जुड़ते हैं।</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>जब वह बदलाव माँगे</h2>
+    <ol class="prose-list">
+      <li>योजना के साथ विंडो खुलती है। वह बताती है कि इसे AI असिस्टेंट ने माँगा, इसमें जोखिम क्या है, और हर चरण।</li>
+      <li>इसे पढ़ें। अभी तक कुछ नहीं बदला है।</li>
+      <li>इसे लागू करने के लिए बटन दबाएँ। योजना बंद करने पर सब कुछ जैसा है वैसा ही रहता है।</li>
+    </ol>
+    <p>असिस्टेंट कभी पासवर्ड नहीं भेजता। जब किसी बदलाव के लिए पासवर्ड चाहिए, तो आप खुद उसे विंडो में लिखते हैं।</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>चालू करने से पहले</h2>
+    <ul class="points">
+      <li><strong>असिस्टेंट जो पढ़ता है, वह उसे चलाने वाली कंपनी तक पहुँचता है।</strong> यह प्रोग्राम आपके कंप्यूटर के ऐप को जवाब देता है, और ऐप वे जवाब आगे भेजता है।</li>
+      <li><strong>यह सिर्फ़ उसे सीमित करता है जो वह इस प्रोग्राम से करता है।</strong> जिस ऐप को टर्मिनल में कमांड चलाने की अनुमति है, वह वहाँ वह सब कर सकता है जो आप कर सकते हैं।</li>
+      <li><strong>हर योजना पढ़ें।</strong> सेवाओं के नाम और विवरण उन्हें बनाने वाले लिखते हैं, और कोई विवरण असिस्टेंट को किसी काम के लिए फुसलाने को लिखा गया हो सकता है।</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Windows के लिए डाउनलोड करें</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">पूरा संदर्भ</a>
+    </div>
+  </div>
+</section>

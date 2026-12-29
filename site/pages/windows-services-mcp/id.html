@@ -1,0 +1,81 @@
+<meta name="title" content="Layanan Windows di Claude, ChatGPT, dan VS Code lewat MCP">
+<meta name="description" content="Biarkan asisten AI melihat layanan di PC Anda dan meminta perubahan kepada Anda. Tidak ada yang berubah sampai Anda menekan tombolnya. Gratis dan awalnya nonaktif.">
+<meta name="nav" content="Asisten AI">
+<meta name="translated-from" content="03d81690d430">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Panduan</span>
+    <h1>Biarkan asisten AI melihat layanan Windows Anda</h1>
+    <p class="lede">Claude, ChatGPT, VS Code, dan aplikasi lain dapat membaca layanan komputer ini melalui Better Windows Services. Asisten melihat, dan Anda yang memutuskan. Tidak ada yang berubah sampai Anda menekan tombolnya.</p>
+    <p>Halaman ini memakai <a href="{{url:download}}">Better Windows Services</a>, program gratis untuk mengelola layanan Windows. <code>bws</code> adalah baris perintahnya.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Apa yang bisa Anda tanyakan</h2>
+    <p>Bertanyalah dengan kata-kata Anda sendiri. Asisten melihat komputer ini, bukan menebak.</p>
+    <ul class="points">
+      <li>Layanan mana yang seharusnya berjalan tetapi tidak berjalan?</li>
+      <li>Apa yang berubah sejak snapshot yang saya ambil hari Senin?</li>
+      <li>Siapa yang mengubah tipe startup Spooler, dan kapan?</li>
+      <li>Apa yang akan ikut berhenti bersama SQL Server?</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Aktifkan</h2>
+    <p>Asisten tidak boleh melakukan apa pun sampai Anda mengizinkannya. Di jendela, pada <em>Settings</em>, <em>AI assistants</em>, pilih seberapa jauh ia boleh bertindak. Atau gunakan salah satu perintah ini:</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Perintah</th><th>Yang boleh dilakukan asisten</th></tr></thead>
+        <tbody>
+          <tr><td><code>bws mcp deny</code></td><td>Tidak ada. Begitulah awalnya</td></tr>
+          <tr><td><code>bws mcp allow read</code></td><td>Membaca layanan, driver, snapshot, dan riwayat perubahan komputer ini, serta menghitung akibat suatu perubahan</td></tr>
+          <tr><td><code>bws mcp allow change</code></td><td>Sama, ditambah menyimpan snapshot dan meminta perubahan kepada Anda</td></tr>
+          <tr><td><code>bws mcp allow risky</code></td><td>Sama, ditambah meminta perubahan yang berisiko, seperti mengakhiri proses atau menjalankan layanan dengan akun lain</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Tambahkan ke aplikasi Anda</h2>
+    <p>Perintah pertama menampilkan daftar aplikasi. Perintah kedua memberi tahu apa yang harus ditambahkan ke salah satunya. Jendela menampilkan hal yang sama, dengan tombol untuk menyalinnya.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws mcp config</span>
+<span class="c">$</span> <span class="k">bws mcp config claude-desktop</span></code></pre>
+    <p>Ini berfungsi dengan Claude Desktop, Claude Code, VS Code, Codex, ChatGPT, Gemini CLI, dan aplikasi lain yang menjalankan server MCP di komputer ini. MCP adalah cara aplikasi seperti itu terhubung ke program lain.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Saat asisten meminta perubahan</h2>
+    <ol class="prose-list">
+      <li>Jendela terbuka dengan rencananya. Tertulis bahwa asisten AI yang memintanya, apa risikonya, dan setiap langkahnya.</li>
+      <li>Bacalah. Belum ada yang berubah.</li>
+      <li>Tekan tombolnya untuk menjalankannya. Jika Anda menutup rencana itu, semuanya tetap seperti semula.</li>
+    </ol>
+    <p>Asisten tidak pernah mengirim kata sandi. Jika suatu perubahan memerlukannya, Anda sendiri yang mengetiknya di jendela.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Sebelum Anda mengaktifkannya</h2>
+    <ul class="points">
+      <li><strong>Apa yang dibaca asisten dikirim ke perusahaan di baliknya.</strong> Program ini menjawab aplikasi di komputer Anda, dan aplikasi itu meneruskan jawabannya.</li>
+      <li><strong>Ini hanya membatasi apa yang dilakukannya lewat program ini.</strong> Aplikasi yang boleh menjalankan perintah di terminal dapat melakukan di sana semua yang dapat Anda lakukan.</li>
+      <li><strong>Baca setiap rencana.</strong> Nama dan deskripsi layanan ditulis oleh pembuatnya, dan salah satunya bisa saja ditulis untuk membujuk asisten melakukan sesuatu.</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Unduh untuk Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Referensi lengkap</a>
+    </div>
+  </div>
+</section>

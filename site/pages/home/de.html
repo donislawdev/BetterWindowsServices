@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - ein services.msc-Ersatz mit Suche">
 <meta name="description" content="Quelloffener, kostenloser services.msc-Ersatz. Dienste per Abfragesprache durchsuchen, jede Änderung vorab ansehen, sehen, was seit gestern abgedriftet ist.">
 <meta name="nav" content="Start">
-<meta name="translated-from" content="230bd3e16f5b">
+<meta name="translated-from" content="100019059e90">
 
 <!--
   Die Startseite. Jeder Satz hat eine Entsprechung in README.md, die gegen das laufende Programm
@@ -149,16 +149,17 @@
     <p class="lede">Ein Snapshot ist der ganze Rechner in einem Augenblick - jeder Dienst und jeder Treiber mit Starttyp, Konto, Startpfad, Hash und Signierer seiner Datei, Abhängigkeiten, Triggern, Privilegien und Sicherheitsdeskriptor. Er ist JSON mit einem Feld pro Zeile, sodass er in ein Repository passt und <code>git diff</code> ihn lesen kann.</p>
     <div class="split">
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live --exit-code</span>
-Changed (2):
+Settings changed (1):
   Spooler  Print Spooler
-    <span class="d">startType: Manual -&gt; Automatic</span>
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
-  wlidsvc  Microsoft Account Sign-in Assistant
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
+    <span class="d">startType: Automatic -&gt; Manual</span>
+      <span class="m">last recorded 2026-12-22 10:13:13 by WEB01\Administrator: auto start -&gt; demand start</span>
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in running state.</code></pre>
+Running or stopped (1):
+  <span class="m">Stopped -&gt; Running (1): wlidsvc</span>
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.</code></pre>
       <ul class="points points-ok">
-        <li><strong>Konfiguration und Laufzustand werden getrennt gemeldet.</strong> Zwei Snapshots im Abstand eines Tages unterscheiden sich darin, was gerade läuft, und fast nichts davon ist Drift - die Zeile mit dem geänderten Starttyp ist die, die man lesen muss.</li>
+        <li><strong>Einstellungen, ersetzte Programme und Laufzustand werden getrennt gemeldet.</strong> Zwei Snapshots im Abstand eines Tages unterscheiden sich darin, was gerade läuft, und ein Windows-Update ersetzt Hunderte Dateien auf einmal. Fast nichts davon ist Drift. Die Zeile, die man lesen muss, ist der geänderte Starttyp.</li>
         <li><strong>Was sich nicht vergleichen ließ, wird aufgelistet und nicht versteckt.</strong> Ein Feld, das ein Snapshot nie gelesen hat, erscheint als <em>not compared</em>, sodass ein Vergleich, der <em>nichts hat sich geändert</em> sagt, bedeutet: nichts hat sich in dem geändert, was beide Seiten sehen konnten.</li>
         <li><strong><code>--exit-code</code> endet mit <code>5</code>, wenn sich die Konfiguration unterscheidet</strong>, sodass eine geplante Aufgabe bei der Bereitstellung einen Snapshot machen und in der ersten Nacht, in der der Rechner abdriftet, jemanden alarmieren kann.</li>
         <li><strong>Zwei Rechner, zwei Dateien.</strong> Machen Sie einen Snapshot auf dem Staging- und einen auf dem Produktivsystem und vergleichen Sie sie irgendwo.</li>

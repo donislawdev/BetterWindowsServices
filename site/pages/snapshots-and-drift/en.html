@@ -24,17 +24,19 @@
   <div class="wrap">
     <h2>Then ask what is different</h2>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live --exit-code</span>
-Changed (2):
+Settings changed (1):
   Spooler  Print Spooler
-    <span class="d">startType: Manual -&gt; Automatic</span>
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
-  wlidsvc  Microsoft Account Sign-in Assistant
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
+    <span class="d">startType: Automatic -&gt; Manual</span>
+      <span class="m">last recorded 2026-12-22 10:13:13 by WEB01\Administrator: auto start -&gt; demand start</span>
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in running state.</code></pre>
+Running or stopped (1):
+  <span class="m">Stopped -&gt; Running (1): wlidsvc</span>
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.</code></pre>
     <div class="split">
       <ul class="points points-ok">
-        <li><strong>Configuration and running state are reported apart.</strong> Two snapshots taken a day apart differ in what happens to be running, and almost none of that is drift. Mixed together, the one line that matters - a start type somebody changed - is buried under forty that do not.</li>
+        <li><strong>Settings, replaced programs and running state are reported apart.</strong> Two snapshots taken a day apart differ in what happens to be running, and a Windows update replaces hundreds of files at once. Almost none of that is drift. Mixed together, the one line that matters - a start type somebody changed - is buried under forty that do not.</li>
+        <li><strong>It says who changed a start type, when Windows recorded it.</strong> A comparison with this machine also reads the System log, and the last change found there stands under the line: when, who, and from what to what.</li>
         <li><strong>What could not be compared is listed, not hidden.</strong> A field one of the two snapshots never read, because that session had no rights to it, comes out as <em>not compared</em> under its entry, and the summary counts those entries. So a diff that says <em>nothing changed</em> means nothing changed in what both sides could see.</li>
       </ul>
       <ul class="points points-ok">
@@ -42,7 +44,7 @@ Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in runnin
         <li><strong>Two files, not just a file and this machine.</strong> Take one on staging and one on production and diff them anywhere - the answer to <em>why does staging differ</em> does not need either machine present.</li>
       </ul>
     </div>
-    <p><strong>The window does the same under <em>Audit</em>.</strong> <em>Take snapshot...</em> writes the same file, with a note if you type one, and <em>Compare with this machine...</em> or <em>Compare two snapshots...</em> shows what changed in place of the list, one row per field, with everything that makes the comparison less than exact said above the table. <em>Show</em> narrows it to the differences or to one field, and <em>Export...</em> writes it to a CSV file.</p>
+    <p><strong>The window does the same under <em>Audit</em>.</strong> <em>Take snapshot...</em> writes the same file, with a note if you type one, and <em>Compare with this machine...</em> or <em>Compare two snapshots...</em> shows what changed in place of the list, with everything that makes the comparison less than exact said above the table. <em>Show</em> narrows it to one kind of change or to one field, and <em>Export...</em> writes it to a CSV file.</p>
   </div>
 </section>
 
