@@ -123,7 +123,7 @@
   "cli.recovery.badReset": "{0} is not a reset period. Give a whole number with s, m, h or d, 0, or never - for example --reset 1d.",
   "cli.recovery.badYesNo": "--on-error-stops takes yes or no, not {0}.",
   "cli.stopNeedsDisabled": "--stop goes only with disabled. To stop an entry you set to {0}, run bws stop with its name after this command.",
-  "cli.timeoutNeedsStop": "--timeout goes with --stop here - the stop is the one part of a startup type change that waits for anything. Example: bws start-type {0} disabled --stop --timeout 90 --dry-run",
+  "cli.timeoutNeedsStop": "--timeout goes with --stop here - the stop is the one part of a start type change that waits for anything. Example: bws start-type {0} disabled --stop --timeout 90 --dry-run",
   "cli.forceWithDependents": "--force and --dependents cannot go together. --force skips every stop before the process is ended, so the entries depending on {0} would still be running when it goes. Drop --force to have them stopped first, or stop them yourself and then use --force.",
   "cli.badTimeout": "--timeout takes a whole number of seconds, at least 1. It got: {0}",
 
