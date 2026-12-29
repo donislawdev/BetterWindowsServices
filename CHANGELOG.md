@@ -11,6 +11,8 @@ is not part of this repository.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-29
+
 ### Added
 
 - AI assistants can use this program to look at the services of this computer, and ask you for a change.
