@@ -116,9 +116,9 @@ public sealed class RecoveryCommandTests
         Assert.Equal(delay, RecoveryCommandWords.ReadDelay(RecoveryCommandWords.DelayWord(delay!.Value)));
     }
 
-    /// <summary>The word a refusal repeats back: the item or value at fault, or the name typed for the others.</summary>
+    /// <summary>The word a refusal repeats back: the item or value at fault, or the example when nothing was asked.</summary>
     private static string ShownWord(string[] words) =>
         words.Length > 2 && !words[2].StartsWith('-') && words[2] != "none" ? words[2]
         : words.SkipWhile(word => word is not ("--reset" or "--on-error-stops")).Skip(1).FirstOrDefault()
-            ?? EquivalentCommand.Typed(words[1]);
+            ?? $"bws recovery {words[1]} restart:1m restart:5m --reset 1d --dry-run";
 }

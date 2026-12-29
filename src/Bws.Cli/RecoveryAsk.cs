@@ -46,7 +46,7 @@ internal static class RecoveryAsks
     /// <summary>The sentence for what is wrong with the ask, or nothing when it reads.</summary>
     internal static string? Mistake(RecoveryAsk asked, string serviceName) =>
         Read(asked) is { Mistake: { } key, Word: var word }
-            ? Texts.Of(key, word ?? EquivalentCommand.Typed(serviceName))
+            ? Texts.Of(key, word ?? Examples.For(key, serviceName))
             : null;
 
     internal static (RecoveryChange? Change, string? Mistake, string? Word) Read(RecoveryAsk asked)

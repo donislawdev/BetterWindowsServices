@@ -41,6 +41,37 @@ public sealed class EquivalentCommandPropertyTests
     }
 
     /// <summary>
+    /// A refusal that ends on an example has to end on one that works, whatever the entry is called. Until 2026-12-29
+    /// the name stood in the middle of the sentence, so for a name with a dash in front the example was refused too.
+    /// </summary>
+    [Fact]
+    [Trait("search", "weekly")]
+    public void Any_example_a_refusal_ends_on_is_a_line_this_tool_takes_about_the_same_name()
+    {
+        Gen.Select(Gen.OneOf([.. Examples.Keys]), Names).Searched(
+            asked => Taken(asked.Item2, Examples.For(asked.Item1, asked.Item2)),
+            new(20_000) { Print = asked => $"{asked.Item1}: <{Examples.For(asked.Item1, asked.Item2)}>" });
+    }
+
+    /// <summary>The shape these examples had, refused for a name that begins with a dash - so the property above can fail.</summary>
+    [Fact]
+    public void An_example_with_such_a_name_in_the_middle_is_seen_as_refused()
+    {
+        Assert.False(Taken("-odd", "bws start-type -odd manual --dry-run"));
+        Assert.True(Taken("odd", "bws start-type odd manual --dry-run"));
+        Assert.Equal("bws start-type --stop --timeout 90 --dry-run -- -odd disabled", Examples.For("cli.timeoutNeedsStop", "-odd"));
+        Assert.Equal("bws start-type odd disabled --stop --timeout 90 --dry-run", Examples.For("cli.timeoutNeedsStop", "odd"));
+    }
+
+    private static bool Taken(string name, string example)
+    {
+        var words = new PowerShellWords().Of(example);
+        var read = CommandLine.Read([.. words.Skip(1)]);
+
+        return words[0] == "bws" && read.ServiceName == name && read.NothingWrong && Refusals.Answer(read) is null;
+    }
+
+    /// <summary>
     /// Characters the manager allows in a name, weighted towards the ones a name is usually made
     /// of. Printable only, because each name is a key under Services and a key name is printable.
     /// </summary>
