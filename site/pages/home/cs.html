@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - náhrada services.msc s vyhledáváním">
 <meta name="description" content="Volná a bezplatná náhrada services.msc. Hledejte služby dotazovacím jazykem, prohlédněte si každou změnu předem a zjistěte, co se od včerejška odchýlilo.">
 <meta name="nav" content="Úvod">
-<meta name="translated-from" content="230bd3e16f5b">
+<meta name="translated-from" content="100019059e90">
 
 <!--
   Úvodní stránka. Každá věta má protějšek v README.md, který byl před napsáním ověřen proti běžícímu
@@ -146,16 +146,17 @@
     <p class="lede">Snímek je celý stroj v jednom okamžiku - každá služba a ovladač s typem spouštění, účtem, cestou ke spuštění, hashem a podepisovatelem souboru, závislostmi, triggery, privilegii a popisovačem zabezpečení. Je to JSON s jedním polem na řádek, takže patří do repozitáře a <code>git diff</code> ho čte.</p>
     <div class="split">
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live --exit-code</span>
-Changed (2):
+Settings changed (1):
   Spooler  Print Spooler
-    <span class="d">startType: Manual -&gt; Automatic</span>
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
-  wlidsvc  Microsoft Account Sign-in Assistant
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
+    <span class="d">startType: Automatic -&gt; Manual</span>
+      <span class="m">last recorded 2026-12-22 10:13:13 by WEB01\Administrator: auto start -&gt; demand start</span>
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in running state.</code></pre>
+Running or stopped (1):
+  <span class="m">Stopped -&gt; Running (1): wlidsvc</span>
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.</code></pre>
       <ul class="points points-ok">
-        <li><strong>Konfigurace a stav běhu se hlásí odděleně.</strong> Dva snímky pořízené s odstupem dne se liší tím, co zrovna běží, a téměř nic z toho není drift - řádek, který stojí za čtení, je změněný typ spouštění.</li>
+        <li><strong>Nastavení, vyměněné programy a stav běhu se hlásí odděleně.</strong> Dva snímky pořízené s odstupem dne se liší tím, co zrovna běží, a aktualizace Windows vymění stovky souborů najednou. Téměř nic z toho není drift. Řádek, který stojí za čtení, je změněný typ spouštění.</li>
         <li><strong>Co nešlo porovnat, je uvedeno, ne skryto.</strong> Pole, které jeden snímek nikdy nečetl, vyjde jako <em>not compared</em>, takže porovnání, které říká <em>nic se nezměnilo</em>, znamená, že se nic nezměnilo v tom, co viděly obě strany.</li>
         <li><strong><code>--exit-code</code> skončí kódem <code>5</code>, když se konfigurace liší</strong>, takže naplánovaná úloha může při nasazení pořídit snímek a první noc, kdy se stroj odchýlí, někoho upozornit.</li>
         <li><strong>Dva stroje, dva soubory.</strong> Pořiďte snímek na testovacím a jeden na produkčním prostředí a porovnejte je kdekoli.</li>

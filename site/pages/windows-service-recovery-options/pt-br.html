@@ -1,7 +1,7 @@
 <meta name="title" content="Reiniciar um serviço do Windows automaticamente após uma falha">
 <meta name="description" content="Faça o Windows reiniciar um serviço que trava. O que significam a primeira falha, a segunda e as seguintes, e como configurar muitos serviços de uma vez.">
 <meta name="nav" content="Reiniciar um serviço após uma falha">
-<meta name="translated-from" content="1a4c7c232ffd">
+<meta name="translated-from" content="c6fa034e71ad">
 
 <section class="band page-title">
   <div class="wrap">
@@ -42,7 +42,7 @@
     <p>Este exemplo pede uma reinicialização depois de um minuto, na vez seguinte depois de cinco minutos e depois nada. A contagem é zerada após um dia sem falhas.</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m nothing --reset 1d --dry-run</span></code></pre>
     <p>Retire <code>--dry-run</code> para executar, em um terminal aberto como administrador. O que você não mencionar fica como estava, e o relatório traz o comando que devolve as configurações antigas.</p>
-    <p>Na janela, selecione um ou mais serviços e escolha <em>Edit...</em> e depois <em>Set recovery...</em>. O plano abaixo do formulário muda enquanto você digita.</p>
+    <p>Na janela, selecione um ou mais serviços e escolha <em>More</em> e depois <em>Set recovery...</em>. O plano abaixo do formulário muda enquanto você digita.</p>
   </div>
 </section>
 

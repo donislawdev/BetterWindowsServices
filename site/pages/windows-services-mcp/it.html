@@ -1,0 +1,81 @@
+<meta name="title" content="I servizi di Windows in Claude, ChatGPT e VS Code con MCP">
+<meta name="description" content="Lasci che un assistente AI guardi i servizi del Suo PC e Le chieda una modifica. Nulla cambia finché non preme il pulsante. Gratis e disattivato all'inizio.">
+<meta name="nav" content="Assistenti AI">
+<meta name="translated-from" content="03d81690d430">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Guida</span>
+    <h1>Lasci che un assistente AI guardi i servizi di Windows</h1>
+    <p class="lede">Claude, ChatGPT, VS Code e altre app possono leggere i servizi di questo computer tramite Better Windows Services. L'assistente guarda, e Lei decide. Nulla cambia finché non preme il pulsante.</p>
+    <p>Questa pagina usa <a href="{{url:download}}">Better Windows Services</a>, un programma gratuito per gestire i servizi di Windows. <code>bws</code> è la sua riga di comando.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Che cosa può chiedere</h2>
+    <p>Chieda con parole Sue. L'assistente guarda questo computer invece di tirare a indovinare.</p>
+    <ul class="points">
+      <li>Quali servizi dovrebbero essere in esecuzione e non lo sono?</li>
+      <li>Che cosa è cambiato dallo snapshot che ho preso lunedì?</li>
+      <li>Chi ha cambiato il tipo di avvio di Spooler, e quando?</li>
+      <li>Che cosa si arresterebbe insieme a SQL Server?</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Lo attivi</h2>
+    <p>Un assistente non può fare nulla finché Lei non lo permette. Nella finestra, in <em>Settings</em>, <em>AI assistants</em>, scelga fin dove può arrivare. Oppure usi uno di questi comandi:</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Comando</th><th>Che cosa può fare un assistente</th></tr></thead>
+        <tbody>
+          <tr><td><code>bws mcp deny</code></td><td>Nulla. All'inizio è così</td></tr>
+          <tr><td><code>bws mcp allow read</code></td><td>Leggere i servizi, i driver, gli snapshot e la cronologia delle modifiche di questo computer, e calcolare che cosa farebbe una modifica</td></tr>
+          <tr><td><code>bws mcp allow change</code></td><td>Lo stesso, più salvare uno snapshot e chiederLe una modifica</td></tr>
+          <tr><td><code>bws mcp allow risky</code></td><td>Lo stesso, più chiedere modifiche rischiose, come terminare un processo o eseguire un servizio con un altro account</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Lo aggiunga alla Sua app</h2>
+    <p>Il primo comando elenca le app. Il secondo dice che cosa aggiungere a una di esse. La finestra mostra lo stesso, con un pulsante che lo copia.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws mcp config</span>
+<span class="c">$</span> <span class="k">bws mcp config claude-desktop</span></code></pre>
+    <p>Funziona con Claude Desktop, Claude Code, VS Code, Codex, ChatGPT, Gemini CLI e altre app che avviano server MCP su questo computer. MCP è il modo in cui queste app si collegano ad altri programmi.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Quando chiede una modifica</h2>
+    <ol class="prose-list">
+      <li>La finestra si apre con il piano. Dice che lo ha chiesto un assistente AI, che cosa c'è di rischioso, e ogni passaggio.</li>
+      <li>Lo legga. Non è ancora cambiato nulla.</li>
+      <li>Prema il pulsante per eseguirlo. Se chiude il piano, tutto resta com'è.</li>
+    </ol>
+    <p>Un assistente non invia mai una password. Quando una modifica ne richiede una, la digita Lei nella finestra.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Prima di attivarlo</h2>
+    <ul class="points">
+      <li><strong>Quello che un assistente legge arriva all'azienda che lo gestisce.</strong> Questo programma risponde all'app sul Suo computer, e l'app inoltra le risposte.</li>
+      <li><strong>Questo limita solo ciò che fa tramite questo programma.</strong> Un'app che può eseguire comandi in un terminale può fare lì tutto quello che può fare Lei.</li>
+      <li><strong>Legga ogni piano.</strong> I nomi e le descrizioni dei servizi li scrive chi li ha creati, e uno potrebbe essere scritto per convincere un assistente a fare qualcosa.</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Scarica per Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Il riferimento completo</a>
+    </div>
+  </div>
+</section>

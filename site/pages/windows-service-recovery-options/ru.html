@@ -1,7 +1,7 @@
 <meta name="title" content="Автоматический перезапуск службы Windows после сбоя">
 <meta name="description" content="Пусть Windows перезапускает упавшую службу. Что значат первый, второй и последующие сбои, когда счётчик обнуляется и как настроить много служб сразу.">
 <meta name="nav" content="Перезапуск службы после сбоя">
-<meta name="translated-from" content="1a4c7c232ffd">
+<meta name="translated-from" content="c6fa034e71ad">
 
 <section class="band page-title">
   <div class="wrap">
@@ -42,7 +42,7 @@
     <p>Этот пример просит перезапуск через минуту, в следующий раз через пять минут, а потом ничего. Счётчик обнуляется после суток без сбоев.</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m nothing --reset 1d --dry-run</span></code></pre>
     <p>Уберите <code>--dry-run</code>, чтобы выполнить это, в терминале, открытом от имени администратора. Всё, что вы не указали, остаётся прежним, а отчёт даёт команду, которая вернёт старые настройки.</p>
-    <p>В окне выберите одну или несколько служб, затем <em>Edit...</em> и <em>Set recovery...</em>. План под формой меняется, пока вы вводите.</p>
+    <p>В окне выберите одну или несколько служб, затем <em>More</em> и <em>Set recovery...</em>. План под формой меняется, пока вы вводите.</p>
   </div>
 </section>
 

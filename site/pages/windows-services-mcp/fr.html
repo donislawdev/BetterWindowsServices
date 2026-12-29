@@ -1,0 +1,81 @@
+<meta name="title" content="Les services Windows dans Claude, ChatGPT et VS Code via MCP">
+<meta name="description" content="Laissez un assistant IA consulter les services de votre PC et vous proposer un changement. Rien ne change tant que vous n'appuyez pas sur le bouton. Gratuit.">
+<meta name="nav" content="Assistants IA">
+<meta name="translated-from" content="03d81690d430">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Guide</span>
+    <h1>Laissez un assistant IA consulter vos services Windows</h1>
+    <p class="lede">Claude, ChatGPT, VS Code et d'autres applications peuvent lire les services de cet ordinateur grâce à Better Windows Services. L'assistant regarde, et vous décidez. Rien ne change tant que vous n'appuyez pas sur le bouton.</p>
+    <p>Cette page utilise <a href="{{url:download}}">Better Windows Services</a>, un programme gratuit pour gérer les services Windows. <code>bws</code> est sa ligne de commande.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Ce que vous pouvez demander</h2>
+    <p>Posez la question avec vos propres mots. L'assistant regarde cet ordinateur au lieu de deviner.</p>
+    <ul class="points">
+      <li>Quels services devraient tourner et ne tournent pas&nbsp;?</li>
+      <li>Qu'est-ce qui a changé depuis mon instantané de lundi&nbsp;?</li>
+      <li>Qui a changé le type de démarrage de Spooler, et quand&nbsp;?</li>
+      <li>Qu'est-ce qui s'arrêterait en même temps que SQL Server&nbsp;?</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Activez-le</h2>
+    <p>Un assistant ne peut rien faire tant que vous ne l'autorisez pas. Dans la fenêtre, sous <em>Settings</em>, <em>AI assistants</em>, choisissez jusqu'où il peut aller. Ou utilisez l'une de ces commandes&nbsp;:</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Commande</th><th>Ce que peut faire un assistant</th></tr></thead>
+        <tbody>
+          <tr><td><code>bws mcp deny</code></td><td>Rien. C'est l'état de départ</td></tr>
+          <tr><td><code>bws mcp allow read</code></td><td>Lire les services, les pilotes, les instantanés et l'historique des changements de cet ordinateur, et calculer ce que ferait un changement</td></tr>
+          <tr><td><code>bws mcp allow change</code></td><td>La même chose, et aussi enregistrer un instantané et vous demander un changement</td></tr>
+          <tr><td><code>bws mcp allow risky</code></td><td>La même chose, et demander aussi des changements risqués, comme mettre fin à un processus ou exécuter un service sous un autre compte</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Ajoutez-le à votre application</h2>
+    <p>La première commande liste les applications. La deuxième dit quoi ajouter à l'une d'elles. La fenêtre montre la même chose, avec un bouton qui le copie.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws mcp config</span>
+<span class="c">$</span> <span class="k">bws mcp config claude-desktop</span></code></pre>
+    <p>Cela fonctionne avec Claude Desktop, Claude Code, VS Code, Codex, ChatGPT, Gemini CLI et les autres applications qui lancent des serveurs MCP sur cet ordinateur. MCP est le moyen par lequel ces applications se connectent à d'autres programmes.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Quand il demande un changement</h2>
+    <ol class="prose-list">
+      <li>La fenêtre s'ouvre avec le plan. Elle dit qu'un assistant IA l'a demandé, ce qui est risqué, et chaque étape.</li>
+      <li>Lisez-le. Rien n'a encore changé.</li>
+      <li>Appuyez sur le bouton pour l'exécuter. Si vous fermez le plan, tout reste comme avant.</li>
+    </ol>
+    <p>Un assistant n'envoie jamais de mot de passe. Quand un changement en demande un, vous le saisissez vous-même dans la fenêtre.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Avant de l'activer</h2>
+    <ul class="points">
+      <li><strong>Ce qu'un assistant lit est transmis à l'entreprise qui le propose.</strong> Ce programme répond à l'application sur votre ordinateur, et l'application envoie les réponses plus loin.</li>
+      <li><strong>Cela ne limite que ce qu'il fait par ce programme.</strong> Une application autorisée à lancer des commandes dans un terminal peut y faire tout ce que vous pouvez y faire.</li>
+      <li><strong>Lisez chaque plan.</strong> Les noms et les descriptions des services sont écrits par ceux qui les ont créés, et l'un d'eux pourrait être rédigé pour pousser un assistant à faire quelque chose.</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Télécharger pour Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">La référence complète</a>
+    </div>
+  </div>
+</section>

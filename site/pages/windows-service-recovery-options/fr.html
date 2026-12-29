@@ -1,7 +1,7 @@
 <meta name="title" content="Redémarrer un service Windows automatiquement après un échec">
 <meta name="description" content="Laissez Windows relancer un service qui plante. Ce que signifient le premier, le deuxième et les autres échecs, et comment régler plusieurs services à la fois.">
 <meta name="nav" content="Relancer un service après un échec">
-<meta name="translated-from" content="1a4c7c232ffd">
+<meta name="translated-from" content="c6fa034e71ad">
 
 <section class="band page-title">
   <div class="wrap">
@@ -42,7 +42,7 @@
     <p>Cet exemple demande un redémarrage après une minute, la fois suivante après cinq minutes, puis plus rien. Le compte est remis à zéro après un jour sans échec.</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m nothing --reset 1d --dry-run</span></code></pre>
     <p>Retirez <code>--dry-run</code> pour l'exécuter, dans un terminal ouvert en tant qu'administrateur. Ce que vous ne mentionnez pas reste tel quel, et le rapport donne la commande qui rétablit les anciens réglages.</p>
-    <p>Dans la fenêtre, sélectionnez un ou plusieurs services et choisissez <em>Edit...</em>, puis <em>Set recovery...</em>. Le plan sous le formulaire change pendant que vous tapez.</p>
+    <p>Dans la fenêtre, sélectionnez un ou plusieurs services et choisissez <em>More</em>, puis <em>Set recovery...</em>. Le plan sous le formulaire change pendant que vous tapez.</p>
   </div>
 </section>
 

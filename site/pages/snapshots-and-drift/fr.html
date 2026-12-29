@@ -1,7 +1,7 @@
 <meta name="title" content="Instantanés et dérive - ce qui a changé sur cette machine depuis hier">
 <meta name="description" content="Figez chaque service Windows dans un fichier JSON, puis demandez ce qui a changé. Configuration séparée de l'état d'exécution, et le code de sortie 5 peut alerter.">
 <meta name="nav" content="Instantanés et dérive">
-<meta name="translated-from" content="9efb2d44b955">
+<meta name="translated-from" content="c70d7f9319b8">
 
 <section class="band page-title">
   <div class="wrap">
@@ -25,17 +25,19 @@
   <div class="wrap">
     <h2>Puis demander ce qui est différent</h2>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live --exit-code</span>
-Changed (2):
+Settings changed (1):
   Spooler  Print Spooler
-    <span class="d">startType: Manual -&gt; Automatic</span>
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
-  wlidsvc  Microsoft Account Sign-in Assistant
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
+    <span class="d">startType: Automatic -&gt; Manual</span>
+      <span class="m">last recorded 2026-12-22 10:13:13 by WEB01\Administrator: auto start -&gt; demand start</span>
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in running state.</code></pre>
+Running or stopped (1):
+  <span class="m">Stopped -&gt; Running (1): wlidsvc</span>
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.</code></pre>
     <div class="split">
       <ul class="points points-ok">
-        <li><strong>La configuration et l'état d'exécution sont signalés séparément.</strong> Deux instantanés pris à un jour d'intervalle diffèrent par ce qui se trouve tourner, et presque rien de cela n'est une dérive. Mélangée, la seule ligne qui compte - un type de démarrage que quelqu'un a changé - est enterrée sous quarante qui ne comptent pas.</li>
+        <li><strong>Les réglages, les programmes remplacés et l'état d'exécution sont signalés séparément.</strong> Deux instantanés pris à un jour d'intervalle diffèrent par ce qui se trouve tourner, et une mise à jour de Windows remplace des centaines de fichiers d'un coup. Presque rien de cela n'est une dérive. Mélangée, la seule ligne qui compte - un type de démarrage que quelqu'un a changé - est enterrée sous quarante qui ne comptent pas.</li>
+        <li><strong>La comparaison dit qui a changé un type de démarrage, si Windows l'a enregistré.</strong> Une comparaison avec cette machine lit aussi le journal Système, et le dernier changement qui s'y trouve figure sous la ligne&nbsp;: quand, qui, et de quoi à quoi.</li>
         <li><strong>Ce qui n'a pas pu être comparé est listé, pas caché.</strong> Un champ que l'un des deux instantanés n'a jamais lu, parce que cette session n'y avait pas droit, ressort comme <em>not compared</em> sous son entrée, et le résumé compte ces entrées. Une comparaison qui dit <em>rien n'a changé</em> signifie donc que rien n'a changé dans ce que les deux côtés pouvaient voir.</li>
       </ul>
       <ul class="points points-ok">
@@ -43,7 +45,7 @@ Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in runnin
         <li><strong>Deux fichiers, pas seulement un fichier et cette machine.</strong> Prenez-en un en préproduction et un en production et comparez-les n'importe où - la réponse à <em>pourquoi la préproduction diffère-t-elle</em> n'a besoin d'aucune des deux machines.</li>
       </ul>
     </div>
-    <p><strong>La fenêtre fait la même chose sous <em>Audit</em>.</strong> <em>Take snapshot...</em> écrit le même fichier, avec une note si vous en tapez une, et <em>Compare with this machine...</em> ou <em>Compare two snapshots...</em> montre ce qui a changé à la place de la liste, une ligne par champ, tout ce qui rend la comparaison moins qu'exacte étant dit au-dessus du tableau. <em>Show</em> la restreint aux différences ou à un champ, et <em>Export...</em> l'écrit dans un fichier CSV.</p>
+    <p><strong>La fenêtre fait la même chose sous <em>Audit</em>.</strong> <em>Take snapshot...</em> écrit le même fichier, avec une note si vous en tapez une, et <em>Compare with this machine...</em> ou <em>Compare two snapshots...</em> montre ce qui a changé à la place de la liste, tout ce qui rend la comparaison moins qu'exacte étant dit au-dessus du tableau. <em>Show</em> la restreint à un type de changement ou à un champ, et <em>Export...</em> l'écrit dans un fichier CSV.</p>
   </div>
 </section>
 

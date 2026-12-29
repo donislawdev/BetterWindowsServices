@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - खोज वाला services.msc का विकल्प">
 <meta name="description" content="services.msc का मुफ़्त, ओपन सोर्स विकल्प। क्वेरी भाषा से अपनी सेवाएँ खोजें, हर बदलाव का चलने से पहले पूर्वावलोकन देखें और जानें कि कल से क्या ड्रिफ्ट हुआ।">
 <meta name="nav" content="मुख्य पृष्ठ">
-<meta name="translated-from" content="230bd3e16f5b">
+<meta name="translated-from" content="100019059e90">
 
 <!--
   मुख्य पृष्ठ। यहाँ हर वाक्य का एक समकक्ष README.md में है, जिसे लिखने से पहले चलते हुए प्रोग्राम से
@@ -146,16 +146,17 @@
     <p class="lede">स्नैपशॉट एक पल में पूरी मशीन है: हर सेवा और ड्राइवर, उसके स्टार्टअप प्रकार, खाते, लॉन्च पथ, उसकी फ़ाइल के हैश और हस्ताक्षरकर्ता, निर्भरताओं, ट्रिगर, विशेषाधिकारों और security descriptor के साथ। यह JSON है जिसमें हर पंक्ति में एक फ़ील्ड है, इसलिए यह रिपॉज़िटरी में रखा जा सकता है और <code>git diff</code> इसे पढ़ लेता है।</p>
     <div class="split">
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live --exit-code</span>
-Changed (2):
+Settings changed (1):
   Spooler  Print Spooler
-    <span class="d">startType: Manual -&gt; Automatic</span>
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
-  wlidsvc  Microsoft Account Sign-in Assistant
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
+    <span class="d">startType: Automatic -&gt; Manual</span>
+      <span class="m">last recorded 2026-12-22 10:13:13 by WEB01\Administrator: auto start -&gt; demand start</span>
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in running state.</code></pre>
+Running or stopped (1):
+  <span class="m">Stopped -&gt; Running (1): wlidsvc</span>
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.</code></pre>
       <ul class="points points-ok">
-        <li><strong>कॉन्फ़िगरेशन और चलने की स्थिति अलग-अलग बताई जाती हैं।</strong> एक दिन के अंतर से लिए गए दो स्नैपशॉट इसमें अलग होते हैं कि क्या चल रहा है, और उसमें से लगभग कुछ भी ड्रिफ्ट नहीं होता। जो स्टार्टअप प्रकार बदला वही पंक्ति पढ़ने लायक है।</li>
+        <li><strong>सेटिंग, बदले गए प्रोग्राम और चलने की स्थिति अलग-अलग बताई जाती हैं।</strong> एक दिन के अंतर से लिए गए दो स्नैपशॉट इसमें अलग होते हैं कि क्या चल रहा है, और Windows का एक अपडेट सैकड़ों फ़ाइलें एक साथ बदल देता है। उसमें से लगभग कुछ भी ड्रिफ्ट नहीं होता। पढ़ने लायक पंक्ति वह है जिसमें स्टार्टअप प्रकार बदला।</li>
         <li><strong>जिसकी तुलना नहीं हो सकी वह सूचीबद्ध है, छिपा नहीं।</strong> जो फ़ील्ड किसी एक स्नैपशॉट ने कभी पढ़ा ही नहीं, वह <em>तुलना नहीं की गई</em> के रूप में सामने आता है, इसलिए जो diff <em>कुछ नहीं बदला</em> कहता है उसका मतलब है कि जो दोनों पक्ष देख सके उसमें कुछ नहीं बदला।</li>
         <li><strong><code>--exit-code</code> कॉन्फ़िगरेशन अलग होने पर <code>5</code> के साथ खत्म होता है</strong>, इसलिए एक शेड्यूल किया गया टास्क डिप्लॉयमेंट के समय स्नैपशॉट ले सकता है और मशीन के ड्रिफ्ट होने की पहली ही रात किसी को अलर्ट भेज सकता है।</li>
         <li><strong>दो मशीनें, दो फ़ाइलें।</strong> स्टेजिंग पर एक स्नैपशॉट लें और प्रोडक्शन पर एक, और उनकी तुलना कहीं भी करें।</li>

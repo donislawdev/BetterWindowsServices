@@ -1,7 +1,7 @@
 <meta name="title" content="التحقق من أن خدمة Windows قيد التشغيل لأغراض المراقبة">
 <meta name="description" content="أمر واحد يخبرك هل خدمات Windows كما ينبغي، وينتهي برمز يستطيع قراءته سكربت أو برنامج جدولة المهام أو أداة مراقبة. من دون تثبيت أي وكيل.">
 <meta name="nav" content="التحقق من أن الخدمات تعمل">
-<meta name="translated-from" content="2487cab148ef">
+<meta name="translated-from" content="2912897da686">
 
 <section class="band page-title">
   <div class="wrap">
@@ -28,6 +28,18 @@ As expected: 1 checked, 1 passed.</code></pre>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no" --expect status:running</span></code></pre>
     <p>كثيرًا ما تكون الإجابة الأولى لا، لأن بعض الخدمات التلقائية تتوقف من تلقاء نفسها عندما لا يكون لديها ما تفعله. استبعدها بالاسم واحتفظ بالأمر:</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no !name:=sppsvc,=edgeupdate" --expect status:running</span></code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>اطرح السؤال في النافذة</h2>
+    <ol class="prose-list">
+      <li>ضيّق القائمة إلى الخدمات التي تريد التحقق منها، بعلامات التبويب أو عوامل التصفية أو البحث.</li>
+      <li>تحت <em dir="ltr">Audit</em> اختر <em dir="ltr">Check this list...</em> واكتب كيف ينبغي أن تكون، مثل <code>status:running</code>.</li>
+      <li>اضغط <em dir="ltr">Check</em>. تذكر النافذة كل خدمة لم تجتز التحقق، وحالتها الآن.</li>
+    </ol>
+    <p>تحت الجواب يوجد التحقق نفسه على شكل أمر <code>bws check</code>، جاهزًا للنسخ في سكربت.</p>
   </div>
 </section>
 

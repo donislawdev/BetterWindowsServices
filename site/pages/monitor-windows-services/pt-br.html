@@ -1,7 +1,7 @@
 <meta name="title" content="Verificar se um serviço do Windows está ativo, para monitoramento">
 <meta name="description" content="Um comando diz se os serviços do Windows estão como deveriam e termina com um código que um script, o Agendador de Tarefas ou o monitoramento pode ler.">
 <meta name="nav" content="Verificar se os serviços estão ativos">
-<meta name="translated-from" content="2487cab148ef">
+<meta name="translated-from" content="2912897da686">
 
 <section class="band page-title">
   <div class="wrap">
@@ -28,6 +28,18 @@ As expected: 1 checked, 1 passed.</code></pre>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no" --expect status:running</span></code></pre>
     <p>A primeira resposta costuma ser não, porque alguns serviços automáticos param sozinhos quando não têm nada para fazer. Exclua-os pelo nome e guarde o comando:</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no !name:=sppsvc,=edgeupdate" --expect status:running</span></code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Faça a pergunta na janela</h2>
+    <ol class="prose-list">
+      <li>Restrinja a lista aos serviços que você quer verificar, com as guias, os filtros ou a pesquisa.</li>
+      <li>Em <em>Audit</em>, escolha <em>Check this list...</em> e diga como eles deveriam estar, por exemplo <code>status:running</code>.</li>
+      <li>Pressione <em>Check</em>. A janela cita cada serviço que não passou e como ele está agora.</li>
+    </ol>
+    <p>Abaixo da resposta está a mesma verificação como um comando <code>bws check</code>, pronta para copiar para um script.</p>
   </div>
 </section>
 

@@ -1,7 +1,7 @@
 <meta name="title" content="Repornirea automată a unui serviciu Windows după o eroare">
 <meta name="description" content="Lăsați Windows să repornească un serviciu care a căzut. Ce înseamnă prima eroare, a doua și următoarele și cum setați multe servicii deodată.">
 <meta name="nav" content="Repornirea unui serviciu căzut">
-<meta name="translated-from" content="1a4c7c232ffd">
+<meta name="translated-from" content="c6fa034e71ad">
 
 <section class="band page-title">
   <div class="wrap">
@@ -42,7 +42,7 @@
     <p>Acest exemplu cere o repornire după un minut, data următoare după cinci minute, apoi nimic. Numărătoarea se șterge după o zi fără erori.</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m nothing --reset 1d --dry-run</span></code></pre>
     <p>Scoateți <code>--dry-run</code> ca să execute, într-un terminal deschis ca administrator. Ce nu menționați rămâne cum era, iar raportul vă dă comanda care readuce setările vechi.</p>
-    <p>În fereastră selectați unul sau mai multe servicii și alegeți <em>Edit...</em>, apoi <em>Set recovery...</em>. Planul de sub formular se schimbă pe măsură ce scrieți.</p>
+    <p>În fereastră selectați unul sau mai multe servicii și alegeți <em>More</em>, apoi <em>Set recovery...</em>. Planul de sub formular se schimbă pe măsură ce scrieți.</p>
   </div>
 </section>
 

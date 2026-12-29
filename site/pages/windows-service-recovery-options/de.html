@@ -1,7 +1,7 @@
 <meta name="title" content="Windows-Dienst nach einem Fehler automatisch neu starten">
 <meta name="description" content="Lassen Sie Windows einen abgestürzten Dienst neu starten. Was erster, zweiter und weitere Fehler bedeuten und wie Sie viele Dienste auf einmal einstellen.">
 <meta name="nav" content="Dienst nach Fehler neu starten">
-<meta name="translated-from" content="1a4c7c232ffd">
+<meta name="translated-from" content="c6fa034e71ad">
 
 <section class="band page-title">
   <div class="wrap">
@@ -42,7 +42,7 @@
     <p>Dieses Beispiel verlangt einen Neustart nach einer Minute, beim zweiten Mal nach fünf Minuten und danach nichts mehr. Nach einem Tag ohne Fehler beginnt die Zählung neu.</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m nothing --reset 1d --dry-run</span></code></pre>
     <p>Lassen Sie <code>--dry-run</code> weg, um es auszuführen, in einem als Administrator geöffneten Terminal. Was Sie nicht nennen, bleibt, wie es war, und der Bericht enthält den Befehl, der die alten Einstellungen zurückbringt.</p>
-    <p>Wählen Sie im Fenster einen oder mehrere Dienste und dann <em>Edit...</em> und <em>Set recovery...</em>. Der Plan unter dem Formular ändert sich beim Tippen.</p>
+    <p>Wählen Sie im Fenster einen oder mehrere Dienste und dann <em>More</em> und <em>Set recovery...</em>. Der Plan unter dem Formular ändert sich beim Tippen.</p>
   </div>
 </section>
 

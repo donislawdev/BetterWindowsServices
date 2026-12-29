@@ -1,7 +1,7 @@
 <meta name="title" content="Снимки и дрейф - что изменилось на этой машине со вчерашнего дня">
 <meta name="description" content="Заморозьте службы Windows в файл JSON и спросите, что изменилось. Конфигурация отдельно от состояния выполнения, а код 5 может позвать кого-нибудь.">
 <meta name="nav" content="Снимки и дрейф">
-<meta name="translated-from" content="9efb2d44b955">
+<meta name="translated-from" content="c70d7f9319b8">
 
 <section class="band page-title">
   <div class="wrap">
@@ -25,17 +25,19 @@
   <div class="wrap">
     <h2>Затем спросите, что отличается</h2>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live --exit-code</span>
-Changed (2):
+Settings changed (1):
   Spooler  Print Spooler
-    <span class="d">startType: Manual -&gt; Automatic</span>
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
-  wlidsvc  Microsoft Account Sign-in Assistant
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
+    <span class="d">startType: Automatic -&gt; Manual</span>
+      <span class="m">last recorded 2026-12-22 10:13:13 by WEB01\Administrator: auto start -&gt; demand start</span>
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in running state.</code></pre>
+Running or stopped (1):
+  <span class="m">Stopped -&gt; Running (1): wlidsvc</span>
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.</code></pre>
     <div class="split">
       <ul class="points points-ok">
-        <li><strong>Конфигурация и состояние выполнения сообщаются раздельно.</strong> Два снимка с разницей в день различаются тем, что случайно работает, и почти ничто из этого не дрейф. Смешанная вместе, единственная строка, которая важна, - тип запуска, который кто-то изменил, - тонет под сорока неважными.</li>
+        <li><strong>Настройки, заменённые программы и состояние выполнения сообщаются раздельно.</strong> Два снимка с разницей в день различаются тем, что случайно работает, а обновление Windows заменяет сотни файлов сразу. Почти ничто из этого не дрейф. Смешанная вместе, единственная строка, которая важна, - тип запуска, который кто-то изменил, - тонет под сорока неважными.</li>
+        <li><strong>Сравнение говорит, кто изменил тип запуска, если Windows это записала.</strong> При сравнении с этим компьютером читается и системный журнал, и последнее найденное там изменение стоит под строкой: когда, кто, с чего на что.</li>
         <li><strong>То, что нельзя было сравнить, перечислено, а не скрыто.</strong> Поле, которое один из двух снимков никогда не читал, потому что у того сеанса не было на него прав, выходит как <em>not compared</em> под своей записью, а итог считает такие записи. Поэтому сравнение, говорящее <em>ничего не изменилось</em>, означает, что ничего не изменилось в том, что видели обе стороны.</li>
       </ul>
       <ul class="points points-ok">
@@ -43,7 +45,7 @@ Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in runnin
         <li><strong>Два файла, а не только файл и эта машина.</strong> Сделайте один на тестовой среде и один на рабочей и сравните их где угодно - ответу на вопрос <em>почему тестовая среда отличается</em> не нужна ни одна из машин.</li>
       </ul>
     </div>
-    <p><strong>Окно делает то же самое в разделе <em>Audit</em>.</strong> <em>Take snapshot...</em> пишет тот же файл, с примечанием, если вы его наберёте, а <em>Compare with this machine...</em> или <em>Compare two snapshots...</em> показывает вместо списка, что изменилось, одной строкой на поле, со всем, что делает сравнение менее точным, сказанным над таблицей. <em>Show</em> сужает его до различий или до одного поля, а <em>Export...</em> записывает его в файл CSV.</p>
+    <p><strong>Окно делает то же самое в разделе <em>Audit</em>.</strong> <em>Take snapshot...</em> пишет тот же файл, с примечанием, если вы его наберёте, а <em>Compare with this machine...</em> или <em>Compare two snapshots...</em> показывает вместо списка, что изменилось, со всем, что делает сравнение менее точным, сказанным над таблицей. <em>Show</em> сужает его до одного вида изменений или до одного поля, а <em>Export...</em> записывает его в файл CSV.</p>
   </div>
 </section>
 

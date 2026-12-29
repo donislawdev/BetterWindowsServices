@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - vervanger van services.msc met zoekfunctie">
 <meta name="description" content="Vrije, gratis vervanger van services.msc. Zoek services met een querytaal, bekijk elke wijziging voordat die draait en wat er sinds gisteren is afgedreven.">
 <meta name="nav" content="Start">
-<meta name="translated-from" content="230bd3e16f5b">
+<meta name="translated-from" content="100019059e90">
 
 <!--
   De startpagina. Elke zin heeft een tegenhanger in README.md, die tegen het draaiende programma is
@@ -148,16 +148,17 @@
     <p class="lede">Een momentopname is de hele machine op één moment - elke service en elk stuurprogramma, met opstarttype, account, opstartpad, de hash en de ondertekenaar van het bestand, afhankelijkheden, triggers, bevoegdheden en beveiligingsdescriptor. Het is JSON met één veld per regel, dus het past in een repository en <code>git diff</code> leest het.</p>
     <div class="split">
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live --exit-code</span>
-Changed (2):
+Settings changed (1):
   Spooler  Print Spooler
-    <span class="d">startType: Manual -&gt; Automatic</span>
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
-  wlidsvc  Microsoft Account Sign-in Assistant
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
+    <span class="d">startType: Automatic -&gt; Manual</span>
+      <span class="m">last recorded 2026-12-22 10:13:13 by WEB01\Administrator: auto start -&gt; demand start</span>
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in running state.</code></pre>
+Running or stopped (1):
+  <span class="m">Stopped -&gt; Running (1): wlidsvc</span>
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.</code></pre>
       <ul class="points points-ok">
-        <li><strong>Configuratie en uitvoeringstoestand worden apart gemeld.</strong> Twee momentopnamen met een dag ertussen verschillen in wat er toevallig draait, en bijna niets daarvan is drift - het opstarttype dat is veranderd is de regel om te lezen.</li>
+        <li><strong>Instellingen, vervangen programma's en uitvoeringstoestand worden apart gemeld.</strong> Twee momentopnamen met een dag ertussen verschillen in wat er toevallig draait, en een Windows-update vervangt honderden bestanden tegelijk. Bijna niets daarvan is drift. De regel om te lezen is het opstarttype dat is veranderd.</li>
         <li><strong>Wat niet kon worden vergeleken wordt vermeld, niet verborgen.</strong> Een veld dat een momentopname nooit las, komt eruit als <em>not compared</em>, zodat een vergelijking die zegt <em>niets is veranderd</em> betekent dat er niets is veranderd in wat beide kanten konden zien.</li>
         <li><strong><code>--exit-code</code> eindigt met <code>5</code> wanneer de configuratie verschilt</strong>, zodat een geplande taak bij de uitrol een momentopname kan maken en de eerste nacht dat de machine afdrijft iemand kan waarschuwen.</li>
         <li><strong>Twee machines, twee bestanden.</strong> Maak een momentopname op acceptatie en een op productie en vergelijk ze overal.</li>

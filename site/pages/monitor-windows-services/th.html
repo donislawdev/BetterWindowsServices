@@ -1,7 +1,7 @@
 <meta name="title" content="ตรวจว่าบริการของ Windows ทำงานอยู่ไหม สำหรับการมอนิเตอร์">
 <meta name="description" content="คำสั่งเดียวบอกว่าบริการของ Windows เป็นอย่างที่ควรหรือไม่ และจบด้วยรหัสที่สคริปต์ Task Scheduler หรือเครื่องมือมอนิเตอร์อ่านได้ ไม่ต้องติดตั้งเอเจนต์">
 <meta name="nav" content="ตรวจว่าบริการทำงานอยู่">
-<meta name="translated-from" content="2487cab148ef">
+<meta name="translated-from" content="2912897da686">
 
 <section class="band page-title">
   <div class="wrap">
@@ -28,6 +28,18 @@ As expected: 1 checked, 1 passed.</code></pre>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no" --expect status:running</span></code></pre>
     <p>คำตอบแรกมักจะเป็นไม่ใช่ เพราะบริการอัตโนมัติบางตัวหยุดเองเมื่อไม่มีงานทำ ตัดบริการเหล่านั้นออกตามชื่อ แล้วเก็บคำสั่งไว้ใช้:</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no !name:=sppsvc,=edgeupdate" --expect status:running</span></code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ถามคำถามเดียวกันในหน้าต่าง</h2>
+    <ol class="prose-list">
+      <li>กรองรายการให้เหลือบริการที่คุณต้องการตรวจ ด้วยแท็บ ตัวกรอง หรือการค้นหา</li>
+      <li>ใต้ <em>Audit</em> เลือก <em>Check this list...</em> แล้วเขียนว่าบริการควรเป็นอย่างไร เช่น <code>status:running</code></li>
+      <li>กด <em>Check</em> หน้าต่างจะบอกชื่อบริการทุกตัวที่ไม่ผ่าน และสภาพของมันตอนนี้</li>
+    </ol>
+    <p>ใต้คำตอบมีการตรวจเดียวกันเป็นคำสั่ง <code>bws check</code> พร้อมให้คัดลอกไปใส่สคริปต์</p>
   </div>
 </section>
 

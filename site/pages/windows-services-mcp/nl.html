@@ -1,0 +1,81 @@
+<meta name="title" content="Windows-services in Claude, ChatGPT en VS Code via MCP">
+<meta name="description" content="Laat een AI-assistent naar de services van uw pc kijken en u om een wijziging vragen. Er verandert niets totdat u op de knop drukt. Gratis en standaard uit.">
+<meta name="nav" content="AI-assistenten">
+<meta name="translated-from" content="03d81690d430">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Gids</span>
+    <h1>Laat een AI-assistent naar uw Windows-services kijken</h1>
+    <p class="lede">Claude, ChatGPT, VS Code en andere apps kunnen de services van deze computer lezen via Better Windows Services. De assistent kijkt, en u beslist. Er verandert niets totdat u op de knop drukt.</p>
+    <p>Deze pagina gebruikt <a href="{{url:download}}">Better Windows Services</a>, een gratis programma om Windows-services te beheren. <code>bws</code> is de opdrachtregel ervan.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Wat u kunt vragen</h2>
+    <p>Vraag het in uw eigen woorden. De assistent kijkt op deze computer in plaats van te gokken.</p>
+    <ul class="points">
+      <li>Welke services horen te draaien en draaien niet?</li>
+      <li>Wat is er veranderd sinds mijn momentopname van maandag?</li>
+      <li>Wie heeft het opstarttype van Spooler gewijzigd, en wanneer?</li>
+      <li>Wat zou er samen met SQL Server stoppen?</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Zet het aan</h2>
+    <p>Een assistent mag niets totdat u het toestaat. Kies in het venster, onder <em>Settings</em>, <em>AI assistants</em>, hoe ver die mag gaan. Of gebruik een van deze opdrachten:</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Opdracht</th><th>Wat een assistent mag</th></tr></thead>
+        <tbody>
+          <tr><td><code>bws mcp deny</code></td><td>Niets. Zo begint het</td></tr>
+          <tr><td><code>bws mcp allow read</code></td><td>De services, stuurprogramma's, momentopnamen en wijzigingsgeschiedenis van deze computer lezen, en uitzoeken wat een wijziging zou doen</td></tr>
+          <tr><td><code>bws mcp allow change</code></td><td>Hetzelfde, plus een momentopname opslaan en u om een wijziging vragen</td></tr>
+          <tr><td><code>bws mcp allow risky</code></td><td>Hetzelfde, plus om riskante wijzigingen vragen, zoals een proces beëindigen of een service onder een ander account uitvoeren</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Voeg het toe aan uw app</h2>
+    <p>De eerste opdracht toont de apps. De tweede zegt wat u aan een daarvan moet toevoegen. Het venster toont hetzelfde, met een knop die het kopieert.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws mcp config</span>
+<span class="c">$</span> <span class="k">bws mcp config claude-desktop</span></code></pre>
+    <p>Het werkt met Claude Desktop, Claude Code, VS Code, Codex, ChatGPT, Gemini CLI en andere apps die MCP-servers op deze computer starten. Via MCP maken zulke apps verbinding met andere programma's.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Als de assistent om een wijziging vraagt</h2>
+    <ol class="prose-list">
+      <li>Het venster gaat open met het plan. Het zegt dat een AI-assistent erom vroeg, wat er riskant aan is, en elke stap.</li>
+      <li>Lees het. Er is nog niets veranderd.</li>
+      <li>Druk op de knop om het uit te voeren. Sluit u het plan, dan blijft alles zoals het is.</li>
+    </ol>
+    <p>Een assistent stuurt nooit een wachtwoord. Als een wijziging er een nodig heeft, typt u het zelf in het venster.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Voordat u het aanzet</h2>
+    <ul class="points">
+      <li><strong>Wat een assistent leest, gaat naar het bedrijf erachter.</strong> Dit programma antwoordt de app op uw computer, en de app stuurt de antwoorden door.</li>
+      <li><strong>Dit beperkt alleen wat de assistent via dit programma doet.</strong> Een app die opdrachten in een terminal mag uitvoeren, kan daar alles wat u daar kunt.</li>
+      <li><strong>Lees elk plan.</strong> De namen en beschrijvingen van services zijn geschreven door wie ze maakte, en er kan er een zijn geschreven om een assistent ergens toe over te halen.</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Downloaden voor Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">De volledige naslag</a>
+    </div>
+  </div>
+</section>

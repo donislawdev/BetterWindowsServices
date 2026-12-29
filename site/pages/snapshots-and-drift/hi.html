@@ -1,7 +1,7 @@
 <meta name="title" content="स्नैपशॉट और ड्रिफ्ट - कल से इस मशीन पर क्या बदला">
 <meta name="description" content="हर Windows सेवा को JSON फ़ाइल में फ़्रीज़ करें, फिर पूछें कि क्या बदला। कॉन्फ़िगरेशन चलने की स्थिति से अलग बताया जाता है, और एग्ज़िट कोड 5 किसी को अलर्ट कर सकता है।">
 <meta name="nav" content="स्नैपशॉट और ड्रिफ्ट">
-<meta name="translated-from" content="9efb2d44b955">
+<meta name="translated-from" content="c70d7f9319b8">
 
 <section class="band page-title">
   <div class="wrap">
@@ -25,17 +25,19 @@
   <div class="wrap">
     <h2>फिर पूछें कि क्या अलग है</h2>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live --exit-code</span>
-Changed (2):
+Settings changed (1):
   Spooler  Print Spooler
-    <span class="d">startType: Manual -&gt; Automatic</span>
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
-  wlidsvc  Microsoft Account Sign-in Assistant
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
+    <span class="d">startType: Automatic -&gt; Manual</span>
+      <span class="m">last recorded 2026-12-22 10:13:13 by WEB01\Administrator: auto start -&gt; demand start</span>
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in running state.</code></pre>
+Running or stopped (1):
+  <span class="m">Stopped -&gt; Running (1): wlidsvc</span>
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.</code></pre>
     <div class="split">
       <ul class="points points-ok">
-        <li><strong>कॉन्फ़िगरेशन और चलने की स्थिति अलग-अलग बताई जाती हैं।</strong> एक दिन के अंतर से लिए गए दो स्नैपशॉट इसमें अलग होते हैं कि क्या चल रहा है, और उसमें से लगभग कुछ भी ड्रिफ्ट नहीं होता। सब मिला दें तो वह एक पंक्ति जो मायने रखती है, यानी किसी का बदला हुआ स्टार्टअप प्रकार, उन चालीस के नीचे दब जाती है जो मायने नहीं रखतीं।</li>
+        <li><strong>सेटिंग, बदले गए प्रोग्राम और चलने की स्थिति अलग-अलग बताई जाती हैं।</strong> एक दिन के अंतर से लिए गए दो स्नैपशॉट इसमें अलग होते हैं कि क्या चल रहा है, और Windows का एक अपडेट सैकड़ों फ़ाइलें एक साथ बदल देता है। उसमें से लगभग कुछ भी ड्रिफ्ट नहीं होता। सब मिला दें तो वह एक पंक्ति जो मायने रखती है, यानी किसी का बदला हुआ स्टार्टअप प्रकार, उन चालीस के नीचे दब जाती है जो मायने नहीं रखतीं।</li>
+        <li><strong>अगर Windows ने दर्ज किया हो, तो तुलना बताती है कि स्टार्टअप प्रकार किसने बदला।</strong> इस कंप्यूटर से तुलना करते समय System लॉग भी पढ़ा जाता है, और वहाँ मिला आख़िरी बदलाव पंक्ति के नीचे दिखता है: कब, किसने, और क्या से क्या।</li>
         <li><strong>जिसकी तुलना नहीं हो सकी वह सूचीबद्ध है, छिपा नहीं।</strong> जो फ़ील्ड दोनों में से किसी एक स्नैपशॉट ने कभी पढ़ा ही नहीं, क्योंकि उस सत्र के पास उसके अधिकार नहीं थे, वह अपनी प्रविष्टि के नीचे <em>तुलना नहीं की गई</em> के रूप में सामने आता है, और सारांश उन प्रविष्टियों को गिनता है। इसलिए जो diff <em>कुछ नहीं बदला</em> कहता है उसका मतलब है कि जो दोनों पक्ष देख सके उसमें कुछ नहीं बदला।</li>
       </ul>
       <ul class="points points-ok">
@@ -43,7 +45,7 @@ Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in runnin
         <li><strong>दो फ़ाइलें, सिर्फ़ फ़ाइल और यह मशीन नहीं।</strong> स्टेजिंग पर एक लें और प्रोडक्शन पर एक और उनकी तुलना कहीं भी करें। <em>स्टेजिंग अलग क्यों है</em> का जवाब पाने के लिए किसी भी मशीन का मौजूद होना ज़रूरी नहीं।</li>
       </ul>
     </div>
-    <p><strong>विंडो यही काम <em>Audit</em> के तहत करती है।</strong> <em>Take snapshot...</em> वही फ़ाइल लिखता है, एक नोट के साथ अगर आप टाइप करें, और <em>Compare with this machine...</em> या <em>Compare two snapshots...</em> सूची की जगह दिखाता है कि क्या बदला, हर फ़ील्ड के लिए एक पंक्ति, और वह सब जो तुलना को पूरी तरह सटीक होने से रोकता है तालिका के ऊपर कहा गया होता है। <em>Show</em> उसे अंतरों तक या एक फ़ील्ड तक सीमित करता है, और <em>Export...</em> उसे CSV फ़ाइल में लिखता है।</p>
+    <p><strong>विंडो यही काम <em>Audit</em> के तहत करती है।</strong> <em>Take snapshot...</em> वही फ़ाइल लिखता है, एक नोट के साथ अगर आप टाइप करें, और <em>Compare with this machine...</em> या <em>Compare two snapshots...</em> सूची की जगह दिखाता है कि क्या बदला, और वह सब जो तुलना को पूरी तरह सटीक होने से रोकता है तालिका के ऊपर कहा गया होता है। <em>Show</em> उसे एक तरह के बदलाव तक या एक फ़ील्ड तक सीमित करता है, और <em>Export...</em> उसे CSV फ़ाइल में लिखता है।</p>
   </div>
 </section>
 

@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - un sustituto de services.msc con búsqueda">
 <meta name="description" content="Sustituto libre y gratuito de services.msc. Busque servicios con un lenguaje de consulta, vea cada cambio antes de ejecutarlo y qué se ha desviado desde ayer.">
 <meta name="nav" content="Inicio">
-<meta name="translated-from" content="230bd3e16f5b">
+<meta name="translated-from" content="100019059e90">
 
 <!--
   La página de inicio. Cada frase tiene su equivalente en README.md, que se comprobó contra el
@@ -148,16 +148,17 @@
     <p class="lede">Una instantánea es el equipo entero en un momento dado: cada servicio y cada controlador, con su tipo de inicio, cuenta, ruta de lanzamiento, el hash y el firmante de su archivo, sus dependencias, desencadenadores, privilegios y descriptor de seguridad. Es JSON con un campo por línea, así que cabe en un repositorio y <code>git diff</code> lo lee.</p>
     <div class="split">
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live --exit-code</span>
-Changed (2):
+Settings changed (1):
   Spooler  Print Spooler
-    <span class="d">startType: Manual -&gt; Automatic</span>
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
-  wlidsvc  Microsoft Account Sign-in Assistant
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
+    <span class="d">startType: Automatic -&gt; Manual</span>
+      <span class="m">last recorded 2026-12-22 10:13:13 by WEB01\Administrator: auto start -&gt; demand start</span>
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in running state.</code></pre>
+Running or stopped (1):
+  <span class="m">Stopped -&gt; Running (1): wlidsvc</span>
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.</code></pre>
       <ul class="points points-ok">
-        <li><strong>La configuración y el estado de ejecución se informan por separado.</strong> Dos instantáneas tomadas con un día de diferencia difieren en lo que casualmente está en marcha, y casi nada de eso es deriva: el tipo de inicio que cambió es la línea que hay que leer.</li>
+        <li><strong>La configuración, los programas reemplazados y el estado de ejecución se informan por separado.</strong> Dos instantáneas tomadas con un día de diferencia difieren en lo que casualmente está en marcha, y una actualización de Windows reemplaza cientos de archivos a la vez. Casi nada de eso es deriva. La línea que hay que leer es el tipo de inicio que cambió.</li>
         <li><strong>Lo que no pudo compararse se lista, no se oculta.</strong> Un campo que una instantánea nunca leyó sale como <em>not compared</em>, de modo que una comparación que dice <em>nada cambió</em> significa que nada cambió en lo que ambos lados podían ver.</li>
         <li><strong><code>--exit-code</code> termina con <code>5</code> cuando la configuración difiere</strong>, de modo que una tarea programada puede tomar una instantánea en el despliegue y avisar a alguien la primera noche que el equipo se desvíe.</li>
         <li><strong>Dos equipos, dos archivos.</strong> Tome una instantánea en preproducción y otra en producción, y compárelas en cualquier parte.</li>

@@ -1,7 +1,7 @@
 <meta name="title" content="Läuft ein Windows-Dienst? Prüfung für die Überwachung">
 <meta name="description" content="Ein Befehl sagt, ob Windows-Dienste so sind, wie sie sein sollen, und endet mit einem Code für Skript, Aufgabenplanung oder Monitoring. Ohne Agent.">
 <meta name="nav" content="Prüfen, ob Dienste laufen">
-<meta name="translated-from" content="2487cab148ef">
+<meta name="translated-from" content="2912897da686">
 
 <section class="band page-title">
   <div class="wrap">
@@ -28,6 +28,18 @@ As expected: 1 checked, 1 passed.</code></pre>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no" --expect status:running</span></code></pre>
     <p>Die erste Antwort ist oft Nein, denn manche automatischen Dienste halten von selbst an, wenn sie nichts zu tun haben. Schließen Sie diese über den Namen aus und behalten Sie den Befehl:</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no !name:=sppsvc,=edgeupdate" --expect status:running</span></code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Stellen Sie die Frage im Fenster</h2>
+    <ol class="prose-list">
+      <li>Grenzen Sie die Liste mit den Registerkarten, den Filtern oder der Suche auf die Dienste ein, die Sie prüfen wollen.</li>
+      <li>Wählen Sie unter <em>Audit</em> den Punkt <em>Check this list...</em> und geben Sie an, wie sie sein sollen, zum Beispiel <code>status:running</code>.</li>
+      <li>Klicken Sie auf <em>Check</em>. Das Fenster nennt jeden Dienst, der nicht bestanden hat, und wie er jetzt ist.</li>
+    </ol>
+    <p>Unter der Antwort steht dieselbe Prüfung als Befehl <code>bws check</code>, fertig zum Kopieren in ein Skript.</p>
   </div>
 </section>
 

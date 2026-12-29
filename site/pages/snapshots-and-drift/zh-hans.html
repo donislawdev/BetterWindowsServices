@@ -1,7 +1,7 @@
 <meta name="title" content="快照与漂移 - 这台计算机自昨天以来发生了什么变化">
 <meta name="description" content="把每个 Windows 服务冻结到一个 JSON 文件中，然后询问发生了什么变化。配置与运行状态分开报告，退出代码 5 可以通知相关人员。">
 <meta name="nav" content="快照与漂移">
-<meta name="translated-from" content="9efb2d44b955">
+<meta name="translated-from" content="c70d7f9319b8">
 
 <section class="band page-title">
   <div class="wrap">
@@ -25,17 +25,19 @@
   <div class="wrap">
     <h2>然后询问有什么不同</h2>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live --exit-code</span>
-Changed (2):
+Settings changed (1):
   Spooler  Print Spooler
-    <span class="d">startType: Manual -&gt; Automatic</span>
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
-  wlidsvc  Microsoft Account Sign-in Assistant
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
+    <span class="d">startType: Automatic -&gt; Manual</span>
+      <span class="m">last recorded 2026-12-22 10:13:13 by WEB01\Administrator: auto start -&gt; demand start</span>
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in running state.</code></pre>
+Running or stopped (1):
+  <span class="m">Stopped -&gt; Running (1): wlidsvc</span>
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.</code></pre>
     <div class="split">
       <ul class="points points-ok">
-        <li><strong>配置与运行状态分开报告。</strong>相隔一天生成的两个快照，在恰好正在运行的内容上会有所不同，而其中几乎没有一项是漂移。混在一起的话，唯一重要的那一行，也就是某人更改过的启动类型，就会被淹没在四十行无关的内容之下。</li>
+        <li><strong>设置、被替换的程序和运行状态分开报告。</strong>相隔一天生成的两个快照，在恰好正在运行的内容上会有所不同，而一次 Windows 更新会同时替换数百个文件。其中几乎没有一项是漂移。混在一起的话，唯一重要的那一行，也就是某人更改过的启动类型，就会被淹没在四十行无关的内容之下。</li>
+        <li><strong>只要 Windows 有记录，它就会说明是谁更改了启动类型。</strong> 与这台计算机比较时还会读取系统日志，在那里找到的最近一次更改会显示在该行下方：何时、何人、从什么改为什么。</li>
         <li><strong>无法比较的内容会被列出，而不是被隐藏。</strong>两个快照中有一个从未读取过的字段，因为那次会话无权读取它，会在其条目下显示为 <em>not compared</em>，而摘要会统计这样的条目。所以一份写着<em>没有任何变化</em>的差异，表示的是在双方都能看到的范围内没有任何变化。</li>
       </ul>
       <ul class="points points-ok">
@@ -43,7 +45,7 @@ Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in runnin
         <li><strong>是两个文件，而不只是一个文件与这台计算机。</strong>在暂存环境生成一个，在生产环境生成一个，然后在任何地方对比它们：<em>为什么暂存环境不同</em>这个问题的答案，不需要任何一台计算机在场。</li>
       </ul>
     </div>
-    <p><strong>窗口在 <em>Audit</em> 下做同样的事。</strong><em>Take snapshot...</em> 写入同一种文件，如果你输入了备注也会一并写入，而 <em>Compare with this machine...</em> 或 <em>Compare two snapshots...</em> 会取代列表，按每个字段一行显示发生了哪些变化，所有使比较不那么精确的情况都会写在表格上方。<em>Show</em> 把它缩小到只显示差异或某一个字段，<em>Export...</em> 则把它写入 CSV 文件。</p>
+    <p><strong>窗口在 <em>Audit</em> 下做同样的事。</strong><em>Take snapshot...</em> 写入同一种文件，如果你输入了备注也会一并写入，而 <em>Compare with this machine...</em> 或 <em>Compare two snapshots...</em> 会取代列表，显示发生了哪些变化，所有使比较不那么精确的情况都会写在表格上方。<em>Show</em> 把它缩小到某一类更改或某一个字段，<em>Export...</em> 则把它写入 CSV 文件。</p>
   </div>
 </section>
 

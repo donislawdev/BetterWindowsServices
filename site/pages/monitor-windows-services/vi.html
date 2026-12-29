@@ -1,7 +1,7 @@
 <meta name="title" content="Kiểm tra dịch vụ Windows có đang chạy không, để giám sát">
 <meta name="description" content="Một lệnh cho biết dịch vụ Windows có đúng như mong đợi không và kết thúc bằng một mã mà script, Task Scheduler hoặc công cụ giám sát đọc được. Không cần agent.">
 <meta name="nav" content="Kiểm tra dịch vụ đang chạy">
-<meta name="translated-from" content="2487cab148ef">
+<meta name="translated-from" content="2912897da686">
 
 <section class="band page-title">
   <div class="wrap">
@@ -28,6 +28,18 @@ As expected: 1 checked, 1 passed.</code></pre>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no" --expect status:running</span></code></pre>
     <p>Câu trả lời đầu tiên thường là không, vì một số dịch vụ tự động sẽ tự dừng khi không có việc gì làm. Loại chúng ra theo tên và giữ lại lệnh:</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no !name:=sppsvc,=edgeupdate" --expect status:running</span></code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Đặt câu hỏi này trong cửa sổ</h2>
+    <ol class="prose-list">
+      <li>Thu hẹp danh sách vào các dịch vụ bạn muốn kiểm tra, bằng thẻ, bộ lọc hoặc ô tìm kiếm.</li>
+      <li>Trong <em>Audit</em>, chọn <em>Check this list...</em> và cho biết chúng cần như thế nào, ví dụ <code>status:running</code>.</li>
+      <li>Nhấn <em>Check</em>. Cửa sổ nêu tên từng dịch vụ không đạt và trạng thái hiện tại của nó.</li>
+    </ol>
+    <p>Bên dưới câu trả lời là chính phép kiểm tra đó dưới dạng lệnh <code>bws check</code>, sẵn sàng để sao chép vào script.</p>
   </div>
 </section>
 

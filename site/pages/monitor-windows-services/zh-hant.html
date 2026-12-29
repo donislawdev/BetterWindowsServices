@@ -1,7 +1,7 @@
 <meta name="title" content="檢查 Windows 服務是否正在執行，供監控使用">
 <meta name="description" content="一個命令就能說明 Windows 服務是否處於應有的狀態，並以指令碼、工作排程器或監控工具可以讀取的代碼結束。不需要安裝代理程式。">
 <meta name="nav" content="檢查服務是否正在執行">
-<meta name="translated-from" content="2487cab148ef">
+<meta name="translated-from" content="2912897da686">
 
 <section class="band page-title">
   <div class="wrap">
@@ -28,6 +28,18 @@ As expected: 1 checked, 1 passed.</code></pre>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no" --expect status:running</span></code></pre>
     <p>第一次的回答往往是否，因為有些自動服務在沒事可做時會自行停止。依名稱排除它們，然後保存這個命令：</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no !name:=sppsvc,=edgeupdate" --expect status:running</span></code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>在視窗中提出同樣的問題</h2>
+    <ol class="prose-list">
+      <li>用索引標籤、篩選器或搜尋，把清單縮小到你要檢查的服務。</li>
+      <li>在 <em>Audit</em> 下選擇 <em>Check this list...</em>，寫明它們應有的狀態，例如 <code>status:running</code>。</li>
+      <li>按下 <em>Check</em>。視窗會列出每個未通過的服務，以及它現在的狀態。</li>
+    </ol>
+    <p>答案下方是同一項檢查的 <code>bws check</code> 命令，可以直接複製到指令碼中。</p>
   </div>
 </section>
 

@@ -1,7 +1,7 @@
 <meta name="title" content="Anlık görüntüler ve sapma - dünden beri bu makinede ne değişti">
 <meta name="description" content="Her Windows hizmetini bir JSON dosyasına dondurun, sonra neyin değiştiğini sorun. Yapılandırma çalışma durumundan ayrı bildirilir; 5 çıkış kodu birini uyarabilir.">
 <meta name="nav" content="Anlık görüntüler ve sapma">
-<meta name="translated-from" content="9efb2d44b955">
+<meta name="translated-from" content="c70d7f9319b8">
 
 <section class="band page-title">
   <div class="wrap">
@@ -25,17 +25,19 @@
   <div class="wrap">
     <h2>Sonra neyin farklı olduğunu sorun</h2>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live --exit-code</span>
-Changed (2):
+Settings changed (1):
   Spooler  Print Spooler
-    <span class="d">startType: Manual -&gt; Automatic</span>
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
-  wlidsvc  Microsoft Account Sign-in Assistant
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
+    <span class="d">startType: Automatic -&gt; Manual</span>
+      <span class="m">last recorded 2026-12-22 10:13:13 by WEB01\Administrator: auto start -&gt; demand start</span>
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in running state.</code></pre>
+Running or stopped (1):
+  <span class="m">Stopped -&gt; Running (1): wlidsvc</span>
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.</code></pre>
     <div class="split">
       <ul class="points points-ok">
-        <li><strong>Yapılandırma ve çalışma durumu ayrı bildirilir.</strong> Bir gün arayla alınan iki anlık görüntü, tesadüfen neyin çalıştığı bakımından farklıdır ve bunun neredeyse hiçbiri sapma değildir. Birbirine karıştırılınca, önemli olan tek satır - birinin değiştirdiği bir başlangıç türü - önemli olmayan kırkın altında gömülür.</li>
+        <li><strong>Ayarlar, değiştirilen programlar ve çalışma durumu ayrı bildirilir.</strong> Bir gün arayla alınan iki anlık görüntü, tesadüfen neyin çalıştığı bakımından farklıdır ve bir Windows güncellemesi yüzlerce dosyayı birden değiştirir. Bunun neredeyse hiçbiri sapma değildir. Birbirine karıştırılınca, önemli olan tek satır - birinin değiştirdiği bir başlangıç türü - önemli olmayan kırkın altında gömülür.</li>
+        <li><strong>Windows kaydettiyse, bir başlangıç türünü kimin değiştirdiğini söyler.</strong> Bu bilgisayarla yapılan karşılaştırma sistem günlüğünü de okur ve orada bulunan son değişiklik satırın altında durur: ne zaman, kim ve neyden neye.</li>
         <li><strong>Karşılaştırılamayanlar listelenir, gizlenmez.</strong> İki anlık görüntüden birinin, o oturumun hakkı olmadığı için hiç okumadığı bir alan, öğesinin altında <em>not compared</em> olarak çıkar ve özet bu öğeleri sayar. Yani <em>hiçbir şey değişmedi</em> diyen bir karşılaştırma, iki tarafın da görebildiği şeyde hiçbir şeyin değişmediği anlamına gelir.</li>
       </ul>
       <ul class="points points-ok">
@@ -43,7 +45,7 @@ Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in runnin
         <li><strong>Yalnızca bir dosya ve bu makine değil, iki dosya.</strong> Test ortamında bir, üretimde bir tane alın ve bunları herhangi bir yerde karşılaştırın - <em>test ortamı neden farklı</em> sorusunun yanıtı makinelerin hiçbirinin orada olmasını gerektirmez.</li>
       </ul>
     </div>
-    <p><strong>Pencere aynısını <em>Audit</em> altında yapar.</strong> <em>Take snapshot...</em> aynı dosyayı yazar, bir not yazarsanız onunla birlikte, <em>Compare with this machine...</em> ya da <em>Compare two snapshots...</em> ise listenin yerine neyin değiştiğini gösterir, alan başına bir satır, karşılaştırmayı tam olmaktan çıkaran her şey tablonun üstünde söylenmiş olarak. <em>Show</em> bunu farklılıklara ya da tek bir alana daraltır ve <em>Export...</em> onu bir CSV dosyasına yazar.</p>
+    <p><strong>Pencere aynısını <em>Audit</em> altında yapar.</strong> <em>Take snapshot...</em> aynı dosyayı yazar, bir not yazarsanız onunla birlikte, <em>Compare with this machine...</em> ya da <em>Compare two snapshots...</em> ise listenin yerine neyin değiştiğini gösterir, karşılaştırmayı tam olmaktan çıkaran her şey tablonun üstünde söylenmiş olarak. <em>Show</em> bunu tek bir değişiklik türüne ya da tek bir alana daraltır ve <em>Export...</em> onu bir CSV dosyasına yazar.</p>
   </div>
 </section>
 

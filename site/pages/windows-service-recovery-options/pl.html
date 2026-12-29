@@ -1,7 +1,7 @@
 <meta name="title" content="Odzyskiwanie usługi Windows - ponowne uruchomienie po awarii">
 <meta name="description" content="Niech Windows sam uruchamia usługę, która się wysypała. Co znaczą pierwszy, drugi i kolejne błędy, kiedy licznik się zeruje i jak ustawić wiele usług naraz.">
 <meta name="nav" content="Ponowne uruchomienie po awarii">
-<meta name="translated-from" content="1a4c7c232ffd">
+<meta name="translated-from" content="c6fa034e71ad">
 
 <section class="band page-title">
   <div class="wrap">
@@ -42,7 +42,7 @@
     <p>Ten przykład prosi o ponowne uruchomienie po minucie, za drugim razem po pięciu minutach, a potem o nic. Licznik zeruje się po dobie bez awarii.</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m nothing --reset 1d --dry-run</span></code></pre>
     <p>Pomiń <code>--dry-run</code>, żeby to wykonać, w terminalu otwartym jako administrator. To, czego nie podasz, zostaje bez zmian, a raport podaje polecenie, które przywraca poprzednie ustawienia.</p>
-    <p>W oknie zaznacz jedną lub kilka usług i wybierz <em>Edit...</em>, a potem <em>Set recovery...</em>. Plan pod formularzem zmienia się w trakcie pisania.</p>
+    <p>W oknie zaznacz jedną lub kilka usług i wybierz <em>More</em>, a potem <em>Set recovery...</em>. Plan pod formularzem zmienia się w trakcie pisania.</p>
   </div>
 </section>
 

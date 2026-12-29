@@ -1,7 +1,7 @@
 <meta name="title" content="Automatický restart služby Windows po selhání">
 <meta name="description" content="Nechte Windows restartovat službu, která spadla. Co znamená první, druhé a další selhání, kdy se počítání vynuluje a jak nastavit mnoho služeb najednou.">
 <meta name="nav" content="Restart služby po selhání">
-<meta name="translated-from" content="1a4c7c232ffd">
+<meta name="translated-from" content="c6fa034e71ad">
 
 <section class="band page-title">
   <div class="wrap">
@@ -42,7 +42,7 @@
     <p>Tento příklad žádá o restart po jedné minutě, příště po pěti minutách a potom už o nic. Počítadlo se vynuluje po jednom dni bez selhání.</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m nothing --reset 1d --dry-run</span></code></pre>
     <p>Vynechte <code>--dry-run</code>, aby se to provedlo, v terminálu otevřeném jako správce. Co neuvedete, zůstane, jak bylo, a zpráva vám dá příkaz, který vrátí původní nastavení.</p>
-    <p>V okně vyberte jednu nebo více služeb a zvolte <em>Edit...</em> a potom <em>Set recovery...</em>. Plán pod formulářem se mění, jak píšete.</p>
+    <p>V okně vyberte jednu nebo více služeb a zvolte <em>More</em> a potom <em>Set recovery...</em>. Plán pod formulářem se mění, jak píšete.</p>
   </div>
 </section>
 

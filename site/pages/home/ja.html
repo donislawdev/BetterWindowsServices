@@ -1,7 +1,7 @@
 <meta name="title" content="Better Windows Services - 検索できる services.msc の代替">
 <meta name="description" content="無料でオープンソースの services.msc の代替です。クエリ言語でサービスを検索し、変更を実行前にプレビューし、昨日から何がドリフトしたかを確認できます。">
 <meta name="nav" content="ホーム">
-<meta name="translated-from" content="230bd3e16f5b">
+<meta name="translated-from" content="100019059e90">
 
 <!--
   トップページです。ここにある文はすべて README.md に対応する記述があり、書く前に実行中の
@@ -147,16 +147,17 @@
     <p class="lede">スナップショットは、ある時点のマシン全体です。すべてのサービスとドライバーについて、スタートアップの種類、アカウント、起動パス、ファイルのハッシュと署名者、依存関係、トリガー、特権、セキュリティ記述子が含まれます。1 行に 1 フィールドの JSON なので、リポジトリに入れることができ、<code>git diff</code> で読めます。</p>
     <div class="split">
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live --exit-code</span>
-Changed (2):
+Settings changed (1):
   Spooler  Print Spooler
-    <span class="d">startType: Manual -&gt; Automatic</span>
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
-  wlidsvc  Microsoft Account Sign-in Assistant
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
+    <span class="d">startType: Automatic -&gt; Manual</span>
+      <span class="m">last recorded 2026-12-22 10:13:13 by WEB01\Administrator: auto start -&gt; demand start</span>
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in running state.</code></pre>
+Running or stopped (1):
+  <span class="m">Stopped -&gt; Running (1): wlidsvc</span>
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.</code></pre>
       <ul class="points points-ok">
-        <li><strong>構成と実行状態は分けて報告されます。</strong>1 日あけて取得した 2 つのスナップショットは、たまたま実行されているものが異なるだけで、そのほとんどはドリフトではありません。読むべき行は、変更されたスタートアップの種類です。</li>
+        <li><strong>設定、置き換えられたプログラム、実行状態は分けて報告されます。</strong>1 日あけて取得した 2 つのスナップショットは、たまたま実行されているものが異なり、Windows の更新は数百のファイルを一度に置き換えます。そのほとんどはドリフトではありません。読むべき行は、変更されたスタートアップの種類です。</li>
         <li><strong>比較できなかったものは、隠さず一覧に出ます。</strong>片方のスナップショットが一度も読み取っていないフィールドは <em>not compared</em> と表示されます。したがって、<em>何も変わっていない</em>と示す差分は、両方が見られた範囲で何も変わっていないという意味です。</li>
         <li><strong><code>--exit-code</code> は、構成が異なる場合に <code>5</code> で終了します。</strong>そのため、スケジュールされたタスクがデプロイ時にスナップショットを取り、マシンがドリフトした最初の夜に誰かを呼び出せます。</li>
         <li><strong>2 台のマシン、2 つのファイル。</strong>ステージング環境と本番環境でそれぞれスナップショットを取り、どこでも比較できます。</li>

@@ -1,7 +1,7 @@
 <meta name="title" content="Windows 服务失败后自动重新启动的设置方法">
 <meta name="description" content="让 Windows 重新启动崩溃的服务。第一次失败、第二次失败和后续失败是什么意思，计数何时清零，以及怎样一次设置多个服务。">
 <meta name="nav" content="失败后重新启动服务">
-<meta name="translated-from" content="1a4c7c232ffd">
+<meta name="translated-from" content="c6fa034e71ad">
 
 <section class="band page-title">
   <div class="wrap">
@@ -42,7 +42,7 @@
     <p>这个例子要求一分钟后重新启动，下一次五分钟后重新启动，之后什么也不做。一天没有失败后，计数清零。</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m nothing --reset 1d --dry-run</span></code></pre>
     <p>要执行它，请在以管理员身份打开的终端中去掉 <code>--dry-run</code>。你没有提到的内容保持原样，报告会给出恢复旧设置的命令。</p>
-    <p>在窗口中选中一个或多个服务，依次选择 <em>Edit...</em> 和 <em>Set recovery...</em>。表单下方的计划会随着你的输入而变化。</p>
+    <p>在窗口中选中一个或多个服务，依次选择 <em>More</em> 和 <em>Set recovery...</em>。表单下方的计划会随着你的输入而变化。</p>
   </div>
 </section>
 

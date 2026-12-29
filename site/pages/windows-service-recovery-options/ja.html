@@ -1,7 +1,7 @@
 <meta name="title" content="エラーで落ちた Windows サービスを自動で再起動する">
 <meta name="description" content="落ちたサービスを Windows に再起動させます。最初、2 回目、それ以降のエラーの意味、回数がゼロに戻る時期、多くのサービスをまとめて設定する方法を説明します。">
 <meta name="nav" content="エラー後にサービスを再起動">
-<meta name="translated-from" content="1a4c7c232ffd">
+<meta name="translated-from" content="c6fa034e71ad">
 
 <section class="band page-title">
   <div class="wrap">
@@ -42,7 +42,7 @@
     <p>この例では、1 分後の再起動、次は 5 分後の再起動、その後は何もしないことを指定しています。エラーのない日が 1 日続くと、回数は消えます。</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m nothing --reset 1d --dry-run</span></code></pre>
     <p>実行するには、管理者として開いたターミナルで <code>--dry-run</code> を外します。指定しなかった項目はそのまま残り、レポートには元の設定に戻すコマンドが示されます。</p>
-    <p>ウィンドウでサービスを 1 つ以上選び、<em>Edit...</em>、<em>Set recovery...</em> の順に選びます。入力すると、フォームの下のプランが変わっていきます。</p>
+    <p>ウィンドウでサービスを 1 つ以上選び、<em>More</em>、<em>Set recovery...</em> の順に選びます。入力すると、フォームの下のプランが変わっていきます。</p>
   </div>
 </section>
 

@@ -1,7 +1,7 @@
 <meta name="title" content="스냅샷과 드리프트 - 어제 이후 이 컴퓨터에서 무엇이 바뀌었는가">
 <meta name="description" content="모든 Windows 서비스를 JSON 파일로 고정하고 무엇이 바뀌었는지 물어보세요. 구성은 실행 상태와 따로 보고되고, 종료 코드 5로 누군가를 호출할 수 있습니다.">
 <meta name="nav" content="스냅샷과 드리프트">
-<meta name="translated-from" content="9efb2d44b955">
+<meta name="translated-from" content="c70d7f9319b8">
 
 <section class="band page-title">
   <div class="wrap">
@@ -25,17 +25,19 @@
   <div class="wrap">
     <h2>그다음, 무엇이 다른지 물어보세요</h2>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live --exit-code</span>
-Changed (2):
+Settings changed (1):
   Spooler  Print Spooler
-    <span class="d">startType: Manual -&gt; Automatic</span>
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
-  wlidsvc  Microsoft Account Sign-in Assistant
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
+    <span class="d">startType: Automatic -&gt; Manual</span>
+      <span class="m">last recorded 2026-12-22 10:13:13 by WEB01\Administrator: auto start -&gt; demand start</span>
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in running state.</code></pre>
+Running or stopped (1):
+  <span class="m">Stopped -&gt; Running (1): wlidsvc</span>
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.</code></pre>
     <div class="split">
       <ul class="points points-ok">
-        <li><strong>구성과 실행 상태를 따로 보고합니다.</strong> 하루 간격으로 만든 스냅샷 두 개는 우연히 실행 중인 것이 다르고, 그중 거의 아무것도 드리프트가 아닙니다. 섞어 놓으면 중요한 한 줄, 누군가 바꾼 시작 유형이, 중요하지 않은 마흔 줄 아래에 묻힙니다.</li>
+        <li><strong>설정, 교체된 프로그램, 실행 상태를 따로 보고합니다.</strong> 하루 간격으로 만든 스냅샷 두 개는 우연히 실행 중인 것이 다르고, Windows 업데이트는 수백 개의 파일을 한꺼번에 교체합니다. 그중 거의 아무것도 드리프트가 아닙니다. 섞어 놓으면 중요한 한 줄, 누군가 바꾼 시작 유형이, 중요하지 않은 마흔 줄 아래에 묻힙니다.</li>
+        <li><strong>Windows가 기록했다면 누가 시작 유형을 바꿨는지도 알려 줍니다.</strong> 이 컴퓨터와 비교할 때는 시스템 로그도 읽으며, 거기서 찾은 마지막 변경이 해당 줄 아래에 나옵니다. 언제, 누가, 무엇에서 무엇으로 바꿨는지입니다.</li>
         <li><strong>비교하지 못한 것은 숨기지 않고 나열합니다.</strong> 두 스냅샷 중 하나가 읽지 않은 필드(그 세션에 권한이 없었기 때문)는 그 항목 아래에 <em>not compared</em>로 나오고, 요약은 그런 항목의 수를 셉니다. 따라서 <em>아무것도 바뀌지 않았다</em>라고 말하는 차이는 양쪽이 볼 수 있었던 범위에서 아무것도 바뀌지 않았다는 뜻입니다.</li>
       </ul>
       <ul class="points points-ok">
@@ -43,7 +45,7 @@ Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in runnin
         <li><strong>파일과 이 컴퓨터만이 아니라 파일 두 개도 비교합니다.</strong> 스테이징 환경에서 하나, 운영 환경에서 하나를 만들어 어디서든 비교하세요. <em>스테이징 환경은 왜 다른가</em>라는 질문의 답은 어느 컴퓨터도 그 자리에 있을 필요가 없습니다.</li>
       </ul>
     </div>
-    <p><strong>창도 <em>Audit</em> 아래에서 같은 일을 합니다.</strong> <em>Take snapshot...</em>은 같은 파일을 쓰며, 입력하면 메모도 함께 남깁니다. <em>Compare with this machine...</em> 또는 <em>Compare two snapshots...</em>는 목록 대신 무엇이 바뀌었는지를 필드당 한 행으로 보여 주며, 비교를 덜 정확하게 만드는 모든 사항을 표 위에 알려 줍니다. <em>Show</em>는 차이만 또는 필드 하나로 좁히고, <em>Export...</em>는 CSV 파일로 씁니다.</p>
+    <p><strong>창도 <em>Audit</em> 아래에서 같은 일을 합니다.</strong> <em>Take snapshot...</em>은 같은 파일을 쓰며, 입력하면 메모도 함께 남깁니다. <em>Compare with this machine...</em> 또는 <em>Compare two snapshots...</em>는 목록 대신 무엇이 바뀌었는지를 보여 주며, 비교를 덜 정확하게 만드는 모든 사항을 표 위에 알려 줍니다. <em>Show</em>는 한 종류의 변경이나 필드 하나로 좁히고, <em>Export...</em>는 CSV 파일로 씁니다.</p>
   </div>
 </section>
 

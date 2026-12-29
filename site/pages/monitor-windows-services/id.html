@@ -1,7 +1,7 @@
 <meta name="title" content="Memeriksa apakah layanan Windows berjalan, untuk pemantauan">
 <meta name="description" content="Satu perintah mengatakan apakah layanan Windows sudah sebagaimana mestinya dan berakhir dengan kode yang bisa dibaca skrip, Task Scheduler, atau alat pemantau.">
 <meta name="nav" content="Memeriksa layanan berjalan">
-<meta name="translated-from" content="2487cab148ef">
+<meta name="translated-from" content="2912897da686">
 
 <section class="band page-title">
   <div class="wrap">
@@ -28,6 +28,18 @@ As expected: 1 checked, 1 passed.</code></pre>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no" --expect status:running</span></code></pre>
     <p>Jawaban pertama sering kali tidak, karena beberapa layanan otomatis berhenti sendiri saat tidak ada pekerjaan. Kecualikan layanan itu menurut namanya dan simpan perintahnya:</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no !name:=sppsvc,=edgeupdate" --expect status:running</span></code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Ajukan pertanyaannya di jendela</h2>
+    <ol class="prose-list">
+      <li>Persempit daftar ke layanan yang ingin Anda periksa, dengan tab, filter, atau pencarian.</li>
+      <li>Di <em>Audit</em>, pilih <em>Check this list...</em> dan tulis bagaimana seharusnya, misalnya <code>status:running</code>.</li>
+      <li>Tekan <em>Check</em>. Jendela menyebut setiap layanan yang tidak lolos, dan keadaannya sekarang.</li>
+    </ol>
+    <p>Di bawah jawaban ada pemeriksaan yang sama sebagai perintah <code>bws check</code>, siap disalin ke skrip.</p>
   </div>
 </section>
 

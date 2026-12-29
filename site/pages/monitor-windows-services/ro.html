@@ -1,7 +1,7 @@
 <meta name="title" content="Verificați dacă un serviciu Windows rulează, pentru monitorizare">
 <meta name="description" content="O comandă spune dacă serviciile Windows sunt cum trebuie și se încheie cu un cod pe care îl poate citi un script, Task Scheduler sau monitorizarea. Fără agent.">
 <meta name="nav" content="Verificarea serviciilor care rulează">
-<meta name="translated-from" content="2487cab148ef">
+<meta name="translated-from" content="2912897da686">
 
 <section class="band page-title">
   <div class="wrap">
@@ -28,6 +28,18 @@ As expected: 1 checked, 1 passed.</code></pre>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no" --expect status:running</span></code></pre>
     <p>Primul răspuns este adesea nu, pentru că unele servicii automate se opresc singure când nu au nimic de făcut. Excludeți-le după nume și păstrați comanda:</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no !name:=sppsvc,=edgeupdate" --expect status:running</span></code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Puneți întrebarea în fereastră</h2>
+    <ol class="prose-list">
+      <li>Restrângeți lista la serviciile pe care vreți să le verificați, cu filele, filtrele sau căutarea.</li>
+      <li>La <em>Audit</em>, alegeți <em>Check this list...</em> și spuneți cum ar trebui să fie, de exemplu <code>status:running</code>.</li>
+      <li>Apăsați <em>Check</em>. Fereastra numește fiecare serviciu care nu a trecut și spune cum este acum.</li>
+    </ol>
+    <p>Sub răspuns se află aceeași verificare ca o comandă <code>bws check</code>, gata de copiat într-un script.</p>
   </div>
 </section>
 

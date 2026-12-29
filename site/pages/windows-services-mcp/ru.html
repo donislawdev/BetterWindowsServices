@@ -1,0 +1,81 @@
+<meta name="title" content="Службы Windows в Claude, ChatGPT и VS Code через MCP">
+<meta name="description" content="Разрешите ИИ-ассистенту смотреть на службы вашего компьютера и просить вас об изменении. Ничего не меняется, пока вы не нажмёте кнопку. Бесплатно.">
+<meta name="nav" content="ИИ-ассистенты">
+<meta name="translated-from" content="03d81690d430">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Руководство</span>
+    <h1>Разрешите ИИ-ассистенту смотреть на службы Windows</h1>
+    <p class="lede">Claude, ChatGPT, VS Code и другие приложения могут читать службы этого компьютера через Better Windows Services. Ассистент смотрит, а решаете вы. Ничего не меняется, пока вы не нажмёте кнопку.</p>
+    <p>На этой странице используется <a href="{{url:download}}">Better Windows Services</a>, бесплатная программа для управления службами Windows. <code>bws</code> - её командная строка.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>О чём можно спросить</h2>
+    <p>Спрашивайте своими словами. Ассистент смотрит на этот компьютер, а не гадает.</p>
+    <ul class="points">
+      <li>Какие службы должны работать, но не работают?</li>
+      <li>Что изменилось со снимка, который я сделал в понедельник?</li>
+      <li>Кто изменил тип запуска службы Spooler и когда?</li>
+      <li>Что остановится вместе с SQL Server?</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Включите</h2>
+    <p>Ассистенту нельзя ничего, пока вы не разрешите. Насколько далеко он может зайти, вы выбираете в окне, в разделе <em>Settings</em>, <em>AI assistants</em>, или одной из этих команд:</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Команда</th><th>Что можно ассистенту</th></tr></thead>
+        <tbody>
+          <tr><td><code>bws mcp deny</code></td><td>Ничего. Так всё начинается</td></tr>
+          <tr><td><code>bws mcp allow read</code></td><td>Читать службы, драйверы, снимки и историю изменений этого компьютера и выяснять, что сделало бы изменение</td></tr>
+          <tr><td><code>bws mcp allow change</code></td><td>То же самое, а ещё сохранить снимок и попросить вас об изменении</td></tr>
+          <tr><td><code>bws mcp allow risky</code></td><td>То же самое, а ещё просить о рискованных изменениях, например завершить процесс или запускать службу под другой учётной записью</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Добавьте в своё приложение</h2>
+    <p>Первая команда показывает список приложений. Вторая говорит, что добавить в одно из них. Окно показывает то же самое, и там есть кнопка, которая это копирует.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws mcp config</span>
+<span class="c">$</span> <span class="k">bws mcp config claude-desktop</span></code></pre>
+    <p>Работает с Claude Desktop, Claude Code, VS Code, Codex, ChatGPT, Gemini CLI и другими приложениями, которые запускают серверы MCP на этом компьютере. MCP - это способ, которым такие приложения подключаются к другим программам.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Когда он просит об изменении</h2>
+    <ol class="prose-list">
+      <li>Открывается окно с планом. В нём сказано, что об этом попросил ИИ-ассистент, в чём риск, и показан каждый шаг.</li>
+      <li>Прочитайте его. Пока ничего не изменилось.</li>
+      <li>Нажмите кнопку, чтобы выполнить его. Если закрыть план, всё останется как есть.</li>
+    </ol>
+    <p>Ассистент никогда не отправляет пароль. Если для изменения он нужен, вы сами вводите его в окне.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Прежде чем включить</h2>
+    <ul class="points">
+      <li><strong>То, что ассистент прочитал, попадает в компанию, которая за ним стоит.</strong> Эта программа отвечает приложению на вашем компьютере, а приложение отправляет ответы дальше.</li>
+      <li><strong>Это ограничивает только то, что он делает через эту программу.</strong> Приложение, которому разрешено запускать команды в терминале, может сделать там всё, что можете вы.</li>
+      <li><strong>Читайте каждый план.</strong> Имена и описания служб пишут их создатели, и какое-то из них может быть написано, чтобы уговорить ассистента что-то сделать.</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Скачать для Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Полный справочник</a>
+    </div>
+  </div>
+</section>

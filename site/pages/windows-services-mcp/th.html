@@ -1,0 +1,81 @@
+<meta name="title" content="บริการ Windows ใน Claude, ChatGPT และ VS Code ผ่าน MCP">
+<meta name="description" content="ให้ผู้ช่วย AI ดูบริการในพีซีของคุณและขอให้คุณเปลี่ยนแปลง ไม่มีอะไรเปลี่ยนจนกว่าคุณจะกดปุ่ม ใช้ฟรี และปิดอยู่จนกว่าคุณจะเปิด">
+<meta name="nav" content="ผู้ช่วย AI">
+<meta name="translated-from" content="03d81690d430">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">คู่มือ</span>
+    <h1>ให้ผู้ช่วย AI ดูบริการ Windows ของคุณ</h1>
+    <p class="lede">Claude, ChatGPT, VS Code และแอปอื่นอ่านบริการของคอมพิวเตอร์เครื่องนี้ได้ผ่าน Better Windows Services ผู้ช่วยเป็นคนดู ส่วนคุณเป็นคนตัดสินใจ ไม่มีอะไรเปลี่ยนจนกว่าคุณจะกดปุ่ม</p>
+    <p>หน้านี้ใช้ <a href="{{url:download}}">Better Windows Services</a> โปรแกรมฟรีสำหรับจัดการบริการของ Windows ส่วน <code>bws</code> คือบรรทัดคำสั่งของโปรแกรม</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>คุณถามอะไรได้บ้าง</h2>
+    <p>ถามด้วยคำพูดของคุณเอง ผู้ช่วยจะดูคอมพิวเตอร์เครื่องนี้แทนการเดา</p>
+    <ul class="points">
+      <li>บริการไหนควรทำงานอยู่แต่ไม่ทำงาน</li>
+      <li>มีอะไรเปลี่ยนไปตั้งแต่สแนปช็อตที่ฉันสร้างเมื่อวันจันทร์</li>
+      <li>ใครเปลี่ยนประเภทการเริ่มต้นของ Spooler และเมื่อไร</li>
+      <li>อะไรจะหยุดไปพร้อมกับ SQL Server</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>เปิดใช้งาน</h2>
+    <p>ผู้ช่วยทำอะไรไม่ได้เลยจนกว่าคุณจะอนุญาต ในหน้าต่าง ที่ <em>Settings</em>, <em>AI assistants</em> เลือกว่าให้ผู้ช่วยทำได้แค่ไหน หรือใช้คำสั่งใดคำสั่งหนึ่งต่อไปนี้</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>คำสั่ง</th><th>ผู้ช่วยทำอะไรได้</th></tr></thead>
+        <tbody>
+          <tr><td><code>bws mcp deny</code></td><td>ทำอะไรไม่ได้เลย ตอนเริ่มต้นเป็นแบบนี้</td></tr>
+          <tr><td><code>bws mcp allow read</code></td><td>อ่านบริการ ไดรเวอร์ สแนปช็อต และประวัติการเปลี่ยนแปลงของคอมพิวเตอร์เครื่องนี้ และคำนวณว่าการเปลี่ยนแปลงหนึ่งจะทำให้เกิดอะไร</td></tr>
+          <tr><td><code>bws mcp allow change</code></td><td>เหมือนข้างบน และบันทึกสแนปช็อตกับขอให้คุณเปลี่ยนแปลงได้ด้วย</td></tr>
+          <tr><td><code>bws mcp allow risky</code></td><td>เหมือนข้างบน และขอการเปลี่ยนแปลงที่มีความเสี่ยงได้ด้วย เช่น สิ้นสุดโปรเซส หรือเรียกใช้บริการด้วยบัญชีอื่น</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>เพิ่มลงในแอปของคุณ</h2>
+    <p>คำสั่งแรกแสดงรายชื่อแอป คำสั่งที่สองบอกว่าต้องเพิ่มอะไรในแอปหนึ่งในนั้น หน้าต่างแสดงสิ่งเดียวกัน พร้อมปุ่มสำหรับคัดลอก</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws mcp config</span>
+<span class="c">$</span> <span class="k">bws mcp config claude-desktop</span></code></pre>
+    <p>ใช้ได้กับ Claude Desktop, Claude Code, VS Code, Codex, ChatGPT, Gemini CLI และแอปอื่นที่เริ่มเซิร์ฟเวอร์ MCP บนคอมพิวเตอร์เครื่องนี้ MCP คือวิธีที่แอปเหล่านี้เชื่อมต่อกับโปรแกรมอื่น</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>เมื่อผู้ช่วยขอเปลี่ยนแปลง</h2>
+    <ol class="prose-list">
+      <li>หน้าต่างเปิดขึ้นพร้อมแผน บอกว่าผู้ช่วย AI เป็นผู้ขอ มีความเสี่ยงอะไร และแสดงทุกขั้นตอน</li>
+      <li>อ่านแผน ตอนนี้ยังไม่มีอะไรเปลี่ยน</li>
+      <li>กดปุ่มเพื่อทำตามแผน ถ้าคุณปิดแผน ทุกอย่างจะคงเดิม</li>
+    </ol>
+    <p>ผู้ช่วยไม่ส่งรหัสผ่านเด็ดขาด เมื่อการเปลี่ยนแปลงใดต้องใช้รหัสผ่าน คุณพิมพ์เองในหน้าต่าง</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>ก่อนเปิดใช้งาน</h2>
+    <ul class="points">
+      <li><strong>สิ่งที่ผู้ช่วยอ่านจะถูกส่งไปยังบริษัทที่อยู่เบื้องหลัง</strong> โปรแกรมนี้ตอบแอปในคอมพิวเตอร์ของคุณ แล้วแอปส่งคำตอบต่อไป</li>
+      <li><strong>สิ่งนี้จำกัดเฉพาะสิ่งที่ผู้ช่วยทำผ่านโปรแกรมนี้</strong> แอปที่ได้รับอนุญาตให้เรียกใช้คำสั่งในเทอร์มินัลทำทุกอย่างที่คุณทำได้ที่นั่น</li>
+      <li><strong>อ่านทุกแผน</strong> ชื่อและคำอธิบายของบริการเขียนโดยผู้ที่สร้างมันขึ้นมา และอาจมีบางรายการที่เขียนขึ้นเพื่อโน้มน้าวผู้ช่วยให้ทำอะไรบางอย่าง</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">ดาวน์โหลดสำหรับ Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">เอกสารอ้างอิงฉบับเต็ม</a>
+    </div>
+  </div>
+</section>

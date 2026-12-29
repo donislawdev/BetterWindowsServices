@@ -1,7 +1,7 @@
 <meta name="title" content="Controllare se un servizio Windows è attivo, per il monitoraggio">
 <meta name="description" content="Un comando dice se i servizi Windows sono come dovrebbero e termina con un codice leggibile da uno script, dall'Utilità di pianificazione o dal monitoraggio.">
 <meta name="nav" content="Controllare che i servizi siano attivi">
-<meta name="translated-from" content="2487cab148ef">
+<meta name="translated-from" content="2912897da686">
 
 <section class="band page-title">
   <div class="wrap">
@@ -28,6 +28,18 @@ As expected: 1 checked, 1 passed.</code></pre>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no" --expect status:running</span></code></pre>
     <p>La prima risposta è spesso no, perché alcuni servizi automatici si arrestano da soli quando non hanno nulla da fare. Li escluda per nome e conservi il comando:</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no !name:=sppsvc,=edgeupdate" --expect status:running</span></code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Provi la domanda nella finestra</h2>
+    <ol class="prose-list">
+      <li>Restringa l'elenco ai servizi da controllare, con le schede, i filtri o la ricerca.</li>
+      <li>In <em>Audit</em> scelga <em>Check this list...</em> e dica come dovrebbero essere, per esempio <code>status:running</code>.</li>
+      <li>Prema <em>Check</em>. La finestra nomina ogni servizio che non ha superato il controllo e dice com'è adesso.</li>
+    </ol>
+    <p>Sotto la risposta c'è lo stesso controllo come comando <code>bws check</code>, pronto da copiare in uno script.</p>
   </div>
 </section>
 

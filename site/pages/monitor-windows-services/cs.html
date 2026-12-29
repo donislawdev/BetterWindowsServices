@@ -1,7 +1,7 @@
 <meta name="title" content="Běží služba Windows? Kontrola pro monitorování">
 <meta name="description" content="Jeden příkaz řekne, jestli jsou služby Windows takové, jaké mají být, a skončí kódem, který přečte skript, Plánovač úloh nebo monitorování. Bez agenta.">
 <meta name="nav" content="Kontrola, jestli služby běží">
-<meta name="translated-from" content="2487cab148ef">
+<meta name="translated-from" content="2912897da686">
 
 <section class="band page-title">
   <div class="wrap">
@@ -28,6 +28,18 @@ As expected: 1 checked, 1 passed.</code></pre>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no" --expect status:running</span></code></pre>
     <p>První odpověď bývá ne, protože některé automatické služby se samy zastaví, když nemají co dělat. Vyřaďte je podle jména a příkaz si nechte:</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no !name:=sppsvc,=edgeupdate" --expect status:running</span></code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Zeptejte se v okně</h2>
+    <ol class="prose-list">
+      <li>Zužte seznam na služby, které chcete zkontrolovat, pomocí karet, filtrů nebo hledání.</li>
+      <li>V <em>Audit</em> zvolte <em>Check this list...</em> a napište, jaké mají být, například <code>status:running</code>.</li>
+      <li>Stiskněte <em>Check</em>. Okno vyjmenuje každou službu, která neprošla, a řekne, jaká je teď.</li>
+    </ol>
+    <p>Pod odpovědí stojí stejná kontrola jako příkaz <code>bws check</code>, připravená ke zkopírování do skriptu.</p>
   </div>
 </section>
 

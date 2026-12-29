@@ -1,7 +1,7 @@
 <meta name="title" content="Riavviare un servizio Windows automaticamente dopo un errore">
 <meta name="description" content="Far riavviare a Windows un servizio che va in crash. Che cosa significano primo, secondo e altri errori, e come impostare molti servizi in una volta.">
 <meta name="nav" content="Riavviare un servizio dopo un errore">
-<meta name="translated-from" content="1a4c7c232ffd">
+<meta name="translated-from" content="c6fa034e71ad">
 
 <section class="band page-title">
   <div class="wrap">
@@ -42,7 +42,7 @@
     <p>Questo esempio chiede un riavvio dopo un minuto, la volta dopo dopo cinque minuti e poi più nulla. Il conteggio si azzera dopo un giorno senza errori.</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws recovery Spooler restart:1m restart:5m nothing --reset 1d --dry-run</span></code></pre>
     <p>Tolga <code>--dry-run</code> per eseguirlo, in un terminale aperto come amministratore. Ciò che non nomina resta com'era, e il resoconto fornisce il comando che ripristina le impostazioni precedenti.</p>
-    <p>Nella finestra selezioni uno o più servizi e scelga <em>Edit...</em>, poi <em>Set recovery...</em>. Il piano sotto il modulo cambia mentre si scrive.</p>
+    <p>Nella finestra selezioni uno o più servizi e scelga <em>More</em>, poi <em>Set recovery...</em>. Il piano sotto il modulo cambia mentre si scrive.</p>
   </div>
 </section>
 

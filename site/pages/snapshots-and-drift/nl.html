@@ -1,7 +1,7 @@
 <meta name="title" content="Momentopnamen en drift - wat er sinds gisteren is veranderd">
 <meta name="description" content="Leg elke Windows-service vast in een JSON-bestand en vraag wat er veranderde. Configuratie los van uitvoeringstoestand, afsluitcode 5 kan iemand waarschuwen.">
 <meta name="nav" content="Momentopnamen en drift">
-<meta name="translated-from" content="9efb2d44b955">
+<meta name="translated-from" content="c70d7f9319b8">
 
 <section class="band page-title">
   <div class="wrap">
@@ -25,17 +25,19 @@
   <div class="wrap">
     <h2>Vraag dan wat er anders is</h2>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws snapshot diff before.json --live --exit-code</span>
-Changed (2):
+Settings changed (1):
   Spooler  Print Spooler
-    <span class="d">startType: Manual -&gt; Automatic</span>
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
-  wlidsvc  Microsoft Account Sign-in Assistant
-    <span class="m">status: Stopped -&gt; Running  (running state, not configuration)</span>
+    <span class="d">startType: Automatic -&gt; Manual</span>
+      <span class="m">last recorded 2026-12-22 10:13:13 by WEB01\Administrator: auto start -&gt; demand start</span>
 
-Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in running state.</code></pre>
+Running or stopped (1):
+  <span class="m">Stopped -&gt; Running (1): wlidsvc</span>
+
+Added 0, removed 0. Entries with settings changed: 1, with only the program replaced: 0, with a different running state: 1.</code></pre>
     <div class="split">
       <ul class="points points-ok">
-        <li><strong>Configuratie en uitvoeringstoestand worden apart gemeld.</strong> Twee momentopnamen met een dag ertussen verschillen in wat er toevallig draait, en bijna niets daarvan is drift. Door elkaar gegooid wordt de ene regel die telt - een opstarttype dat iemand heeft gewijzigd - begraven onder veertig die dat niet doen.</li>
+        <li><strong>Instellingen, vervangen programma's en uitvoeringstoestand worden apart gemeld.</strong> Twee momentopnamen met een dag ertussen verschillen in wat er toevallig draait, en een Windows-update vervangt honderden bestanden tegelijk. Bijna niets daarvan is drift. Door elkaar gegooid wordt de ene regel die telt - een opstarttype dat iemand heeft gewijzigd - begraven onder veertig die dat niet doen.</li>
+        <li><strong>Het zegt wie een opstarttype heeft gewijzigd, als Windows dat heeft vastgelegd.</strong> Een vergelijking met deze machine leest ook het systeemlogboek, en de laatste wijziging die daar staat, komt onder de regel: wanneer, wie, en van wat naar wat.</li>
         <li><strong>Wat niet kon worden vergeleken wordt vermeld, niet verborgen.</strong> Een veld dat een van de twee momentopnamen nooit las, omdat die sessie er geen rechten op had, komt onder zijn item uit als <em>not compared</em>, en de samenvatting telt die items. Een vergelijking die zegt <em>niets is veranderd</em> betekent dus dat er niets is veranderd in wat beide kanten konden zien.</li>
       </ul>
       <ul class="points points-ok">
@@ -43,7 +45,7 @@ Added 0, removed 0, changed 2. Fields differing: 1 in configuration, 2 in runnin
         <li><strong>Twee bestanden, niet alleen een bestand en deze machine.</strong> Maak er een op acceptatie en een op productie en vergelijk ze overal - het antwoord op <em>waarom verschilt acceptatie</em> heeft geen van beide machines nodig.</li>
       </ul>
     </div>
-    <p><strong>Het venster doet hetzelfde onder <em>Audit</em>.</strong> <em>Take snapshot...</em> schrijft hetzelfde bestand, met een notitie als u er een typt, en <em>Compare with this machine...</em> of <em>Compare two snapshots...</em> toont in plaats van de lijst wat er is veranderd, één rij per veld, met alles wat de vergelijking minder dan exact maakt boven de tabel gezegd. <em>Show</em> beperkt het tot de verschillen of tot één veld, en <em>Export...</em> schrijft het naar een CSV-bestand.</p>
+    <p><strong>Het venster doet hetzelfde onder <em>Audit</em>.</strong> <em>Take snapshot...</em> schrijft hetzelfde bestand, met een notitie als u er een typt, en <em>Compare with this machine...</em> of <em>Compare two snapshots...</em> toont in plaats van de lijst wat er is veranderd, met alles wat de vergelijking minder dan exact maakt boven de tabel gezegd. <em>Show</em> beperkt het tot één soort wijziging of tot één veld, en <em>Export...</em> schrijft het naar een CSV-bestand.</p>
   </div>
 </section>
 

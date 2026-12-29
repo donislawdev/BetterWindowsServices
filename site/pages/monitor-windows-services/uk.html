@@ -1,7 +1,7 @@
 <meta name="title" content="Перевірка, що служба Windows працює, для моніторингу">
 <meta name="description" content="Одна команда каже, чи служби Windows такі, як мають бути, і завершується кодом, який прочитає скрипт, Планувальник завдань або моніторинг. Без агента.">
 <meta name="nav" content="Перевірка, що служби працюють">
-<meta name="translated-from" content="2487cab148ef">
+<meta name="translated-from" content="2912897da686">
 
 <section class="band page-title">
   <div class="wrap">
@@ -28,6 +28,18 @@ As expected: 1 checked, 1 passed.</code></pre>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no" --expect status:running</span></code></pre>
     <p>Перша відповідь часто - ні, бо деякі автоматичні служби зупиняються самі, коли їм нічого робити. Виключіть їх за назвою й збережіть команду:</p>
 <pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws check --query "start:auto !type:driver peruser:no !name:=sppsvc,=edgeupdate" --expect status:running</span></code></pre>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Поставте це запитання у вікні</h2>
+    <ol class="prose-list">
+      <li>Звузьте список до служб, які хочете перевірити, за допомогою вкладок, фільтрів або пошуку.</li>
+      <li>У розділі <em>Audit</em> виберіть <em>Check this list...</em> і напишіть, якими вони мають бути, наприклад <code>status:running</code>.</li>
+      <li>Натисніть <em>Check</em>. Вікно назве кожну службу, яка не пройшла перевірку, і скаже, яка вона зараз.</li>
+    </ol>
+    <p>Під відповіддю стоїть та сама перевірка у вигляді команди <code>bws check</code>, готова до копіювання у скрипт.</p>
   </div>
 </section>
 

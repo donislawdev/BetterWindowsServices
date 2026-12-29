@@ -1,0 +1,81 @@
+<meta name="title" content="Dịch vụ Windows trong Claude, ChatGPT và VS Code qua MCP">
+<meta name="description" content="Cho phép trợ lý AI xem các dịch vụ trên PC của bạn và đề nghị bạn thay đổi. Không có gì thay đổi cho đến khi bạn nhấn nút. Miễn phí và tắt sẵn.">
+<meta name="nav" content="Trợ lý AI">
+<meta name="translated-from" content="03d81690d430">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">Hướng dẫn</span>
+    <h1>Cho phép trợ lý AI xem các dịch vụ Windows của bạn</h1>
+    <p class="lede">Claude, ChatGPT, VS Code và các ứng dụng khác có thể đọc các dịch vụ của máy tính này qua Better Windows Services. Trợ lý xem, còn bạn quyết định. Không có gì thay đổi cho đến khi bạn nhấn nút.</p>
+    <p>Trang này dùng <a href="{{url:download}}">Better Windows Services</a>, một chương trình miễn phí để quản lý dịch vụ Windows. <code>bws</code> là dòng lệnh của nó.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Bạn có thể hỏi gì</h2>
+    <p>Hãy hỏi bằng lời của bạn. Trợ lý xem chính máy tính này thay vì phỏng đoán.</p>
+    <ul class="points">
+      <li>Dịch vụ nào đáng lẽ phải chạy mà lại không chạy?</li>
+      <li>Điều gì đã thay đổi kể từ bản chụp tôi tạo hôm thứ Hai?</li>
+      <li>Ai đã đổi kiểu khởi động của Spooler, và khi nào?</li>
+      <li>Những gì sẽ dừng cùng với SQL Server?</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Bật tính năng này</h2>
+    <p>Trợ lý không được làm gì cho đến khi bạn cho phép. Trong cửa sổ, tại <em>Settings</em>, <em>AI assistants</em>, hãy chọn trợ lý được phép làm đến đâu. Hoặc dùng một trong các lệnh sau:</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Lệnh</th><th>Trợ lý được làm gì</th></tr></thead>
+        <tbody>
+          <tr><td><code>bws mcp deny</code></td><td>Không gì cả. Ban đầu là như vậy</td></tr>
+          <tr><td><code>bws mcp allow read</code></td><td>Đọc dịch vụ, trình điều khiển, bản chụp và lịch sử thay đổi của máy tính này, và tính xem một thay đổi sẽ làm gì</td></tr>
+          <tr><td><code>bws mcp allow change</code></td><td>Như trên, thêm lưu bản chụp và đề nghị bạn thay đổi</td></tr>
+          <tr><td><code>bws mcp allow risky</code></td><td>Như trên, thêm đề nghị cả những thay đổi rủi ro, chẳng hạn kết thúc một tiến trình hoặc chạy dịch vụ bằng tài khoản khác</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Thêm vào ứng dụng của bạn</h2>
+    <p>Lệnh thứ nhất liệt kê các ứng dụng. Lệnh thứ hai cho biết cần thêm gì vào một ứng dụng trong số đó. Cửa sổ cũng hiển thị điều này, kèm một nút để sao chép.</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws mcp config</span>
+<span class="c">$</span> <span class="k">bws mcp config claude-desktop</span></code></pre>
+    <p>Tính năng hoạt động với Claude Desktop, Claude Code, VS Code, Codex, ChatGPT, Gemini CLI và các ứng dụng khác có khởi động máy chủ MCP trên máy tính này. MCP là cách các ứng dụng như vậy kết nối với chương trình khác.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Khi trợ lý đề nghị một thay đổi</h2>
+    <ol class="prose-list">
+      <li>Cửa sổ mở ra với kế hoạch. Cửa sổ cho biết một trợ lý AI đã đề nghị, điều gì có rủi ro, và từng bước.</li>
+      <li>Hãy đọc kế hoạch. Chưa có gì thay đổi.</li>
+      <li>Nhấn nút để thực hiện. Nếu bạn đóng kế hoạch, mọi thứ vẫn như cũ.</li>
+    </ol>
+    <p>Trợ lý không bao giờ gửi mật khẩu. Khi một thay đổi cần mật khẩu, bạn tự nhập vào cửa sổ.</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>Trước khi bạn bật</h2>
+    <ul class="points">
+      <li><strong>Những gì trợ lý đọc được sẽ đến công ty đứng sau trợ lý đó.</strong> Chương trình này trả lời ứng dụng trên máy tính của bạn, và ứng dụng gửi câu trả lời đi tiếp.</li>
+      <li><strong>Điều này chỉ giới hạn những gì trợ lý làm qua chương trình này.</strong> Một ứng dụng được phép chạy lệnh trong terminal có thể làm ở đó mọi điều bạn làm được.</li>
+      <li><strong>Đọc mọi kế hoạch.</strong> Tên và mô tả của dịch vụ do người tạo ra chúng viết, và có thể có mô tả được viết để dụ trợ lý làm điều gì đó.</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">Tải về cho Windows</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">Tham chiếu đầy đủ</a>
+    </div>
+  </div>
+</section>

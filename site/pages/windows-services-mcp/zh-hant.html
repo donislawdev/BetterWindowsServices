@@ -1,0 +1,81 @@
+<meta name="title" content="透過 MCP 在 Claude、ChatGPT 和 VS Code 中查看 Windows 服務">
+<meta name="description" content="讓 AI 助理查看你電腦上的服務，並向你要求變更。在你按下按鈕之前，什麼都不會改變。免費使用，預設關閉，由你決定助理可以做到哪一步，密碼始終由你自己輸入。">
+<meta name="nav" content="AI 助理">
+<meta name="translated-from" content="03d81690d430">
+
+<section class="band page-title">
+  <div class="wrap">
+    <span class="eyebrow">指南</span>
+    <h1>讓 AI 助理查看你的 Windows 服務</h1>
+    <p class="lede">Claude、ChatGPT、VS Code 等應用程式可以透過 Better Windows Services 讀取這台電腦上的服務。助理負責查看，由你來決定。在你按下按鈕之前，什麼都不會改變。</p>
+    <p>本頁使用 <a href="{{url:download}}">Better Windows Services</a>，一個管理 Windows 服務的免費程式。<code>bws</code> 是它的命令列。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>你可以問什麼</h2>
+    <p>用你自己的話提問。助理會查看這台電腦，而不是猜測。</p>
+    <ul class="points">
+      <li>哪些服務應該在執行卻沒有執行？</li>
+      <li>從我星期一產生的快照到現在，有什麼變化？</li>
+      <li>是誰變更了 Spooler 的啟動類型，在什麼時候？</li>
+      <li>停止 SQL Server 時，還有什麼會一起停止？</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>開啟</h2>
+    <p>在你允許之前，助理什麼都不能做。它可以做到哪一步，由你在視窗的 <em>Settings</em>、<em>AI assistants</em> 下選擇，或者使用以下命令之一：</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>命令</th><th>助理可以做什麼</th></tr></thead>
+        <tbody>
+          <tr><td><code>bws mcp deny</code></td><td>什麼都不能做。一開始就是這樣</td></tr>
+          <tr><td><code>bws mcp allow read</code></td><td>讀取這台電腦上的服務、驅動程式、快照和變更歷程記錄，並推算某項變更會帶來什麼</td></tr>
+          <tr><td><code>bws mcp allow change</code></td><td>同上，並且可以儲存快照，向你要求變更</td></tr>
+          <tr><td><code>bws mcp allow risky</code></td><td>同上，並且可以要求有風險的變更，例如結束處理程序，或讓服務以另一個帳戶執行</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>加入你的應用程式</h2>
+    <p>第一個命令列出各個應用程式。第二個命令說明要在其中一個應用程式裡加入什麼。視窗中也有同樣的內容，並附有複製按鈕。</p>
+<pre class="wrap-lines"><code><span class="c">$</span> <span class="k">bws mcp config</span>
+<span class="c">$</span> <span class="k">bws mcp config claude-desktop</span></code></pre>
+    <p>它適用於 Claude Desktop、Claude Code、VS Code、Codex、ChatGPT、Gemini CLI，以及其他會在這台電腦上啟動 MCP 伺服器的應用程式。MCP 是這類應用程式連線到其他程式的方式。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>當助理要求變更時</h2>
+    <ol class="prose-list">
+      <li>視窗會開啟並顯示計畫。它會說明這是 AI 助理提出的要求、有什麼風險，以及每一個步驟。</li>
+      <li>閱讀計畫。此時什麼都還沒有改變。</li>
+      <li>按下按鈕即可執行。如果關閉計畫，一切保持原樣。</li>
+    </ol>
+    <p>助理從不傳送密碼。當某項變更需要密碼時，由你自己在視窗中輸入。</p>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <h2>開啟之前</h2>
+    <ul class="points">
+      <li><strong>助理讀取的內容會傳送給提供該助理的公司。</strong> 本程式回答你電腦上的應用程式，再由應用程式把答案傳送出去。</li>
+      <li><strong>這只限制它透過本程式所做的事。</strong> 可以在終端機中執行命令的應用程式，能在那裡做你能做的一切。</li>
+      <li><strong>每個計畫都要閱讀。</strong> 服務的名稱和說明由製作者撰寫，其中可能有專門寫來誘導助理做某件事的內容。</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{releases}}">下載 Windows 版</a>
+      <a class="btn btn-secondary" href="{{url:cli-reference}}">完整參考</a>
+    </div>
+  </div>
+</section>
