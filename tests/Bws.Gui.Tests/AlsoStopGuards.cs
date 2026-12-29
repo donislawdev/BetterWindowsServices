@@ -57,6 +57,13 @@ public sealed class AlsoStopGuards
         Assert.Equal(
             "bws start-type Spooler disabled --stop",
             Assert.Single(WpfHost.On(() => window.PlanPanel.CommandLines.ToList())));
+
+        // The sheet asks for seconds now that something is waited for, and the line carries what was typed.
+        Assert.True(WpfHost.On(() => model.Planned.OffersWaiting));
+        WpfHost.On(() => model.Planned.WaitingText = "90");
+        Assert.Equal(
+            "bws start-type Spooler disabled --stop --timeout 90",
+            Assert.Single(WpfHost.On(() => window.PlanPanel.CommandLines.ToList())));
         Assert.Equal(
             Texts.Of(
                 "gui.plan.carryOut.setStartTypeAndStop.one",

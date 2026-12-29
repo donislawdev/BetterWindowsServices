@@ -333,10 +333,7 @@ internal static class OptionSurface
         // word it means anything beside - "disabled", the setting the plan says leaves a running
         // entry running. Spec C4, the owner's decision of 2026-09-24.
         //
-        // --timeout stays off this verb even though --stop makes the plan move something: the stop
-        // step waits the default ceiling, a minute. Accepting --timeout here would make it a word
-        // that means something beside --stop and nothing without it, which is a rule nobody could
-        // guess - and adding it later is an addition, where taking it back would not be.
+        // The stop it adds is watched like any other, so --timeout goes with it (below).
         ("--stop", [CommandKind.SetStartType]),
 
         // The rest of the Recovery tab, on the verb that writes it and nowhere else - frozen in docs/02 on
@@ -403,13 +400,10 @@ internal static class OptionSurface
         // part of that verb that moves anything (Refusals.AboutTheAccount).
         ("--dependents", [CommandKind.Stop, CommandKind.Restart, CommandKind.Kill, CommandKind.SetAccount]),
 
-        // NOT ON start-type, AND THAT IS THE SAME SENTENCE AS --dependents ARRIVING AT IT FROM THE
-        // OTHER SIDE. Both of these are about a service MOVING: one asks what may be taken down
-        // with it, the other asks how long to watch it arrive. Writing a start type moves nothing -
-        // the manager answers when the configuration is written and there is no state to wait for -
-        // so either switch here would be a word that does nothing, which is the silence this table
-        // was built to end. The stop that --stop adds does move an entry, and why --timeout still
-        // stays off even beside it is written at --stop above.
+        // ON start-type ONLY BESIDE --stop, since 2026-12-29 (owner's decision, backlog 703). Writing a start
+        // type moves nothing and there is no state to wait for, so the number alone would be a word that does
+        // nothing, which is the silence this table was built to end - Refusals.AboutTheSetting turns it back and
+        // says what it goes with. The stop does move an entry, and the window asks how long to watch it.
         // A fix is a restart, so it waits the way a restart does. --dependents is NOT here and must not be:
         // a fix always takes its dependants along, and accepting the word would make it a switch that
         // does nothing - the silence this table was built to end.
@@ -417,7 +411,7 @@ internal static class OptionSurface
         // An account change waits only for the restart it may carry, and the default minute when it carries none
         // is a minute nothing waits for - accepted all the same, since 2026-11-30, because a script that sets an
         // account and restarts it is the one place the number matters.
-        ("--timeout", [CommandKind.Stop, CommandKind.Start, CommandKind.Restart, CommandKind.Pause, CommandKind.Resume, CommandKind.SetAccount, CommandKind.Kill, CommandKind.Fix]),
+        ("--timeout", [CommandKind.Stop, CommandKind.Start, CommandKind.Restart, CommandKind.Pause, CommandKind.Resume, CommandKind.SetStartType, CommandKind.SetAccount, CommandKind.Kill, CommandKind.Fix]),
 
         // The only verb with anything to say about components, and NOT accepted anywhere else
         // even though a listing could be imagined to carry one. It turns the notice into the

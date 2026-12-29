@@ -1,5 +1,5 @@
 {
-  "_translated_from": "f8d352fa4fe3",
+  "_translated_from": "977697eb99c3",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "跳到内容",
@@ -76,6 +76,7 @@
   "switch.dry-run": "输出计划，不做任何更改。没有这个选项时，会执行同一份计划。",
   "switch.dependents": "把会出问题的服务作为独立的步骤放进计划。",
   "switch.timeout": "一个步骤在没有进展的情况下可以持续多少秒，超过后工具就不再等待。不指定时为 60。",
+  "switch.timeout.start-type": "只能与 <code>--stop</code> 搭配：停止操作在没有进展的情况下可以持续多少秒，超过后工具就不再等待。不指定时为 60。",
 
   "field.name": "服务名称，即 Windows 用来识别它的那个名称",
   "field.display": "显示名称，按这台 Windows 的写法",

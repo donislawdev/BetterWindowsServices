@@ -1,5 +1,5 @@
 {
-  "_translated_from": "f8d352fa4fe3",
+  "_translated_from": "977697eb99c3",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "本文へスキップ",
@@ -76,6 +76,7 @@
   "switch.dry-run": "プランを表示し、何も変更しません。このオプションがなければ、同じプランが実行されます。",
   "switch.dependents": "壊れるサービスを、独立したステップとしてプランに含めます。",
   "switch.timeout": "1 つのステップが進行しないまま何秒たったら待つのをやめるか。指定しなければ 60 です。",
+  "switch.timeout.start-type": "<code>--stop</code> と組み合わせたときのみ、停止が進行しないまま何秒たったら待つのをやめるか。指定しなければ 60 です。",
 
   "field.name": "サービス名。Windows が識別に使うもの",
   "field.display": "表示名。この Windows での表記",

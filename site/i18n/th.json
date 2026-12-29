@@ -1,5 +1,5 @@
 {
-  "_translated_from": "f8d352fa4fe3",
+  "_translated_from": "977697eb99c3",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "ข้ามไปที่เนื้อหา",
@@ -76,6 +76,7 @@
   "switch.dry-run": "แสดงแผนและไม่เปลี่ยนอะไร เมื่อไม่มีตัวเลือกนี้ แผนเดียวกันจะถูกดำเนินการ",
   "switch.dependents": "ใส่บริการที่จะเสียหายลงในแผนเป็นขั้นตอนของตัวเอง",
   "switch.timeout": "หนึ่งขั้นตอนอยู่ได้กี่วินาทีโดยไม่มีความคืบหน้า ก่อนที่เครื่องมือจะเลิกรอ เป็น 60 เว้นแต่คุณจะระบุเป็นอย่างอื่น",
+  "switch.timeout.start-type": "ใช้ได้เฉพาะคู่กับ <code>--stop</code>: การหยุดอยู่ได้กี่วินาทีโดยไม่มีความคืบหน้า ก่อนที่เครื่องมือจะเลิกรอ เป็น 60 เว้นแต่คุณจะระบุเป็นอย่างอื่น",
 
   "field.name": "ชื่อบริการ ชื่อที่ Windows ใช้ระบุมัน",
   "field.display": "ชื่อที่แสดง ตามที่ Windows เครื่องนี้สะกด",

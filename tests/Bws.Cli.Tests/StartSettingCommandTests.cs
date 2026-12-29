@@ -42,6 +42,32 @@ public sealed class StartSettingCommandTests
         Assert.True(line.Setting.AlsoStop);
     }
 
+    /// <summary>
+    /// A limit on a setting nothing waits for is turned back before the manager is opened - sixty as well, which is
+    /// the number the line has anyway and the one a check on the number alone would let through.
+    /// </summary>
+    [Theory]
+    [InlineData("automatic", "90")]
+    [InlineData("delayed", "90")]
+    [InlineData("manual", "60")]
+    [InlineData("disabled", "90")]
+    public void Seconds_without_the_stop_are_refused_before_anything_is_read(string word, string seconds)
+    {
+        Assert.Equal(ExitCode.Usage, Refusals.Answer(CommandLine.Read(["start-type", "Spooler", word, "--timeout", seconds])));
+        Assert.Null(Refusals.Answer(CommandLine.Read(["start-type", "Spooler", word])));
+    }
+
+    /// <summary>Beside the stop they are the seconds of the run, and nothing is wrong with the line.</summary>
+    [Fact]
+    public void Seconds_beside_the_stop_are_how_long_it_is_watched()
+    {
+        var line = CommandLine.Read(["start-type", "Spooler", "disabled", "--stop", "--timeout", "90"]);
+
+        Assert.Null(Refusals.Answer(line));
+        Assert.True(line.NothingWrong);
+        Assert.Equal(TimeSpan.FromSeconds(90), line.Timeout);
+    }
+
     /// <summary>--stop belongs to one verb. On a plain stop it is an option that verb does not take.</summary>
     [Fact]
     public void A_stop_switch_on_another_verb_is_an_option_that_verb_does_not_take()

@@ -1,7 +1,7 @@
 <meta name="title" content="Referensi baris perintah - setiap opsi dan kode keluar bws">
 <meta name="description" content="Setiap perintah, opsi, dan kode keluar bws, dari list dan show sampai recovery dan account, beserta tempat setiap opsi berfungsi dan arti setiap kode.">
 <meta name="nav" content="Referensi CLI">
-<meta name="translated-from" content="88a008e1c857">
+<meta name="translated-from" content="6137d5105e6b">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -217,7 +217,7 @@ Spooler does not accept pause requests, so Windows would refuse the pause. Not e
 
 <h3 id="start-type"><a href="#start-type"><code>start-type</code></a></h3>
 <p class="does">Mengatur apakah Windows memulai layanan dengan sendirinya, dan kapan.</p>
-<pre class="usage"><code><span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]</code></pre>
+<pre class="usage"><code><span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop [--timeout SECONDS]] [--dry-run] [--json] [--timing]</code></pre>
 <div class="table-wrap"><table class="switches"><tbody>
 <tr><td><code>automatic</code></td><td>Mulai setiap kali komputer dinyalakan.</td></tr>
 <tr><td><code>delayed</code></td><td>Sama, sedikit setelah layanan otomatis lainnya. Windows menolaknya untuk layanan dalam grup urutan pemuatan, dan rencana menyebutkannya lebih dulu.</td></tr>

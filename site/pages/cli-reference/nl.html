@@ -1,7 +1,7 @@
 <meta name="title" content="Naslag van de opdrachtregel - elke optie en afsluitcode van bws">
 <meta name="description" content="Elke opdracht, optie en afsluitcode van bws, van list en show tot recovery en account, met waar elke optie werkt en wat elke code betekent.">
 <meta name="nav" content="CLI-naslag">
-<meta name="translated-from" content="88a008e1c857">
+<meta name="translated-from" content="6137d5105e6b">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -217,7 +217,7 @@ Spooler does not accept pause requests, so Windows would refuse the pause. Not e
 
 <h3 id="start-type"><a href="#start-type"><code>start-type</code></a></h3>
 <p class="does">Stelt in of Windows een service vanzelf start, en wanneer.</p>
-<pre class="usage"><code><span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]</code></pre>
+<pre class="usage"><code><span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop [--timeout SECONDS]] [--dry-run] [--json] [--timing]</code></pre>
 <div class="table-wrap"><table class="switches"><tbody>
 <tr><td><code>automatic</code></td><td>Start telkens als de computer opstart.</td></tr>
 <tr><td><code>delayed</code></td><td>Hetzelfde, iets na de andere automatische services. Windows weigert het voor een service in een laadvolgordegroep, en het plan zegt dat van tevoren.</td></tr>

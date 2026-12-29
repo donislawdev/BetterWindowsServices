@@ -124,7 +124,10 @@ public static partial class EquivalentCommand
             var word = StartTypeWords.Of(action.To)
                 ?? throw new ArgumentOutOfRangeException(nameof(action), action.To, NoWordForThatType);
 
-            return Line(Verb(action.Kind), action.ServiceName, [word], action.AlsoStop ? [AlsoStop] : []);
+            // The stop rides on the setting, and the seconds ride on the stop.
+            string[] riding = action.AlsoStop ? [AlsoStop, .. Waiting(action, ceiling)] : [];
+
+            return Line(Verb(action.Kind), action.ServiceName, [word], riding);
         }
 
         // The recovery and account lines are written whole elsewhere - Written says how.
@@ -290,10 +293,12 @@ public static partial class EquivalentCommand
     ///
     /// <b>Switches move in front rather than staying behind, and the command line is why:</b> every
     /// word after <c>--</c> is a name to it, so a switch left at the end would arrive as one more name
-    /// and the line would be refused.
+    /// and the line would be refused. Public because the refusals of the command line end on such a line too.
     /// </summary>
-    private static string Line(string verb, string serviceName, IReadOnlyList<string> values, IReadOnlyList<string> switches)
+    public static string Line(string verb, string serviceName, IReadOnlyList<string> values, IReadOnlyList<string> switches)
     {
+        ArgumentNullException.ThrowIfNull(serviceName);
+
         string[] words = [Typed(serviceName), .. values];
 
         string[] parts = serviceName.StartsWith('-')

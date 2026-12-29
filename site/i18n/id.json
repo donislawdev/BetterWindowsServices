@@ -1,5 +1,5 @@
 {
-  "_translated_from": "f8d352fa4fe3",
+  "_translated_from": "977697eb99c3",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Lompat ke konten",
@@ -76,6 +76,7 @@
   "switch.dry-run": "Menampilkan rencana dan tidak mengubah apa pun. Tanpa opsi ini, rencana yang sama dijalankan.",
   "switch.dependents": "Memasukkan layanan yang akan rusak ke dalam rencana sebagai langkah tersendiri.",
   "switch.timeout": "Berapa detik satu langkah boleh berjalan tanpa kemajuan sebelum alat ini berhenti menunggunya. 60, kecuali Anda menyatakan lain.",
+  "switch.timeout.start-type": "Hanya bersama <code>--stop</code>: berapa detik penghentian boleh berjalan tanpa kemajuan sebelum alat ini berhenti menunggunya. 60, kecuali Anda menyatakan lain.",
 
   "field.name": "nama layanan, yang dipakai Windows untuk mengenalinya",
   "field.display": "nama tampilan, seperti yang dieja Windows ini",

@@ -1,5 +1,5 @@
 {
-  "_translated_from": "f8d352fa4fe3",
+  "_translated_from": "977697eb99c3",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "본문으로 건너뛰기",
@@ -76,6 +76,7 @@
   "switch.dry-run": "계획을 출력하고 아무것도 바꾸지 않습니다. 이 옵션이 없으면 같은 계획이 실행됩니다.",
   "switch.dependents": "망가질 서비스를 별도의 단계로 계획에 넣습니다.",
   "switch.timeout": "한 단계가 진행 없이 몇 초 동안 이어지면 도구가 기다리기를 그만두는지 정합니다. 지정하지 않으면 60입니다.",
+  "switch.timeout.start-type": "<code>--stop</code> 옆에서만, 중지가 진행 없이 몇 초 동안 이어지면 도구가 기다리기를 그만두는지 정합니다. 지정하지 않으면 60입니다.",
 
   "field.name": "서비스 이름으로, Windows가 식별에 쓰는 것",
   "field.display": "표시 이름으로, 이 Windows가 쓰는 표기",

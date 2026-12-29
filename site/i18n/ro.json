@@ -1,5 +1,5 @@
 {
-  "_translated_from": "f8d352fa4fe3",
+  "_translated_from": "977697eb99c3",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Salt la conținut",
@@ -76,6 +76,7 @@
   "switch.dry-run": "Afișează planul și nu schimbă nimic. Fără această opțiune se execută același plan.",
   "switch.dependents": "Pune în plan, ca pași de sine stătători, serviciile care s-ar defecta.",
   "switch.timeout": "Câte secunde poate dura un pas fără progres înainte ca instrumentul să nu îl mai aștepte. 60, dacă nu spuneți altfel.",
+  "switch.timeout.start-type": "Doar alături de <code>--stop</code>: câte secunde poate dura oprirea fără progres înainte ca instrumentul să nu o mai aștepte. 60, dacă nu spuneți altfel.",
 
   "field.name": "numele serviciului, cel după care îl identifică Windows",
   "field.display": "numele afișat, așa cum îl scrie acest Windows",

@@ -1,7 +1,7 @@
 <meta name="title" content="कमांड लाइन संदर्भ - bws का हर विकल्प और एग्ज़िट कोड">
 <meta name="description" content="bws का हर कमांड, विकल्प और एग्ज़िट कोड, list और show से लेकर recovery और account तक, और हर विकल्प कहाँ काम करता है और हर कोड का क्या मतलब है।">
 <meta name="nav" content="CLI संदर्भ">
-<meta name="translated-from" content="88a008e1c857">
+<meta name="translated-from" content="6137d5105e6b">
 
 <!--
   Built from tools/site/reference-page, one template and one list of sentences per language.
@@ -217,7 +217,7 @@ Spooler does not accept pause requests, so Windows would refuse the pause. Not e
 
 <h3 id="start-type"><a href="#start-type"><code>start-type</code></a></h3>
 <p class="does">तय करता है कि Windows सेवा को अपने आप शुरू करे या नहीं, और कब।</p>
-<pre class="usage"><code><span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop] [--dry-run] [--json] [--timing]</code></pre>
+<pre class="usage"><code><span class="k">bws start-type</span> NAME automatic|delayed|manual|disabled [--stop [--timeout SECONDS]] [--dry-run] [--json] [--timing]</code></pre>
 <div class="table-wrap"><table class="switches"><tbody>
 <tr><td><code>automatic</code></td><td>हर बार कंप्यूटर शुरू होने पर शुरू होती है।</td></tr>
 <tr><td><code>delayed</code></td><td>वही, लेकिन दूसरी स्वचालित सेवाओं से थोड़ी देर बाद। लोड क्रम समूह में शामिल सेवा के लिए Windows इससे मना करता है, और योजना यह पहले बता देती है।</td></tr>

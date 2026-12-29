@@ -75,6 +75,7 @@
   "switch.dry-run": "Print the plan and change nothing. Without this switch the same plan is carried out.",
   "switch.dependents": "Put the services that would break into the plan as steps of their own.",
   "switch.timeout": "How many seconds one step may go without progress before the tool stops waiting for it, 60 unless you say otherwise.",
+  "switch.timeout.start-type": "Only beside <code>--stop</code>: how many seconds the stop may go without progress before the tool stops waiting for it, 60 unless you say otherwise.",
 
   "field.name": "the service name, the one Windows identifies it by",
   "field.display": "the display name, as this Windows spells it",

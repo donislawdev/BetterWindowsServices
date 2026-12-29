@@ -57,7 +57,9 @@ internal static class NotesCommand
         if (options.Kind == CommandKind.Tag && !asked.Remove
             && new ServiceNotes(found.Tags.ValueOr(null) ?? [], null).WhyNotTags(tags) is { } mistake)
         {
-            Console.Error.WriteLine(Texts.Of("cli.notes.mistake." + mistake, EquivalentCommand.Typed(found.ServiceName)));
+            var key = "cli.notes.mistake." + mistake;
+
+            Console.Error.WriteLine(Texts.Of(key, EquivalentCommand.Typed(found.ServiceName), Examples.For(key, found.ServiceName)));
 
             return (null, ExitCode.Usage);
         }

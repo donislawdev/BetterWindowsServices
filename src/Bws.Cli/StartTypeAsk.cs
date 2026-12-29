@@ -22,8 +22,12 @@ namespace Bws.Cli;
 /// plan. Spec C4, the owner's decision of 2026-09-24. Only beside "disabled" - the refusals turn it
 /// back anywhere else, because that is the one setting the plan says leaves a running entry running.
 /// </param>
-internal sealed record StartTypeAsk(string Word, bool AlsoStop)
+/// <param name="NamesALimit">
+/// Whether --timeout was given at all. How long it says is on the command line's own record, and that number is
+/// sixty both when somebody typed it and when nobody did - the refusals need to tell the two apart.
+/// </param>
+internal sealed record StartTypeAsk(string Word, bool AlsoStop, bool NamesALimit)
 {
     /// <summary>Nothing asked - every verb but one.</summary>
-    internal static StartTypeAsk None { get; } = new(string.Empty, AlsoStop: false);
+    internal static StartTypeAsk None { get; } = new(string.Empty, AlsoStop: false, NamesALimit: false);
 }

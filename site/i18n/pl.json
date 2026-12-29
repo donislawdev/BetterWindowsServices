@@ -1,5 +1,5 @@
 {
-  "_translated_from": "f8d352fa4fe3",
+  "_translated_from": "977697eb99c3",
   "_note": "Polska wersja chromu strony i zdan przy tabelach, ktore generator buduje z programu. Klucze musza byc dokladnie te same co w en.json - brakujacy klucz wywala budowanie, zamiast po cichu spasc do angielskiego.",
 
   "chrome.skip": "Przejdź do treści",
@@ -76,6 +76,7 @@
   "switch.dry-run": "Wypisuje plan i niczego nie zmienia. Bez tego przełącznika wykonywany jest ten sam plan.",
   "switch.dependents": "Wstawia do planu, jako osobne kroki, usługi, które przestaną działać.",
   "switch.timeout": "Ile sekund jeden krok może trwać bez postępu, zanim narzędzie przestanie na niego czekać. 60, o ile nie powiesz inaczej.",
+  "switch.timeout.start-type": "Tylko obok <code>--stop</code>: ile sekund zatrzymywanie może trwać bez postępu, zanim narzędzie przestanie na nie czekać. 60, o ile nie powiesz inaczej.",
 
   "field.name": "nazwę usługi, tę, po której identyfikuje ją Windows",
   "field.display": "nazwę wyświetlaną, tak jak pisze ją ten Windows",

@@ -92,7 +92,7 @@ internal sealed partial record CommandLine
     }
 
     private static WriteValues ValuesOf(TypedWords words, TypedSwitches switches) => new(
-        new StartTypeAsk(words.StartType, switches.Has("--stop")),
+        new StartTypeAsk(words.StartType, switches.Has("--stop"), switches.ValueOf("--timeout") is not null),
         new RecoveryAsk(
             words.RecoveryItems,
             switches.ValueOf(RecoveryCommandWords.Reset),

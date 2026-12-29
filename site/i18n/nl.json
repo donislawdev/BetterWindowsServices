@@ -1,5 +1,5 @@
 {
-  "_translated_from": "f8d352fa4fe3",
+  "_translated_from": "977697eb99c3",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Naar de inhoud",
@@ -76,6 +76,7 @@
   "switch.dry-run": "Het plan tonen en niets wijzigen. Zonder deze optie wordt hetzelfde plan uitgevoerd.",
   "switch.dependents": "Zet de services die zouden kapotgaan als aparte stappen in het plan.",
   "switch.timeout": "Hoeveel seconden één stap zonder voortgang mag duren voordat het hulpmiddel er niet langer op wacht. 60, tenzij u iets anders zegt.",
+  "switch.timeout.start-type": "Alleen naast <code>--stop</code>: hoeveel seconden het stoppen zonder voortgang mag duren voordat het hulpmiddel er niet langer op wacht. 60, tenzij u iets anders zegt.",
 
   "field.name": "de servicenaam, waaraan Windows hem herkent",
   "field.display": "de weergavenaam, zoals dit Windows hem spelt",

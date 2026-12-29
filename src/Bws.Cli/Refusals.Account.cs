@@ -1,5 +1,3 @@
-using Bws.Core.Planning;
-
 namespace Bws.Cli;
 
 /// <summary>
@@ -16,14 +14,14 @@ internal static partial class Refusals
     {
         if (options.Account.Word.Length == 0)
         {
-            Console.Error.WriteLine(Texts.Of("cli.missingAccount", EquivalentCommand.Typed(options.ServiceName)));
+            Console.Error.WriteLine(Texts.Of("cli.missingAccount", Examples.For("cli.missingAccount", options.ServiceName)));
 
             return ExitCode.Usage;
         }
 
         if (options.Dependents && !options.Restart)
         {
-            Console.Error.WriteLine(Texts.Of("cli.dependentsNeedRestart", EquivalentCommand.Typed(options.ServiceName)));
+            Console.Error.WriteLine(Texts.Of("cli.dependentsNeedRestart", Examples.For("cli.dependentsNeedRestart", options.ServiceName)));
 
             return ExitCode.Usage;
         }

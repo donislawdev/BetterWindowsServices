@@ -1,5 +1,5 @@
 {
-  "_translated_from": "f8d352fa4fe3",
+  "_translated_from": "977697eb99c3",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "सामग्री पर जाएँ",
@@ -76,6 +76,7 @@
   "switch.dry-run": "योजना दिखाता है और कुछ नहीं बदलता। इस विकल्प के बिना वही योजना चलाई जाती है।",
   "switch.dependents": "जो सेवाएँ टूटतीं उन्हें योजना में अलग चरणों के रूप में रखें।",
   "switch.timeout": "एक चरण बिना प्रगति के कितने सेकंड चल सकता है, इससे पहले कि टूल उसका इंतज़ार छोड़ दे। 60, जब तक आप कुछ और न कहें।",
+  "switch.timeout.start-type": "सिर्फ़ <code>--stop</code> के साथ: सेवा का रुकना बिना प्रगति के कितने सेकंड चल सकता है, इससे पहले कि टूल उसका इंतज़ार छोड़ दे। 60, जब तक आप कुछ और न कहें।",
 
   "field.name": "सेवा का नाम, जिससे Windows उसे पहचानता है",
   "field.display": "प्रदर्शन नाम, जैसा यह Windows उसे लिखता है",

@@ -1,5 +1,5 @@
 {
-  "_translated_from": "f8d352fa4fe3",
+  "_translated_from": "977697eb99c3",
   "_note": "The site's chrome, and the sentences beside the tables the generator builds out of the program. Every language file carries exactly these keys - a missing one fails the build rather than falling back, because a page half in one language looks finished.",
 
   "chrome.skip": "Přeskočit na obsah",
@@ -76,6 +76,7 @@
   "switch.dry-run": "Vypíše plán a nic nezmění. Bez tohoto přepínače se provede stejný plán.",
   "switch.dependents": "Zařadí do plánu služby, které by se rozbily, jako samostatné kroky.",
   "switch.timeout": "Kolik sekund smí jeden krok trvat bez pokroku, než na něj nástroj přestane čekat. 60, pokud neřeknete jinak.",
+  "switch.timeout.start-type": "Jen vedle <code>--stop</code>: kolik sekund smí zastavování trvat bez pokroku, než na něj nástroj přestane čekat. 60, pokud neřeknete jinak.",
 
   "field.name": "název služby, podle kterého ji Windows identifikuje",
   "field.display": "zobrazovaný název, tak jak ho tento Windows píše",
