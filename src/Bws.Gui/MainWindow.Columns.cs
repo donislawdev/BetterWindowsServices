@@ -237,7 +237,7 @@ public partial class MainWindow
     {
         if (HeadingUnder(source) is not { } heading
             || heading.Column?.SortMemberPath is not { Length: > 0 } id
-            || ViewModels.Columns.Of(id) is null)
+            || Screens.Columns.Of(id) is null)
         {
             return false;
         }

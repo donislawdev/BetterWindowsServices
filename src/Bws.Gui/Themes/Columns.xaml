@@ -17,7 +17,7 @@
 
         NOTHING IN ANY STYLE POINTS AT THESE KEYS, and that was checked rather than assumed before
         the split. Every one of them is read from CODE, by the WidthKey on each entry of
-        ViewModels/Columns.cs, because S6d2 builds the columns rather than declaring them. So the
+        Bws.Screens/Columns/Columns.cs, because S6d2 builds the columns rather than declaring them. So the
         merge order that the other value files depend on does not decide anything here - a
         StaticResource is resolved while a file is read, and there is no StaticResource on any of
         these. It is still merged with the other value files, because that is where a value file

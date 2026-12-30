@@ -48,5 +48,5 @@ internal static class SourceTree
 
     /// <summary>The file the window's sentences are written in, for the guards that read it as text.</summary>
     internal static string WindowWords() =>
-        System.IO.Path.Combine(Root(), "src", "Bws.Gui", "Resources", "gui.en.json");
+        System.IO.Path.Combine(Root(), "src", "Bws.Screens", "Resources", "gui.en.json");
 }

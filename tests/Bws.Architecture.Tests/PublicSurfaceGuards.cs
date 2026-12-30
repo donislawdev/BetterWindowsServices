@@ -190,14 +190,14 @@ public sealed class PublicSurfaceGuards
     /// is also what keeps a long dash out of it. TranslationGuards holds every one of them to English.
     /// </summary>
     internal static bool IsWindowTranslation(string relativePath) =>
-        relativePath.StartsWith("src/Bws.Gui/Resources/gui.", StringComparison.OrdinalIgnoreCase)
+        relativePath.StartsWith("src/Bws.Screens/Resources/gui.", StringComparison.OrdinalIgnoreCase)
         && relativePath.EndsWith(".json", StringComparison.OrdinalIgnoreCase)
-        && !relativePath.Equals("src/Bws.Gui/Resources/gui.en.json", StringComparison.OrdinalIgnoreCase);
+        && !relativePath.Equals("src/Bws.Screens/Resources/gui.en.json", StringComparison.OrdinalIgnoreCase);
 
     [Theory]
-    [InlineData("src/Bws.Gui/Resources/gui.pl.json", true)]
-    [InlineData("src/Bws.Gui/Resources/gui.en.json", false)]
-    [InlineData("src/Bws.Gui/Resources/notes.json", false)]
+    [InlineData("src/Bws.Screens/Resources/gui.pl.json", true)]
+    [InlineData("src/Bws.Screens/Resources/gui.en.json", false)]
+    [InlineData("src/Bws.Screens/Resources/notes.json", false)]
     [InlineData("src/Bws.Cli/Resources/cli.pl.json", false)]
     public void Only_a_translation_of_the_window_other_than_english_is_let_through(string path, bool through) =>
         Assert.Equal(through, IsWindowTranslation(path));

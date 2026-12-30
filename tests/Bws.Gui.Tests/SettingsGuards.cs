@@ -141,7 +141,7 @@ public sealed class SettingsGuards
     public void The_languages_are_found_by_their_file_names()
     {
         var found = Languages.Found(
-            ["Bws.Gui.Resources.gui.en.json", "Bws.Gui.Resources.gui.pl.json", "Bws.Gui.Resources.gui.json", "Something.Else.json"],
+            ["Bws.Screens.Resources.gui.en.json", "Bws.Screens.Resources.gui.pl.json", "Bws.Screens.Resources.gui.json", "Something.Else.json"],
             [@"C:\x\languages\gui.de.json", @"C:\x\languages\gui.pt-BR.json", "gui.json", "gui..json", @"C:\x\languages\GUI.FR.JSON"]);
 
         Assert.Equal(new[] { "de", "en", "fr", "pl" }, found);

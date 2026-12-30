@@ -6,7 +6,7 @@
 
     <!--
         THE TAGS AND THE NOTE OF ONE ENTRY - backlog 556 part C, the owner's decisions D8-D10 of 2026-12-02. Bound to
-        a ViewModels.NotesForm. "Tags and note..." under "More" and in the row's menu opens this in place of the
+        a NotesForm. "Tags and note..." under "More" and in the row's menu opens this in place of the
         list, the way "Take snapshot..." opens SnapshotFormView: both write a file of this tool with no plan in front
         of it, so both stand in the same place, built from the same parts.
 

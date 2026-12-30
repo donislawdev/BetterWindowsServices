@@ -7,7 +7,7 @@
 
     <!--
         WHAT THE ENTRY RUNS AS, AS A FORM ON THE PLAN SHEET - backlog 555 part c, the owner's decisions of
-        2026-11-25 (`docs/PROJEKT-LUKI-SERVICES-MSC-20261123.md` section 10). Bound to a ViewModels.AccountForm,
+        2026-11-25 (`docs/PROJEKT-LUKI-SERVICES-MSC-20261123.md` section 10). Bound to an AccountForm,
         which says why the form asks nothing until something changes and where the password goes.
 
         The Log On tab of services.msc, with the two accounts it leaves to typing - Local Service and Network

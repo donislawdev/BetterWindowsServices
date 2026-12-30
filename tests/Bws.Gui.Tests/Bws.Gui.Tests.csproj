@@ -47,7 +47,7 @@
     LanguagePinGuards checks that the pin reached the process.
   -->
   <ItemGroup>
-    <RuntimeHostConfigurationOption Include="Bws.Gui.Texts.Language" Value="en" />
+    <RuntimeHostConfigurationOption Include="Bws.Screens.Texts.Language" Value="en" />
   </ItemGroup>
 
   <!--
