@@ -75,7 +75,7 @@ public partial class MainWindow
             _model.Says.AboutTheLayout(trouble);
         }
 
-        kept.Watch(this, Entries, _columns, _model.Says);
+        kept.Watch(this, new GridColumns(Entries), _columns, _model.Says);
 
         // The searches made lately live in the same file, so they are wired where the file is - 2026-11-17.
         RecentSearches.Watch(this, Search.Box, _model, kept);
@@ -116,7 +116,7 @@ public partial class MainWindow
             kept.While(
                 () =>
                 {
-                    var plan = kept.MoveTo(_model.Scope, Entries);
+                    var plan = kept.MoveTo(_model.Scope, new GridColumns(Entries));
 
                     _columns.Follow(plan);
 
@@ -125,7 +125,7 @@ public partial class MainWindow
                         _model.Says.AboutTheLayout(moving);
                     }
                 },
-                Entries,
+                new GridColumns(Entries),
                 _model.Says);
         };
     }
@@ -211,7 +211,7 @@ public partial class MainWindow
     }
 
     /// <summary>Puts the columns of the list on screen back to what this build opens with.</summary>
-    internal void RestoreColumns() => _kept?.Defaults(Entries, _columns, _model.Says);
+    internal void RestoreColumns() => _kept?.Defaults(new GridColumns(Entries), _columns, _model.Says);
 
     /// <summary>
     /// The menu under a right click on a column heading, built for the column that was clicked.

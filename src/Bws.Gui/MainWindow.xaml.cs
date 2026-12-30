@@ -158,6 +158,7 @@ public partial class MainWindow : Window
     internal MainWindow(PreferencesFile preferences, MainViewModel model)
     {
         _model = model;
+        _run = new RunKeeper(model, reported: () => PlanPanel?.TakeTheKeyboard());
 
         InitializeComponent();
 
@@ -167,6 +168,7 @@ public partial class MainWindow : Window
         // asks, so nothing has to be picked yet.
         Plans = new PlanDoors(_model, PickedRows, PlanPanel.TakeTheKeyboard);
         Proposals = new ProposalDoor(_model, Plans, preferences.Assistants);
+        _handing = new HandingOver(_model, Plans, Proposals, WhatIsHeld());
 
         Arrange(preferences);
 
@@ -285,7 +287,7 @@ public partial class MainWindow : Window
 
         // The list under the same box, wired from here for the same reason - the keys it answers
         // to are decided beside every other shortcut of this window. MainWindow.Suggesting.cs.
-        WatchTheBoxForSuggestions();
+        Typing.Watch();
 
         // After the window is up, not before. Reading the manager takes 107-113 ms over 797
         // entries on sixteen processors (2026-09-28) and longer on fewer, and doing it in the
@@ -301,7 +303,6 @@ public partial class MainWindow : Window
         ListenToThePlanSheet();
 
         Closed += (_, _) => NothingIsWatching();
-        Closed += (_, _) => Proposals.LetGo();
     }
 
     /// <summary>
@@ -324,13 +325,9 @@ public partial class MainWindow : Window
         // something rather than started and dropped.
         PlanPanel.CarryOutRequest += async (_, _) => await CarryOut().ConfigureAwait(true);
 
-        // Through a method rather than into the field, because everything else that touches the
-        // run in flight lives in MainWindow.Carrying.cs and a field read from two files is a field
-        // with two stories. The wiring stays here, where every other event of this panel is wired.
-        PlanPanel.InterruptRequest += (_, _) => AskTheRunToStop();
-
-        // The second level through the same door - which asks Underway before it cancels anything.
-        PlanPanel.AbandonRequest += (_, _) => AskTheRunToStop(leaveTheRestUndone: true);
+        // The two levels of stopping, both answered by the run itself - RunKeeper.
+        PlanPanel.InterruptRequest += (_, _) => _run.AskToStop();
+        PlanPanel.AbandonRequest += (_, _) => _run.LeaveTheRestUndone();
 
         // The clipboard rather than the panel, for the reason beside CopyRequest over there: only
         // the window can say a copy was refused, because only the window owns the status line.
@@ -370,6 +367,7 @@ public partial class MainWindow : Window
     {
         _timer.Stop();
         _model.NoLongerWanted();
+        Proposals.LetGo();
     }
 
     /// <summary>
@@ -502,7 +500,7 @@ public partial class MainWindow : Window
         // finished file, and Leave stops the closing write - nobody can move a column in between.
         // A refused write does not stop this one, where it stops the language restart: SettingsDoor.Restart
         // says why the two differ.
-        _kept?.KeepNow(Entries, _model.Says);
+        _kept?.KeepNow(new GridColumns(Entries), _model.Says);
 
         if (Elevation.Restart(handOver) is { } trouble)
         {

@@ -14,7 +14,7 @@ namespace Bws.Gui;
 /// window in its own file" rather than two that have to be told apart. The argument in full is at
 /// the head of <see cref="FilterRow"/>, and it was the owner's decision on 2026-08-13.
 /// </summary>
-public partial class SearchRow : UserControl
+public partial class SearchRow : UserControl, ISearchField
 {
     public SearchRow()
     {
@@ -64,7 +64,7 @@ public partial class SearchRow : UserControl
 
     /// <summary>
     /// Whether a press landed in the field - the box, its mark and its sentence - or in the list
-    /// under it. Those are the two places a press keeps the list open, and MainWindow.Suggesting
+    /// under it. Those are the two places a press keeps the list open, and SearchTyping
     /// says why every other place closes it.
     /// </summary>
     internal bool Holds(object? pressed) =>
@@ -108,4 +108,18 @@ public partial class SearchRow : UserControl
     }
 
     private void GuideRequested(object sender, System.Windows.RoutedEventArgs e) => OpenGuide();
+
+    TextBox ISearchField.Box => QueryBox;
+
+    ListBox ISearchField.List => SuggestionList;
+
+    SearchGuide ISearchField.GuideCard => GuideCard;
+
+    Button ISearchField.SaveButton => SaveButton;
+
+    SaveSearchSheet ISearchField.SaveSheet => SaveSheet;
+
+    bool ISearchField.Holds(object? pressed) => Holds(pressed);
+
+    void ISearchField.Commit() => Commit();
 }

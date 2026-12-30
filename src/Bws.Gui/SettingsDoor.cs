@@ -182,7 +182,7 @@ internal static class SettingsDoor
 
         var carried = handOver();
 
-        if (!kept.KeepNow(window.Entries, model.Says))
+        if (!kept.KeepNow(new GridColumns(window.Entries), model.Says))
         {
             return;
         }

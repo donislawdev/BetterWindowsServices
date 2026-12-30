@@ -60,6 +60,7 @@ public sealed class DeadCodeGuards
         ["Bws.Gui.PlanView.StepsShown"] = ScreenSeam,
         ["Bws.Gui.PlanView.CommandsShown"] = ScreenSeam,
         ["Bws.Gui.MainWindow.TakeThisAsARun"] = TimeSeam,
+        ["Bws.Gui.RunKeeper.TakeThisAsARun"] = TimeSeam,
         ["Bws.Screens.ColumnStarts.Ids"] =
             "The table of starting widths, held against the table of columns by a test: a column without a width would " +
             "stop the list, and a width without a column is a name somebody mistyped.",
