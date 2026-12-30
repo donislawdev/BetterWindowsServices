@@ -66,7 +66,7 @@ public sealed class PagePaneTests : IDisposable
 
         _open.Press("paneClear");
         Assert.Equal(0, WpfHost.On(() => _open.Page.Table.Rows.Picking.Count));
-        Assert.False(_open.Seen("paneSeveral"));
+        WpfHost.Until(() => !_open.Seen("paneSeveral"), "nothing is summed up any more");
     }
 
     [Fact]
@@ -133,6 +133,71 @@ public sealed class PagePaneTests : IDisposable
         WpfHost.Until(() => _open.Seen("paneOnly"), "both are summed up");
         _open.Press("paneOnly");
         Assert.Equal(["RpcSs", "Spooler"], WpfHost.On(() => _open.Model.Rows.Select(row => row.ServiceName).Order(StringComparer.Ordinal).ToArray()));
+    }
+
+    /// <summary>
+    /// Under the pointer the list keeps its rows where they are. Somebody who follows a link asks for other ones, and gets them
+    /// also then.
+    /// </summary>
+    [Fact]
+    public void A_link_brings_its_rows_also_while_the_pointer_rests_on_the_list()
+    {
+        _open.Do(model => model.QueryText = "name:=Spooler");
+        _open.Do(model => model.Interacting = true);
+        Assert.True(WpfHost.On(() => Pane.GoTo("RpcSs")));
+
+        // Nobody asked for the copies, so they stay folded.
+        Assert.False(_open.Model.ShowingEveryInstance);
+
+        _open.Do(model => model.Interacting = true);
+        var rows = _open.Model.RowOf;
+        var tie = PaneTie.NeededBy(rows("RpcSs")!, new Ties([rows("RpcSs")!, rows("Spooler")!, rows("UserData_1a2b")!]));
+        WpfHost.On(() => Pane.Panel.Single.Lists!(tie));
+        WpfHost.Settled();
+        Assert.Equal(["Spooler", "UserData_1a2b"], WpfHost.On(() => _open.Model.Rows.Select(row => row.ServiceName).Order(StringComparer.Ordinal).ToArray()));
+    }
+
+    /// <summary>A service that starts or stops changes a few words. The buttons stay the same ones, so the keyboard stays where it is.</summary>
+    [Fact]
+    public void The_buttons_stay_while_the_service_stops_and_starts()
+    {
+        _open.Pick("Spooler");
+        Shows("Spooler");
+        var before = Buttons();
+        Assert.True(before.Length > 4);
+
+        _open.Machine.Stop("Spooler");
+        _open.Do(model => _ = model.LoadAsync());
+        WpfHost.Until(() => _open.Model.RowOf("Spooler")!.Entry.Status == EntryStatus.Stopped, "the service has stopped");
+        WpfHost.Settled();
+
+        Assert.Equal(before, Buttons());
+
+        ButtonBase[] Buttons() => WpfHost.On(() => OpenShell.Under(Pane.Panel.Single.Facts).Concat(OpenShell.Under(Pane.Panel.Single.Tied)).OfType<ButtonBase>()
+            .Where(button => button.DataContext is TiedService or PaneFact { Action: not null }).ToArray());
+    }
+
+    /// <summary>The account of a service and of its copies cannot be changed at once, and a press on the button says so.</summary>
+    [Fact]
+    public void What_cannot_be_changed_is_said_when_somebody_presses()
+    {
+        var asked = 0;
+        WpfHost.On(() => _open.Page.Actions.Opens = (_, _) =>
+        {
+            asked++;
+            return Task.CompletedTask;
+        });
+        _open.Pick("UserData");
+        Shows("UserData");
+        WpfHost.On(() => { _ = _open.Page.Actions.AskAt(OfferedActions.Account, _open.Find<ButtonBase>("paneNotes")); });
+        WpfHost.Settled();
+
+        Assert.Equal(0, asked);
+        Assert.Contains(Texts.Of("gui.action.rowOfCopies"), WpfHost.On(() => _open.Find<Message>("said").Text), StringComparison.Ordinal);
+
+        // Tags and a note belong to the service itself, copies or not.
+        _open.Press("paneNotes");
+        Assert.Equal(1, asked);
     }
 
     /// <summary>"Change" beside a setting asks for the same thing as the button over the list does.</summary>

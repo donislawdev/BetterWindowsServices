@@ -20,6 +20,9 @@ internal sealed record HeldOnScreen(Func<IEnumerable<EntryRow>> Picked, Func<Has
 /// </summary>
 internal sealed class HandingOver(MainViewModel model, PlanDoors plans, ProposalDoor proposals, HeldOnScreen screen)
 {
+    /// <summary>What starts the program again. A test puts its own here, because the real one asks for rights.</summary>
+    internal Func<IReadOnlyList<string>, string?> StartsAgain { get; set; } = Elevation.Restart;
+
     /// <summary>
     /// What the window this one replaced was showing, if it handed anything over, and then what an assistant asked for -
     /// last, so that its plan is what the person ends up looking at. After the first reading, because the names these
@@ -139,9 +142,12 @@ internal sealed class HandingOver(MainViewModel model, PlanDoors plans, Proposal
     /// <b>Nothing about starting a process is here</b>, and that is not tidiness: Elevation.cs is one of the two files in
     /// this product allowed to name one, held by a guard that reads the sources.
     /// </summary>
-    internal bool Replaced(KeptColumns? kept, IColumnsOnScreen columns)
+    /// <param name="kept">The layout of the columns, written before the other window reads it.</param>
+    /// <param name="columns">The columns as they are.</param>
+    /// <param name="also">What else this window was started with and the other one needs.</param>
+    internal bool Replaced(KeptColumns? kept, IColumnsOnScreen columns, params IReadOnlyList<string> also)
     {
-        var handOver = proposals.CarriedBy(Now());
+        IReadOnlyList<string> handOver = [.. also, .. proposals.CarriedBy(Now())];
 
         // THE LAYOUT GOES ON DISK BEFORE THE REPLACEMENT EXISTS, AND NOTHING AFTERWARDS - G-7 of the external stability
         // report. The replacement reads the same file while this window closes, and until 2026-10-05 the write on Closing
@@ -150,7 +156,7 @@ internal sealed class HandingOver(MainViewModel model, PlanDoors plans, Proposal
         // SettingsDoor.Restart says why the two differ.
         kept?.KeepNow(columns, model.Says);
 
-        if (Elevation.Restart(handOver) is { } trouble)
+        if (StartsAgain(handOver) is { } trouble)
         {
             model.Says.CouldNotDo(trouble);
 

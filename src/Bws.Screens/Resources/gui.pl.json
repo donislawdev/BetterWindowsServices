@@ -159,6 +159,7 @@
   "gui.action.account": "Konto...",
   "gui.action.account.hint": "Konto, na którym działa usługa, a więc i to, na co jej wolno. Nic się nie zmieni, dopóki nie potwierdzisz.",
   "gui.action.account.onlyOne": "Zmiana konta działa na jednym wpisie naraz. Zaznacz jeden.",
+  "gui.action.rowOfCopies": "Ten wiersz to usługa użytkownika razem z jej kopiami, po jednej dla każdego zalogowanego. Pokaż kopie i zaznacz jedną z nich.",
   "gui.action.more": "Więcej",
   "gui.action.strip": "Czynności",
   "gui.action.more.hint": "Wstrzymanie i wznowienie, co się dzieje po awarii, konto, tagi i notatka, wymuszone zatrzymanie.",
@@ -236,6 +237,8 @@
   "gui.pane.needIt.one": "Potrzebuje jej 1 działająca usługa.",
   "gui.pane.needIt.many": "Działające usługi, które jej potrzebują: {0}.",
   "gui.pane.needIt.through": "Działające usługi, które jej potrzebują, bezpośrednio albo przez inną: {0}.",
+  "gui.pane.neededBy.unread.one": "Może ich być więcej, bo nie udało się odczytać 1 wpisu.",
+  "gui.pane.neededBy.unread.many": "Może ich być więcej, bo nie udało się odczytać {0} wpisów.",
   "gui.pane.showAll": "Pokaż wszystkie na liście ({0})",
   "gui.pane.changes": "Ostatnie zmiany",
   "gui.pane.changes.none": "Nic w dzienniku System",
@@ -628,7 +631,7 @@
   "gui.status.runtimeSettings":"Okno działa jako administrator, a środowisko ustawia opcje .NET, które mogą wczytać kod do tego okna albo kazać mu zapisywać pliki: {0}. Jeśli nie pochodzą od ciebie, zamknij okno i sprawdź, skąd się wzięły.",
   "gui.status.couldNotDo": "Nie udało się. {0}",
 
-  "gui.menu.startType": "Ustaw typ uruchomienia",
+  "gui.menu.startType": "Typ uruchomienia",
   "gui.menu.force": "Wymuś",
 
   "gui.plan.doing.stop": "zatrzymanie",

@@ -167,9 +167,9 @@ internal static class ExternalLinks
         Texts.Of("gui.settings.file.open.slow")).Ask();
 
     /// <summary>
-    /// The path comes out of the settings of a service, so it is not trusted. Only a folder of this computer is opened, and
-    /// its name goes with a separator at the end: without one the shell would rather start a program of the same name beside
-    /// it - "C:\Tools" is a folder, and "C:\Tools.exe" a program.
+    /// The path comes out of the settings of a service, so it is not trusted. A path that names another computer is refused,
+    /// and the folder goes with a separator at the end: without one the shell would rather start a program of the same name
+    /// beside it - "C:\Tools" is a folder, and "C:\Tools.exe" a program.
     /// </summary>
     internal static string? OpenTheFolderOf(
         string file, Func<string, bool> isAFolder, bool elevated, Func<string, string?> start, Func<string, string?> handToDesktop)

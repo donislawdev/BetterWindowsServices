@@ -32,15 +32,15 @@
         <StackPanel>
             <Border Style="{StaticResource PaneRule}" />
             <DockPanel>
-                <TextBlock DockPanel.Dock="Right" Style="{StaticResource WordsSmall}" Text="{Binding Count}" />
-                <TextBlock Style="{StaticResource PaneHeading}" Text="{Binding Title}" />
+                <TextBlock DockPanel.Dock="Right" Style="{StaticResource WordsSmall}" Text="{Binding Said.Count}" />
+                <TextBlock Style="{StaticResource PaneHeading}" Text="{Binding Said.Title}" />
             </DockPanel>
-            <TextBlock Margin="0,4,0,0" Style="{StaticResource WordsMaybe}" Text="{Binding Under}" />
-            <ItemsControl Margin="-9,4,-9,0" AutomationProperties.Name="{Binding Title}" Focusable="False" ItemTemplate="{StaticResource ServiceToGoTo}" ItemsSource="{Binding First}" />
-            <Button x:Name="All" Margin="-7,2,0,0" HorizontalAlignment="Left" Content="{Binding All}" Style="{StaticResource ButtonLink}" />
+            <TextBlock Margin="0,4,0,0" Style="{StaticResource WordsMaybe}" Text="{Binding Said.Under}" />
+            <ItemsControl Margin="-9,4,-9,0" AutomationProperties.Name="{Binding Said.Title}" Focusable="False" ItemTemplate="{StaticResource ServiceToGoTo}" ItemsSource="{Binding First}" />
+            <Button x:Name="All" Margin="-7,2,0,0" HorizontalAlignment="Left" Content="{Binding Said.All}" Style="{StaticResource ButtonLink}" />
         </StackPanel>
         <DataTemplate.Triggers>
-            <DataTrigger Binding="{Binding All}" Value="">
+            <DataTrigger Binding="{Binding Said.All}" Value="">
                 <Setter TargetName="All" Property="Visibility" Value="Collapsed" />
             </DataTrigger>
         </DataTemplate.Triggers>

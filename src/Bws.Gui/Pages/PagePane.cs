@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
+using Bws.Core;
 using Bws.Gui.ViewModels;
 
 namespace Bws.Gui;
@@ -88,17 +89,29 @@ internal sealed class PagePane
 
         if (picking.IndexOf(row) < 0)
         {
-            _model.Scope = Holding(row.Entry.IsDriver);
-            _model.QueryText = string.Empty;
-        }
-
-        if (picking.IndexOf(row) < 0)
-        {
-            _model.ShowingEveryInstance = true;
+            Rearrange(() =>
+            {
+                _model.Scope = Holding(row.Entry.IsDriver);
+                _model.QueryText = string.Empty;
+                _model.ShowingEveryInstance |= row.Entry.PerUserRole == PerUserRole.Instance;
+            });
         }
 
         _table.Rows.Place.Show(row);
+        _table.Rows.Focus();
         return picking.CurrentRow == row;
+    }
+
+    /// <summary>
+    /// Other rows, because somebody asked for them. Under the pointer the list keeps its rows where they are, and here that
+    /// would leave the person looking at the old ones. The button that asked goes with them, so the keyboard goes to the list.
+    /// </summary>
+    private void Rearrange(Action change)
+    {
+        _model.Interacting = false;
+        change();
+        _table.Rows.Focus();
+        _model.Interacting = _table.Held;
     }
 
     /// <summary>The button shows whether the details are there, so it differs from them only when a person has just turned it.</summary>
@@ -119,20 +132,31 @@ internal sealed class PagePane
     {
         var one = Panel.Single;
 
-        Panel.Clears = () => _table.Rows.Picking.Only([]);
-        Panel.Finds = query => _model.QueryText = query;
+        Panel.Clears = () => Rearrange(() => _table.Rows.Picking.Only([]));
+        Panel.Finds = query => Rearrange(() => _model.QueryText = query);
         one.Closes = () =>
         {
             Wish(open: false);
             _button.Focus();
         };
-        one.Asked = (action, button) => _ = _actions.AskAt(action, button);
+        one.Asked = (action, button) =>
+        {
+            // The list can be a step ahead of the details, and then the button speaks of a service nobody is on any more.
+            if (_owed)
+            {
+                Rested();
+                return;
+            }
+
+            _ = _actions.AskAt(action, button);
+        };
         one.Goes = name => _ = GoTo(name);
-        one.Lists = tie =>
+        one.Lists = tie => Rearrange(() =>
         {
             _model.Scope = _model.Scope == EntryScope.Everything ? EntryScope.Everything : tie.Scope;
             _model.QueryText = tie.Query;
-        };
+            _model.ShowingEveryInstance |= tie.HasCopies;
+        });
         one.Folder = path => _ = OpenFolderOf(path);
     }
 

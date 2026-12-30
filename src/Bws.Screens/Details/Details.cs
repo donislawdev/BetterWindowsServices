@@ -86,11 +86,6 @@ public sealed class DetailLine
     /// </summary>
     public string Wears { get; }
 
-    /// <summary>
-    /// How the reading behind the value went, for the columns that can say - the six fed by the
-    /// second phase, through <see cref="Column.Outcome"/>. <c>Present</c> for every other column,
-    /// which is a stated limit rather than a fact about them: see that member.
-    /// </summary>
     /// <summary>Whether it is too long to stand beside its label, where it would be a tall and narrow column of words.</summary>
     public bool IsLong => Shown.Length > LongValue || Label.Length > LongLabel || Shown.Contains('\n', StringComparison.Ordinal);
 
@@ -99,6 +94,11 @@ public sealed class DetailLine
     /// <summary>One long label would push the values of all the others to the edge.</summary>
     private const int LongLabel = 24;
 
+    /// <summary>
+    /// How the reading behind the value went, for the columns that can say - the six fed by the
+    /// second phase, through <see cref="Column.Outcome"/>. <c>Present</c> for every other column,
+    /// which is a stated limit rather than a fact about them: see that member.
+    /// </summary>
     public ReadOutcome Outcome { get; }
 
     /// <summary>

@@ -74,6 +74,10 @@ public sealed class PaneTests
         var said = new List<string?>();
         pane.One.PropertyChanged += (_, changed) => said.Add(changed.PropertyName);
         pane.PropertyChanged += (_, changed) => said.Add(changed.PropertyName);
+        pane.One.EveryValue = true;
+        said.Clear();
+        pane.One.Facts.CollectionChanged += (_, _) => said.Add(nameof(PaneOne.Facts));
+        pane.One.Values.CollectionChanged += (_, _) => said.Add(nameof(PaneOne.Values));
 
         pane.Show(picked);
         pane.Show(new PickedServices(picked.Rows, new Ties(picked.Ties.NeededBy(picked.Rows[0]).Concat(picked.Rows).ToList())));
@@ -105,12 +109,19 @@ public sealed class PaneTests
         var lives = Rows.Entry("A") with { StartType = Reading<StartType>.Present(StartType.Disabled) };
 
         Assert.Equal(Texts.Of("gui.pane.state.manual"), More(manual));
+        Assert.Equal(Texts.Of("gui.pane.state.trigger"), More(manual with { Triggers = Trigger(TriggerAction.Start) }));
+
+        // One that only stops it starts nothing.
+        Assert.Equal(Texts.Of("gui.pane.state.manual"), More(manual with { Triggers = Trigger(TriggerAction.Stop) }));
         Assert.Equal(Texts.Of("gui.pane.state.disabled"), More(disabled));
         Assert.Equal(Texts.Of("gui.pane.state.template"), More(Rows.Template("A")));
         Assert.Equal(Texts.Of("gui.action.stop.refused.one"), More(held));
         Assert.Equal(Texts.Of("gui.pane.state.runsDisabled"), More(lives));
 
         static string More(ScmEntry entry) => Shown([entry], "A").Pane.One.State.More;
+
+        static Reading<IReadOnlyList<ServiceTrigger>> Trigger(TriggerAction action) =>
+            Reading<IReadOnlyList<ServiceTrigger>>.Present([new ServiceTrigger(TriggerKind.Unknown, action)]);
     }
 
     [Fact]

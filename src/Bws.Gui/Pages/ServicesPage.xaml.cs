@@ -36,6 +36,7 @@ public partial class ServicesPage : UserControl
         DockPanel.SetDock(Actions.Strip, Dock.Right);
         Head.Children.Insert(0, Actions.Strip);
         PanePlace.Content = Pane.Panel;
+        Nothing.Found = () => Table.Rows.Focus();
         Actions.Changed += (_, _) => PickedCount.Text = Actions.Picked.Rows.Count > 1 ? Texts.Of("gui.count.picked", Actions.Picked.Rows.Count) : string.Empty;
         OfferTheFilters();
         ListenToTheButtons(window);
@@ -58,7 +59,7 @@ public partial class ServicesPage : UserControl
     internal PagePane Pane { get; }
 
     /// <summary>Whether somebody works on the list right now, so its rows keep their places.</summary>
-    internal bool Held => Table.IsMouseOver || Table.IsKeyboardFocusWithin;
+    internal bool Held => Table.Held;
 
     internal bool Suggest(Shortcut shortcut) => _typing.Suggest(shortcut);
 
@@ -116,7 +117,7 @@ public partial class ServicesPage : UserControl
                 Open(Columns.MenuOf(column), heading);
                 e.Handled = true;
             }
-            else if (Table.Rows.Picking.Count > 0)
+            else if (Table.Rows.Picking.Count > 0 && (e.CursorLeft < 0 || OverARow()))
             {
                 // From the keyboard there is no pointer to open it at, so it opens at the row.
                 Open(Actions.MenuOfRows(() => Pane.Wish(open: true)), Table.Rows, atTheRow: e.CursorLeft < 0);
@@ -124,6 +125,9 @@ public partial class ServicesPage : UserControl
             }
         };
     }
+
+    /// <summary>Under the last row, or over a scroll bar, the menu would speak of rows somebody may not even see.</summary>
+    private bool OverARow() => Table.Rows.IsMouseOver && Table.Rows.At(Mouse.GetPosition(Table.Rows)) >= 0;
 
     private void Open(ContextMenu menu, UIElement at, bool atTheRow = false)
     {

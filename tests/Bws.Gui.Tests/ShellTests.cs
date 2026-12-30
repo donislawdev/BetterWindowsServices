@@ -155,6 +155,19 @@ public sealed class ShellTests : IDisposable
 
         Assert.True(plain.Seen("rights"));
         Assert.Equal((MessageLevel.Warning, Texts.Of("gui.action.elevate")), WpfHost.On(() => (rights.Level, rights.Action)));
+
+        // The one that opens in its place is the same window, and where a person says no this one stays.
+        IReadOnlyList<string> given = [];
+        WpfHost.On(() => plain.Window.Handing.StartsAgain = arguments =>
+        {
+            given = arguments;
+            return "refused";
+        });
+        WpfHost.On(() => OpenShell.Press(OpenShell.Under(rights).OfType<ButtonBase>().First(button => button.IsVisible)));
+        WpfHost.Settled();
+        Assert.Equal(Shell.Asked, given[0]);
+        Assert.True(given.Count > 1);
+        Assert.True(WpfHost.On(() => plain.Window.IsVisible));
     }
 
     private bool Act(Shortcut shortcut)

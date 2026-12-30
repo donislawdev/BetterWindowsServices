@@ -27,8 +27,9 @@ internal sealed class EntryTable : Grid, IColumnsOnScreen
             Sorts = Sort,
             Reaches = column => Rows!.Place.Beside(column),
             Widens = (column, wide) => Arrange(() => Room.Drag(column, wide, _needs!.Words), headings: false),
-            Fits = column => Arrange(() => Room.Drag(column, _needs!.Longest(_source, column), _needs.Words), headings: false),
-            Moves = (column, before) => Arrange(() => Room.Move(column, before), headings: true),
+            Widened = Tell,
+            Fits = column => Arrange(() => Room.Drag(column, _needs!.Longest(_source, column), _needs.Words), headings: false, Tell),
+            Moves = (column, before) => Arrange(() => Room.Move(column, before), headings: true, Tell),
         };
         Rows = new RowsSheet { HeadingOf = _headings.Of };
         _needs = new ColumnNeeds(Rows, Room);
@@ -133,6 +134,9 @@ internal sealed class EntryTable : Grid, IColumnsOnScreen
         Restyle();
     }
 
+    /// <summary>Somebody points at the list or stands in it, so its rows stay where they are.</summary>
+    internal bool Held => IsMouseOver || IsKeyboardFocusWithin;
+
     private void Put(UIElement part, int row, int column)
     {
         SetRow(part, row);
@@ -144,20 +148,22 @@ internal sealed class EntryTable : Grid, IColumnsOnScreen
 
     private void Sort(ListedColumn column)
     {
-        var again = Room.Sort is { Descending: false } sort && sort.Id == column.Column.Id;
-        Room.Sort = new KeptSort(column.Column.Id, Descending: again);
+        Room.Sort = new KeptSort(column.Column.Id, Descending: Room.Sort is { Descending: false } sort && sort.Id == column.Column.Id);
         Order();
         _headings.Show(Rows.Shown, Room.Sort);
         Rows.Place.Bring(Rows.Picking.Current);
-        Arranged?.Invoke(this, EventArgs.Empty);
+        Tell();
     }
 
-    private void Arrange(Action change, bool headings)
+    private void Arrange(Action change, bool headings, Action? then = null)
     {
         change();
         Fit(rows: true, headings);
-        Arranged?.Invoke(this, EventArgs.Empty);
+        then?.Invoke();
     }
+
+    /// <summary>The arrangement is a new one, and it is written down. Not at every step of a pulled edge.</summary>
+    private void Tell() => Arranged?.Invoke(this, EventArgs.Empty);
 
     /// <summary>Puts the rows in the order of the sorted column and draws them.</summary>
     private void Order()

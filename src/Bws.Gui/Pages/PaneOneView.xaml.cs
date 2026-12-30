@@ -57,8 +57,8 @@ public partial class PaneOneView : UserControl
             case TiedService one:
                 Goes?.Invoke(one.ServiceName);
                 break;
-            case PaneTie all:
-                Lists?.Invoke(all);
+            case TieShown all:
+                Lists?.Invoke(all.Said);
                 break;
         }
     }
@@ -77,7 +77,8 @@ public partial class PaneOneView : UserControl
             return;
         }
 
-        if (changed.PropertyName is "" or nameof(PaneOne.Name))
+        // By the name Windows knows it by, because two services can be shown under the same words.
+        if (changed.PropertyName is "" or nameof(PaneOne.ServiceName))
         {
             Body.ScrollToTop();
             Unfold(all: false);

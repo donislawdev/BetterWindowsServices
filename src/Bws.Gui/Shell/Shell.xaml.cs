@@ -68,6 +68,8 @@ public partial class Shell
 
     internal ServicesPage List => _list;
 
+    internal HandingOver Handing => _handing;
+
     private void LeadThroughThePages()
     {
         Menu.DataContext = _pages;
@@ -148,7 +150,7 @@ public partial class Shell
 
     private void RestartAsAdministrator()
     {
-        if (_handing.Replaced(_kept, _list.Table))
+        if (_handing.Replaced(_kept, _list.Table, Asked))
         {
             Close();
         }

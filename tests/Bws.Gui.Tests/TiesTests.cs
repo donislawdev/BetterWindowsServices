@@ -20,8 +20,10 @@ public sealed class TiesTests
         // Names are the same in any case, one that is not on this computer is left out, and so is the service itself.
         Assert.Equal(["RpcSs", "disk"], Named(ties.Needs(rows["Top"])));
         Assert.Equal(["Top"], Named(ties.NeededBy(rows["RpcSs"])));
-        Assert.Equal(["Top"], Named(ties.NeededBy(rows["disk"])));
         Assert.Empty(ties.NeededBy(rows["Top"]));
+
+        // Any one service of a group is enough, so none of them alone holds the one that names the group.
+        Assert.Empty(ties.NeededBy(rows["disk"]));
     }
 
     [Fact]
@@ -33,10 +35,11 @@ public sealed class TiesTests
             Needing("Far", "Near"),
             Needing("Idle", "Base") with { Status = EntryStatus.Stopped },
             Needing("BehindIdle", "Idle"),
-            Rows.Driver("lower") with { DependsOn = OfferedActionTests.Names("Base") });
+            Rows.Driver("lower") with { DependsOn = OfferedActionTests.Names("Base") },
+            Needing("BehindDriver", "lower"));
 
-        Assert.Equal(["Near", "Far"], Named(ties.Along([rows["Base"]])));
-        Assert.Equal(["Far"], Named(ties.Along([rows["Base"], rows["Near"]])));
+        Assert.Equal(["Near", "Far", "BehindDriver"], Named(ties.Along([rows["Base"]])));
+        Assert.Equal(["Far", "BehindDriver"], Named(ties.Along([rows["Base"], rows["Near"]])).Order(StringComparer.Ordinal).Reverse());
         Assert.Null(ties.InTheWay(rows["Base"]));
     }
 
@@ -58,11 +61,12 @@ public sealed class TiesTests
                 {
                     before = named.Count;
                     named.UnionWith(machine
-                        .Where(entry => !entry.IsDriver && entry.Status != EntryStatus.Stopped && entry.DependsOn.Value!.Any(named.Contains))
+                        .Where(entry => entry.Status != EntryStatus.Stopped && entry.DependsOn.Value!.Any(named.Contains))
                         .Select(entry => entry.ServiceName));
                 }
 
                 named.Remove(stopped.ServiceName);
+                named.RemoveWhere(name => rows[name].Entry.IsDriver);
                 var said = Named(ties.Along([stopped]));
 
                 return said.Length == named.Count && named.SetEquals(said);
@@ -111,16 +115,45 @@ public sealed class TiesTests
         Assert.Equal(Texts.Of("gui.pane.needIt.through", 2), Under(Rows.Entry("Base"), Needing("Near", "Base"), held));
     }
 
-    /// <summary>One that needs it by the name of a group cannot be found by its name, so those are asked for one by one.</summary>
     [Fact]
-    public void All_that_need_it_are_found_also_when_they_name_its_group()
+    public void Those_that_need_it_are_found_by_its_name_on_whichever_list_they_are()
     {
         var disk = Rows.Driver("disk") with { LoadOrderGroup = Reading<string>.Present("SCSI") };
         var (ties, rows) = Of(disk, Needing("ByName", "disk"), Needing("ByGroup", "+SCSI"), Rows.Driver("lower") with { DependsOn = OfferedActionTests.Names("disk") });
         var tie = PaneTie.NeededBy(rows["disk"], ties);
 
-        Assert.Equal(["ByName", "ByGroup", "lower"], Found(tie, rows.Values));
+        Assert.Equal(["ByName", "lower"], Found(tie, rows.Values));
         Assert.Equal(EntryScope.Everything, tie.Scope);
+    }
+
+    /// <summary>Windows knows more than the list does, so once it has answered its word counts, also about what the list does not show.</summary>
+    [Fact]
+    public void What_Windows_answers_counts_before_what_is_worked_out()
+    {
+        var idle = Rows.Stopped("Idle") with { DependsOn = OfferedActionTests.Names("Base") };
+        ScmEntry[] above = [Needing("Near", "Base"), Rows.Entry("Told"), idle];
+
+        Assert.Equal(Texts.Of("gui.pane.stops.one"), Under(Rows.Entry("Base"), above));
+        Assert.Equal(Texts.Of("gui.pane.stops.through", 2), Answered("Near", "Told", "Idle"));
+        Assert.Equal(Texts.Of("gui.pane.stops.one") + " " + Texts.Of("gui.pane.neededBy.unread.one"), Answered("Near", "Hidden"));
+        Assert.Equal(Texts.Of("gui.pane.neededBy.unread.many", 2), Answered("Hidden", "HiddenToo"));
+
+        string Answered(params string[] names) => Under(Rows.Entry("Base") with { RequiredBy = OfferedActionTests.Names(names) }, above);
+    }
+
+    /// <summary>"Nothing" is an answer. Where Windows refused one, the details say that instead of it.</summary>
+    [Fact]
+    public void What_could_not_be_read_is_never_shown_as_nothing()
+    {
+        var refused = Reading<IReadOnlyList<string>>.Denied(5, "Access is denied.");
+        var (ties, rows) = Of(Rows.Entry("Base") with { RequiredBy = refused }, Rows.Entry("Shut") with { DependsOn = refused });
+
+        Assert.Equal(Texts.Of("gui.pane.tie.none"), PaneTie.NeedsOf(rows["Base"], ties).Count);
+        Assert.Equal(Columns.Of("dependsOn")!.Reads(rows["Shut"].Entry), PaneTie.NeedsOf(rows["Shut"], ties).Count);
+        Assert.NotEqual(Texts.Of("gui.pane.tie.none"), PaneTie.NeedsOf(rows["Shut"], ties).Count);
+
+        // What it needs is not known, so it may be one of those that need this one.
+        Assert.Equal(Texts.Of("gui.pane.neededBy.unread.one"), PaneTie.NeededBy(rows["Base"], ties).Under);
     }
 
     [Fact]

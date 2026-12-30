@@ -21,7 +21,8 @@ internal static class WhyNot
         ArgumentNullException.ThrowIfNull(action);
         ArgumentNullException.ThrowIfNull(picked);
 
-        return action.Kind is not { } kind ? Notes(picked.Selection)
+        return action.Kind is not { } kind ? Notes(picked.Rows.Count)
+            : picked.Rows.Count == 1 && picked.Selection.Count > 1 && OneAtATime(kind) is not null ? Texts.Of("gui.action.rowOfCopies")
             : Of(kind, picked.Selection) is { Length: > 0 } why ? why
             : kind is ActionKind.Stop or ActionKind.Restart ? Refused(picked)
             : string.Empty;
@@ -38,7 +39,7 @@ internal static class WhyNot
         : Texts.Of("gui.action.stop.refused.through", other.DisplayName);
 
     /// <summary>The tags and the note belong to one entry, and a driver has them too.</summary>
-    private static string Notes(Selection picked) => picked.Count switch
+    private static string Notes(int rows) => rows switch
     {
         0 => Texts.Of("gui.action.needsPick"),
         1 => string.Empty,

@@ -8,7 +8,7 @@ using static Bws.Gui.Tests.PlanFixture;
 namespace Bws.Gui.Tests;
 
 /// <summary>
-/// "Pause" and "Resume" on a window - the items under "More", the plan they open, its sentences and the one after
+/// "Pause..." and "Resume..." on a window - the items under "More", the plan they open, its sentences and the one after
 /// the run (backlog 555 part b, 2026-11-25). Nothing touches a machine: the plan is built against a machine
 /// made here, and the run is a record made by hand from the plan on screen (<see cref="PlanFixture"/>).
 /// </summary>

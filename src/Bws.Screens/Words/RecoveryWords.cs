@@ -19,7 +19,6 @@ internal static class RecoveryWords
     internal static string Actions(Reading<RecoverySettings> reading) =>
         CellFaces.Say(reading, settings => Phrases.Recovery.Actions(RecoveryDocument.Of(settings), Between));
 
-    /// <summary>When the count starts from 1 again - empty for a list with no items, where it decides nothing.</summary>
     /// <summary>
     /// The same in as few words as the details have room for: "Restart after 5 s, 2 times, then no action". What happens
     /// after the last one again and again is what stands last, so nothing is lost by not numbering them.
@@ -60,6 +59,7 @@ internal static class RecoveryWords
         return steps;
     }
 
+    /// <summary>When the count starts from 1 again - empty for a list with no items, where it decides nothing.</summary>
     internal static string Reset(Reading<RecoverySettings> reading) =>
         CellFaces.Say(reading, settings => Phrases.Recovery.Reset(RecoveryDocument.Of(settings)) ?? string.Empty);
 

@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Globalization;
 using Bws.Core;
 using Bws.Core.Querying;
@@ -51,17 +52,30 @@ public sealed record PaneTie(string Title, string Count, string Under, IReadOnly
     /// <summary>Which list holds all of them.</summary>
     internal EntryScope Scope { get; private init; }
 
+    /// <summary>Some are copies made for one person, which the list keeps folded until somebody asks for them.</summary>
+    internal bool HasCopies { get; private init; }
+
+    internal static PaneTie None { get; } = new(string.Empty, string.Empty, string.Empty, [], string.Empty, string.Empty);
+
     /// <summary>Up to this many are all named. Of more, one less is, because a line for "one more" could be that one.</summary>
     private const int Few = 5;
 
     /// <summary>All of them by name: a service needs a handful, and the search for them would ask Windows about every service.</summary>
     internal static PaneTie NeedsOf(EntryRow row, Ties ties)
     {
+        ArgumentNullException.ThrowIfNull(row);
         ArgumentNullException.ThrowIfNull(ties);
 
         var needs = TiedService.InOrder(ties.Needs(row));
 
-        return new(Texts.Of("gui.pane.needs"), Counted(needs), string.Empty, needs, string.Empty, string.Empty);
+        // Not read is said in the words the list has for it, because "Nothing" would be a guess.
+        return new(
+            Texts.Of("gui.pane.needs"),
+            Ties.Unknown(row.Entry) ? Columns.Of("dependsOn")!.Reads(row.Entry) : Counted(needs),
+            string.Empty,
+            needs,
+            string.Empty,
+            string.Empty);
     }
 
     internal static PaneTie NeededBy(EntryRow row, Ties ties)
@@ -72,22 +86,28 @@ public sealed record PaneTie(string Title, string Count, string Under, IReadOnly
         var rows = ties.NeededBy(row);
         var direct = TiedService.InOrder(rows);
         var few = direct.Count <= Few;
+        var (along, unread) = ties.WouldStop(row);
+        var stops = row.Entry.Status == EntryStatus.Stopped ? string.Empty
+            : Stops(along, rows.Count(other => Ties.IsUp(other) && !other.Entry.IsDriver), ties.InTheWay(row) is null);
+        var more = unread switch
+        {
+            0 => string.Empty,
+            1 => Texts.Of("gui.pane.neededBy.unread.one"),
+            _ => Texts.Of("gui.pane.neededBy.unread.many", unread)
+        };
 
         return new(
             Texts.Of("gui.pane.neededBy"),
             Counted(direct),
-            row.Entry.Status == EntryStatus.Stopped ? string.Empty : Stops(ties.Along([row]).Count, direct.Count(one => one.Runs), ties.InTheWay(row) is null),
+            string.Join(' ', new[] { stops, more }.Where(said => said.Length > 0)),
             few ? direct : [.. direct.Take(Few - 1)],
             few ? string.Empty : Texts.Of("gui.pane.showAll", direct.Count),
-            rows.All(other => Names(other, row)) ? QueryMembers.Needing(row.ServiceName) : QueryMembers.Exactly(rows.Select(other => other.ServiceName)))
+            QueryMembers.Needing(row.ServiceName))
         {
-            Scope = ScopeOf(rows)
+            Scope = ScopeOf(rows),
+            HasCopies = rows.Any(other => other.Entry.PerUserRole == PerUserRole.Instance)
         };
     }
-
-    /// <summary>The one that is needed can be named through its group, and then a search for its name does not find the other.</summary>
-    private static bool Names(EntryRow other, EntryRow row) =>
-        (other.Entry.DependsOn.ValueOr(null) ?? []).Contains(row.ServiceName, StringComparer.OrdinalIgnoreCase);
 
     private static EntryScope ScopeOf(IReadOnlyList<EntryRow> rows) =>
         rows.All(row => row.Entry.IsDriver) ? EntryScope.Drivers
@@ -95,7 +115,10 @@ public sealed record PaneTie(string Title, string Count, string Under, IReadOnly
         : EntryScope.Services;
 
     public bool Equals(PaneTie? other) =>
-        other is not null && (Title, Count, Under, All, Query) == (other.Title, other.Count, other.Under, other.All, other.Query) && First.SequenceEqual(other.First);
+        other is not null
+        && (Title, Count, Under, All, Query) == (other.Title, other.Count, other.Under, other.All, other.Query)
+        && (Scope, HasCopies) == (other.Scope, other.HasCopies)
+        && First.SequenceEqual(other.First);
 
     public override int GetHashCode() => HashCode.Combine(Title, Count, Query);
 
@@ -123,4 +146,58 @@ public sealed record PaneTie(string Title, string Count, string Under, IReadOnly
         (_, true) => along > direct ? Texts.Of("gui.pane.stops.through", along) : Texts.Of("gui.pane.stops.many", along),
         (_, false) => along > direct ? Texts.Of("gui.pane.needIt.through", along) : Texts.Of("gui.pane.needIt.many", along)
     };
+}
+
+/// <summary>One direction as the details show it. The services in it are changed one by one, so the others keep their buttons.</summary>
+public sealed class TieShown : Observable
+{
+    private PaneTie _said = PaneTie.None;
+
+    public PaneTie Said
+    {
+        get => _said;
+        internal set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+
+            First.Become(value.First);
+            Set(ref _said, value);
+        }
+    }
+
+    public Kept<TiedService> First { get; } = [];
+}
+
+/// <summary>
+/// A list that says only what changed in it. Given a new list as a whole, the screen makes every button in it again, and the
+/// keyboard falls off the one it stood on.
+/// </summary>
+/// <typeparam name="T">What it holds.</typeparam>
+public sealed class Kept<T> : ObservableCollection<T>
+{
+    /// <param name="now">What it holds from now on.</param>
+    /// <param name="same">What counts as the same, where being equal does not say it.</param>
+    internal void Become(IReadOnlyList<T> now, Func<T, T, bool>? same = null)
+    {
+        ArgumentNullException.ThrowIfNull(now);
+
+        same ??= EqualityComparer<T>.Default.Equals;
+
+        while (Count > now.Count)
+        {
+            RemoveAt(Count - 1);
+        }
+
+        for (var at = 0; at < now.Count; at++)
+        {
+            if (at == Count)
+            {
+                Add(now[at]);
+            }
+            else if (!same(this[at], now[at]))
+            {
+                this[at] = now[at];
+            }
+        }
+    }
 }

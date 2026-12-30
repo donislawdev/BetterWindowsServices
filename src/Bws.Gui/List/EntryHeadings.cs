@@ -45,6 +45,9 @@ internal sealed class EntryHeadings : Border
     /// <summary>An edge was dragged, and the column should be this wide.</summary>
     internal required Action<ListedColumn, double> Widens { get; init; }
 
+    /// <summary>The edge was let go.</summary>
+    internal required Action Widened { get; init; }
+
     /// <summary>The edge was pressed twice: as wide as its longest words.</summary>
     internal required Action<ListedColumn> Fits { get; init; }
 
@@ -144,6 +147,13 @@ internal sealed class EntryHeadings : Border
     {
         var edge = new Thumb { Focusable = false };
         edge.DragDelta += (_, e) => Widens(column, column.Shown + e.HorizontalChange);
+        edge.DragCompleted += (_, e) =>
+        {
+            if (Math.Abs(e.HorizontalChange) > 0)
+            {
+                Widened();
+            }
+        };
         edge.MouseDoubleClick += (_, _) => Fits(column);
 
         return edge;

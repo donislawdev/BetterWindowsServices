@@ -69,7 +69,10 @@ public sealed record PaneFile(string Command, string Path, string Signed, bool? 
 {
     internal static PaneFile None { get; } = new(string.Empty, string.Empty, string.Empty, null);
 
-    /// <summary>Its folder may be opened. One on another computer may not, because this window does not reach over the network.</summary>
+    /// <summary>
+    /// Its folder may be opened. One on another computer may not, because this window does not reach over the network. A drive
+    /// letter somebody gave to a share is not told apart, and <see cref="NetworkPath.LeavesThisMachine"/> says why.
+    /// </summary>
     public bool OnThisComputer => Path.Length > 0 && !NetworkPath.LeavesThisMachine(Path);
 
     /// <param name="entry">The service.</param>

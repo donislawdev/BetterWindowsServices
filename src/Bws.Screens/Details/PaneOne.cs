@@ -2,8 +2,8 @@
 namespace Bws.Screens;
 
 /// <summary>
-/// Everything the details say of one service. What did not change is not said again, so a button somebody stands on stays
-/// where it is while the service starts or stops.
+/// Everything the details say of one service. What did not change is not said again, and a list says only which of its lines
+/// did (<see cref="Kept{T}"/>), so a button somebody stands on stays where it is while the service starts or stops.
 /// </summary>
 public sealed class PaneOne : Observable
 {
@@ -21,12 +21,9 @@ public sealed class PaneOne : Observable
     private ServiceState _state = ServiceState.None;
     private string _about = string.Empty;
     private string _notice = string.Empty;
-    private IReadOnlyList<PaneFact> _facts = [];
-    private IReadOnlyList<PaneTie> _tied = [];
     private PaneFile _file = PaneFile.None;
     private PaneChanges _changes = PaneChanges.None;
     private PaneNotes _notes = PaneNotes.Nothing;
-    private IReadOnlyList<DetailSection> _values = [];
     private bool _everyChange;
     private bool _everyValue;
 
@@ -37,7 +34,8 @@ public sealed class PaneOne : Observable
         _chosen = chosen;
         _chosen.PropertyChanged += (_, changed) =>
         {
-            if (changed.PropertyName is nameof(Chosen.Sections) or nameof(Chosen.Notice))
+            // Of the several things said after one reading this one is always said, and last.
+            if (changed.PropertyName == nameof(Chosen.Notice))
             {
                 Fill();
             }
@@ -76,18 +74,10 @@ public sealed class PaneOne : Observable
         private set => Set(ref _notice, value);
     }
 
-    public IReadOnlyList<PaneFact> Facts
-    {
-        get => _facts;
-        private set => SetList(ref _facts, value, nameof(Facts));
-    }
+    public Kept<PaneFact> Facts { get; } = [];
 
     /// <summary>What it needs, and what needs it.</summary>
-    public IReadOnlyList<PaneTie> Tied
-    {
-        get => _tied;
-        private set => SetList(ref _tied, value, nameof(Tied));
-    }
+    public IReadOnlyList<TieShown> Tied { get; } = [new(), new()];
 
     public PaneFile File
     {
@@ -108,11 +98,7 @@ public sealed class PaneOne : Observable
     }
 
     /// <summary>The values that are not said above them, and nothing until somebody asks for them.</summary>
-    public IReadOnlyList<DetailSection> Values
-    {
-        get => _values;
-        private set => Set(ref _values, value);
-    }
+    public Kept<DetailSection> Values { get; } = [];
 
     public bool EveryChange
     {
@@ -133,7 +119,7 @@ public sealed class PaneOne : Observable
         {
             if (Set(ref _everyValue, value))
             {
-                Values = ReadValues();
+                Values.Become(ReadValues(), SaysTheSame);
             }
         }
     }
@@ -178,12 +164,13 @@ public sealed class PaneOne : Observable
         State = ServiceState.Of(row, _ties);
         About = Columns.Of("description")!.Reads(row.Entry) is { Length: > 0 } about ? about : Texts.Of("gui.pane.about.none");
         Notice = _chosen.Notice.Length == 0 && row.Entry.IsDriver ? Texts.Of("gui.action.onlyDrivers") : _chosen.Notice;
-        Facts = PaneFacts.Of(row.Entry);
-        Tied = [PaneTie.NeedsOf(row, _ties), PaneTie.NeededBy(row, _ties)];
+        Facts.Become(PaneFacts.Of(row.Entry));
+        Tied[0].Said = PaneTie.NeedsOf(row, _ties);
+        Tied[1].Said = PaneTie.NeededBy(row, _ties);
         File = PaneFile.Of(row.Entry, _chosen.IsReading);
         Changes = ReadChanges();
         Notes = PaneNotes.Of(row.Entry);
-        Values = ReadValues();
+        Values.Become(ReadValues(), SaysTheSame);
     }
 
     /// <summary>
@@ -209,12 +196,7 @@ public sealed class PaneOne : Observable
 
     private PaneChanges ReadChanges() => PaneChanges.Of(_chosen.Changes, EveryChange ? int.MaxValue : FirstChanges);
 
-    private void SetList<T>(ref IReadOnlyList<T> field, IReadOnlyList<T> value, string property)
-    {
-        if (!field.SequenceEqual(value))
-        {
-            field = value;
-            Raise(property);
-        }
-    }
+    private static bool SaysTheSame(DetailSection one, DetailSection other) =>
+        (one.Heading, one.Note) == (other.Heading, other.Note)
+        && one.Lines.Select(line => (line.Label, line.Value)).SequenceEqual(other.Lines.Select(line => (line.Label, line.Value)));
 }

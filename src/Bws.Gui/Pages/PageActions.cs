@@ -49,10 +49,19 @@ internal sealed class PageActions
     internal Task Ask(OfferedAction action, StartSetting? setting = null) =>
         OfferedActions.Offer(action, Picked, MayCarryOut).May ? Opens(action, setting) : Task.CompletedTask;
 
-    /// <summary>One of the settings in the details, whose button opens what its action opens.</summary>
+    /// <summary>
+    /// One of the settings in the details, whose button opens what its action opens. That button is never grey, so what cannot
+    /// be done is said when it is pressed.
+    /// </summary>
     internal Task AskAt(OfferedAction action, ButtonBase button)
     {
         ArgumentNullException.ThrowIfNull(action);
+
+        if (OfferedActions.Offer(action, Picked, MayCarryOut) is { May: false, Tip: var why })
+        {
+            _model.Says.CouldNotDo(why);
+            return Task.CompletedTask;
+        }
 
         if (action.Opens != ActionOpens.Settings)
         {

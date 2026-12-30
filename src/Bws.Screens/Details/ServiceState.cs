@@ -57,7 +57,7 @@ public sealed record ServiceState(string Word, string More, StateLook Look)
     private static string WhileStopped(ScmEntry entry) =>
         entry.PerUserRole == PerUserRole.Template ? Texts.Of("gui.pane.state.template")
         : entry.StartType is { IsPresent: true, Value: StartType.Disabled } ? Texts.Of("gui.pane.state.disabled")
-        : entry.Triggers is { IsPresent: true, Value.Count: > 0 } ? Texts.Of("gui.pane.state.trigger")
+        : StartQualifiers.Of(entry).OnTrigger ? Texts.Of("gui.pane.state.trigger")
         : entry.StartType is { IsPresent: true, Value: StartType.Manual } ? Texts.Of("gui.pane.state.manual")
         : string.Empty;
 }
