@@ -129,4 +129,36 @@ internal sealed class HandingOver(MainViewModel model, PlanDoors plans, Proposal
             await plans.Preview(kind, carried.To, carried.AlsoStop, carried.Dependents).ConfigureAwait(true);
         }
     }
+
+    /// <summary>
+    /// Starts this program again with the rights this session does not have. True when the window that asked should close.
+    ///
+    /// <b>The order is the decision.</b> The new session is on its way before this one goes, so a person who answers no to
+    /// the prompt still has the window they had - which is why the answer is read rather than assumed.
+    ///
+    /// <b>Nothing about starting a process is here</b>, and that is not tidiness: Elevation.cs is one of the two files in
+    /// this product allowed to name one, held by a guard that reads the sources.
+    /// </summary>
+    internal bool Replaced(KeptColumns? kept, IColumnsOnScreen columns)
+    {
+        var handOver = proposals.CarriedBy(Now());
+
+        // THE LAYOUT GOES ON DISK BEFORE THE REPLACEMENT EXISTS, AND NOTHING AFTERWARDS - G-7 of the external stability
+        // report. The replacement reads the same file while this window closes, and until 2026-10-05 the write on Closing
+        // raced that read. Written here, the read finds a finished file, and Leave stops the closing write - nobody can
+        // move a column in between. A refused write does not stop this one, where it stops the language restart:
+        // SettingsDoor.Restart says why the two differ.
+        kept?.KeepNow(columns, model.Says);
+
+        if (Elevation.Restart(handOver) is { } trouble)
+        {
+            model.Says.CouldNotDo(trouble);
+
+            return false;
+        }
+
+        kept?.Leave();
+
+        return true;
+    }
 }

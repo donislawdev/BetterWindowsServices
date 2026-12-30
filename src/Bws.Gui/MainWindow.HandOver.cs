@@ -27,14 +27,7 @@ public partial class MainWindow
 
         await _handing.TakeWhatArrived().ConfigureAwait(true);
 
-        // ONLY IF SOMEBODY CAN SEE IT - a window started minimised reads the machine once and waits
-        // to be looked at, and coming back starts the timer with a tick (WatchWhileSeen).
-        _looked = true;
-
-        if (Seen)
-        {
-            _timer.Start();
-        }
+        _watch.Looked();
     }
 
     /// <summary>What this window would hand to the one that replaces it - <see cref="HandingOver.Now"/>.</summary>

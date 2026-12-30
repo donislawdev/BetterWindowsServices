@@ -2123,7 +2123,7 @@ $mutations = @(
         # expects the source guard to say so. Retargeted 2026-09-23 when the guard was renamed from
         # Only_one_file_in_the_window_may_start_a_process.
         Name = 'elevation: a process is started from the named files and no other'
-        File = 'src\Bws.Gui\MainWindow.xaml.cs'
+        File = 'src\Bws.Gui\Shell\HandingOver.cs'
         # Re-anchored 2026-09-23: Restart took the hand-over as its argument (UX-GUI-004 c).
         # Re-anchored 2026-10-05: the hand-over is read before the layout is written (G-7).
         From = 'if (Elevation.Restart(handOver) is { } trouble)'
