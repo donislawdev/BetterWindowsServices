@@ -9,7 +9,7 @@ namespace Bws.Cli;
 ///
 /// <b>The command line half of what the window shows in its details panel, and the third field
 /// catalogue in this product rather than a shared one.</b> That is a consequence of rule 2 of
-/// CLAUDE.md and not an oversight: the window's catalogue is Columns.All in Bws.Gui, the core may
+/// CLAUDE.md and not an oversight: the window's catalogue is Columns.All in Bws.Screens, the core may
 /// not depend on it, and ListingTable already carries its own seven. What keeps the three from
 /// drifting is the glossary - every name below is a term with a binding "w kodzie" column in
 /// docs/03, and tools/audit/audit.ps1 compares them.

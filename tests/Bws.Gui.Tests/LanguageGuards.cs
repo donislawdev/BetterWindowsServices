@@ -29,7 +29,7 @@ public sealed class LanguageGuards
         // full of keys agree with each other perfectly.
         var names = typeof(Texts).Assembly.GetManifestResourceNames();
 
-        Assert.Contains("Bws.Gui.Resources.gui.en.json", names);
+        Assert.Contains("Bws.Screens.Resources.gui.en.json", names);
     }
 
     [Fact]

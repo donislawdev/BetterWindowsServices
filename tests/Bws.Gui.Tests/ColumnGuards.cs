@@ -160,7 +160,7 @@ public sealed class ColumnGuards
     /// <summary>
     /// An identifier nothing knows comes back as itself.
     ///
-    /// The same answer <see cref="Bws.Gui.Texts"/> gives a key nothing declares, and for the same
+    /// The same answer <c>Texts</c> gives a key nothing declares, and for the same
     /// reason: a layout naming a column that has gone away should look wrong on screen rather than
     /// render as an empty cell, which is the one thing an empty cell must never mean. It is how a
     /// layout from a future version will fail when S6d3 can load one.

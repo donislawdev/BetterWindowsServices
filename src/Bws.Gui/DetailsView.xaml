@@ -123,7 +123,7 @@
 
         <!--
             ONE HEADED GROUP OF FIELDS, AS A BLOCK WITH A LINE DOWN ITS LEFT SIDE. The headings are
-            the column picker's own groups, decided once in ViewModels/Columns.cs, so somebody who
+            the column picker's own groups, decided once in Bws.Screens/Columns/Columns.cs, so somebody who
             learned where a field lives while choosing columns finds it in the same place while
             reading about an entry.
 

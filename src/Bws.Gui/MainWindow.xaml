@@ -159,7 +159,7 @@
             does not jump under a hand that is already on it.
 
             NO COLUMNS ARE DECLARED HERE ANY MORE. Seventeen of them are built in code from
-            ViewModels/Columns.cs, because a list somebody chooses from cannot be a list written
+            Bws.Screens/Columns/Columns.cs, because a list somebody chooses from cannot be a list written
             out - and the six that were here would have been a second copy of six of the
             seventeen. ListColumns.cs builds them and the two templated cells live in
             Themes/List.xaml, which is where a column built in code can reach them.

@@ -20,7 +20,7 @@
 
         EVERY NUMBER IS A BUTTON AND CLICKING IT WRITES ITS QUERY INTO THE SEARCH BOX - `A5`'s
         promise on a screen with no chips. Which questions there are, and why each is worded the way
-        it is, is decided in ViewModels/Overview.cs beside the reason for it.
+        it is, is decided in Bws.Screens/Overview.cs beside the reason for it.
 
         THREE CARDS RATHER THAN SIX LINES, FROM 2026-09-01, AND THE HISTORY IS THE ARGUMENT. The
         owner rejected this screen three times. The first rejection named a measured fault - a text
@@ -63,7 +63,7 @@
             IT IS STILL A BUTTON AND STILL CARRIES ITS OWN QUERY, which is the half of the honesty
             that matters: the headline leaves things out, and a person can click either exclusion and
             see exactly what was taken away. A number nobody can ask for is a number they have to
-            take on trust - ViewModels/Overview.cs argues that in full.
+            take on trust - Bws.Screens/Overview.cs argues that in full.
         -->
         <DataTemplate x:Key="OverviewQualification">
             <Button Style="{StaticResource OverviewNumber}"
@@ -278,7 +278,7 @@
             <!--
                 THE CARDS, IN ONE ROW OF EQUAL WIDTHS. A UniformGrid rather than a Grid with
                 three declared columns, because how many findings there are is data - the
-                questions live in ViewModels/Overview.cs and markup naming three of them would be
+                questions live in Bws.Screens/Overview.cs and markup naming three of them would be
                 a second copy that drifts the day a fourth arrives.
 
                 THE AutomationId IS ON THE ItemsControl AND NOT ON A PANEL, which this window has

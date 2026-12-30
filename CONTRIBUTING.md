@@ -44,7 +44,7 @@ is picked up on the next start, so you can test your translation on your own mac
 ever reaches this repository. A key the file does not carry falls back to English rather than to
 the key itself, so a partial translation is usable while it is being finished.
 
-Start from [`src/Bws.Gui/Resources/gui.en.json`](src/Bws.Gui/Resources/gui.en.json), which is the
+Start from [`src/Bws.Screens/Resources/gui.en.json`](src/Bws.Screens/Resources/gui.en.json), which is the
 file the window ships with and the only complete list of keys. Four things to know before you
 spend an evening on it:
 
@@ -66,7 +66,7 @@ spend an evening on it:
   or add it yourself in `tests/Bws.Architecture.Tests/PublicSurfaceGuards.cs`.
 
 To ship inside the window rather than beside it, the file is also listed in
-`src/Bws.Gui/Bws.Gui.csproj` as an embedded resource with the same two attributes `gui.en.json`
+`src/Bws.Screens/Bws.Screens.csproj` as an embedded resource with the same two attributes `gui.en.json`
 has there - the comment above that line says why both are load-bearing. A built-in language wins
 over a file dropped beside the program, so once yours ships, the `languages` folder is only for
 the next translator.

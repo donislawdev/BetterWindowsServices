@@ -724,7 +724,7 @@ $mutations = @(
         # "could not be read" (stability R-7), so the helper is what collapses - both words to
         # nothing, with the parameter still read so the mutant compiles.
         Name = 'window: the four read states do not collapse in a cell'
-        File = 'src\Bws.Gui\ViewModels\CellFaces.cs'
+        File = 'src\Bws.Screens\Columns\CellFaces.cs'
         From = 'errorCode == AccessDenied.Code ? Texts.Of("gui.cell.noAccess") : Texts.Of("gui.cell.unreadable");'
         To = 'errorCode == AccessDenied.Code ? string.Empty : string.Empty;'
         Test = 'MainViewModelTests.The_four_read_states_do_not_look_alike_in_a_cell'
@@ -1204,7 +1204,7 @@ $mutations = @(
         # BACKLOG 645, rule 28 (b), decision E4. Turning remembering off takes the kept searches off
         # the disk in the same write - somebody who switches it off does not want them left there.
         Name = 'settings: remembering off takes the kept searches with it'
-        File = 'src\Bws.Gui\ViewModels\ColumnLayout.cs'
+        File = 'src\Bws.Screens\Columns\ColumnLayout.cs'
         From = '        RecentQueries = choices.RememberRecent ? RecentQueries : []'
         To = '        RecentQueries = RecentQueries'
         Test = 'SettingsGuards.Turning_remembering_off_takes_the_searches_with_it'
@@ -1354,7 +1354,7 @@ $mutations = @(
         # RE-ANCHORED 2026-10-06 (security report S-6): the counts arrive as one Narrowed and the
         # three reservation sentences moved into Sentences.Unjudged, which takes needs & ~have.
         Name = 'search: an unread family is not reported as a refusal'
-        File = 'src\Bws.Gui\ViewModels\Sentences.cs'
+        File = 'src\Bws.Screens\Words\Sentences.cs'
         From = 'if (answer.Unreadable > 0 && unread == ExtraRead.None)'
         To = 'if (answer.Unreadable > 0)'
         Test = 'MainViewModelTests.Asking_about_signatures_says_nobody_read_them_rather_than_that_they_were_refused'
@@ -1367,7 +1367,7 @@ $mutations = @(
         # RE-ANCHORED 2026-10-06: the condition now arrives as Unjudged's argument, so the old one
         # goes back in there - handing it the needs instead of what is still unread.
         Name = 'search: a refusal the pass brought back is admitted'
-        File = 'src\Bws.Gui\ViewModels\Sentences.cs'
+        File = 'src\Bws.Screens\Words\Sentences.cs'
         From = 'notes.AddRange(Unjudged(answer, unread: needs & ~have));'
         To = 'notes.AddRange(Unjudged(answer, unread: needs));'
         Test = 'AdmissionTests.A_refusal_the_memory_pass_brought_back_is_admitted_beside_the_answer'
@@ -1376,7 +1376,7 @@ $mutations = @(
         # The list stays when the query has a mistake - that is a decision a test holds - so the
         # sentence has to say the list is the previous answer, or the window pretends it is current.
         Name = 'answer line: a mistake says the list is the previous answer'
-        File = 'src\Bws.Gui\ViewModels\Says.cs'
+        File = 'src\Bws.Screens\Words\Says.cs'
         From = '            : problem + " " + Texts.Of("gui.query.listIsPrevious");'
         To = '            : problem;'
         Test = 'AnswerLineTests.A_mistake_takes_the_line_under_the_box'
@@ -1387,7 +1387,7 @@ $mutations = @(
         # The mutation keeps only the other count.
         # RE-ANCHORED 2026-10-06 (security report S-6): a third count joined the line.
         Name = 'empty list: nothing that could be checked, when entries could not be read'
-        File = 'src\Bws.Gui\ViewModels\Says.cs'
+        File = 'src\Bws.Screens\Words\Says.cs'
         From = '        _partial = answer.Unreadable > 0 || answer.TooCostly > 0 || answer.Unvouched > 0;'
         To = '        _partial = answer.TooCostly > 0 || answer.Unvouched > 0;'
         Test = 'EmptyStateTests.Nothing_that_could_be_checked_matches_when_some_entries_could_not_be_read'
@@ -1397,7 +1397,7 @@ $mutations = @(
         # either, and the middle said "nothing matches". The mutation drops that count again.
         # RE-ANCHORED 2026-10-06 (security report S-6): a third count joined the line.
         Name = 'empty list: nothing that could be checked, when the expression ran out of time'
-        File = 'src\Bws.Gui\ViewModels\Says.cs'
+        File = 'src\Bws.Screens\Words\Says.cs'
         From = '        _partial = answer.Unreadable > 0 || answer.TooCostly > 0 || answer.Unvouched > 0;'
         To = '        _partial = answer.Unreadable > 0 || answer.Unvouched > 0;'
         Test = 'EmptyStateTests.Nothing_that_could_be_checked_matches_when_the_expression_ran_out_of_time'
@@ -1437,7 +1437,7 @@ $mutations = @(
         # both kinds deliberately, and half a scope is a window that hides file system drivers from
         # somebody who asked to see drivers.
         Name = 'parity: a scope selects what its written member selects'
-        File = 'src\Bws.Gui\ViewModels\Scopes.cs'
+        File = 'src\Bws.Screens\Lists\Scopes.cs'
         From = 'internal const string DriverValue = "driver";'
         To = 'internal const string DriverValue = "kernelDriver";'
         Test = 'QueryParityContractTests.Each_scope_selects_what_the_written_member_selects'
@@ -1706,7 +1706,7 @@ $mutations = @(
         # Followed Problem into Says.cs on 2026-08-05, when the empty states arrived and
         # everything the window SAYS became one object.
         Name = 'window: an action that could not happen is said out loud'
-        File = 'src\Bws.Gui\ViewModels\Says.cs'
+        File = 'src\Bws.Screens\Words\Says.cs'
         # Re-anchored 2026-08-13 at S6d3, when a third sentence joined this line: what a kept
         # column layout could not give the window. The mutation is unchanged in meaning - the
         # refusal stops being said - and the layout note stays where it is so that this entry
@@ -1777,7 +1777,7 @@ $mutations = @(
         # The order of the questions is the answer here. Asked after the others, a failed reading
         # comes out as "nothing matched" - the window blaming the person for the machine.
         Name = 'empty state: a failed reading is not blamed on the query'
-        File = 'src\Bws.Gui\ViewModels\ListState.cs'
+        File = 'src\Bws.Screens\Lists\ListState.cs'
         From = '        if (failed)'
         To = '        if (failed && shown > 0)'
         Test = 'EmptyStateTests.A_reading_that_failed_says_so_rather_than_blaming_the_query'
@@ -1794,7 +1794,7 @@ $mutations = @(
         # RE-ANCHORED 2026-10-06 (security report S-9): Rights became statements when it gained the
         # translation left out. Same meaning a third time.
         Name = 'admissions: a session without rights is told the list is short'
-        File = 'src\Bws.Gui\ViewModels\Sentences.cs'
+        File = 'src\Bws.Screens\Words\Sentences.cs'
         From = '        if (!elevated)'
         To = '        if (!elevated && settings.Count < 0)'
         Test = 'AdmissionTests.A_session_without_administrator_rights_is_told_the_list_is_short'
@@ -1804,7 +1804,7 @@ $mutations = @(
         # stopped announcing unconditionally - it now works the two answers out first, compares, and
         # says nothing when neither moved - so the assignment this mutates is to a local.
         Name = 'count line: a narrowed list is marked as narrowed'
-        File = 'src\Bws.Gui\ViewModels\Says.cs'
+        File = 'src\Bws.Screens\Words\Says.cs'
         From = '        var narrowed = shown != everything;'
         To = '        var narrowed = false;'
         Test = 'EmptyStateTests.The_window_knows_when_a_query_is_holding_entries_back'
@@ -2109,7 +2109,7 @@ $mutations = @(
         # Quarantine rather than overwrite - ADR-18. The mutation keeps the refusal and drops the
         # moving aside, which is the half that cannot be seen from inside the window.
         Name = 'layout: a file that will not parse is moved aside rather than left to be overwritten'
-        File = 'src\Bws.Gui\PreferencesFile.cs'
+        File = 'src\Bws.Screens\Settings\PreferencesFile.cs'
         From = 'return reading.Unreadable is null ? reading : reading with { MovedAside = Aside() };'
         To = 'return reading;'
         # Followed the test into PreferencesFileGuards on 2026-08-13, when the size ratchet split
@@ -2193,7 +2193,7 @@ $mutations = @(
         # A value carrying a comma written straight into the file, which splits one field into two
         # and silently says something the window never did.
         Name = 'export: a value that would break the format is quoted'
-        File = 'src\Bws.Gui\ViewModels\Exporting.cs'
+        File = 'src\Bws.Screens\Lists\Exporting.cs'
         # Re-anchored 2026-10-05: the separator is the one Windows names (G-8).
         From = 'if (!value.Contains(separator, StringComparison.Ordinal)'
         To = 'if (true || !value.Contains(separator, StringComparison.Ordinal)'
@@ -2348,7 +2348,7 @@ $mutations = @(
         # still opens, and the steps in it name one entry - the specification's own warning, word
         # for word: "admin kliknie stop na jednym wierszu i zatrzyma cztery uslugi".
         Name = 'folding: a plan over a folded row names every copy under it'
-        File = 'src\Bws.Gui\ViewModels\Picking.cs'
+        File = 'src\Bws.Screens\Lists\Picking.cs'
         From = '            names.AddRange(row.Instances.Select(instance => instance.ServiceName));'
         To = ''
         Test = 'FoldingGuards.A_plan_over_a_folded_row_names_the_template_and_every_copy_under_it'
@@ -2358,7 +2358,7 @@ $mutations = @(
         # WRONG. Leaving the template out is a change that evaporates at the next logon: the copies
         # that exist are set and the pattern the next one is made from is not.
         Name = 'folding: a plan over a folded row names the template as well as its copies'
-        File = 'src\Bws.Gui\ViewModels\Picking.cs'
+        File = 'src\Bws.Screens\Lists\Picking.cs'
         From = '            names.Add(row.ServiceName);'
         To = '            if (row.Instances.Count == 0) { names.Add(row.ServiceName); }'
         Test = 'FoldingGuards.A_plan_over_a_folded_row_names_the_template_and_every_copy_under_it'
@@ -2368,7 +2368,7 @@ $mutations = @(
         # the query that exists to find session copies, and it selects no template at all - so an
         # instance folded without one goes under a row that is not on screen and disappears.
         Name = 'folding: a copy folds only when the template it came from is in the same answer'
-        File = 'src\Bws.Gui\ViewModels\Folding.cs'
+        File = 'src\Bws.Screens\Lists\Folding.cs'
         From = '                || !templates.Contains(template))'
         To = ')'
         Test = 'FoldingGuards.An_instance_whose_template_is_not_in_the_answer_stays_a_row_of_its_own'
@@ -2378,7 +2378,7 @@ $mutations = @(
         # Saying it only to the rows that gained something leaves the badge and the list behind on
         # every row that lost one, and the screen and the plan stop being the same answer.
         Name = 'folding: a row that stops standing for a family is told so'
-        File = 'src\Bws.Gui\ViewModels\Folding.cs'
+        File = 'src\Bws.Screens\Lists\Folding.cs'
         From = '            row.StandsAlsoFor(under.TryGetValue(row.ServiceName, out var mine) ? mine : []);'
         To = '            if (under.TryGetValue(row.ServiceName, out var mine)) { row.StandsAlsoFor(mine); }'
         Test = 'FoldingGuards.A_row_that_stops_standing_for_a_family_stops_saying_that_it_does'
@@ -2396,7 +2396,7 @@ $mutations = @(
         # the shape that cost the previous session a full gate run, caught here by running the
         # cheap half before the expensive one, as this file's own header asks.
         Name = 'folding: the window says how many copies it folded away'
-        File = 'src\Bws.Gui\ViewModels\Sentences.cs'
+        File = 'src\Bws.Screens\Words\Sentences.cs'
         # RE-ANCHORED 2026-09-15: the sentence is cut in three for the link, so the test moved to Folded. And again
         # 2026-12-23, when one copy and several got sentences of their own.
         From = '        folded == 0 || !listOnScreen ? (string.Empty, string.Empty)'
@@ -2410,7 +2410,7 @@ $mutations = @(
         # the false alarm `peruser:` had just removed from the query into the most visible column
         # in the window.
         Name = 'folding: the count beside a folded name says how many of the family are running'
-        File = 'src\Bws.Gui\ViewModels\Folding.cs'
+        File = 'src\Bws.Screens\Lists\Folding.cs'
         From = '        var running = instances.Count(row => row.Entry.Status == EntryStatus.Running);'
         To = '        var running = 0;'
         Test = 'FoldingGuards.The_count_beside_the_name_says_how_many_of_the_family_are_running'
@@ -2423,7 +2423,7 @@ $mutations = @(
         # running and entries stopped because nothing has asked for them. A window opening with that
         # number is confidently wrong in the first thing anybody reads.
         Name = 'overview: the headline leaves out what is not actually down'
-        File = 'src\Bws.Gui\ViewModels\Overview.cs'
+        File = 'src\Bws.Screens\Overview.cs'
         From = 'Line(Texts.Of("gui.overview.notUp"), $"{NotUp} peruser:no trigger:none", rows, leading: true, counted),'
         To = 'Line(Texts.Of("gui.overview.notUp"), $"{NotUp}", rows, leading: true, counted),'
         Test = 'OverviewGuards.The_headline_leaves_out_the_two_false_alarms_and_names_both_of_them'
@@ -2433,7 +2433,7 @@ $mutations = @(
         # quietly incomplete rather than confidently wrong. Both exclusions are on screen with their
         # own counts and their own queries, so the person can click either and see what was taken.
         Name = 'overview: what the headline leaves out is named beside it'
-        File = 'src\Bws.Gui\ViewModels\Overview.cs'
+        File = 'src\Bws.Screens\Overview.cs'
         From = 'Line(Texts.Of("gui.overview.notUp.template"), $"{NotUp} peruser:template", rows, leading: false, counted),'
         To = ''
         Test = 'OverviewGuards.The_headline_leaves_out_the_two_false_alarms_and_names_both_of_them'
@@ -2442,7 +2442,7 @@ $mutations = @(
         # A NUMBER COUNTED OVER THE WHOLE MACHINE AND A CLICK THAT LANDS ON THE SERVICES LIST is the
         # screen contradicting itself in the one gesture `G` promises.
         Name = 'overview: every number is counted inside the list the click lands on'
-        File = 'src\Bws.Gui\ViewModels\Overview.cs'
+        File = 'src\Bws.Screens\Overview.cs'
         From = 'Line(Texts.Of("gui.overview.running"), $"status:running {Services}", rows, leading: true, counted),'
         To = 'Line(Texts.Of("gui.overview.running"), "status:running", rows, leading: true, counted),'
         Test = 'OverviewGuards.No_number_counts_a_driver'
@@ -2512,7 +2512,7 @@ $mutations = @(
     @{
         # Hands the spreadsheet back its formula.
         Name = 'export: a value a spreadsheet would run is made inert'
-        File = 'src\Bws.Gui\ViewModels\Exporting.cs'
+        File = 'src\Bws.Screens\Lists\Exporting.cs'
         From = 'value.Length > 0 && Dangerous.Contains(value[0])'
         To = 'value.Length > 0 && Dangerous.Contains(value[0]) && false'
         Test = 'ExportingGuards.A_value_a_spreadsheet_would_evaluate_is_made_inert'
@@ -2642,7 +2642,7 @@ $mutations = @(
         # condition leaves the parameter unused and warnings are errors here - the entry would come
         # back BROKEN and prove nothing.
         Name = 'window: nothing read yet is not drawn as nothing there'
-        File = 'src\Bws.Gui\ViewModels\Overview.cs'
+        File = 'src\Bws.Screens\Overview.cs'
         From = '            counted ? count.ToString(CultureInfo.CurrentCulture) : Texts.Of("gui.overview.notCounted"),'
         To = '            !counted ? count.ToString(CultureInfo.CurrentCulture) : Texts.Of("gui.overview.notCounted"),'
         Test = 'ScreenWithNoListGuards.Nothing_read_yet_is_not_the_same_as_nothing_there'
@@ -2752,7 +2752,7 @@ $mutations = @(
         # a screen only because the window could not build a forcing plan yet, which is what this
         # packet changed.
         Name = 'refusals: two kinds of refusal cannot share one sentence in the window'
-        File = 'src\Bws.Gui\ViewModels\PlanWords.cs'
+        File = 'src\Bws.Screens\Plans\PlanWords.cs'
         From = @'
         PlanProblemKind.CascadeUnreadable =>
             Texts.Of("gui.plan.problem.cascadeUnreadable", problem.ServiceName),
@@ -2962,7 +2962,7 @@ $mutations = @(
         # A column needing a family without an outcome draws its "not read" as an answer. One of
         # the six loses it; the guard must name it.
         Name = 'details: every second-phase column says how its reading went'
-        File = 'src\Bws.Gui\ViewModels\Columns.Files.cs'
+        File = 'src\Bws.Screens\Columns\Columns.Files.cs'
         From = '            Reads = entry => CellFaces.Say(entry.FileVersion, value => value),' + [char]10 + '            Outcome = entry => entry.FileVersion.Outcome'
         To = '            Reads = entry => CellFaces.Say(entry.FileVersion, value => value)'
         Test = 'ColumnFamilyGuards.Every_column_fed_by_the_second_phase_says_how_its_reading_went'
@@ -3386,14 +3386,14 @@ $mutations = @(
     },
     @{
         Name = 'hand-over: the stop crosses a restart as administrator'
-        File = 'src\Bws.Gui\ViewModels\HandOver.cs'
+        File = 'src\Bws.Screens\Plans\HandOver.cs'
         From = '            AlsoStop = picked.Length > 0 && wire.Stop,'
         To = '            AlsoStop = picked.Length > 0 && wire.Stop && false,'
         Test = 'AlsoStopGuards.The_stop_crosses_a_restart_as_administrator_with_the_setting'
     },
     @{
         Name = 'hand-over: a stop beside anything but disabled is refused whole'
-        File = 'src\Bws.Gui\ViewModels\HandOver.cs'
+        File = 'src\Bws.Screens\Plans\HandOver.cs'
         From = '|| (wire.Stop && setting != StartSetting.Disabled))'
         To = '|| (wire.Stop && setting == StartSetting.Disabled && false))'
         Test = 'HandOverTests.A_hand_over_this_program_could_not_have_written_is_refused_whole'
@@ -3609,7 +3609,7 @@ $mutations = @(
     @{
         # Gathered, the process warnings would pin every entry's processes on the first one.
         Name = 'plan sheet: a process that takes others with it is not gathered'
-        File = 'src\Bws.Gui\ViewModels\PlanWords.cs'
+        File = 'src\Bws.Screens\Plans\PlanWords.cs'
         From = '            if (kind.Key is PlanWarningKind.CriticalService or PlanWarningKind.CriticalStartType)'
         To = '            if (kind.Key is PlanWarningKind.CriticalService or PlanWarningKind.CriticalStartType or PlanWarningKind.TerminationTakesWithIt)'
         Test = 'CriticalEntryWindowGuards.A_process_that_takes_others_with_it_keeps_a_sentence_of_its_own'
@@ -3644,7 +3644,7 @@ $mutations = @(
     @{
         Name = 'run holds the sheet: a run of nothing does not say done'
         # RE-ANCHORED 2026-11-16: the sentence moved to FinishedRun when the result got a block.
-        File = 'src\Bws.Gui\ViewModels\FinishedRun.cs'
+        File = 'src\Bws.Screens\Plans\FinishedRun.cs'
         From = '        if (run.Runs.Count == 0)'
         To = '        if (run.Runs.Count == -1)'
         Test = 'RunHoldsTheSheetGuards.A_run_that_carried_nothing_out_does_not_say_done'
@@ -3819,7 +3819,7 @@ $mutations = @(
     },
     @{
         Name = 'aftermath words: the window reaches the recovery warnings'
-        File = 'src\Bws.Gui\ViewModels\PlanWords.Starting.cs'
+        File = 'src\Bws.Screens\Plans\PlanWords.Starting.cs'
         From = '        _ => Aftermath(warning)'
         To = '        _ => throw new ArgumentOutOfRangeException(nameof(warning))'
         Test = 'AftermathWordsGuards.Each_warning_has_its_own_sentence_in_both_numbers'
@@ -3911,7 +3911,7 @@ $mutations = @(
     },
     @{
         Name = 'start words: the window reaches the sentences about the start in a plan'
-        File = 'src\Bws.Gui\ViewModels\PlanWords.Warnings.cs'
+        File = 'src\Bws.Screens\Plans\PlanWords.Warnings.cs'
         From = '        _ => Starting(warning)'
         To = '        _ => Aftermath(warning)'
         Test = 'PlanSentenceGuards.Every_kind_of_warning_has_words_of_its_own'
@@ -3927,14 +3927,14 @@ $mutations = @(
         #
         # The door refuses the second level before the first and before the wait.
         Name = 'abandon: the door refuses before the first level and the wait'
-        File = 'src\Bws.Gui\ViewModels\Underway.cs'
+        File = 'src\Bws.Screens\Plans\Underway.cs'
         From = '        if (!CanAbandon)'
         To = '        if (!_running)'
         Test = 'AbandonGuards.A_double_press_on_Interrupt_never_reaches_the_second_level'
     },
     @{
         Name = 'abandon: the second level waits three seconds and not none'
-        File = 'src\Bws.Gui\ViewModels\Underway.cs'
+        File = 'src\Bws.Screens\Plans\Underway.cs'
         From = '_clock().Elapsed - _interruptedAt >= ArmsAfter'
         To = '_clock().Elapsed - _interruptedAt >= TimeSpan.Zero'
         Test = 'UnderwayTests.The_second_level_is_offered_only_after_an_interrupt_and_the_wait'
@@ -3942,7 +3942,7 @@ $mutations = @(
     @{
         # A double click on Interrupt must not start the wait again from the second press.
         Name = 'abandon: a second interrupt keeps the first one''s time'
-        File = 'src\Bws.Gui\ViewModels\Underway.cs'
+        File = 'src\Bws.Screens\Plans\Underway.cs'
         From = '        if (!_interrupted)
         {
             _interrupted = true;
@@ -3975,7 +3975,7 @@ $mutations = @(
     @{
         Name = 'report: a run held back says it was interrupted'
         # RE-ANCHORED 2026-11-16: the sentence moved to FinishedRun when the result got a block.
-        File = 'src\Bws.Gui\ViewModels\FinishedRun.cs'
+        File = 'src\Bws.Screens\Plans\FinishedRun.cs'
         From = '        if (Underway.Afterwards(run, arrived, asked) is { Length: > 0 } stopped)'
         To = '        if (Underway.Afterwards(run, arrived, asked) is { Length: > 100000 } stopped)'
         Test = 'UnderwayTests.A_finished_run_that_was_held_back_says_so_on_the_sheet'
@@ -4015,14 +4015,14 @@ $mutations = @(
     },
     @{
         Name = 'hand-over: the dependants cross a restart as administrator'
-        File = 'src\Bws.Gui\ViewModels\HandOver.cs'
+        File = 'src\Bws.Screens\Plans\HandOver.cs'
         From = '            Dependents = picked.Length > 0 && wire.Deps,'
         To = '            Dependents = picked.Length > 0 && wire.Deps && false,'
         Test = 'InTheWayGuards.Taking_it_crosses_a_restart_as_administrator'
     },
     @{
         Name = 'hand-over: the dependants only beside a kind that takes them'
-        File = 'src\Bws.Gui\ViewModels\HandOver.cs'
+        File = 'src\Bws.Screens\Plans\HandOver.cs'
         From = '                && (!wire.Deps || kind is ActionKind.Stop or ActionKind.Restart or ActionKind.ForceStop or ActionKind.ForceRestart);'
         To = '                && (!wire.Deps || kind is not ActionKind.SetStartType);'
         Test = 'HandOverTests.A_hand_over_this_program_could_not_have_written_is_refused_whole'
@@ -4121,7 +4121,7 @@ $mutations = @(
     },
     @{
         Name = 'coming back: the notice names the failures after a run'
-        File = 'src\Bws.Gui\ViewModels\PlanWords.Aftermath.cs'
+        File = 'src\Bws.Screens\Plans\PlanWords.Aftermath.cs'
         From = '        return (back.Count == 1, Phrases.ComingBack.Counted(back)) switch'
         To = '        return (back.Count == 1, Phrases.ComingBack.Counted([])) switch'
         Test = 'ComingBackWordsGuards.The_notice_after_a_run_names_the_failures_of_who_may_come_back'
@@ -4553,7 +4553,7 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     },
     @{
         Name = 'words: the window says no access only for access'
-        File = 'src\Bws.Gui\ViewModels\CellFaces.cs'
+        File = 'src\Bws.Screens\Columns\CellFaces.cs'
         From = 'errorCode == AccessDenied.Code ? Texts.Of("gui.cell.noAccess")'
         To = 'errorCode != 0 ? Texts.Of("gui.cell.noAccess")'
         Test = 'SystemAccountTests.A_reading_that_failed_for_any_reason_but_access_does_not_say_no_access'
@@ -4683,14 +4683,14 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     },
     @{
         Name = 'layout: a file nobody could open is left alone'
-        File = 'src\Bws.Gui\ViewModels\ColumnLayout.cs'
+        File = 'src\Bws.Screens\Columns\ColumnLayout.cs'
         From = '        || Unopened is not null'
         To = '        || false'
         Test = 'LeftAloneGuards.A_file_nobody_could_open_is_not_written_over_once_it_frees_up'
     },
     @{
         Name = 'layout: a damaged file that could not be moved is left alone'
-        File = 'src\Bws.Gui\ViewModels\ColumnLayout.cs'
+        File = 'src\Bws.Screens\Columns\ColumnLayout.cs'
         From = '        || (Unreadable is not null && MovedAside is null);'
         To = '        || false;'
         Test = 'LeftAloneGuards.A_damaged_file_that_could_not_be_moved_is_not_written_over_later'
@@ -4704,14 +4704,14 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     },
     @{
         Name = 'hand-over: a query longer than the reading side takes stays behind'
-        File = 'src\Bws.Gui\ViewModels\HandOver.cs'
+        File = 'src\Bws.Screens\Plans\HandOver.cs'
         From = 'var carried = Query.Length <= LongestQuery ? this : this with { Query = string.Empty, QueryLeftBehind = true };'
         To = 'var carried = this;'
         Test = 'HandOverTests.A_query_longer_than_the_reading_side_takes_stays_behind_and_the_rest_crosses'
     },
     @{
         Name = 'hand-over: a query both carried and left behind is refused'
-        File = 'src\Bws.Gui\ViewModels\HandOver.cs'
+        File = 'src\Bws.Screens\Plans\HandOver.cs'
         From = @'
             || (wire.QLeft && query.Length > 0)
 
@@ -4835,7 +4835,7 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     },
     @{
         Name = 'runtime settings: an elevated window names what it carries'
-        File = 'src\Bws.Gui\ViewModels\Sentences.cs'
+        File = 'src\Bws.Screens\Words\Sentences.cs'
         From = '        if (settings.Count > 0)'
         To = '        if (settings.Count > 99)'
         Test = 'RuntimeSettingsNoticeTests.An_elevated_window_names_the_settings_it_carries'
@@ -4892,14 +4892,14 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     },
     @{
         Name = 'publisher window: the list counts what it doubted'
-        File = 'src\Bws.Gui\ViewModels\Narrowing.cs'
+        File = 'src\Bws.Screens\Lists\Narrowing.cs'
         From = '            if (match.Unvouched)'
         To = '            if (match.Unreadable)'
         Test = 'Bws.Gui.Tests.UnvouchedPublisherTests.Asking_for_microsoft_leaves_a_changed_file_out_and_the_window_says_why'
     },
     @{
         Name = 'publisher window: the cell marks a name nobody vouches for'
-        File = 'src\Bws.Gui\ViewModels\CellFaces.cs'
+        File = 'src\Bws.Screens\Columns\CellFaces.cs'
         From = '            : Say(reading, signature => signature.VouchesForPublisher'
         To = '            : Say(reading, signature => !signature.VouchesForPublisher'
         Test = 'Bws.Gui.Tests.UnvouchedPublisherTests.The_publisher_cell_marks_a_name_nobody_vouches_for'
@@ -5038,7 +5038,7 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     @{
         # S-9: a session with administrator rights reads no language file beside the program.
         Name = 'language: an administrator session does not read the file beside the program'
-        File = 'src\Bws.Gui\Texts.cs'
+        File = 'src\Bws.Screens\Words\Texts.cs'
         From = '        if (elevated)'
         To = '        if (!elevated)'
         Test = 'BesideLanguageGuards.An_administrator_session_does_not_read_the_file_beside_the_program'
@@ -5240,7 +5240,7 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     },
     @{
         Name = 'progress: the window announces an ending behind a stop as conditional'
-        File = 'src\Bws.Gui\ViewModels\Underway.cs'
+        File = 'src\Bws.Screens\Plans\Underway.cs'
         From = '_step = step.Reason == StepReason.Escalation'
         To = '_step = step.Reason == StepReason.Cascade'
         Test = 'UnderwayProgressTests.An_ending_behind_a_stop_is_announced_as_only_if_the_stop_did_not_work'
@@ -5278,7 +5278,7 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     @{
         # PR #61 review, 2026-10-14: a field neither side read is named by the files, and two files decide it.
         Name = 'window diff: a field name two files wrote cannot reorder the text around it'
-        File = 'src\Bws.Gui\ViewModels\DiffLines.cs'
+        File = 'src\Bws.Screens\Snapshots\DiffLines.cs'
         From = '        Columns.Of(field) is { } column ? Texts.Of(column.LabelKey) : Printable.Of(field);'
         To = '        Columns.Of(field) is { } column ? Texts.Of(column.LabelKey) : field;'
         Test = 'DiffSheetTests.A_field_name_two_files_wrote_cannot_reorder_the_text_around_it_either'
@@ -5286,14 +5286,14 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     @{
         # Re-anchored 2026-10-15 (W2): the row now carries its kind for the filter.
         Name = 'window diff: a value from a foreign file cannot reorder the text around it'
-        File = 'src\Bws.Gui\ViewModels\DiffLines.cs'
+        File = 'src\Bws.Screens\Snapshots\DiffLines.cs'
         From = '        new(Printable.Of(entry.ServiceName), Printable.Of(entry.DisplayName), what, before, after) { Kind = kind };'
         To = '        new(Printable.Of(entry.ServiceName), entry.DisplayName, what, before, after) { Kind = kind };'
         Test = 'DiffSheetTests.A_character_in_a_foreign_file_cannot_reorder_the_text_around_it'
     },
     @{
         Name = 'window diff: a field refused to both sides is a caveat above the table'
-        File = 'src\Bws.Gui\ViewModels\DiffCaveats.cs'
+        File = 'src\Bws.Screens\Snapshots\DiffCaveats.cs'
         From = '        return [.. lines.Where(line => line.Says).Select(line => line.Line()), .. diff.RefusedInAll.Select(Refused)];'
         To = '        return [.. lines.Where(line => line.Says).Select(line => line.Line()), .. diff.RefusedInAll.Take(0).Select(Refused)];'
         Test = 'DiffSheetTests.A_field_refused_to_both_sides_is_one_sentence_above_the_table_and_no_row'
@@ -5333,7 +5333,7 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     @{
         # PR #61 review, 2026-10-14: the reason quotes the path, so it is escaped like the path.
         Name = 'window snapshot words: an unreadable file''s reason cannot reorder the line'
-        File = 'src\Bws.Gui\ViewModels\SnapshotWords.cs'
+        File = 'src\Bws.Screens\Snapshots\SnapshotWords.cs'
         From = '            _ => Texts.Of("gui.snapshot.fault.unreadable", path, Printable.Of(refusal.Detail))'
         To = '            _ => Texts.Of("gui.snapshot.fault.unreadable", path, refusal.Detail)'
         Test = 'SnapshottingTests.A_reason_a_file_could_not_be_read_cannot_reorder_the_line_either'
@@ -5350,7 +5350,7 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     @{
         # Rule 8: a narrowed table that does not say so reads as the whole comparison.
         Name = 'window diff filter: the line says how many rows are hidden'
-        File = 'src\Bws.Gui\ViewModels\DiffFilter.cs'
+        File = 'src\Bws.Screens\Snapshots\DiffFilter.cs'
         # Re-anchored 2026-10-20: a search that finds nothing is asked about first now.
         From = '        : Rows.Count == Total ? string.Empty'
         To = '        : Rows.Count != -1 ? string.Empty'
@@ -5359,14 +5359,14 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     @{
         # W2-c, rule 8 in a file: the caveats travel with the rows or the file claims more than it knows.
         Name = 'window diff export: the sentences go in before the table'
-        File = 'src\Bws.Gui\ViewModels\Exporting.cs'
+        File = 'src\Bws.Screens\Lists\Exporting.cs'
         From = '            Line(text, [sentence], separator);'
         To = '            _ = sentence;'
         Test = 'DiffExportingTests.The_file_says_everything_said_above_the_table_before_the_table'
     },
     @{
         Name = 'window diff export: a narrowed table is said in the file'
-        File = 'src\Bws.Gui\ViewModels\DiffExporting.cs'
+        File = 'src\Bws.Screens\Snapshots\DiffExporting.cs'
         From = '        if (shown < sheet.Filter.Total)'
         To = '        if (shown < 0)'
         Test = 'DiffExportingTests.A_narrowed_table_is_said_in_the_file_and_only_its_rows_go_in'
@@ -5374,7 +5374,7 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     @{
         # The same code the list export uses, and this entry names the comparison's own test.
         Name = 'window diff export: a value a spreadsheet would run is made inert'
-        File = 'src\Bws.Gui\ViewModels\Exporting.cs'
+        File = 'src\Bws.Screens\Lists\Exporting.cs'
         From = 'value.Length > 0 && Dangerous.Contains(value[0])'
         To = 'value.Length > 0 && Dangerous.Contains(value[0]) && false'
         Test = 'DiffExportingTests.A_value_from_a_snapshot_that_a_spreadsheet_would_run_arrives_inert'
@@ -5989,7 +5989,7 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     @{
         # Rule 8: rows from an earlier reading under a new failure would read as the answer.
         Name = 'window history: a failure leaves nothing of the reading before it'
-        File = 'src\Bws.Gui\ViewModels\HistoryReading.cs'
+        File = 'src\Bws.Screens\History\HistoryReading.cs'
         From = '        _latest = null;'
         To = '        _ = _latest;'
         Test = 'HistoryTests.A_failure_after_a_good_reading_leaves_nothing_of_the_good_one_on_screen'
@@ -5999,7 +5999,7 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     @{
         # AS-c and rule 3: the account in the file is its SID beside its name.
         Name = 'window history export: the account goes in by sid'
-        File = 'src\Bws.Gui\ViewModels\HistoryExporting.cs'
+        File = 'src\Bws.Screens\History\HistoryExporting.cs'
         From = '                row.Group.Latest.By?.Sid ?? string.Empty'
         To = '                string.Empty'
         Test = 'HistoryExportingTests.A_line_carries_its_count_as_a_number_and_the_account_by_sid'
@@ -6103,7 +6103,7 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     },
     @{
         Name = 'window: a request lost from sight is not called refused'
-        File = 'src\Bws.Gui\ViewModels\PlanWords.cs'
+        File = 'src\Bws.Screens\Plans\PlanWords.cs'
         From = '        { LostSight: true } => Texts.Of('
         To = '        { LostSight: true, ErrorCode: 0 } => Texts.Of('
         Test = 'WatchedStepWordsGuards.A_request_taken_and_then_lost_from_sight_is_not_called_refused'
@@ -6481,7 +6481,7 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     @{
         # H04: the file names one moment, offset included.
         Name = 'window history export: times carry their offset'
-        File = 'src\Bws.Gui\ViewModels\HistoryWords.cs'
+        File = 'src\Bws.Screens\History\HistoryWords.cs'
         From = '"yyyy-MM-dd HH:mm:ss zzz"'
         To = '"yyyy-MM-dd HH:mm:ss"'
         Test = 'HistoryExportingTests.A_line_carries_its_count_as_a_number_and_the_account_by_sid'
@@ -6513,7 +6513,7 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     @{
         # H02: the window says where an archived log keeps its past.
         Name = 'window history: an archived log says older events may be in archive files'
-        File = 'src\Bws.Gui\ViewModels\HistoryWords.cs'
+        File = 'src\Bws.Screens\History\HistoryWords.cs'
         From = 'if (history.Log.Mode == LogMode.AutoBackup)'
         To = 'if (history.Log.Mode == LogMode.Retain)'
         Test = 'HistoryClaimsTests.No_log_is_promised_to_have_lost_nothing_and_an_archived_one_says_where_its_past_is'
@@ -6521,7 +6521,7 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     @{
         # R07: another process's memory is not read yet.
         Name = 'window row: memory does not pass to another process'
-        File = 'src\Bws.Gui\ViewModels\EntryRow.cs'
+        File = 'src\Bws.Screens\Lists\EntryRow.cs'
         From = 'memory.Outcome == ReadOutcome.NotRead ? memory'
         To = 'memory.Outcome != ReadOutcome.NotRead ? memory'
         Test = 'RowMemoryTests.Another_process_has_memory_nobody_has_read'

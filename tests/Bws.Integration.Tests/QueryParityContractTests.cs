@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Bws.Core;
 using Bws.Gui.ViewModels;
+using Bws.Screens;
 
 namespace Bws.Integration.Tests;
 

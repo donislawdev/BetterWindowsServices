@@ -92,11 +92,11 @@ public sealed class SilentCatchGuards
         // either, so the window and the page show the same languages. KeptChoices.cs: one read for the early
         // language and for the read before a write - the window reads the same file a moment later and says why
         // it could not, and a write that fails says so itself.
-        ["src/Bws.Gui/Languages.cs"] = 1,
+        ["src/Bws.Screens/Words/Languages.cs"] = 1,
         ["src/Bws.Screens/Settings/KeptChoices.cs"] = 1,
         ["src/Bws.Gui/ListColumns.cs"] = 3,
-        ["src/Bws.Gui/PreferencesFile.cs"] = 2,
-        ["src/Bws.Gui/Texts.cs"] = 4,
+        ["src/Bws.Screens/Settings/PreferencesFile.cs"] = 2,
+        ["src/Bws.Screens/Words/Texts.cs"] = 4,
         ["src/Bws.Gui/ViewModels/Catalogue.Samples.cs"] = 3,
 
         // What one copy of this program passes to the window it starts. One that is not JSON is refused, and the window

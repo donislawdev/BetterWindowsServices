@@ -132,12 +132,12 @@ internal sealed partial class KeptColumns
         // NOTHING IS ADDED WHILE THE SWITCH IS OFF - the settings page, schema 7.
         if (_layouts.RememberRecent)
         {
-            KeepTheRecent(ViewModels.RecentQueries.With(RecentQueries, query), says);
+            KeepTheRecent(Screens.RecentQueries.With(RecentQueries, query), says);
         }
     }
 
     /// <summary>Takes a search off the list and writes it - Delete on its row.</summary>
-    internal void Forget(string query, Says says) => KeepTheRecent(ViewModels.RecentQueries.Without(RecentQueries, query), says);
+    internal void Forget(string query, Says says) => KeepTheRecent(Screens.RecentQueries.Without(RecentQueries, query), says);
 
     /// <summary>Takes every search off the list and writes it - "Forget recent searches" on the settings page.</summary>
     internal void ForgetAll(Says says) => KeepTheRecent([], says);
