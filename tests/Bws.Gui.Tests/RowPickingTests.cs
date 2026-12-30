@@ -1,0 +1,159 @@
+using CsCheck;
+
+namespace Bws.Gui.Tests;
+
+/// <summary>Which rows are picked, by the rules of the lists of Windows. No window is made here.</summary>
+public sealed class RowPickingTests
+{
+    private static EntryRow[] Many(int count) => [.. Enumerable.Range(0, count).Select(at => EntryRow.Of(Rows.Entry($"svc{at}")))];
+
+    private static RowPicking Of(IReadOnlyList<EntryRow> rows)
+    {
+        var picking = new RowPicking();
+        picking.Follow(rows);
+
+        return picking;
+    }
+
+    private static string Picked(RowPicking picking) => string.Join(' ', picking.Picked.Select(picking.IndexOf));
+
+    [Fact]
+    public void A_click_picks_one_and_shift_takes_everything_between()
+    {
+        var picking = Of(Many(10));
+        picking.Go(4);
+        picking.Go(6);
+        Assert.Equal("6", Picked(picking));
+
+        picking.Go(3, through: true);
+        Assert.Equal("3 4 5 6", Picked(picking));
+        // Still from where the picking began, not from the end of the last one.
+        picking.Go(8, through: true);
+        Assert.Equal("6 7 8", Picked(picking));
+        Assert.Equal(8, picking.Current);
+    }
+
+    [Fact]
+    public void Ctrl_adds_one_and_takes_it_back()
+    {
+        var picking = Of(Many(10));
+        picking.Go(4);
+        picking.Go(1, also: true);
+        picking.Go(7, also: true);
+        Assert.Equal("1 4 7", Picked(picking));
+
+        picking.Go(4, also: true);
+        Assert.Equal("1 7", Picked(picking));
+    }
+
+    [Fact]
+    public void The_keyboard_goes_on_and_leaves_what_is_picked_alone()
+    {
+        var picking = Of(Many(10));
+        picking.Go(4);
+        picking.Look(6);
+        Assert.Equal("4", Picked(picking));
+
+        picking.Go(picking.Current, also: true);
+        Assert.Equal("4 6", Picked(picking));
+    }
+
+    [Fact]
+    public void What_leaves_the_list_is_let_go_of_and_what_stays_stays_picked()
+    {
+        var rows = Many(6);
+        var picking = Of(rows);
+        var told = 0;
+        picking.Only([rows[1], rows[3], rows[5]]);
+        picking.Changed += (_, _) => told++;
+
+        picking.Follow([rows[5], rows[0], rows[1]]);
+        Assert.Equal("0 2", Picked(picking));
+        Assert.Equal(2, picking.Current);
+        Assert.Equal(1, told);
+
+        // The same rows in another order pick nothing else, and nobody is told.
+        picking.Follow([rows[1], rows[5], rows[0]]);
+        Assert.Equal("0 1", Picked(picking));
+        Assert.Equal(1, told);
+
+        picking.Follow([]);
+        Assert.Equal(0, picking.Count);
+        Assert.Null(picking.CurrentRow);
+    }
+
+    [Theory]
+    [InlineData("s", "0 3 4 0")]
+    [InlineData("sp", "3 3")]
+    [InlineData("SPO", "3")]
+    [InlineData("x", "-1")]
+    public void Letters_go_to_the_row_that_begins_with_them(string typed, string expected)
+    {
+        string[] names = ["Server", "Audio", "Themes", "Spooler", "Search"];
+        var picking = Of(Many(names.Length));
+        var went = new List<int>();
+
+        foreach (var _ in expected.Split(' '))
+        {
+            went.Add(picking.Beginning(typed, row => names[picking.IndexOf(row)]));
+            picking.Look(went[^1]);
+        }
+
+        Assert.Equal(expected, string.Join(' ', went));
+    }
+
+    [Fact]
+    public void Letters_find_nothing_in_an_empty_list() => Assert.Equal(-1, Of([]).Beginning("a", row => row.ServiceName));
+
+    /// <summary>Whatever is pressed and whatever comes and goes, only rows of the list are picked, in its order.</summary>
+    [Fact]
+    [Trait("search", "weekly")]
+    public void Any_way_of_picking_in_any_list()
+    {
+        var all = Many(12);
+        var step = Gen.Select(Gen.Int[0, 4], Gen.Int[-2, 14], Gen.Bool, Gen.Bool, Gen.Int[0, 4095]);
+
+        step.Array[0, 40].Searched(
+            steps =>
+            {
+                var picking = Of(all);
+
+                return steps.All(one =>
+                {
+                    Step(picking, one, [.. all.Where((_, at) => (one.Item5 & (1 << at)) != 0)]);
+
+                    return OnlyRowsOfTheList(picking);
+                });
+            },
+            new(2_000));
+    }
+
+    private static void Step(RowPicking picking, (int What, int Index, bool Through, bool Also, int Some) one, EntryRow[] some)
+    {
+        switch (one.What)
+        {
+            case 0:
+                picking.Look(one.Index);
+                break;
+            case 1:
+                picking.Only(some);
+                break;
+            case 2:
+                picking.Follow(some);
+                break;
+            default:
+                picking.Go(one.Index, one.Through, one.Also);
+                break;
+        }
+    }
+
+    private static bool OnlyRowsOfTheList(RowPicking picking)
+    {
+        var places = picking.Picked.Select(picking.IndexOf).ToList();
+
+        return picking.Current >= -1 && picking.Current < picking.Rows.Count
+            && places.Count == picking.Count
+            && !places.Contains(-1)
+            && places.SequenceEqual(places.Order());
+    }
+}

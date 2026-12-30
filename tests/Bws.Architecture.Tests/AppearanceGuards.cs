@@ -500,8 +500,35 @@ public sealed class AppearanceGuards
     /// Every XAML file that shows something, which is all of them except the two holding the
     /// values and the application entry point that merges them in.
     /// </summary>
+    /// <summary>The look of the new window, a folder of its own until the old theme files leave with the old window.</summary>
+    private static string LookFolder => Path.Combine(SourceTree.Root(), "src", "Bws.Gui", "Look");
+
+    [Fact]
+    public void The_files_of_the_new_look_hold_either_values_or_styles()
+    {
+        var values = Directory.GetFiles(Path.Combine(LookFolder, "Themes"), "*.xaml")
+            .Append(Path.Combine(LookFolder, "Values.xaml"))
+            .Append(Path.Combine(LookFolder, "Icons.xaml"))
+            .ToList();
+        var styles = Directory.GetFiles(LookFolder, "*.xaml").Except(values, StringComparer.OrdinalIgnoreCase).ToList();
+
+        Assert.True(values.Count > 7, "The themes of the new look are not where this guard reads them.");
+        Assert.True(styles.Count > 7, "The styles of the new look are not where this guard reads them.");
+        Assert.Empty(Misplaced(values, holdsStyles: false));
+        Assert.Empty(Misplaced(styles, holdsStyles: true));
+        // A guard that finds nothing where everything is misplaced would be looking at nothing.
+        Assert.NotEmpty(Misplaced(styles, holdsStyles: false));
+        Assert.NotEmpty(Misplaced(values, holdsStyles: true));
+    }
+
+    private static List<string> Misplaced(IEnumerable<string> files, bool holdsStyles) =>
+        [.. files.SelectMany(file => XDocument.Load(file).Root!.Elements()
+            .Where(entry => AllowedBesideStyles.Contains(entry.Name.LocalName, StringComparer.Ordinal) != holdsStyles)
+            .Select(entry => Path.GetFileName(file) + Describe(entry)))];
+
     private static IEnumerable<string> Views() =>
         Sources.ShippedMarkup()
+            .Where(path => !path.StartsWith(LookFolder, StringComparison.OrdinalIgnoreCase))
             .Where(path => !ThemeFiles.Contains(Path.GetFileName(path), StringComparer.Ordinal))
             .Where(path => Path.GetFileName(path) != "App.xaml");
 }

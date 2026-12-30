@@ -173,6 +173,8 @@
   "gui.columns.restore": "Przywróć zwykłe kolumny",
   "gui.columns.hideThisOne": "Ukryj tę kolumnę",
   "gui.columns.hideThisOne.refused": "To jedyna widoczna kolumna, a lista bez kolumn nie jest listą.",
+  "gui.columns.sorted.up": "Posortowane rosnąco",
+  "gui.columns.sorted.down": "Posortowane malejąco",
 
   "gui.details.close": "Zamknij",
   "gui.details.close.hint": "Zamyka panel. Esc robi to samo, a gdy panelu nie ma, czyści zapytanie.",
@@ -381,6 +383,8 @@
   "gui.search.hint.drivers": "Szukaj sterowników",
   "gui.search.hint.all": "Szukaj usług i sterowników",
   "gui.search.tip": "Wpisz słowo albo zapytanie, na przykład status:running. Znak ? na końcu pola albo F1 w polu pokazuje, jak wyszukiwać.",
+  "gui.search.clear": "Wyczyść wyszukiwanie",
+  "gui.search.clear.hint": "Wyczyść wyszukiwanie. Escape robi to samo.",
   "gui.example.shouldBeRunning": "Ustawione na start, a nie działają",
   "gui.example.servicesOnly": "Tylko usługi, bez sterowników",
   "gui.example.disabledButRunning": "Wyłączone, a mimo to działają",

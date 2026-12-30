@@ -173,6 +173,8 @@
   "gui.columns.restore": "Restore the usual columns",
   "gui.columns.hideThisOne": "Hide this column",
   "gui.columns.hideThisOne.refused": "This is the only column still showing, and a list of nothing is not a list.",
+  "gui.columns.sorted.up": "Sorted, lowest first",
+  "gui.columns.sorted.down": "Sorted, highest first",
 
   "gui.details.close": "Close",
   "gui.details.close.hint": "Close the panel. Escape does the same, and clears the query when there is no panel.",
@@ -381,6 +383,8 @@
   "gui.search.hint.drivers": "Search drivers",
   "gui.search.hint.all": "Search services and drivers",
   "gui.search.tip": "Type a word to search, or a query such as status:running. The ? at the end of the box, or F1 in it, shows how to search.",
+  "gui.search.clear": "Clear the search",
+  "gui.search.clear.hint": "Clear the search. Escape does the same.",
   "gui.example.shouldBeRunning": "Set to start and not running",
   "gui.example.servicesOnly": "Services only, no drivers",
   "gui.example.disabledButRunning": "Switched off and running anyway",

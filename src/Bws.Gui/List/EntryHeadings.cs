@@ -1,0 +1,188 @@
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
+
+namespace Bws.Gui;
+
+/// <summary>
+/// The line of headings over the list. A click sorts, the edge of a heading is dragged to widen its column, and the
+/// heading itself to move it. They are ordinary buttons: a heading is met a few times and a row thousands of times, so
+/// only the rows give up being controls.
+/// </summary>
+internal sealed class EntryHeadings : Border
+{
+    /// <summary>What the edge between two headings takes.</summary>
+    private const double Grip = 6;
+
+    private readonly Grid _all = new();
+    private readonly StackPanel _first = new() { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left };
+    private readonly StackPanel _rest = new() { Orientation = Orientation.Horizontal };
+    private readonly Border _behind = new() { ClipToBounds = true };
+    private readonly Border _here = new() { Width = 2, HorizontalAlignment = HorizontalAlignment.Left, Visibility = Visibility.Collapsed, IsHitTestVisible = false };
+    private readonly List<(ListedColumn Column, Button Heading, Thumb Edge)> _headings = [];
+    private Point? _pressed;
+    private ListedColumn? _moving;
+
+    internal EntryHeadings()
+    {
+        ClipToBounds = true;
+        SetResourceReference(StyleProperty, "HeadingLine");
+        _here.SetResourceReference(BackgroundProperty, "AccentText");
+        _behind.Child = _rest;
+        _all.Children.Add(_behind);
+        _all.Children.Add(_first);
+        _all.Children.Add(_here);
+        Child = _all;
+    }
+
+    /// <summary>Somebody wants the list in the order of this column.</summary>
+    internal required Action<ListedColumn> Sorts { get; init; }
+
+    /// <summary>An edge was dragged, and the column should be this wide.</summary>
+    internal required Action<ListedColumn, double> Widens { get; init; }
+
+    /// <summary>The edge was pressed twice: as wide as its longest words.</summary>
+    internal required Action<ListedColumn> Fits { get; init; }
+
+    /// <summary>A heading was dropped before another one, or at the end.</summary>
+    internal required Action<ListedColumn, ListedColumn?> Moves { get; init; }
+
+    /// <summary>Makes the headings anew, for these columns in this order.</summary>
+    internal void Show(IReadOnlyList<ListedColumn> columns, KeptSort? sort)
+    {
+        var held = _headings.Find(one => one.Heading.IsKeyboardFocused).Column;
+        _headings.Clear();
+        _first.Children.Clear();
+        _rest.Children.Clear();
+
+        foreach (var column in columns)
+        {
+            var heading = Heading(column, sort?.Id == column.Column.Id ? sort : null);
+            var edge = Edge(column, last: column == columns[^1]);
+            var into = _headings.Count == 0 ? _first : _rest;
+            into.Children.Add(heading);
+            into.Children.Add(edge);
+            _headings.Add((column, heading, edge));
+        }
+
+        Widen();
+
+        // Sorting by the keyboard makes the headings anew, and the keyboard stays on the one that was pressed.
+        Of(held)?.Focus();
+    }
+
+    /// <summary>The columns are the same and only their widths are new.</summary>
+    internal void Widen()
+    {
+        foreach (var (column, heading, _) in _headings)
+        {
+            heading.Width = Math.Max(0, column.Shown - Grip);
+        }
+
+        _behind.Margin = new Thickness(_headings.Count == 0 ? 0 : _headings[0].Column.Shown, 0, 0, 0);
+    }
+
+    /// <summary>The list was moved sideways, and the headings go with it. The first one stands still.</summary>
+    internal void Across(double by) => _rest.RenderTransform = new TranslateTransform(-by, 0);
+
+    internal Button? Of(ListedColumn? column) => _headings.Find(one => one.Column == column).Heading;
+
+    private Button Heading(ListedColumn column, KeptSort? sort)
+    {
+        var words = new TextBlock { Text = Texts.Of(column.Column.LabelKey), TextTrimming = TextTrimming.CharacterEllipsis };
+        var inside = new DockPanel { Margin = new Thickness(RowLook.Marked(column.Column) ? RowLook.Gutter : 0, 0, 0, 0) };
+
+        if (sort is not null)
+        {
+            var arrow = new Icon();
+            arrow.SetResourceReference(Icon.PictureProperty, sort.Descending ? "IconArrowDown" : "IconArrowUp");
+            arrow.SetResourceReference(MarginProperty, "GapBeforeSmall");
+            DockPanel.SetDock(arrow, Dock.Right);
+            inside.Children.Add(arrow);
+        }
+
+        inside.Children.Add(words);
+        inside.HorizontalAlignment = column.Column.Face == ColumnFace.Number ? HorizontalAlignment.Right : HorizontalAlignment.Left;
+
+        var heading = new Button { Content = inside, DataContext = column };
+        heading.SetResourceReference(StyleProperty, "HeadingButton");
+        AutomationProperties.SetName(heading, words.Text);
+        AutomationProperties.SetAutomationId(heading, column.Column.Id);
+        AutomationProperties.SetItemStatus(heading, sort is null ? string.Empty
+            : sort.Descending ? Texts.Of("gui.columns.sorted.down") : Texts.Of("gui.columns.sorted.up"));
+        heading.Click += (_, _) => Sorts(column);
+        heading.PreviewMouseLeftButtonDown += (_, e) => _pressed = e.GetPosition(this);
+        heading.PreviewMouseMove += (_, e) => Dragged(heading, column, e);
+        heading.PreviewMouseLeftButtonUp += (_, e) => e.Handled = Dropped(heading, e.GetPosition(this));
+        heading.LostMouseCapture += (_, _) => Let();
+
+        return heading;
+    }
+
+    private Thumb Edge(ListedColumn column, bool last)
+    {
+        var edge = new Thumb { Focusable = false };
+        // A line stands between two columns, so the last one in sight has none. It can still be dragged.
+        edge.SetResourceReference(StyleProperty, last ? "HeadingGripLast" : "HeadingGrip");
+        edge.DragDelta += (_, e) => Widens(column, column.Shown + e.HorizontalChange);
+        edge.MouseDoubleClick += (_, _) => Fits(column);
+
+        return edge;
+    }
+
+    /// <summary>A pressed heading that moves far enough is on its way to another place, and a line shows where to.</summary>
+    private void Dragged(Button heading, ListedColumn column, MouseEventArgs e)
+    {
+        if (_pressed is not { } from || e.LeftButton != MouseButtonState.Pressed)
+        {
+            return;
+        }
+
+        var at = e.GetPosition(this);
+
+        if (_moving is null && Math.Abs(at.X - from.X) < SystemParameters.MinimumHorizontalDragDistance * 2)
+        {
+            return;
+        }
+
+        _moving = column;
+        heading.CaptureMouse();
+        var before = Before(at.X);
+        var left = before is null
+            ? _headings[^1].Edge.TranslatePoint(new Point(_headings[^1].Edge.ActualWidth, 0), this).X
+            : Of(before)!.TranslatePoint(default, this).X;
+        _here.Margin = new Thickness(Math.Max(0, left - (_here.Width / 2)), 0, 0, 0);
+        _here.Visibility = Visibility.Visible;
+        e.Handled = true;
+    }
+
+    /// <summary>True where a column was moved, so that letting go of it is not also a click that sorts.</summary>
+    private bool Dropped(Button heading, Point at)
+    {
+        var moving = _moving;
+        Let();
+
+        if (moving is null)
+        {
+            return false;
+        }
+
+        heading.ReleaseMouseCapture();
+        Moves(moving, Before(at.X));
+
+        return true;
+    }
+
+    private void Let()
+    {
+        (_pressed, _moving) = (null, null);
+        _here.Visibility = Visibility.Collapsed;
+    }
+
+    /// <summary>The column whose middle is right of the pointer. Past the last one there is none.</summary>
+    private ListedColumn? Before(double x) =>
+        _headings.Find(one => one.Heading.TranslatePoint(new Point(one.Column.Shown / 2, 0), this).X > x).Column;
+}

@@ -60,6 +60,9 @@ public sealed class DeadCodeGuards
         ["Bws.Gui.PlanView.StepsShown"] = ScreenSeam,
         ["Bws.Gui.PlanView.CommandsShown"] = ScreenSeam,
         ["Bws.Gui.MainWindow.TakeThisAsARun"] = TimeSeam,
+        ["Bws.Screens.ColumnStarts.Ids"] =
+            "The table of starting widths, held against the table of columns by a test: a column without a width would " +
+            "stop the list, and a width without a column is a name somebody mistyped.",
         ["Bws.Core.AccountPassword.IsWiped"] =
             "The one promise the password holder makes - its characters are zeroed when it is let go - and the only way " +
             "a test can see it kept without reading memory it does not own.",

@@ -1,0 +1,11 @@
+<!--
+    The few values the code of the window asks for by name. Colours stand in Themes, sizes that grow with the words in
+    LookSizes.cs, and what only one style uses stands in that style.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- For names somebody compares letter by letter. The second one is on every Windows, the first since Windows 11. -->
+    <FontFamily x:Key="FaceFixed">Cascadia Mono, Consolas</FontFamily>
+
+    <Thickness x:Key="GapBeforeSmall">4,0,0,0</Thickness>
+</ResourceDictionary>
