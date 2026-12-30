@@ -44,7 +44,7 @@ internal sealed class RowTip
     /// <summary>What there is to say about a cell, or nothing.</summary>
     internal static string? For(EntryRow row, ListedColumn column, RowLook looks)
     {
-        if (column.Column.Face == ColumnFace.Status && row.AgainstShape == CellShapes.Against)
+        if (column.Column.Face == ColumnFace.Status && RowLook.ShouldRun(row))
         {
             return Texts.Of("gui.against.mark.yes");
         }

@@ -135,9 +135,12 @@ public sealed class DrawnListMovingTests
 
             table.Reapply(new ColumnPlan(table.Harvest(), [], NoneWasShown: false));
             var row = ((RowsPeer)UIElementAutomationPeer.CreatePeerForElement(table.Rows)).Row(table.Rows.Picking.Rows[0])!;
-            Assert.Equal(300, table.Rows.Scroll.MostAcross);
+            // Three columns of 300 in a list of 600, whose last 12 are the bar beside the rows - with five rows too, or every
+            // column would move when a filter leaves a few of them.
+            Assert.Equal(312, table.Rows.Scroll.MostAcross);
             Assert.Equal([false, false, true], Gone());
 
+            // It does not fit beside the first one, so it is shown from its beginning.
             Reach("startType");
             Assert.Equal(300, table.Rows.Scroll.Across);
             Assert.Equal([false, true, false], Gone());

@@ -47,6 +47,10 @@ public sealed class BackgroundWorkGuards
             "made about a file the code no longer lives in - and the second assertion below is " +
             "what says so out loud rather than allowing it quietly.",
 
+        ["Shell.xaml.cs"] =
+            "The same overridden key handler in the new window, for the same reason. The entry of " +
+            "the old window goes with that window.",
+
         // MainWindow.Menu.cs stood here from 2026-09-03 to 2026-09-15, for the three menu items
         // that open a preview: WPF wired their Click in markup to a method returning nothing, so
         // they were async void, and the reason was that a throw out of one reaches the dispatcher

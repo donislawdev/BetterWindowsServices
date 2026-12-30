@@ -12,11 +12,12 @@
         <Setter Property="CaretBrush" Value="{DynamicResource TextMain}" />
         <Setter Property="SelectionBrush" Value="{DynamicResource AccentFill}" />
         <Setter Property="Height" Value="{DynamicResource HeightControl}" />
+        <Setter Property="own:Fields.Inside" Value="10,0,8,0" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TextBox">
                     <Border x:Name="Box" Background="{DynamicResource SurfaceField}" BorderBrush="{DynamicResource LineField}" BorderThickness="{StaticResource Edge}" CornerRadius="{DynamicResource RadiusSmall}" SnapsToDevicePixels="True">
-                        <DockPanel Margin="10,0,8,0">
+                        <DockPanel Margin="{TemplateBinding own:Fields.Inside}">
                             <own:Icon Foreground="{DynamicResource TextMuted}" Picture="{StaticResource IconSearch}" />
                             <Button x:Name="ClearIt" Margin="0,0,-6,0" Padding="6,0" own:Fields.Clears="True" AutomationProperties.Name="{DynamicResource gui.search.clear}" DockPanel.Dock="Right" Focusable="False" Style="{StaticResource ButtonQuiet}" ToolTip="{DynamicResource gui.search.clear.hint}">
                                 <own:Icon Picture="{StaticResource IconClose}" Size="{DynamicResource IconTiny}" />
@@ -92,6 +93,11 @@
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{DynamicResource TextDisabled}" />
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource LineStrong}" />
+                            <Setter TargetName="Mark" Property="Foreground" Value="{DynamicResource TextDisabled}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

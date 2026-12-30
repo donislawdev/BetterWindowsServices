@@ -1,0 +1,95 @@
+<UserControl x:Class="Bws.Gui.ServicesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:own="clr-namespace:Bws.Gui" Focusable="False" IsTabStop="False">
+    <!--
+        The list of services, and the same page for drivers and for both. Two rows over the list and no more: which list it is
+        with what can be done, and what is looked for. Under it how old it is and what it leaves out.
+    -->
+    <Grid Margin="{StaticResource PageInside}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <DockPanel x:Name="Head" Grid.ColumnSpan="2" Margin="{StaticResource PageTitle}">
+            <StackPanel MinHeight="{DynamicResource HeightControl}" VerticalAlignment="Center" Orientation="Horizontal">
+                <TextBlock VerticalAlignment="Center" AutomationProperties.AutomationId="pageTitle" Style="{StaticResource WordsPage}" Text="{Binding Says.Page.Head.Title}" />
+                <TextBlock Margin="{StaticResource PageCount}" VerticalAlignment="Center" AutomationProperties.AutomationId="pageCount" Style="{StaticResource WordsMuted}" Text="{Binding Says.Page.Head.Count}" />
+                <TextBlock x:Name="PickedCount" Margin="{StaticResource PageCount}" VerticalAlignment="Center" AutomationProperties.AutomationId="pagePicked" Style="{StaticResource WordsPicked}" />
+            </StackPanel>
+        </DockPanel>
+
+        <DockPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="{StaticResource PageTools}" Panel.ZIndex="1">
+            <StackPanel VerticalAlignment="Top" DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="ColumnsButton" AutomationProperties.AutomationId="columns" AutomationProperties.Name="{DynamicResource gui.columns.button}"
+                        Content="{DynamicResource gui.columns.button}" ContentTemplate="{StaticResource PictureAndWord}" Style="{StaticResource ButtonQuiet}"
+                        Tag="{StaticResource IconColumns}" ToolTip="{DynamicResource gui.columns.hint}" />
+                <Button x:Name="ExportButton" AutomationProperties.AutomationId="export" AutomationProperties.Name="{DynamicResource gui.action.export}"
+                        Content="{DynamicResource gui.action.export}" ContentTemplate="{StaticResource PictureAndWord}" Style="{StaticResource ButtonQuiet}"
+                        Tag="{StaticResource IconExport}" ToolTip="{DynamicResource gui.action.export.hint}" />
+                <ToggleButton x:Name="PaneButton" Margin="{StaticResource PagePanelButton}" AutomationProperties.AutomationId="pane"
+                              AutomationProperties.Name="{DynamicResource gui.pane.title}" Style="{StaticResource ButtonShows}">
+                    <own:Icon Picture="{StaticResource IconPanel}" />
+                </ToggleButton>
+            </StackPanel>
+            <own:SearchBox x:Name="Search" Margin="{StaticResource GapAfter}" VerticalAlignment="Top" DockPanel.Dock="Left" />
+            <own:OneLinePanel x:Name="Chips" VerticalAlignment="Top">
+                <Button x:Name="MoreFilters" VerticalAlignment="Center" AutomationProperties.AutomationId="moreFilters" AutomationProperties.Name="{DynamicResource gui.filter.more}"
+                        Content="{DynamicResource gui.filter.more}" ContentTemplate="{StaticResource WordArrow}" Style="{StaticResource ButtonLink}"
+                        ToolTip="{DynamicResource gui.filter.more.tip}" />
+            </own:OneLinePanel>
+        </DockPanel>
+
+        <own:Message x:Name="Mistake" Grid.Row="2" Grid.ColumnSpan="2" Margin="{StaticResource PageMistake}" Action="{Binding Says.Page.Mistake.Mend, FallbackValue=''}"
+                     AutomationProperties.AutomationId="mistake" Level="Problem" More="{Binding Says.Page.Mistake.Meanwhile, FallbackValue=''}"
+                     Text="{Binding Says.Page.Mistake.What, FallbackValue=''}" />
+
+        <Grid x:Name="ListPlace" Grid.Row="3" Margin="{StaticResource PageList}">
+            <own:NothingHere x:Name="Nothing" Panel.ZIndex="1" />
+        </Grid>
+
+        <ContentControl x:Name="PanePlace" Grid.Row="3" Grid.RowSpan="2" Grid.Column="1" Focusable="False" />
+        <Thumb x:Name="PaneEdge" Grid.Row="3" Grid.RowSpan="2" Grid.Column="1" Margin="{StaticResource PaneEdge}" HorizontalAlignment="Left"
+               AutomationProperties.Name="{DynamicResource gui.pane.edge}" Style="{StaticResource PanelEdge}" />
+        <Border Grid.Row="4" Margin="{StaticResource PageFootLine}" BorderBrush="{DynamicResource LineSoft}" BorderThickness="{StaticResource PageFootEdge}" />
+        <DockPanel Grid.Row="4" Margin="{StaticResource PageFoot}">
+            <Button x:Name="RefreshButton" AutomationProperties.AutomationId="refresh" Content="{DynamicResource gui.action.refresh}" DockPanel.Dock="Right"
+                    Style="{StaticResource ButtonLinkSmall}" ToolTip="{DynamicResource gui.action.refresh.hint}" />
+            <TextBlock VerticalAlignment="Center" AutomationProperties.AutomationId="pageRead" DockPanel.Dock="Right" Style="{StaticResource WordsSmall}"
+                       Text="{Binding Says.Page.Head.Read}" ToolTip="{Binding Says.Page.Head.ReadHint}" />
+            <StackPanel Margin="{StaticResource GapAfter}" VerticalAlignment="Center">
+                <DockPanel>
+                    <DockPanel.Style>
+                        <Style TargetType="DockPanel">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Says.Reservations}" Value="">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DockPanel.Style>
+                    <own:Icon Margin="{StaticResource GapAfterSmall}" Foreground="{DynamicResource MeaningWarning}" Picture="{StaticResource IconWarning}" Size="{DynamicResource IconSmall}" />
+                    <TextBlock AutomationProperties.AutomationId="pagePartial" Style="{StaticResource WordsSmall}" Text="{Binding Says.Reservations}" />
+                </DockPanel>
+                <TextBlock AutomationProperties.AutomationId="pageLeftOut"><Run Text="{Binding Says.NoticeBeforeLink, Mode=OneWay}" /><Hyperlink x:Name="ShowLeftOut" IsEnabled="{Binding Says.NoticeHasLink}" Style="{StaticResource LinkInWords}"><Run Text="{Binding Says.NoticeLink, Mode=OneWay}" /></Hyperlink><Run Text="{Binding Says.NoticeAfterLink, Mode=OneWay}" />
+                    <TextBlock.Style>
+                        <Style BasedOn="{StaticResource WordsSmall}" TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Says.NoticeLine}" Value="">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</UserControl>

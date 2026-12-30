@@ -1,6 +1,6 @@
 <!--
-    The few values the code of the window asks for by name. Colours stand in Themes, sizes that grow with the words in
-    LookSizes.cs, what only one style uses stands in that style, and what two of them share stands here.
+    The values a view or the code of the window asks for by name. Colours stand in Themes, sizes that grow with the words
+    in LookSizes.cs, what only one style uses stands in that style, and what two of them share stands here.
 -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=System.Runtime">
@@ -8,7 +8,77 @@
     <!-- For names somebody compares letter by letter. The second one is on every Windows, the first since Windows 11. -->
     <FontFamily x:Key="FaceFixed">Cascadia Mono, Consolas</FontFamily>
 
+    <!-- The window: how it opens, and the least it can be made, which still holds the narrow menu, the search and three columns. -->
+    <!-- What is on the screen and is not the answer to what was asked last. -->
+    <sys:Double x:Key="OpacityPast">0.5</sys:Double>
+    <sys:Double x:Key="WidthWindow">1440</sys:Double>
+    <sys:Double x:Key="HeightWindow">860</sys:Double>
+    <sys:Double x:Key="WidthWindowLeast">1000</sys:Double>
+    <sys:Double x:Key="HeightWindowLeast">640</sys:Double>
+    <sys:Double x:Key="HeightTitleBar">38</sys:Double>
+    <sys:Double x:Key="SizeProgramIcon">16</sys:Double>
+
+    <!-- Room between two things that stand beside or under each other. -->
     <Thickness x:Key="GapBeforeSmall">4,0,0,0</Thickness>
+    <Thickness x:Key="GapBefore">12,0,0,0</Thickness>
+    <Thickness x:Key="GapBeforeWord">8,0,0,0</Thickness>
+    <Thickness x:Key="GapBetweenButtons">0,0,6,0</Thickness>
+    <Thickness x:Key="GapAfter">0,0,12,0</Thickness>
+    <Thickness x:Key="GapAfterSmall">0,0,6,0</Thickness>
+    <Thickness x:Key="GapAbove">0,8,0,0</Thickness>
+    <Thickness x:Key="GapAboveWide">0,14,0,0</Thickness>
+    <Thickness x:Key="GapBelow">0,0,0,8</Thickness>
+
+    <!-- The frame -->
+    <Thickness x:Key="FrameTitle">20,2,0,0</Thickness>
+    <Thickness x:Key="FrameMenu">0,0,0,8</Thickness>
+    <Thickness x:Key="FrameMenuFold">8,0,8,2</Thickness>
+    <Thickness x:Key="FrameOverPage">0,0,8,8</Thickness>
+    <Thickness x:Key="FramePageEdge">1,1,0,0</Thickness>
+
+    <!-- A page with a list. The list begins twelve to the left of the words over it, because that is the room inside a cell. -->
+    <Thickness x:Key="PageInside">24,18,0,0</Thickness>
+    <Thickness x:Key="PageTitle">0,0,24,10</Thickness>
+    <Thickness x:Key="PageCount">12,4,0,0</Thickness>
+    <Thickness x:Key="PageTools">0,0,16,8</Thickness>
+    <Thickness x:Key="PageMistake">0,0,16,8</Thickness>
+    <Thickness x:Key="PageList">-12,0,4,0</Thickness>
+    <Thickness x:Key="PageNothing">0,80,0,0</Thickness>
+    <Thickness x:Key="PageFootLine">-12,0,8,0</Thickness>
+    <Thickness x:Key="PageFootEdge">0,1,0,0</Thickness>
+    <Thickness x:Key="PageFoot">0,5,12,6</Thickness>
+
+    <!-- The search box: what is typed ends before the two buttons standing in it, and the mark of a mistake keeps to the words. -->
+    <Thickness x:Key="SearchInside">10,0,62,0</Thickness>
+    <Thickness x:Key="SearchWords">32,0,86,0</Thickness>
+    <Thickness x:Key="SearchButtons">0,0,5,0</Thickness>
+    <Thickness x:Key="SearchCaption">16,8,16,0</Thickness>
+
+    <!-- A panel that opens under a button -->
+    <sys:Double x:Key="HeightPanelMost">460</sys:Double>
+    <Thickness x:Key="PanelGroup">0,0,0,7</Thickness>
+    <Thickness x:Key="PanelHeading">0,0,0,4</Thickness>
+    <Thickness x:Key="PanelChoice">0,3,16,3</Thickness>
+
+    <!-- The names SaveSearchSheet.xaml asks for, see Search.xaml. -->
+    <Thickness x:Key="PaneHead">20,14,12,14</Thickness>
+    <Thickness x:Key="PaneBody">20,0,8,20</Thickness>
+    <Thickness x:Key="PaneClose">8,-4,0,0</Thickness>
+    <Thickness x:Key="PaneStateBox">0,10,8,0</Thickness>
+    <Thickness x:Key="PaneNotice">0,10,8,0</Thickness>
+    <Thickness x:Key="PaneLink">-7,0,0,-4</Thickness>
+    <Thickness x:Key="PaneLinkRight">0,-3,-7,-3</Thickness>
+    <Thickness x:Key="PaneFacts">0,-3,0,-3</Thickness>
+    <Thickness x:Key="PaneLine">0,6,0,0</Thickness>
+    <Thickness x:Key="PaneEmpty">28,0,28,0</Thickness>
+    <Thickness x:Key="PaneEmptyTitle">0,12,0,4</Thickness>
+    <Thickness x:Key="PaneEdge">-4,0,0,0</Thickness>
+    <Thickness x:Key="PaneMoreNames">20,3,4,3</Thickness>
+    <sys:Double x:Key="SizeEmptyPicture">32</sys:Double>
+    <Thickness x:Key="PagePanelButton">4,0,8,0</Thickness>
+    <Thickness x:Key="MarginAboveStatus">0,8,0,0</Thickness>
+    <Thickness x:Key="MarginTileParts">0,16,0,0</Thickness>
+    <Thickness x:Key="MarginBetweenControls">0,0,8,0</Thickness>
 
     <!-- Inside a button that is only words or only a picture, and inside a line of the menu on the left or of one that opens. -->
     <Thickness x:Key="InsideLink">6,2</Thickness>

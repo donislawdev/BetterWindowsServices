@@ -40,7 +40,10 @@ public sealed class TypingDelayGuards
     public void The_wait_after_a_keystroke_is_the_same_number_in_the_code_and_in_the_markup()
     {
         var code = Only(InCode, Sources.Shipped(), "AfterTyping in the window's code behind");
-        var markup = Only(InMarkup, Sources.ShippedMarkup(), "Delay on the query box in the markup");
+
+        // Two windows have such a box until the old one goes, and one number holds for both.
+        var markup = Only(InMarkup, Sources.ShippedMarkup().Where(InTheNewWindow), "Delay on the query box of the new window");
+        Assert.Equal(markup, Only(InMarkup, Sources.ShippedMarkup().Where(file => !InTheNewWindow(file)), "Delay on the query box of the old window"));
 
         Assert.True(
             string.Equals(code, markup, StringComparison.Ordinal),
@@ -49,6 +52,8 @@ public sealed class TypingDelayGuards
             + "source update and the timer answers whether somebody is still typing, and a tick "
             + "landing between the two is the problem both of them exist to keep out.");
     }
+
+    private static bool InTheNewWindow(string file) => file.Contains("Pages", StringComparison.Ordinal);
 
     /// <summary>
     /// The one match, or a failure naming what was not found.

@@ -148,8 +148,11 @@ public sealed class RecoveryPhrases(Func<Sentence, string> said)
         return string.Join(", ", parts.OfType<string>());
     }
 
-    private string Action(RecoveryActionDocument action)
+    /// <summary>One of the actions, with how long Windows waits before it.</summary>
+    public string Action(RecoveryActionDocument action)
     {
+        ArgumentNullException.ThrowIfNull(action);
+
         var after = Seconds(TimeSpan.FromMilliseconds(action.DelayMilliseconds));
 
         return action.Action switch

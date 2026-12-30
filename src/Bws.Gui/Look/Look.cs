@@ -33,7 +33,7 @@ internal static class Look
 
     /// <summary>In this order: a file may name what stands in one before it.</summary>
     private static readonly string[] Ours =
-        ["Values", "Icons", "Words", "Buttons", "Chips", "Nav", "Cards", "Headings", "Fields", "Scroll", "Menus"];
+        ["Values", "Icons", "Words", "Buttons", "Chips", "Nav", "Cards", "Headings", "Fields", "Scroll", "Menus", "Message", "Suggestions", "Search", "Copy", "Pane", "PaneLists"];
 
     /// <summary>
     /// The library's names for colours, answered with ours. A control of the library then follows our theme, and a new

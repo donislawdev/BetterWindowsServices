@@ -91,6 +91,16 @@ public partial class App : Application
     /// silence, which is the right answer for a surface with one hidden switch on it - anything
     /// else would be inventing a command line for a window.
     /// </summary>
+    /// <summary>
+    /// The new window in place of the old one. In place of InitializeComponent and not after it: App.xaml brings the styles of
+    /// the old window, and two looks in one application would answer for the same names.
+    /// </summary>
+    internal void TakeTheNewLook()
+    {
+        Look.Begin(Resources, new LookChoice());
+        StartupUri = new Uri("Shell/Shell.xaml", UriKind.Relative);
+    }
+
     private void ShowTheCatalogueInstead(StartupEventArgs e)
     {
         if (!e.Args.Any(argument => string.Equals(argument, CatalogueAsked, StringComparison.Ordinal)))

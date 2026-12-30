@@ -142,7 +142,7 @@ public sealed partial class HistoryReading : Observable, IEntryHistory, IMiddleV
     {
         if (_latest is not { } history)
         {
-            return DetailSection.Written(Heading, [], _failure.Length > 0 ? _failure : Texts.Of("gui.history.reading"));
+            return DetailSection.Written(Heading, [], _failure.Length > 0 ? _failure : Texts.Of("gui.history.reading"), unread: true);
         }
 
         // The same reading and the same entry give the same section - compared by reference, because a new

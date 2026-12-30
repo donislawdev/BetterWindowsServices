@@ -91,6 +91,14 @@ public sealed class DetailLine
     /// second phase, through <see cref="Column.Outcome"/>. <c>Present</c> for every other column,
     /// which is a stated limit rather than a fact about them: see that member.
     /// </summary>
+    /// <summary>Whether it is too long to stand beside its label, where it would be a tall and narrow column of words.</summary>
+    public bool IsLong => Shown.Length > LongValue || Label.Length > LongLabel || Shown.Contains('\n', StringComparison.Ordinal);
+
+    private const int LongValue = 26;
+
+    /// <summary>One long label would push the values of all the others to the edge.</summary>
+    private const int LongLabel = 24;
+
     public ReadOutcome Outcome { get; }
 
     /// <summary>
@@ -145,8 +153,11 @@ public sealed class DetailSection
     /// A section whose note is already words - the history section's, which says how far back the
     /// System log reaches with a date in it (J2-c, 2026-10-20).
     /// </summary>
-    internal static DetailSection Written(string headingKey, IReadOnlyList<DetailLine> lines, string note) =>
-        new(headingKey, lines) { _written = note };
+    internal static DetailSection Written(string headingKey, IReadOnlyList<DetailLine> lines, string note, bool unread = false) =>
+        new(headingKey, lines) { _written = note, Unread = unread };
+
+    /// <summary>Not read yet, or not to be read. The note says which, and there are no lines.</summary>
+    internal bool Unread { get; init; }
 
     public string Heading => Texts.Of(_headingKey);
 
@@ -154,6 +165,10 @@ public sealed class DetailSection
     public string Note => _written ?? (_noteKey.Length == 0 ? string.Empty : Texts.Of(_noteKey));
 
     public IReadOnlyList<DetailLine> Lines { get; }
+
+    /// <summary>The same section with fewer lines.</summary>
+    internal DetailSection Without(Func<DetailLine, bool> left) =>
+        new(_headingKey, [.. Lines.Where(line => !left(line))], _noteKey) { _written = _written, Unread = Unread };
 }
 
 /// <summary>

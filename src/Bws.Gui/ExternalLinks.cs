@@ -157,9 +157,30 @@ internal static class ExternalLinks
             return Texts.Of("gui.settings.file.open.missing");
         }
 
-        var reason = elevated ? handToDesktop(folder) : start(folder);
+        return Open(folder, elevated, start, handToDesktop, FolderFailed);
+    }
 
-        return reason is null ? null : Texts.Of("gui.settings.file.open.failed", reason, folder);
+    /// <summary>Opens the folder a program of a service is in. The program itself is never handed to anybody.</summary>
+    internal static Task<string?> OpenFolderOfAsync(string file) => new ShellHandover(
+        () => OpenTheFolderOf(file, Directory.Exists, Session.IsElevated(), Start, HandToDesktop),
+        ShellHandover.Patience,
+        Texts.Of("gui.settings.file.open.slow")).Ask();
+
+    /// <summary>
+    /// The path comes out of the settings of a service, so it is not trusted. Only a folder of this computer is opened, and
+    /// its name goes with a separator at the end: without one the shell would rather start a program of the same name beside
+    /// it - "C:\Tools" is a folder, and "C:\Tools.exe" a program.
+    /// </summary>
+    internal static string? OpenTheFolderOf(
+        string file, Func<string, bool> isAFolder, bool elevated, Func<string, string?> start, Func<string, string?> handToDesktop)
+    {
+        ArgumentNullException.ThrowIfNull(isAFolder);
+
+        var folder = Path.IsPathFullyQualified(file) && !NetworkPath.LeavesThisMachine(file) ? Path.GetDirectoryName(file) : null;
+
+        return folder is null || !isAFolder(folder)
+            ? Texts.Of("gui.pane.file.open.missing")
+            : Open(Path.EndsInDirectorySeparator(folder) ? folder : folder + Path.DirectorySeparatorChar, elevated, start, handToDesktop, FolderFailed);
     }
 
     /// <summary>
@@ -198,6 +219,9 @@ internal static class ExternalLinks
 
     /// <inheritdoc cref="SupportFailed"/>
     private const string PageFailed = "gui.link.failed";
+
+    /// <inheritdoc cref="SupportFailed"/>
+    private const string FolderFailed = "gui.settings.file.open.failed";
 
     private static ShellHandover Page(string address) => new(
         () => Open(address, Session.IsElevated(), Start, HandToDesktop, PageFailed),

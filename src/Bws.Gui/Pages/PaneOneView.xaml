@@ -1,0 +1,86 @@
+<!-- The details of one service. Its words come from PaneOne, and the parts it repeats are drawn in Look/Pane.xaml. -->
+<UserControl x:Class="Bws.Gui.PaneOneView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:own="clr-namespace:Bws.Gui" Focusable="False" IsTabStop="False">
+    <DockPanel>
+        <StackPanel Margin="{StaticResource PaneHead}" DockPanel.Dock="Top">
+            <DockPanel>
+                <Button x:Name="CloseButton" Margin="{StaticResource PaneClose}" VerticalAlignment="Top" AutomationProperties.AutomationId="paneClose"
+                        AutomationProperties.Name="{DynamicResource gui.pane.close}" ContentTemplate="{StaticResource PictureOnly}" DockPanel.Dock="Right"
+                        Style="{StaticResource ButtonQuiet}" Tag="{StaticResource IconClose}" ToolTip="{DynamicResource gui.pane.toggle.hide}" />
+                <TextBlock AutomationProperties.AutomationId="paneName" Style="{StaticResource WordsPane}" Text="{Binding Name}" />
+            </DockPanel>
+            <!-- Only as wide as the name, so that the button that copies it stands right after it. -->
+            <DockPanel HorizontalAlignment="Left">
+                <own:CopyButton Margin="{StaticResource GapBeforeSmall}" AutomationProperties.AutomationId="paneCopyName"
+                                AutomationProperties.Name="{DynamicResource gui.pane.name.copy}" Copies="{Binding ServiceName}" DockPanel.Dock="Right"
+                                ToolTip="{DynamicResource gui.pane.name.copy}" />
+                <TextBlock VerticalAlignment="Center" AutomationProperties.AutomationId="paneServiceName" Style="{StaticResource WordsFixed}" Text="{Binding ServiceName}"
+                           ToolTip="{DynamicResource gui.pane.name.hint}" />
+            </DockPanel>
+            <ContentPresenter Margin="{StaticResource PaneStateBox}" Content="{Binding State}" ContentTemplate="{StaticResource PaneState}" />
+            <TextBlock Margin="{StaticResource PaneNotice}" AutomationProperties.AutomationId="paneNotice" Style="{StaticResource WordsMaybe}" Text="{Binding Notice}" />
+        </StackPanel>
+        <!-- The bar keeps its place where there is nothing to scroll, so that the buttons on the right do not move from service to service. -->
+        <ScrollViewer x:Name="Body" AutomationProperties.Name="{DynamicResource gui.pane.title}" Focusable="False" HorizontalScrollBarVisibility="Disabled"
+                      VerticalScrollBarVisibility="Visible">
+            <StackPanel x:Name="Lines" Margin="{StaticResource PaneBody}">
+                <TextBlock x:Name="About" MaxHeight="{DynamicResource HeightAbout}" AutomationProperties.AutomationId="paneAbout" Style="{StaticResource WordsAbout}"
+                           Text="{Binding About}" />
+                <ToggleButton x:Name="AboutAll" Margin="{StaticResource PaneLink}" HorizontalAlignment="Left" Style="{StaticResource ButtonLink}" />
+                <Border Style="{StaticResource PaneRule}" />
+                <ItemsControl x:Name="Facts" Margin="{StaticResource PaneFacts}" AutomationProperties.Name="{DynamicResource gui.pane.title}"
+                              ItemTemplate="{StaticResource PaneFact}" ItemsSource="{Binding Facts}" Style="{StaticResource PaneRows}" />
+
+                <Border Style="{StaticResource PaneRule}" />
+                <DockPanel>
+                    <StackPanel x:Name="FileButtons" Margin="{StaticResource PaneLinkRight}" DockPanel.Dock="Right" Orientation="Horizontal">
+                        <own:CopyButton AutomationProperties.AutomationId="paneCopyFile" AutomationProperties.Name="{DynamicResource gui.pane.file.copy}"
+                                        Copies="{Binding File.Path}" ToolTip="{DynamicResource gui.pane.file.copy}" />
+                        <Button x:Name="OpenFolder" AutomationProperties.AutomationId="paneOpenFolder" AutomationProperties.Name="{DynamicResource gui.pane.file.open}"
+                                Style="{StaticResource ButtonSmall}" ToolTip="{DynamicResource gui.pane.file.open}">
+                            <own:Icon Picture="{StaticResource IconFolder}" Size="{DynamicResource IconSmall}" />
+                        </Button>
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource PaneHeading}" Text="{DynamicResource gui.pane.file}" />
+                </DockPanel>
+                <TextBlock x:Name="Command" Margin="{StaticResource PaneLine}" AutomationProperties.AutomationId="paneCommand" Style="{StaticResource WordsFixed}" />
+                <DockPanel Margin="{StaticResource PaneLine}">
+                    <own:Icon x:Name="Trust" Margin="{StaticResource GapAfterSmall}" VerticalAlignment="Top" />
+                    <TextBlock AutomationProperties.AutomationId="paneSigned" Style="{StaticResource WordsSecondary}" Text="{Binding File.Signed}" />
+                </DockPanel>
+
+                <Border Style="{StaticResource PaneRule}" />
+                <DockPanel>
+                    <ToggleButton x:Name="EveryChange" Margin="{StaticResource PaneLinkRight}" DockPanel.Dock="Right" IsChecked="{Binding EveryChange}"
+                                  Style="{StaticResource ButtonLinkSmall}" />
+                    <TextBlock Style="{StaticResource PaneHeading}" Text="{DynamicResource gui.pane.changes}" ToolTip="{Binding Changes.Reach}" />
+                </DockPanel>
+                <ItemsControl AutomationProperties.Name="{DynamicResource gui.pane.changes}" ItemTemplate="{StaticResource PaneChange}" ItemsSource="{Binding Changes.Latest}"
+                              Style="{StaticResource PaneRows}" />
+                <TextBlock Margin="{StaticResource PaneLine}" AutomationProperties.AutomationId="paneNoChanges" Style="{StaticResource WordsMaybe}" Text="{Binding Changes.Word}"
+                           ToolTip="{Binding Changes.Reach}" />
+
+                <ItemsControl x:Name="Tied" AutomationProperties.Name="{DynamicResource gui.pane.neededBy}" ItemTemplate="{StaticResource PaneTie}" ItemsSource="{Binding Tied}"
+                              Style="{StaticResource PaneRows}" />
+
+                <Border Style="{StaticResource PaneRule}" />
+                <DockPanel>
+                    <Button x:Name="NotesButton" Margin="{StaticResource PaneLinkRight}" AutomationProperties.AutomationId="paneNotes"
+                            AutomationProperties.Name="{DynamicResource gui.pane.notes}" Content="{Binding Notes.Act}" DockPanel.Dock="Right"
+                            Style="{StaticResource ButtonLinkSmall}" ToolTip="{DynamicResource gui.action.notes.hint}" />
+                    <TextBlock Style="{StaticResource PaneHeading}" Text="{DynamicResource gui.pane.notes}" />
+                </DockPanel>
+                <TextBlock Margin="{StaticResource PaneLine}" Style="{StaticResource WordsMaybe}" Text="{Binding Notes.None}" />
+                <TextBlock Margin="{StaticResource PaneLine}" AutomationProperties.AutomationId="paneTags" Style="{StaticResource WordsMaybe}" Text="{Binding Notes.Tags}" />
+                <TextBlock Margin="{StaticResource PaneLine}" AutomationProperties.AutomationId="paneNote" Style="{StaticResource WordsMaybe}" Text="{Binding Notes.Note}" />
+
+                <Border Style="{StaticResource PaneRule}" />
+                <ToggleButton x:Name="EveryValue" Margin="{StaticResource PaneLink}" HorizontalAlignment="Left" AutomationProperties.AutomationId="paneValues"
+                              IsChecked="{Binding EveryValue}" Style="{StaticResource ButtonLink}" />
+                <ItemsControl AutomationProperties.Name="{DynamicResource gui.pane.values.show}" ItemTemplate="{StaticResource PaneSection}" ItemsSource="{Binding Values}"
+                              Style="{StaticResource PaneRows}" />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

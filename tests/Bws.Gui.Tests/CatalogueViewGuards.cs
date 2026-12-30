@@ -28,6 +28,16 @@ public sealed class CatalogueViewGuards(ITestOutputHelper output)
             .OrderBy(name => name, StringComparer.Ordinal)
             .ToArray();
 
+    /// <summary>
+    /// The views of the new window, which gets a sheet of its own when it takes the place of this one. The sheet of today
+    /// wears the look of the old window, and they would stand on it in colours nobody will ever see.
+    ///
+    /// <b>It ends by itself:</b> a name that is on the sheet or no longer a view reddens the test, and this whole class
+    /// asks for <see cref="MainWindow"/>, so it cannot outlive the old window.
+    /// </summary>
+    private static readonly string[] WaitForASheetOfTheirOwn =
+        ["ColumnsPanel", "DetailsPanel", "FiltersPanel", "NothingHere", "PaneOneView", "SearchBox", "ServicesPage", "ShellMenu"];
+
     private static async Task<(Catalogue.Prepared Ready, Catalogue.Group Views)> Built()
     {
         var ready = await Catalogue.PrepareViewsAsync();
@@ -55,7 +65,7 @@ public sealed class CatalogueViewGuards(ITestOutputHelper output)
                 .Where(key => key != "EntryList" && !declared.Any(name => key.StartsWith(name, StringComparison.Ordinal)))
                 .ToArray();
 
-            Assert.True(missing.Length == 0, $"{missing.Length} view(s) of the window are not on the sheet: [{string.Join(", ", missing)}].");
+            Assert.Equal(WaitForASheetOfTheirOwn, missing);
             Assert.True(invented.Length == 0, $"The sheet shows {invented.Length} view(s) the window does not have: [{string.Join(", ", invented)}].");
             Assert.Contains("EntryList", shown);
         }

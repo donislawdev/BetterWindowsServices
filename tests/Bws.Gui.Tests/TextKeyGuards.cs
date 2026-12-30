@@ -168,9 +168,9 @@ public sealed class TextKeyGuards
             TimeSpan.FromSeconds(5)),
 
         // Two for the table of pages, the eighth and ninth shape again: the word in the menu and what pointing at it says.
-        new(@"new ScreenPage\(\s*""[^""]+""\s*,\s*""(gui\.[^""]+)""", RegexOptions.Compiled, TimeSpan.FromSeconds(5)),
+        new(@"new (?:ScreenPage|OfferedAction)\(\s*""[^""]+""\s*,\s*""(gui\.[^""]+)""", RegexOptions.Compiled, TimeSpan.FromSeconds(5)),
         new(
-            @"new ScreenPage\(\s*""[^""]+""\s*,\s*""gui\.[^""]+""\s*,\s*""(gui\.[^""]+)""",
+            @"new (?:ScreenPage|OfferedAction)\(\s*""[^""]+""\s*,\s*""gui\.[^""]+""\s*,\s*""(gui\.[^""]+)""",
             RegexOptions.Compiled,
             TimeSpan.FromSeconds(5)),
 

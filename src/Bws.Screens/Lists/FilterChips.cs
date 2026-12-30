@@ -244,6 +244,9 @@ public sealed class FilterGroup : Observable
 /// </summary>
 public sealed class FilterBar : Observable
 {
+    private static readonly string[] QuickMembers =
+        ["status:running", "status:stopped", "mismatch:stopped", "start:automatic", "start:disabled", "start:manual"];
+
     private readonly IReadOnlyList<FilterChip> _chips;
     private bool _expanded;
 
@@ -251,6 +254,7 @@ public sealed class FilterBar : Observable
     {
         Groups = FilterChips.Grouped(read, write, scope, () => _expanded);
         _chips = [.. Groups.SelectMany(group => group.Chips)];
+        Quick = [.. QuickMembers.Select(member => _chips.Single(chip => chip.Member == member))];
     }
 
     /// <summary>Whether the filters asked for less often are showing too.</summary>
@@ -271,6 +275,12 @@ public sealed class FilterBar : Observable
 
     /// <summary>The same chips, in the facets they belong to. What the window draws.</summary>
     public IReadOnlyList<FilterGroup> Groups { get; }
+
+    /// <summary>
+    /// The ones that stand over the list, the most asked for first, because on a narrow window the last ones go. All of
+    /// them are in their groups as well.
+    /// </summary>
+    public IReadOnlyList<FilterChip> Quick { get; }
 
     /// <summary>
     /// Asks every chip to look at the query again.

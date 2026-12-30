@@ -26,6 +26,31 @@
     <Style x:Key="WordsTitle" TargetType="TextBlock" BasedOn="{StaticResource WordsStrong}">
         <Setter Property="FontSize" Value="{DynamicResource TextTitle}" />
     </Style>
+    <!-- A line that is not always there. Without words it takes no room. -->
+    <Style x:Key="WordsPicked" TargetType="TextBlock" BasedOn="{StaticResource WordsMuted}">
+        <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
+    </Style>
+    <Style x:Key="WordsMaybe" TargetType="TextBlock" BasedOn="{StaticResource WordsMuted}">
+        <Style.Triggers>
+            <Trigger Property="Text" Value="">
+                <Setter Property="Visibility" Value="Collapsed" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <!-- A press in the middle of a sentence. Underlined, because its colour alone would not say it. -->
+    <Style x:Key="LinkInWords" TargetType="Hyperlink">
+        <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
+        <Setter Property="TextDecorations" Value="Underline" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource TextMain}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter Property="Background" Value="{DynamicResource SurfaceSelected}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
     <!-- The word over a part of a pane: quiet, because what stands under it is what is read. -->
     <Style x:Key="PaneHeading" TargetType="TextBlock" BasedOn="{StaticResource WordsSmall}">
         <Setter Property="FontWeight" Value="SemiBold" />

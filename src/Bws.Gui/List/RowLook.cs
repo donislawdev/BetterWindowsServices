@@ -22,6 +22,7 @@ internal sealed class RowLook
     private readonly Brush _muted = Look.Brush("TextMuted");
     private readonly Brush _running = Look.Brush("MeaningRunning");
     private readonly Brush _warning = Look.Brush("MeaningWarning");
+    private readonly Brush _moving = Look.Brush("AccentText");
     private readonly Brush _problem = Look.Brush("MeaningProblem");
     private readonly Pen _cut = Line("SurfacePage", 1.4);
     private readonly Pen _paused = Line("MeaningWarning", 1.6);
@@ -120,7 +121,13 @@ internal sealed class RowLook
 
     /// <summary>What runs stands out from what does not, before a single word is read.</summary>
     private Brush NameBrush(EntryRow row) =>
-        row.StatusShape == CellShapes.Stopped && row.AgainstShape != CellShapes.Against ? _secondary : _main;
+        row.StatusShape == CellShapes.Stopped && !ShouldRun(row) ? _secondary : _main;
+
+    /// <summary>
+    /// Set to start with Windows and stopped. One that is on its way is not that: a service somebody has just stopped would
+    /// look broken for as long as it takes.
+    /// </summary>
+    internal static bool ShouldRun(EntryRow row) => row.StatusShape == CellShapes.Stopped && row.AgainstShape == CellShapes.Against;
 
     private Brush BrushOf(EntryRow row, Column column) => column.Face switch
     {
@@ -137,12 +144,13 @@ internal sealed class RowLook
         _ => _secondary,
     };
 
-    private Brush StateBrush(EntryRow row) => row.AgainstShape == CellShapes.Against
+    private Brush StateBrush(EntryRow row) => ShouldRun(row)
         ? _warning
         : row.StatusShape switch
         {
             CellShapes.Running => _running,
-            CellShapes.Transit or CellShapes.Paused => _warning,
+            CellShapes.Transit => _moving,
+            CellShapes.Paused => _warning,
             _ => _muted,
         };
 
@@ -154,9 +162,9 @@ internal sealed class RowLook
     {
         var middle = new Point(from + (Mark / 2), Height / 2);
 
-        if (row.AgainstShape == CellShapes.Against)
+        if (ShouldRun(row))
         {
-            // Set to start with Windows and not running: the one thing a person looks for, said by a shape and a colour.
+            // The one thing a person looks for, said by a shape and a colour.
             Triangle(at, middle);
         }
         else if (row.StatusShape is CellShapes.Running or CellShapes.Transit)

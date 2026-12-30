@@ -1,0 +1,36 @@
+<!-- The panel beside the list: of one service, of several, or the words that say what it is for. -->
+<UserControl x:Class="Bws.Gui.DetailsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:own="clr-namespace:Bws.Gui" AutomationProperties.AutomationId="details" AutomationProperties.Name="{DynamicResource gui.pane.title}"
+             Focusable="False" IsTabStop="False">
+    <Border Style="{StaticResource Pane}">
+        <Grid>
+            <StackPanel x:Name="Nothing" Margin="{StaticResource PaneEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <own:Icon HorizontalAlignment="Center" Foreground="{DynamicResource TextMuted}" Picture="{StaticResource IconServices}" Size="{StaticResource SizeEmptyPicture}" />
+                <TextBlock Margin="{StaticResource PaneEmptyTitle}" HorizontalAlignment="Center" Style="{StaticResource WordsStrong}" Text="{DynamicResource gui.pane.nothing.title}" />
+                <TextBlock HorizontalAlignment="Center" Style="{StaticResource WordsMuted}" Text="{DynamicResource gui.pane.nothing.more}" TextAlignment="Center" />
+            </StackPanel>
+            <own:PaneOneView x:Name="One" DataContext="{Binding One}" Visibility="Collapsed" />
+            <DockPanel x:Name="Several" Margin="{StaticResource PaneHead}" DataContext="{Binding Several}" Visibility="Collapsed">
+                <DockPanel DockPanel.Dock="Top">
+                    <Button x:Name="ClearButton" Margin="{StaticResource GapBeforeSmall}" VerticalAlignment="Top" AutomationProperties.AutomationId="paneClear"
+                            Content="{DynamicResource gui.pane.several.clear}" DockPanel.Dock="Right" Style="{StaticResource ButtonLink}" />
+                    <TextBlock AutomationProperties.AutomationId="paneSeveral" Style="{StaticResource WordsPane}" Text="{Binding Heading}" />
+                </DockPanel>
+                <TextBlock DockPanel.Dock="Top" Style="{StaticResource WordsMuted}" Text="{Binding States}" />
+                <ItemsControl Margin="{StaticResource PaneLine}" AutomationProperties.Name="{DynamicResource gui.pane.title}" DockPanel.Dock="Top"
+                              ItemTemplate="{StaticResource PaneFact}" ItemsSource="{Binding Facts}" Style="{StaticResource PaneRows}" />
+                <Button x:Name="OnlyButton" Margin="{StaticResource PaneLink}" HorizontalAlignment="Left" AutomationProperties.AutomationId="paneOnly"
+                        Content="{DynamicResource gui.pane.several.only}" DockPanel.Dock="Top" Style="{StaticResource ButtonLinkMaybe}" Tag="{Binding Query}" />
+                <Border DockPanel.Dock="Top" Style="{StaticResource PaneRule}" />
+                <ScrollViewer AutomationProperties.Name="{DynamicResource gui.pane.title}" Focusable="False" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <ItemsControl AutomationProperties.Name="{DynamicResource gui.pane.title}" ItemTemplate="{StaticResource PaneName}" ItemsSource="{Binding Names}"
+                                      Style="{StaticResource PaneRows}" />
+                        <TextBlock Margin="{StaticResource PaneMoreNames}" Style="{StaticResource WordsMaybe}" Text="{Binding More}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Grid>
+    </Border>
+</UserControl>

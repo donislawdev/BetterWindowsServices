@@ -65,6 +65,9 @@
                             <Setter Property="Foreground" Value="{DynamicResource TextDisabled}" />
                             <Setter TargetName="Danger" Property="Foreground" Value="{DynamicResource TextDisabled}" />
                         </Trigger>
+                        <Trigger Property="Tag" Value="Note">
+                            <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+                        </Trigger>
                         <Trigger Property="IsCheckable" Value="True">
                             <Setter TargetName="Mark" Property="Visibility" Value="Hidden" />
                         </Trigger>

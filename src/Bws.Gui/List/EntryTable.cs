@@ -57,6 +57,9 @@ internal sealed class EntryTable : Grid, IColumnsOnScreen
 
     internal ColumnRoom Room { get; } = new();
 
+    /// <summary>The columns were given their widths, and some may have found no room.</summary>
+    internal event EventHandler? Fitted;
+
     public ColumnLayout Harvest() => Room.Layout();
 
     public IReadOnlyList<string> Reapply(ColumnPlan plan)
@@ -177,6 +180,8 @@ internal sealed class EntryTable : Grid, IColumnsOnScreen
         var before = Rows.Shown;
         var wider = Room.Fit(Rows.ActualWidth, _needs.Words);
 
+        Fitted?.Invoke(this, EventArgs.Empty);
+
         if (!wider && !rows)
         {
             Rows.Resize();
@@ -219,6 +224,9 @@ internal sealed class EntryTable : Grid, IColumnsOnScreen
         _barsFollow = true;
         Bar(_down, scroll.Down, scroll.MostDown, scroll.Room.Height);
         Bar(_across, scroll.Across, scroll.MostAcross, scroll.Room.Width);
+        // The bar beside the rows keeps its place, or every column would move when a filter leaves a few of them.
+        _down.Visibility = scroll.MostDown > 0 ? Visibility.Visible : Visibility.Hidden;
+        _across.Visibility = scroll.MostAcross > 0 ? Visibility.Visible : Visibility.Collapsed;
         _barsFollow = false;
     }
 
@@ -238,6 +246,5 @@ internal sealed class EntryTable : Grid, IColumnsOnScreen
     {
         (bar.Maximum, bar.ViewportSize, bar.LargeChange, bar.SmallChange) = (most, room, room, Rows.Looks.Height);
         bar.Value = at;
-        bar.Visibility = most > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 }

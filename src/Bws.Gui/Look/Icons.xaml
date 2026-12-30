@@ -39,6 +39,8 @@
     <StreamGeometry x:Key="IconCopy">M7,7 H16.4 V16.4 H7 Z M4.6,12.6 H3.6 V3.6 H12.6 V4.6</StreamGeometry>
     <StreamGeometry x:Key="IconPin">M7.2,3.4 H12.8 L12,8.4 L14.6,11 H5.4 L8,8.4 Z M10,11 V16.8</StreamGeometry>
     <StreamGeometry x:Key="IconEdit">M4,16 L4.8,12.6 L13.6,3.8 L16.2,6.4 L7.4,15.2 Z</StreamGeometry>
+    <!-- A search kept under a name -->
+    <StreamGeometry x:Key="IconSaved">M5.6,3.4 H14.4 V16.6 L10,13 L5.6,16.6 Z</StreamGeometry>
     <StreamGeometry x:Key="IconFolder">M3,5 H8 L9.8,7 H17 V15.6 H3 Z</StreamGeometry>
     <StreamGeometry x:Key="IconPlus">M10,4 V16 M4,10 H16</StreamGeometry>
     <StreamGeometry x:Key="IconMinus">M4,10 H16</StreamGeometry>

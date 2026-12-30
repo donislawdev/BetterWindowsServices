@@ -21,6 +21,7 @@ public sealed class ColumnChoice : Observable
     private bool _shown;
     private bool _mayHide = true;
     private bool _yielding;
+    private bool _noRoom;
 
     internal ColumnChoice(Column column)
     {
@@ -32,6 +33,8 @@ public sealed class ColumnChoice : Observable
     /// <summary>Which column this stands for.</summary>
     internal Column Column { get; }
 
+    public string Id => Column.Id;
+
     /// <summary>
     /// What it is called, in the language of whoever is reading it - and, while the details panel
     /// has taken it off the list, where it went. A tick beside a column that is not on the list
@@ -39,8 +42,25 @@ public sealed class ColumnChoice : Observable
     /// lying or going out.
     /// </summary>
     public string Label => _yielding && _shown
-        ? Texts.Of("gui.columns.yielded", Texts.Of(_labelKey))
-        : Texts.Of(_labelKey);
+        ? Texts.Of("gui.columns.yielded", Name)
+        : NoRoom && _shown ? Texts.Of("gui.columns.noRoom", Name)
+        : Name;
+
+    internal string Name => Texts.Of(_labelKey);
+
+    /// <summary>Chosen, and not in the list, because the list is too narrow for it now. Said here, or the choice looks broken.</summary>
+    internal bool NoRoom
+    {
+        get => _noRoom;
+        set
+        {
+            if (_noRoom != value)
+            {
+                _noRoom = value;
+                Raise(nameof(Label));
+            }
+        }
+    }
 
     /// <summary>
     /// The heading this one sits under in the picker.

@@ -442,7 +442,7 @@ public sealed partial class MainViewModel : Checked
                 ? ListHead.Of(Scope, Rows, Folding.Lines(_scoping.InScope, _showingEveryInstance), takenAt)
                 : ListHead.Unread(Scope),
             EmptyList.Of(Says, Scope, () => Folding.Lines(Narrowing.Of(_query, _index.Ordered).Selected, _showingEveryInstance).Count),
-            SearchMistake.In(AsTyped()));
+            SearchMistake.In(AsTyped())).Among(Folding.Lines(_index.Ordered, _showingEveryInstance));
     }
 
     /// <summary>

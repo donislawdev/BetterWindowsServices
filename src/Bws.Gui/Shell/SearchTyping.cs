@@ -171,6 +171,34 @@ internal sealed class SearchTyping(Window window, ISearchField search, MainViewM
         window.LocationChanged += (_, _) => list.Close();
     }
 
+    /// <summary>
+    /// Opens the guide to the language under the box, or closes it when it is the list already open.
+    ///
+    /// The keyboard goes to the box first, at input priority, because the guide is the list under the box and that list
+    /// closes the moment the box loses the keyboard. Asked for from a menu, the menu is still closing and handing the
+    /// keyboard back to its button, so the box takes it after that. Always handled: the press asked for the guide, whether
+    /// or not a list was open.
+    /// </summary>
+    internal static bool OpenGuide(ISearchField search, MainViewModel model)
+    {
+        if (model.Suggesting.Guiding)
+        {
+            model.Suggesting.Close();
+
+            return true;
+        }
+
+        _ = search.Box.Dispatcher.BeginInvoke(
+            System.Windows.Threading.DispatcherPriority.Input,
+            () =>
+            {
+                search.Box.Focus();
+                model.Suggesting.Guide(search.Box.Text);
+            });
+
+        return true;
+    }
+
     private void FollowTheBox() =>
         model.Suggesting.Follow(search.Box.Text, search.Box.CaretIndex, search.Box.SelectionLength);
 

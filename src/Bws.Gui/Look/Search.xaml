@@ -1,0 +1,95 @@
+<!--
+    What stands in the search box and opens under it: the two small buttons, the list of suggestions with the guide, and
+    the sheet that saves a search under a name.
+
+    SearchGuide.xaml and SaveSearchSheet.xaml serve both windows while there are two, so the names they ask for are the
+    names the first window gave them: GuideBlock, FixedText, FormText and the rest of the last section.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:own="clr-namespace:Bws.Gui">
+
+    <!-- A picture at the end of the box. The keyboard stays in the box, and both have a key of their own: Ctrl+S and F1. -->
+    <Style x:Key="ButtonInField" TargetType="Button" BasedOn="{StaticResource ButtonQuiet}">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+        <Setter Property="Height" Value="{DynamicResource HeightLine}" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="5,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="ContentTemplate" Value="{StaticResource PictureOnly}" />
+    </Style>
+
+    <!-- The mark under what could not be read. -->
+    <Style TargetType="own:MistakeMarks">
+        <Setter Property="Stroke" Value="{DynamicResource MeaningProblem}" />
+        <Setter Property="StrokeThickness" Value="1.5" />
+        <Setter Property="Wave" Value="2" />
+        <Setter Property="WaveHeight" Value="1.5" />
+    </Style>
+
+    <!-- The list under the box -->
+    <Style x:Key="SuggestionPanel" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource SurfaceOverlay}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LineStrong}" />
+        <Setter Property="BorderThickness" Value="{StaticResource Edge}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusSmall}" />
+        <Setter Property="Margin" Value="0,4,8,8" />
+        <Setter Property="LayoutTransform" Value="{DynamicResource Zoom}" />
+        <Setter Property="Width" Value="{DynamicResource WidthSuggestions}" />
+    </Style>
+    <Style x:Key="SuggestionFoot" TargetType="Border">
+        <Setter Property="BorderBrush" Value="{DynamicResource LineSoft}" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+        <Setter Property="Padding" Value="12,6" />
+    </Style>
+    <!-- The names SearchGuide.xaml asks for -->
+    <Style x:Key="FixedText" TargetType="TextBlock" BasedOn="{StaticResource WordsFixed}" />
+    <Style x:Key="SubduedText" TargetType="TextBlock" BasedOn="{StaticResource WordsSmall}" />
+    <Style x:Key="GuideBlock" TargetType="Border" BasedOn="{StaticResource SuggestionFoot}">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Suggesting.Guiding}" Value="False">
+                <Setter Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="GuideFieldsLabel" TargetType="TextBlock" BasedOn="{StaticResource WordsSmall}">
+        <Setter Property="Margin" Value="0,2,0,6" />
+    </Style>
+    <Style x:Key="GuideField" TargetType="Button" BasedOn="{StaticResource ButtonBase}">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Margin" Value="0,0,6,6" />
+        <Setter Property="MinHeight" Value="{DynamicResource HeightLine}" />
+        <Setter Property="Padding" Value="8,0" />
+    </Style>
+
+    <!-- The names SaveSearchSheet.xaml asks for -->
+    <Style x:Key="SaveSheetPanel" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource SurfaceOverlay}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LineStrong}" />
+        <Setter Property="BorderThickness" Value="{StaticResource Edge}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusCard}" />
+        <Setter Property="Margin" Value="0,4,0,0" />
+        <Setter Property="Padding" Value="20,16" />
+        <Setter Property="Width" Value="{DynamicResource WidthSheet}" />
+    </Style>
+    <Style x:Key="PlanTitleText" TargetType="TextBlock" BasedOn="{StaticResource WordsTitle}" />
+    <Style x:Key="SheetLabel" TargetType="TextBlock" BasedOn="{StaticResource WordsMuted}">
+        <Setter Property="Margin" Value="0,8,16,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="FormText" TargetType="TextBox" BasedOn="{StaticResource TextField}">
+        <Setter Property="FontFamily" Value="{DynamicResource FaceWords}" />
+    </Style>
+    <Style x:Key="FormNote" TargetType="TextBlock" BasedOn="{StaticResource WordsSmall}">
+        <Setter Property="Margin" Value="0,6,0,0" />
+        <Style.Triggers>
+            <Trigger Property="Text" Value="">
+                <Setter Property="Visibility" Value="Collapsed" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="FormProblem" TargetType="TextBlock" BasedOn="{StaticResource FormNote}">
+        <Setter Property="Foreground" Value="{DynamicResource MeaningProblem}" />
+    </Style>
+    <Style x:Key="PrimaryAction" TargetType="Button" BasedOn="{StaticResource ButtonFilled}" />
+</ResourceDictionary>

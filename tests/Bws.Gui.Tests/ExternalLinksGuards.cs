@@ -229,11 +229,12 @@ public sealed class ExternalLinksGuards
     public void The_scan_reaches_the_file_it_claims_to_cover()
     {
         // The canary. A walk that reads no files, or a rename that makes the search match nothing,
-        // satisfies the assertion above and looks exactly like a guard that works. Six is what the
+        // satisfies the assertion above and looks exactly like a guard that works. Eight is what the
         // links file has - the three declarations, the call the support hand-over makes to Open,
-        // the one Process.Start, and since 2026-09-24 the call the help menu's two pages make to
-        // Open through one builder (UX-GUI-014) - so losing one is a look of its own.
-        Assert.Equal(6, Calls(inLinksFile: true).Count);
+        // the one Process.Start, the call the help menu's two pages make to Open through one builder
+        // (UX-GUI-014), and the two that open a folder: the one of the settings and the one a program
+        // of a service is in - so losing one is a look of its own.
+        Assert.Equal(8, Calls(inLinksFile: true).Count);
     }
 
     [Fact]

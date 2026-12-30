@@ -77,7 +77,16 @@ internal static class Program
         }
 
         var application = new App { RightsAtStart = rights };
-        application.InitializeComponent();
+
+        if (args.Contains(Shell.Asked, StringComparer.Ordinal))
+        {
+            application.TakeTheNewLook();
+        }
+        else
+        {
+            application.InitializeComponent();
+        }
+
 
         return application.Run();
     }
