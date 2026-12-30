@@ -496,10 +496,6 @@ public sealed class AppearanceGuards
         return $"  <{entry.Name.LocalName}>  {key ?? entry.Attribute("TargetType")?.Value ?? "(no key)"}";
     }
 
-    /// <summary>
-    /// Every XAML file that shows something, which is all of them except the two holding the
-    /// values and the application entry point that merges them in.
-    /// </summary>
     /// <summary>The look of the new window, a folder of its own until the old theme files leave with the old window.</summary>
     private static string LookFolder => Path.Combine(SourceTree.Root(), "src", "Bws.Gui", "Look");
 
@@ -550,6 +546,10 @@ public sealed class AppearanceGuards
             .Where(entry => AllowedBesideStyles.Contains(entry.Name.LocalName, StringComparer.Ordinal) != holdsStyles)
             .Select(entry => Path.GetFileName(file) + Describe(entry)))];
 
+    /// <summary>
+    /// Every XAML file that shows something, which is all of them except the two holding the
+    /// values and the application entry point that merges them in.
+    /// </summary>
     private static IEnumerable<string> Views() =>
         Sources.ShippedMarkup()
             .Where(path => !path.StartsWith(LookFolder, StringComparison.OrdinalIgnoreCase))

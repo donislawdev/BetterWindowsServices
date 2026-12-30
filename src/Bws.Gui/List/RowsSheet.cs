@@ -224,7 +224,6 @@ internal sealed class RowsSheet : FrameworkElement
         }
     }
 
-    /// <summary>The page was left. Nothing moves, nothing listens, and the list can be forgotten.</summary>
     /// <summary>A reader keeps the rows it was given. It gets the new ones once the list has a moment, not with every step of a turn.</summary>
     private void TellWhatIsInSight()
     {
@@ -239,6 +238,7 @@ internal sealed class RowsSheet : FrameworkElement
         }
     }
 
+    /// <summary>The page was left. Nothing moves, nothing listens, and the list can be forgotten.</summary>
     private void Leave()
     {
         Scroll.Rest();

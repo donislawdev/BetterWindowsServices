@@ -117,10 +117,6 @@ public sealed class DrawnListMovingTests
     }
 
     /// <summary>
-    /// Asked from another program's side of the window. Inside the program every row answers, and outside it a row that was
-    /// never in sight used to be nothing at all.
-    /// </summary>
-    /// <summary>
     /// Columns that are wider than the list go under the first one and past the edge. What of a cell cannot be seen is no
     /// place for a reader of the screen to point at, and a heading the keyboard comes to is brought into sight.
     /// </summary>
@@ -161,6 +157,10 @@ public sealed class DrawnListMovingTests
         });
     }
 
+    /// <summary>
+    /// Asked from another program's side of the window. Inside the program every row answers, and outside it a row that was
+    /// never in sight used to be nothing at all.
+    /// </summary>
     [Fact]
     public void Another_program_finds_a_row_that_is_out_of_sight()
     {
