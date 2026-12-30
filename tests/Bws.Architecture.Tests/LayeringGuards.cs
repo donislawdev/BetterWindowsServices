@@ -207,9 +207,9 @@ public sealed class LayeringGuards
         // administrator rights has no other mechanism: elevation IS a new process, and the sentence
         // this window has said since 2026-08-05 about a short list had no way out at all.
         //
-        // <b>The exception is narrow in three ways rather than one.</b> It is one assembly, not
-        // three. Activator and AppDomain stay forbidden here, so the shape that catches a stale
-        // generated file in obj still catches it. And
+        // <b>The exception is narrow in three ways rather than one.</b> It is the window and not
+        // the core or the screens. Activator and AppDomain stay forbidden here, so the shape that
+        // catches a stale generated file in obj still catches it. And
         // <see cref="Only_the_named_files_may_start_a_process"/> reads the sources, so
         // the name may appear in the files it names and any other one reddens the build. There were
         // one until 2026-09-23 and there are two since - the Donate button, the owner's decision.

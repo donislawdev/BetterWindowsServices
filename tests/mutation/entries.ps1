@@ -3130,8 +3130,8 @@ $mutations = @(
         Test = 'OutboundGuards.The_module_reader_is_reading_something'
     },
     @{
-        # The list every assembly-reading guard in this project walks. A fourth project under src
-        # would be read by none of them and would redden nothing at all. The one after it came 2026-12-30.
+        # The list every assembly-reading guard in this project walks. A project under src that is
+        # not on it is read by none of them and reddens nothing at all.
         Name = 'outbound: the list of shipped projects still matches what is under src'
         File = 'tests\Bws.Architecture.Tests\GuardedAssemblies.cs'
         From = '["Bws.Core", "Bws.Cli", "Bws.Gui", "Bws.Screens"]'

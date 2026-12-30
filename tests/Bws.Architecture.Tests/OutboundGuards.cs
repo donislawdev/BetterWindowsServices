@@ -274,8 +274,8 @@ public sealed class OutboundGuards
     ///
     /// <b>This is the guard for the guards, and it is the cheapest one in the file.</b> Every
     /// assembly-reading check in this project - layering, licences, the two theories above -
-    /// walks a list written out by hand. A fourth project under <c>src</c> would be read by
-    /// none of them and would redden nothing, which is the failure this project already names
+    /// walks a list written out by hand. A project under <c>src</c> that is not on it is read by
+    /// none of them and reddens nothing, which is the failure this project already names
     /// as the worst kind: a thing that never ran looks exactly like a thing that found nothing.
     /// </summary>
     [Fact]

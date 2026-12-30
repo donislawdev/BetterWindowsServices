@@ -116,7 +116,7 @@ internal static class Texts
         }
     }
 
-    /// <summary>Every key that was loaded, for a guard that wants to check the markup against them.</summary>
+    /// <summary>Every key that was loaded, for the window to put into its resources one by one.</summary>
     internal static IReadOnlyCollection<string> Keys => Strings.Keys;
 
     private static Dictionary<string, string> Load() =>

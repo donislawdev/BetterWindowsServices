@@ -17,7 +17,7 @@ namespace Bws.Screens;
 ///
 /// <b>THREE PARTS RATHER THAN A LIST OF THEM, and that is a limit said out loud.</b> One name per
 /// sentence is what the owner asked for - the title and each step - and three parts can be drawn
-/// by three runs in a theme file, which cannot name a type of this assembly (`docs/10` trap 10).
+/// by three runs in a theme file, which names no type of this program at all (`docs/10` trap 10).
 /// A sentence naming several entries - a warning listing what comes along - would need a list and
 /// a view that is not a theme file.
 /// </summary>
