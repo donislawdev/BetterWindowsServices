@@ -32,13 +32,6 @@ internal sealed class LookHost : IDisposable
     private readonly Border _root;
 
     /// <summary>
-    /// What failed on the thread of the window while nobody waited for it, as in a template that is read when its control
-    /// is first laid out. Without this the thread ends there, and the run waits for it for ever and says nothing
-    /// (2026-12-30).
-    /// </summary>
-    private Exception? _mishap;
-
-    /// <summary>
     /// Holds the resources of the application for as long as the tests run. Two older tests give them to an element of
     /// their own. WPF remembers such an owner weakly, and once the last one was collected, the next file added to the
     /// resources ends the whole program without a word about why (2026-12-30, only on machines with four cores).
@@ -49,7 +42,6 @@ internal sealed class LookHost : IDisposable
     {
         _holds ??= new FrameworkElement { Resources = Application.Current.Resources };
         _root = new Border { Width = wide, Height = Tall };
-        _root.Dispatcher.UnhandledException += Failed;
         // Before it is filled: a file that is read looks for the names of the ones before it.
         Application.Current.Resources.MergedDictionaries.Add(_look);
         Look.Begin(_look, choice);
@@ -80,14 +72,12 @@ internal sealed class LookHost : IDisposable
 
         try
         {
-            made.host.Settle();
+            WpfHost.Settled();
         }
-        catch (InvalidOperationException failed)
+        catch (InvalidOperationException)
         {
-            // It says once what failed, and taking the window away says it no second time.
-            made.host._mishap = null;
             made.host.Dispose();
-            throw new InvalidOperationException(failed.Message, failed);
+            throw;
         }
 
         return made;
@@ -97,13 +87,13 @@ internal sealed class LookHost : IDisposable
     internal void Leave()
     {
         WpfHost.On(() => _root.Child = null);
-        Settle();
+        WpfHost.Settled();
     }
 
     internal void Return(FrameworkElement shown)
     {
         WpfHost.On(() => _root.Child = shown);
-        Settle();
+        WpfHost.Settled();
     }
 
     /// <summary>Our own files of the look, without those of the library.</summary>
@@ -141,7 +131,7 @@ internal sealed class LookHost : IDisposable
     {
         try
         {
-            Settle();
+            WpfHost.Settled();
         }
         finally
         {
@@ -150,24 +140,7 @@ internal sealed class LookHost : IDisposable
                 _root.Child = null;
                 _window.Dispose();
                 Application.Current.Resources.MergedDictionaries.Remove(_look);
-                _root.Dispatcher.UnhandledException -= Failed;
             });
         }
-    }
-
-    private void Settle()
-    {
-        WpfHost.Settled();
-
-        if (_mishap is { } mishap)
-        {
-            throw new InvalidOperationException("Something the window did by itself failed: " + mishap.Message, mishap);
-        }
-    }
-
-    private void Failed(object sender, DispatcherUnhandledExceptionEventArgs e)
-    {
-        _mishap = e.Exception;
-        e.Handled = true;
     }
 }

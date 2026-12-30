@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
+using System.Windows.Threading;
 
 namespace Bws.Gui.Tests;
 
@@ -183,6 +184,8 @@ public sealed class LookTests
     [Fact]
     public void Every_picture_fits_into_its_room_in_every_size()
     {
+        // The application of the tests, without which nobody knows what such an address means.
+        _ = WpfHost.Resources;
         var pictures = WpfHost.On(() =>
         {
             var icons = new ResourceDictionary { Source = new Uri("pack://application:,,,/BetterWindowsServices;component/Look/Icons.xaml") };
@@ -201,6 +204,19 @@ public sealed class LookTests
 
             Assert.True(Rect.Inflate(new Rect(0, 0, pixels, pixels), 1, 1).Contains(bounds), $"{name} in {pixels} pixels takes {bounds}.");
         }
+    }
+
+    /// <summary>
+    /// A template that fails when it is first laid out fails while nobody waits for it. The tests hear of it, and the thread
+    /// they share goes on.
+    /// </summary>
+    [Fact]
+    public void What_the_window_does_by_itself_is_said_when_it_fails()
+    {
+        WpfHost.On(() => { _ = Dispatcher.CurrentDispatcher.BeginInvoke(() => throw new FormatException("nobody waited")); });
+
+        Assert.Contains("nobody waited", Assert.Throws<InvalidOperationException>(WpfHost.Settled).Message, StringComparison.Ordinal);
+        Assert.Equal(3, WpfHost.On(() => 3));
     }
 
     private static FrameworkElement Wearing(string name, Style style)

@@ -31,11 +31,79 @@ namespace Bws.Gui.Tests;
 /// </summary>
 internal static class WpfHost
 {
+    /// <summary>
+    /// What failed on the interface thread by itself: in a timer, a template, a callback nobody waited for. Left alone it
+    /// ends the thread, and then every later test waits for it for ever and the run says nothing at all (2026-12-30).
+    /// </summary>
+    private static Exception? _stray;
+
     /// <summary>Runs something on the interface thread and brings back what it returned.</summary>
-    internal static T On<T>(Func<T> work) => Thread.Value.Invoke(work);
+    internal static T On<T>(Func<T> work)
+    {
+        SayWhatFailed();
+
+        return Turn(work, DispatcherPriority.Send);
+    }
 
     /// <summary>Runs something on the interface thread.</summary>
-    internal static void On(Action work) => Thread.Value.Invoke(work);
+    internal static void On(Action work)
+    {
+        SayWhatFailed();
+        Turn(work, DispatcherPriority.Send);
+    }
+
+    private static void Turn(Action work, DispatcherPriority priority) => Turn(
+        () =>
+        {
+            work();
+
+            return true;
+        },
+        priority);
+
+    /// <summary>
+    /// How long a test waits for the thread before it says that it got no turn. Afterwards the rest of the run hardly
+    /// waits, or a thousand tests would each take as long to say the same.
+    /// </summary>
+    private static TimeSpan _patience = TimeSpan.FromMinutes(2);
+
+    /// <summary>
+    /// One turn on the thread. It can be refused by a thread that is gone, that is busy for ever, or that always has
+    /// something more urgent to do. All three stopped a whole run without naming a test.
+    /// </summary>
+    private static T Turn<T>(Func<T> work, DispatcherPriority priority)
+    {
+        if (Thread.Value.CheckAccess())
+        {
+            return Thread.Value.Invoke(work, priority);
+        }
+
+        var turn = Thread.Value.InvokeAsync(work, priority);
+        var state = turn.Wait(_patience);
+
+        if (state == DispatcherOperationStatus.Completed)
+        {
+            return turn.Result;
+        }
+
+        turn.Abort();
+        var waited = _patience;
+        _patience = TimeSpan.FromMilliseconds(100);
+
+        throw new TimeoutException($"The thread of the window gave this test no turn in {waited} ({state}, {priority}). If other tests say the same, only the first of them is about something.");
+    }
+
+    /// <summary>
+    /// The first test that comes here afterwards turns red with it. That can be the one after the test that caused it,
+    /// because they share the thread, and the stack inside says whose it was.
+    /// </summary>
+    private static void SayWhatFailed()
+    {
+        if (Interlocked.Exchange(ref _stray, null) is { } stray)
+        {
+            throw new InvalidOperationException("Something the window did by itself failed: " + stray.Message, stray);
+        }
+    }
 
     /// <summary>
     /// Waits until bindings and triggers have caught up, before anything asks what the window shows.
@@ -52,8 +120,11 @@ internal static class WpfHost
     /// ContextIdle rather than Background: it is below every priority WPF uses for binding and
     /// layout, so an empty callback at that level cannot run until they have.
     /// </summary>
-    internal static void Settled() =>
-        Thread.Value.Invoke(() => { }, DispatcherPriority.ContextIdle);
+    internal static void Settled()
+    {
+        Turn(() => { }, DispatcherPriority.ContextIdle);
+        SayWhatFailed();
+    }
 
     /// <summary>
     /// The words a TextBlock draws, run by run - for a block built from runs, whose Text answers
@@ -152,7 +223,7 @@ internal static class WpfHost
     /// </summary>
     internal static MainWindow Attached(MainWindow window)
     {
-        Thread.Value.Invoke(() => { }, DispatcherPriority.Input);
+        Turn(() => { }, DispatcherPriority.Input);
 
         return window;
     }
@@ -308,6 +379,7 @@ internal static class WpfHost
         var thread = new System.Threading.Thread(() =>
         {
             dispatcher = Dispatcher.CurrentDispatcher;
+            dispatcher.UnhandledException += (_, failed) => (_stray, failed.Handled) = (failed.Exception, true);
 
             ready.Set();
 

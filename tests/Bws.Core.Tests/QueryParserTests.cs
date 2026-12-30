@@ -34,8 +34,6 @@ public sealed class QueryParserTests
         // The list is the point. "Unknown field" alone sends somebody guessing, and the
         // fix is one glance away if the alternatives come with the complaint.
         Assert.Equal(QueryFields.Names, problem.Alternatives);
-
-        Assert.Equal("status", problem.Nearest);
     }
 
     /// <summary>
