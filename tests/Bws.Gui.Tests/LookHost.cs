@@ -41,6 +41,14 @@ internal sealed class LookHost : IDisposable
     private LookHost(double wide, LookChoice choice)
     {
         _holds ??= new FrameworkElement { Resources = Application.Current.Resources };
+
+        // Windows older tests left open would put on the new look as well, all of them and at every change of it. On four
+        // cores that never came to rest.
+        foreach (var older in Application.Current.Windows.Cast<Window>().ToList())
+        {
+            older.Close();
+        }
+
         _root = new Border { Width = wide, Height = Tall };
         // The words first, while nobody uses the dictionary. Put into one the application holds, every single word makes all
         // windows older tests left open look for their resources again, and four cores of CI never got to the end of it.
