@@ -85,7 +85,15 @@ public sealed class AnalyzerRuleGuards
         "[*.cs] dotnet_diagnostic.CS1591.severity = none",
         "[*.cs] dotnet_diagnostic.CS1573.severity = none",
         "[tests/**.cs] dotnet_diagnostic.CA2007.severity = none",
+        UnneededUsingsAreLeft,
     ];
+
+    /// <summary>
+    /// The one rule switched off for a while rather than for good, 2026-12-30: the models of the window move to
+    /// Bws.Screens in parts, and a file that waits to be deleted with the old window keeps its old using line until then.
+    /// </summary>
+    private const string UnneededUsingsAreLeft =
+        "[{src/Bws.Gui,tests/Bws.Gui.Tests,tests/Bws.Integration.Tests}/**.cs] dotnet_diagnostic.IDE0005.severity = none";
 
     /// <summary>
     /// Every way the code steps around the compiler, counted by rule, measured 2026-09-23. Exact,
@@ -191,6 +199,17 @@ public sealed class AnalyzerRuleGuards
             Environment.NewLine + "Set twice, so the later one wins:" + Environment.NewLine + string.Join(Environment.NewLine, twice) +
             Environment.NewLine + "Lines the compiler ignores without a word:" + Environment.NewLine + string.Join(Environment.NewLine, unreadable));
     }
+
+    /// <summary>
+    /// A rule switched off "for now" stays off for years, because nothing says when now is over. This does: the folder the
+    /// old models live in goes away with the old window, and on that day the section has to go with it.
+    /// </summary>
+    [Fact]
+    public void The_pass_for_unneeded_usings_ends_with_the_folder_it_waits_for() =>
+        Assert.True(
+            Directory.Exists(Path.Combine(SourceTree.Root(), "src", "Bws.Gui", "ViewModels")) == Recorded.Contains(UnneededUsingsAreLeft, StringComparer.Ordinal),
+            "src/Bws.Gui/ViewModels is gone, so nothing waits any more. Take the IDE0005 section for the window out of " +
+            ".editorconfig and off the list in this file, and delete the using lines the build then names.");
 
     [Fact]
     public void The_build_file_scan_reads_every_project_in_the_solution()

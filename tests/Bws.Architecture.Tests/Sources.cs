@@ -47,7 +47,7 @@ internal static class Sources
     ///
     /// The whole tree rather than src/ alone, and that is deliberate: a test project pulling a
     /// vulnerable package in, or switching an analyser off, is the same problem wearing a different
-    /// hat, and this repository has six of them against three shipped projects. Moved here from
+    /// hat, and this repository has more of them than it has shipped projects. Moved here from
     /// SupplyChainGuards on 2026-09-23, when AnalyzerRuleGuards became the second guard reading it.
     /// </summary>
     internal static IEnumerable<string> BuildFiles() =>

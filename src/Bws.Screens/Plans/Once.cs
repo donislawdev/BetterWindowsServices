@@ -1,4 +1,4 @@
-namespace Bws.Gui.ViewModels;
+namespace Bws.Screens;
 
 /// <summary>
 /// An answer worked out once for what it is about, and handed out again until it is asked about something else.

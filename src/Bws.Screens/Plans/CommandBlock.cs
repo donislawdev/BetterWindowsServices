@@ -1,4 +1,4 @@
-namespace Bws.Gui.ViewModels;
+namespace Bws.Screens;
 
 /// <summary>
 /// One block of commands on the plan sheet - the equivalent commands before a run, the way back
@@ -14,7 +14,7 @@ namespace Bws.Gui.ViewModels;
 /// the threshold gives up, and "Copy all" plus selecting inside the field is what stays. The
 /// owner's decision of the same day.
 ///
-/// <b>A TYPE RATHER THAN MORE PROPERTIES ON <see cref="Planned"/></b>, which stood at the ceiling
+/// <b>A TYPE RATHER THAN MORE PROPERTIES ON <c>Planned</c></b>, which stood at the ceiling
 /// of methods a type may carry. Whether a block has anything, more than one thing, what it copies
 /// and how it is shown are one answer about one list, and both blocks ask it the same way - so this
 /// replaced the six properties that used to answer it twice.
@@ -24,7 +24,7 @@ namespace Bws.Gui.ViewModels;
 /// </summary>
 /// <remarks>
 /// Public because WPF cannot see an internal type from outside this assembly - the reason
-/// <see cref="PlanLine"/> gives.
+/// <c>PlanLine</c> gives.
 /// </remarks>
 public sealed class CommandBlock
 {

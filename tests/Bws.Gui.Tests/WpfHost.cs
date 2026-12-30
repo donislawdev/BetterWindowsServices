@@ -408,22 +408,10 @@ internal static class WpfHost
 
         // And the language, the same way App.xaml.cs puts it there. Without it every heading and
         // every menu item in the markup resolves to nothing - which is not an error and would
-        // make a window built here quietly unlike the one that ships.
-        PutTheLanguageIn(application.Resources);
+        // make a window built here quietly unlike the one that ships. The product's own method
+        // rather than a copy of it, because a copy would drift.
+        App.PutTheWordsIn(application.Resources);
 
         return application.Resources;
     }));
-
-
-    /// <summary>
-    /// Reaches the product's own text loader, which is internal on purpose.
-    ///
-    /// Reflection rather than a copy of the file, because a copy would drift and this is checking
-    /// the shipped window rather than an arrangement invented here.
-    /// </summary>
-    private static void PutTheLanguageIn(ResourceDictionary resources) =>
-        typeof(MainWindow).Assembly
-            .GetType("Bws.Gui.Texts", throwOnError: true)!
-            .GetMethod("PutInto", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!
-            .Invoke(null, [resources]);
 }

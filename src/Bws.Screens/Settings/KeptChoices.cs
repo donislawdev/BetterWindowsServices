@@ -2,7 +2,7 @@ using System.IO;
 using System.Text.Json.Nodes;
 using Bws.Core;
 
-namespace Bws.Gui.ViewModels;
+namespace Bws.Screens;
 
 /// <summary>
 /// The settings somebody chooses on the settings page and the preferences file keeps - the language and
@@ -11,7 +11,7 @@ namespace Bws.Gui.ViewModels;
 /// schema 9 (`docs/PROJEKT-START-I-ADMIN-20261208.md`, decisions D2 and D3 of 2026-12-08).
 ///
 /// <b>THEIR OWN TYPE, AND IT KNOWS NOTHING ELSE IN THE WINDOW - that is the reason it exists.</b> The
-/// language is read inside the static initialiser of <see cref="Texts"/>, before the first sentence
+/// language is read inside the static initialiser of <c>Texts</c>, before the first sentence
 /// exists, so whatever reads it may not touch a type whose own start-up could ask Texts for a word -
 /// it would meet Texts half built. <c>PreferencesFile.Read</c> is out for that reason and one more: on a
 /// broken file it moves the file aside, which has to stay the window's move, made where it can say so.
@@ -19,7 +19,7 @@ namespace Bws.Gui.ViewModels;
 /// touches nothing. The request for rights is read earlier still, in Program.Main before anything of WPF
 /// exists, and for the same reasons it goes through the same <see cref="Peek"/>.
 ///
-/// <b>ONE READER OF EACH KEY FOR BOTH ROADS.</b> <see cref="ColumnLayouts.Read"/> takes these keys
+/// <b>ONE READER OF EACH KEY FOR BOTH ROADS.</b> <c>ColumnLayouts.Read</c> takes these keys
 /// through <see cref="From"/>, and so does <see cref="Peek"/> - two readers of one hostile key would drift
 /// the first time either was changed. The same goes for the file as a whole: <see cref="FromText"/> and
 /// ColumnLayouts.Read both ask <c>PreferencesDocument.Open</c> whether it is a file of ours, and

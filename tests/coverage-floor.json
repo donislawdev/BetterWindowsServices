@@ -2,11 +2,13 @@
   "anywhere": {
     "Bws.Core": 89.6,
     "Bws.Gui": 91.5,
-    "Bws.Cli": 80.0
+    "Bws.Cli": 80.0,
+    "Bws.Screens": 96.2
   },
   "everything": {
     "Bws.Core": 91.3,
     "Bws.Gui": 88.3,
-    "Bws.Cli": 14.1
+    "Bws.Cli": 14.1,
+    "Bws.Screens": 96.2
   }
 }

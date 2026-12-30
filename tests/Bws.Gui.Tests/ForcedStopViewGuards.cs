@@ -42,7 +42,7 @@ public sealed class ForcedStopViewGuards
         var offers = WpfHost.On(() => window.PlanPanel.OfferLines);
 
         Assert.NotEmpty(offers);
-        Assert.All(offers, offer => Assert.Equal(Bws.Gui.Texts.Of("gui.plan.offer.forceStop"), offer));
+        Assert.All(offers, offer => Assert.Equal(Texts.Of("gui.plan.offer.forceStop"), offer));
 
         // AND THE TEMPLATE REALLY DRAWS A BUTTON THAT CARRIES ITS OWN FAILURE, which is the half a
         // model can be perfectly right about while the markup delivers nothing.
@@ -97,13 +97,13 @@ public sealed class ForcedStopViewGuards
         // THE REASON CAME ACROSS, which is the only thing left saying what happened before - the
         // sheet that knew it is gone by now.
         Assert.StartsWith(
-            Bws.Gui.Texts.Of("gui.plan.because.timedOut"),
+            Texts.Of("gui.plan.because.timedOut"),
             WpfHost.On(() => window.PlanPanel.Notice.Text),
             StringComparison.Ordinal);
 
         // AND NOTHING HAS BEEN CARRIED OUT. The new sheet is a question, so it says so.
         Assert.Contains(
-            Bws.Gui.Texts.Of("gui.plan.notice.notYet"),
+            Texts.Of("gui.plan.notice.notYet"),
             WpfHost.On(() => window.PlanPanel.Notice.Text),
             StringComparison.Ordinal);
 
@@ -178,7 +178,7 @@ public sealed class ForcedStopViewGuards
 
         var said = WpfHost.On(() => window.PlanPanel.CarryOut.Content as string);
 
-        Assert.Equal(Bws.Gui.Texts.Of("gui.plan.carryOut.forceStop.one", "Print Spooler"), said);
+        Assert.Equal(Texts.Of("gui.plan.carryOut.forceStop.one", "Print Spooler"), said);
 
         WpfHost.On(window.Close);
     }

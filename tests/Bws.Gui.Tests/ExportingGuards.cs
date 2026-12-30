@@ -40,7 +40,7 @@ public sealed class ExportingGuards
         Assert.Equal(2, lines.Length);
 
         Assert.Equal(
-            Bws.Gui.Texts.Of("gui.column.name") + "," + Bws.Gui.Texts.Of("gui.column.displayName"),
+            Texts.Of("gui.column.name") + "," + Texts.Of("gui.column.displayName"),
             lines[0]);
 
         Assert.Equal("Spooler,Print Spooler", lines[1]);
@@ -60,7 +60,7 @@ public sealed class ExportingGuards
     {
         var text = Exporting.AsCsv(["serviceName"], [], ",");
 
-        Assert.Equal(Bws.Gui.Texts.Of("gui.column.name") + Environment.NewLine, text);
+        Assert.Equal(Texts.Of("gui.column.name") + Environment.NewLine, text);
     }
 
     /// <summary>
@@ -388,7 +388,7 @@ public sealed class ExportingGuards
         template.StandsAlsoFor([EntryRow.Of(Rows.Entry("CDPUserSvc_1a")), EntryRow.Of(Rows.Entry("CDPUserSvc_2b"))]);
 
         Assert.Equal(
-            Exporting.Wrote(1, "services.csv") + " " + Bws.Gui.Texts.Of("gui.export.folded.many", 2),
+            Exporting.Wrote(1, "services.csv") + " " + Texts.Of("gui.export.folded.many", 2),
             Exporting.Done([template], "services.csv"));
     }
 

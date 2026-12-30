@@ -1,6 +1,6 @@
 using Bws.Core.Planning;
 
-namespace Bws.Gui.ViewModels;
+namespace Bws.Screens;
 
 /// <summary>
 /// A form on the plan sheet: a question asked by filling it in, with the plan for what it says put under it each

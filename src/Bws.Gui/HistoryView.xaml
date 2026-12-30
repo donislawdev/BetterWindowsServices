@@ -8,7 +8,7 @@
     <!--
         WHO CHANGED WHAT ON THIS MACHINE, AS FAR BACK AS THE SYSTEM LOG REACHES - `D7` in the window since
         2026-10-20 (`docs/PROJEKT-DRUGA-POLOWA-AUDYTU-20261014.md` section 10, J2). Bound to a
-        ViewModels.HistorySheet, which stays for as long as this is up and is filled again by every reading.
+        HistorySheet, which stays for as long as this is up and is filled again by every reading.
 
         IN PLACE OF THE LIST, LIKE THE COMPARISON - opened from "Audit" (owner's decision J2-a), and the
         window collapses the list's own controls while this is up, because they act on a list that is not

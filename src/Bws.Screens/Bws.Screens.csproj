@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    WHAT THE SCREENS SAY AND DO, WITHOUT DRAWING ANY OF IT. The rows of the list and its columns, the words of a plan,
+    the filters, the settings, the sentences and their translations. The window draws this with WPF, and an interface in
+    the terminal is meant to stand on the same project later. ADR-33 carries the decision.
+
+    So nothing here may name WPF or the console, and that is held twice: UseWPF is not set, so WPF does not compile, and
+    LayeringGuards reads the compiled assembly for both.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\Bws.Core\Bws.Core.csproj" />
+  </ItemGroup>
+
+  <!--
+    The implicit usings of a project with WPF leave these two out, and the files here came from one. Left as they were
+    there on purpose: a file that reads the disk says so in its first lines, and nothing here speaks to a network (ADR-19).
+  -->
+  <ItemGroup>
+    <Using Remove="System.IO" />
+    <Using Remove="System.Net.Http" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      Opened to the window by name, and to the tests that ask about it. Most of what is here is internal, and what is
+      public is public to this program only: nobody outside it is meant to build on this. DeadCodeGuards names a type
+      nobody uses either way.
+    -->
+    <InternalsVisibleTo Include="BetterWindowsServices" />
+    <InternalsVisibleTo Include="Bws.Gui.Tests" />
+    <InternalsVisibleTo Include="Bws.Integration.Tests" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <!-- Windows shows this as the file description, in properties and in Task Manager. -->
+    <AssemblyTitle>Better Windows Services (screens)</AssemblyTitle>
+  </PropertyGroup>
+
+</Project>

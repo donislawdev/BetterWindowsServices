@@ -29,6 +29,7 @@ public sealed class LayeringGuards
     // through GuardedAssemblies, and the theory below proves it is the one the compiled file carries.
     private static string Cli => GuardedAssemblies.AssemblyNameOf("Bws.Cli");
     private static string Gui => GuardedAssemblies.AssemblyNameOf("Bws.Gui");
+    private static string Screens => GuardedAssemblies.AssemblyNameOf("Bws.Screens");
 
     [Fact]
     public void The_core_never_references_a_presentation_project()
@@ -37,6 +38,7 @@ public sealed class LayeringGuards
 
         Assert.DoesNotContain(Cli, core.AssemblyReferences);
         Assert.DoesNotContain(Gui, core.AssemblyReferences);
+        Assert.DoesNotContain(Screens, core.AssemblyReferences);
     }
 
     [Fact]
@@ -47,6 +49,24 @@ public sealed class LayeringGuards
     }
 
     /// <summary>
+    /// What the screens say and do stands under the window and beside the command line. The window draws it, and an
+    /// interface in the terminal is meant to draw the same thing one day - so it may name neither of the two programs,
+    /// and the command line has no use for words written for a window.
+    /// </summary>
+    [Fact]
+    public void The_screens_and_the_command_line_never_reference_each_other_and_the_screens_never_the_window()
+    {
+        var screens = AssemblyFacts.Of("Bws.Screens");
+
+        Assert.DoesNotContain(Gui, screens.AssemblyReferences);
+        Assert.DoesNotContain(Cli, screens.AssemblyReferences);
+        Assert.DoesNotContain(Screens, AssemblyFacts.Of("Bws.Cli").AssemblyReferences);
+
+        // The other half, without which the three lines above would hold for a project nobody uses.
+        Assert.Contains(Screens, AssemblyFacts.Of("Bws.Gui").AssemblyReferences);
+    }
+
+    /// <summary>
     /// The two guards above assert that a name is absent, and an absent name is the easiest thing
     /// in the world to assert: a name nothing could ever carry is absent everywhere. This ties the
     /// name read from the project file to the name written into the compiled assembly, so that a
@@ -54,9 +74,7 @@ public sealed class LayeringGuards
     /// quietly making the other two vacuous.
     /// </summary>
     [Theory]
-    [InlineData("Bws.Core")]
-    [InlineData("Bws.Cli")]
-    [InlineData("Bws.Gui")]
+    [ClassData(typeof(ShippedProjects))]
     public void The_name_a_guard_asks_about_is_the_name_the_assembly_carries(string project)
     {
         var facts = AssemblyFacts.Of(project);
@@ -64,39 +82,61 @@ public sealed class LayeringGuards
         Assert.Equal(GuardedAssemblies.AssemblyNameOf(project), facts.Name);
     }
 
-    [Fact]
-    public void The_core_never_references_a_user_interface_assembly()
+    /// <summary>
+    /// Neither the core nor the screens know WPF. For the core that is <c>ADR-3</c>. For the screens it is what keeps them
+    /// usable by an interface in the terminal, and it is lost one harmless-looking type at a time - a colour, a key, a
+    /// visibility (<c>ADR-33</c>).
+    /// </summary>
+    [Theory]
+    [InlineData("Bws.Core")]
+    [InlineData("Bws.Screens")]
+    public void The_core_and_the_screens_never_reference_a_user_interface_assembly(string projectName)
     {
-        var core = AssemblyFacts.Of("Bws.Core");
+        var assembly = AssemblyFacts.Of(projectName);
 
         var found = UserInterfaceAssemblies
-            .Where(core.AssemblyReferences.Contains)
+            .Where(assembly.AssemblyReferences.Contains)
             .ToArray();
 
         Assert.True(
             found.Length == 0,
-            $"Bws.Core links against user interface assemblies: {string.Join(", ", found)}. " +
-            "The core must not know that an interface exists (ADR-3).");
+            $"{projectName} links against user interface assemblies: {string.Join(", ", found)}. " +
+            "Only the window may know that WPF exists (ADR-3, ADR-33).");
     }
 
+    /// <summary>
+    /// The guard above asserts that names are absent, so it has to be shown a program that carries them. A WPF whose
+    /// assemblies were renamed would otherwise leave it green for good.
+    /// </summary>
     [Fact]
-    public void The_core_never_writes_to_the_console()
+    public void The_window_is_where_those_assemblies_are()
     {
-        var core = AssemblyFacts.Of("Bws.Core");
+        var window = AssemblyFacts.Of("Bws.Gui");
+
+        Assert.Contains("PresentationFramework", window.AssemblyReferences);
+        Assert.Contains("PresentationCore", window.AssemblyReferences);
+        Assert.Contains("WindowsBase", window.AssemblyReferences);
+        Assert.Contains("System.Console", AssemblyFacts.Of("Bws.Cli").TypeReferences);
+    }
+
+    [Theory]
+    [InlineData("Bws.Core")]
+    [InlineData("Bws.Screens")]
+    public void The_core_and_the_screens_never_write_to_the_console(string projectName)
+    {
+        var assembly = AssemblyFacts.Of(projectName);
 
         // Not a style preference. The core returning data instead of printing it is what
         // keeps the CLI output contract intact: data on standard output, everything else
         // on standard error. A core that prints breaks that the first time it is piped.
         Assert.False(
-            core.TypeReferences.Contains("System.Console"),
-            "Bws.Core names System.Console. The core returns results, the layer above decides " +
+            assembly.TypeReferences.Contains("System.Console"),
+            $"{projectName} names System.Console. It returns results, the layer above decides " +
             "what happens to them (06-STRUKTURA-I-KONWENCJE, part 2, rule 3).");
     }
 
     [Theory]
-    [InlineData("Bws.Core")]
-    [InlineData("Bws.Cli")]
-    [InlineData("Bws.Gui")]
+    [ClassData(typeof(ShippedProjects))]
     public void No_shipped_assembly_reaches_for_the_network(string projectName)
     {
         var assembly = AssemblyFacts.Of(projectName);
@@ -144,9 +184,7 @@ public sealed class LayeringGuards
     /// regression surface rather than being allowed to look complete.
     /// </summary>
     [Theory]
-    [InlineData("Bws.Core")]
-    [InlineData("Bws.Cli")]
-    [InlineData("Bws.Gui")]
+    [ClassData(typeof(ShippedProjects))]
     public void No_shipped_assembly_runs_anything(string projectName)
     {
         var assembly = AssemblyFacts.Of(projectName);
@@ -169,9 +207,9 @@ public sealed class LayeringGuards
         // administrator rights has no other mechanism: elevation IS a new process, and the sentence
         // this window has said since 2026-08-05 about a short list had no way out at all.
         //
-        // <b>The exception is narrow in three ways rather than one.</b> It is one assembly, not
-        // three. Activator and AppDomain stay forbidden here, so the shape that catches a stale
-        // generated file in obj still catches it. And
+        // <b>The exception is narrow in three ways rather than one.</b> It is the window and not
+        // the core or the screens. Activator and AppDomain stay forbidden here, so the shape that
+        // catches a stale generated file in obj still catches it. And
         // <see cref="Only_the_named_files_may_start_a_process"/> reads the sources, so
         // the name may appear in the files it names and any other one reddens the build. There were
         // one until 2026-09-23 and there are two since - the Donate button, the owner's decision.

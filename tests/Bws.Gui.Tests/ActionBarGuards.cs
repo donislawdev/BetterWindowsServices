@@ -50,7 +50,7 @@ public sealed class ActionBarGuards
                 "The reason is bound to a control that will not show a tooltip while it is disabled.");
 
             Assert.Equal(
-                Bws.Gui.Texts.Of("gui.action.needsPick"),
+                Texts.Of("gui.action.needsPick"),
                 WpfHost.On(() => button.ToolTip as string));
         }
 
@@ -77,7 +77,7 @@ public sealed class ActionBarGuards
         Assert.True(WpfHost.On(() => window.Actions.Offering));
 
         Assert.StartsWith(
-            Bws.Gui.Texts.Of("gui.action.stop.hint"),
+            Texts.Of("gui.action.stop.hint"),
             WpfHost.On(() => window.Actions.Stop.ToolTip as string),
             StringComparison.Ordinal);
 
@@ -196,7 +196,7 @@ public sealed class ActionBarGuards
         Assert.Equal(Visibility.Visible, WpfHost.On(() => refused.ElevateButton.Visibility));
 
         Assert.Equal(
-            Bws.Gui.Texts.Of("gui.action.elevate"),
+            Texts.Of("gui.action.elevate"),
             WpfHost.On(() => refused.ElevateButton.Content as string));
 
         WpfHost.On(refused.Close);
@@ -242,10 +242,10 @@ public sealed class ActionBarGuards
         // that built it and throws on the property that holds its text.
         Assert.Equal(
             [
-                Bws.Gui.Texts.Of("gui.cell.start.automatic"),
-                Bws.Gui.Texts.Of("gui.cell.start.delayed", Bws.Gui.Texts.Of("gui.cell.start.automatic")),
-                Bws.Gui.Texts.Of("gui.cell.start.manual"),
-                Bws.Gui.Texts.Of("gui.cell.start.disabled")
+                Texts.Of("gui.cell.start.automatic"),
+                Texts.Of("gui.cell.start.delayed", Texts.Of("gui.cell.start.automatic")),
+                Texts.Of("gui.cell.start.manual"),
+                Texts.Of("gui.cell.start.disabled")
             ],
             WpfHost.On(() => items.Select(item => item.Header as string).ToList()));
 
@@ -268,14 +268,14 @@ public sealed class ActionBarGuards
         // to Disabled": the word for an ask fell through a discard arm to restarting. The panel
         // title is the line somebody reads before changing a machine.
         Assert.Contains(
-            Bws.Gui.Texts.Of("gui.plan.doing.setStartType"),
+            Texts.Of("gui.plan.doing.setStartType"),
             WpfHost.Drawn(window.PlanPanel.Heading),
             StringComparison.Ordinal);
 
         var steps = WpfHost.On(() => string.Join(" ", window.PlanPanel.StepLines));
 
         Assert.Contains("Spooler", steps, StringComparison.Ordinal);
-        Assert.Contains(Bws.Gui.Texts.Of("gui.cell.start.disabled"), steps, StringComparison.Ordinal);
+        Assert.Contains(Texts.Of("gui.cell.start.disabled"), steps, StringComparison.Ordinal);
 
         // AND THE COMMAND TO PASTE, WHICH FOR ONE DAY WAS NOT THERE. What stood here asserted the
         // absence - the window learned this verb before the command line had a word for it, so a

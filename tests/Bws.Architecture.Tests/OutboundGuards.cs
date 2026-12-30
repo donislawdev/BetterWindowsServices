@@ -7,7 +7,7 @@ namespace Bws.Architecture.Tests;
 ///
 /// <b>What was already held, so that this class is read as the addition it is.</b>
 /// <c>LayeringGuards.No_shipped_assembly_reaches_for_the_network</c> refuses any reference to
-/// <c>System.Net.*</c> in the three assemblies that ship, read out of their compiled metadata
+/// <c>System.Net.*</c> in the assemblies that ship, read out of their compiled metadata
 /// rather than out of their source. That covers the whole managed surface - an
 /// <c>HttpClient</c>, a <c>TcpClient</c>, a name lookup - and it covers it in the one place
 /// that cannot be argued with by formatting or by a comment.
@@ -67,12 +67,10 @@ namespace Bws.Architecture.Tests;
 public sealed class OutboundGuards
 {
     /// <summary>
-    /// Every native module the three shipped assemblies bind is one somebody wrote down.
+    /// Every native module the shipped assemblies bind is one somebody wrote down.
     /// </summary>
     [Theory]
-    [InlineData("Bws.Core")]
-    [InlineData("Bws.Cli")]
-    [InlineData("Bws.Gui")]
+    [ClassData(typeof(ShippedProjects))]
     public void Every_native_module_a_shipped_assembly_binds_is_registered(string projectName)
     {
         var assembly = AssemblyFacts.Of(projectName);
@@ -101,9 +99,7 @@ public sealed class OutboundGuards
     /// reader of a red build is most tempted to make, because it turns the build green.
     /// </summary>
     [Theory]
-    [InlineData("Bws.Core")]
-    [InlineData("Bws.Cli")]
-    [InlineData("Bws.Gui")]
+    [ClassData(typeof(ShippedProjects))]
     public void No_shipped_assembly_binds_a_networking_module(string projectName)
     {
         var assembly = AssemblyFacts.Of(projectName);
@@ -278,8 +274,8 @@ public sealed class OutboundGuards
     ///
     /// <b>This is the guard for the guards, and it is the cheapest one in the file.</b> Every
     /// assembly-reading check in this project - layering, licences, the two theories above -
-    /// walks a list written out by hand. A fourth project under <c>src</c> would be read by
-    /// none of them and would redden nothing, which is the failure this project already names
+    /// walks a list written out by hand. A project under <c>src</c> that is not on it is read by
+    /// none of them and reddens nothing, which is the failure this project already names
     /// as the worst kind: a thing that never ran looks exactly like a thing that found nothing.
     /// </summary>
     [Fact]

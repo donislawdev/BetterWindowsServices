@@ -1,12 +1,10 @@
-namespace Bws.Gui.ViewModels;
+namespace Bws.Screens;
 
 /// <summary>
 /// The vocabulary of shapes a cell can wear.
 ///
-/// <b>A code, not a colour.</b> The view model may not name a brush: `Bws.Integration.Tests`
-/// references this assembly deliberately WITHOUT UseWPF, so the fact that no view model knows
-/// what WPF is gets proved by that project compiling at all. A brush here would end that, and
-/// end it silently.
+/// <b>A code, not a colour.</b> Nothing in this project may name a brush: it is built without WPF,
+/// so a brush here does not compile, and LayeringGuards reads the built assembly for the rest.
 ///
 /// So the mapping from a code to a colour lives in Themes/List.xaml, in the mark styles that
 /// trigger on these codes, and the colours they reach for are named in Themes/Values.xaml, where

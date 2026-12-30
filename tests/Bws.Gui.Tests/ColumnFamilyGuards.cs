@@ -50,7 +50,7 @@ public sealed class ColumnFamilyGuards
         // glossary's word, where it was "unknown" before. This test finds the second phase by
         // that word, so it changed in the same edit as the word: left on the old one it would
         // have found no unread cell at all and passed over nothing.
-        var unknown = Bws.Gui.Texts.Of("gui.cell.notRead");
+        var unknown = Texts.Of("gui.cell.notRead");
 
         // The first phase complete and the second phase untouched, which is the state every row is
         // in the moment a listing arrives and before anybody has asked for anything.

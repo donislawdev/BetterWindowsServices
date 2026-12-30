@@ -71,8 +71,8 @@ public sealed class EmptyStateTests
 
         // Not the sentence about a query, and not the one about the manager handing over nothing -
         // the manager handed over a service, it is just not on this list.
-        Assert.Equal(Bws.Gui.Texts.Of("gui.empty.noDrivers"), model.Says.ListMessage);
-        Assert.Equal(Bws.Gui.Texts.Of("gui.empty.otherListWayOut"), model.Says.ListWayOut);
+        Assert.Equal(Texts.Of("gui.empty.noDrivers"), model.Says.ListMessage);
+        Assert.Equal(Texts.Of("gui.empty.otherListWayOut"), model.Says.ListWayOut);
     }
 
     /// <summary>
@@ -98,7 +98,7 @@ public sealed class EmptyStateTests
 
         Assert.Empty(model.Rows);
         Assert.Equal(ListFace.AskedElsewhere, model.Says.Face);
-        Assert.Equal(Bws.Gui.Texts.Of("gui.empty.askedForDrivers"), model.Says.ListMessage);
+        Assert.Equal(Texts.Of("gui.empty.askedForDrivers"), model.Says.ListMessage);
 
         // And the mirror, so the sentence is not one direction with the other left to chance.
         model.Scope = EntryScope.Drivers;
@@ -106,7 +106,7 @@ public sealed class EmptyStateTests
 
         Assert.Empty(model.Rows);
         Assert.Equal(ListFace.AskedElsewhere, model.Says.Face);
-        Assert.Equal(Bws.Gui.Texts.Of("gui.empty.askedForServices"), model.Says.ListMessage);
+        Assert.Equal(Texts.Of("gui.empty.askedForServices"), model.Says.ListMessage);
     }
 
     /// <summary>
@@ -133,15 +133,15 @@ public sealed class EmptyStateTests
 
         // On a named list the way out offers both real doors: empty the box, or widen the list.
         Assert.Equal(ListFace.NothingMatched, model.Says.Face);
-        Assert.Equal(Bws.Gui.Texts.Of("gui.empty.nothingMatchedHere"), model.Says.ListMessage);
-        Assert.Equal(Bws.Gui.Texts.Of("gui.empty.nothingMatchedHereWayOut"), model.Says.ListWayOut);
+        Assert.Equal(Texts.Of("gui.empty.nothingMatchedHere"), model.Says.ListMessage);
+        Assert.Equal(Texts.Of("gui.empty.nothingMatchedHereWayOut"), model.Says.ListWayOut);
 
         model.Scope = EntryScope.Everything;
 
         // And on the whole machine there is no wider list to offer, so it offers only the box.
         Assert.Equal(ListFace.NothingMatched, model.Says.Face);
-        Assert.Equal(Bws.Gui.Texts.Of("gui.empty.nothingMatched"), model.Says.ListMessage);
-        Assert.Equal(Bws.Gui.Texts.Of("gui.empty.nothingMatchedWayOut"), model.Says.ListWayOut);
+        Assert.Equal(Texts.Of("gui.empty.nothingMatched"), model.Says.ListMessage);
+        Assert.Equal(Texts.Of("gui.empty.nothingMatchedWayOut"), model.Says.ListWayOut);
 
         Assert.DoesNotContain("everything again", model.Says.ListWayOut, StringComparison.Ordinal);
     }
@@ -168,18 +168,18 @@ public sealed class EmptyStateTests
 
         Assert.Empty(model.Rows);
         Assert.Equal(ListFace.NothingMatched, model.Says.Face);
-        Assert.Equal(Bws.Gui.Texts.Of("gui.empty.nothingMatchedCheckedHere"), model.Says.ListMessage);
-        Assert.Equal(Bws.Gui.Texts.Of("gui.empty.nothingMatchedHereWayOut"), model.Says.ListWayOut);
+        Assert.Equal(Texts.Of("gui.empty.nothingMatchedCheckedHere"), model.Says.ListMessage);
+        Assert.Equal(Texts.Of("gui.empty.nothingMatchedHereWayOut"), model.Says.ListWayOut);
 
         model.Scope = EntryScope.Everything;
 
-        Assert.Equal(Bws.Gui.Texts.Of("gui.empty.nothingMatchedChecked"), model.Says.ListMessage);
-        Assert.Equal(Bws.Gui.Texts.Of("gui.empty.nothingMatchedWayOut"), model.Says.ListWayOut);
+        Assert.Equal(Texts.Of("gui.empty.nothingMatchedChecked"), model.Says.ListMessage);
+        Assert.Equal(Texts.Of("gui.empty.nothingMatchedWayOut"), model.Says.ListWayOut);
 
         // And back to the plain sentence as soon as every entry could be judged.
         model.QueryText = "name:NoSuchServiceAnywhere";
 
-        Assert.Equal(Bws.Gui.Texts.Of("gui.empty.nothingMatched"), model.Says.ListMessage);
+        Assert.Equal(Texts.Of("gui.empty.nothingMatched"), model.Says.ListMessage);
     }
 
     /// <summary>
@@ -203,9 +203,9 @@ public sealed class EmptyStateTests
         model.QueryText = @"name:/(a+)+\1b/";
 
         Assert.Empty(model.Rows);
-        Assert.Contains(Bws.Gui.Texts.Of("gui.status.tooCostly.one", 1), model.Says.Reservations, StringComparison.Ordinal);
+        Assert.Contains(Texts.Of("gui.status.tooCostly.one", 1), model.Says.Reservations, StringComparison.Ordinal);
         Assert.Equal(ListFace.NothingMatched, model.Says.Face);
-        Assert.Equal(Bws.Gui.Texts.Of("gui.empty.nothingMatchedCheckedHere"), model.Says.ListMessage);
+        Assert.Equal(Texts.Of("gui.empty.nothingMatchedCheckedHere"), model.Says.ListMessage);
     }
 
     [Fact]

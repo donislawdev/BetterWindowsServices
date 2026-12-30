@@ -413,7 +413,7 @@ public sealed class FoldingGuards
         var model = await Looking(Rows.Template("CDPUserSvc"), Rows.Instance("CDPUserSvc_7b537"), Rows.Entry("Spooler"));
 
         Assert.True(model.Says.NoticeHasLink);
-        Assert.Equal(Bws.Gui.Texts.Of("gui.status.folded.show.one"), model.Says.NoticeLink);
+        Assert.Equal(Texts.Of("gui.status.folded.show.one"), model.Says.NoticeLink);
 
         // The line under the list is its pieces joined, and the whole admission ends with it -
         // since 2026-09-23 the reservations stand under the box, so they sit between the rights
@@ -422,7 +422,7 @@ public sealed class FoldingGuards
 
         Assert.Equal(model.Says.NoticeRights + footing, model.Says.NoticeLine);
         Assert.EndsWith(footing, model.Says.Notice, StringComparison.Ordinal);
-        Assert.Contains(Bws.Gui.Texts.Of("gui.status.folded.one", 1), model.Says.NoticeBeforeLink, StringComparison.Ordinal);
+        Assert.Contains(Texts.Of("gui.status.folded.one", 1), model.Says.NoticeBeforeLink, StringComparison.Ordinal);
         Assert.Equal(string.Empty, model.Says.NoticeAfterLink);
 
         WpfHost.On(() => model.ShowingEveryInstance = true);

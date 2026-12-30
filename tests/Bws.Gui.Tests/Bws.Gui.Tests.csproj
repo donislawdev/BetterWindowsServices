@@ -34,6 +34,7 @@
   <ItemGroup>
     <Using Include="Xunit" />
     <Using Include="Bws.Tests" />
+    <Using Include="Bws.Screens" />
   </ItemGroup>
 
   <!--
@@ -70,6 +71,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Bws.Gui\Bws.Gui.csproj" />
+    <ProjectReference Include="..\..\src\Bws.Screens\Bws.Screens.csproj" />
     <ProjectReference Include="..\..\src\Bws.Core\Bws.Core.csproj" />
   </ItemGroup>
 

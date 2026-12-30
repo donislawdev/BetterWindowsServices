@@ -105,7 +105,8 @@ These are the promises, and a change that breaks one is refused whatever else it
 - **A file that applies itself.** Loading a snapshot or an import fills a form and nothing more.
   Only a plan somebody confirmed changes the machine.
 - **The core knowing that an interface exists.** `Bws.Core` references neither the window nor the
-  command line, and a guard reads the compiled assemblies to make sure.
+  command line, and a guard reads the compiled assemblies to make sure. `Bws.Screens`, which holds
+  what the screens of the window say and do, is kept apart from WPF the same way.
 - **A capability that exists in one surface only.** The window and the command line are two
   clients of one engine and share one query language. A feature belongs in the engine, and reaches
   both.

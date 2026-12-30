@@ -4,7 +4,7 @@ namespace Bws.Gui.ViewModels;
 /// What stands where the list was, and the bar of tabs, as far as the list's model is concerned.
 ///
 /// <b>Little, on purpose.</b> Each view keeps its own state and knows nothing about the list, and which of them
-/// is up is <see cref="ViewModels.Middle"/>. What is here is what only the list's model can do for them: say
+/// is up is <see cref="Middle"/>. What is here is what only the list's model can do for them: say
 /// whether the list is on screen, name an entry from every row the window holds, and turn a question asked
 /// elsewhere into this list's query.
 /// </summary>

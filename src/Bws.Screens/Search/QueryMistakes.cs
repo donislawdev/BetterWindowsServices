@@ -1,6 +1,6 @@
 using Bws.Core.Querying;
 
-namespace Bws.Gui.ViewModels;
+namespace Bws.Screens;
 
 /// <summary>
 /// Where the mistakes in a query stand, and the text they were read from - what the search box

@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
-namespace Bws.Gui.ViewModels;
+namespace Bws.Screens;
 
 /// <summary>
 /// The smallest thing a view model needs to be one.
@@ -52,10 +52,9 @@ public abstract class Observable : INotifyPropertyChanged
 /// MECHANISM RATHER THAN A FLAG OF OURS.</b> A binding reads <see cref="INotifyDataErrorInfo"/>
 /// on its own - <c>ValidatesOnNotifyDataErrors</c> has been on by default since .NET 4.5 - and
 /// sets <c>Validation.HasError</c> on the control, which a style can trigger on WITHOUT naming a
-/// property of this assembly. That last part is the reason: `docs/10` trap 10 says a theme file
-/// cannot name a type of its own assembly, so a trigger on "our" boolean was never available to
-/// the theme, and the component catalogue can put ANY control into its wrong state the same way,
-/// generically, by marking its binding invalid.
+/// property of ours. That last part is the reason: a theme file names no type of this program
+/// (`docs/10` trap 10), so a trigger on "our" boolean was never available to it, and the component
+/// catalogue can put ANY control into its wrong state the same way, by marking its binding invalid.
 ///
 /// <b>The rule stays in the model.</b> What is wrong and why is decided by whoever inherits this,
 /// in a property a test can read without a window - this only carries the answer to the binding.

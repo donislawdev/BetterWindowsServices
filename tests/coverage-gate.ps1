@@ -295,6 +295,22 @@ function Read-Floors {
     return $floors
 }
 
+# One verdict per assembly, over percentages alone, so the self test asks the same comparison the
+# gate makes. AN ASSEMBLY WITHOUT A FLOOR IS REFUSED since 2026-12-30: until then it was a yellow line
+# under a green verdict, and Bws.Screens arrived that day to take a hundred files out from under the
+# floor of the window.
+function Compare-Floors([hashtable] $Floor, [hashtable] $Percents) {
+    foreach ($assembly in (@($Floor.Keys) + @($Percents.Keys) | Sort-Object -Unique)) {
+        $verdict =
+            if (-not $Percents.ContainsKey($assembly)) { 'GONE' }
+            elseif (-not $Floor.ContainsKey($assembly)) { 'NEW' }
+            elseif ($Percents[$assembly] -lt $Floor[$assembly]) { 'BELOW' }
+            else { 'ok' }
+
+        [pscustomobject]@{ Assembly = $assembly; Verdict = $verdict }
+    }
+}
+
 # ---------------------------------------------------------------------------------------
 
 if ($SelfTest) {
@@ -307,7 +323,8 @@ if ($SelfTest) {
         @{ Name = 'a drop of one tenth is refused'; Measured = @{ 'Bws.Core' = 89.9; 'Bws.Gui' = 80.0 }; Expect = 1 },
         @{ Name = 'standing still is allowed'; Measured = @{ 'Bws.Core' = 90.0; 'Bws.Gui' = 80.0 }; Expect = 0 },
         @{ Name = 'a rise is allowed'; Measured = @{ 'Bws.Core' = 95.0; 'Bws.Gui' = 80.0 }; Expect = 0 },
-        @{ Name = 'an assembly that vanished is refused'; Measured = @{ 'Bws.Core' = 95.0 }; Expect = 1 }
+        @{ Name = 'an assembly that vanished is refused'; Measured = @{ 'Bws.Core' = 95.0 }; Expect = 1 },
+        @{ Name = 'an assembly without a floor is refused'; Measured = @{ 'Bws.Core' = 95.0; 'Bws.Gui' = 80.0; 'Bws.New' = 99.0 }; Expect = 1 }
     )
 
     $wrong = 0
@@ -316,15 +333,8 @@ if ($SelfTest) {
     Write-Host ""
 
     foreach ($case in $cases) {
-        $below = 0
-
-        foreach ($assembly in $floors.Keys) {
-            if (-not $case.Measured.ContainsKey($assembly) -or $case.Measured[$assembly] -lt $floors[$assembly]) {
-                $below++
-            }
-        }
-
-        $got = if ($below -gt 0) { 1 } else { 0 }
+        $refused = @(Compare-Floors $floors $case.Measured | Where-Object Verdict -ne 'ok')
+        $got = if ($refused.Count -gt 0) { 1 } else { 0 }
 
         # NOT $mark, and that cost ten minutes. Variable names ignore case in PowerShell, so
         # $mark IS the -Mark parameter of this script - typed [switch] - and assigning a string
@@ -464,29 +474,25 @@ if (-not $floors.ContainsKey($Scope)) {
 }
 
 $floor = $floors[$Scope]
-$below = 0
+$percents = @{}
+foreach ($assembly in $measured.Keys) { $percents[$assembly] = $measured[$assembly].Percent }
+$verdicts = @(Compare-Floors $floor $percents)
 
-foreach ($assembly in ($floor.Keys | Sort-Object)) {
-    if (-not $measured.ContainsKey($assembly)) {
-        Write-Host ("  GONE       {0} - the floor names it and the measurement does not" -f $assembly) -ForegroundColor Red
-        $below++
-        continue
+foreach ($one in $verdicts) {
+    $now = $measured[$one.Assembly]
+    $line = switch ($one.Verdict) {
+        'GONE' { "  GONE       {0} - the floor names it and the measurement does not" -f $one.Assembly }
+        'NEW' { "  NEW        {0} at {1}% - it has no floor yet, and without one its tests could go away unseen" -f $one.Assembly, $now.Percent }
+        default {
+            "  {0,-6} {1,-11} {2,5} points  {3,6}%  floor {4}%" -f $one.Verdict, $one.Assembly, $now.Points, $now.Percent, $floor[$one.Assembly]
+        }
     }
 
-    $now = $measured[$assembly]
-    $verdict = if ($now.Percent -lt $floor[$assembly]) { 'BELOW ' } else { 'ok    ' }
-    $colour = if ($now.Percent -lt $floor[$assembly]) { 'Red' } else { 'Green' }
-    if ($now.Percent -lt $floor[$assembly]) { $below++ }
-
-    Write-Host ("  {0} {1,-10} {2,5} points  {3,6}%  floor {4}%" -f
-        $verdict, $assembly, $now.Points, $now.Percent, $floor[$assembly]) -ForegroundColor $colour
+    Write-Host $line -ForegroundColor $(if ($one.Verdict -eq 'ok') { 'Green' } else { 'Red' })
 }
 
-foreach ($assembly in ($measured.Keys | Sort-Object)) {
-    if (-not $floor.ContainsKey($assembly)) {
-        Write-Host ("  NEW        {0} at {1}% - run -Mark to put a floor under it" -f $assembly, $measured[$assembly].Percent) -ForegroundColor Yellow
-    }
-}
+$below = @($verdicts | Where-Object Verdict -in 'BELOW', 'GONE').Count
+$new = @($verdicts | Where-Object Verdict -eq 'NEW').Count
 
 Write-Host ""
 
@@ -495,6 +501,13 @@ if ($below -gt 0) {
     Write-Host ""
     Write-Host "A floor only ever goes up. If the drop is deliberate, say so with -Mark -Lower," -ForegroundColor Red
     Write-Host "which is the owner's decision rather than a repair." -ForegroundColor Red
+    exit 1
+}
+
+if ($new -gt 0) {
+    Write-Host ("without a floor      {0}" -f $new) -ForegroundColor Red
+    Write-Host ""
+    Write-Host "Write it into tests\coverage-floor.json: what CI measured, less half a point." -ForegroundColor Red
     exit 1
 }
 

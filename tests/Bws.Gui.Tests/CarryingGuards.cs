@@ -36,7 +36,7 @@ public sealed class CarryingGuards
         Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Start)));
         WpfHost.Settled();
 
-        Assert.Equal(Bws.Gui.Texts.Of("gui.plan.notice.nothing.many"), WpfHost.On(() => window.PlanPanel.Notice.Text));
+        Assert.Equal(Texts.Of("gui.plan.notice.nothing.many"), WpfHost.On(() => window.PlanPanel.Notice.Text));
         Assert.False(WpfHost.On(() => window.PlanPanel.CarryOut.IsEnabled));
 
         Assert.True(await WpfHost.On(() => window.Plans.Preview(ActionKind.Stop)));
@@ -184,7 +184,7 @@ public sealed class CarryingGuards
             "The reason is bound to a control that will not show a tooltip while it is disabled.");
 
         Assert.Equal(
-            Bws.Gui.Texts.Of("gui.plan.blocked.notElevated"),
+            Texts.Of("gui.plan.blocked.notElevated"),
             WpfHost.On(() => refused.PlanPanel.CarryOut.ToolTip as string));
 
         WpfHost.On(refused.Close);
@@ -197,7 +197,7 @@ public sealed class CarryingGuards
         WpfHost.Settled();
 
         Assert.Equal(
-            Bws.Gui.Texts.Of("gui.plan.carryOut.hint"),
+            Texts.Of("gui.plan.carryOut.hint"),
             WpfHost.On(() => window.PlanPanel.CarryOut.ToolTip as string));
 
         // ONCE IT HAS HAPPENED THE ANSWER CHANGES, because the button is grey for a new reason and
@@ -210,7 +210,7 @@ public sealed class CarryingGuards
         Assert.False(WpfHost.On(() => window.PlanPanel.CarryOut.IsEnabled));
 
         Assert.Equal(
-            Bws.Gui.Texts.Of("gui.plan.blocked.alreadyDone"),
+            Texts.Of("gui.plan.blocked.alreadyDone"),
             WpfHost.On(() => window.PlanPanel.CarryOut.ToolTip as string));
 
         WpfHost.On(window.Close);
@@ -241,7 +241,7 @@ public sealed class CarryingGuards
         Assert.False(WpfHost.On(() => window.PlanPanel.CarryOut.IsEnabled));
 
         Assert.Equal(
-            Bws.Gui.Texts.Of("gui.plan.blocked.running"),
+            Texts.Of("gui.plan.blocked.running"),
             WpfHost.On(() => window.PlanPanel.CarryOut.ToolTip as string));
 
         WpfHost.On(window.Close);
@@ -262,7 +262,7 @@ public sealed class CarryingGuards
         Assert.False(WpfHost.On(() => refusing.PlanPanel.CarryOut.IsEnabled));
 
         Assert.Equal(
-            Bws.Gui.Texts.Of("gui.plan.blocked.nothingToRun"),
+            Texts.Of("gui.plan.blocked.nothingToRun"),
             WpfHost.On(() => refusing.PlanPanel.CarryOut.ToolTip as string));
 
         WpfHost.On(refusing.Close);
@@ -509,7 +509,7 @@ public sealed class CarryingGuards
 
         // And the button is back to saying what it would do, rather than why it will not.
         Assert.Equal(
-            Bws.Gui.Texts.Of("gui.plan.carryOut.hint"),
+            Texts.Of("gui.plan.carryOut.hint"),
             WpfHost.On(() => window.PlanPanel.CarryOut.ToolTip as string));
 
         WpfHost.On(window.Close);

@@ -113,11 +113,11 @@ public sealed class ScopeTests
 
         model.Scope = EntryScope.Services;
 
-        Assert.Equal(Bws.Gui.Texts.Of("gui.status.read.many", 2), model.Says.Status);
+        Assert.Equal(Texts.Of("gui.status.read.many", 2), model.Says.Status);
 
         model.QueryText = "status:running";
 
-        Assert.Equal(Bws.Gui.Texts.Of("gui.status.matched.many", 1, 2), model.Says.Status);
+        Assert.Equal(Texts.Of("gui.status.matched.many", 1, 2), model.Says.Status);
     }
 
     [Fact]
@@ -160,7 +160,7 @@ public sealed class ScopeTests
 
         model.Scope = scope;
 
-        Assert.Equal(Bws.Gui.Texts.Of(key), model.SearchHint);
+        Assert.Equal(Texts.Of(key), model.SearchHint);
         Assert.Contains(nameof(MainViewModel.SearchHint), announced);
     }
 

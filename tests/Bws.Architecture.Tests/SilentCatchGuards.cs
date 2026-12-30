@@ -93,7 +93,7 @@ public sealed class SilentCatchGuards
         // language and for the read before a write - the window reads the same file a moment later and says why
         // it could not, and a write that fails says so itself.
         ["src/Bws.Gui/Languages.cs"] = 1,
-        ["src/Bws.Gui/ViewModels/KeptChoices.cs"] = 1,
+        ["src/Bws.Screens/Settings/KeptChoices.cs"] = 1,
         ["src/Bws.Gui/ListColumns.cs"] = 3,
         ["src/Bws.Gui/PreferencesFile.cs"] = 2,
         ["src/Bws.Gui/Texts.cs"] = 4,

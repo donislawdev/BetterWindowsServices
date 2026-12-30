@@ -8,7 +8,7 @@ namespace Bws.Gui;
 /// one fact about a profile that decides whether the screen opens at all - `G`.
 ///
 /// <b>A partial rather than a class of its own, and the boundary is where the state stops.</b>
-/// Which numbers there are is <see cref="ViewModels.Overview"/>, whether the screen is showing is
+/// Which numbers there are is <see cref="Overview.Of"/>, whether the screen is showing is
 /// <see cref="OverviewScreen.Showing"/>, and whether this profile has seen it is
 /// <see cref="KeptColumns.OverviewSeen"/> - three classes that know nothing about each other. What
 /// is here is the introduction of the parties, which needs a grid, a bar, a model and a file at

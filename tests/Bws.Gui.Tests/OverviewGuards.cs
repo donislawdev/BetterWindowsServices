@@ -340,7 +340,7 @@ public sealed class OverviewGuards
     {
         // counted: true, because this test is about whether the questions parse and not about what
         // the screen shows before it has read anything - backlog 263 put that on its own test.
-        var asked = ViewModels.Overview.Of([], counted: true);
+        var asked = Overview.Of([], counted: true);
 
         Assert.NotEmpty(asked);
 

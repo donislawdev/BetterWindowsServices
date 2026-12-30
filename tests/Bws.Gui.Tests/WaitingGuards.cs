@@ -60,9 +60,9 @@ public sealed class WaitingGuards
         panel.WaitingText = typed;
 
         Assert.True(panel.HasWaitingProblem, $"'{typed}' was accepted as a number of seconds");
-        Assert.Equal(Bws.Gui.Texts.Of("gui.plan.waiting.problem"), panel.WaitingProblem);
+        Assert.Equal(Texts.Of("gui.plan.waiting.problem"), panel.WaitingProblem);
         Assert.False(panel.CanCarryOut);
-        Assert.Equal(Bws.Gui.Texts.Of("gui.plan.blocked.notSeconds"), panel.CarryOutTip);
+        Assert.Equal(Texts.Of("gui.plan.blocked.notSeconds"), panel.CarryOutTip);
 
         // THE BINDING HEARS IT TOO, in the framework's own words - which is what colours the
         // box's edge without the theme naming a property of this assembly.

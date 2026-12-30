@@ -17,7 +17,7 @@ public partial class App : Application
         // carries the whole argument, including what it deliberately does not cover.
         Mishaps.Arm(this);
 
-        Texts.PutInto(Resources);
+        PutTheWordsIn(Resources);
 
         // One class handler for every cell tooltip in the list, registered once. CellTips carries
         // the argument, including why no markup names it and why it therefore has to be told to.
@@ -27,6 +27,22 @@ public partial class App : Application
         Proposed = AssistantProposal.Read(e.Args);
 
         ShowTheCatalogueInstead(e);
+    }
+
+    /// <summary>
+    /// Puts every string into a resource dictionary, keyed by its own key.
+    ///
+    /// This is how text reaches the markup, and it is not the first thing tried. A column
+    /// header cannot bind to the view model: columns live outside the visual tree and
+    /// inherit no data context, so the obvious binding silently shows nothing. Resources
+    /// have no such problem and are resolved by name, which is what a key is.
+    /// </summary>
+    internal static void PutTheWordsIn(ResourceDictionary resources)
+    {
+        foreach (var key in Texts.Keys)
+        {
+            resources[key] = Texts.Of(key);
+        }
     }
 
     /// <summary>

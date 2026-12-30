@@ -49,7 +49,7 @@ public sealed class ForcingVerbGuards
             Assert.False(WpfHost.On(() => forcing.IsEnabled));
             Assert.True(WpfHost.On(() => ToolTipService.GetShowOnDisabled(forcing)));
             Assert.Equal(
-                Bws.Gui.Texts.Of("gui.action.force.onlyOne"),
+                Texts.Of("gui.action.force.onlyOne"),
                 WpfHost.On(() => forcing.ToolTip as string));
         }
 
@@ -64,11 +64,11 @@ public sealed class ForcingVerbGuards
         Assert.True(WpfHost.On(() => window.Actions.Under(ActionKind.ForceRestart).IsEnabled));
 
         Assert.StartsWith(
-            Bws.Gui.Texts.Of("gui.action.forceStop.hint"),
+            Texts.Of("gui.action.forceStop.hint"),
             WpfHost.On(() => window.Actions.Under(ActionKind.ForceStop).ToolTip as string),
             StringComparison.Ordinal);
         Assert.StartsWith(
-            Bws.Gui.Texts.Of("gui.action.forceRestart.hint"),
+            Texts.Of("gui.action.forceRestart.hint"),
             WpfHost.On(() => window.Actions.Under(ActionKind.ForceRestart).ToolTip as string),
             StringComparison.Ordinal);
 
@@ -112,7 +112,7 @@ public sealed class ForcingVerbGuards
         Assert.True(WpfHost.On(() => window.Actions.Stop.IsEnabled));
         Assert.False(WpfHost.On(() => window.Actions.Under(ActionKind.ForceStop).IsEnabled));
         Assert.Equal(
-            Bws.Gui.Texts.Of("gui.action.force.onlyOne"),
+            Texts.Of("gui.action.force.onlyOne"),
             WpfHost.On(() => window.Actions.Under(ActionKind.ForceStop).ToolTip as string));
 
         WpfHost.On(() => window.Entries.SelectedItem = model.Rows.First(row => row.ServiceName == "Spooler"));
@@ -199,7 +199,7 @@ public sealed class ForcingVerbGuards
 
         Assert.Equal(Visibility.Collapsed, WpfHost.On(() => window.PlanPanel.Visibility));
         Assert.Contains(
-            Bws.Gui.Texts.Of("gui.action.force.onlyOne"),
+            Texts.Of("gui.action.force.onlyOne"),
             WpfHost.On(() => model.Says.Problem),
             StringComparison.Ordinal);
 

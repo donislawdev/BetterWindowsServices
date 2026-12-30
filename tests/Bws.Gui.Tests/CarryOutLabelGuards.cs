@@ -42,7 +42,7 @@ public sealed class CarryOutLabelGuards
 
         Assert.True(panel.Show(Over(kind, "Spooler"), shownAs: "Print Spooler"));
 
-        Assert.Equal(Bws.Gui.Texts.Of(key, "Print Spooler"), panel.CarryOutLabel);
+        Assert.Equal(Texts.Of(key, "Print Spooler"), panel.CarryOutLabel);
     }
 
     /// <summary>
@@ -58,7 +58,7 @@ public sealed class CarryOutLabelGuards
         Assert.True(panel.Show(Setting("Spooler", StartSetting.Disabled), shownAs: "Print Spooler"));
 
         Assert.Equal(
-            Bws.Gui.Texts.Of("gui.plan.carryOut.setStartType.one", "Print Spooler", CellFaces.TypeLabel(StartType.Disabled)),
+            Texts.Of("gui.plan.carryOut.setStartType.one", "Print Spooler", CellFaces.TypeLabel(StartType.Disabled)),
             panel.CarryOutLabel);
     }
 
@@ -73,7 +73,7 @@ public sealed class CarryOutLabelGuards
 
         Assert.True(panel.Show(Over(ActionKind.Stop, "Spooler")));
 
-        Assert.Equal(Bws.Gui.Texts.Of("gui.plan.carryOut.stop.one", "Spooler"), panel.CarryOutLabel);
+        Assert.Equal(Texts.Of("gui.plan.carryOut.stop.one", "Spooler"), panel.CarryOutLabel);
     }
 
     /// <summary>
@@ -89,7 +89,7 @@ public sealed class CarryOutLabelGuards
 
         Assert.True(panel.Show(Over(kind, "Spooler", "W32Time", "Dnscache")));
 
-        Assert.Equal(Bws.Gui.Texts.Of(key, 3), panel.CarryOutLabel);
+        Assert.Equal(Texts.Of(key, 3), panel.CarryOutLabel);
     }
 
     /// <summary>
@@ -104,7 +104,7 @@ public sealed class CarryOutLabelGuards
         Assert.True(panel.Show(Setting(StartSetting.Manual, "Spooler", "W32Time")));
 
         Assert.Equal(
-            Bws.Gui.Texts.Of("gui.plan.carryOut.setStartType.many", 2, CellFaces.TypeLabel(StartType.Manual)),
+            Texts.Of("gui.plan.carryOut.setStartType.many", 2, CellFaces.TypeLabel(StartType.Manual)),
             panel.CarryOutLabel);
     }
 
@@ -142,7 +142,7 @@ public sealed class CarryOutLabelGuards
 
         Assert.True(panel.Show(plan, shownAs: "Print Spooler"));
 
-        Assert.Equal(Bws.Gui.Texts.Of("gui.plan.carryOut.forceStop.one", "Print Spooler"), panel.CarryOutLabel);
+        Assert.Equal(Texts.Of("gui.plan.carryOut.forceStop.one", "Print Spooler"), panel.CarryOutLabel);
     }
 
     /// <summary>
@@ -165,7 +165,7 @@ public sealed class CarryOutLabelGuards
         Assert.True(panel.Show(refused, shownAs: "amdkmdag"));
 
         Assert.False(panel.CanCarryOut);
-        Assert.Equal(Bws.Gui.Texts.Of("gui.plan.carryOut.stop.one", "amdkmdag"), panel.CarryOutLabel);
+        Assert.Equal(Texts.Of("gui.plan.carryOut.stop.one", "amdkmdag"), panel.CarryOutLabel);
     }
 
     /// <summary>

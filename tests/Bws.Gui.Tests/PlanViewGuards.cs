@@ -259,7 +259,7 @@ public sealed class PlanViewGuards
         // clearing that stood here does nothing to a driver any more. This is also still the real
         // road to this state: somebody moves to the list that has drivers in it and then rubber
         // bands a range that happens to include one.
-        WpfHost.On(() => model.Scope = ViewModels.EntryScope.Everything);
+        WpfHost.On(() => model.Scope = EntryScope.Everything);
         WpfHost.Settled();
 
         WpfHost.On(() =>

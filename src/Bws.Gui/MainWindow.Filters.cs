@@ -1,3 +1,5 @@
+using Bws.Gui.ViewModels;
+
 namespace Bws.Gui;
 
 /// <summary>
@@ -7,7 +9,7 @@ namespace Bws.Gui;
 /// <b>Why it is remembered now and was not before.</b> The chips took nearly half the height of the
 /// window above the list, and the toggle folding them was forgotten at every start - FilterRow.xaml
 /// said so, and gave the reason: the one file this program keeps is a contract, and a new field is a
-/// schema bump. The owner made that bump (schema 5, <see cref="ViewModels.ColumnLayouts.FiltersFolded"/>).
+/// schema bump. The owner made that bump (schema 5, <see cref="ColumnLayouts.FiltersFolded"/>).
 ///
 /// <b>A first run still opens with the chips showing</b> - complaint 7 of `docs/11` was closed by
 /// making them visible, and nothing here reopens it: no file, or a file that never folded them, is

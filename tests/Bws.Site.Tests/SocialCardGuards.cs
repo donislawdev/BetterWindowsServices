@@ -81,7 +81,7 @@ public sealed class SocialCardGuards
     {
         var chip = Texts(Card()["chips"]!).Single(one => one.EndsWith(" quick fixes", StringComparison.Ordinal));
         var source = File.ReadAllText(Path.Combine(Repository.Root(), "src", "Bws.Core", "Tools", "QuickFixes.cs"));
-        var fixes = Regex.Count(source, "public static QuickFix [A-Za-z]+ ");
+        var fixes = Regex.Count(source, "public static QuickFix [A-Za-z]+ ", RegexOptions.None, TimeSpan.FromSeconds(5));
 
         Assert.True(fixes > 0, "QuickFixes.cs declares no fix this test can recognise, so it measured nothing.");
         Assert.Equal($"{fixes} quick fixes", chip);

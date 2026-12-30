@@ -151,3 +151,10 @@ dotnet_diagnostic.CS1573.severity = none
 # else stays on: a test comparing strings against what the machine returned is subject to
 # the same regional settings the product is.
 dotnet_diagnostic.CA2007.severity = none
+
+[{src/Bws.Gui,tests/Bws.Gui.Tests,tests/Bws.Integration.Tests}/**.cs]
+# FOR AS LONG AS THE OLD WINDOW STANDS BESIDE THE NEW ONE, AND NOT A DAY LONGER. What the screens say
+# moved to Bws.Screens in parts from 2026-12-30, and every part leaves files whose
+# "using Bws.Gui.ViewModels" is no longer needed - 230 of them in the end, most of which go away with
+# the old window. AnalyzerRuleGuards refuses this section once src/Bws.Gui/ViewModels is gone.
+dotnet_diagnostic.IDE0005.severity = none

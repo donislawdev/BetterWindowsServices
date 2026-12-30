@@ -51,7 +51,7 @@ public sealed class RunHoldsTheSheetGuards
         // The close mark is grey and says why, rather than being a mark that does nothing.
         Assert.False(WpfHost.On(() => window.PlanPanel.PlanCloseButton.IsEnabled));
         Assert.Equal(
-            Bws.Gui.Texts.Of("gui.plan.blocked.running"),
+            Texts.Of("gui.plan.blocked.running"),
             WpfHost.On(() => window.PlanPanel.PlanCloseButton.ToolTip as string));
 
         gate.SetResult(WpfHost.On(() => Ran(panel)));
@@ -86,7 +86,7 @@ public sealed class RunHoldsTheSheetGuards
         var carrying = WpfHost.On(() => window.CarryOut());
         WpfHost.Settled();
 
-        var refusal = Bws.Gui.Texts.Of("gui.status.couldNotDo", Bws.Gui.Texts.Of("gui.plan.blocked.running"));
+        var refusal = Texts.Of("gui.status.couldNotDo", Texts.Of("gui.plan.blocked.running"));
 
         // A new preview, said in the one line a menu item can use - asked straight after, because
         // the sheet itself refuses the plan too, and would do it without a word.
@@ -164,7 +164,7 @@ public sealed class RunHoldsTheSheetGuards
         WpfHost.Settled();
 
         // It used to read "Done. All 0 entries are where you asked."
-        Assert.Equal(Bws.Gui.Texts.Of("gui.plan.notice.nothingRun"), WpfHost.On(() => panel.Notice));
+        Assert.Equal(Texts.Of("gui.plan.notice.nothingRun"), WpfHost.On(() => panel.Notice));
 
         WpfHost.On(window.Close);
     }
