@@ -19,6 +19,8 @@ public static class QueryProblemSentence
 
         return problem.Kind switch
         {
+            QueryProblemKind.UnknownField when problem.Nearest is { } nearest =>
+                new("query.unknownFieldNearest", problem.Text, nearest, Accepted(problem)),
             QueryProblemKind.UnknownField => new("query.unknownField", problem.Text, Accepted(problem)),
             QueryProblemKind.LeadingMinus => new("query.leadingMinus", problem.Text, field),
             QueryProblemKind.UnknownValue when problem.Nearest is { } nearest =>

@@ -50,6 +50,14 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <UseWPF>true</UseWPF>
+    <!--
+      Without the version of each method that only collects statistics for a later one. The window
+      spent more on compiling than on drawing the first time somebody scrolled: on 646 entries that
+      scrolling used 11-14% of a core instead of 30-35% (measured 2026-12-30 on a published build,
+      four rounds, the first not counted), and scrolling again did not get slower.
+      learn.microsoft.com/dotnet/core/runtime-config/compilation, "Profile-guided optimization".
+    -->
+    <TieredPGO>false</TieredPGO>
     <!-- CsWin32 emits a pointer signature for DwmSetWindowAttribute, backlog 148. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>

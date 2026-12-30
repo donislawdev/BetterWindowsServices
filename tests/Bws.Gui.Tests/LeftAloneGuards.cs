@@ -94,7 +94,7 @@ public sealed class LeftAloneGuards : IDisposable
         var file = Fresh();
         var kept = new KeptColumns(file);
 
-        WpfHost.On(() => kept.KeepNow(new DataGrid(), new Says()));
+        WpfHost.On(() => kept.KeepNow(new GridColumns(new DataGrid()), new Says()));
 
         var written = File.ReadAllText(file.Where);
 
@@ -111,7 +111,7 @@ public sealed class LeftAloneGuards : IDisposable
     /// <summary>Every way the window writes the file - a column moved, the chips folded, the overview put away.</summary>
     private static void EveryWrite(KeptColumns kept)
     {
-        WpfHost.On(() => kept.KeepNow(new DataGrid(), new Says()));
+        WpfHost.On(() => kept.KeepNow(new GridColumns(new DataGrid()), new Says()));
         kept.TheFiltersWere(folded: true, new Says());
         kept.TheOverviewWasSeen(new Says());
 

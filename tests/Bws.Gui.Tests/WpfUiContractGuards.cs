@@ -144,6 +144,8 @@ public sealed class WpfUiContractGuards
         // time from the embedded language file, by ADR-21, and none of them belongs to WPF UI.
         referenced.RemoveWhere(name => name.StartsWith("gui.", StringComparison.Ordinal));
         referenced.ExceptWith(declared);
+        // The sizes of the new look are worked out in code, so no markup declares them.
+        referenced.ExceptWith(WpfHost.On(() => LookSizes.Of(new LookChoice()).Keys.Cast<string>().ToList()));
         return referenced;
     }
 

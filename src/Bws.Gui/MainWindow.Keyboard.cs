@@ -62,51 +62,9 @@ public partial class MainWindow
         await work.ConfigureAwait(true);
     }
 
-    /// <summary>
-    /// What a press means here, which is what it means anywhere except for the keys that belong
-    /// to one of the two lists.
-    ///
-    /// <b>The focus question is asked here rather than in <see cref="Shortcuts"/>, on purpose.</b>
-    /// That class says it is deliberately ignorant of state, and where the keyboard is happens to
-    /// be the one piece of state only a window can answer - the same split, and the same reason,
-    /// as the letter that jumps to an entry. <b>It arrives as two arguments rather than being read
-    /// here</b>, since 2026-09-15, so that this table can be checked: a window these tests build
-    /// is never shown, and a window never shown has no keyboard focus to read.
-    ///
-    /// <b>Enter belongs to the list.</b> A preview handler sees the press before the query box
-    /// does, so taking it unconditionally would mean somebody finishing a query gets a panel about
-    /// whatever row happened to be selected - which is a window answering a question nobody asked.
-    ///
-    /// <b>And in the box, Enter belongs to the list UNDER the box while that list is open</b> - and
-    /// to nobody while it is closed, which is what it was before the list existed (decision 8 of
-    /// the design). Down and Up belong to that list from the box and to the grid from the grid.
-    ///
-    /// <b>Tab writes a word in the box while a list of WORDS is open, and walks on otherwise</b> -
-    /// in the box with the questions open or nothing to write, and everywhere outside the box.
-    /// Owner's decision of 2026-09-25, and why the questions are left out is at
-    /// <see cref="Suggesting.TabWrites"/>.
-    /// </summary>
-    internal Shortcut Wanted(Key key, ModifierKeys modifiers, bool inTheBox, bool inTheGrid)
-    {
-        var wanted = Shortcuts.For(key, modifiers);
-
-        if (inTheBox)
-        {
-            return wanted switch
-            {
-                Shortcut.OpenDetails => _model.Suggesting.CanTake ? Shortcut.TakeSuggestion : Shortcut.None,
-                Shortcut.CompleteWord => _model.Suggesting.TabWrites ? Shortcut.TakeSuggestion : Shortcut.None,
-                Shortcut.CopyRow => Shortcut.None,
-                Shortcut.Help => Shortcut.Guide,
-                _ => wanted
-            };
-        }
-
-        var theListPress = wanted is Shortcut.OpenDetails or Shortcut.CopyRow;
-        var theBoxPress = wanted is Shortcut.NextSuggestion or Shortcut.PreviousSuggestion or Shortcut.CompleteWord;
-
-        return (theListPress && !inTheGrid) || theBoxPress ? Shortcut.None : wanted;
-    }
+    /// <summary>What a press means here - <see cref="Shortcuts.Wanted"/>, which the new window shares.</summary>
+    internal Shortcut Wanted(Key key, ModifierKeys modifiers, bool inTheBox, bool inTheGrid) =>
+        Shortcuts.Wanted(key, modifiers, _model.Suggesting, inTheBox, inTheGrid);
 
     /// <summary>
     /// Carries out one shortcut, and says - before it hands anything back - whether it did
@@ -220,7 +178,7 @@ public partial class MainWindow
                 // MainWindow.Suggesting.cs - with the events that open and close it. Suggest answers
                 // false to every other press, so it is the default rather than three labels, which
                 // keeps this method under the crowd line of forks (tools/margin.ps1).
-                return Suggest(shortcut);
+                return Typing.Suggest(shortcut);
         }
     }
 

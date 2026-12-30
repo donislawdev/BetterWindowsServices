@@ -167,6 +167,13 @@ public sealed class TextKeyGuards
             RegexOptions.Compiled | RegexOptions.Singleline,
             TimeSpan.FromSeconds(5)),
 
+        // Two for the table of pages, the eighth and ninth shape again: the word in the menu and what pointing at it says.
+        new(@"new ScreenPage\(\s*""[^""]+""\s*,\s*""(gui\.[^""]+)""", RegexOptions.Compiled, TimeSpan.FromSeconds(5)),
+        new(
+            @"new ScreenPage\(\s*""[^""]+""\s*,\s*""gui\.[^""]+""\s*,\s*""(gui\.[^""]+)""",
+            RegexOptions.Compiled,
+            TimeSpan.FromSeconds(5)),
+
         // A FIFTEENTH, 2026-12-22: the third shape through a factory. The ready answers of the check are chips that all
         // write into one box, so CheckForm makes them by one method, and each call carries its label key.
         new(@"Answered\(\s*""(gui\.[^""]+)""", RegexOptions.Compiled, TimeSpan.FromSeconds(5)),

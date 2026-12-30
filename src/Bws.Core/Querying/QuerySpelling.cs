@@ -57,7 +57,40 @@ internal static class QuerySpelling
     /// generous a threshold turns a helpful hint into a confusing one, so a suggestion has
     /// to be nearer than half the word.
     /// </summary>
-    internal static string? Nearest(string wanted, IReadOnlyList<string> alternatives)
+    internal static string? Nearest(string wanted, IReadOnlyList<string> alternatives) =>
+        Within(Math.Max(2, wanted.Length / 2), wanted, alternatives);
+
+    /// <summary>
+    /// The one name somebody meant, and nothing when it could be two of them: a hint that names the wrong field sends
+    /// somebody further away than no hint.
+    ///
+    /// First a name that goes on from what was typed, or that what was typed goes on from - <c>startup</c> is
+    /// <c>start</c>, although <c>status</c> is as few letters away. Two of them are two that could be meant, and the
+    /// letters do not choose between them: <c>require</c> is <c>requires</c> as much as <c>requiredby</c>. Where there is
+    /// none, the nearest one, from nearer than a value is taken: a third of the word, and at least one letter. The names
+    /// of fields are many and short, and at half a word almost anything of three letters is close to one of them.
+    /// </summary>
+    /// <param name="wanted">What was typed, normalised.</param>
+    /// <param name="known">Every accepted spelling, and the name it stands for.</param>
+    internal static string? OnlyOneMeant(string wanted, IReadOnlyList<(string Spelling, string Name)> known)
+    {
+        const int Telling = 3;
+        var near = known.Select(one => (Spelling: Normalise(one.Spelling), one.Name)).ToList();
+
+        var goingOn = near.Where(one => Math.Min(wanted.Length, one.Spelling.Length) >= Telling
+            && (one.Spelling.StartsWith(wanted, StringComparison.Ordinal) || wanted.StartsWith(one.Spelling, StringComparison.Ordinal))).ToList();
+
+        return Only(goingOn.Count > 0
+            ? goingOn
+            : near.GroupBy(one => Distance(wanted, one.Spelling))
+                .Where(group => group.Key <= Math.Max(1, wanted.Length / 3))
+                .OrderBy(group => group.Key).Take(1).SelectMany(group => group));
+
+        static string? Only(IEnumerable<(string Spelling, string Name)> some) =>
+            some.Select(one => one.Name).Distinct(StringComparer.Ordinal).Take(2).ToList() is [var name] ? name : null;
+    }
+
+    private static string? Within(int allowed, string wanted, IReadOnlyList<string> alternatives)
     {
         var best = default(string);
         var bestDistance = int.MaxValue;
@@ -73,21 +106,21 @@ internal static class QuerySpelling
             }
         }
 
-        var allowed = Math.Max(2, wanted.Length / 2);
-
         return bestDistance <= allowed ? best : null;
     }
 
     /// <summary>
-    /// How many single character edits turn one string into the other.
+    /// How many single character edits turn one string into the other. Two letters in each other's place are one edit,
+    /// because that is one slip of the hand.
     ///
-    /// Two rows rather than the whole table, because only the previous one is ever read - which
+    /// Three rows rather than the whole table, because only the last two are ever read - which
     /// matters here for a reason that is not tidiness: the left side is text somebody typed and
     /// has no length limit, so a full table would be as large as that text times the longest
     /// accepted spelling.
     /// </summary>
     private static int Distance(string left, string right)
     {
+        var before = new int[right.Length + 1];
         var previous = new int[right.Length + 1];
         var current = new int[right.Length + 1];
 
@@ -103,10 +136,13 @@ internal static class QuerySpelling
             for (var column = 1; column <= right.Length; column++)
             {
                 var substitution = previous[column - 1] + (left[row - 1] == right[column - 1] ? 0 : 1);
-                current[column] = Math.Min(Math.Min(current[column - 1] + 1, previous[column] + 1), substitution);
+                var swap = row > 1 && column > 1 && left[row - 1] == right[column - 2] && left[row - 2] == right[column - 1]
+                    ? before[column - 2] + 1
+                    : int.MaxValue;
+                current[column] = Math.Min(Math.Min(current[column - 1] + 1, previous[column] + 1), Math.Min(substitution, swap));
             }
 
-            (previous, current) = (current, previous);
+            (before, previous, current) = (previous, current, before);
         }
 
         return previous[right.Length];

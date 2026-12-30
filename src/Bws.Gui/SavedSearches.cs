@@ -20,13 +20,13 @@ namespace Bws.Gui;
 ///
 /// <b>A static class beside the window rather than methods of it</b>, the shape RecentSearches.Watch and
 /// SettingsDoor have, because MainWindow stands on its ceiling of methods. Ctrl+S is named in the one table
-/// (Shortcuts) and MainWindow.Act answers it "not mine", so the handler here, added after the window's own,
+/// (Shortcuts) and the window answers it "not mine", so the handler here, added after the window's own,
 /// hears it - the road Ctrl+comma takes to SettingsDoor.
 /// </summary>
 internal static class SavedSearches
 {
     /// <summary>Ties the field, the sheet and the list under the box to the kept list.</summary>
-    internal static void Watch(MainWindow window, SearchRow search, MainViewModel model, KeptColumns kept)
+    internal static void Watch(Window window, ISearchField search, MainViewModel model, KeptColumns kept)
     {
         ArgumentNullException.ThrowIfNull(window);
         ArgumentNullException.ThrowIfNull(search);
@@ -45,10 +45,10 @@ internal static class SavedSearches
     /// Ctrl+S: opens the sheet over the search in the box, or saves when the sheet is open already - the second
     /// press of the key everybody uses to save, said the same way the button and Enter say it. Not while a plan
     /// sheet is up, where the window is asking another question, and not while the box is put away with the list
-    /// (ListOnScreen, which is what MainWindow.ArrangeTheChrome hides the field by).
+    /// (ListOnScreen, which is what the field is hidden by).
     /// Apart from the handler so that a test can ask it: a test cannot hold Control down (KeyPresses).
     /// </summary>
-    internal static bool Heard(Shortcut wanted, SearchRow search, MainViewModel model, KeptColumns kept)
+    internal static bool Heard(Shortcut wanted, ISearchField search, MainViewModel model, KeptColumns kept)
     {
         ArgumentNullException.ThrowIfNull(search);
         ArgumentNullException.ThrowIfNull(model);
@@ -72,7 +72,7 @@ internal static class SavedSearches
     /// The button is on while the box holds a search that reads and the model has read it - asked again at every
     /// keystroke and every query the model takes, because the box runs ahead of the model by 400 ms.
     /// </summary>
-    private static void Followed(SearchRow search, MainViewModel model)
+    private static void Followed(ISearchField search, MainViewModel model)
     {
         void Follow() => model.Saving.Follow(search.Box.Text, model.AsTyped());
 
@@ -90,13 +90,13 @@ internal static class SavedSearches
     }
 
     /// <summary>The button, the key, the sheet's own two buttons, and where the keyboard goes after.</summary>
-    private static void Opened(MainWindow window, SearchRow search, MainViewModel model, KeptColumns kept)
+    private static void Opened(Window window, ISearchField search, MainViewModel model, KeptColumns kept)
     {
         var sheet = search.SaveSheet;
 
         search.SaveButton.Click += (_, _) => Open(search, model);
 
-        // AFTER the window's own handler, which answers this key with "not mine" (MainWindow.Act).
+        // AFTER the window's own handler, which answers this key with "not mine".
         window.PreviewKeyDown += (_, e) => e.Handled = e.Handled || Heard(Shortcuts.For(e.Key, e.KeyboardDevice.Modifiers), search, model, kept);
 
         sheet.SaveRequest += (_, _) => Save(search, model, kept);
@@ -121,16 +121,16 @@ internal static class SavedSearches
         {
             if (changed.PropertyName == nameof(SavingSearch.IsOpen) && !model.Saving.IsOpen && sheet.IsKeyboardFocusWithin)
             {
-                _ = search.Dispatcher.BeginInvoke(DispatcherPriority.Input, () => search.Box.Focus());
+                _ = search.Box.Dispatcher.BeginInvoke(DispatcherPriority.Input, () => search.Box.Focus());
             }
         };
     }
 
     /// <summary>
     /// Opens the sheet over what the box says. The box hands its text to the model first, for the reason
-    /// SearchRow.Commit gives - Ctrl+S inside the 400 ms after a key would save the text before it.
+    /// ISearchField.Commit gives - Ctrl+S inside the 400 ms after a key would save the text before it.
     /// </summary>
-    private static bool Open(SearchRow search, MainViewModel model)
+    private static bool Open(ISearchField search, MainViewModel model)
     {
         search.Commit();
 
@@ -149,7 +149,7 @@ internal static class SavedSearches
     /// Saves what the sheet holds and says so on the line under the list - only once it is on disk. Nothing
     /// happens when the main button would do nothing (SavingSearch.Take), and the sheet stays.
     /// </summary>
-    private static void Save(SearchRow search, MainViewModel model, KeptColumns kept)
+    private static void Save(ISearchField search, MainViewModel model, KeptColumns kept)
     {
         if (model.Saving.Take() is not { } taken)
         {
@@ -184,14 +184,14 @@ internal static class SavedSearches
     /// an empty box, so the key has nothing of its own to do there. No way back, and the sentence says so -
     /// decision D14: the query is in that sentence, so it can be typed again.
     /// </summary>
-    private static void Deleted(SearchRow search, MainViewModel model, KeptColumns kept) =>
+    private static void Deleted(ISearchField search, MainViewModel model, KeptColumns kept) =>
         search.Box.PreviewKeyDown += (_, e) => e.Handled = e.Handled || Delete(e.Key, search, model, kept);
 
     /// <summary>
     /// Delete pressed in the box: whether it was this - a saved search chosen in the open list - and done. Internal
     /// rather than private for SavedSearchGuards, because it deletes a person's search with no way back.
     /// </summary>
-    internal static bool Delete(Key key, SearchRow search, MainViewModel model, KeptColumns kept)
+    internal static bool Delete(Key key, ISearchField search, MainViewModel model, KeptColumns kept)
     {
         if (key != Key.Delete || Keyboard.Modifiers != ModifierKeys.None
             || model.Suggesting is not { IsOpen: true, Chosen: { IsSaved: true } chosen })

@@ -39,9 +39,9 @@ namespace Bws.Architecture.Tests;
 /// said the opposite, and the review of the pull request that brought it found the sentence false.
 /// IDE0051 and IDE0052 refuse a dead private member in the build before this runs, so a private
 /// finding here means an analyser was switched off, not that the two overlap by accident.
-///   - A WPF attached property used only from markup would look dead here, because markup spells it
-///     Owner.Name and never GetName or NameProperty. The owner's Rust project paid for that. There is
-///     no attached property in the product today, so the case is named rather than handled.
+///
+/// An attached property is spelled Owner.Name in markup, and never GetName or NameProperty, so those three are
+/// mentioned beside the name there (<see cref="DeadCodeScan"/>, MentionWords).
 /// </summary>
 internal static class DeadCode
 {
@@ -168,6 +168,9 @@ internal sealed class DeadCodeScan
 {
     private static readonly Regex Word = new("[A-Za-z_][A-Za-z0-9_]*", RegexOptions.None, Sources.Ceiling);
 
+    /// <summary>A property of one type set on an element of another: prefix:Owner.Name, the only way markup writes it.</summary>
+    private static readonly Regex Attached = new(@"\w+:\w+\.([A-Za-z_]\w*)", RegexOptions.None, Sources.Ceiling);
+
     private readonly List<Definition> _definitions = [];
     private readonly Dictionary<SyntaxNode, int> _index = [];
     private readonly HashSet<string> _names = new(StringComparer.Ordinal);
@@ -276,6 +279,13 @@ internal sealed class DeadCodeScan
         foreach (Match word in Word.Matches(text))
         {
             Add(word.Value, DeadCode.Root);
+        }
+
+        foreach (var name in Attached.Matches(text).Select(match => match.Groups[1].Value).Distinct(StringComparer.Ordinal))
+        {
+            Add(name + "Property", DeadCode.Root);
+            Add("Get" + name, DeadCode.Root);
+            Add("Set" + name, DeadCode.Root);
         }
     }
 

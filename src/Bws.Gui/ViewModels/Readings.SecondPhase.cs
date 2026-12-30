@@ -135,7 +135,7 @@ internal sealed partial class Readings
         // exactly what was read keeps that closed from the other side.
         _have |= wanted;
 
-        _index.Absorb(filled);
+        _index.Absorb(filled, filled: true);
         TookAWholeList();
         _settled();
     }

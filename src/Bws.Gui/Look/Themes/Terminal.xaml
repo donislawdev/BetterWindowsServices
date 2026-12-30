@@ -1,0 +1,45 @@
+<!-- Written by tools/new-window/palettes.py, which works the colours out and checks them. Do not edit by hand. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="po">
+    <SolidColorBrush x:Key="SurfaceWindow" po:Freeze="True" Color="#030604" />
+    <SolidColorBrush x:Key="SurfacePage" po:Freeze="True" Color="#080D09" />
+    <SolidColorBrush x:Key="SurfaceRaised" po:Freeze="True" Color="#101A13" />
+    <SolidColorBrush x:Key="SurfaceField" po:Freeze="True" Color="#030604" />
+    <SolidColorBrush x:Key="SurfaceControl" po:Freeze="True" Color="#192820" />
+    <SolidColorBrush x:Key="SurfaceButton" po:Freeze="True" Color="#192820" />
+    <SolidColorBrush x:Key="SurfaceHover" po:Freeze="True" Color="#121E16" />
+    <SolidColorBrush x:Key="SurfacePressed" po:Freeze="True" Color="#2B4435" />
+    <SolidColorBrush x:Key="SurfaceSelected" po:Freeze="True" Color="#0F4524" />
+    <SolidColorBrush x:Key="SurfaceOverlay" po:Freeze="True" Color="#15211A" />
+    <SolidColorBrush x:Key="SurfaceNavHover" po:Freeze="True" Color="#121E16" />
+    <SolidColorBrush x:Key="SurfaceNavHere" po:Freeze="True" Color="#18291F" />
+    <SolidColorBrush x:Key="LineRow" po:Freeze="True" Color="#1A281F" />
+    <SolidColorBrush x:Key="LineSoft" po:Freeze="True" Color="#284131" />
+    <SolidColorBrush x:Key="LineStrong" po:Freeze="True" Color="#365743" />
+    <SolidColorBrush x:Key="LineField" po:Freeze="True" Color="#5F8A6E" />
+    <SolidColorBrush x:Key="TextMain" po:Freeze="True" Color="#D9F7E1" />
+    <SolidColorBrush x:Key="TextSecondary" po:Freeze="True" Color="#ABD8B8" />
+    <SolidColorBrush x:Key="TextMuted" po:Freeze="True" Color="#84B595" />
+    <SolidColorBrush x:Key="TextDisabled" po:Freeze="True" Color="#557862" />
+    <SolidColorBrush x:Key="TextOnFill" po:Freeze="True" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="AccentFill" po:Freeze="True" Color="#147A3C" />
+    <SolidColorBrush x:Key="AccentFillHover" po:Freeze="True" Color="#168542" />
+    <SolidColorBrush x:Key="AccentText" po:Freeze="True" Color="#4ADE80" />
+    <SolidColorBrush x:Key="AccentSoft" po:Freeze="True" Color="#0E3B20" />
+    <SolidColorBrush x:Key="MeaningRunning" po:Freeze="True" Color="#4ADE80" />
+    <SolidColorBrush x:Key="MeaningRunningSoft" po:Freeze="True" Color="#0E3B20" />
+    <SolidColorBrush x:Key="MeaningWarning" po:Freeze="True" Color="#F5B73B" />
+    <SolidColorBrush x:Key="MeaningWarningSoft" po:Freeze="True" Color="#3F2700" />
+    <SolidColorBrush x:Key="MeaningProblem" po:Freeze="True" Color="#FF8583" />
+    <SolidColorBrush x:Key="MeaningProblemSoft" po:Freeze="True" Color="#4A141C" />
+    <SolidColorBrush x:Key="ProblemFill" po:Freeze="True" Color="#CC3237" />
+    <SolidColorBrush x:Key="ProblemFillHover" po:Freeze="True" Color="#D63C3B" />
+    <SolidColorBrush x:Key="MeaningThanks" po:Freeze="True" Color="#FF6B97" />
+    <SolidColorBrush x:Key="FocusLine" po:Freeze="True" Color="#4ADE80" />
+    <SolidColorBrush x:Key="Scrim" po:Freeze="True" Color="#B3000000" />
+    <FontFamily x:Key="FaceWords">Cascadia Mono, Consolas</FontFamily>
+    <CornerRadius x:Key="RadiusSmall">0</CornerRadius>
+    <CornerRadius x:Key="RadiusCard">0</CornerRadius>
+    <CornerRadius x:Key="RadiusPage">0</CornerRadius>
+    <CornerRadius x:Key="RadiusPill">2</CornerRadius>
+</ResourceDictionary>

@@ -461,3 +461,11 @@ internal static class ListColumns
     }
 
 }
+
+/// <summary>The columns of this window's grid, for <see cref="KeptColumns"/>. It goes away with the grid.</summary>
+internal sealed class GridColumns(DataGrid grid) : IColumnsOnScreen
+{
+    ColumnLayout IColumnsOnScreen.Harvest() => ListColumns.Harvest(grid);
+
+    IReadOnlyList<string> IColumnsOnScreen.Reapply(ColumnPlan plan) => ListColumns.Reapply(grid, plan);
+}

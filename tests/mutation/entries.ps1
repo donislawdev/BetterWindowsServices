@@ -208,8 +208,8 @@ $mutations = @(
         # into, and a run that waits sixty. Everything else about this control could be right and
         # this one line makes the whole of it a lie.
         Name = 'waiting: what was typed into the box is what the run is given'
-        File = 'src\Bws.Gui\MainWindow.Carrying.cs'
-        From = 'TimeSpan.FromSeconds(_model.Planned.Waiting),'
+        File = 'src\Bws.Gui\Shell\RunKeeper.cs'
+        From = 'TimeSpan.FromSeconds(model.Planned.Waiting),'
         # The default moved to the core on 2026-09-15 - this said Carrying.Ceiling, which no
         # longer exists, and stale-check does not see a To that does not compile.
         To = 'StepCeiling.Default,'
@@ -1133,11 +1133,11 @@ $mutations = @(
         # The anchor takes both lines because the same call stands in the interrupt handler fifteen
         # screens up, and this registry replaces every occurrence of what it is given.
         Name = 'window: refusing to close also asks the run to stop'
-        File = 'src\Bws.Gui\MainWindow.Carrying.cs'
+        File = 'src\Bws.Gui\Shell\RunKeeper.cs'
         # Re-anchored 2026-09-30: the close tells the sheet first, through Underway (backlog 497).
-        From = '        _model.Planned.Underway.Interrupt(closing: true);
+        From = '        model.Planned.Underway.Interrupt(closing);
         _stopping?.Cancel();'
-        To = '        _model.Planned.Underway.Interrupt(closing: true);'
+        To = '        model.Planned.Underway.Interrupt(closing);'
         Test = 'CarryingGuards.A_close_during_a_run_is_refused_once_and_taken_again_when_the_run_ends'
     },
     @{
@@ -1147,8 +1147,8 @@ $mutations = @(
         # is happening. Mutating the call rather than the method body, because the method is the
         # easy half: what was missing was anybody calling it on the way out.
         Name = 'window: a run that throws stops the panel claiming one is under way'
-        File = 'src\Bws.Gui\MainWindow.Carrying.cs'
-        From = '            _model.Planned.NoLongerRunning();'
+        File = 'src\Bws.Gui\Shell\RunKeeper.cs'
+        From = '            model.Planned.NoLongerRunning();'
         To = ''
         Test = 'CarryingGuards.A_run_that_throws_leaves_the_panel_able_to_ask_again'
     },
@@ -1260,7 +1260,7 @@ $mutations = @(
         # presses it, watches the steps carry on, and has no way to tell whether the tool heard them.
         Name = 'window: pressing the interrupt reaches the run'
         File = 'src\Bws.Gui\MainWindow.xaml.cs'
-        From = 'PlanPanel.InterruptRequest += (_, _) => AskTheRunToStop();'
+        From = 'PlanPanel.InterruptRequest += (_, _) => _run.AskToStop();'
         To = 'PlanPanel.InterruptRequest += (_, _) => { };'
         Test = 'CarryingGuards.Pressing_the_interrupt_reaches_the_run_rather_than_only_the_screen'
     },
@@ -2123,7 +2123,7 @@ $mutations = @(
         # expects the source guard to say so. Retargeted 2026-09-23 when the guard was renamed from
         # Only_one_file_in_the_window_may_start_a_process.
         Name = 'elevation: a process is started from the named files and no other'
-        File = 'src\Bws.Gui\MainWindow.xaml.cs'
+        File = 'src\Bws.Gui\Shell\HandingOver.cs'
         # Re-anchored 2026-09-23: Restart took the hand-over as its argument (UX-GUI-004 c).
         # Re-anchored 2026-10-05: the hand-over is read before the layout is written (G-7).
         From = 'if (Elevation.Restart(handOver) is { } trouble)'
@@ -2369,8 +2369,8 @@ $mutations = @(
         # instance folded without one goes under a row that is not on screen and disappears.
         Name = 'folding: a copy folds only when the template it came from is in the same answer'
         File = 'src\Bws.Screens\Lists\Folding.cs'
-        From = '                || !templates.Contains(template))'
-        To = ')'
+        From = 'is { } template && templates.Contains(template)'
+        To = 'is { } template'
         Test = 'FoldingGuards.An_instance_whose_template_is_not_in_the_answer_stays_a_row_of_its_own'
     },
     @{
@@ -3070,7 +3070,7 @@ $mutations = @(
     @{
         # Picked entries no longer in the list are said, not dropped in silence (rule 8).
         Name = 'hand-over: picked entries that did not come back are said'
-        File = 'src\Bws.Gui\MainWindow.HandOver.cs'
+        File = 'src\Bws.Gui\Shell\HandingOver.cs'
         From = '        if (gone > 0)'
         To = '        if (gone > 1000)'
         Test = 'HandOverGuards.The_list_the_search_the_picked_rows_and_the_open_plan_come_back'
@@ -3078,8 +3078,8 @@ $mutations = @(
     @{
         # A refused hand-over is said - the person restarted expecting their work.
         Name = 'hand-over: a refused hand-over is said'
-        File = 'src\Bws.Gui\MainWindow.HandOver.cs'
-        From = '            _model.Says.AboutTheHandOver(Texts.Of("gui.handOver.refused"));'
+        File = 'src\Bws.Gui\Shell\HandingOver.cs'
+        From = '            model.Says.AboutTheHandOver(Texts.Of("gui.handOver.refused"));'
         To = '            _ = Texts.Of("gui.handOver.refused");'
         Test = 'HandOverGuards.A_refused_hand_over_is_said_and_changes_nothing'
     },
@@ -3636,9 +3636,9 @@ $mutations = @(
     },
     @{
         Name = 'run holds the sheet: the window asks the run it holds, not only the sheet'
-        File = 'src\Bws.Gui\MainWindow.Carrying.cs'
-        From = 'if (_running is { IsCompleted: false } || !_model.Planned.CanCarryOut'
-        To = 'if (!_model.Planned.CanCarryOut'
+        File = 'src\Bws.Gui\Shell\RunKeeper.cs'
+        From = 'if (_running is { IsCompleted: false } || !model.Planned.CanCarryOut'
+        To = 'if (!model.Planned.CanCarryOut'
         Test = 'RunHoldsTheSheetGuards.A_press_while_the_window_holds_a_run_starts_nothing'
     },
     @{
@@ -3956,18 +3956,18 @@ $mutations = @(
         # The window cancels the second token only when the sheet agrees - the mutant cancels it on
         # every press, which a press arriving before the offer then reaches.
         Name = 'abandon: the window cancels the second token only when the sheet agrees'
-        File = 'src\Bws.Gui\MainWindow.Carrying.cs'
-        From = '            if (_model.Planned.Underway.Abandon())
-            {
-                _abandoning?.Cancel();
-            }'
-        To = '            _model.Planned.Underway.Abandon();
-            _abandoning?.Cancel();'
+        File = 'src\Bws.Gui\Shell\RunKeeper.cs'
+        From = '        if (model.Planned.Underway.Abandon())
+        {
+            _abandoning?.Cancel();
+        }'
+        To = '        model.Planned.Underway.Abandon();
+        _abandoning?.Cancel();'
         Test = 'AbandonGuards.A_double_press_on_Interrupt_never_reaches_the_second_level'
     },
     @{
         Name = 'abandon: the window hands the run its second token'
-        File = 'src\Bws.Gui\MainWindow.Carrying.cs'
+        File = 'src\Bws.Gui\Shell\RunKeeper.cs'
         From = '                abandoning.Token,'
         To = '                CancellationToken.None,'
         Test = 'AbandonGuards.The_second_level_appears_to_the_left_and_reaches_the_run'
@@ -4007,7 +4007,7 @@ $mutations = @(
     },
     @{
         Name = 'hand-over: the window hands the dependants over'
-        File = 'src\Bws.Gui\MainWindow.HandOver.cs'
+        File = 'src\Bws.Gui\Shell\HandingOver.cs'
         # Re-anchored 2026-10-05: HandOverNow became a block that commits the box first (G-9).
         From = '            Dependents = open?.Action.IncludeDependents == true'
         To = '            Dependents = false'
@@ -4723,14 +4723,14 @@ internal sealed class SizeValue(NumberOperator operation, long low, long high) :
     },
     @{
         Name = 'hand-over: the take-over does not wait for the pointer'
-        File = 'src\Bws.Gui\MainWindow.HandOver.cs'
+        File = 'src\Bws.Gui\Shell\HandingOver.cs'
         From = @'
-        _model.Interacting = false;
+        model.Interacting = false;
 
-        _model.OverviewScreen.Showing = false;
+        model.OverviewScreen.Showing = false;
 '@
         To = @'
-        _model.OverviewScreen.Showing = false;
+        model.OverviewScreen.Showing = false;
 '@
         Test = 'HandOverGuards.The_hand_over_lands_even_with_the_pointer_resting_on_the_list'
     },

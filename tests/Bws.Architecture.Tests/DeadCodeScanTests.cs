@@ -125,6 +125,25 @@ public sealed class DeadCodeScanTests
     }
 
     [Fact]
+    public void An_attached_property_is_alive_where_markup_sets_it_and_only_that_one()
+    {
+        var found = Unreached(
+            """
+            public static class Nav
+            {
+                public static readonly object HereProperty = new();
+                public static bool GetHere(object on) => true;
+                public static void SetHere(object on, bool value) { }
+                public static bool GetGone(object on) => true;
+            }
+            """,
+            string.Empty,
+            "<Setter Property=\"own:Nav.Here\" Value=\"True\" />");
+
+        Assert.Equal(["GetGone"], found);
+    }
+
+    [Fact]
     public void Markup_and_an_attribute_each_keep_a_name_alive()
     {
         var found = Unreached(

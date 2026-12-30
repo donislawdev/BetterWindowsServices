@@ -11,6 +11,12 @@ is not part of this repository.
 
 ## [Unreleased]
 
+### Changed
+
+- A search with a field that does not exist names the one you probably meant, in the window and in `bws`:
+  `startup:disabled` is answered with *There is no field called startup. Did you mean start?* It guesses
+  only when one field is clearly meant.
+
 ## [0.7.0] - 2026-12-29
 
 ### Added

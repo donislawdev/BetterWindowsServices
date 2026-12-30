@@ -436,6 +436,13 @@ public sealed partial class MainViewModel : Checked
         // The cards on the Tools tab ask the same reading whether their entry exists, and this is called
         // when a reading starts, ends and fails - so they are asked again here (only while the page is up).
         Tabs.Rethink();
+
+        Says.Page = new ListPage(
+            _index.TakenAt is { } takenAt
+                ? ListHead.Of(Scope, Rows, Folding.Lines(_scoping.InScope, _showingEveryInstance), takenAt)
+                : ListHead.Unread(Scope),
+            EmptyList.Of(Says, Scope, () => Folding.Lines(Narrowing.Of(_query, _index.Ordered).Selected, _showingEveryInstance).Count),
+            SearchMistake.In(AsTyped()));
     }
 
     /// <summary>

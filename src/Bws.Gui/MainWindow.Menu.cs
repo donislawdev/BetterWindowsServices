@@ -240,34 +240,6 @@ public partial class MainWindow
         return true;
     }
 
-    /// <summary>
-    /// Puts one string on the clipboard, or says why it could not - and answers whether it is there.
-    ///
-    /// <b>Apart from the method above since 2026-09-02, and the reason is a second caller rather
-    /// than tidiness.</b> The plan sheet grew a copy button under each terminal command, and that
-    /// button has no row and no field - it has a string. Everything below it was already right and
-    /// had to stop being reachable only through a row.
-    ///
-    /// <b>A refusal is reported rather than swallowed</b>, which is rule 8 arriving somewhere it is
-    /// easy to think it does not apply. The clipboard belongs to whatever process grabbed it last,
-    /// so this genuinely fails on a working machine - and a copy that quietly did nothing leaves
-    /// somebody pasting the previous thing they copied into a command that stops a service.
-    /// </summary>
-    internal bool Put(string text)
-    {
-        try
-        {
-            // The flushing overload, so the text outlives this process. Copying a service name
-            // and closing the window is an ordinary thing to do.
-            Clipboard.SetDataObject(text, copy: true);
-
-            return true;
-        }
-        catch (System.Runtime.InteropServices.ExternalException refusal)
-        {
-            _model.Says.CouldNotDo(refusal.Message);
-
-            return false;
-        }
-    }
+    /// <summary>Puts one string on the clipboard, or says why it could not - <see cref="Clipped.Put"/>.</summary>
+    internal bool Put(string text) => Clipped.Put(text, _model.Says);
 }

@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Controls;
 using Bws.Gui.ViewModels;
 
 namespace Bws.Gui;
@@ -7,10 +6,10 @@ namespace Bws.Gui;
 /// <summary>
 /// The layout the window was opened with, and the layout it leaves behind.
 ///
-/// <b>Between the file and the grid rather than in either.</b> <see cref="PreferencesFile"/> knows
+/// <b>Between the file and the list rather than in either.</b> <see cref="PreferencesFile"/> knows
 /// where a file lives and how to write one without losing what was there. <see cref="ColumnLayout"/>
 /// knows what a layout is and how a stale one is reconciled with the columns this build has.
-/// <c>ListColumns</c> knows what a width means. What is left - reading once at startup, saying in
+/// <see cref="IColumnsOnScreen"/> knows what a width means. What is left - reading once at startup, saying in
 /// one sentence what could not be honoured, and writing the same thing back - is this class, and it
 /// is the only part that has to know all three exist.
 ///
@@ -220,7 +219,7 @@ internal sealed partial class KeptColumns
     /// this window starts its replacement. G-7 of the external stability report of 2026-09-29.
     /// </summary>
     /// <returns>False when the file refused the write, which the window has already said.</returns>
-    internal bool KeepNow(DataGrid grid, Says says) => Keep(grid, says);
+    internal bool KeepNow(IColumnsOnScreen list, Says says) => Keep(list, says);
 
     /// <summary>
     /// This window has started its replacement, so nothing it does from here on is written.
@@ -240,11 +239,11 @@ internal sealed partial class KeptColumns
     /// something reads them off - so moving away without harvesting would lose the arrangement of
     /// the list they were just looking at, and lose it silently.
     /// </summary>
-    internal ColumnPlan MoveTo(EntryScope scope, DataGrid grid)
+    internal ColumnPlan MoveTo(EntryScope scope, IColumnsOnScreen list)
     {
-        ArgumentNullException.ThrowIfNull(grid);
+        ArgumentNullException.ThrowIfNull(list);
 
-        _layouts = _layouts.With(_scope, Harvested(grid));
+        _layouts = _layouts.With(_scope, Harvested(list));
         _scope = scope;
 
         Plan = ColumnPlan.Of(_layouts.For(scope), scope);
@@ -288,7 +287,7 @@ internal sealed partial class KeptColumns
     /// a file with none in it opens UNSORTED - which stopped being the list this build opens with
     /// on 2026-09-02, when the default gained displayName ascending on the owner's decision.
     /// </summary>
-    internal void Defaults(DataGrid grid, ColumnBar bar, Says says)
+    internal void Defaults(IColumnsOnScreen list, ColumnBar bar, Says says)
     {
         ArgumentNullException.ThrowIfNull(bar);
 
@@ -299,12 +298,12 @@ internal sealed partial class KeptColumns
 
                 bar.Follow(Plan);
 
-                if (Trouble(ListColumns.Reapply(grid, Plan)) is { } trouble)
+                if (Trouble(list.Reapply(Plan)) is { } trouble)
                 {
                     says.AboutTheLayout(trouble);
                 }
             },
-            grid,
+            list,
             says);
     }
 
@@ -315,7 +314,7 @@ internal sealed partial class KeptColumns
     /// second one is the whole point: the file is written at the end, from a grid that has finished
     /// becoming the thing it is supposed to be.
     /// </summary>
-    internal void While(Action applying, DataGrid grid, Says says)
+    internal void While(Action applying, IColumnsOnScreen list, Says says)
     {
         ArgumentNullException.ThrowIfNull(applying);
 
@@ -330,7 +329,7 @@ internal sealed partial class KeptColumns
             _switching = false;
         }
 
-        Keep(grid, says);
+        Keep(list, says);
     }
 
     /// <summary>
@@ -413,17 +412,17 @@ internal sealed partial class KeptColumns
     /// writing down is a decision, it has an argument behind it - the one this class opens with -
     /// and it belongs beside the writing rather than beside the event handlers.
     /// </summary>
-    internal void Watch(Window window, DataGrid grid, ColumnBar bar, Says says)
+    internal void Watch(Window window, IColumnsOnScreen list, ColumnBar bar, Says says)
     {
         ArgumentNullException.ThrowIfNull(window);
         ArgumentNullException.ThrowIfNull(bar);
 
-        bar.Changed += (_, _) => Keep(grid, says);
+        bar.Changed += (_, _) => Keep(list, says);
 
         // Closing rather than Closed: the columns still belong to a live window here, and their
         // widths and their order are read off them. This is also the write that has nowhere to
         // report a failure, which is the whole reason the line above exists.
-        window.Closing += (_, _) => Keep(grid, says);
+        window.Closing += (_, _) => Keep(list, says);
     }
 
     /// <summary>
@@ -433,7 +432,7 @@ internal sealed partial class KeptColumns
     /// changed would need a second copy of the state to compare against, and a file of eighteen
     /// short lines costs less to write than that copy costs to keep correct.
     /// </summary>
-    private bool Keep(DataGrid grid, Says says)
+    private bool Keep(IColumnsOnScreen list, Says says)
     {
         if (_switching)
         {
@@ -444,7 +443,7 @@ internal sealed partial class KeptColumns
         // shows would empty the other two sections on the first change anybody made, so somebody
         // who arranged their drivers list would lose it by touching a column while looking at
         // services.
-        _layouts = _layouts.With(_scope, Harvested(grid));
+        _layouts = _layouts.With(_scope, Harvested(list));
 
         return Write(says);
     }
@@ -475,9 +474,9 @@ internal sealed partial class KeptColumns
     /// has an answer to give and this fallback is not consulted on that path at all. Backlog 315
     /// carries the measurement that settled it.
     /// </summary>
-    private ColumnLayout Harvested(DataGrid grid)
+    private ColumnLayout Harvested(IColumnsOnScreen list)
     {
-        var harvested = ListColumns.Harvest(grid);
+        var harvested = list.Harvest();
 
         return harvested.Sort is null
             ? harvested with { Sort = _layouts.For(_scope).Sort }
