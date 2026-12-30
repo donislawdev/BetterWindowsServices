@@ -1,11 +1,11 @@
 using System.Collections.Concurrent;
-using System.Diagnostics;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media;
 using Bws.Core;
 
@@ -55,13 +55,7 @@ public sealed class DrawnListMovingTests
                 : SystemParameters.WheelScrollLines * table.Rows.Looks.Height;
         });
 
-        var since = Stopwatch.StartNew();
-
-        while (Down() < wanted - 1 && since.Elapsed < TimeSpan.FromSeconds(5))
-        {
-            Thread.Sleep(10);
-        }
-
+        WpfHost.Until(() => table.Rows.Scroll.Down >= wanted - 1, "the list went as far as the wheel said");
         Assert.Equal(wanted, Down(), 1.0);
         Assert.Equal(wanted, WpfHost.On(() => Bar(table).Value), 1.0);
 
@@ -108,11 +102,13 @@ public sealed class DrawnListMovingTests
             table.Rows.Place.Stand(here: true);
             Assert.Equal((40, 0), (table.Rows.Picking.Current, table.Rows.Picking.Count));
 
-            // Coming back, it stands where it stood.
+            // Coming back, it stands where it stood. A pointer that brings it does not make the list move under itself.
             table.Rows.Scroll.To(0, 0);
             table.Rows.Place.Stand(here: false);
+            table.Rows.Place.Stand(here: true, byKeys: false);
+            Assert.Equal((40, 0), (table.Rows.Picking.Current, table.Rows.Scroll.Down));
             table.Rows.Place.Stand(here: true);
-            Assert.Equal(40, table.Rows.Picking.Current);
+            Assert.Contains(40, table.Rows.InSight);
 
             table.Watch([], "Services");
             table.Rows.Place.Stand(here: true);
@@ -124,6 +120,47 @@ public sealed class DrawnListMovingTests
     /// Asked from another program's side of the window. Inside the program every row answers, and outside it a row that was
     /// never in sight used to be nothing at all.
     /// </summary>
+    /// <summary>
+    /// Columns that are wider than the list go under the first one and past the edge. What of a cell cannot be seen is no
+    /// place for a reader of the screen to point at, and a heading the keyboard comes to is brought into sight.
+    /// </summary>
+    [Fact]
+    public void A_list_moved_sideways_says_what_of_it_is_in_sight()
+    {
+        var (host, table) = LookHost.Of(() => Made(Many(5)), wide: 600);
+        using var _ = host;
+
+        WpfHost.On(() =>
+        {
+            foreach (var column in table.Room.Columns)
+            {
+                table.Room.Drag(column, 300, 1);
+            }
+
+            table.Reapply(new ColumnPlan(table.Harvest(), [], NoneWasShown: false));
+            var row = ((RowsPeer)UIElementAutomationPeer.CreatePeerForElement(table.Rows)).Row(table.Rows.Picking.Rows[0])!;
+            Assert.Equal(300, table.Rows.Scroll.MostAcross);
+            Assert.Equal([false, false, true], Gone());
+
+            Reach("startType");
+            Assert.Equal(300, table.Rows.Scroll.Across);
+            Assert.Equal([false, true, false], Gone());
+
+            // Half of it is under the first column, and the half that is left begins where that one ends.
+            table.Rows.Scroll.To(150, 0);
+            var (first, half) = (row.Cell(0)!.GetBoundingRectangle(), row.Cell(1)!.GetBoundingRectangle());
+            Assert.Equal((first.Right, first.Width / 2), (half.X, half.Width));
+            Assert.True(half.Contains(row.Cell(1)!.GetClickablePoint()));
+
+            Reach("status");
+            Assert.Equal(0, table.Rows.Scroll.Across);
+
+            bool[] Gone() => [.. row.GetChildren().Select(cell => cell.IsOffscreen() && cell.GetBoundingRectangle().IsEmpty)];
+            void Reach(string id) => table.HeadingOf(Column(table, id))!.RaiseEvent(
+                new KeyboardFocusChangedEventArgs(Keyboard.PrimaryDevice, 0, null, null) { RoutedEvent = Keyboard.GotKeyboardFocusEvent });
+        });
+    }
+
     [Fact]
     public void Another_program_finds_a_row_that_is_out_of_sight()
     {
@@ -144,9 +181,17 @@ public sealed class DrawnListMovingTests
         Assert.ThrowsAny<Exception>(() => grid.GetItem(300, 0));
 
         // Those that were only introduced do not stay among the rows in sight.
-        Assert.Equal(
-            WpfHost.On(() => table.Rows.InSight.Count()),
-            seen.FindAll(TreeScope.Children, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.DataItem)).Count);
+        Assert.Equal(InSight(), Found());
+
+        // The list moves, and what is found is what is on the screen then.
+        WpfHost.On(() => table.Rows.Scroll.To(0, 200 * table.Rows.Looks.Height));
+        WpfHost.Settled();
+        Assert.Contains("svc200", InSight());
+        Assert.Equal(InSight(), Found());
+
+        List<string> InSight() => WpfHost.On(() => table.Rows.InSight.Select(at => $"svc{at:000}").ToList());
+        List<string> Found() => [.. seen.FindAll(TreeScope.Children, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.DataItem))
+            .Cast<AutomationElement>().Select(row => row.Current.AutomationId).Order(StringComparer.Ordinal)];
     }
 
     [Fact]

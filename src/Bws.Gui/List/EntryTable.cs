@@ -25,6 +25,7 @@ internal sealed class EntryTable : Grid, IColumnsOnScreen
         _headings = new EntryHeadings
         {
             Sorts = Sort,
+            Reaches = column => Rows!.Place.Beside(column),
             Widens = (column, wide) => Arrange(() => Room.Drag(column, wide, _needs!.Words), headings: false),
             Fits = column => Arrange(() => Room.Drag(column, _needs!.Longest(_source, column), _needs.Words), headings: false),
             Moves = (column, before) => Arrange(() => Room.Move(column, before), headings: true),

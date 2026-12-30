@@ -45,6 +45,10 @@ public sealed class ListPageTests
         model.QueryText = "name:CDPUserSvc";
         Assert.Equal("1 of 2", model.Says.Page.Head.Count);
 
+        // A search finds a copy the list folds away, and a part is never larger than the whole it is a part of.
+        model.QueryText = "peruser:instance";
+        Assert.Equal("1 of 3", model.Says.Page.Head.Count);
+
         model.QueryText = string.Empty;
         model.ShowingEveryInstance = true;
         Assert.Equal("3 in all, 2 running", model.Says.Page.Head.Count);
@@ -93,7 +97,7 @@ public sealed class ListPageTests
         model.Scope = EntryScope.Drivers;
         model.QueryText = "CDPUserSvc";
 
-        Assert.Equal("Show 1 service that matches", model.Says.Page.Empty?.Elsewhere);
+        Assert.Equal("Show 1 matching service", model.Says.Page.Empty?.Elsewhere);
     }
 
     [Fact]
@@ -139,14 +143,14 @@ public sealed class ListPageTests
         var model = await Showing(Rows.Entry("Spooler"), Rows.Driver("disk"), Rows.Driver("diskette"));
 
         model.QueryText = "disk";
-        Assert.True(model.Says.Page.Empty is { Clears: true, Again: false, Elsewhere: "Show 2 drivers that match" });
+        Assert.True(model.Says.Page.Empty is { Clears: true, Again: false, Elsewhere: "Show 2 matching drivers" });
 
         model.QueryText = "diskette";
-        Assert.Equal("Show 1 driver that matches", model.Says.Page.Empty?.Elsewhere);
+        Assert.Equal("Show 1 matching driver", model.Says.Page.Empty?.Elsewhere);
 
         model.Scope = EntryScope.Drivers;
         model.QueryText = "Spooler";
-        Assert.Equal("Show 1 service that matches", model.Says.Page.Empty?.Elsewhere);
+        Assert.Equal("Show 1 matching service", model.Says.Page.Empty?.Elsewhere);
 
         // Nowhere on the machine, and on the list of everything there is no other list.
         model.QueryText = "nothing-has-this-name";

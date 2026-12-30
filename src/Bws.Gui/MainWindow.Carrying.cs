@@ -14,6 +14,7 @@ public partial class MainWindow
     /// <summary>How a plan is carried out, unless somebody handed this window another way - <see cref="RunKeeper.CarriedOutBy"/>.</summary>
     internal Func<BulkPlan, TimeSpan, CancellationToken, CancellationToken, Action<PlanStep, int>, AccountPassword?, Task<BulkRun>> CarriedOutBy
     {
+        get => _run.CarriedOutBy;
         init => _run.CarriedOutBy = value;
     }
 

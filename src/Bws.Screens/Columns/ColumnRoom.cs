@@ -77,13 +77,17 @@ internal sealed class ColumnRoom
                 refused.Add(kept.Id);
             }
 
-            _columns.Add(new ListedColumn(column, kept.Shown, width));
+            _columns.Add(new ListedColumn(column, kept.Shown, Holdable(width)));
         }
 
         Sort = layout.Sort;
 
         return refused;
     }
+
+    /// <summary>A width from the settings file can be one no hand could set, and that column could not be widened again.</summary>
+    private static ColumnWidth? Holdable(ColumnWidth? width) =>
+        width is { IsShare: false, Value: < Narrowest } ? new ColumnWidth(Narrowest, IsShare: false) : width;
 
     /// <summary>What there is to keep: the order, what is chosen, the widths a person set and the sorting.</summary>
     internal ColumnLayout Layout() => new(
@@ -112,7 +116,7 @@ internal sealed class ColumnRoom
         foreach (var column in _columns)
         {
             var wide = Math.Floor(given.GetValueOrDefault(column));
-            changed |= wide != column.Shown;
+            changed |= Math.Abs(wide - column.Shown) >= 1;
             column.Shown = wide;
         }
 

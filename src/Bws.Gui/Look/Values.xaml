@@ -1,11 +1,30 @@
 <!--
     The few values the code of the window asks for by name. Colours stand in Themes, sizes that grow with the words in
-    LookSizes.cs, and what only one style uses stands in that style.
+    LookSizes.cs, what only one style uses stands in that style, and what two of them share stands here.
 -->
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
 
     <!-- For names somebody compares letter by letter. The second one is on every Windows, the first since Windows 11. -->
     <FontFamily x:Key="FaceFixed">Cascadia Mono, Consolas</FontFamily>
 
     <Thickness x:Key="GapBeforeSmall">4,0,0,0</Thickness>
+
+    <!-- Inside a button that is only words or only a picture, and inside a line of the menu on the left or of one that opens. -->
+    <Thickness x:Key="InsideLink">6,2</Thickness>
+    <Thickness x:Key="InsideLine">12,0,10,0</Thickness>
+
+    <!-- The line around a control or a floating part, and the one around a field that holds the keyboard. -->
+    <Thickness x:Key="Edge">1</Thickness>
+    <Thickness x:Key="EdgeFocused">2</Thickness>
+
+    <CornerRadius x:Key="RadiusBar">2</CornerRadius>
+
+    <!-- The edge between two headings, and the line where a heading that is carried would land. -->
+    <sys:Double x:Key="WidthGrip">6</sys:Double>
+    <sys:Double x:Key="WidthDropLine">2</sys:Double>
+
+    <!-- The bar beside a list, and its handle under the pointer. -->
+    <sys:Double x:Key="WidthScroll">12</sys:Double>
+    <Thickness x:Key="AroundHandleMet">1</Thickness>
 </ResourceDictionary>

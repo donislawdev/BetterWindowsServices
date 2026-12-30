@@ -14,7 +14,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Box" Background="{DynamicResource SurfaceRaised}" BorderBrush="{DynamicResource LineSoft}" BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}">
+                    <Border x:Name="Box" Background="{DynamicResource SurfaceRaised}" BorderBrush="{DynamicResource LineSoft}" BorderThickness="{StaticResource Edge}" CornerRadius="{DynamicResource RadiusCard}">
                         <DockPanel Margin="{TemplateBinding Padding}">
                             <own:Icon x:Name="Go" Margin="8,3,-4,0" VerticalAlignment="Top" DockPanel.Dock="Right" Foreground="{DynamicResource TextMuted}" Picture="{StaticResource IconRight}" Size="{DynamicResource IconSmall}" />
                             <ContentPresenter />
@@ -49,8 +49,8 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ProgressBar">
                     <Grid>
-                        <Border x:Name="PART_Track" Background="{TemplateBinding Background}" CornerRadius="2" />
-                        <Border x:Name="PART_Indicator" HorizontalAlignment="Left" Background="{TemplateBinding Foreground}" CornerRadius="2" />
+                        <Border x:Name="PART_Track" Background="{TemplateBinding Background}" CornerRadius="{StaticResource RadiusBar}" />
+                        <Border x:Name="PART_Indicator" HorizontalAlignment="Left" Background="{TemplateBinding Foreground}" CornerRadius="{StaticResource RadiusBar}" />
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>

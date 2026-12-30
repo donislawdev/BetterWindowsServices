@@ -38,8 +38,16 @@ internal sealed class LookHost : IDisposable
     /// </summary>
     private Exception? _mishap;
 
+    /// <summary>
+    /// Holds the resources of the application for as long as the tests run. Two older tests give them to an element of
+    /// their own. WPF remembers such an owner weakly, and once the last one was collected, the next file added to the
+    /// resources ends the whole program without a word about why (2026-12-30, only on machines with four cores).
+    /// </summary>
+    private static FrameworkElement? _holds;
+
     private LookHost(double wide, LookChoice choice)
     {
+        _holds ??= new FrameworkElement { Resources = Application.Current.Resources };
         _root = new Border { Width = wide, Height = Tall };
         _root.Dispatcher.UnhandledException += Failed;
         // Before it is filled: a file that is read looks for the names of the ones before it.
@@ -74,10 +82,12 @@ internal sealed class LookHost : IDisposable
         {
             made.host.Settle();
         }
-        catch (InvalidOperationException)
+        catch (InvalidOperationException failed)
         {
+            // It says once what failed, and taking the window away says it no second time.
+            made.host._mishap = null;
             made.host.Dispose();
-            throw;
+            throw new InvalidOperationException(failed.Message, failed);
         }
 
         return made;
@@ -126,13 +136,24 @@ internal sealed class LookHost : IDisposable
         return pixels.Count(pixel => pixel == wanted);
     }
 
-    public void Dispose() => WpfHost.On(() =>
+    /// <summary>What was still on its way comes first, so that a failure in it belongs to this test and not to the next.</summary>
+    public void Dispose()
     {
-        _root.Child = null;
-        _window.Dispose();
-        Application.Current.Resources.MergedDictionaries.Remove(_look);
-        _root.Dispatcher.UnhandledException -= Failed;
-    });
+        try
+        {
+            Settle();
+        }
+        finally
+        {
+            WpfHost.On(() =>
+            {
+                _root.Child = null;
+                _window.Dispose();
+                Application.Current.Resources.MergedDictionaries.Remove(_look);
+                _root.Dispatcher.UnhandledException -= Failed;
+            });
+        }
+    }
 
     private void Settle()
     {

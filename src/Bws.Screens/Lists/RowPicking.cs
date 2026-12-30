@@ -79,6 +79,9 @@ internal sealed class RowPicking
             _picked.Clear();
         }
 
+        // Somebody who came by the keyboard stands on a row and picked none, and picks from there on.
+        _anchor = _anchor < 0 ? Current : _anchor;
+
         if (through && _anchor >= 0)
         {
             for (var at = Math.Min(_anchor, index); at <= Math.Max(_anchor, index); at++)
@@ -109,7 +112,7 @@ internal sealed class RowPicking
         }
     }
 
-    /// <summary>Exactly these. The keyboard goes to the first of them.</summary>
+    /// <summary>Exactly these. The keyboard stays where it is when that row is one of them, and goes to the first of them when not.</summary>
     internal void Only(IEnumerable<EntryRow> rows)
     {
         ArgumentNullException.ThrowIfNull(rows);
@@ -117,7 +120,8 @@ internal sealed class RowPicking
         _picked.Clear();
         _picked.UnionWith(rows);
         _picked.IntersectWith(Rows);
-        Current = _anchor = IndexOf(Rows.FirstOrDefault(_picked.Contains));
+        Current = CurrentRow is { } stood && _picked.Contains(stood) ? Current : IndexOf(Rows.FirstOrDefault(_picked.Contains));
+        _anchor = Current;
         Changed?.Invoke(this, EventArgs.Empty);
     }
 

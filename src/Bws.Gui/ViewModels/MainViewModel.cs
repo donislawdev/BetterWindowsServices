@@ -439,7 +439,7 @@ public sealed partial class MainViewModel : Checked
 
         Says.Page = new ListPage(
             _index.TakenAt is { } takenAt
-                ? ListHead.Of(Scope, Rows.Count, Folding.Lines(_scoping.InScope, _showingEveryInstance), takenAt)
+                ? ListHead.Of(Scope, Rows, Folding.Lines(_scoping.InScope, _showingEveryInstance), takenAt)
                 : ListHead.Unread(Scope),
             EmptyList.Of(Says, Scope, () => Folding.Lines(Narrowing.Of(_query, _index.Ordered).Selected, _showingEveryInstance).Count),
             SearchMistake.In(AsTyped()));

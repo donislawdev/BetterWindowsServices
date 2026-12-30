@@ -521,6 +521,30 @@ public sealed class AppearanceGuards
         Assert.NotEmpty(Misplaced(values, holdsStyles: true));
     }
 
+    /// <summary>
+    /// What a theme or the size of the words changes. Written into a style it stays as it is when somebody chooses
+    /// another theme, and nobody who looks at the usual one sees it.
+    /// </summary>
+    private static readonly string[] Changing =
+        ["Color", "Foreground", "Background", "BorderBrush", "Fill", "Stroke", "CaretBrush", "SelectionBrush", "FontSize", "FontFamily"];
+
+    [Fact]
+    public void A_style_of_the_new_look_takes_every_colour_and_every_size_of_words_from_the_theme()
+    {
+        var styles = Directory.GetFiles(LookFolder, "*.xaml").Where(file => Path.GetFileName(file) is not ("Values.xaml" or "Icons.xaml")).ToList();
+
+        Assert.Empty(styles.SelectMany(Invented));
+        // The themes are where the colours are, so this has to find them there.
+        Assert.NotEmpty(Invented(Path.Combine(LookFolder, "Themes", "Dark.xaml")));
+    }
+
+    private static IEnumerable<string> Invented(string file) =>
+        from element in XDocument.Load(file).Descendants()
+        from attribute in element.Attributes()
+        let set = attribute.Name.LocalName == "Value" ? element.Attribute("Property")?.Value.Split('.')[^1] : attribute.Name.LocalName
+        where Changing.Contains(set, StringComparer.Ordinal) && attribute.Value != "Transparent" && !ByName.IsMatch(attribute.Value)
+        select $"{Path.GetFileName(file)}  {set}={attribute.Value}";
+
     private static List<string> Misplaced(IEnumerable<string> files, bool holdsStyles) =>
         [.. files.SelectMany(file => XDocument.Load(file).Root!.Elements()
             .Where(entry => AllowedBesideStyles.Contains(entry.Name.LocalName, StringComparer.Ordinal) != holdsStyles)

@@ -16,6 +16,7 @@ internal sealed class RowsPeer : FrameworkElementAutomationPeer, ITableProvider,
 
     /// <summary>Rows out of sight that stand among the others while they are introduced (<see cref="Handed"/>).</summary>
     private IReadOnlyList<RowPeer> _asked = [];
+    private IReadOnlyList<EntryRow> _inSight = [];
 
     private int _picked;
 
@@ -107,6 +108,18 @@ internal sealed class RowsPeer : FrameworkElementAutomationPeer, ITableProvider,
         else
         {
             RaiseAutomationEvent(AutomationEvents.SelectionPatternOnInvalidated);
+        }
+    }
+
+    /// <summary>The list moved, and where other rows are in sight now, a reader finds those among its children.</summary>
+    internal void Moved()
+    {
+        EntryRow[] now = [.. Sheet.InSight.Select(index => Sheet.Picking.Rows[index])];
+
+        if (!now.SequenceEqual(_inSight))
+        {
+            _inSight = now;
+            ResetChildrenCache();
         }
     }
 

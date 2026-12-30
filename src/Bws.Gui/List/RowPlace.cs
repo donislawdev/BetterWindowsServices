@@ -1,4 +1,5 @@
 using System.Windows.Automation.Peers;
+using System.Windows.Input;
 
 namespace Bws.Gui;
 
@@ -43,6 +44,21 @@ internal sealed class RowPlace(RowsSheet sheet)
         }
     }
 
+    /// <summary>Whether what somebody did last was with the keys, and not with something that points.</summary>
+    internal static bool ByKeys => InputManager.Current.MostRecentInputDevice is not (MouseDevice or StylusDevice);
+
+    /// <summary>Moves the list sideways as far as it takes to see a column whole. The first one always stands there.</summary>
+    internal void Beside(ListedColumn column)
+    {
+        var (scroll, shown) = (sheet.Scroll, sheet.Shown);
+        var left = shown.TakeWhile(one => one != column).Sum(one => one.Shown);
+
+        if (left > 0)
+        {
+            scroll.To(Math.Min(Math.Max(scroll.Across, left + column.Shown - scroll.Room.Width), left - shown[0].Shown), scroll.Down);
+        }
+    }
+
     /// <summary>The keyboard or the pointer went to a row, and a reader of the screen is told which.</summary>
     internal void Went()
     {
@@ -59,11 +75,20 @@ internal sealed class RowPlace(RowsSheet sheet)
     /// The keyboard came to the list or left it. It always stands on a row: a list that holds it and shows no sign of it
     /// looks as if the key did nothing. Nothing is picked by that.
     /// </summary>
-    internal void Stand(bool here)
+    /// <param name="here">Whether it came.</param>
+    /// <param name="byKeys">
+    /// Whether it came by the keyboard, and then the row it stands on comes into sight. A pointer brings it to a row
+    /// somebody looks at, and a list that moves under the pointer puts another row there.
+    /// </param>
+    internal void Stand(bool here, bool byKeys = true)
     {
         if (here && sheet.Picking.Current < 0)
         {
             sheet.Picking.Look(sheet.InSight.FirstOrDefault(-1));
+        }
+
+        if (here && byKeys)
+        {
             Bring(sheet.Picking.Current);
         }
 

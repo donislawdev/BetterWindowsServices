@@ -1,3 +1,4 @@
+using System.IO.Packaging;
 using System.Windows;
 using System.Windows.Media;
 using Wpf.Ui.Appearance;
@@ -87,16 +88,17 @@ internal static class Look
 
         _into = into;
         Now = choice;
+        (_library, _colours, _sizes) = (Library(choice.Theme), Colours(choice.Theme), LookSizes.Of(choice));
         var merged = into.MergedDictionaries;
-        merged.Add(_library = Library(choice.Theme));
+        merged.Add(_library);
 
         foreach (var name in FromLibrary)
         {
-            merged.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/Wpf.Ui;component/" + name + ".xaml") });
+            merged.Add(File(typeof(ThemesDictionary), name));
         }
 
-        merged.Add(_colours = Colours(choice.Theme));
-        merged.Add(_sizes = LookSizes.Of(choice));
+        merged.Add(_colours);
+        merged.Add(_sizes);
 
         foreach (var name in Ours)
         {
@@ -114,15 +116,13 @@ internal static class Look
             return;
         }
 
-        var merged = _into.MergedDictionaries;
-
         if (choice.Theme != Now.Theme)
         {
-            merged[merged.IndexOf(_library)] = _library = Library(choice.Theme);
-            merged[merged.IndexOf(_colours)] = _colours = Colours(choice.Theme);
+            _library = Instead(_library, Library(choice.Theme));
+            _colours = Instead(_colours, Colours(choice.Theme));
         }
 
-        merged[merged.IndexOf(_sizes)] = _sizes = LookSizes.Of(choice);
+        _sizes = Instead(_sizes, LookSizes.Of(choice));
         Now = choice;
         Changed?.Invoke(null, EventArgs.Empty);
     }
@@ -185,9 +185,23 @@ internal static class Look
         return both;
     }
 
-    /// <summary>The name of the assembly is said, because a test reads these files from another program.</summary>
-    private static ResourceDictionary File(string name) => new()
+    /// <summary>Puts a file where another one stood. The order says which of two equal names counts.</summary>
+    private static ResourceDictionary Instead(ResourceDictionary old, ResourceDictionary file)
     {
-        Source = new Uri($"pack://application:,,,/{typeof(Look).Assembly.GetName().Name};component/Look/{name}.xaml"),
+        var merged = _into.MergedDictionaries;
+        merged[merged.IndexOf(old)] = file;
+
+        return file;
+    }
+
+    private static ResourceDictionary File(string name) => File(typeof(Look), "Look/" + name);
+
+    /// <summary>
+    /// A file of markup out of the program one of whose types is given. The name of that program is said, because a test
+    /// reads these files from another one.
+    /// </summary>
+    private static ResourceDictionary File(Type from, string name) => new()
+    {
+        Source = new Uri($"{PackUriHelper.UriSchemePack}://application:,,,/{from.Assembly.GetName().Name};component/{name}.xaml"),
     };
 }

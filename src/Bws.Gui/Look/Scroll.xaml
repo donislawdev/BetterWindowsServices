@@ -14,11 +14,11 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Paint" Property="Margin" Value="1" />
+                            <Setter TargetName="Paint" Property="Margin" Value="{StaticResource AroundHandleMet}" />
                             <Setter TargetName="Paint" Property="CornerRadius" Value="5" />
                         </Trigger>
                         <Trigger Property="IsDragging" Value="True">
-                            <Setter TargetName="Paint" Property="Margin" Value="1" />
+                            <Setter TargetName="Paint" Property="Margin" Value="{StaticResource AroundHandleMet}" />
                             <Setter TargetName="Paint" Property="Background" Value="{DynamicResource TextMuted}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -59,8 +59,8 @@
         </Setter>
     </Style>
     <Style TargetType="ScrollBar">
-        <Setter Property="Width" Value="12" />
-        <Setter Property="MinWidth" Value="12" />
+        <Setter Property="Width" Value="{StaticResource WidthScroll}" />
+        <Setter Property="MinWidth" Value="{StaticResource WidthScroll}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ScrollBar">
@@ -86,7 +86,7 @@
             <Trigger Property="Orientation" Value="Horizontal">
                 <Setter Property="Width" Value="Auto" />
                 <Setter Property="MinWidth" Value="0" />
-                <Setter Property="Height" Value="12" />
+                <Setter Property="Height" Value="{StaticResource WidthScroll}" />
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="ScrollBar">

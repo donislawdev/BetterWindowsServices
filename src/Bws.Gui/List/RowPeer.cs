@@ -78,7 +78,7 @@ internal sealed class RowPeer : DrawnPeer, ISelectionItemProvider, IInvokeProvid
         return cell;
     }
 
-    /// <summary>A part of the row on the screen, in pixels.</summary>
+    /// <summary>A part of the row on the screen, in pixels, as far as it is in sight.</summary>
     internal Rect Bounds(double left, double wide)
     {
         if (Index < 0 || PresentationSource.FromVisual(Sheet) is null)
@@ -86,11 +86,12 @@ internal sealed class RowPeer : DrawnPeer, ISelectionItemProvider, IInvokeProvid
             return Rect.Empty;
         }
 
-        var top = (Index * Sheet.Looks.Height) - Sheet.Scroll.Down;
+        var stands = (Index * Sheet.Looks.Height) - Sheet.Scroll.Down;
+        var (top, end) = (Math.Max(0, stands), Math.Min(Sheet.Scroll.Room.Height, stands + Sheet.Looks.Height));
 
-        return new Rect(
-            Sheet.PointToScreen(new Point(left, top)),
-            Sheet.PointToScreen(new Point(left + wide, top + Sheet.Looks.Height)));
+        return end <= top
+            ? Rect.Empty
+            : new Rect(Sheet.PointToScreen(new Point(left, top)), Sheet.PointToScreen(new Point(left + wide, end)));
     }
 
     protected override string GetNameCore() =>
@@ -182,13 +183,29 @@ internal sealed class CellPeer : DrawnPeer, IValueProvider, ITableItemProvider
 
     protected override Rect GetBoundingRectangleCore()
     {
-        var at = Place;
+        var (left, wide) = Seen();
 
-        // The first column stands still when the list is moved sideways.
-        return at < 0
-            ? Rect.Empty
-            : _row.Bounds(Shown.Take(at).Sum(column => column.Shown) - (at == 0 ? 0 : _row.Table.Sheet.Scroll.Across), _column.Shown);
+        return wide > 0 ? _row.Bounds(left, wide) : Rect.Empty;
     }
 
-    protected override bool IsOffscreenCore() => _row.IsOffscreen();
+    protected override bool IsOffscreenCore() => Seen().Wide <= 0 || _row.IsOffscreen();
+
+    /// <summary>
+    /// The part of the cell that is on the screen. The first column stands still when the list is moved sideways, and the
+    /// others go under it.
+    /// </summary>
+    private (double Left, double Wide) Seen()
+    {
+        var (at, scroll) = (Place, _row.Table.Sheet.Scroll);
+
+        if (at < 0)
+        {
+            return default;
+        }
+
+        var from = at == 0 ? 0 : Shown.Take(at).Sum(column => column.Shown) - scroll.Across;
+        var left = at == 0 ? 0 : Math.Max(from, Shown[0].Shown);
+
+        return (left, Math.Min(from + _column.Shown, scroll.Room.Width) - left);
+    }
 }

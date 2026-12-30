@@ -57,6 +57,14 @@ public sealed class ColumnRoomTests
     }
 
     [Fact]
+    public void A_width_too_narrow_to_take_hold_of_is_widened_and_a_share_is_not()
+    {
+        var room = Of(("displayName", "3"), ("status", "3*"), ("account", "61"));
+
+        Assert.Equal(["60", "3*", "61"], room.Layout().Columns.Select(column => column.Width));
+    }
+
+    [Fact]
     public void The_room_that_is_left_goes_to_the_columns_with_a_share()
     {
         var room = Of(("displayName", null), ("status", null), ("description", null));

@@ -15,7 +15,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TextBox">
-                    <Border x:Name="Box" Background="{DynamicResource SurfaceField}" BorderBrush="{DynamicResource LineField}" BorderThickness="1" CornerRadius="{DynamicResource RadiusSmall}" SnapsToDevicePixels="True">
+                    <Border x:Name="Box" Background="{DynamicResource SurfaceField}" BorderBrush="{DynamicResource LineField}" BorderThickness="{StaticResource Edge}" CornerRadius="{DynamicResource RadiusSmall}" SnapsToDevicePixels="True">
                         <DockPanel Margin="10,0,8,0">
                             <own:Icon Foreground="{DynamicResource TextMuted}" Picture="{StaticResource IconSearch}" />
                             <Button x:Name="ClearIt" Margin="0,0,-6,0" Padding="6,0" own:Fields.Clears="True" AutomationProperties.Name="{DynamicResource gui.search.clear}" DockPanel.Dock="Right" Focusable="False" Style="{StaticResource ButtonQuiet}" ToolTip="{DynamicResource gui.search.clear.hint}">
@@ -34,7 +34,7 @@
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource FocusLine}" />
-                            <Setter TargetName="Box" Property="BorderThickness" Value="2" />
+                            <Setter TargetName="Box" Property="BorderThickness" Value="{StaticResource EdgeFocused}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -52,13 +52,13 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TextBox">
-                    <Border x:Name="Box" Background="{DynamicResource SurfaceField}" BorderBrush="{DynamicResource LineField}" BorderThickness="1" CornerRadius="{DynamicResource RadiusSmall}">
+                    <Border x:Name="Box" Background="{DynamicResource SurfaceField}" BorderBrush="{DynamicResource LineField}" BorderThickness="{StaticResource Edge}" CornerRadius="{DynamicResource RadiusSmall}">
                         <ScrollViewer x:Name="PART_ContentHost" Margin="6,0" VerticalAlignment="Center" Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource FocusLine}" />
-                            <Setter TargetName="Box" Property="BorderThickness" Value="2" />
+                            <Setter TargetName="Box" Property="BorderThickness" Value="{StaticResource EdgeFocused}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -81,7 +81,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
                     <DockPanel Background="Transparent">
-                        <Border x:Name="Box" Width="18" Height="18" Margin="0,1,10,0" VerticalAlignment="Top" Background="{DynamicResource SurfaceField}" BorderBrush="{DynamicResource LineField}" BorderThickness="1" CornerRadius="{DynamicResource RadiusSmall}">
+                        <Border x:Name="Box" Width="18" Height="18" Margin="0,1,10,0" VerticalAlignment="Top" Background="{DynamicResource SurfaceField}" BorderBrush="{DynamicResource LineField}" BorderThickness="{StaticResource Edge}" CornerRadius="{DynamicResource RadiusSmall}">
                             <own:Icon x:Name="Mark" HorizontalAlignment="Center" Foreground="{DynamicResource AccentText}" Picture="{StaticResource IconCheck}" Size="{DynamicResource IconTiny}" Visibility="Hidden" />
                         </Border>
                         <TextBlock Text="{TemplateBinding Content}" TextWrapping="Wrap" />

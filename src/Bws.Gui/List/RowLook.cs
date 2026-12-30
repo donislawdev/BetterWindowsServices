@@ -50,7 +50,7 @@ internal sealed class RowLook
     internal Brush Hover { get; } = Look.Brush("SurfaceHover");
 
     /// <summary>The ground of a row that changed a moment ago.</summary>
-    internal Brush Fresh { get; } = Look.Brush("SurfacePressed");
+    internal Brush Fresh { get; } = Look.Brush("SurfaceControl");
 
     internal Brush Accent { get; } = Look.Brush("AccentText");
 

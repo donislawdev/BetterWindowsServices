@@ -14,14 +14,11 @@ namespace Bws.Gui;
 /// </summary>
 internal sealed class EntryHeadings : Border
 {
-    /// <summary>What the edge between two headings takes.</summary>
-    private const double Grip = 6;
-
     private readonly Grid _all = new();
     private readonly StackPanel _first = new() { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left };
     private readonly StackPanel _rest = new() { Orientation = Orientation.Horizontal };
     private readonly Border _behind = new() { ClipToBounds = true };
-    private readonly Border _here = new() { Width = 2, HorizontalAlignment = HorizontalAlignment.Left, Visibility = Visibility.Collapsed, IsHitTestVisible = false };
+    private readonly Border _here = new() { HorizontalAlignment = HorizontalAlignment.Left, Visibility = Visibility.Collapsed, IsHitTestVisible = false };
     private readonly List<(ListedColumn Column, Button Heading, Thumb Edge)> _headings = [];
     private Point? _pressed;
     private ListedColumn? _moving;
@@ -31,6 +28,7 @@ internal sealed class EntryHeadings : Border
         ClipToBounds = true;
         SetResourceReference(StyleProperty, "HeadingLine");
         _here.SetResourceReference(BackgroundProperty, "AccentText");
+        _here.SetResourceReference(WidthProperty, "WidthDropLine");
         _behind.Child = _rest;
         _all.Children.Add(_behind);
         _all.Children.Add(_first);
@@ -40,6 +38,9 @@ internal sealed class EntryHeadings : Border
 
     /// <summary>Somebody wants the list in the order of this column.</summary>
     internal required Action<ListedColumn> Sorts { get; init; }
+
+    /// <summary>The keyboard came to this heading, which may stand past the edge of the list.</summary>
+    internal required Action<ListedColumn> Reaches { get; init; }
 
     /// <summary>An edge was dragged, and the column should be this wide.</summary>
     internal required Action<ListedColumn, double> Widens { get; init; }
@@ -86,7 +87,7 @@ internal sealed class EntryHeadings : Border
     {
         foreach (var (column, heading, _) in _headings)
         {
-            heading.Width = Math.Max(0, column.Shown - Grip);
+            heading.Width = Math.Max(0, column.Shown - Look.Size("WidthGrip"));
         }
 
         _behind.Margin = new Thickness(_headings.Count == 0 ? 0 : _headings[0].Column.Shown, 0, 0, 0);
@@ -114,13 +115,21 @@ internal sealed class EntryHeadings : Border
         inside.Children.Add(words);
         inside.HorizontalAlignment = column.Column.Face == ColumnFace.Number ? HorizontalAlignment.Right : HorizontalAlignment.Left;
 
-        var heading = new Button { Content = inside, DataContext = column, Tag = sort };
+        // A narrow column cuts its name, and nowhere else does it stand.
+        var heading = new Button { Content = inside, DataContext = column, Tag = sort, ToolTip = words.Text };
         heading.SetResourceReference(StyleProperty, "HeadingButton");
         AutomationProperties.SetName(heading, words.Text);
         AutomationProperties.SetAutomationId(heading, column.Column.Id);
         AutomationProperties.SetItemStatus(heading, sort is null ? string.Empty
             : sort.Descending ? Texts.Of("gui.columns.sorted.down") : Texts.Of("gui.columns.sorted.up"));
         heading.Click += (_, _) => Sorts(column);
+        heading.GotKeyboardFocus += (_, _) =>
+        {
+            if (RowPlace.ByKeys)
+            {
+                Reaches(column);
+            }
+        };
         heading.PreviewMouseLeftButtonDown += (_, e) => Press(e.GetPosition(this));
         heading.PreviewMouseMove += (_, e) => e.Handled = e.LeftButton == MouseButtonState.Pressed && Drag(column, e.GetPosition(this));
         heading.PreviewMouseLeftButtonUp += (_, e) => e.Handled = LetGo(e.GetPosition(this));

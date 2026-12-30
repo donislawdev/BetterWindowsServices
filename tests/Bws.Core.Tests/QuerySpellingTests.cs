@@ -18,6 +18,7 @@ public sealed class QuerySpellingTests
     [InlineData("xyzzy", null)]
     [InlineData("x", null)]
     [InlineData("depend", null)]
+    [InlineData("require", null)]
     public void The_field_that_was_meant_is_named_and_a_guess_between_two_is_not(string typed, string? meant) =>
         Assert.Equal(meant, Problem(typed + ":1").Nearest);
 

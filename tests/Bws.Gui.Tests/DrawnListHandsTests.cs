@@ -183,8 +183,7 @@ public sealed class DrawnListHandsTests : IDisposable
     {
         WpfHost.On(() =>
         {
-            var rows = _table.Rows;
-            var source = PresentationSource.FromVisual(rows)!;
+            var (rows, source) = (_table.Rows, PresentationSource.FromVisual(_table.Rows)!);
             rows.Picking.Go(3);
 
             Assert.True(Sent(new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.Down) { RoutedEvent = Keyboard.KeyDownEvent }));
@@ -211,6 +210,8 @@ public sealed class DrawnListHandsTests : IDisposable
                 return e.Handled;
             }
         });
+
+        WpfHost.Until(() => _table.Rows.Scroll.Down > 0, "the wheel moved the list");
     }
 
     [Fact]

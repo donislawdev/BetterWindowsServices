@@ -19,20 +19,22 @@ public sealed record ListHead(string Title, string Count, string Read, string Re
     internal static ListHead Unread(EntryScope scope) => new(TitleOf(scope), string.Empty, string.Empty, string.Empty);
 
     /// <param name="scope">Which list.</param>
-    /// <param name="shown">How many rows the search left.</param>
+    /// <param name="shown">The rows the search left. It can find a copy the list folds away without a search.</param>
     /// <param name="lines">Every row the list has without a search.</param>
     /// <param name="takenAt">When the whole list last arrived.</param>
-    internal static ListHead Of(EntryScope scope, int shown, IReadOnlyList<EntryRow> lines, DateTimeOffset takenAt)
+    internal static ListHead Of(EntryScope scope, IReadOnlyCollection<EntryRow> shown, IReadOnlyList<EntryRow> lines, DateTimeOffset takenAt)
     {
+        ArgumentNullException.ThrowIfNull(shown);
         ArgumentNullException.ThrowIfNull(lines);
 
         var here = takenAt.ToLocalTime();
+        var all = lines.Union(shown).Count();
 
         return new ListHead(
             TitleOf(scope),
-            shown == lines.Count
+            shown.Count == all && all == lines.Count
                 ? Texts.Of("gui.count.all", lines.Count, lines.Count(row => row.Entry.Status == EntryStatus.Running))
-                : Texts.Of("gui.count.some", shown, lines.Count),
+                : Texts.Of("gui.count.some", shown.Count, all),
             Texts.Of("gui.count.read", here.ToString("t", CultureInfo.CurrentCulture)),
             Texts.Of("gui.count.read.hint", here.ToString("T", CultureInfo.CurrentCulture)));
     }

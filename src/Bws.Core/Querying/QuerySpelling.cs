@@ -65,9 +65,10 @@ internal static class QuerySpelling
     /// somebody further away than no hint.
     ///
     /// First a name that goes on from what was typed, or that what was typed goes on from - <c>startup</c> is
-    /// <c>start</c>, although <c>status</c> is as few letters away. Then the nearest one, from nearer than a value is
-    /// taken: a third of the word, and at least one letter. The names of fields are many and short, and at half a word
-    /// almost anything of three letters is close to one of them.
+    /// <c>start</c>, although <c>status</c> is as few letters away. Two of them are two that could be meant, and the
+    /// letters do not choose between them: <c>require</c> is <c>requires</c> as much as <c>requiredby</c>. Where there is
+    /// none, the nearest one, from nearer than a value is taken: a third of the word, and at least one letter. The names
+    /// of fields are many and short, and at half a word almost anything of three letters is close to one of them.
     /// </summary>
     /// <param name="wanted">What was typed, normalised.</param>
     /// <param name="known">Every accepted spelling, and the name it stands for.</param>
@@ -76,9 +77,12 @@ internal static class QuerySpelling
         const int Telling = 3;
         var near = known.Select(one => (Spelling: Normalise(one.Spelling), one.Name)).ToList();
 
-        return Only(near.Where(one => Math.Min(wanted.Length, one.Spelling.Length) >= Telling
-                && (one.Spelling.StartsWith(wanted, StringComparison.Ordinal) || wanted.StartsWith(one.Spelling, StringComparison.Ordinal))))
-            ?? Only(near.GroupBy(one => Distance(wanted, one.Spelling))
+        var goingOn = near.Where(one => Math.Min(wanted.Length, one.Spelling.Length) >= Telling
+            && (one.Spelling.StartsWith(wanted, StringComparison.Ordinal) || wanted.StartsWith(one.Spelling, StringComparison.Ordinal))).ToList();
+
+        return Only(goingOn.Count > 0
+            ? goingOn
+            : near.GroupBy(one => Distance(wanted, one.Spelling))
                 .Where(group => group.Key <= Math.Max(1, wanted.Length / 3))
                 .OrderBy(group => group.Key).Take(1).SelectMany(group => group));
 

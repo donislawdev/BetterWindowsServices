@@ -77,6 +77,35 @@ public sealed class RowPickingTests
         Assert.Equal("4 6", Picked(picking));
     }
 
+    /// <summary>The keyboard comes to a list on a row and picks none. Shift goes on from that row.</summary>
+    [Fact]
+    public void Shift_begins_where_the_keyboard_stands_when_nothing_was_picked()
+    {
+        var picking = Of(Many(10));
+        picking.Look(3);
+        picking.Go(5, through: true);
+        Assert.Equal("3 4 5", Picked(picking));
+
+        picking.Go(2, through: true);
+        Assert.Equal("2 3", Picked(picking));
+    }
+
+    [Fact]
+    public void Everything_is_picked_and_the_keyboard_stays_where_it_stands()
+    {
+        var picking = Of(Many(10));
+        picking.Go(7);
+        picking.Only(picking.Rows);
+        Assert.Equal((10, 7), (picking.Count, picking.Current));
+
+        picking.Go(8, through: true);
+        Assert.Equal("7 8", Picked(picking));
+
+        // It does not stand on a row that is not among them.
+        picking.Only([picking.Rows[2], picking.Rows[4]]);
+        Assert.Equal(2, picking.Current);
+    }
+
     [Fact]
     public void What_leaves_the_list_is_let_go_of_and_what_stays_stays_picked()
     {

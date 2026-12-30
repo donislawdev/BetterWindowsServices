@@ -174,7 +174,7 @@ public sealed class DrawnListTests
 
         Assert.True(host.Count(Cell(table, 1, "status"), "MeaningRunning") > 20);
         // And its ground says for a moment that something happened here.
-        Assert.True(host.Count(Cell(table, 1, "displayName"), "SurfacePressed") > 1000);
+        Assert.True(host.Count(Cell(table, 1, "displayName"), "SurfaceControl") > 1000);
     }
 
     /// <summary>

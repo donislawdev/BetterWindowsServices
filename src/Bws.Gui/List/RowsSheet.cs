@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 
 namespace Bws.Gui;
 
@@ -20,6 +21,7 @@ internal sealed class RowsSheet : FrameworkElement
     private readonly RowTip _tip;
     private RowLook? _look;
     private int _over = -1;
+    private bool _telling;
 
     internal RowsSheet()
     {
@@ -44,13 +46,14 @@ internal sealed class RowsSheet : FrameworkElement
             _over = IsMouseOver ? At(Mouse.GetPosition(this)) : -1;
             _pictures.Settle();
             Under();
+            TellWhatIsInSight();
         };
         Picking.Changed += (_, _) =>
         {
             Under();
             (UIElementAutomationPeer.FromElement(this) as RowsPeer)?.Picked();
         };
-        IsKeyboardFocusedChanged += (_, _) => Place.Stand(IsKeyboardFocused);
+        IsKeyboardFocusedChanged += (_, _) => Place.Stand(IsKeyboardFocused, RowPlace.ByKeys);
         Unloaded += (_, _) => Leave();
     }
 
@@ -70,9 +73,18 @@ internal sealed class RowsSheet : FrameworkElement
     internal IReadOnlyList<ListedColumn> Shown { get; private set; } = [];
 
     /// <summary>Colours, sizes and letters, read anew after the person chose others.</summary>
-    internal RowLook Looks => _look is { } look && ReferenceEquals(look.For, Look.Now)
-        ? look
-        : _look = new RowLook(VisualTreeHelper.GetDpi(this).PixelsPerDip * Look.Now.Whole);
+    internal RowLook Looks
+    {
+        get
+        {
+            if (_look is null || !ReferenceEquals(_look.For, Look.Now))
+            {
+                _look = new RowLook(VisualTreeHelper.GetDpi(this).PixelsPerDip * Look.Now.Whole);
+            }
+
+            return _look;
+        }
+    }
 
     /// <summary>The rows that are drawn now, from the top.</summary>
     internal IEnumerable<int> InSight => _pictures.Indexes;
@@ -213,6 +225,20 @@ internal sealed class RowsSheet : FrameworkElement
     }
 
     /// <summary>The page was left. Nothing moves, nothing listens, and the list can be forgotten.</summary>
+    /// <summary>A reader keeps the rows it was given. It gets the new ones once the list has a moment, not with every step of a turn.</summary>
+    private void TellWhatIsInSight()
+    {
+        if (!_telling && UIElementAutomationPeer.FromElement(this) is RowsPeer peer)
+        {
+            _telling = true;
+            _ = Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
+            {
+                _telling = false;
+                peer.Moved();
+            });
+        }
+    }
+
     private void Leave()
     {
         Scroll.Rest();

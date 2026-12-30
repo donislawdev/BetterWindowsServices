@@ -31,7 +31,8 @@ internal static class IconFit
                 known.Clear();
             }
 
-            known.Add(key, fitted = OnPixels(PathGeometry.CreateFromGeometry(picture), pixels / Grid, line % 2 / 2.0));
+            fitted = OnPixels(PathGeometry.CreateFromGeometry(picture), pixels / Grid, line % 2 / 2.0);
+            known.Add(key, fitted);
         }
 
         return fitted;
@@ -81,11 +82,11 @@ internal static class IconFit
         return to;
     }
 
-    /// <summary>Where the upright lines of a picture stand, or the level ones.</summary>
+    /// <summary>Where the upright lines of a picture stand, or the level ones. A curve that ends where it began closes with a line of no length, and that is none.</summary>
     private static HashSet<double> Straight(PathGeometry from, Func<Point, double> along) =>
         [.. from.Figures.Select(Corners)
             .SelectMany(points => points.Zip(points.Skip(1)))
-            .Where(line => Math.Abs(along(line.First) - along(line.Second)) < 0.001)
+            .Where(line => (line.First - line.Second).Length > 0.001 && Math.Abs(along(line.First) - along(line.Second)) < 0.001)
             .Select(line => Math.Round(along(line.First), 3))];
 
     /// <summary>The points of a figure, with a gap where a curve joins two of them.</summary>

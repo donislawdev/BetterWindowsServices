@@ -23,7 +23,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ContextMenu">
-                    <Border Margin="0,4,0,0" Padding="4" Background="{DynamicResource SurfaceOverlay}" BorderBrush="{DynamicResource LineStrong}" BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}">
+                    <Border Margin="0,4,0,0" Padding="4" Background="{DynamicResource SurfaceOverlay}" BorderBrush="{DynamicResource LineStrong}" BorderThickness="{StaticResource Edge}" CornerRadius="{DynamicResource RadiusCard}">
                         <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto">
                             <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
                         </ScrollViewer>
@@ -40,7 +40,7 @@
                 <ControlTemplate TargetType="MenuItem">
                     <Border x:Name="Box" MinWidth="190" MinHeight="{DynamicResource HeightControl}" Background="Transparent" CornerRadius="{DynamicResource RadiusSmall}">
                         <Grid>
-                            <DockPanel Margin="12,0,10,0">
+                            <DockPanel Margin="{StaticResource InsideLine}">
                                 <own:Icon x:Name="Danger" Margin="20,0,0,0" DockPanel.Dock="Right" Foreground="{DynamicResource MeaningProblem}" Picture="{StaticResource IconWarning}" Visibility="Collapsed" />
                                 <own:Icon x:Name="Further" Margin="16,0,0,0" DockPanel.Dock="Right" Picture="{StaticResource IconRight}" Size="{DynamicResource IconTiny}" Visibility="Collapsed" />
                                 <TextBlock Margin="24,0,0,0" VerticalAlignment="Center" DockPanel.Dock="Right" Foreground="{DynamicResource TextMuted}" Text="{TemplateBinding InputGestureText}" />
@@ -48,7 +48,7 @@
                                 <ContentPresenter VerticalAlignment="Center" ContentSource="Header" RecognizesAccessKey="True" />
                             </DockPanel>
                             <Popup x:Name="PART_Popup" AllowsTransparency="True" HorizontalOffset="2" IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}" Placement="Right" VerticalOffset="-5">
-                                <Border Padding="4" Background="{DynamicResource SurfaceOverlay}" BorderBrush="{DynamicResource LineStrong}" BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}">
+                                <Border Padding="4" Background="{DynamicResource SurfaceOverlay}" BorderBrush="{DynamicResource LineStrong}" BorderThickness="{StaticResource Edge}" CornerRadius="{DynamicResource RadiusCard}">
                                     <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
                                 </Border>
                             </Popup>
@@ -89,7 +89,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToolTip">
-                    <Border Padding="10,7" Background="{DynamicResource SurfaceOverlay}" BorderBrush="{DynamicResource LineStrong}" BorderThickness="1" CornerRadius="{DynamicResource RadiusSmall}">
+                    <Border Padding="10,7" Background="{DynamicResource SurfaceOverlay}" BorderBrush="{DynamicResource LineStrong}" BorderThickness="{StaticResource Edge}" CornerRadius="{DynamicResource RadiusSmall}">
                         <ContentPresenter>
                             <ContentPresenter.Resources>
                                 <Style TargetType="TextBlock">

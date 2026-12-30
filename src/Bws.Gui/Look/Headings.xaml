@@ -33,7 +33,7 @@
         </Setter>
     </Style>
     <Style x:Key="HeadingGrip" TargetType="Thumb">
-        <Setter Property="Width" Value="6" />
+        <Setter Property="Width" Value="{StaticResource WidthGrip}" />
         <Setter Property="Cursor" Value="SizeWE" />
         <Setter Property="Template">
             <Setter.Value>

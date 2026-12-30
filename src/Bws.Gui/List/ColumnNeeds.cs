@@ -43,7 +43,8 @@ internal sealed class ColumnNeeds
         {
             if (!_met.TryGetValue(column.Column.Id, out var met))
             {
-                _met.Add(column.Column.Id, met = new HashSet<string>(StringComparer.Ordinal));
+                met = new HashSet<string>(StringComparer.Ordinal);
+                _met.Add(column.Column.Id, met);
             }
 
             var fresh = rows.Select(row => RowLook.Words(row, column.Column)).Where(met.Add).ToList();

@@ -44,6 +44,53 @@ public sealed class LookTests
         });
     }
 
+    /// <summary>Whatever a row of the list stands on, every word in it can be read: 4.5 to 1, as WCAG 2.2 asks of words of this size.</summary>
+    [Theory]
+    [MemberData(nameof(EveryTheme))]
+    public void The_words_of_a_row_can_be_read_on_every_ground_it_has(string theme)
+    {
+        var (host, _) = LookHost.Of(() => new Border(), new LookChoice(theme));
+        using var _1 = host;
+
+        WpfHost.On(() =>
+        {
+            var looks = new RowLook(1);
+            var grounds = new[] { Look.Brush("SurfacePage"), looks.Hover, looks.Fresh, looks.Selected };
+            string[] words = ["TextMain", "TextSecondary", "TextMuted", "MeaningRunning", "MeaningWarning", "MeaningProblem"];
+
+            Assert.All(
+                from ground in grounds from word in words select (Ground: Of(ground), Word: word),
+                pair => Assert.True(
+                    ContrastGuards.Contrast(pair.Ground, Of(Look.Brush(pair.Word))) >= 4.5, $"{pair.Word} on {pair.Ground} cannot be read."));
+        });
+
+        static Color Of(Brush brush) => ((SolidColorBrush)brush).Color;
+    }
+
+    /// <summary>On, off and on for a part are three signs, because a colour alone is none to somebody who does not see it.</summary>
+    [Theory]
+    [InlineData(true, "IconCheck")]
+    [InlineData(null, "IconMinus")]
+    [InlineData(false, null)]
+    public void A_filter_says_by_a_sign_whether_it_is_on(bool? on, string? sign)
+    {
+        var (host, chip) = LookHost.Of(() =>
+        {
+            var made = new ToggleButton { IsThreeState = true, IsChecked = on, Content = "Running" };
+            made.SetResourceReference(FrameworkElement.StyleProperty, "Chip");
+
+            return made;
+        });
+        using var _ = host;
+
+        WpfHost.On(() =>
+        {
+            var mark = Below(chip).OfType<Icon>().Single();
+            Assert.Equal(sign is not null, mark.IsVisible);
+            Assert.True(sign is null || ReferenceEquals(chip.FindResource(sign), mark.Picture));
+        });
+    }
+
     [Fact]
     public void Every_name_a_style_asks_for_is_in_the_look()
     {
@@ -105,6 +152,15 @@ public sealed class LookTests
         Assert.Equal([new Point(6, 6), new Point(16, 28), new Point(28, 18)], Points(fitted).Take(3));
         Assert.Equal(new Size(8, 8), fitted.Figures[0].Segments.OfType<ArcSegment>().Single().Size);
         Assert.Equal(new Rect(6, 6, 28, 22), new Rect(Math.Round(fitted.Bounds.X), Math.Round(fitted.Bounds.Y), Math.Round(fitted.Bounds.Width), Math.Round(fitted.Bounds.Height)));
+    }
+
+    /// <summary>A round shape closes where it began. That is a line of no length, and it has no side to stand on a pixel.</summary>
+    [Fact]
+    public void A_shape_that_ends_where_it_began_is_not_straightened_there()
+    {
+        var fitted = (PathGeometry)IconFit.Of(Geometry.Parse("M 3.3,3.4 C 5,1 9,1 10,4 C 9,9 5,9 3.3,3.4 L 3.3,3.4 Z"), 30, 1);
+
+        Assert.Equal((4.95, 5.1), (Math.Round(fitted.Figures[0].StartPoint.X, 6), Math.Round(fitted.Figures[0].StartPoint.Y, 6)));
     }
 
     [Fact]
