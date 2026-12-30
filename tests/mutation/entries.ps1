@@ -1185,7 +1185,7 @@ $mutations = @(
         # Without the letter test ".." and "..\" are three characters or fewer and go straight into
         # that path - the length check alone does not stop them.
         Name = 'settings: a kept language is letters only, because it becomes a path'
-        File = 'src\Bws.Gui\ViewModels\KeptChoices.cs'
+        File = 'src\Bws.Screens\Settings\KeptChoices.cs'
         From = '        code is { Length: >= 2 and <= 3 } && code.All(char.IsAsciiLetter) ? code.ToLowerInvariant() : null;'
         To = '        code is { Length: >= 2 and <= 3 } ? code.ToLowerInvariant() : null;'
         Test = 'SettingsGuards.Only_a_code_of_letters_is_kept'
@@ -3131,11 +3131,11 @@ $mutations = @(
     },
     @{
         # The list every assembly-reading guard in this project walks. A fourth project under src
-        # would be read by none of them and would redden nothing at all.
+        # would be read by none of them and would redden nothing at all. The one after it came 2026-12-30.
         Name = 'outbound: the list of shipped projects still matches what is under src'
         File = 'tests\Bws.Architecture.Tests\GuardedAssemblies.cs'
-        From = '["Bws.Core", "Bws.Cli", "Bws.Gui"]'
-        To = '["Bws.Core", "Bws.Cli"]'
+        From = '["Bws.Core", "Bws.Cli", "Bws.Gui", "Bws.Screens"]'
+        To = '["Bws.Core", "Bws.Cli", "Bws.Gui"]'
         Test = 'OutboundGuards.The_list_of_shipped_projects_still_matches_what_is_under_src'
     },
     @{
@@ -3425,7 +3425,7 @@ $mutations = @(
         Name = 'plan sheet: a new plan renders its own commands'
         # Re-anchored 2026-12-22: every list of the sheet is kept by Once, so this is one plan's lines under
         # another plan's steps, whichever list it is.
-        File = 'src\Bws.Gui\ViewModels\Once.cs'
+        File = 'src\Bws.Screens\Plans\Once.cs'
         From = 'if (_kept is not { } kept || !EqualityComparer<TAbout>.Default.Equals(kept.About, about))'
         To = 'if (_kept is not { } kept)'
         Test = 'PlanSheetListsTests.The_commands_and_the_warnings_are_the_same_lists_however_often_they_are_read'

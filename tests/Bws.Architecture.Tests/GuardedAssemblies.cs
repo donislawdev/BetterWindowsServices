@@ -3,6 +3,22 @@ using System.Xml.Linq;
 namespace Bws.Architecture.Tests;
 
 /// <summary>
+/// One case of a theory for every project that ships. A project added under src/ joins every such theory by being on the
+/// one list below - until 2026-12-30 each theory carried the three names itself, and a fourth project would have been read
+/// by none of them.
+/// </summary>
+public sealed class ShippedProjects : TheoryData<string>
+{
+    public ShippedProjects()
+    {
+        foreach (var project in GuardedAssemblies.Shipped)
+        {
+            Add(project);
+        }
+    }
+}
+
+/// <summary>
 /// Locates the build output of the projects that ship to users.
 ///
 /// The guards read compiled files instead of referencing the projects on purpose.
@@ -13,11 +29,11 @@ namespace Bws.Architecture.Tests;
 internal static class GuardedAssemblies
 {
     /// <summary>Projects whose output reaches users. tests/ and tools/ are out of scope.</summary>
-    internal static readonly string[] Shipped = ["Bws.Core", "Bws.Cli", "Bws.Gui"];
+    internal static readonly string[] Shipped = ["Bws.Core", "Bws.Cli", "Bws.Gui", "Bws.Screens"];
 
     /// <summary>
     /// The name the compiled assembly carries, which since 2026-09-22 is not the project's for two
-    /// of the three: <c>Bws.Cli</c> builds <c>bws</c> and <c>Bws.Gui</c> builds
+    /// of them: <c>Bws.Cli</c> builds <c>bws</c> and <c>Bws.Gui</c> builds
     /// <c>BetterWindowsServices</c>, because those are the file names a user meets.
     ///
     /// Read out of the project file rather than written here a second time. A copy would agree

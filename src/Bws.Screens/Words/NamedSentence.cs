@@ -1,4 +1,4 @@
-namespace Bws.Gui.ViewModels;
+namespace Bws.Screens;
 
 /// <summary>
 /// A sentence about one entry, cut where the entry's name stands, so the view can set the name
@@ -21,7 +21,7 @@ namespace Bws.Gui.ViewModels;
 /// A sentence naming several entries - a warning listing what comes along - would need a list and
 /// a view that is not a theme file.
 /// </summary>
-/// <remarks>Public for the reason <see cref="PlanLine"/> is: WPF cannot bind to an internal type.</remarks>
+/// <remarks>Public for the reason <c>PlanLine</c> is: WPF cannot bind to an internal type.</remarks>
 public sealed record NamedSentence(string Before, string Name, string After)
 {
     /// <summary>

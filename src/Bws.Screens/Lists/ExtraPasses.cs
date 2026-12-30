@@ -1,11 +1,11 @@
 using Bws.Core;
 using Bws.Core.Querying;
 
-namespace Bws.Gui.ViewModels;
+namespace Bws.Screens;
 
 /// <summary>
 /// The families a listing does not read, read only where they were asked for - for the list (Readings) and for a check
-/// (<see cref="Checking"/>), one order and one place.
+/// (<c>Checking</c>), one order and one place.
 /// </summary>
 internal static class ExtraPasses
 {

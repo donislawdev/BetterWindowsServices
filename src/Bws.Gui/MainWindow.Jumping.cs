@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Windows.Controls;
+using Bws.Gui.ViewModels;
 
 namespace Bws.Gui;
 
@@ -30,9 +31,9 @@ public partial class MainWindow
 
         // The grid's own order, not the model's. Once a column can be sorted they are two
         // different sequences, and the one somebody is looking at is this one.
-        var row = ViewModels.RowList.NextStartingWith(
+        var row = RowList.NextStartingWith(
             new Displayed(Entries.Items),
-            Entries.SelectedItem as ViewModels.EntryRow,
+            Entries.SelectedItem as EntryRow,
             letter.Value);
 
         if (row is null)
@@ -60,13 +61,13 @@ public partial class MainWindow
     /// It stays a view of the grid rather than a snapshot on purpose: the order somebody is looking
     /// at is the grid's, which is not the model's once a column has been sorted.
     /// </summary>
-    private sealed class Displayed(ItemCollection shown) : IReadOnlyList<ViewModels.EntryRow>
+    private sealed class Displayed(ItemCollection shown) : IReadOnlyList<EntryRow>
     {
         public int Count => shown.Count;
 
-        public ViewModels.EntryRow this[int index] => (ViewModels.EntryRow)shown[index]!;
+        public EntryRow this[int index] => (EntryRow)shown[index]!;
 
-        public IEnumerator<ViewModels.EntryRow> GetEnumerator()
+        public IEnumerator<EntryRow> GetEnumerator()
         {
             for (var index = 0; index < shown.Count; index++)
             {

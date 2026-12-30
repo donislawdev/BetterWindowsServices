@@ -24,13 +24,12 @@ public sealed class DeclaredReferenceGuards
     {
         ["Bws.Core"] = [],
         ["Bws.Cli"] = ["Bws.Core"],
-        ["Bws.Gui"] = ["Bws.Core"]
+        ["Bws.Gui"] = ["Bws.Core", "Bws.Screens"],
+        ["Bws.Screens"] = ["Bws.Core"]
     };
 
     [Theory]
-    [InlineData("Bws.Core")]
-    [InlineData("Bws.Cli")]
-    [InlineData("Bws.Gui")]
+    [ClassData(typeof(ShippedProjects))]
     public void A_shipped_project_declares_only_the_references_it_is_allowed(string projectName)
     {
         var declared = DeclaredProjectReferences(projectName);
@@ -62,6 +61,9 @@ public sealed class DeclaredReferenceGuards
         ["Bws.Core"] = ["Microsoft.Windows.CsWin32"],
         ["Bws.Cli"] = [],
 
+        // None, and that is the claim it was made for: what the screens say needs no library.
+        ["Bws.Screens"] = [],
+
         // CsWin32 reached the window on 2026-08-10, for one call: DwmSetWindowAttribute, telling
         // the window manager that the bar above this window is a dark one. Backlog 148, measured
         // on screen - the bar came out #4C4A48 against content at #202020, and the control
@@ -87,9 +89,7 @@ public sealed class DeclaredReferenceGuards
     };
 
     [Theory]
-    [InlineData("Bws.Core")]
-    [InlineData("Bws.Cli")]
-    [InlineData("Bws.Gui")]
+    [ClassData(typeof(ShippedProjects))]
     public void A_shipped_project_takes_only_the_packages_it_is_allowed(string projectName)
     {
         // The build-wide analyser is deliberately not on this list. It lives in

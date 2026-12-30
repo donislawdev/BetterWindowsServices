@@ -7,7 +7,7 @@
     <!--
         THE TABLE UNDER A COMPARISON, AND THE SENTENCE IN ITS PLACE WHEN NOTHING DIFFERS - a part of
         DiffView with a state of its own (rows, or none), so a component of its own from the start: GUI
-        rule 9. Bound to the same ViewModels.DiffSheet as the view around it.
+        rule 9. Bound to the same DiffSheet as the view around it.
 
         ONE ROW PER FIELD, wearing the list's own styles - GUI rule 2: a table in this window is the
         list's table. Read only, and nothing on it opens a plan: a row here is a fact about two moments,

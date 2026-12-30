@@ -206,9 +206,9 @@ public sealed class MainViewModelTests
 
         Assert.Empty(model.Rows);
         Assert.Equal(string.Empty, model.Says.QueryProblem);
-        Assert.Contains(Bws.Gui.Texts.Of("gui.query.unreadSignatures"), model.Says.Notice, StringComparison.Ordinal);
+        Assert.Contains(Texts.Of("gui.query.unreadSignatures"), model.Says.Notice, StringComparison.Ordinal);
         Assert.DoesNotContain(
-            Bws.Gui.Texts.Of("gui.status.partial.many", 2), model.Says.Notice, StringComparison.Ordinal);
+            Texts.Of("gui.status.partial.many", 2), model.Says.Notice, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -387,7 +387,7 @@ public sealed class MainViewModelTests
 
         // And it says so, because a list quietly disagreeing with its own query is the silence
         // rule 8 forbids, arriving from the one direction where it looks like politeness.
-        Assert.Contains(Bws.Gui.Texts.Of("gui.status.holding"), model.Says.Notice, StringComparison.Ordinal);
+        Assert.Contains(Texts.Of("gui.status.holding"), model.Says.Notice, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -405,7 +405,7 @@ public sealed class MainViewModelTests
         model.Interacting = false;
 
         Assert.Equal(["BITS"], model.Rows.Select(row => row.ServiceName));
-        Assert.DoesNotContain(Bws.Gui.Texts.Of("gui.status.holding"), model.Says.Notice, StringComparison.Ordinal);
+        Assert.DoesNotContain(Texts.Of("gui.status.holding"), model.Says.Notice, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -668,7 +668,7 @@ public sealed class MainViewModelTests
                      "gui.query.unclosedQuote", "gui.query.badNumber", "gui.query.badSize"
                  })
         {
-            Assert.NotEqual(key, Bws.Gui.Texts.Of(key));
+            Assert.NotEqual(key, Texts.Of(key));
         }
     }
 

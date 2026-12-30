@@ -92,7 +92,7 @@ public sealed class ProseCellGuards
         Assert.NotEmpty(converters);
         Assert.All(converters, converter => Assert.Same(OneLineCell.Shared, converter));
         Assert.Equal(
-            "first" + Bws.Gui.Texts.Of("gui.cell.lineBreak") + "second",
+            "first" + Texts.Of("gui.cell.lineBreak") + "second",
             OneLineCell.Shared.Convert("first\nsecond", typeof(string), string.Empty, System.Globalization.CultureInfo.InvariantCulture));
     }
 

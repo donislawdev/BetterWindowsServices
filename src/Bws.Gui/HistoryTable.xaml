@@ -8,7 +8,7 @@
         THE TABLE UNDER THE CHANGE HISTORY, AND THE SENTENCE IN ITS PLACE WHILE THE LOG IS BEING READ OR
         COULD NOT BE - a part of HistoryView with a state of its own, so a component of its own from the
         start: GUI rule 9, and the comparison's DiffTable is the same decision. Bound to the same
-        ViewModels.HistorySheet as the view around it.
+        HistorySheet as the view around it.
 
         ONE LINE PER CHANGE, OR PER GROUP OF IDENTICAL ONES (J2-b), wearing the list's own row, cell and
         heading through ReadOnlyTable. Read only, and nothing on it opens a plan: a line here is what the

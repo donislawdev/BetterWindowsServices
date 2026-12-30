@@ -94,7 +94,7 @@ public sealed class ScreenWithNoListGuards
             firstLook: true, failed: false, shown: 0, everything: 0, inScope: 0,
             scope: EntryScope.Services, askedElsewhere: false);
 
-        Assert.Equal(Bws.Gui.Texts.Of("gui.empty.loading"), says.ReadingMessage);
+        Assert.Equal(Texts.Of("gui.empty.loading"), says.ReadingMessage);
         Assert.False(says.ReadingFailed);
 
         var model = new MainViewModel(new LiveMachine(Rows.Entry("Spooler")), new SteppedClock())
@@ -142,10 +142,10 @@ public sealed class ScreenWithNoListGuards
     [Fact]
     public void Nothing_read_yet_is_not_the_same_as_nothing_there()
     {
-        var notYet = ViewModels.Overview.Of([], counted: false);
-        var empty = ViewModels.Overview.Of([], counted: true);
+        var notYet = Overview.Of([], counted: false);
+        var empty = Overview.Of([], counted: true);
 
-        Assert.All(notYet, line => Assert.Equal(Bws.Gui.Texts.Of("gui.overview.notCounted"), line.CountText));
+        Assert.All(notYet, line => Assert.Equal(Texts.Of("gui.overview.notCounted"), line.CountText));
         Assert.All(empty, line => Assert.Equal("0", line.CountText));
 
         // The number itself is carried either way, because the line's other job is to be clickable

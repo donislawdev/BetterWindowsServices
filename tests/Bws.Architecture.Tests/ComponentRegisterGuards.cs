@@ -104,7 +104,7 @@ public sealed class ComponentRegisterGuards
         // Asked of LicenceNoticeGuards rather than worked out again here: "which packages
         // actually ship" is a question with four false answers in this tree, and one
         // implementation is the only way both checks keep giving the same one.
-        var shipping = new[] { "Bws.Core", "Bws.Cli", "Bws.Gui" }
+        var shipping = GuardedAssemblies.Shipped
             .SelectMany(LicenceNoticeGuards.ShippingAssetsOf)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .Where(package => !named.Contains(package))
@@ -123,7 +123,7 @@ public sealed class ComponentRegisterGuards
     {
         using var register = Register();
 
-        var shipping = new[] { "Bws.Core", "Bws.Cli", "Bws.Gui" }
+        var shipping = GuardedAssemblies.Shipped
             .SelectMany(LicenceNoticeGuards.ShippingAssetsOf)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
@@ -348,7 +348,7 @@ public sealed class ComponentRegisterGuards
     {
         var resolved = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
-        foreach (var project in new[] { "Bws.Core", "Bws.Cli", "Bws.Gui" })
+        foreach (var project in GuardedAssemblies.Shipped)
         {
             var assets = Path.Combine(SourceTree.Root(), "src", project, "obj", "project.assets.json");
 

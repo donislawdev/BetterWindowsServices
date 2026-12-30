@@ -27,13 +27,6 @@ public sealed class LicenceNoticeGuards
 {
     private const string Notices = "THIRD-PARTY-NOTICES.md";
 
-    /// <summary>
-    /// Projects whose output reaches a user. A package referenced here travels with the program.
-    /// Test projects are deliberately out of scope - nothing they pull in is ever shipped, and
-    /// the notices file lists them separately as a courtesy to whoever audits the dependencies.
-    /// </summary>
-    private static readonly string[] Shipped = ["Bws.Core", "Bws.Cli", "Bws.Gui"];
-
     [Fact]
     public void The_licence_of_this_program_is_in_the_repository_and_is_the_one_that_was_chosen()
     {
@@ -69,7 +62,7 @@ public sealed class LicenceNoticeGuards
         var text = File.ReadAllText(notices);
         var missing = new List<string>();
 
-        foreach (var project in Shipped)
+        foreach (var project in GuardedAssemblies.Shipped)
         {
             foreach (var package in PackagesOf(project))
             {
@@ -115,7 +108,7 @@ public sealed class LicenceNoticeGuards
         // through WPF-UI rather than being asked for, and it ships - so a notices file that
         // lists it is right and a check that called it stale was wrong. That was this guard's
         // first finding and it was about the guard.
-        var referenced = Shipped
+        var referenced = GuardedAssemblies.Shipped
             .SelectMany(PackagesOf)
             .Concat(TestPackages())
             .Concat(Resolved())

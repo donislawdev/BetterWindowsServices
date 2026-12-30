@@ -9,7 +9,7 @@ namespace Bws.Gui;
 /// and that somebody asked for the list instead.
 ///
 /// <b>It holds no logic at all, which is the whole point of the seam.</b> Which numbers there are is
-/// <see cref="ViewModels.Overview"/>, what clicking one MEANS is
+/// <see cref="Overview"/>, what clicking one MEANS is
 /// <see cref="MainViewModel.Ask"/>, and both can be checked without opening a window.
 ///
 /// <b>A UserControl for the same reason SearchRow, FilterRow and StatusRow are</b> - one mechanism

@@ -119,22 +119,6 @@ internal static class Texts
     /// <summary>Every key that was loaded, for a guard that wants to check the markup against them.</summary>
     internal static IReadOnlyCollection<string> Keys => Strings.Keys;
 
-    /// <summary>
-    /// Puts every string into a resource dictionary, keyed by its own key.
-    ///
-    /// This is how text reaches the markup, and it is not the first thing tried. A column
-    /// header cannot bind to the view model: columns live outside the visual tree and
-    /// inherit no data context, so the obvious binding silently shows nothing. Resources
-    /// have no such problem and are resolved by name, which is what a key is.
-    /// </summary>
-    internal static void PutInto(System.Windows.ResourceDictionary resources)
-    {
-        foreach (var (key, text) in Strings)
-        {
-            resources[key] = text;
-        }
-    }
-
     private static Dictionary<string, string> Load() =>
         Assemble(Picked.Showing, Embedded, BesideFor(Session.IsElevated()));
 

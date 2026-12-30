@@ -99,12 +99,12 @@ public sealed class CriticalEntryWindowGuards
 
         Assert.Single(danger);
         Assert.Equal(
-            Bws.Gui.Texts.Of("gui.plan.warning.critical.many", "RpcSs", 3, "RpcSs, PlugPlay, LSM"),
+            Texts.Of("gui.plan.warning.critical.many", "RpcSs", 3, "RpcSs, PlugPlay, LSM"),
             danger[0]);
 
         panel.Show(Each(PlanWarningKind.CriticalService, "RpcSs"));
 
-        Assert.Equal(Bws.Gui.Texts.Of("gui.plan.warning.critical.one", "RpcSs", 1, "RpcSs"), panel.Danger);
+        Assert.Equal(Texts.Of("gui.plan.warning.critical.one", "RpcSs", 1, "RpcSs"), panel.Danger);
 
         panel.Show(Stopping("Spooler", PlanWarningKind.CriticalService, PlanWarningKind.CriticalStartType));
 

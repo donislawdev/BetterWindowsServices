@@ -17,7 +17,7 @@ namespace Bws.Gui.ViewModels;
 /// makes the list of ways out of it readable in one place - it is exactly three, and until
 /// 2026-09-03 an exception nobody predicted was a fourth way IN with no way out.
 ///
-/// <b>What happens DURING a run moved to <see cref="ViewModels.Underway"/> on 2026-09-30</b> - the
+/// <b>What happens DURING a run moved to <see cref="Underway"/> on 2026-09-30</b> - the
 /// progress line and, new that day, the two ways of asking a run to stop (backlog 497). This type
 /// stood on the ceiling of methods, and the three methods below are where it hands over: each of
 /// them begins or ends the run over there.

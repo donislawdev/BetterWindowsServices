@@ -41,7 +41,7 @@ public sealed class ForcedStopGuards
         var failure = Assert.Single(panel.Failures);
 
         Assert.True(failure.HasOffer, failure.Text);
-        Assert.Equal(Bws.Gui.Texts.Of("gui.plan.offer.forceStop"), failure.Label);
+        Assert.Equal(Texts.Of("gui.plan.offer.forceStop"), failure.Label);
     }
 
     /// <summary>
@@ -142,7 +142,7 @@ public sealed class ForcedStopGuards
 
         var failure = Assert.Single(panel.Failures);
 
-        Assert.Equal(Bws.Gui.Texts.Of("gui.plan.offer.forceRestart"), failure.Label);
+        Assert.Equal(Texts.Of("gui.plan.offer.forceRestart"), failure.Label);
         Assert.Equal(ActionKind.ForceRestart, failure.Offer!.Kind);
     }
 
@@ -180,11 +180,11 @@ public sealed class ForcedStopGuards
         // No number since 2026-09-30 - the limit counts time without progress and a step also gives
         // up on the entry's own promise, so any number of seconds here could be false.
         Assert.Equal(
-            Bws.Gui.Texts.Of("gui.plan.because.timedOut"),
+            Texts.Of("gui.plan.because.timedOut"),
             Assert.Single(timedOut.Failures).Offer!.Because);
 
         Assert.Equal(
-            Bws.Gui.Texts.Of("gui.plan.because.refused"),
+            Texts.Of("gui.plan.because.refused"),
             Assert.Single(refused.Failures).Offer!.Because);
     }
 
@@ -200,7 +200,7 @@ public sealed class ForcedStopGuards
         panel.Show(Forcing("Spooler"), "Print Spooler", new SheetReason("The stop was refused."));
 
         Assert.StartsWith("The stop was refused.", panel.Notice, StringComparison.Ordinal);
-        Assert.Contains(Bws.Gui.Texts.Of("gui.plan.notice.notYet"), panel.Notice, StringComparison.Ordinal);
+        Assert.Contains(Texts.Of("gui.plan.notice.notYet"), panel.Notice, StringComparison.Ordinal);
     }
 
     /// <summary>A plan nobody was offered opens with the sentence it always had.</summary>
@@ -211,7 +211,7 @@ public sealed class ForcedStopGuards
 
         panel.Show(Forcing("Spooler"));
 
-        Assert.Equal(Bws.Gui.Texts.Of("gui.plan.notice.notYet"), panel.Notice);
+        Assert.Equal(Texts.Of("gui.plan.notice.notYet"), panel.Notice);
     }
 
     /// <summary>
@@ -227,7 +227,7 @@ public sealed class ForcedStopGuards
 
         panel.Show(Forcing("Spooler"));
 
-        Assert.Equal(Bws.Gui.Texts.Of("gui.plan.carryOut.forceStop.one", "Spooler"), panel.CarryOutLabel);
+        Assert.Equal(Texts.Of("gui.plan.carryOut.forceStop.one", "Spooler"), panel.CarryOutLabel);
         Assert.DoesNotContain("4812", panel.CarryOutLabel, StringComparison.Ordinal);
         Assert.Contains(panel.Steps, step => step.Text.Contains("4812", StringComparison.Ordinal));
     }
@@ -244,7 +244,7 @@ public sealed class ForcedStopGuards
 
         panel.Show(Asking(ActionKind.Stop));
 
-        Assert.Equal(Bws.Gui.Texts.Of("gui.plan.carryOut.stop.one", "Spooler"), panel.CarryOutLabel);
+        Assert.Equal(Texts.Of("gui.plan.carryOut.stop.one", "Spooler"), panel.CarryOutLabel);
     }
 
     /// <summary>
@@ -368,7 +368,7 @@ public sealed class ForcedStopGuards
 
         panel.Show(Forcing("Spooler", PlanWarningKind.CriticalService));
 
-        Assert.Equal(Bws.Gui.Texts.Of("gui.plan.blocked.notTyped", "Spooler"), panel.CarryOutTip);
+        Assert.Equal(Texts.Of("gui.plan.blocked.notTyped", "Spooler"), panel.CarryOutTip);
     }
 
     /// <summary>

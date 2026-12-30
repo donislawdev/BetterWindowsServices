@@ -42,7 +42,7 @@ public sealed class PlanConfirmationGuards
         }
 
         // And the button says the sentence the footer does, not "type a name in the box above".
-        Assert.Equal(Bws.Gui.Texts.Of("gui.plan.confirm.selection"), panel.CarryOutTip);
+        Assert.Equal(Texts.Of("gui.plan.confirm.selection"), panel.CarryOutTip);
     }
 
     [Fact]

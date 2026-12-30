@@ -6,7 +6,7 @@
 
     <!--
         BEFORE A SNAPSHOT IS TAKEN - owner's decision W2-d of 2026-10-15, backlog 561. Bound to a
-        ViewModels.SnapshotForm. "Take snapshot..." opens this in place of the list, and the save dialog
+        SnapshotForm. "Take snapshot..." opens this in place of the list, and the save dialog
         opens from its button: the dialog Windows draws has no room for a note (SnapshotForm says why).
 
         IN PLACE OF THE LIST, THE WAY THE COMPARISON STANDS THERE - one arrangement for every view that

@@ -45,4 +45,8 @@ internal static class SourceTree
             "the source tree, so they have to find it. Run them from a checkout or an unpacked " +
             "copy of the sources, not from a copy of the build output on its own.");
     }
+
+    /// <summary>The file the window's sentences are written in, for the guards that read it as text.</summary>
+    internal static string WindowWords() =>
+        System.IO.Path.Combine(Root(), "src", "Bws.Gui", "Resources", "gui.en.json");
 }

@@ -3,6 +3,7 @@
     <Project Path="src/Bws.Cli/Bws.Cli.csproj" />
     <Project Path="src/Bws.Core/Bws.Core.csproj" />
     <Project Path="src/Bws.Gui/Bws.Gui.csproj" />
+    <Project Path="src/Bws.Screens/Bws.Screens.csproj" />
   </Folder>
   <Folder Name="/site/">
     <Project Path="site/Bws.Site/Bws.Site.csproj" />

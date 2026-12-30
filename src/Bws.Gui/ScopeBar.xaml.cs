@@ -1,4 +1,5 @@
 using System.Windows.Controls;
+using Bws.Gui.ViewModels;
 
 namespace Bws.Gui;
 
@@ -6,8 +7,8 @@ namespace Bws.Gui;
 /// The row that says which list the window is showing.
 ///
 /// It holds nothing and decides nothing. Which positions there are is
-/// <see cref="ViewModels.Scopes"/>, what each one means to the query language is there too, and
-/// what happens when one is pressed is <see cref="ViewModels.MainViewModel.Scope"/> - so all three
+/// <see cref="Scopes"/>, what each one means to the query language is there too, and
+/// what happens when one is pressed is <see cref="MainViewModel.Scope"/> - so all three
 /// can be checked without opening a window.
 ///
 /// <b>A UserControl for the same reason FilterRow and SearchRow are</b> - one mechanism for "a part
@@ -42,7 +43,7 @@ public partial class ScopeBar : UserControl
     /// </summary>
     private void PositionPressed(object sender, System.Windows.RoutedEventArgs e)
     {
-        if (sender is System.Windows.FrameworkElement { DataContext: ViewModels.ScopeChoice position })
+        if (sender is System.Windows.FrameworkElement { DataContext: ScopeChoice position })
         {
             position.IsOn = true;
         }

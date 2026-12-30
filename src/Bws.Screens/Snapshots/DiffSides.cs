@@ -1,4 +1,4 @@
-namespace Bws.Gui.ViewModels;
+namespace Bws.Screens;
 
 /// <summary>
 /// What a comparison in the window set side by side. `D2` has three modes and the window reaches all

@@ -2,6 +2,12 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Bws.Core\Bws.Core.csproj" />
+    <ProjectReference Include="..\Bws.Screens\Bws.Screens.csproj" />
+  </ItemGroup>
+
+  <!-- What the screens say and do is in the project above, and every view here shows some of it. -->
+  <ItemGroup>
+    <Using Include="Bws.Screens" />
   </ItemGroup>
 
   <!--

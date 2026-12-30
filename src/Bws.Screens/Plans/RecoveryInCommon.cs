@@ -1,13 +1,13 @@
 using Bws.Core;
 using Bws.Core.Planning;
 
-namespace Bws.Gui.ViewModels;
+namespace Bws.Screens;
 
 /// <summary>
 /// What every entry under the recovery form agrees on, part by part - null for a part where two differ or one
 /// was not read. The program and the message carry whether they agree beside the value, because "no program" is
 /// an answer the entries can agree on. What the form shows while a part has no tick, and what taking a tick off
-/// puts back (<see cref="RecoveryForm"/>).
+/// puts back (<c>RecoveryForm</c>).
 /// </summary>
 /// <param name="Unread">
 /// Whether an entry's recovery could not be read - then nothing is agreed on, and the form says the part was not

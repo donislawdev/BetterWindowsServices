@@ -354,7 +354,7 @@ public sealed class PreferencesFileGuards : IDisposable
         // megabytes of nothing is also not a layout, so a run without the ceiling refuses it too -
         // after reading every byte - and a test asserting only that something was refused would
         // pass either way. What names the ceiling is the reason it gives.
-        Assert.Equal(Bws.Gui.Texts.Of("gui.layout.tooBig", 1024), reading.Unreadable);
+        Assert.Equal(Texts.Of("gui.layout.tooBig", 1024), reading.Unreadable);
         Assert.NotNull(reading.MovedAside);
         Assert.False(File.Exists(file.Where));
     }

@@ -57,7 +57,7 @@ public sealed partial class Planned
     /// scanning up from the button is the command they do not want.
     ///
     /// <b>A block rather than a list and five questions about it since 2026-09-29</b> - W6, where
-    /// what the sheet shows past twenty lines became one field. <see cref="ViewModels.CommandBlock"/>
+    /// what the sheet shows past twenty lines became one field. <see cref="CommandBlock"/>
     /// says why, and the section binds it as its data so the same markup serves the way back.
     ///
     /// <b>With the seconds typed in the box since 2026-12-28</b>, the owner's decision: a line copied from a

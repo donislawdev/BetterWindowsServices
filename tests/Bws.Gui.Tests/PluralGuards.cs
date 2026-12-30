@@ -82,7 +82,7 @@ public sealed class PluralGuards
 
         model.QueryText = "account:LocalSystem";
 
-        Assert.Equal(Bws.Gui.Texts.Of("gui.status.partial.one", 1), model.Says.Notice);
+        Assert.Equal(Texts.Of("gui.status.partial.one", 1), model.Says.Notice);
 
         // NOT ASKED OF CountedPlural, AND THE REASON IS THAT GUARD'S OWN LIMIT MEASURED ON A REAL
         // SENTENCE. Its pattern allows two words between the number and a word ending in s, so
@@ -173,7 +173,7 @@ public sealed class PluralGuards
         panel.Show(Selection("Spooler"));
         panel.Finished(Arrived(panel));
 
-        Assert.Equal(Bws.Gui.Texts.Of("gui.plan.notice.done.stopped.one", "Spooler"), panel.Notice);
+        Assert.Equal(Texts.Of("gui.plan.notice.done.stopped.one", "Spooler"), panel.Notice);
     }
 
     [Fact]
@@ -184,7 +184,7 @@ public sealed class PluralGuards
         panel.Show(Selection("Spooler", "W32Time"));
         panel.Finished(Arrived(panel));
 
-        Assert.Equal(Bws.Gui.Texts.Of("gui.plan.notice.done.stopped.many", 2), panel.Notice);
+        Assert.Equal(Texts.Of("gui.plan.notice.done.stopped.many", 2), panel.Notice);
     }
 
     /// <summary>
@@ -202,7 +202,7 @@ public sealed class PluralGuards
         panel.Show(Selection("Spooler"));
         panel.Finished(Refused(panel));
 
-        Assert.Equal(Bws.Gui.Texts.Of("gui.plan.notice.partly.one"), panel.Notice);
+        Assert.Equal(Texts.Of("gui.plan.notice.partly.one"), panel.Notice);
     }
 
     [Fact]
@@ -211,7 +211,7 @@ public sealed class PluralGuards
         var one = PlanWords.Describe(new PlanWarning(PlanWarningKind.Cascade, "Spooler", ["W32Time"]));
         var two = PlanWords.Describe(new PlanWarning(PlanWarningKind.Cascade, "Spooler", ["W32Time", "Dnscache"]));
 
-        Assert.Equal(Bws.Gui.Texts.Of("gui.plan.warning.cascade.one", "Spooler", 1, "W32Time"), one);
+        Assert.Equal(Texts.Of("gui.plan.warning.cascade.one", "Spooler", 1, "W32Time"), one);
         Assert.Contains("2 other entries", two, StringComparison.Ordinal);
     }
 
@@ -301,7 +301,7 @@ public sealed class PluralGuards
 
         Assert.True(pairs.Count >= 14, $"Only {pairs.Count} halves of a pair were found, which is fewer than exist.");
 
-        var unloaded = pairs.Where(key => string.Equals(Bws.Gui.Texts.Of(key), key, StringComparison.Ordinal)).ToList();
+        var unloaded = pairs.Where(key => string.Equals(Texts.Of(key), key, StringComparison.Ordinal)).ToList();
 
         Assert.True(
             unloaded.Count == 0,
@@ -441,7 +441,7 @@ public sealed class PluralGuards
     /// <summary>Every key the language file declares, read out of the file rather than the loader.</summary>
     private static HashSet<string> Declared()
     {
-        var path = Path.Combine(SourceTree.Root(), "src", "Bws.Gui", "Resources", "gui.en.json");
+        var path = SourceTree.WindowWords();
 
         return Regex
             .Matches(File.ReadAllText(path), @"""(gui\.[^""]+)""\s*:", RegexOptions.None, TimeSpan.FromSeconds(5))

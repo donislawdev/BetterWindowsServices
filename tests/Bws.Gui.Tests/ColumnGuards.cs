@@ -415,13 +415,13 @@ public sealed class ColumnGuards
         };
 
         var cell = EntryRow.Of(entry)["triggers"];
-        var arrivals = Bws.Gui.Texts.Of("gui.cell.trigger.deviceArrival");
+        var arrivals = Texts.Of("gui.cell.trigger.deviceArrival");
 
         Assert.Equal(
             1,
             cell.Split(arrivals, StringSplitOptions.None).Length - 1);
 
-        Assert.Contains(Bws.Gui.Texts.Of("gui.cell.trigger.ipAddress"), cell, StringComparison.Ordinal);
+        Assert.Contains(Texts.Of("gui.cell.trigger.ipAddress"), cell, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using Bws.Core.Planning;
+using Bws.Gui.ViewModels;
 
 namespace Bws.Gui;
 
@@ -24,7 +25,7 @@ public sealed class StartSettingChoice
     internal StartSetting Setting { get; }
 
     /// <summary>What the item says - the same letters the cell of such an entry says.</summary>
-    public string Label => ViewModels.CellFaces.SettingLabel(Setting);
+    public string Label => CellFaces.SettingLabel(Setting);
 
     /// <summary>No key does this, so nothing is written beside the label.</summary>
     public string Gesture => string.Empty;
@@ -39,7 +40,7 @@ public sealed class StartSettingChoice
     /// from Microsoft's description of the flag, "started after other auto-start services are
     /// started plus a short delay" (SERVICE_DELAYED_AUTO_START_INFO on learn.microsoft.com).
     ///
-    /// Four calls with the key written in each, for the reason <see cref="ViewModels.Exporting.FileName"/>
+    /// Four calls with the key written in each, for the reason <see cref="Exporting.FileName"/>
     /// gives: TextKeyGuards sees a key only where it is written.
     /// </summary>
     public string Hint => Setting switch

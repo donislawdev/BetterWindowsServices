@@ -102,13 +102,13 @@ public sealed class AdmissionTests
         var notice = model.Says.Notice;
 
         Assert.NotEqual(string.Empty, notice);
-        Assert.Equal(Bws.Gui.Texts.Of("gui.query.unreadMemory"), notice);
+        Assert.Equal(Texts.Of("gui.query.unreadMemory"), notice);
 
         // The even claim, and it is the one that matters: this must not read as a refusal. "The
         // machine would not let us" and "nobody asked" are the two states this project spends
         // most of its rules keeping apart, and both arrive here as an empty list.
         Assert.DoesNotContain(
-            Bws.Gui.Texts.Of("gui.status.partial.many", 1), notice, StringComparison.Ordinal);
+            Texts.Of("gui.status.partial.many", 1), notice, StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -140,7 +140,7 @@ public sealed class AdmissionTests
         await model.RefreshAsync();
 
         Assert.Empty(model.Rows);
-        Assert.Equal(Bws.Gui.Texts.Of("gui.status.partial.many", 2), model.Says.Notice);
+        Assert.Equal(Texts.Of("gui.status.partial.many", 2), model.Says.Notice);
     }
 
     /// <summary>
@@ -196,10 +196,10 @@ public sealed class AdmissionTests
 
         // Memory WAS read, or this is the state the test above it already covers and proves
         // nothing about the boundary.
-        Assert.DoesNotContain(Bws.Gui.Texts.Of("gui.query.unreadMemory"), model.Says.Notice, StringComparison.Ordinal);
-        Assert.DoesNotContain(Bws.Gui.Texts.Of("gui.query.readingMemory"), model.Says.Notice, StringComparison.Ordinal);
-        Assert.Contains(Bws.Gui.Texts.Of("gui.query.unreadSignatures"), model.Says.Notice, StringComparison.Ordinal);
-        Assert.DoesNotContain(Bws.Gui.Texts.Of("gui.status.partial.one", 1), model.Says.Notice, StringComparison.Ordinal);
+        Assert.DoesNotContain(Texts.Of("gui.query.unreadMemory"), model.Says.Notice, StringComparison.Ordinal);
+        Assert.DoesNotContain(Texts.Of("gui.query.readingMemory"), model.Says.Notice, StringComparison.Ordinal);
+        Assert.Contains(Texts.Of("gui.query.unreadSignatures"), model.Says.Notice, StringComparison.Ordinal);
+        Assert.DoesNotContain(Texts.Of("gui.status.partial.one", 1), model.Says.Notice, StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -236,7 +236,7 @@ public sealed class AdmissionTests
 
         await model.RefreshAsync();
 
-        Assert.Equal(Bws.Gui.Texts.Of("gui.status.partial.one", 1), model.Says.Notice);
+        Assert.Equal(Texts.Of("gui.status.partial.one", 1), model.Says.Notice);
     }
 
     /// <summary>

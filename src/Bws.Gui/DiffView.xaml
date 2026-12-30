@@ -8,7 +8,7 @@
     <!--
         WHAT DIFFERS BETWEEN TWO SIDES - `D2` in the window, since 2026-10-14 (`docs/PROJEKT-DRUGA-
         POLOWA-AUDYTU-20261014.md`, W1 for a snapshot against this machine, W2 for two snapshots).
-        Bound to a ViewModels.DiffSheet, worked out once when the comparison arrives: a comparison is
+        Bound to a DiffSheet, worked out once when the comparison arrives: a comparison is
         a statement about two moments that have both passed, so nothing here is kept in step with the
         machine. Which sides were compared reaches this view only as the words the sheet hands it.
 

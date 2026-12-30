@@ -60,7 +60,7 @@ public sealed class LeftAloneGuards : IDisposable
         Assert.Equal(good, File.ReadAllText(file.Where));
 
         // And the sentence does not claim a move nobody tried.
-        Assert.Equal(Bws.Gui.Texts.Of("gui.layout.unopened", reading.Unopened!), kept.Trouble([]));
+        Assert.Equal(Texts.Of("gui.layout.unopened", reading.Unopened!), kept.Trouble([]));
     }
 
     [Fact]

@@ -29,7 +29,7 @@ public sealed class DictionaryWordGuards
     [Fact]
     public void The_window_says_startup_type_the_way_the_dictionary_and_services_msc_do()
     {
-        var window = File.ReadAllText(Path.Combine(SourceTree.Root(), "src", "Bws.Gui", "Resources", "gui.en.json"));
+        var window = File.ReadAllText(SourceTree.WindowWords());
 
         var wrong = window.Split('\n').Where(line => StartType.IsMatch(line)).Select(line => line.Trim()).ToArray();
 

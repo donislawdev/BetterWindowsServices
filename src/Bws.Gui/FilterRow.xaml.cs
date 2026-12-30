@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using Bws.Gui.ViewModels;
 
 namespace Bws.Gui;
 
@@ -8,7 +9,7 @@ namespace Bws.Gui;
 /// The row of filters, which does as little as a part of a window can.
 ///
 /// Which chips there are and what each one writes into the query is decided in
-/// <see cref="ViewModels.FilterBar"/>, so all of that can be checked without opening a window. What
+/// <see cref="FilterBar"/>, so all of that can be checked without opening a window. What
 /// is left here is the one thing only a control knows: that somebody pressed the button.
 ///
 /// <b>A UserControl since 2026-08-13, owner's decision, and it removed three mechanisms.</b> While

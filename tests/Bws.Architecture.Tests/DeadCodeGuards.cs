@@ -11,7 +11,7 @@ namespace Bws.Architecture.Tests;
 ///
 /// <b>Two halves, and the other half is not here.</b> Private members are held by IDE0051 and
 /// IDE0052 in the build. This holds what no analyser can see: a public or internal member reached
-/// from nowhere across the three assemblies and their markup. <see cref="DeadCode"/> is the scan,
+/// from nowhere across the shipped assemblies and their markup. <see cref="DeadCode"/> is the scan,
 /// and says what it cannot see.
 ///
 /// <b>A test is not a consumer.</b> A definition only its tests name is dead code with a test suite

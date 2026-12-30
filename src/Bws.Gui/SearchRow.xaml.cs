@@ -1,4 +1,5 @@
 using System.Windows.Controls;
+using Bws.Gui.ViewModels;
 
 namespace Bws.Gui;
 
@@ -6,8 +7,8 @@ namespace Bws.Gui;
 /// The row the window is asked from - one field and the count that answers it.
 ///
 /// It holds no logic at all, which is the whole point of the seam: what the text MEANS is the query
-/// language, what it SELECTS is <see cref="ViewModels.MainViewModel"/>, and what the count says is
-/// <see cref="ViewModels.Says"/>. All three can be checked without opening a window.
+/// language, what it SELECTS is <see cref="MainViewModel"/>, and what the count says is
+/// <see cref="Says"/>. All three can be checked without opening a window.
 ///
 /// <b>A UserControl for the same reason FilterRow is one</b> - one mechanism for "a part of the
 /// window in its own file" rather than two that have to be told apart. The argument in full is at
@@ -83,7 +84,7 @@ public partial class SearchRow : UserControl
     /// </summary>
     internal bool OpenGuide()
     {
-        if (DataContext is not ViewModels.MainViewModel model)
+        if (DataContext is not MainViewModel model)
         {
             return false;
         }

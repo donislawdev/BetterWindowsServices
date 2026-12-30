@@ -1,4 +1,5 @@
 using System.Windows.Controls;
+using Bws.Gui.ViewModels;
 
 namespace Bws.Gui;
 
@@ -7,7 +8,7 @@ namespace Bws.Gui;
 ///
 /// <b>The emptiest part of the window has the emptiest file, and that is the point rather than an
 /// accident.</b> Which sentence appears, and whether there is a way out to offer beside it, is
-/// worked out in <see cref="ViewModels.ListState"/> - five states, one of which is a machine that
+/// worked out in <see cref="ListState"/> - five states, one of which is a machine that
 /// handed over nothing, which is not the same as a query that matched nothing. None of that needs
 /// a window to check, and none of it belongs here.
 ///

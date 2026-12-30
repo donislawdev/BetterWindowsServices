@@ -228,7 +228,7 @@ public sealed class CountedWordGuards
 
         foreach (var file in new[]
                  {
-                     Path.Combine(SourceTree.Root(), "src", "Bws.Gui", "Resources", "gui.en.json"),
+                     SourceTree.WindowWords(),
                      Path.Combine(SourceTree.Root(), "src", "Bws.Cli", "Resources", "cli.en.json")
                  })
         {
@@ -290,7 +290,7 @@ public sealed class CountedWordGuards
 
         foreach (var file in new[]
                  {
-                     Path.Combine(SourceTree.Root(), "src", "Bws.Gui", "Resources", "gui.en.json"),
+                     SourceTree.WindowWords(),
                      Path.Combine(SourceTree.Root(), "src", "Bws.Cli", "Resources", "cli.en.json")
                  })
         {

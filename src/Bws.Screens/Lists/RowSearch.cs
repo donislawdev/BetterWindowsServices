@@ -1,4 +1,4 @@
-namespace Bws.Gui.ViewModels;
+namespace Bws.Screens;
 
 /// <summary>
 /// What the search over a table of the audit finds - the comparison's and the change history's, owner's

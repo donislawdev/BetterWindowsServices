@@ -153,18 +153,18 @@ public sealed class OverviewCardGuards
     [Fact]
     public void A_qualification_with_nothing_to_belong_to_is_refused()
     {
-        var orphaned = ViewModels.Overview.Of([], counted: true)
+        var orphaned = Overview.Of([], counted: true)
             .Where(line => !line.Leading)
             .ToList();
 
         // The specimen has to be real or this test proves nothing about the shape it guards.
         Assert.NotEmpty(orphaned);
 
-        Assert.Throws<InvalidOperationException>(() => ViewModels.Overview.Findings(orphaned));
+        Assert.Throws<InvalidOperationException>(() => Overview.Findings(orphaned));
 
         // AND THE EVEN CLAIM: the same lines WITH their headline in front group without complaint,
         // so this is about the missing number rather than about the lines themselves.
-        Assert.NotEmpty(ViewModels.Overview.Findings(ViewModels.Overview.Of([], counted: true)));
+        Assert.NotEmpty(Overview.Findings(Overview.Of([], counted: true)));
     }
 
 

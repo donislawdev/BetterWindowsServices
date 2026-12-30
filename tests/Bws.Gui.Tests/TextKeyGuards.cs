@@ -251,7 +251,7 @@ public sealed class TextKeyGuards
     /// <summary>Every key the language file declares, read out of the file rather than from the loader.</summary>
     private static HashSet<string> Declared()
     {
-        var path = Path.Combine(SourceTree.Root(), "src", "Bws.Gui", "Resources", "gui.en.json");
+        var path = SourceTree.WindowWords();
 
         return Regex
             .Matches(File.ReadAllText(path), @"""(gui\.[^""]+)""\s*:", RegexOptions.None, TimeSpan.FromSeconds(5))
@@ -302,8 +302,8 @@ public sealed class TextKeyGuards
     /// </summary>
     private static IEnumerable<string> ChosenInTheCore(string source)
     {
-        var window = string.Concat(Directory
-            .EnumerateFiles(Path.Combine(source, "Bws.Gui"), "*.cs", SearchOption.AllDirectories)
+        var window = string.Concat(new[] { "Bws.Gui", "Bws.Screens" }
+            .SelectMany(project => Directory.EnumerateFiles(Path.Combine(source, project), "*.cs", SearchOption.AllDirectories))
             .Where(path => !path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
             .Select(path => WithoutComments(File.ReadAllText(path))));
 

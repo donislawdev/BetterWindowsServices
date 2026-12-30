@@ -8,7 +8,7 @@
         WHICH ROWS OF A TABLE ARE ON SCREEN - a button with a menu, the way Columns opens its own, rather
         than a drop-down list this window has nowhere else. Owner's decision W2-b of 2026-10-15 for the
         comparison, and J2-b of 2026-10-20 for the change history, which is why this is ONE component
-        bound to a ViewModels.IRowChoices rather than a file per table (GUI rules 2 and 5). Beside the
+        bound to a IRowChoices rather than a file per table (GUI rules 2 and 5). Beside the
         button, how many rows are on screen while a choice hides some - rule 8.
 
         A COMPONENT OF ITS OWN FROM THE START, GUI rule 9: it has its own state (the choices) and its own
