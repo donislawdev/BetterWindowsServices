@@ -1,0 +1,43 @@
+<UserControl x:Class="Bws.Gui.ShellMenu"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:own="clr-namespace:Bws.Gui" Focusable="False" IsTabStop="False" AutomationProperties.Name="{DynamicResource gui.nav.menu}">
+    <!--
+        The pages come out of the table of pages and stand in one stop of the Tab key: the arrows go through them, so the
+        page itself is one key away. The two lines at the bottom leave the program for the browser and say so with an arrow.
+    -->
+    <DockPanel Margin="{StaticResource FrameMenu}">
+        <StackPanel DockPanel.Dock="Bottom">
+            <Button x:Name="GitHub" AutomationProperties.AutomationId="navGitHub" AutomationProperties.HelpText="{DynamicResource gui.nav.github.hint}"
+                    Content="{DynamicResource gui.nav.github}" own:Nav.Filled="True" own:Nav.Leaves="True" own:Nav.Outlined="False"
+                    Style="{StaticResource NavLine}" Tag="{StaticResource IconGitHub}" ToolTip="{DynamicResource gui.nav.github.hint}" />
+            <Button x:Name="Donate" AutomationProperties.AutomationId="navDonate" AutomationProperties.HelpText="{DynamicResource gui.support.hint}"
+                    Content="{DynamicResource gui.support.button}" own:Nav.Filled="True" own:Nav.Leaves="True" own:Nav.Paint="{DynamicResource MeaningThanks}"
+                    Style="{StaticResource NavLine}" Tag="{StaticResource IconDonate}" ToolTip="{DynamicResource gui.support.hint}" />
+        </StackPanel>
+        <Button x:Name="Fold" Margin="{StaticResource FrameMenuFold}" HorizontalAlignment="Left" AutomationProperties.AutomationId="navFold"
+                AutomationProperties.Name="{DynamicResource gui.nav.fold}" DockPanel.Dock="Top" Style="{StaticResource ButtonQuiet}"
+                ToolTip="{DynamicResource gui.nav.fold}">
+            <own:Icon Picture="{StaticResource IconMenu}" />
+        </Button>
+        <ItemsControl x:Name="Pages" AutomationProperties.Name="{DynamicResource gui.nav.menu}" Focusable="False" ItemsSource="{Binding Groups}"
+                      KeyboardNavigation.DirectionalNavigation="Contained" KeyboardNavigation.TabNavigation="Once">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource NavGroup}" Text="{Binding Title}" />
+                        <ItemsControl Focusable="False" ItemsSource="{Binding Lines}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <RadioButton AutomationProperties.AutomationId="{Binding Page.Id}" AutomationProperties.HelpText="{Binding Page.Hint}"
+                                                 AutomationProperties.ItemStatus="{Binding Count}" AutomationProperties.Name="{Binding Page.Word}"
+                                                 Content="{Binding Page.Word}" IsChecked="{Binding IsHere, Mode=OneWay}" own:Nav.Count="{Binding Count}"
+                                                 Style="{StaticResource NavItem}" Tag="{Binding Page.Picture, Converter={x:Static own:PictureNamed.Here}}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </DockPanel>
+</UserControl>

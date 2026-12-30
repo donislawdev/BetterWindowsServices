@@ -336,6 +336,32 @@ public sealed class SettingsGuards
         Assert.Contains(@"C:\z", refused, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// The folder of a program is opened as a folder and never run: Windows would start a program standing beside it under the
+    /// same name, which the separator at the end rules out. A folder on another computer is not opened at all.
+    /// </summary>
+    [Fact]
+    public void The_folder_of_a_program_is_opened_as_a_folder_and_only_on_this_computer()
+    {
+        var opened = new List<string>();
+        string? Open(string file, bool there = true) => ExternalLinks.OpenTheFolderOf(file, _ => there, elevated: false, Start, Start);
+
+        string? Start(string path)
+        {
+            opened.Add(path);
+            return null;
+        }
+
+        var missing = Texts.Of("gui.pane.file.open.missing");
+        Assert.All(["agent.exe", @"tools\agent.exe", @"\\server\share\agent.exe", string.Empty], file => Assert.Equal(missing, Open(file)));
+        Assert.Equal(missing, Open(@"C:\Gone\agent.exe", there: false));
+        Assert.Empty(opened);
+
+        Assert.Null(Open(@"C:\Program Files\Agent\agent.exe"));
+        Assert.Null(Open(@"C:\agent.exe"));
+        Assert.Equal([@"C:\Program Files\Agent\", @"C:\"], opened);
+    }
+
     /// <summary>Ctrl+comma is the settings, and only with Control alone.</summary>
     [Fact]
     public void Ctrl_comma_opens_the_settings()

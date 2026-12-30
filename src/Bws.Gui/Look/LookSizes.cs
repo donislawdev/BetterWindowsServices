@@ -59,7 +59,12 @@ internal static class LookSizes
 
             ["WidthNav"] = Math.Round(Wide(212, 120) * wide),
             ["WidthNavNarrow"] = 40 + Picture(16),
-            ["WidthSearch"] = Wide(250, 90),
+            ["WidthSearch"] = Wide(320, 110),
+            ["WidthSuggestions"] = Wide(560, 180),
+            ["WidthFilters"] = Wide(430, 160),
+            ["WidthColumns"] = Wide(640, 260),
+            ["WidthColumnChoice"] = Wide(196, 80),
+            ["WidthReason"] = Wide(460, 200),
             ["WidthDetails"] = Wide(360, 180),
             ["WidthDetailsLeast"] = Wide(300, 300),
             ["WidthSheet"] = Wide(580, 220),

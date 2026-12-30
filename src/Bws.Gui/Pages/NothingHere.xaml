@@ -1,0 +1,46 @@
+<UserControl x:Class="Bws.Gui.NothingHere"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False" IsTabStop="False">
+    <!--
+        What stands in the place of the rows: why there are none, and always a way out. Its words come from the page, so a list
+        that is being read and one that could not be read never look the same.
+    -->
+    <StackPanel Margin="{StaticResource PageNothing}" HorizontalAlignment="Center" VerticalAlignment="Top">
+        <StackPanel.Style>
+            <Style TargetType="StackPanel">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Says.Page.Empty}" Value="{x:Null}">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </StackPanel.Style>
+        <StackPanel.Resources>
+            <BooleanToVisibilityConverter x:Key="WhenTrue" />
+        </StackPanel.Resources>
+        <TextBlock HorizontalAlignment="Center" AutomationProperties.AutomationId="emptyWhat" AutomationProperties.LiveSetting="Polite"
+                   MaxWidth="{DynamicResource WidthReason}" Style="{StaticResource WordsTitle}" Text="{Binding Says.Page.Empty.What}" TextAlignment="Center" />
+        <TextBlock MaxWidth="{DynamicResource WidthReason}" Margin="{StaticResource GapAbove}" HorizontalAlignment="Center"
+                   AutomationProperties.AutomationId="emptyWhy" Style="{StaticResource WordsMaybe}" Text="{Binding Says.Page.Empty.Why}" TextAlignment="Center" />
+        <Button x:Name="Again" Margin="{StaticResource GapAboveWide}" HorizontalAlignment="Center" AutomationProperties.AutomationId="emptyAgain"
+                Content="{DynamicResource gui.empty.again}" Visibility="{Binding Says.Page.Empty.Again, Converter={StaticResource WhenTrue}, FallbackValue=Collapsed}" />
+        <Button x:Name="Clear" Margin="{StaticResource GapAboveWide}" HorizontalAlignment="Center" AutomationProperties.AutomationId="emptyClear"
+                Content="{DynamicResource gui.search.clear}" ToolTip="{DynamicResource gui.search.clear.hint}"
+                Visibility="{Binding Says.Page.Empty.Clears, Converter={StaticResource WhenTrue}, FallbackValue=Collapsed}" />
+        <Button x:Name="Elsewhere" Margin="{StaticResource GapAbove}" HorizontalAlignment="Center" AutomationProperties.AutomationId="emptyElsewhere"
+                Content="{Binding Says.Page.Empty.Elsewhere}">
+            <Button.Style>
+                <Style BasedOn="{StaticResource ButtonLink}" TargetType="Button">
+                    <Style.Triggers>
+                        <Trigger Property="Content" Value="">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Content" Value="{x:Null}">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </Button.Style>
+        </Button>
+    </StackPanel>
+</UserControl>

@@ -1,3 +1,4 @@
+using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Input;
 
@@ -8,6 +9,23 @@ namespace Bws.Gui;
 /// </summary>
 internal sealed class RowPlace(RowsSheet sheet)
 {
+    /// <summary>Where the row the keyboard stands on is, for whatever opens beside it.</summary>
+    internal Rect OfCurrent => new(
+        0, (Math.Max(0, sheet.Picking.Current) * sheet.Looks.Height) - sheet.Scroll.Down, sheet.Scroll.Room.Width, sheet.Looks.Height);
+
+    /// <summary>Another list, or the answer to another search, is read from its beginning - or from the row somebody picked in it.</summary>
+    internal void FromTheTop()
+    {
+        if (sheet.Picking.Count > 0)
+        {
+            Bring(sheet.Picking.Current);
+        }
+        else
+        {
+            sheet.Scroll.To(sheet.Scroll.Across, 0);
+        }
+    }
+
     /// <summary>Moves the list just as far as it takes to see the row.</summary>
     internal void Bring(int index)
     {

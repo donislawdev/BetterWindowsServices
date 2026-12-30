@@ -126,6 +126,8 @@ public static partial class Catalogue
         public string FailureOf(EntryRow row) => string.Empty;
 
         public bool Found(EntryRow row) => true;
+
+        public IReadOnlyList<EntryRow> Everything => [];
     }
 
     /// <summary>

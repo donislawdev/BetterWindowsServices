@@ -1,0 +1,95 @@
+<!-- What the details beside the list are made of: a state, a setting, a change. The lists under them are in PaneLists.xaml. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:own="clr-namespace:Bws.Gui">
+    <Style x:Key="Pane" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource SurfaceRaised}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LineStrong}" />
+        <Setter Property="BorderThickness" Value="1,1,0,0" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusPage}" />
+    </Style>
+
+    <Style x:Key="WordsPane" TargetType="TextBlock" BasedOn="{StaticResource WordsTitle}">
+        <Setter Property="FontSize" Value="{DynamicResource TextPane}" />
+        <Setter Property="AutomationProperties.HeadingLevel" Value="Level1" />
+    </Style>
+
+    <!-- What a service says of itself, which can be a word or half a page. -->
+    <Style x:Key="WordsAbout" TargetType="TextBlock" BasedOn="{StaticResource WordsMaybe}">
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+        <Setter Property="TextTrimming" Value="WordEllipsis" />
+    </Style>
+
+    <Style x:Key="PaneRows" TargetType="ItemsControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Grid.IsSharedSizeScope" Value="True" />
+    </Style>
+
+    <DataTemplate x:Key="PaneFact">
+        <Grid Margin="0,3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" SharedSizeGroup="PaneLabels" />
+                <ColumnDefinition />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Margin="0,0,16,0" Style="{StaticResource WordsMuted}" Text="{Binding Label}" />
+            <TextBlock Grid.Column="1" Style="{StaticResource Words}" Text="{Binding Value}" />
+            <Button x:Name="Act" Grid.Column="2" Margin="8,-3,-7,-1" VerticalAlignment="Top" AutomationProperties.Name="{Binding Spoken}" Content="{Binding Act}" Style="{StaticResource ButtonLink}" ToolTip="{Binding Action.Hint}" />
+            <own:CopyButton x:Name="Copy" Grid.Column="2" Margin="8,-3,-7,-1" VerticalAlignment="Top" AutomationProperties.Name="{Binding Spoken}" Content="{Binding Act}" Copies="{Binding Copies}" Style="{StaticResource CopyWord}" />
+        </Grid>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding Action}" Value="{x:Null}">
+                <Setter TargetName="Act" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Copies}" Value="">
+                <Setter TargetName="Copy" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <DataTemplate x:Key="PaneChange">
+        <DockPanel Margin="0,6,0,0">
+            <Ellipse Width="7" Height="7" Margin="1,7,12,0" VerticalAlignment="Top" Fill="{DynamicResource LineField}" />
+            <StackPanel>
+                <TextBlock Style="{StaticResource Words}" Text="{Binding What}" />
+                <TextBlock Style="{StaticResource WordsSmall}" Text="{Binding When}" />
+            </StackPanel>
+        </DockPanel>
+    </DataTemplate>
+
+    <!-- The usual state is one line of words. Only the one that asks for something has a ground of its own. -->
+    <DataTemplate x:Key="PaneState">
+        <Border x:Name="Box" CornerRadius="{DynamicResource RadiusSmall}">
+            <DockPanel x:Name="Inside">
+                <Grid x:Name="Sign" Width="14" Height="{DynamicResource HeightLine}" Margin="0,0,6,0" VerticalAlignment="Top">
+                    <Ellipse x:Name="Dot" Width="9" Height="9" />
+                    <own:Icon x:Name="Mark" HorizontalAlignment="Center" Foreground="{DynamicResource MeaningWarning}" Picture="{StaticResource IconWarning}" Size="{DynamicResource IconSmall}" Visibility="Collapsed" />
+                </Grid>
+                <TextBlock Style="{StaticResource WordsSecondary}">
+                    <Run x:Name="Word" FontWeight="SemiBold" Foreground="{DynamicResource TextMain}" Text="{Binding Word, Mode=OneWay}" /><Run Text=". " x:Name="Stop" /><Run Text="{Binding More, Mode=OneWay}" />
+                </TextBlock>
+            </DockPanel>
+        </Border>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding More}" Value="">
+                <Setter TargetName="Stop" Property="Text" Value="" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Look}" Value="Quiet">
+                <Setter TargetName="Sign" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Look}" Value="Running">
+                <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource MeaningRunning}" />
+                <Setter TargetName="Word" Property="Foreground" Value="{DynamicResource MeaningRunning}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Look}" Value="Moving">
+                <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource AccentText}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Look}" Value="Attention">
+                <Setter TargetName="Box" Property="Background" Value="{DynamicResource SurfaceControl}" />
+                <Setter TargetName="Inside" Property="Margin" Value="10,8,12,8" />
+                <Setter TargetName="Dot" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
+                <Setter TargetName="Word" Property="Foreground" Value="{DynamicResource MeaningWarning}" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+</ResourceDictionary>

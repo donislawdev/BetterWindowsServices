@@ -1,0 +1,43 @@
+<UserControl x:Class="Bws.Gui.FiltersPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False" IsTabStop="False" AutomationProperties.Name="{DynamicResource gui.filter.more}">
+    <!-- Every filter there is, in its group. The list behind answers at once, and the number of what fits stands at the foot. -->
+    <Border Width="{DynamicResource WidthFilters}" Style="{StaticResource FloatingPanel}">
+        <DockPanel>
+            <DockPanel DockPanel.Dock="Bottom" Margin="{StaticResource GapAbove}">
+                <Button x:Name="Clear" Margin="{StaticResource GapBefore}" VerticalAlignment="Center" AutomationProperties.AutomationId="filtersClear"
+                        Content="{DynamicResource gui.search.clear}" DockPanel.Dock="Right" Style="{StaticResource ButtonLink}" ToolTip="{DynamicResource gui.search.clear.hint}" />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock AutomationProperties.AutomationId="filtersCount" AutomationProperties.LiveSetting="Polite" Style="{StaticResource WordsStrong}" Text="{Binding Says.Page.Head.Count}" />
+                    <TextBlock Style="{StaticResource WordsSmall}" Text="{DynamicResource gui.filter.sum}" />
+                </StackPanel>
+            </DockPanel>
+            <Border DockPanel.Dock="Bottom" Style="{StaticResource Rule}" />
+            <ItemsControl Focusable="False" ItemsSource="{Binding FilterBar.Groups}">
+                <ItemsControl.Resources>
+                    <BooleanToVisibilityConverter x:Key="WhenTrue" />
+                </ItemsControl.Resources>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="{StaticResource PanelGroup}" Visibility="{Binding IsShown, Converter={StaticResource WhenTrue}}">
+                            <TextBlock Margin="{StaticResource PanelHeading}" Style="{StaticResource WordsMuted}" Text="{Binding Label}" />
+                            <ItemsControl AutomationProperties.Name="{Binding Label}" Focusable="False" ItemsSource="{Binding Chips}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <ToggleButton AutomationProperties.AutomationId="{Binding Member}" AutomationProperties.Name="{Binding Label}" Content="{Binding Label}"
+                                                      IsChecked="{Binding IsOn}" Style="{StaticResource Chip}" Visibility="{Binding IsShown, Converter={StaticResource WhenTrue}}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </DockPanel>
+    </Border>
+</UserControl>

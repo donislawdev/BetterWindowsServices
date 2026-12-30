@@ -1,3 +1,4 @@
+using System.Globalization;
 using Bws.Core;
 using Bws.Core.Planning;
 using Bws.Core.Snapshots;
@@ -17,6 +18,46 @@ internal static class RecoveryWords
     /// <summary>The list on one line: "1: restart after 120 s, 2: restart after 300 s, 3+: no action".</summary>
     internal static string Actions(Reading<RecoverySettings> reading) =>
         CellFaces.Say(reading, settings => Phrases.Recovery.Actions(RecoveryDocument.Of(settings), Between));
+
+    /// <summary>
+    /// The same in as few words as the details have room for: "Restart after 5 s, 2 times, then no action". What happens
+    /// after the last one again and again is what stands last, so nothing is lost by not numbering them.
+    /// </summary>
+    internal static string Short(Reading<RecoverySettings> reading) => CellFaces.Say(reading, settings =>
+    {
+        var recovery = RecoveryDocument.Of(settings);
+
+        if (recovery.Actions.Count < 2)
+        {
+            return Phrases.Recovery.Actions(recovery, Between);
+        }
+
+        var steps = Together(recovery.Actions.Select(Phrases.Recovery.Action));
+        var said = steps.Select((step, at) => step.Times > 1 && at < steps.Count - 1 ? Texts.Of("gui.pane.ifItFails.times", step.Word, step.Times) : step.Word);
+        var whole = said.Aggregate((before, next) => Texts.Of("gui.pane.ifItFails.then", before, next));
+
+        return string.Concat(whole[..1].ToUpper(CultureInfo.CurrentCulture), whole[1..]);
+    });
+
+    /// <summary>The same step several times in a row as one, with how many times.</summary>
+    private static List<(string Word, int Times)> Together(IEnumerable<string> words)
+    {
+        var steps = new List<(string Word, int Times)>();
+
+        foreach (var word in words)
+        {
+            if (steps.Count > 0 && steps[^1].Word == word)
+            {
+                steps[^1] = (word, steps[^1].Times + 1);
+            }
+            else
+            {
+                steps.Add((word, 1));
+            }
+        }
+
+        return steps;
+    }
 
     /// <summary>When the count starts from 1 again - empty for a list with no items, where it decides nothing.</summary>
     internal static string Reset(Reading<RecoverySettings> reading) =>

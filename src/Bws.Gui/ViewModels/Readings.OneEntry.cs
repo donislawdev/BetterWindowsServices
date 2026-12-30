@@ -86,6 +86,8 @@ internal sealed partial class Readings : IEntryReads
         return _index.Has(row.ServiceName);
     }
 
+    public IReadOnlyList<EntryRow> Everything => _index.Ordered;
+
     /// <summary>A reading of these families failed for this row - added to whatever it already failed at.</summary>
     private void FailedAt(EntryRow row, ExtraRead families, Exception failure) =>
         _failures[row.ServiceName] = (

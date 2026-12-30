@@ -45,6 +45,9 @@ internal sealed class EntryHeadings : Border
     /// <summary>An edge was dragged, and the column should be this wide.</summary>
     internal required Action<ListedColumn, double> Widens { get; init; }
 
+    /// <summary>The edge was let go.</summary>
+    internal required Action Widened { get; init; }
+
     /// <summary>The edge was pressed twice: as wide as its longest words.</summary>
     internal required Action<ListedColumn> Fits { get; init; }
 
@@ -88,6 +91,8 @@ internal sealed class EntryHeadings : Border
         foreach (var (column, heading, _) in _headings)
         {
             heading.Width = Math.Max(0, column.Shown - Look.Size("WidthGrip"));
+            // Over the words of the column and not over their mark, whose room grows with the letters.
+            ((FrameworkElement)heading.Content).Margin = new Thickness(RowLook.Marked(column.Column) ? RowLook.Gutter : 0, 0, 0, 0);
         }
 
         _behind.Margin = new Thickness(_headings.Count == 0 ? 0 : _headings[0].Column.Shown, 0, 0, 0);
@@ -101,7 +106,7 @@ internal sealed class EntryHeadings : Border
     private Button Heading(ListedColumn column, KeptSort? sort)
     {
         var words = new TextBlock { Text = Texts.Of(column.Column.LabelKey), TextTrimming = TextTrimming.CharacterEllipsis };
-        var inside = new DockPanel { Margin = new Thickness(RowLook.Marked(column.Column) ? RowLook.Gutter : 0, 0, 0, 0) };
+        var inside = new DockPanel();
 
         if (sort is not null)
         {
@@ -142,6 +147,13 @@ internal sealed class EntryHeadings : Border
     {
         var edge = new Thumb { Focusable = false };
         edge.DragDelta += (_, e) => Widens(column, column.Shown + e.HorizontalChange);
+        edge.DragCompleted += (_, e) =>
+        {
+            if (Math.Abs(e.HorizontalChange) > 0)
+            {
+                Widened();
+            }
+        };
         edge.MouseDoubleClick += (_, _) => Fits(column);
 
         return edge;

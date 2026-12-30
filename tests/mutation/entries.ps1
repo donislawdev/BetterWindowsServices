@@ -2126,9 +2126,10 @@ $mutations = @(
         File = 'src\Bws.Gui\Shell\HandingOver.cs'
         # Re-anchored 2026-09-23: Restart took the hand-over as its argument (UX-GUI-004 c).
         # Re-anchored 2026-10-05: the hand-over is read before the layout is written (G-7).
-        From = 'if (Elevation.Restart(handOver) is { } trouble)'
+        # Re-anchored 2026-12-30: what starts the program again can be another one in a test.
+        From = 'if (StartsAgain(handOver) is { } trouble)'
         To = '_ = typeof(System.Diagnostics.ProcessStartInfo);
-        if (Elevation.Restart(handOver) is { } trouble)'
+        if (StartsAgain(handOver) is { } trouble)'
         Test = 'LayeringGuards.Only_the_named_files_may_start_a_process'
     },
     @{

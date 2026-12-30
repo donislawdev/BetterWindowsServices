@@ -73,6 +73,16 @@ public partial class App : Application
     internal const string CatalogueAsked = "--catalogue";
 
     /// <summary>
+    /// The new window in place of the old one. In place of InitializeComponent and not after it: App.xaml brings the styles of
+    /// the old window, and two looks in one application would answer for the same names.
+    /// </summary>
+    internal void TakeTheNewLook()
+    {
+        Look.Begin(Resources, new LookChoice());
+        StartupUri = new Uri("Shell/Shell.xaml", UriKind.Relative);
+    }
+
+    /// <summary>
     /// Opens the component catalogue instead of the window, when asked.
     ///
     /// <b>Rule 4 of the owner's GUI rules asks for a hidden view showing every component in every

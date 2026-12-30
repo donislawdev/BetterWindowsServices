@@ -1,0 +1,40 @@
+<!-- The buttons that copy something: a picture alone beside a name or a path, and a word beside a value or a command. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:own="clr-namespace:Bws.Gui">
+    <Style TargetType="own:CopyButton" BasedOn="{StaticResource ButtonSmall}">
+        <Setter Property="ContentTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <own:Icon x:Name="Sign" Picture="{StaticResource IconCopy}" Size="{DynamicResource IconTiny}" />
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Done, RelativeSource={RelativeSource AncestorType=own:CopyButton}}" Value="True">
+                            <Setter TargetName="Sign" Property="Picture" Value="{StaticResource IconCheck}" />
+                            <Setter TargetName="Sign" Property="Foreground" Value="{DynamicResource MeaningRunning}" />
+                        </DataTrigger>
+                    </DataTemplate.Triggers>
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Both words are there from the start, one of them unseen, so the button is as wide as the longer one and never jumps.
+         They end where the buttons under it end. -->
+    <Style x:Key="CopyWord" TargetType="own:CopyButton" BasedOn="{StaticResource ButtonLink}">
+        <Setter Property="ContentTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <Grid>
+                        <TextBlock x:Name="Before" HorizontalAlignment="Right" Text="{Binding}" />
+                        <TextBlock x:Name="After" HorizontalAlignment="Right" Text="{DynamicResource gui.plan.copied}" Visibility="Hidden" />
+                    </Grid>
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Done, RelativeSource={RelativeSource AncestorType=own:CopyButton}}" Value="True">
+                            <Setter TargetName="Before" Property="Visibility" Value="Hidden" />
+                            <Setter TargetName="After" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </DataTemplate.Triggers>
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

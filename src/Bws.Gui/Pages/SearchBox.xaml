@@ -1,0 +1,48 @@
+<!--
+    The search box of the list: what is typed, the marks under what could not be read, saving the search and the guide at
+    its end, and what opens under it. SearchTyping, RecentSearches and SavedSearches do the work, for this box and for
+    the one of the first window.
+-->
+<UserControl x:Class="Bws.Gui.SearchBox"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:own="clr-namespace:Bws.Gui" Focusable="False" IsTabStop="False">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid x:Name="Field" Width="{DynamicResource WidthSearch}" HorizontalAlignment="Left">
+            <TextBox x:Name="QueryBox" AutomationProperties.AutomationId="QueryBox" AutomationProperties.Name="{Binding SearchHint}"
+                     own:Fields.Inside="{StaticResource SearchInside}" Style="{StaticResource SearchField}" Tag="{Binding SearchHint}"
+                     Text="{Binding QueryText, UpdateSourceTrigger=PropertyChanged, Delay=400}" ToolTip="{Binding SearchTip}" />
+            <own:MistakeMarks x:Name="Marks" Margin="{StaticResource SearchWords}" Box="{Binding ElementName=QueryBox}" Mistakes="{Binding Mistakes}" />
+            <StackPanel Margin="{StaticResource SearchButtons}" HorizontalAlignment="Right" Orientation="Horizontal">
+                <Button x:Name="SaveIt" AutomationProperties.AutomationId="saveSearch" AutomationProperties.Name="{DynamicResource gui.save.button.name}"
+                        IsEnabled="{Binding Saving.CanStart}" Style="{StaticResource ButtonInField}" Tag="{StaticResource IconSaved}" ToolTip="{Binding Saving.ButtonHint}" />
+                <Button x:Name="GuideIt" AutomationProperties.AutomationId="searchGuide" AutomationProperties.Name="{DynamicResource gui.search.guide.name}"
+                        Style="{StaticResource ButtonInField}" Tag="{StaticResource IconHelp}" ToolTip="{DynamicResource gui.search.guide.hint}" />
+            </StackPanel>
+        </Grid>
+        <Popup x:Name="Under" AllowsTransparency="True" Focusable="False" IsOpen="{Binding Suggesting.IsOpen, Mode=OneWay}"
+               Placement="Bottom" PlacementTarget="{Binding ElementName=Field}" StaysOpen="True">
+            <Border Style="{StaticResource SuggestionPanel}">
+                <DockPanel>
+                    <TextBlock Margin="{StaticResource SearchCaption}" AutomationProperties.AutomationId="suggestCaption" DockPanel.Dock="Top"
+                               Style="{StaticResource WordsSmall}" Text="{Binding Suggesting.Caption}" />
+                    <Border DockPanel.Dock="Bottom" Style="{StaticResource SuggestionFoot}">
+                        <TextBlock Style="{StaticResource WordsSmall}" Text="{Binding Suggesting.Keys}" />
+                    </Border>
+                    <own:SearchGuide x:Name="Guide" DockPanel.Dock="Bottom" />
+                    <ListBox x:Name="Suggestions" AutomationProperties.AutomationId="Suggestions" AutomationProperties.Name="{Binding Suggesting.Caption}"
+                             Grid.IsSharedSizeScope="True" ItemContainerStyle="{StaticResource SuggestionItem}" ItemTemplate="{StaticResource SuggestionRow}"
+                             ItemsSource="{Binding Suggesting.Offered}" SelectedItem="{Binding Suggesting.Chosen, Mode=TwoWay}"
+                             Style="{StaticResource SuggestionList}" VirtualizingPanel.IsVirtualizing="False" />
+                </DockPanel>
+            </Border>
+        </Popup>
+        <!-- A canvas takes no room, so the sheet lies over the list and pushes nothing down. -->
+        <Canvas Grid.Row="1">
+            <own:SaveSearchSheet x:Name="Sheet" DataContext="{Binding Saving}" />
+        </Canvas>
+    </Grid>
+</UserControl>

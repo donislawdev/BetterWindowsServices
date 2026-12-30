@@ -22,6 +22,9 @@ internal interface IEntryReads
 
     /// <summary>Whether the last reading found this entry on the machine, which a list held still cannot answer.</summary>
     bool Found(EntryRow row);
+
+    /// <summary>Every row of the last reading, shown or not.</summary>
+    IReadOnlyList<EntryRow> Everything { get; }
 }
 
 /// <summary>
@@ -74,6 +77,21 @@ public sealed class Chosen : Observable
     }
 
     /// <summary>
+    /// Another one that reads the same machine. The details beside the list have their own, so a plan that puts away the panel
+    /// of the one does not touch the other.
+    /// </summary>
+    internal Chosen Another() => _reads is null ? new() : new(_reads, _history);
+
+    /// <summary>Every row of the last reading, shown or not.</summary>
+    internal IReadOnlyList<EntryRow> Everything => _reads?.Everything ?? [];
+
+    /// <summary>Whether something about the entry on show is being read now.</summary>
+    internal bool IsReading => _followed is not null && ReferenceEquals(_readingFor, _followed);
+
+    /// <summary>What the log of Windows says of the entry on show. Null where no log is read.</summary>
+    internal DetailSection? Changes => _followed is { } row ? _history?.SectionFor(row.ServiceName) : null;
+
+    /// <summary>
     /// A reading of the log came back, so a section built from the one before - or from none, saying
     /// "reading" - is out of date. Only while the panel is up: a closed panel builds nothing.
     /// </summary>
@@ -102,26 +120,10 @@ public sealed class Chosen : Observable
     {
         get => _row;
 
-        set
-        {
-            if (ReferenceEquals(_row, value))
-            {
-                return;
-            }
-
-            // The panel follows whatever it was opened on rather than following the selection, so
-            // nothing here touches it. Choosing a different row while it is open leaves it where
-            // it was - Enter is what moves it, which is the same key that opened it.
-            _row = value;
-
-            // ONE NOTIFICATION, SINCE THE COPY FIELDS LEFT THIS CLASS ON 2026-08-18. Two more
-            // stood here for the two names a copy used to read from the chosen row, and they now
-            // belong to the selection rather than to the panel - Copying answers for however many
-            // rows somebody picked. Raising the name of a property that no longer exists does not
-            // fail, and nothing about the panel would look wrong, so it is worth saying that these
-            // went with the properties rather than being forgotten beside them.
-            Raise(nameof(Row));
-        }
+        // The panel follows whatever it was opened on rather than following the selection, so nothing here touches it.
+        // Choosing a different row while it is open leaves it where it was - Enter is what moves it, which is the same key
+        // that opened it.
+        set => Set(ref _row, value);
     }
 
     /// <summary>

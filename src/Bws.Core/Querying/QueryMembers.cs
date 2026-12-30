@@ -257,6 +257,14 @@ public static class QueryMembers
         return Member("name", string.Join(',', serviceNames.Select(name => "=" + Quoted(name))), negated: false);
     }
 
+    /// <summary>The member that picks everything that names this entry among what it needs - <c>dependson:=RpcSs</c>.</summary>
+    public static string Needing(string serviceName)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(serviceName);
+
+        return Member("dependson", "=" + Quoted(serviceName), negated: false);
+    }
+
     private static string Quoted(string name) =>
         name.Any(character => QueryScanner.IsSpecial(character) || char.IsWhiteSpace(character))
             ? "\"" + name.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal) + "\""

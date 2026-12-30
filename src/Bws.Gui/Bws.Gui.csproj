@@ -172,6 +172,14 @@
   </PropertyGroup>
 
   <!--
+    The same file once more, for the picture the new window draws beside its name: the assembly's own icon cannot be asked
+    for one size, and a picture made smaller on the way to the screen is a smear.
+  -->
+  <ItemGroup>
+    <Resource Include="..\bws.ico" Link="bws.ico" />
+  </ItemGroup>
+
+  <!--
     THE MARKUP COMPILER IS MADE TO START FROM NOTHING ON EVERY BUILD, and this is the end of trap
     22 in docs/10 rather than a workaround for it.
 

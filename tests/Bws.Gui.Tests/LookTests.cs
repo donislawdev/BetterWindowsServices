@@ -58,7 +58,7 @@ public sealed class LookTests
         {
             var looks = new RowLook(1);
             var grounds = new[] { Look.Brush("SurfacePage"), looks.Hover, looks.Fresh, looks.Selected };
-            string[] words = ["TextMain", "TextSecondary", "TextMuted", "MeaningRunning", "MeaningWarning", "MeaningProblem"];
+            string[] words = ["TextMain", "TextSecondary", "TextMuted", "MeaningRunning", "MeaningWarning", "MeaningProblem", "AccentText"];
 
             Assert.All(
                 from ground in grounds from word in words select (Ground: Of(ground), Word: word),
@@ -234,6 +234,11 @@ public sealed class LookTests
         if (one is ContentControl content and not (ScrollViewer or ToolTip))
         {
             content.Content = "Words";
+        }
+        else if (one is Message message)
+        {
+            // One that has nothing to say takes no room, and should not.
+            message.Text = "Words";
         }
 
         Nav.SetCount(one, "250");

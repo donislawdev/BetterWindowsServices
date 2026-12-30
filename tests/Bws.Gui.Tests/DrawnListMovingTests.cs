@@ -135,9 +135,12 @@ public sealed class DrawnListMovingTests
 
             table.Reapply(new ColumnPlan(table.Harvest(), [], NoneWasShown: false));
             var row = ((RowsPeer)UIElementAutomationPeer.CreatePeerForElement(table.Rows)).Row(table.Rows.Picking.Rows[0])!;
-            Assert.Equal(300, table.Rows.Scroll.MostAcross);
+            // Three columns of 300 in a list of 600, whose last 12 are the bar beside the rows - with five rows too, or every
+            // column would move when a filter leaves a few of them.
+            Assert.Equal(312, table.Rows.Scroll.MostAcross);
             Assert.Equal([false, false, true], Gone());
 
+            // It does not fit beside the first one, so it is shown from its beginning.
             Reach("startType");
             Assert.Equal(300, table.Rows.Scroll.Across);
             Assert.Equal([false, true, false], Gone());
@@ -332,6 +335,27 @@ public sealed class DrawnListMovingTests
     private static ListedColumn Column(EntryTable table, string id) => table.Room.Columns.Single(column => column.Column.Id == id);
 
     /// <summary>The edge stands right after its heading.</summary>
+    /// <summary>The layout is written to a file, so a pulled edge is told of once, when it is let go, and not at every step.</summary>
+    [Fact]
+    public void A_pulled_edge_is_told_of_when_it_is_let_go()
+    {
+        var (host, table) = LookHost.Of(() => Made(Many(5)));
+        using var _ = host;
+        var told = 0;
+        WpfHost.On(() => table.Arranged += (_, _) => told++);
+
+        WpfHost.On(() => Edge(table, "displayName").RaiseEvent(new DragDeltaEventArgs(10, 0)));
+        WpfHost.On(() => Edge(table, "displayName").RaiseEvent(new DragDeltaEventArgs(10, 0)));
+        Assert.Equal(0, told);
+
+        WpfHost.On(() => Edge(table, "displayName").RaiseEvent(new DragCompletedEventArgs(20, 0, canceled: false)));
+        Assert.Equal(1, told);
+
+        // Pressed and let go without a move is no change.
+        WpfHost.On(() => Edge(table, "displayName").RaiseEvent(new DragCompletedEventArgs(0, 0, canceled: false)));
+        Assert.Equal(1, told);
+    }
+
     private static Thumb Edge(EntryTable table, string id)
     {
         var heading = table.HeadingOf(Column(table, id))!;

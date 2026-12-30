@@ -1,0 +1,80 @@
+<!-- The lists in the details beside the list: the services one is tied to, and every value there is. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Style x:Key="StateDot" TargetType="Ellipse">
+        <Setter Property="Width" Value="9" />
+        <Setter Property="Height" Value="9" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Runs}" Value="True">
+                <Setter Property="Fill" Value="{DynamicResource MeaningRunning}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- A service by name. In the details of one it leads there, among several it is only named. -->
+    <DataTemplate x:Key="ServiceNamed">
+        <DockPanel>
+            <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" DockPanel.Dock="Right" Style="{StaticResource WordsSmall}" Text="{Binding Beside}" />
+            <Ellipse Margin="0,1,11,0" VerticalAlignment="Center" Style="{StaticResource StateDot}" />
+            <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" ToolTip="{Binding DisplayName}" />
+        </DockPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="PaneName">
+        <ContentPresenter Margin="0,3,4,3" Content="{Binding}" ContentTemplate="{StaticResource ServiceNamed}" TextBlock.FontFamily="{DynamicResource FaceWords}"
+                          TextBlock.FontSize="{DynamicResource TextBody}" TextBlock.Foreground="{DynamicResource TextSecondary}" />
+    </DataTemplate>
+
+    <DataTemplate x:Key="ServiceToGoTo">
+        <Button HorizontalContentAlignment="Stretch" AutomationProperties.Name="{Binding Spoken}" Content="{Binding}" ContentTemplate="{StaticResource ServiceNamed}" Style="{StaticResource ButtonLine}" ToolTip="{DynamicResource gui.pane.tie.hint}" />
+    </DataTemplate>
+
+    <DataTemplate x:Key="PaneTie">
+        <StackPanel>
+            <Border Style="{StaticResource PaneRule}" />
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Style="{StaticResource WordsSmall}" Text="{Binding Said.Count}" />
+                <TextBlock Style="{StaticResource PaneHeading}" Text="{Binding Said.Title}" />
+            </DockPanel>
+            <TextBlock Margin="0,4,0,0" Style="{StaticResource WordsMaybe}" Text="{Binding Said.Under}" />
+            <ItemsControl Margin="-9,4,-9,0" AutomationProperties.Name="{Binding Said.Title}" Focusable="False" ItemTemplate="{StaticResource ServiceToGoTo}" ItemsSource="{Binding First}" />
+            <Button x:Name="All" Margin="-7,2,0,0" HorizontalAlignment="Left" Content="{Binding Said.All}" Style="{StaticResource ButtonLink}" />
+        </StackPanel>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding Said.All}" Value="">
+                <Setter TargetName="All" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <!-- Every value there is, for somebody who looks for one the panel does not say in words. A long one goes under its label. -->
+    <DataTemplate x:Key="PaneValue">
+        <Grid Margin="0,3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" SharedSizeGroup="PaneValues" />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock x:Name="Label" Margin="0,0,16,0" Style="{StaticResource WordsMuted}" Text="{Binding Label}" />
+            <TextBlock x:Name="Value" Grid.Column="1" Style="{StaticResource WordsSecondary}" Text="{Binding Shown}" />
+        </Grid>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsLong}" Value="True">
+                <Setter TargetName="Label" Property="Grid.ColumnSpan" Value="2" />
+                <Setter TargetName="Value" Property="Grid.Row" Value="1" />
+                <Setter TargetName="Value" Property="Grid.Column" Value="0" />
+                <Setter TargetName="Value" Property="Grid.ColumnSpan" Value="2" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <DataTemplate x:Key="PaneSection">
+        <StackPanel Margin="0,14,0,0">
+            <TextBlock Margin="0,0,0,2" Style="{StaticResource PaneHeading}" Text="{Binding Heading}" />
+            <TextBlock Style="{StaticResource WordsMaybe}" Text="{Binding Note}" />
+            <ItemsControl AutomationProperties.Name="{Binding Heading}" Focusable="False" ItemTemplate="{StaticResource PaneValue}" ItemsSource="{Binding Lines}" />
+        </StackPanel>
+    </DataTemplate>
+</ResourceDictionary>
