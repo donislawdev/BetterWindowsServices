@@ -42,10 +42,12 @@ internal sealed class LookHost : IDisposable
     {
         _holds ??= new FrameworkElement { Resources = Application.Current.Resources };
         _root = new Border { Width = wide, Height = Tall };
-        // Before it is filled: a file that is read looks for the names of the ones before it.
+        // The words first, while nobody uses the dictionary. Put into one the application holds, every single word makes all
+        // windows older tests left open look for their resources again, and four cores of CI never got to the end of it.
+        App.PutTheWordsIn(_look);
+        // Before the look is read into it: a file that is read looks for the names of the ones before it.
         Application.Current.Resources.MergedDictionaries.Add(_look);
         Look.Begin(_look, choice);
-        App.PutTheWordsIn(_look);
         _root.SetResourceReference(Border.BackgroundProperty, "SurfacePage");
         // As large as what it holds, in the pixels of whichever screen the test runs on, and with no frame around it.
         _window = new HwndSource(new HwndSourceParameters("bws tests") { ParentWindow = Nowhere, WindowStyle = Popup })

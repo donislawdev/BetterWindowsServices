@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Text.RegularExpressions;
 using System.Windows;
@@ -217,6 +218,11 @@ public sealed class LookTests
 
         Assert.Contains("nobody waited", Assert.Throws<InvalidOperationException>(WpfHost.Settled).Message, StringComparison.Ordinal);
         Assert.Equal(3, WpfHost.On(() => 3));
+
+        // What a test asked for itself fails in that test and is left over for no other.
+        Assert.Throws<FormatException>(() => WpfHost.On(() => int.Parse("x", CultureInfo.InvariantCulture)));
+        Assert.Throws<FormatException>(() => WpfHost.On(() => { _ = int.Parse("x", CultureInfo.InvariantCulture); }));
+        WpfHost.Settled();
     }
 
     private static FrameworkElement Wearing(string name, Style style)

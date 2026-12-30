@@ -61,11 +61,14 @@ internal static class WpfHost
         },
         priority);
 
+    /// <summary>How long a test waits for the thread before it says that it got no turn.</summary>
+    private static readonly TimeSpan Patience = TimeSpan.FromMinutes(2);
+
     /// <summary>
-    /// How long a test waits for the thread before it says that it got no turn. Afterwards the rest of the run hardly
-    /// waits, or a thousand tests would each take as long to say the same.
+    /// The same for the next test. After one that got no turn it is short, or a thousand tests would each take two minutes
+    /// to say the same of a thread that is gone. Once the thread answers again, everybody waits as long as before.
     /// </summary>
-    private static TimeSpan _patience = TimeSpan.FromMinutes(2);
+    private static TimeSpan _patience = Patience;
 
     /// <summary>
     /// One turn on the thread. It can be refused by a thread that is gone, that is busy for ever, or that always has
@@ -83,6 +86,8 @@ internal static class WpfHost
 
         if (state == DispatcherOperationStatus.Completed)
         {
+            _patience = Patience;
+
             return turn.Result;
         }
 
@@ -379,11 +384,22 @@ internal static class WpfHost
         var thread = new System.Threading.Thread(() =>
         {
             dispatcher = Dispatcher.CurrentDispatcher;
-            dispatcher.UnhandledException += (_, failed) => (_stray, failed.Handled) = (failed.Exception, true);
 
             ready.Set();
 
-            Dispatcher.Run();
+            while (!dispatcher.HasShutdownStarted)
+            {
+                try
+                {
+                    Dispatcher.Run();
+                }
+                catch (Exception failed)
+                {
+                    // Out here and not in a handler, because a test may have a handler of its own, and what that one took
+                    // care of never comes this far.
+                    _stray = failed;
+                }
+            }
         })
         {
             IsBackground = true,
