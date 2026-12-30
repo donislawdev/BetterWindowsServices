@@ -21,7 +21,7 @@ internal sealed class RowTip
     internal RowTip(RowsSheet sheet)
     {
         _sheet = sheet;
-        _soon.Tick += (_, _) => Show();
+        _soon.Tick += (_, _) => Show(Mouse.GetPosition(_sheet));
     }
 
     /// <summary>The pointer moved. What is said about where it was goes, and what is under it now is said in a moment.</summary>
@@ -64,21 +64,27 @@ internal sealed class RowTip
         return looks.Takes(words, column.Column) > column.Shown + 1 ? words : null;
     }
 
-    private void Show()
+    /// <summary>What is said about the cell under this point and where: a little right of the pointer and under the row, so that the row stays readable.</summary>
+    internal (string Words, Point At)? Over(Point point)
     {
-        _soon.Stop();
-        var point = Mouse.GetPosition(_sheet);
         var index = _sheet.At(point);
 
-        if (index < 0 || _sheet.ColumnAt(point.X) is not { } column || For(_sheet.Picking.Rows[index], column, _sheet.Looks) is not { } words)
+        return index < 0 || _sheet.ColumnAt(point.X) is not { } column || For(_sheet.Picking.Rows[index], column, _sheet.Looks) is not { } words
+            ? null
+            : (words, new Point(point.X + 12, ((index + 1) * _sheet.Looks.Height) - _sheet.Scroll.Down + 4));
+    }
+
+    private void Show(Point point)
+    {
+        _soon.Stop();
+
+        if (Over(point) is not { } said)
         {
             return;
         }
 
         _tip ??= new ToolTip { Placement = PlacementMode.Relative, PlacementTarget = _sheet };
-        _tip.Content = words;
-        _tip.HorizontalOffset = point.X + 12;
-        _tip.VerticalOffset = ((index + 1) * _sheet.Looks.Height) - _sheet.Scroll.Down + 4;
+        (_tip.Content, _tip.HorizontalOffset, _tip.VerticalOffset) = (said.Words, said.At.X, said.At.Y);
         _tip.IsOpen = true;
     }
 }

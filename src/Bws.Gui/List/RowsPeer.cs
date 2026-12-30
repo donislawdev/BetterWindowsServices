@@ -14,6 +14,11 @@ internal sealed class RowsPeer : FrameworkElementAutomationPeer, ITableProvider,
     /// <summary>A service that was removed takes what was made for it along.</summary>
     private readonly ConditionalWeakTable<EntryRow, RowPeer> _rows = [];
 
+    /// <summary>Rows out of sight that stand among the others while they are introduced (<see cref="Handed"/>).</summary>
+    private IReadOnlyList<RowPeer> _asked = [];
+
+    private int _picked;
+
     internal RowsPeer(RowsSheet sheet)
         : base(sheet) => Sheet = sheet;
 
@@ -41,14 +46,24 @@ internal sealed class RowsPeer : FrameworkElementAutomationPeer, ITableProvider,
 
     internal RowsSheet Sheet { get; }
 
-    IRawElementProviderSimple IGridProvider.GetItem(int row, int column) =>
-        ProviderFromPeer((AutomationPeer?)Row(Sheet.Picking.Rows.ElementAtOrDefault(row))?.Cell(column) ?? this);
+    IRawElementProviderSimple IGridProvider.GetItem(int row, int column)
+    {
+        if (Row(Sheet.Picking.Rows.ElementAtOrDefault(row)) is not { } peer || peer.Cell(column) is not { } cell)
+        {
+            throw new ArgumentOutOfRangeException(nameof(row));
+        }
+
+        Handed([peer]);
+        peer.ResetChildrenCache();
+
+        return ProviderFromPeer(cell);
+    }
 
     IRawElementProviderSimple[] ITableProvider.GetColumnHeaders() => [.. Sheet.Shown.SelectMany(HeadingOf)];
 
     IRawElementProviderSimple[] ITableProvider.GetRowHeaders() => [];
 
-    IRawElementProviderSimple[] ISelectionProvider.GetSelection() => [.. Sheet.Picking.Picked.Select(row => ProviderFromPeer(Row(row)!))];
+    IRawElementProviderSimple[] ISelectionProvider.GetSelection() => Handed([.. Sheet.Picking.Picked.Select(row => Row(row)!)]);
 
     void IScrollProvider.Scroll(ScrollAmount horizontalAmount, ScrollAmount verticalAmount) => Sheet.Scroll.To(
         Sheet.Scroll.Across + By(horizontalAmount, Sheet.Scroll.Room.Width),
@@ -64,6 +79,36 @@ internal sealed class RowsPeer : FrameworkElementAutomationPeer, ITableProvider,
             : base.GetPattern(patternInterface);
 
     internal RowPeer? Row(EntryRow? row) => row is null ? null : _rows.GetValue(row, made => new RowPeer(this, made));
+
+    /// <summary>The keyboard stands on this row.</summary>
+    internal void WentTo(EntryRow? row)
+    {
+        if (Row(row) is { } peer)
+        {
+            Handed([peer]);
+            peer.RaiseAutomationEvent(AutomationEvents.AutomationFocusChanged);
+        }
+    }
+
+    /// <summary>
+    /// Other rows are picked than a moment ago. One that was picked or let go of is named, and of many only that it is so,
+    /// because nobody listens to eight hundred names.
+    /// </summary>
+    internal void Picked()
+    {
+        var before = _picked;
+        _picked = Sheet.Picking.Count;
+
+        if (Row(Sheet.Picking.CurrentRow) is { } peer && Named(before, Sheet.Picking.Has(peer.Row)) is { } said)
+        {
+            Handed([peer]);
+            peer.RaiseAutomationEvent(said);
+        }
+        else
+        {
+            RaiseAutomationEvent(AutomationEvents.SelectionPatternOnInvalidated);
+        }
+    }
 
     internal IRawElementProviderSimple[] HeadingOf(ListedColumn column) =>
         Sheet.HeadingOf?.Invoke(column) is { } heading && UIElementAutomationPeer.CreatePeerForElement(heading) is { } peer
@@ -82,9 +127,46 @@ internal sealed class RowsPeer : FrameworkElementAutomationPeer, ITableProvider,
 
     // Only the rows in sight. A reader asks for the rest through the table, and 800 of them are not made for nobody.
     protected override List<AutomationPeer> GetChildrenCore() =>
-        [.. Sheet.InSight.Select(index => (AutomationPeer)Row(Sheet.Picking.Rows[index])!)];
+        [.. Sheet.InSight.Select(index => Row(Sheet.Picking.Rows[index])!).Union(_asked)];
 
     private static double Percent(double at, double most) => most > 0 ? at / most * 100 : ScrollPatternIdentifiers.NoScroll;
+
+    private AutomationEvents? Named(int before, bool has) => (_picked - before, _picked, has) switch
+    {
+        (_, 1, true) => AutomationEvents.SelectionItemPatternOnElementSelected,
+        (1, _, true) => AutomationEvents.SelectionItemPatternOnElementAddedToSelection,
+        (-1, _, false) => AutomationEvents.SelectionItemPatternOnElementRemovedFromSelection,
+        _ => null,
+    };
+
+    /// <summary>
+    /// Rows as another program can hold them. WPF hands out only what it met among the children of something on the
+    /// screen, and says nothing at all about the rest - so a row that was never in sight stands among those that are for a
+    /// moment, and is known from then on.
+    /// </summary>
+    private IRawElementProviderSimple[] Handed(IReadOnlyList<RowPeer> rows)
+    {
+        if (rows.Any(row => !row.IsKnown))
+        {
+            _asked = rows;
+            ResetChildrenCache();
+            _asked = [];
+            ResetChildrenCache();
+        }
+
+        var handed = new List<IRawElementProviderSimple>(rows.Count);
+
+        foreach (var row in rows)
+        {
+            if (ProviderFromPeer(row) is { } provider)
+            {
+                row.IsKnown = true;
+                handed.Add(provider);
+            }
+        }
+
+        return [.. handed];
+    }
 
     private double By(ScrollAmount amount, double page) => amount switch
     {

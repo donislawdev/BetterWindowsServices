@@ -62,7 +62,9 @@ internal sealed class RowIndex
     /// row object a second time, and the list's own reconciliation is built on every row being in
     /// it once. A name is identity (`ADR-14`), so two copies of it are one entry.
     /// </summary>
-    public void Absorb(IReadOnlyList<ScmEntry> entries)
+    /// <param name="entries">The whole list.</param>
+    /// <param name="filled">The same reading again, with what its files say added. The settings are as old as they were.</param>
+    public void Absorb(IReadOnlyList<ScmEntry> entries, bool filled = false)
     {
         var now = _clock.Now;
         var order = new List<EntryRow>(entries.Count);
@@ -96,13 +98,13 @@ internal sealed class RowIndex
         }
 
         _order = order;
-        TakenAt = now;
+        TakenAt = filled ? TakenAt : now;
     }
 
     /// <summary>
     /// Takes what the details panel read about ONE entry into that entry's row - UX-GUI-005.
     ///
-    /// <b>Not <see cref="Absorb(IReadOnlyList{ScmEntry})"/> with a list of one</b>, which would
+    /// <b>Not <see cref="Absorb(IReadOnlyList{ScmEntry}, bool)"/> with a list of one</b>, which would
     /// remove every row it was not handed and leave the window a list of one. A row that has left
     /// the listing meanwhile is not here to take it, and nothing is written - the panel says the
     /// entry has gone.

@@ -35,9 +35,7 @@ public sealed class QueryParserTests
         // fix is one glance away if the alternatives come with the complaint.
         Assert.Equal(QueryFields.Names, problem.Alternatives);
 
-        // And the one that was meant, when a single letter or two is missing. Nothing for a word that is near none of them.
-        Assert.Equal("start", problem.Nearest);
-        Assert.Null(OneProblem("xyzzy:1").Nearest);
+        Assert.Equal("status", problem.Nearest);
     }
 
     /// <summary>

@@ -18,15 +18,16 @@ internal sealed class EntryTable : Grid, IColumnsOnScreen
     private readonly ColumnNeeds _needs;
     private RowList _source = [];
     private bool _others;
+    private bool _barsFollow;
 
     public EntryTable()
     {
         _headings = new EntryHeadings
         {
             Sorts = Sort,
-            Widens = (column, wide) => Arrange(() => Room.Drag(column, wide, _needs!.Words)),
-            Fits = column => Arrange(() => Room.Drag(column, _needs!.Longest(_source, column), _needs.Words)),
-            Moves = (column, before) => Arrange(() => Room.Move(column, before)),
+            Widens = (column, wide) => Arrange(() => Room.Drag(column, wide, _needs!.Words), headings: false),
+            Fits = column => Arrange(() => Room.Drag(column, _needs!.Longest(_source, column), _needs.Words), headings: false),
+            Moves = (column, before) => Arrange(() => Room.Move(column, before), headings: true),
         };
         Rows = new RowsSheet { HeadingOf = _headings.Of };
         _needs = new ColumnNeeds(Rows, Room);
@@ -40,8 +41,8 @@ internal sealed class EntryTable : Grid, IColumnsOnScreen
         Put(_down, 1, 1);
         Put(_across, 2, 0);
 
-        _down.ValueChanged += (_, e) => Rows.Scroll.To(Rows.Scroll.Across, e.NewValue);
-        _across.ValueChanged += (_, e) => Rows.Scroll.To(e.NewValue, Rows.Scroll.Down);
+        _down.ValueChanged += (_, e) => Pulled(Rows.Scroll.Across, e.NewValue);
+        _across.ValueChanged += (_, e) => Pulled(e.NewValue, Rows.Scroll.Down);
         Rows.Scroll.Moved += (_, _) => Along();
         Rows.SizeChanged += (_, _) => Fit(rows: false, headings: false);
         Look.Follow(this, Restyle);
@@ -113,7 +114,7 @@ internal sealed class EntryTable : Grid, IColumnsOnScreen
 
         var shown = Rows.Shown.ToList();
         var at = shown.IndexOf(column);
-        Arrange(() => Room.Move(column, right ? shown.ElementAtOrDefault(at + 2) : shown[at - 1]));
+        Arrange(() => Room.Move(column, right ? shown.ElementAtOrDefault(at + 2) : shown[at - 1]), headings: true);
     }
 
     internal bool MayStep(ListedColumn column, bool right) =>
@@ -143,14 +144,14 @@ internal sealed class EntryTable : Grid, IColumnsOnScreen
         Room.Sort = new KeptSort(column.Column.Id, Descending: again);
         Order();
         _headings.Show(Rows.Shown, Room.Sort);
-        Rows.Bring(Rows.Picking.Current);
+        Rows.Place.Bring(Rows.Picking.Current);
         Arranged?.Invoke(this, EventArgs.Empty);
     }
 
-    private void Arrange(Action change)
+    private void Arrange(Action change, bool headings)
     {
         change();
-        Fit(rows: true, headings: true);
+        Fit(rows: true, headings);
         Arranged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -203,7 +204,7 @@ internal sealed class EntryTable : Grid, IColumnsOnScreen
     /// <summary>The page was opened again, and what it showed was let go of when it was left.</summary>
     private void Return()
     {
-        if (Rows.IsStale)
+        if (!Rows.InSight.Any())
         {
             Restyle();
         }
@@ -214,8 +215,22 @@ internal sealed class EntryTable : Grid, IColumnsOnScreen
     {
         var scroll = Rows.Scroll;
         _headings.Across(scroll.Across);
+        _barsFollow = true;
         Bar(_down, scroll.Down, scroll.MostDown, scroll.Room.Height);
         Bar(_across, scroll.Across, scroll.MostAcross, scroll.Room.Width);
+        _barsFollow = false;
+    }
+
+    /// <summary>
+    /// Somebody moved a bar. A bar also says that it moved when it was only put where the rows are, and heard then, it
+    /// would stop the rows on their way.
+    /// </summary>
+    private void Pulled(double across, double down)
+    {
+        if (!_barsFollow)
+        {
+            Rows.Scroll.To(across, down);
+        }
     }
 
     private void Bar(ScrollBar bar, double at, double most, double room)

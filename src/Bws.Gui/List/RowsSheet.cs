@@ -27,6 +27,7 @@ internal sealed class RowsSheet : FrameworkElement
         _pictures = new RowPictures(this, Under);
         _typing = new RowTyping(this);
         _tip = new RowTip(this);
+        Place = new RowPlace(this);
         AddVisualChild(_ground.Picture);
         AddVisualChild(_pictures.Names);
         AddVisualChild(_pictures.Behind);
@@ -38,11 +39,18 @@ internal sealed class RowsSheet : FrameworkElement
 
         Scroll.Moved += (_, _) =>
         {
+            // The pointer stands still and another row comes under it.
+            _tip.Hide();
+            _over = IsMouseOver ? At(Mouse.GetPosition(this)) : -1;
             _pictures.Settle();
             Under();
         };
-        Picking.Changed += (_, _) => Under();
-        IsKeyboardFocusedChanged += (_, _) => Under();
+        Picking.Changed += (_, _) =>
+        {
+            Under();
+            (UIElementAutomationPeer.FromElement(this) as RowsPeer)?.Picked();
+        };
+        IsKeyboardFocusedChanged += (_, _) => Place.Stand(IsKeyboardFocused);
         Unloaded += (_, _) => Leave();
     }
 
@@ -56,6 +64,8 @@ internal sealed class RowsSheet : FrameworkElement
 
     internal RowScroll Scroll { get; } = new();
 
+    internal RowPlace Place { get; }
+
     /// <summary>The columns that have room, in the order of the screen.</summary>
     internal IReadOnlyList<ListedColumn> Shown { get; private set; } = [];
 
@@ -63,9 +73,6 @@ internal sealed class RowsSheet : FrameworkElement
     internal RowLook Looks => _look is { } look && ReferenceEquals(look.For, Look.Now)
         ? look
         : _look = new RowLook(VisualTreeHelper.GetDpi(this).PixelsPerDip * Look.Now.Whole);
-
-    /// <summary>Whether what is drawn is still right: not after another look, and not after the page was left.</summary>
-    internal bool IsStale => !ReferenceEquals(_look?.For, Look.Now) || !InSight.Any();
 
     /// <summary>The rows that are drawn now, from the top.</summary>
     internal IEnumerable<int> InSight => _pictures.Indexes;
@@ -82,6 +89,11 @@ internal sealed class RowsSheet : FrameworkElement
         _over = -1;
         _tip.Hide();
         Resize();
+
+        if (IsKeyboardFocused && Picking.Current < 0)
+        {
+            Place.Stand(here: true);
+        }
     }
 
     /// <summary>The columns stand as they did, and only the room is another one.</summary>
@@ -120,51 +132,8 @@ internal sealed class RowsSheet : FrameworkElement
         return null;
     }
 
-    /// <summary>Moves the list just as far as it takes to see the row.</summary>
-    internal void Bring(int index)
-    {
-        var top = index * Looks.Height;
-
-        if (index < 0)
-        {
-            return;
-        }
-
-        if (top < Scroll.Down)
-        {
-            Scroll.To(Scroll.Across, top);
-        }
-        else if (top + Looks.Height > Scroll.Down + Scroll.Room.Height)
-        {
-            Scroll.To(Scroll.Across, top + Looks.Height - Scroll.Room.Height);
-        }
-    }
-
-    /// <summary>
-    /// Picks a row somebody came to from elsewhere. It stands in the middle, with what is around it, and never half cut
-    /// under the headings.
-    /// </summary>
-    internal void Show(EntryRow row)
-    {
-        if (Picking.IndexOf(row) is >= 0 and var index)
-        {
-            Picking.Go(index);
-            Scroll.To(Scroll.Across, Math.Max(0, index - (int)(Scroll.Room.Height / Looks.Height / 2)) * Looks.Height);
-        }
-    }
-
-    /// <summary>The keyboard or the pointer went to a row, and a reader of the screen is told which.</summary>
-    internal void Went()
-    {
-        Bring(Picking.Current);
-        Under();
-
-        if (AutomationPeer.ListenerExists(AutomationEvents.AutomationFocusChanged)
-            && UIElementAutomationPeer.CreatePeerForElement(this) is RowsPeer peer)
-        {
-            peer.Row(Picking.CurrentRow)?.RaiseAutomationEvent(AutomationEvents.AutomationFocusChanged);
-        }
-    }
+    /// <summary>What lies under the words is drawn anew: the pointer, the selection, the keyboard.</summary>
+    internal void Under() => _ground.Draw(_pictures.Shown, _over);
 
     protected override Visual GetVisualChild(int index) => index switch
     {
@@ -211,8 +180,15 @@ internal sealed class RowsSheet : FrameworkElement
     {
         base.OnMouseDown(e);
         _tip.Hide();
-        Focus();
-        _typing.Pressed(e);
+        // First the row and then the keyboard, so that a reader of the screen hears one row and not two. A second press may
+        // have opened something that has the keyboard now, and it keeps it.
+        var here = IsKeyboardFocused;
+        _typing.Pressed(e.GetPosition(this), e.ChangedButton, Keyboard.Modifiers, twice: e.ClickCount == 2);
+
+        if (!here)
+        {
+            Focus();
+        }
     }
 
     protected override void OnKeyDown(KeyEventArgs e)
@@ -243,6 +219,4 @@ internal sealed class RowsSheet : FrameworkElement
         _tip.Hide();
         _pictures.Clear();
     }
-
-    private void Under() => _ground.Draw(_pictures.Shown, _over);
 }

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Windows;
 using System.Windows.Input;
 
 namespace Bws.Gui;
@@ -17,31 +18,31 @@ internal sealed class RowTyping
 
     internal RowTyping(RowsSheet sheet) => _sheet = sheet;
 
-    internal void Pressed(MouseButtonEventArgs e)
+    internal void Pressed(Point at, MouseButton button, ModifierKeys modifiers, bool twice = false)
     {
         var picking = _sheet.Picking;
-        var index = _sheet.At(e.GetPosition(_sheet));
+        var index = _sheet.At(at);
 
         if (index < 0)
         {
             return;
         }
 
-        if (e.ChangedButton == MouseButton.Left)
+        if (button == MouseButton.Left)
         {
-            picking.Go(index, Keyboard.Modifiers.HasFlag(ModifierKeys.Shift), Keyboard.Modifiers.HasFlag(ModifierKeys.Control));
-            _sheet.Went();
+            picking.Go(index, modifiers.HasFlag(ModifierKeys.Shift), modifiers.HasFlag(ModifierKeys.Control));
+            _sheet.Place.Went();
 
-            if (e.ClickCount == 2)
+            if (twice)
             {
                 _sheet.Open(picking.Rows[index]);
             }
         }
-        else if (e.ChangedButton == MouseButton.Right && !picking.Has(picking.Rows[index]))
+        else if (button == MouseButton.Right && !picking.Has(picking.Rows[index]))
         {
             // On one of several picked rows the menu is for all of them.
             picking.Go(index);
-            _sheet.Went();
+            _sheet.Place.Went();
         }
     }
 
@@ -92,7 +93,7 @@ internal sealed class RowTyping
             return false;
         }
 
-        _sheet.Went();
+        _sheet.Place.Went();
 
         return true;
     }
@@ -112,7 +113,7 @@ internal sealed class RowTyping
         if (index >= 0)
         {
             _sheet.Picking.Go(index);
-            _sheet.Went();
+            _sheet.Place.Went();
         }
 
         return true;

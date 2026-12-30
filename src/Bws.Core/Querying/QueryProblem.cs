@@ -138,14 +138,14 @@ public sealed record QueryProblem
             return new QueryProblem { Kind = QueryProblemKind.LeadingMinus, Text = name, Field = bare };
         }
 
-        string[] known = [.. QueryFields.All.Select(field => field.Name)];
-
         return new QueryProblem
         {
             Kind = QueryProblemKind.UnknownField,
             Text = name,
-            Alternatives = known,
-            Nearest = QuerySpelling.NearestField(QuerySpelling.Normalise(name), known)
+            Alternatives = [.. QueryFields.All.Select(field => field.Name)],
+            Nearest = QuerySpelling.OnlyOneMeant(
+                QuerySpelling.Normalise(name),
+                [.. QueryFields.All.SelectMany(field => field.Aliases.Prepend(field.Name).Select(spelling => (spelling, field.Name)))])
         };
     }
 

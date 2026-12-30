@@ -1,8 +1,10 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 
 namespace Bws.Gui.Tests;
 
@@ -23,14 +25,27 @@ internal sealed class LookHost : IDisposable
 
     private const double Tall = 600;
 
+    /// <summary>Lent to the application as the program does it, because a template looks up its names there and nowhere else.</summary>
+    private readonly ResourceDictionary _look = [];
+
     private readonly HwndSource _window;
     private readonly Border _root;
+
+    /// <summary>
+    /// What failed on the thread of the window while nobody waited for it, as in a template that is read when its control
+    /// is first laid out. Without this the thread ends there, and the run waits for it for ever and says nothing
+    /// (2026-12-30).
+    /// </summary>
+    private Exception? _mishap;
 
     private LookHost(double wide, LookChoice choice)
     {
         _root = new Border { Width = wide, Height = Tall };
-        Look.Begin(_root.Resources, choice);
-        App.PutTheWordsIn(_root.Resources);
+        _root.Dispatcher.UnhandledException += Failed;
+        // Before it is filled: a file that is read looks for the names of the ones before it.
+        Application.Current.Resources.MergedDictionaries.Add(_look);
+        Look.Begin(_look, choice);
+        App.PutTheWordsIn(_look);
         _root.SetResourceReference(Border.BackgroundProperty, "SurfacePage");
         // As large as what it holds, in the pixels of whichever screen the test runs on, and with no frame around it.
         _window = new HwndSource(new HwndSourceParameters("bws tests") { ParentWindow = Nowhere, WindowStyle = Popup })
@@ -54,7 +69,16 @@ internal sealed class LookHost : IDisposable
 
             return (host, shown);
         });
-        WpfHost.Settled();
+
+        try
+        {
+            made.host.Settle();
+        }
+        catch (InvalidOperationException)
+        {
+            made.host.Dispose();
+            throw;
+        }
 
         return made;
     }
@@ -63,14 +87,21 @@ internal sealed class LookHost : IDisposable
     internal void Leave()
     {
         WpfHost.On(() => _root.Child = null);
-        WpfHost.Settled();
+        Settle();
     }
 
     internal void Return(FrameworkElement shown)
     {
         WpfHost.On(() => _root.Child = shown);
-        WpfHost.Settled();
+        Settle();
     }
+
+    /// <summary>Our own files of the look, without those of the library.</summary>
+    internal IEnumerable<ResourceDictionary> Files =>
+        _look.MergedDictionaries.Where(one => one.Source?.OriginalString.Contains("component/Look/", StringComparison.Ordinal) == true);
+
+    /// <summary>The window as another program sees it, which is how a reader of the screen meets it.</summary>
+    internal AutomationElement FromOutside() => AutomationElement.FromHandle(WpfHost.On(() => _window.Handle));
 
     /// <summary>What is on the screen now, a pixel for every unit.</summary>
     internal BitmapSource Picture() => WpfHost.On(() =>
@@ -99,5 +130,23 @@ internal sealed class LookHost : IDisposable
     {
         _root.Child = null;
         _window.Dispose();
+        Application.Current.Resources.MergedDictionaries.Remove(_look);
+        _root.Dispatcher.UnhandledException -= Failed;
     });
+
+    private void Settle()
+    {
+        WpfHost.Settled();
+
+        if (_mishap is { } mishap)
+        {
+            throw new InvalidOperationException("Something the window did by itself failed: " + mishap.Message, mishap);
+        }
+    }
+
+    private void Failed(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        _mishap = e.Exception;
+        e.Handled = true;
+    }
 }

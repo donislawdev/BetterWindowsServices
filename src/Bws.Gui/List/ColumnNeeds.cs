@@ -33,6 +33,12 @@ internal sealed class ColumnNeeds
     /// </summary>
     internal void Meet(IReadOnlyCollection<EntryRow> rows, bool anew)
     {
+        // A hidden column forgets too, and is measured in the new letters when somebody chooses it.
+        foreach (var column in anew ? _room.Columns : [])
+        {
+            column.Asks = 0;
+        }
+
         foreach (var column in _room.Columns.Where(column => column.Chosen && RowLook.FewWords(column.Column)))
         {
             if (!_met.TryGetValue(column.Column.Id, out var met))
@@ -41,7 +47,7 @@ internal sealed class ColumnNeeds
             }
 
             var fresh = rows.Select(row => RowLook.Words(row, column.Column)).Where(met.Add).ToList();
-            var all = anew || column.Asks == 0;
+            var all = column.Asks == 0;
             var widest = (all ? met : (IEnumerable<string>)fresh).Select(word => _rows.Looks.Takes(word, column.Column)).DefaultIfEmpty().Max();
             column.Asks = all ? widest : Math.Max(column.Asks, widest);
         }

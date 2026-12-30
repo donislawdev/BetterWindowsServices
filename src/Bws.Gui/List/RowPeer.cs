@@ -25,6 +25,9 @@ internal sealed class RowPeer : DrawnPeer, ISelectionItemProvider, IInvokeProvid
 
     internal EntryRow Row { get; }
 
+    /// <summary>Another program has met this row, and can be handed it again.</summary>
+    internal bool IsKnown { get; set; }
+
     internal RowsPeer Table => _table;
 
     internal int Index => Picking.IndexOf(Row);
@@ -53,7 +56,7 @@ internal sealed class RowPeer : DrawnPeer, ISelectionItemProvider, IInvokeProvid
 
     void IInvokeProvider.Invoke() => _ = Dispatcher.BeginInvoke(() => Sheet.Open(Row));
 
-    void IScrollItemProvider.ScrollIntoView() => Sheet.Bring(Index);
+    void IScrollItemProvider.ScrollIntoView() => Sheet.Place.Bring(Index);
 
     public override object? GetPattern(PatternInterface patternInterface) =>
         patternInterface is PatternInterface.SelectionItem or PatternInterface.Invoke or PatternInterface.ScrollItem ? this : null;
@@ -67,9 +70,9 @@ internal sealed class RowPeer : DrawnPeer, ISelectionItemProvider, IInvokeProvid
 
         var column = Sheet.Shown[at];
 
-        if (!_cells.TryGetValue(column.Column.Id, out var cell))
+        if (!_cells.TryGetValue(column.Column.Id, out var cell) || cell.Under != column)
         {
-            _cells.Add(column.Column.Id, cell = new CellPeer(this, column));
+            _cells[column.Column.Id] = cell = new CellPeer(this, column);
         }
 
         return cell;
@@ -112,14 +115,14 @@ internal sealed class RowPeer : DrawnPeer, ISelectionItemProvider, IInvokeProvid
 
     protected override void SetFocusCore()
     {
-        Sheet.Focus();
         Go(also: false);
+        Sheet.Focus();
     }
 
     private void Go(bool also)
     {
         Picking.Go(Index, also: also);
-        Sheet.Went();
+        Sheet.Place.Went();
     }
 }
 
@@ -148,6 +151,8 @@ internal sealed class CellPeer : DrawnPeer, IValueProvider, ITableItemProvider
     int IGridItemProvider.RowSpan => 1;
 
     IRawElementProviderSimple IGridItemProvider.ContainingGrid => _row.Table.Said(_row.Table);
+
+    internal ListedColumn Under => _column;
 
     private string Words => RowLook.Words(_row.Row, _column.Column);
 

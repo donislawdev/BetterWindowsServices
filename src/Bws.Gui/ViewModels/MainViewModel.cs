@@ -441,7 +441,7 @@ public sealed partial class MainViewModel : Checked
             _index.TakenAt is { } takenAt
                 ? ListHead.Of(Scope, Rows.Count, Folding.Lines(_scoping.InScope, _showingEveryInstance), takenAt)
                 : ListHead.Unread(Scope),
-            EmptyList.Of(Says, Scope, () => Narrowing.Of(_query, _index.Ordered).Selected.Count),
+            EmptyList.Of(Says, Scope, () => Folding.Lines(Narrowing.Of(_query, _index.Ordered).Selected, _showingEveryInstance).Count),
             SearchMistake.In(AsTyped()));
     }
 

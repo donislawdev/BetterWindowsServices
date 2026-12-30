@@ -50,11 +50,12 @@ internal sealed class RowPicking
     {
         ArgumentNullException.ThrowIfNull(rows);
 
-        var current = CurrentRow;
+        var (current, anchor) = (CurrentRow, _anchor >= 0 ? Rows[_anchor] : null);
         var before = _picked.Count;
         Rows = rows;
         _picked.IntersectWith(rows);
-        Current = _anchor = IndexOf(current);
+        Current = IndexOf(current);
+        _anchor = IndexOf(anchor) is >= 0 and var stayed ? stayed : Current;
 
         if (_picked.Count != before)
         {

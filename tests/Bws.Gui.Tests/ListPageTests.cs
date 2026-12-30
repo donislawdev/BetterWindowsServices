@@ -73,6 +73,30 @@ public sealed class ListPageTests
     }
 
     [Fact]
+    public void What_is_read_from_the_files_later_does_not_make_the_settings_younger()
+    {
+        var index = new RowIndex(_clock);
+        index.Absorb([Rows.Entry("Spooler")]);
+        var read = index.TakenAt;
+
+        _clock.Advance(TimeSpan.FromSeconds(9));
+        index.Absorb([Rows.Entry("Spooler")], filled: true);
+
+        Assert.Equal(read, index.TakenAt);
+    }
+
+    /// <summary>The other list shows the copies of a user's service under one line, so that is how they are counted.</summary>
+    [Fact]
+    public async Task What_the_other_list_folds_away_is_not_promised()
+    {
+        var model = await Showing(Rows.Driver("disk"), Rows.Template("CDPUserSvc"), Rows.Instance("CDPUserSvc_1a2b3"));
+        model.Scope = EntryScope.Drivers;
+        model.QueryText = "CDPUserSvc";
+
+        Assert.Equal("Show 1 service that matches", model.Says.Page.Empty?.Elsewhere);
+    }
+
+    [Fact]
     public async Task A_second_that_moves_nothing_moves_nothing_on_the_page()
     {
         var model = await Showing(Rows.Entry("Spooler"), Rows.Entry("Fax"));

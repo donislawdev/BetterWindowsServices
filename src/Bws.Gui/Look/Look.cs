@@ -135,13 +135,25 @@ internal static class Look
     {
         ArgumentNullException.ThrowIfNull(element);
 
-        void Heard(object? sender, EventArgs e) => then();
+        var seen = Now;
+
+        void Heard(object? sender, EventArgs e)
+        {
+            seen = Now;
+            then();
+        }
 
         element.Loaded += (_, _) =>
         {
             // Windows can say twice that an element was loaded, and it still listens once.
             Changed -= Heard;
             Changed += Heard;
+
+            // Another look was chosen while its page was closed.
+            if (!ReferenceEquals(seen, Now))
+            {
+                Heard(null, EventArgs.Empty);
+            }
         };
         element.Unloaded += (_, _) => Changed -= Heard;
     }

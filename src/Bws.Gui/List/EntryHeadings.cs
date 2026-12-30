@@ -54,14 +54,21 @@ internal sealed class EntryHeadings : Border
     internal void Show(IReadOnlyList<ListedColumn> columns, KeptSort? sort)
     {
         var held = _headings.Find(one => one.Heading.IsKeyboardFocused).Column;
+        var before = _headings.ToList();
         _headings.Clear();
         _first.Children.Clear();
         _rest.Children.Clear();
 
         foreach (var column in columns)
         {
-            var heading = Heading(column, sort?.Id == column.Column.Id ? sort : null);
-            var edge = Edge(column, last: column == columns[^1]);
+            // The same parts again where they say the same: one of them may be held by the mouse right now, and a new one
+            // in its place would end the pull after a few pixels.
+            var mark = sort?.Id == column.Column.Id ? sort : null;
+            var (_, heading, edge) = before.Find(one => one.Column == column);
+            heading = heading is not null && Equals(heading.Tag, mark) ? heading : Heading(column, mark);
+            edge ??= Edge(column);
+            // A line stands between two columns, so the last one in sight has none. It can still be dragged.
+            edge.SetResourceReference(StyleProperty, column == columns[^1] ? "HeadingGripLast" : "HeadingGrip");
             var into = _headings.Count == 0 ? _first : _rest;
             into.Children.Add(heading);
             into.Children.Add(edge);
@@ -107,60 +114,55 @@ internal sealed class EntryHeadings : Border
         inside.Children.Add(words);
         inside.HorizontalAlignment = column.Column.Face == ColumnFace.Number ? HorizontalAlignment.Right : HorizontalAlignment.Left;
 
-        var heading = new Button { Content = inside, DataContext = column };
+        var heading = new Button { Content = inside, DataContext = column, Tag = sort };
         heading.SetResourceReference(StyleProperty, "HeadingButton");
         AutomationProperties.SetName(heading, words.Text);
         AutomationProperties.SetAutomationId(heading, column.Column.Id);
         AutomationProperties.SetItemStatus(heading, sort is null ? string.Empty
             : sort.Descending ? Texts.Of("gui.columns.sorted.down") : Texts.Of("gui.columns.sorted.up"));
         heading.Click += (_, _) => Sorts(column);
-        heading.PreviewMouseLeftButtonDown += (_, e) => _pressed = e.GetPosition(this);
-        heading.PreviewMouseMove += (_, e) => Dragged(heading, column, e);
-        heading.PreviewMouseLeftButtonUp += (_, e) => e.Handled = Dropped(heading, e.GetPosition(this));
+        heading.PreviewMouseLeftButtonDown += (_, e) => Press(e.GetPosition(this));
+        heading.PreviewMouseMove += (_, e) => e.Handled = e.LeftButton == MouseButtonState.Pressed && Drag(column, e.GetPosition(this));
+        heading.PreviewMouseLeftButtonUp += (_, e) => e.Handled = LetGo(e.GetPosition(this));
         heading.LostMouseCapture += (_, _) => Let();
 
         return heading;
     }
 
-    private Thumb Edge(ListedColumn column, bool last)
+    private Thumb Edge(ListedColumn column)
     {
         var edge = new Thumb { Focusable = false };
-        // A line stands between two columns, so the last one in sight has none. It can still be dragged.
-        edge.SetResourceReference(StyleProperty, last ? "HeadingGripLast" : "HeadingGrip");
         edge.DragDelta += (_, e) => Widens(column, column.Shown + e.HorizontalChange);
         edge.MouseDoubleClick += (_, _) => Fits(column);
 
         return edge;
     }
 
+    internal void Press(Point at) => _pressed = at;
+
     /// <summary>A pressed heading that moves far enough is on its way to another place, and a line shows where to.</summary>
-    private void Dragged(Button heading, ListedColumn column, MouseEventArgs e)
+    internal bool Drag(ListedColumn column, Point at)
     {
-        if (_pressed is not { } from || e.LeftButton != MouseButtonState.Pressed)
+        if (_pressed is not { } from
+            || (_moving is null && Math.Abs(at.X - from.X) < SystemParameters.MinimumHorizontalDragDistance * 2))
         {
-            return;
-        }
-
-        var at = e.GetPosition(this);
-
-        if (_moving is null && Math.Abs(at.X - from.X) < SystemParameters.MinimumHorizontalDragDistance * 2)
-        {
-            return;
+            return false;
         }
 
         _moving = column;
-        heading.CaptureMouse();
+        Of(column)!.CaptureMouse();
         var before = Before(at.X);
         var left = before is null
             ? _headings[^1].Edge.TranslatePoint(new Point(_headings[^1].Edge.ActualWidth, 0), this).X
             : Of(before)!.TranslatePoint(default, this).X;
         _here.Margin = new Thickness(Math.Max(0, left - (_here.Width / 2)), 0, 0, 0);
         _here.Visibility = Visibility.Visible;
-        e.Handled = true;
+
+        return true;
     }
 
     /// <summary>True where a column was moved, so that letting go of it is not also a click that sorts.</summary>
-    private bool Dropped(Button heading, Point at)
+    internal bool LetGo(Point at)
     {
         var moving = _moving;
         Let();
@@ -170,7 +172,7 @@ internal sealed class EntryHeadings : Border
             return false;
         }
 
-        heading.ReleaseMouseCapture();
+        Of(moving)?.ReleaseMouseCapture();
         Moves(moving, Before(at.X));
 
         return true;

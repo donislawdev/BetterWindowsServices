@@ -51,6 +51,13 @@ internal sealed class RowPictures
     /// <summary>Draws the rows that came into sight, lets go of those that left it, and moves the rest.</summary>
     internal void Settle()
     {
+        if (PresentationSource.FromVisual(_sheet) is null)
+        {
+            // Not on the screen. A drawn row is listened to, and the rows live as long as the program, so they would hold
+            // a list nobody sees. It is drawn when its page is opened.
+            return;
+        }
+
         var (scroll, height, rows) = (_sheet.Scroll, _sheet.Looks.Height, _sheet.Picking.Rows);
         var first = (int)(scroll.Down / height);
         var last = Math.Min(rows.Count - 1, (int)((scroll.Down + scroll.Room.Height) / height));

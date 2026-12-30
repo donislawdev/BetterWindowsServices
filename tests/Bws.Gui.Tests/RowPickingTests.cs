@@ -33,6 +33,25 @@ public sealed class RowPickingTests
         Assert.Equal(8, picking.Current);
     }
 
+    /// <summary>A service that appears while somebody picks does not move the end they hold.</summary>
+    [Fact]
+    public void Shift_goes_on_from_where_it_began_after_the_list_changed()
+    {
+        var rows = Enumerable.Range(0, 12).Select(at => EntryRow.Of(Rows.Entry($"svc{at:00}"))).ToArray();
+        var picking = Of(rows);
+        picking.Go(5);
+        picking.Go(8, through: true);
+
+        picking.Follow([EntryRow.Of(Rows.Entry("new")), .. rows]);
+        picking.Go(8, through: true);
+        Assert.Equal(["svc05", "svc06", "svc07"], picking.Picked.Select(row => row.ServiceName));
+
+        // The end that was held is gone, so the picking goes on from where the keyboard stands.
+        picking.Follow([.. rows.Where(row => row.ServiceName != "svc05")]);
+        picking.Go(7, through: true);
+        Assert.Equal(["svc07", "svc08"], picking.Picked.Select(row => row.ServiceName));
+    }
+
     [Fact]
     public void Ctrl_adds_one_and_takes_it_back()
     {

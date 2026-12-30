@@ -14,10 +14,13 @@ namespace Bws.Gui;
 internal sealed class RowLetters
 {
     /// <summary>
-    /// Up to here - Latin, Greek and Cyrillic - every letter is one sign that stands on its own. Beyond it letters join
-    /// or come from another font, and the text engine is asked.
+    /// Up to here - Latin, Greek and Cyrillic - a letter is one sign that stands on its own, except for an accent written
+    /// after its letter (<see cref="StandsAlone"/>). Beyond it letters join or come from another font, and the text engine
+    /// is asked.
     /// </summary>
     private const char LastThatStandsAlone = (char)0x052F;
+
+    private const char FirstAccent = (char)0x0300;
 
     private const char Dots = (char)0x2026;
 
@@ -90,7 +93,7 @@ internal sealed class RowLetters
 
         foreach (var letter in words)
         {
-            if (letter > LastThatStandsAlone || !_letters.CharacterToGlyphMap.TryGetValue(letter, out var glyph))
+            if (!StandsAlone(letter) || !_letters.CharacterToGlyphMap.TryGetValue(letter, out var glyph))
             {
                 return null;
             }
@@ -120,6 +123,10 @@ internal sealed class RowLetters
 
         return (glyphs, widths);
     }
+
+    private static bool StandsAlone(char letter) => letter < FirstAccent
+        || (letter <= LastThatStandsAlone
+            && CharUnicodeInfo.GetUnicodeCategory(letter) is not (UnicodeCategory.NonSpacingMark or UnicodeCategory.EnclosingMark));
 
     private FormattedText Laid(string words, Brush brush) =>
         new(words, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, _face, _size, brush, null, _placed, _scale);
