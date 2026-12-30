@@ -27,6 +27,7 @@ public sealed class Says : Observable
     private string _layout = string.Empty;
     private string _done = string.Empty;
     private bool _incomplete;
+    private ListPage _page = ListPage.Unread(Scopes.Opening);
     private bool _narrowed;
     private bool _partial;
     // The state a window is in before it has read anything: the first reading is still out, so the
@@ -257,6 +258,13 @@ public sealed class Says : Observable
 
     /// <summary>Which of the five, for a test that wants to name it rather than read its words.</summary>
     internal ListFace Face => _list.Face;
+
+    /// <summary>Everything around the list, for the window drawn by the program itself. Records, so an answer that came out the same moves nothing.</summary>
+    public ListPage Page
+    {
+        get => _page;
+        internal set => Set(ref _page, value);
+    }
 
     /// <summary>
     /// Whether this session has administrator rights. Asked once, because it cannot change while

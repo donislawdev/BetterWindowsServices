@@ -57,7 +57,18 @@ internal static class QuerySpelling
     /// generous a threshold turns a helpful hint into a confusing one, so a suggestion has
     /// to be nearer than half the word.
     /// </summary>
-    internal static string? Nearest(string wanted, IReadOnlyList<string> alternatives)
+    internal static string? Nearest(string wanted, IReadOnlyList<string> alternatives) =>
+        Within(Math.Max(2, wanted.Length / 2), wanted, alternatives);
+
+    /// <summary>
+    /// The field somebody meant, from nearer than a value is taken: a third of the word, and at least one letter. The names
+    /// of fields are many and short, and at half a word almost anything of three letters is close to one of them - "Did
+    /// you mean pid?" under a search for a name is worse than no hint.
+    /// </summary>
+    internal static string? NearestField(string wanted, IReadOnlyList<string> alternatives) =>
+        Within(Math.Max(1, wanted.Length / 3), wanted, alternatives);
+
+    private static string? Within(int allowed, string wanted, IReadOnlyList<string> alternatives)
     {
         var best = default(string);
         var bestDistance = int.MaxValue;
@@ -72,8 +83,6 @@ internal static class QuerySpelling
                 best = candidate;
             }
         }
-
-        var allowed = Math.Max(2, wanted.Length / 2);
 
         return bestDistance <= allowed ? best : null;
     }

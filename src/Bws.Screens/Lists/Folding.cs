@@ -80,10 +80,7 @@ internal static class Folding
 
         foreach (var row in rows)
         {
-            if (showingEveryInstance
-                || row.Entry.PerUserRole != PerUserRole.Instance
-                || TemplateOf(row.ServiceName) is not { } template
-                || !templates.Contains(template))
+            if (showingEveryInstance || Over(row, templates) is not { } template)
             {
                 kept.Add(row);
 
@@ -105,6 +102,25 @@ internal static class Folding
 
         return new Rolled { Rows = kept, Instances = rows.Count - kept.Count };
     }
+
+    /// <summary>
+    /// The rows that have a line of their own, for a count over the whole list while a search shows part of it. It folds
+    /// nothing and tells no row anything, because what a row stands for is about the answer on screen.
+    /// </summary>
+    internal static IReadOnlyList<EntryRow> Lines(IReadOnlyList<EntryRow> rows, bool showingEveryInstance)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+
+        var templates = Templates(rows);
+
+        return showingEveryInstance ? rows : [.. rows.Where(row => Over(row, templates) is null)];
+    }
+
+    /// <summary>The template a row goes under, and nothing for a row that stands by itself.</summary>
+    private static string? Over(EntryRow row, HashSet<string> templates) =>
+        row.Entry.PerUserRole == PerUserRole.Instance && TemplateOf(row.ServiceName) is { } template && templates.Contains(template)
+            ? template
+            : null;
 
     /// <summary>
     /// The names of the templates in this answer.

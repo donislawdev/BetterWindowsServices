@@ -45,6 +45,7 @@ public sealed class DeadCodeGuards
         ["Bws.Gui.ActionBar.Offering"] = ScreenSeam,
         ["Bws.Gui.StatusRow.NoticeLinkWords"] = ScreenSeam,
         ["Bws.Gui.MainWindow.HeadingMenu"] = ScreenSeam,
+        ["Bws.Gui.MachineWatch.HoldingForScroll"] = ScreenSeam,
         ["Bws.Gui.MainWindow.HoldingForScroll"] = ScreenSeam,
         ["Bws.Gui.PlanView.TheSheet"] = ScreenSeam,
         ["Bws.Gui.PlanView.StepLines"] = ScreenSeam,

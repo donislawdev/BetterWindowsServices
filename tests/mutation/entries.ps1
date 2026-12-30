@@ -2369,8 +2369,8 @@ $mutations = @(
         # instance folded without one goes under a row that is not on screen and disappears.
         Name = 'folding: a copy folds only when the template it came from is in the same answer'
         File = 'src\Bws.Screens\Lists\Folding.cs'
-        From = '                || !templates.Contains(template))'
-        To = ')'
+        From = 'is { } template && templates.Contains(template)'
+        To = 'is { } template'
         Test = 'FoldingGuards.An_instance_whose_template_is_not_in_the_answer_stays_a_row_of_its_own'
     },
     @{

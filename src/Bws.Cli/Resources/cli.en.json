@@ -598,6 +598,7 @@
   "cli.cell.memoryShared": "{0} (shared by {1})",
 
   "cli.query.unknownField": "There is no field called {0}. Fields you can use: {1}.",
+  "cli.query.unknownFieldNearest": "There is no field called {0}. Did you mean {1}? Fields you can use: {2}.",
   "cli.query.leadingMinus": "{0}: starts with a minus, which means nothing here. Write !{1}: to leave such entries out, or {1}: to find them.",
   "cli.query.unknownValue": "{1} has no value {0}. It accepts: {2}.",
   "cli.query.unknownValueNearest": "{1} has no value {0}. Did you mean {2}? It accepts: {3}.",

@@ -46,6 +46,9 @@ internal sealed class RowIndex
 
     public RowIndex(IClock clock) => _clock = clock;
 
+    /// <summary>When a whole list last arrived, settings and all. The states are asked for every second and do not count.</summary>
+    internal DateTimeOffset? TakenAt { get; private set; }
+
     /// <summary>Every row, in the manager's order. What a query is applied to.</summary>
     public IReadOnlyList<EntryRow> Ordered => _order;
 
@@ -93,6 +96,7 @@ internal sealed class RowIndex
         }
 
         _order = order;
+        TakenAt = now;
     }
 
     /// <summary>
